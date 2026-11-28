@@ -345,8 +345,7 @@ class BindingRepr:
     # escape hoist: an alias of it is kept across passes).
     storage_hoisted: bool = False
     # A hoisted pointer without a rebind slot of its own: an rvalue reseat
-    # fills one of its own, declared beside the predeclaration
-    # (BRANCH_RVALUE).
+    # fills storage of its own.
     lazy_rebind_slot: bool = False
     # A match capture's borrow-only pointer hoist (`T* q;`, `const T*`
     # where a nested match re-seats it off a const subject): a capture
@@ -434,9 +433,6 @@ class BindingRepr:
     # The concrete coroutine frame in `std::optional<__coro_f>`, its
     # erasure deferred to the `Own[dyn]` consumer: a reseat emplaces.
     coro_frame: bool = False
-    # A reassigned pointer local lifted off the `std::optional<P> __slot_N`
-    # an owning call fills: a reseat re-fills that slot.
-    opt_storage_call: bool = False
     # An `auto` iterator object off a generator call, or an `auto&` second
     # name for one.
     iterator_object: bool = False

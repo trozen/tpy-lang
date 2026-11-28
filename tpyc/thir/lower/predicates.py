@@ -4051,13 +4051,10 @@ def _opt_pointee_wide(inner: 'TpyType | None', analyzer) -> bool:
     "Typically", not "always", and the list above is illustrative, not the
     consumer set: this and `_optional_ptr_borrow_wide` are called from ~30
     sites across checks / statements / expressions / resumable / context.
-    Two of them are NOT member-shape-blind, so do not widen the class on
-    the strength of the blindness argument alone -- check them:
-      * `resumable.py`'s narrowed-for-iterable arm uses it to select the
-        pointer form, whose leaf carries a deref the value form does not;
-      * one `statements.py` BRANCH_RVALUE reseat row uses it NEGATIVELY, to
-        EXCLUDE a shape -- there a widening removes admission instead of
-        adding it."""
+    One of them is NOT member-shape-blind, so do not widen the class on
+    the strength of the blindness argument alone: `resumable.py`'s
+    narrowed-for-iterable arm uses it to select the pointer form, whose
+    leaf carries a deref the value form does not."""
     if inner is None:
         return False
     iu = unwrap_readonly(inner)

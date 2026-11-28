@@ -7,6 +7,7 @@
 #include "tpystd/coro.hpp"
 #include "tpystd/asyncio.hpp"
 #include "tpystd/asyncio/_executor/_executor.hpp"
+#include "part_generic_branch.hpp"
 
 namespace tpyapp::main {
 
@@ -559,8 +560,7 @@ int32_t generic_opt(const ::tpy::ordered_map<std::string, std::optional<::tpy::s
     std::optional<::tpy::storage_t<V>> __slot_1 = ::tpy::dict_get_default(d, "q", dflt);
     ::tpy::storage_t<V>* m = ::tpy::optional_to_ptr(__slot_1);
     std::optional<::tpy::storage_t<V>> __slot_2;
-    __slot_2 = ::tpy::dict_get_default(d, k, dflt);
-    m = ::tpy::optional_to_ptr(__slot_2);
+    m = ::tpy::optional_to_ptr(__slot_2 = ::tpy::dict_get_default(d, k, dflt));
     std::optional<::tpy::storage_t<V>> __slot_3 = ::tpy::dict_get_default(d, "zz", nullptr);
     ::tpy::storage_t<V>* w = ::tpy::optional_to_ptr(__slot_3);
     if ((::tpy::opt_has_value(w))) {

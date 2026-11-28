@@ -3349,6 +3349,11 @@ class SemanticContext:
     # handler, a match case) its targets' entries.
     body_ownership: IdentityMap = field(default_factory=IdentityMap)
     site_ownership: IdentityMap = field(default_factory=IdentityMap)
+    # What each name binding of the module's bodies puts in the name's
+    # storage (`alias_rebind.BindKind`), by its site node (a declaration, an
+    # assignment, a walrus): the function's `bind_kinds`, kept past its
+    # body's sema state for the lowering (`binding_ownership.site_bind_kind`).
+    site_bind_kinds: IdentityMap = field(default_factory=IdentityMap)
     # The declarations that bind a call's `val_or_ref_t` result itself
     # (`binding_ownership.binds_val_or_ref`), decided once at settlement.
     val_or_ref_decls: IdentitySet = field(default_factory=IdentitySet)

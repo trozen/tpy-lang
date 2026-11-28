@@ -1809,12 +1809,14 @@ class BindingSource:
     declaration's rules. It carries no annotation and no sema rebind
     stamp, so the conservative answer stands for both. The binding
     functions it reaches read only `name`, `init`, `loc`, `type` and
-    `rebind_storage` of either form."""
+    `rebind_storage` of either form, and `site`: the node sema keyed the
+    binding's facts on (the walrus)."""
     name: str
     init: TpyExpr
     loc: SourceLocation | None = None
     type: None = None
     rebind_storage: None = None
+    site: object = None
 
 
 def _borrow_local_binding(stmt: 'TpyVarDecl | BindingSource',

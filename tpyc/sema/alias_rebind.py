@@ -1195,6 +1195,7 @@ def stamp_bind_kind(ctx: 'SemanticContext',
     note_tuple_elem_borrows(ctx, name, value, var_type)
     kind = bind_kind_of(ctx, value, owned)
     ctx.func.bind_kinds[stmt] = kind
+    ctx.site_bind_kinds[stmt] = kind
     if _note_rebind_site(ctx, stmt, name, kind, var_type, owned,
                          rebind=rebind):
         stmt.rebind_storage = RebindStorage.OWN

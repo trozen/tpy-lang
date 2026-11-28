@@ -237,7 +237,7 @@ def test_other_consuming_and_write_forms_stay_uncovered(artifacts: Artifacts, na
         case "move":
             stmt = th.THIRExprStmt(expr=th.THIRMove(result_type=root.resolved_type, value=source, form=th.Form.STORAGE))
         case "pointer_reseat":
-            stmt = th.THIRPtrLocalRebind(name=name, value=root.init)
+            stmt = th.THIRPtrLocalRebind(name=name, kind=th.PtrSlotKind.PTR_ADDR, value=root.init)
         case "walrus":
             stmt = th.THIRExprStmt(expr=th.THIRWalrus(result_type=root.resolved_type, name=name,
                                                     cpp_name=name, value=root.init))

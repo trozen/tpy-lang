@@ -2994,22 +2994,12 @@ class THIRVarDecl(THIRStmt):
 class PtrSlotKind(Enum):
     """Source shape of a pointer-repr local's slot-hoist declaration/reseat.
 
-      * `OPT_NONE`     -- `x: T | None = None` -> `T* x = nullptr;`. As a
-                          reseat: `x = nullptr;`.
+      * `OPT_NONE`     -- `x: T | None = None` -> `T* x = nullptr;`.
       * `OPT_RVALUE`   -- `x: T | None = T(...)` -> a direct `T __slot_N` init
                           slot + `T* x = &__slot_N;`. Rvalue reseats ride
                           THIRAssign's storage verdict (`rebind_storage`).
-      * `UNION_NONE`   -- ptr-variant union reseat to None: `v = std::monostate{};`
-                          (the DECL None case stays on the existing literal arm).
       * `UNION_RVALUE` -- `v: A | B = A(...)` -> value-variant `__slot_N` +
-                          `to_ptr_variant(__slot_N)`. As a reseat: `.emplace`
-                          into a slot of the site's own + re-lift.
-      * `UNION_INLINE_SLOT` -- a ptr-variant union RESEAT whose decl had
-                          no rvalue init (`v: A | B | None = None;
-                          v = A(...)`): a FRESH
-                          value-variant `__slot_N = init;` declared at the
-                          reseat + `v = to_ptr_variant(__slot_N);` (the
-                          slotless inline-slot form).
+                          `to_ptr_variant(__slot_N)`.
       * `UNION_ADDR`   -- `v: A | B = name` (concrete-member lvalue) ->
                           `variant<A*, B*> v{&(name)};`.
       * `DYN_PROTOCOL` -- `p: P = Concrete(...)` for a @dynamic protocol P ->
@@ -3022,9 +3012,7 @@ class PtrSlotKind(Enum):
     """
     OPT_NONE = auto()
     OPT_RVALUE = auto()
-    UNION_NONE = auto()
     UNION_RVALUE = auto()
-    UNION_INLINE_SLOT = auto()
     UNION_ADDR = auto()
     DYN_PROTOCOL = auto()
     # Escape-hoist PLAIN-record pointer-locals (the classifier's OTHER, the
@@ -3056,21 +3044,6 @@ class PtrSlotKind(Enum):
     # `T* s = ::tpy::optional_to_ptr(__slot_N);` -- the is_opt_field
     # slot machinery). `cpp_type` carries the pointee spelling.
     OPT_STORAGE_CALL = auto()
-    # ... and the INLINE-slot reseat of a ptr-repr Optional local whose
-    # source is a storage-form Optional FIELD off an rvalue receiver
-    # (`v = make_holder(p).value` -> `v = ::tpy::optional_to_ptr(__slot_N =
-    # make_holder(p).value);`, the `_ptr_from_rvalue_slot` is_opt_field
-    # branch over the decl-site rebind slot). One line, unlike the
-    # OPT_STORAGE_CALL reseat's fill-then-lift pair.
-    OPT_FIELD_RVALUE = auto()
-    # Rvalue reseat of a branch-hoisted pointer-local that carries NO if-head
-    # rebind slot (the name is reassigned but not rvalue-reassigned -- the
-    # mixed rvalue/lvalue flavor): each write takes a
-    # `std::optional<T> __slot_N;` of its own (`THIRRebindSlot`), unless
-    # it writes in place; every
-    # one renders `name = &*(__slot_N = <rvalue>);` (the is_hoisted rvalue
-    # branch). `val_cpp` carries the slot's T spelling.
-    BRANCH_RVALUE = auto()
     # Resumable frame body: an rvalue reseat of a pointer-form frame local
     # materializes in its prescanned FRAME-FIELD slot (one per write site,
     # `_prescan_resumable_ptr_slots`; an inline/case-block slot would die at
@@ -3081,8 +3054,7 @@ class PtrSlotKind(Enum):
     # fills the prescanned frame field and the pointer re-lifts
     # (`__ptr_slot_fN = make_opt(3); got = optional_to_ptr(__ptr_slot_fN);`).
     FRAME_STORAGE_CALL = auto()
-    # Address-of an lvalue, in BOTH directions of the decl/reseat pair (like
-    # the OPT_NONE / UNION_NONE twins above):
+    # Address-of an lvalue, in BOTH directions of the decl/reseat pair:
     #   * as a RESEAT -- `items = base;` -> `items = &(base);`
     #     (the address-of catch-all);
     #   * as a DECL -- a reassigned container-ELEMENT borrow local, `p =
@@ -3126,11 +3098,8 @@ class PtrSlotKind(Enum):
 FLUSHING_REBIND_KINDS = frozenset({
     PtrSlotKind.PTR_ADDR,
     PtrSlotKind.FRAME_STORAGE_CALL, PtrSlotKind.FRAME_RVALUE,
-    PtrSlotKind.OPT_FIELD_RVALUE, PtrSlotKind.OPT_STORAGE_CALL,
     PtrSlotKind.DYN_PROTOCOL, PtrSlotKind.GLOBAL_HOIST_RVALUE,
     PtrSlotKind.GLOBAL_REBIND,
-    PtrSlotKind.BRANCH_RVALUE, PtrSlotKind.UNION_INLINE_SLOT,
-    PtrSlotKind.UNION_RVALUE,
 })
 
 @dataclass(frozen=True)
@@ -3191,17 +3160,16 @@ class THIRPtrLocalDecl(THIRStmt):
 # (see `binding_write_parts`); the others write through a slot or the
 # pointee, or in several steps.
 _PTR_KINDS_ASSIGNING_THE_NAME = frozenset((
-    PtrSlotKind.OPT_NONE, PtrSlotKind.PTR_ADDR, PtrSlotKind.GLOBAL_NULL,
+    PtrSlotKind.PTR_ADDR, PtrSlotKind.GLOBAL_NULL,
     PtrSlotKind.GLOBAL_PTR_COPY, PtrSlotKind.DYN_PROTOCOL_ERASED))
 
 
 @dataclass(frozen=True)
 class THIRPtrLocalRebind(THIRStmt):
-    """Reseat of a slot-hoist pointer-repr local for the shapes THIRAssign's
-    rebind-slot arm does not cover: `x = None` (`x = nullptr;` /
-    `v = std::monostate{};`) and the union rvalue reseat (`.emplace` into a
-    slot of the site's own + `to_ptr_variant(*slot)` re-lift). `val_cpp` is
-    the union value-variant spelling (unused by the OPT_NONE kind)."""
+    """A write of a pointer local the one assignment of a value does not
+    spell (`kind`): the address of an lvalue (`p = &(x);`), a @dynamic
+    protocol's slot, a resumable frame field's fill, a module global's
+    static slot. `val_cpp` is the slot spelling a kind fills."""
     binding: 'BindingRepr | None' = field(
         default=None, kw_only=True, compare=False, repr=False)
     name: str
@@ -3210,15 +3178,14 @@ class THIRPtrLocalRebind(THIRStmt):
     union_literal: THIRUnionLiteral | None = field(default=None, kw_only=True)
     alias_binding: THIRAliasBinding | None = field(default=None, kw_only=True)
     storage_borrow: THIRBorrowedRecord | None = field(default=None, kw_only=True)
-    kind: 'PtrSlotKind' = PtrSlotKind.OPT_NONE
+    kind: 'PtrSlotKind'
     value: THIRExpr | None = None
     val_cpp: str | None = None
     # Where an rvalue reseat writes (sema's alias-rebind verdict): IN_PLACE
     # through the pointer, OWN into a slot private to this site. Read by
-    # the BRANCH_RVALUE, GLOBAL_REBIND, GLOBAL_HOIST_RVALUE and FRAME_RVALUE
-    # kinds; the storage-optional and union kinds always take their own
-    # slot (no in-place write exists for them). None: not an rvalue
-    # reseat of a reference local (allocate as the kind's first write).
+    # the GLOBAL_REBIND, GLOBAL_HOIST_RVALUE and FRAME_RVALUE kinds. None:
+    # not an rvalue reseat of a reference local (allocate as the kind's
+    # first write).
     rebind_storage: 'RebindStorage | None' = None
     # See THIRAssign.rebuild: the slot holds a generator / coroutine frame.
     rebuild: bool = False
@@ -3228,13 +3195,6 @@ class THIRPtrLocalRebind(THIRStmt):
     # The slot `own_slot_cpp` asks for (see THIRAssign.own_slot).
     own_slot: THIRRebindSlot | None = field(
         default=None, kw_only=True, compare=False, repr=False)
-
-    @property
-    def declares_local(self) -> bool:
-        """Whether the write declares a local of its own (the slotless union
-        reseat's value-variant slot), so it is statements, not one
-        expression."""
-        return self.kind is PtrSlotKind.UNION_INLINE_SLOT
 
     @property
     def assigns_the_name(self) -> bool:
@@ -3249,14 +3209,9 @@ class THIRPtrLocalRebind(THIRStmt):
     @property
     def own_slot_cpp(self) -> 'str | None':
         """What the storage of its own this write fills holds, else None:
-        the storage-optional and union reseats always take one; the
-        branch and module-global writes unless they write in place or
-        have no spelled slot type."""
-        if self.kind in (PtrSlotKind.OPT_FIELD_RVALUE,
-                         PtrSlotKind.OPT_STORAGE_CALL,
-                         PtrSlotKind.UNION_RVALUE):
-            return self.val_cpp
-        if self.kind in (PtrSlotKind.BRANCH_RVALUE, PtrSlotKind.GLOBAL_REBIND,
+        a module global's write unless it writes in place or has no spelled
+        slot type."""
+        if self.kind in (PtrSlotKind.GLOBAL_REBIND,
                          PtrSlotKind.GLOBAL_HOIST_RVALUE):
             if self.rebind_storage is RebindStorage.IN_PLACE:
                 return None
@@ -3272,6 +3227,34 @@ class THIRImportInit(THIRStmt):
     import that chains into nothing lowers to a plain no-op instead, keeping
     only its source comment."""
     calls: tuple[str, ...] = ()
+
+
+class SlotFill(Enum):
+    """How a rebind's storage of its own (`std::optional<X> __slot_N`)
+    takes the new value -- a fact of what the storage holds and of where
+    the rebind lands (`statements.slot_fill`)."""
+    # `slot = v`: the optional's own assignment.
+    ASSIGN = auto()
+    # `slot.emplace(v)`: a generator / coroutine object, which is not
+    # assignable.
+    REBUILD = auto()
+    # `slot.emplace(v)`, then the re-lift on its own: the pointer-union
+    # storage, whose current alternative need not be the new member's.
+    EMPLACE = auto()
+    # No storage of its own: `(*p) = v` through the pointer.
+    IN_PLACE = auto()
+
+
+class SlotLift(Enum):
+    """How a rebound pointer local re-points at what its storage now
+    holds, by what that storage holds."""
+    # The pointee itself, always engaged: `p = &*(slot = v)`.
+    ADDRESS = auto()
+    # A whole Optional, which may be empty:
+    # `p = ::tpy::optional_to_ptr(slot = v)`.
+    OPTIONAL = auto()
+    # A whole union value: `u = ::tpy::to_ptr_variant(*slot)`.
+    VARIANT = auto()
 
 
 @dataclass(frozen=True)
@@ -3324,6 +3307,15 @@ class THIRAssign(THIRStmt):
     # local (`reseat_result<T>`), a by-value one fills its slot.
     open_reseat: str | None = None
     rebuild: bool = False
+    # A pointer-family local's rvalue rebind through storage of its own
+    # (`statements._fresh_pointer_write`): how the storage takes the value
+    # and how the local re-points at it. `inline_slot`: the storage is
+    # declared at the write itself (`V __slot_N = v;`), not anchored --
+    # a pointer-union local whose declaration took no rebind slot
+    # (BUGS.md#union-inline-slot-block-scoped-reseat).
+    fill: 'SlotFill | None' = None
+    relift: SlotLift = SlotLift.ADDRESS
+    inline_slot: bool = False
     # The slot this write fills (`own_slot_cpp`, or the borrow-tuple slot
     # an owning-call reseat refills), stamped by the lowering
     # (`StorageSlots`).
@@ -3353,9 +3345,16 @@ class THIRAssign(THIRStmt):
         rvalue reseat of a pointer local), else None."""
         if (not isinstance(self.target, THIRName)
                 or self.btuple_lent is not None
-                or self.rebind_storage is not RebindStorage.OWN):
+                or self.rebind_storage is not RebindStorage.OWN
+                or self.inline_slot):
             return None
         return self.slot_cpp
+
+    @property
+    def declares_local(self) -> bool:
+        """Whether the write declares a local of its own (`inline_slot`),
+        so it is statements, not one expression."""
+        return self.inline_slot
 
 
 def builds_assigned_record(value: THIRExpr) -> bool:

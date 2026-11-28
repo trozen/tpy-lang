@@ -3134,7 +3134,8 @@ class _Lowering:
         (`replaces`) from what aggregate storage takes: into storage of its
         own (OWN), or into the referent in place (IN_PLACE, or a local whose
         slot is its storage)."""
-        _plain(stmt, {"target", "value", "rebind_storage", "slot_cpp"})
+        _plain(stmt, {"target", "value", "rebind_storage", "slot_cpp", "fill"})
+        _require(stmt, stmt.fill is not th.SlotFill.REBUILD, "unsupported metadata: rebuild")
         name = self.reference_name(stmt.target)
         shape = self.bound(name)
         _require(stmt, name not in self.parameters, "reference parameter reseat")
@@ -4567,7 +4568,7 @@ class _Lowering:
                         else stmt.target.name if isinstance(stmt.target, th.THIRName) else None)
                 if name is None or not self.wraps(name, MIRClass.UNION):
                     return self.optional_assignment(stmt)
-                _require(stmt, isinstance(stmt, th.THIRAssign), "unsupported union reseat")
+                _require(stmt, isinstance(stmt, th.THIRAssign) and stmt.fill is None, "unsupported union reseat")
                 _plain(stmt, {"target", "value", "union_layout", "union_literal"})
                 _plain(stmt.target, {"name", "is_last_use", "is_movable"})
                 _require(stmt, name not in self.parameters and self.union_is(name, stmt.union_layout),
@@ -4858,24 +4859,23 @@ class _Lowering:
     def optional_assignment(self, stmt: th.THIRAssign | th.THIRPtrLocalRebind) -> Fragment:
         """An Optional local's value replaced: from its source, or a record
         built into new backing (OWN) or into its payload in place (IN_PLACE)."""
-        if isinstance(stmt, th.THIRAssign):
-            _plain(stmt, {"target", "value", "optional_layout", "rebind_storage", "slot_cpp"})
-            _require(stmt, isinstance(stmt.target, th.THIRName), "optional assignment needs local")
-            _plain(stmt.target, {"name", "is_last_use", "is_movable"})
-            name = stmt.target.name
-        else:
-            _require(stmt, stmt.kind is th.PtrSlotKind.OPT_NONE, "unsupported optional reseat")
-            _plain(stmt, {"name", "kind", "optional_layout"})
-            name = stmt.name
+        # Only the pointee's own storage is a replacement: a whole Optional
+        # a rebind holds may be empty, and an address taken is no value.
+        _require(stmt, isinstance(stmt, th.THIRAssign) and stmt.relift is th.SlotLift.ADDRESS,
+                 "unsupported optional reseat")
+        _plain(stmt, {"target", "value", "optional_layout", "rebind_storage", "slot_cpp", "fill"})
+        _require(stmt, stmt.fill is not th.SlotFill.REBUILD, "unsupported metadata: rebuild")
+        _require(stmt, isinstance(stmt.target, th.THIRName), "optional assignment needs local")
+        _plain(stmt.target, {"name", "is_last_use", "is_movable"})
+        name = stmt.target.name
         _require(stmt, name not in self.parameters and self.optional_is(name, stmt.optional_layout),
                  "optional destination mismatch")
-        if isinstance(stmt, th.THIRAssign):
-            member = stmt.optional_layout.payload
-            typ = member.type if isinstance(member, th.THIRBorrowedRecord) else member
-            actual = unwrap_readonly(stmt.target.result_type)
-            _require(stmt, actual in (typ, self.bound(name).type) or isinstance(actual, NoneType),
-                     "optional destination type mismatch")
-        if isinstance(stmt, th.THIRAssign) and stmt.rebind_storage is not None:
+        member = stmt.optional_layout.payload
+        typ = member.type if isinstance(member, th.THIRBorrowedRecord) else member
+        actual = unwrap_readonly(stmt.target.result_type)
+        _require(stmt, actual in (typ, self.bound(name).type) or isinstance(actual, NoneType),
+                 "optional destination type mismatch")
+        if stmt.rebind_storage is not None:
             member = stmt.optional_layout.payload
             _require(stmt, isinstance(member, th.THIRBorrowedRecord)
                      and stmt.rebind_storage in (RebindStorage.OWN, RebindStorage.IN_PLACE),
@@ -4888,8 +4888,7 @@ class _Lowering:
             backing = self.site_backing(stmt, member.type) if own else None
             return self.put_optional_assign(stmt.loc, self.slot_of(name), value, backing, not own,
                                    self.bound(name).scalar_wrapper)
-        _require(stmt, not isinstance(stmt, th.THIRAssign) or stmt.slot_cpp is None,
-                 "optional slot without replacement storage")
+        _require(stmt, stmt.slot_cpp is None, "optional slot without replacement storage")
         value = self.optional_source(stmt.value, self.bound(name))
         return self.put_optional_assign(stmt.loc, self.slot_of(name), value, None, False,
                                         self.bound(name).scalar_wrapper)

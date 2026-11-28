@@ -400,6 +400,7 @@ def _to_pointer(expr: THIRExpr, s: Source, st: TpyType,
         return _to_pointer_variant(expr, s, st, rt, types, const=const,
                                    lifetime=lifetime, member=member)
     call = lifetime is SlotLifetime.FULL_EXPRESSION
+    rebind = lifetime is SlotLifetime.REBIND_STORAGE
     record_slot = not isinstance(st, OptionalType)
     if record_slot:
         # A plain record's pointer is its Optional's borrow form (`T*`).
@@ -410,6 +411,11 @@ def _to_pointer(expr: THIRExpr, s: Source, st: TpyType,
     if isinstance(rt, OptionalType) and _binds(pointee,
                                                unwrap_readonly(rt.inner),
                                                types):
+        if rebind:
+            # A fresh Optional, held whole by the rebind (it may be empty):
+            # the pointer lifts off that storage.
+            return Plan(expr, Effect.MATERIALIZE,
+                        storage_request=StorageRequest(rt))
         if s.held is Held.STORAGE and (not s.pointer_held
                                        or s.owned_result_storage):
             if not _lendable(s):
@@ -434,6 +440,12 @@ def _to_pointer(expr: THIRExpr, s: Source, st: TpyType,
         return Plan(expr, Effect.PASS)
     if s.pointer_held:
         return Plan(expr, Effect.PASS)
+    if rebind and _binds(pointee, rt, types):
+        # A fresh object, held by the rebind at the pointee's type (a
+        # subclass object hands over its base part, as the pointee's
+        # storage spells it).
+        return Plan(expr, Effect.MATERIALIZE,
+                    storage_request=StorageRequest(pointee))
     if not _lendable(s):
         if call and _binds(pointee, rt, types):
             # A parameter points into storage held for the call, of the
@@ -471,6 +483,11 @@ def _to_pointer_variant(expr: THIRExpr, s: Source, st: UnionType,
     pointer-repr Optional's pointee is; a parameter spells the variant it
     builds, since an overloaded or template callee deduces from it."""
     call = lifetime is SlotLifetime.FULL_EXPRESSION
+    if lifetime is SlotLifetime.REBIND_STORAGE and rt == st:
+        # A fresh union value, held whole by the rebind: the pointer
+        # variant lifts off that storage.
+        return Plan(expr, Effect.MATERIALIZE,
+                    storage_request=StorageRequest(st))
     under = expr.uncoerced
     under_t = _bare(under.result_type)
     if under is not expr and (under.spells_literal or (
@@ -1699,13 +1716,17 @@ def param_tuple_slot(t: TpyType, types, *, const: bool = False,
 
 def local_slot(t: TpyType, form: BindingForm, types, *,
                construct: SlotConstruct = SlotConstruct.ASSIGN,
-               const: bool = False) -> Slot:
+               const: bool = False,
+               lifetime: SlotLifetime = SlotLifetime.NONE) -> Slot:
     """The slot of a local of type `t` held in its binding's `form`
-    (`const`: the binding is const), written by `construct`."""
+    (`const`: the binding is const), written by `construct`; `lifetime`
+    `REBIND_STORAGE` for a rebind that holds a fresh value in storage of
+    its own."""
     slot = slot_for(t, SlotPosition.LOCAL, types, construct=construct,
                     form=form, result_const=const)
     assert slot is not None
-    return slot
+    return slot if lifetime is SlotLifetime.NONE else replace(
+        slot, lifetime=lifetime)
 
 
 def store_slot(t: TpyType, types) -> Slot:
@@ -2353,6 +2374,17 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
         return Plan(expr, Effect.PASS)
 
     if holds is SlotHolds.POINTER:
+        if (m is not None
+                and slot.lifetime is SlotLifetime.REBIND_STORAGE):
+            # A fresh member value a rebind holds: the union built from
+            # it, as the member-first core builds it, in the rebind's
+            # storage of its own.
+            built = _member_plan(expr, slot, st, m, types,
+                                 explicit_copy=explicit_copy)
+            if isinstance(built, Refuse):
+                return built
+            return Plan(built.expr, Effect.MATERIALIZE, copied=built.copied,
+                        storage_request=StorageRequest(st))
         return _to_pointer(expr, s, st, rt_whole, types, const=slot.const,
                            lifetime=slot.lifetime, member=m)
 

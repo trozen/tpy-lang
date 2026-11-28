@@ -11871,7 +11871,7 @@ def _lower_rebinding_walrus(e: 'TpyNamedExpr', lc: '_LowerCtx',
                              allow_whole_optional=allow_whole_optional))
     if (not isinstance(node, (THIRAssign, THIRPtrLocalRebind,
                               THIRStrAppend))
-            or (isinstance(node, THIRPtrLocalRebind) and node.declares_local)
+            or (isinstance(node, THIRAssign) and node.declares_local)
             or (isinstance(node, THIRStrAppend)
                 and node.target_expr is not None)):
         note_detail(f"walrus.rebind_write.{type(node).__name__}")
@@ -11950,7 +11950,7 @@ def _walrus_existing_binding(e: 'TpyNamedExpr', vtu: TpyType,
     `(p = <the write's value>, *p)`, or the bare pointer for a pointer-repr
     Optional. None where that ladder writes nothing (a value binding)."""
     from .statements import _lower_existing_binding, stamp_bindings
-    src = BindingSource(e.target, e.value, loc)
+    src = BindingSource(e.target, e.value, loc, site=e)
     try:
         node = _lower_existing_binding(
             src, _var_decl_type(src, lc.analyzer), lc, declared,
@@ -11960,7 +11960,7 @@ def _walrus_existing_binding(e: 'TpyNamedExpr', vtu: TpyType,
     if node is None:
         return None
     if not isinstance(node, (THIRAssign, THIRPtrLocalRebind)) or (
-            isinstance(node, THIRPtrLocalRebind) and node.declares_local):
+            isinstance(node, THIRAssign) and node.declares_local):
         # A write that declares a local of its own has no expression form;
         # no binding this ladder writes takes one today.
         note_detail("walrus.rebind_write")

@@ -588,6 +588,10 @@ class SlotLifetime(Enum):
     # lives at least until the end of the full expression -- a prvalue a
     # `const T&` binds, a temporary a `T&` or a pointer is lent through.
     FULL_EXPRESSION = auto()
+    # A rebound local's write of a fresh value: the value lands in storage
+    # of the write's own, which the writer realizes (the plan's
+    # `StorageRequest`), and the local points into that storage.
+    REBIND_STORAGE = auto()
 
 
 class SlotConstruct(Enum):

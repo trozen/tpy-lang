@@ -2615,9 +2615,7 @@ takes the same hedge (`may copy V | None into local 'm' if not a value
 type`); a concrete class beside the open `T` (`tuple[T, Box]`) is a certain
 copy and refused, as its concrete twin is. Located limits of that copy in a
 generic body, all lifted by the per-instantiation result form (TODO.md
-"Per-instantiation result form for a generic body"): binding it in both
-arms of an `if` / `else` rejects (`reseat.branch_rvalue_source`), where a
-bare `V` result binds there with one hedge per arm; a generator or
+"Per-instantiation result form for a generic body"): a generator or
 coroutine body cannot hold an open `V | None` local at all
 (`res.local_storage`, whatever its source); and returning it whole at
 `-> V | None` is refused in sema, the owning `-> Own[V | None]` having no
@@ -3159,6 +3157,8 @@ def drop() -> None:
 ```
 
 The same rule applies in every position: sync functions and methods, generator and async frames (a rebound local becomes a pointer over per-site frame fields), nested defs, module level, `@error_return` bodies. The alias-rebind pass (`tpyc/sema/alias_rebind.py`) replays the body -- flow-sensitive, loops to a fixpoint -- only to find the clobber the slots cannot avoid (below).
+
+Whatever the local's first binding was, a later binding takes any source another reference local's binding takes: a local first bound from an `Own[T | None]` call takes a constructor, a stored Optional (`z = h.o` re-points, `z = ::tpy::optional_to_ptr(h.o);`) or a borrowing call; an Optional local takes a fresh conditional, an `Own[T | None]` call (its slot holds the whole Optional: `x = ::tpy::optional_to_ptr(__slot_2 = make_opt(4));`) or a comprehension; a branch-first Optional local takes an Optional field read off a temporary.
 
 Borrowed tuple elements also count as holders. After `saved = (p,)`, a later
 replacement of `p` preserves the object captured by `saved` if that element was

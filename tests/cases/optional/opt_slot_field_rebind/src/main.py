@@ -6,10 +6,7 @@
 # alias-rebind pass answers that in-place question from the local's DECLARED
 # slot type, so a may-be-empty Optional never reaches the in-place form.
 # Every rebind position below is straight-line-declared first; the BRANCH-FIRST
-# decl of the same source is a located reject in its own right
-# (`reseat.branch_rvalue_source`, pinned by `error_branch_first_opt_field_slot`)
-# because the hoist asks the reseat's rvalue-shape list instead of this slot
-# verdict.
+# decl of the same source is `branch_first_opt_field_slot`.
 from tpy import int32, Own
 
 

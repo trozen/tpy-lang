@@ -518,6 +518,10 @@ def _stmt_body_lines(stmt: THIRStmt, depth: int) -> list[str]:
         return [f"{pad}%{stmt.name}: {_ty(stmt.resolved_type)} = {init}"]
     if isinstance(stmt, THIRAssign):
         # target is a THIRName (`%x`) or, for F2b, a THIRFieldAccess (`recv.field`).
+        if stmt.fill is not None:
+            # A rebind through storage of its own: how it fills, how it re-points.
+            return [f"{pad}{_expr(stmt.target)} = {stmt.fill.name.lower()}"
+                    f"[{stmt.relift.name.lower()}] {_expr(stmt.value)}"]
         return [f"{pad}{_held(stmt.held)}{_expr(stmt.target)} = {_expr(stmt.value)}"]
     if isinstance(stmt, THIRStrAppend):
         return [f"{pad}%{stmt.target} += {_expr(stmt.value)}"]

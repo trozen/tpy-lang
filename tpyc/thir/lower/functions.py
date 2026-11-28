@@ -1374,8 +1374,9 @@ def _rejects_global_slot(node) -> bool:
         return node.cpp_local_representation is LocalBinding.REBIND_SLOT
     if isinstance(node, THIRAssign):
         # An OWN reseat's slot rides the hoist lines (static + global prefix
-        # at module scope), like RECORD_HOISTED's; nothing block-scoped.
-        return False
+        # at module scope), like RECORD_HOISTED's; a write that declares its
+        # slot in its own block does not.
+        return node.inline_slot
     return bool(getattr(node, "slot_cpp", None))
 
 

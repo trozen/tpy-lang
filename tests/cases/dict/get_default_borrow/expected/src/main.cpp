@@ -767,6 +767,7 @@ void ro_copy(const ::tpy::ordered_map<std::string, P>& d, const P& a) {
 //         print("own_empty_gen", n)
 //     ro_copy(d, fb)
 //     default_in_place()
+//     part_generic_branch.main()
 void main() {
     ::tpyapp::main::hit_miss();
     ::tpy::ordered_map<std::string, P> d = ::tpy::ordered_map<std::string, P>({{"a", P(1)}});
@@ -854,6 +855,7 @@ void main() {
     }
     ::tpyapp::main::ro_copy(d, fb);
     ::tpyapp::main::default_in_place();
+    ::tpyapp::part_generic_branch::main();
 }
 
 // def logged(log: list[str]) -> int32:
@@ -884,6 +886,8 @@ void default_in_place() {
 // # owned element slot (tuple, literal, comprehension, an empty container's
 // # first store) holds a warned copy.
 // import asyncio
+//
+// import part_generic_branch
 //
 // main()
 void __tpy_init() {

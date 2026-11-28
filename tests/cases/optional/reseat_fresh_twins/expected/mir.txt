@@ -1,0 +1,33 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::make_opt@19:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+fixtures::pick@25:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+fixtures::show@29:0: covered (storage: no_proof_required), summary: known
+fixtures::A.__init__@8:4: covered (storage: no_proof_required), summary: known
+fixtures::Holder.__init__@15:4: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::function_lvalue@9:0: uncovered (optional backing storage), summary: opaque (optional backing storage)
+main::branch_borrow@32:0: uncovered (optional backing storage), summary: opaque (optional backing storage)
+main::loop_select@42:0: uncovered (unsupported metadata: optional_read), summary: opaque (unsupported metadata: optional_read)
+main::comprehension@53:0: uncovered (missing alias binding), summary: opaque (missing alias binding)
+main::union_copy@74:0: uncovered (unsupported union declaration), summary: opaque (unsupported union declaration)
+main::main@84:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Runner.ctor@24:4: uncovered (optional backing storage), summary: opaque (optional backing storage)
+main::Runner.__init__@21:4: covered (storage: no_proof_required), summary: known
+main::P.__init__@65:4: covered (storage: no_proof_required), summary: known
+main::Q.__init__@70:4: covered (storage: no_proof_required), summary: known
+part_sources::__tpy_init: uncovered (module initialization)
+part_sources::hear@21:0: uncovered (unsupported parameter type)
+part_sources::make_list@30:0: covered (storage: no_proof_required), summary: known
+part_sources::literal_temps@34:0: uncovered (missing alias binding), summary: opaque (missing alias binding)
+part_sources::union_call@47:0: uncovered (missing alias binding), summary: opaque (missing alias binding)
+part_sources::main@56:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_sources::Dog.n@17:4: covered (storage: no_proof_required), summary: known
+part_sources::Dog.__init__@14:4: covered (storage: no_proof_required), summary: known
+part_sources::P.__init__@26:4: covered (storage: no_proof_required), summary: known
+part_walrus::__tpy_init: uncovered (module initialization)
+part_walrus::rebinding@8:0: uncovered (unsupported metadata: optional_read), summary: opaque (unsupported metadata: optional_read)
+part_walrus::hoisted@17:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_walrus::while_head@27:0: uncovered (unsupported optional test), summary: opaque (unsupported optional test)
+part_walrus::select@38:0: uncovered (unsupported metadata: optional_read), summary: opaque (unsupported metadata: optional_read)
+part_walrus::comprehension@47:0: uncovered (missing alias binding), summary: opaque (missing alias binding)
+part_walrus::main@57:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

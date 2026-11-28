@@ -142,6 +142,8 @@ from ...sema.landings import (Boundary, binding_boundary, boundary_of,
                               lookup as lookup_landing, union_members,
                               subscript_boundary)
 from ...sema.call_lends import Retention, expr_lends_storage
+from ...sema.alias_rebind import BindKind
+from ...sema.binding_ownership import site_bind_kind
 from ..param_contract import HandleUse, arg_retention
 from .frame_seat import (
     BoundScope, Hand, bound_in, planned, statement_hands,
@@ -206,7 +208,8 @@ from ..scalar_leaves import record_owner, storage_leaf
 from ..nodes import (HoistDecl, SeatLifetime, declares_temporaries, THIRCall, THIRStubCallee, THIRStoragePlacement, THIRHoistedBinding,
     builds_assigned_record,
     THIRCtorCall, THIRBorrowTupleLiteral, Form, OpenTSink, PrintForm,
-    PtrSlotKind, THIRArgTemp, THIRAssert, THIRAssign, THIRBinOp, THIRBreak,
+    PtrSlotKind, SlotFill, SlotLift,
+    THIRArgTemp, THIRAssert, THIRAssign, THIRBinOp, THIRBreak,
     THIRBytesLiteral, THIRCoerce, THIRNoneCheck,
     THIRContainerLiteral, THIRContinue,
     THIRCloseLocal, THIRStmtSeq, THIRDelVar, THIRDelItem, THIRErrorReturnBind,
@@ -266,7 +269,7 @@ from .predicates import (for_consuming_shape, resolved_loop_elem_type,
     _any_narrow_facts_ok, _nonvalue_container_ret, _record_call_rvalue_operand,
     _callable_value, _optional_narrow_facts_ok, _opt_pointee_wide,
     _optional_ptr_borrow,
-    _nullable_static_protocol_param, _ptr_opt_borrow_call_ret,
+    _nullable_static_protocol_param,
     _storage_optional_return_wide,
     _optional_ptr_borrow_name, _optional_ptr_borrow_wide,
     _optional_ptr_borrow_wide_name, _wrapper_union_like,
@@ -301,6 +304,7 @@ from .context import (
     storage_type,
     field_slot_use,
     SlotConstruct,
+    SlotLifetime,
     _decl_slot_forms,
     _ONLY_PTR_OPT_PASSTHROUGH,
     _ExprResultUse,
@@ -350,7 +354,7 @@ from .checks import (_dunder_call_receiver_ok, owned_literal_layout,
     _star_elem_print_form, _print_arg_ok, _print_tuple_opt_ternary,
     _wrap_print_form, _opt_strview_to_str_own_elem_arg, _print_optptr_form,
     _print_ptr, _print_ptr_form,
-    _print_optval_form, _print_optval_opt, _ptr_union_source_ok,
+    _print_optval_form, _print_optval_opt,
     _ctor_shape_ok, _dyn_own_conformer_arg, _dyn_own_coro_factory_arg,
     _dyn_own_forward_call_arg, _dyn_own_handle_arg, _native_ctx_manager_ok,
     _native_record_rvalue_call_shape, _rvalue_storage_decl_call,
@@ -2164,7 +2168,7 @@ def _hoist_pointer(h: _Hoist, name: str, raw: TpyType, rec: BindingRepr,
     nullable pointer over its inner, `declared` keeping the Optional so
     reads narrow on it (unproven reads draw their None check). An rvalue
     reseat of one with a rebind slot fills that slot; the nullable and
-    const ones allocate one at function top (BRANCH_RVALUE). A match's
+    const ones take storage of their own per write. A match's
     borrow-only pointer re-seats ride the hoisted-record arms."""
     vtype = _hoist_type(rec, lc.analyzer)
     vopt = pointer_repr_optional(vtype)
@@ -2444,9 +2448,9 @@ def _lower_opt_reseat_literal(stmt: TpyVarDecl, lc: '_LowerCtx',
     """The container LITERAL a pointer-repr Optional reseat writes into its
     slot, with the slot's pointee type.
 
-    Shared by the sync `reseat.opt_container_literal` arm and its resumable
-    frame twin: both fill the same slot, so the literal's element types
-    resolve against `_rebind_slot_target` in both -- pending-literal
+    The resumable frame's reseat fills the same slot as the sync pointer
+    write, so the literal's element types resolve against
+    `_rebind_slot_target` in both -- pending-literal
     resolution is one of the two decisions the compiler owns. An Array
     literal additionally carries the slot's typed brace spelling (CTAD
     cannot deduce the prefix); if the render is not a container literal the
@@ -6968,11 +6972,13 @@ def _unpack_convert(r: ElemRead, slot: Slot, lc: '_LowerCtx', loc, *,
 
 def _local_slot(tt: TpyType, form: BindingForm, construct: SlotConstruct,
                 lc: '_LowerCtx', *, const: bool = False,
-                boundary: 'Boundary | None' = None) -> Slot:
+                boundary: 'Boundary | None' = None,
+                lifetime: SlotLifetime = SlotLifetime.NONE) -> Slot:
     # A str / bytes local is the view or the owned buffer its usage decided.
     tt = _resolve_pending_view(tt, lc.analyzer) or tt
     return at_boundary(local_slot(tt, form, lc.analyzer, construct=construct,
-                                  const=const), lc.analyzer, boundary)
+                                  const=const, lifetime=lifetime),
+                       lc.analyzer, boundary)
 
 
 def _unpack_local_slot(stmt: TpyTupleUnpack, i: int, tt: TpyType,
@@ -9636,8 +9642,8 @@ def _reseat_convert(stmt: 'TpyVarDecl | BindingSource',
                                    loc, reason,
                                    boundary=binding_boundary(stmt)),
             loc=loc)
-    held = (lc.binding(stmt.init.name) if isinstance(stmt.init, TpyName)
-            else None)
+    src = _reseat_source(stmt.init, lc, declared)
+    held = src.source.binding
     if (held is not None and (held.optional_storage or held.nullable_storage)
             and frame_object_slot(held.type)):
         # A generator's slot here is the enclosing BLOCK's `std::optional`,
@@ -9647,7 +9653,6 @@ def _reseat_convert(stmt: 'TpyVarDecl | BindingSource',
         raise ThirUnsupported(reason())
     slot = _local_slot(t, BindingForm.POINTER, SlotConstruct.ASSIGN, lc,
                        const=const, boundary=binding_boundary(stmt))
-    src = _reseat_source(stmt.init, lc, declared)
     plan = converted(src, slot, lc.analyzer, render=lc.render_type,
                      family="reseat.", reason=reason)
     value = plan.expr
@@ -9669,6 +9674,164 @@ def _reseat_convert(stmt: 'TpyVarDecl | BindingSource',
         # excludes a holder's alias facts.
         return THIRAssign(target=target, value=value, loc=loc)
     return THIRAssign(target=target, value=value, loc=loc, **facts)
+
+
+def _write_bind_kind(stmt: 'TpyVarDecl | BindingSource',
+                     lc: '_LowerCtx') -> BindKind:
+    """What sema found this write of a pointer-family local puts in it
+    (`site_bind_kind`), keyed on the statement, or on the walrus a write
+    into a binding declared ahead comes from."""
+    site = stmt.site if isinstance(stmt, BindingSource) else stmt
+    kind = site_bind_kind(lc.analyzer.ctx, site)
+    assert kind is not None, (
+        f"no bind kind for the write of {stmt.name!r} at {stmt.loc}")
+    return kind
+
+
+def _fresh_source_admitted(stmt: 'TpyVarDecl | BindingSource', t: TpyType,
+                           ptr_u: 'UnionType | None', lc: '_LowerCtx',
+                           declared: dict[str, TpyType]) -> bool:
+    """Whether a fresh source takes storage of the write's own: a shape
+    some pointer-family local form's reseat admits; any other converts as
+    a borrow would (and so refuses)."""
+    init, an = stmt.init, lc.analyzer
+    slot_t = _rebind_slot_target(t, an)
+    rvalue_ok = _rebind_rvalue_source_ok(
+        init, slot_t, an, frame_roots_ok=_frame_slot_roots_ok(stmt.name, lc))
+    if frame_object_slot(slot_t):
+        # A generator / coroutine object takes no other storage: only the
+        # factory call whose frame borrows nothing younger than the slot.
+        if not rvalue_ok:
+            note_detail("decl.rebind_source")
+            raise ThirUnsupported(stmt_reject_reason(stmt))
+        return True
+    if ptr_u is not None and not lc.declaring(stmt.name).rebind_slot:
+        # A union local with no slot of its own keeps the union form's own
+        # admission: its write declares the slot in the write's block, so
+        # every shape it newly took would widen
+        # BUGS.md#union-inline-slot-block-scoped-reseat.
+        return _ptr_union_slot_kind(
+            init, ptr_u, declared, lc, an, _recorded_member(stmt, lc)) \
+            is PtrSlotKind.UNION_RVALUE
+    opt = pointer_repr_optional(unwrap_readonly(unwrap_ref_type(
+        unwrap_send_sync(t))))
+    return (rvalue_ok
+            or _opt_slot_rvalue_shape(init, slot_t, an)
+            or (opt is not None and _opt_storage_field_rvalue(init, opt, an))
+            or (isinstance(init, (TpyCall, TpyMethodCall))
+                and _call_storage_optional_return(init, an) is not None)
+            or (ptr_u is not None and _ptr_union_slot_kind(
+                init, ptr_u, declared, lc, an, _recorded_member(stmt, lc))
+                is PtrSlotKind.UNION_RVALUE))
+
+
+def _fresh_source_read(init: TpyExpr, slot_t: TpyType,
+                       ptr_u: 'UnionType | None', lc: '_LowerCtx',
+                       declared: dict[str, TpyType], loc) -> THIRExpr:
+    """A fresh source read as storage of a rebind's own takes it, by what
+    it is: a union value as itself (the conversion lands a member value),
+    an Optional whole, anything else as a storage sink at the slot's
+    pointee."""
+    an = lc.analyzer
+    if ptr_u is not None:
+        return stamped(_lower_expr(
+            init, lc, declared,
+            use=_ExprUse(result=_ExprResultUse.BORROW_BIND)), lc)
+    src_t = an.get_expr_type(init)
+    if isinstance(unwrap_readonly(unwrap_ref_type(unwrap_send_sync(src_t)))
+                  if src_t is not None else None, OptionalType):
+        return stamped(_lower_expr(
+            init, lc, declared,
+            use=_ExprUse(result=_ExprResultUse.STORAGE, allow_temps=True),
+            allow_whole_optional=True, field_prechecked=True), lc)
+    use = _rebind_rvalue_use(init, slot_t)
+    if isinstance(init, (TpyArrayLiteral, TpyDictLiteral, TpySetLiteral)):
+        # The write flushes the statement's temps ahead of it, as it does a
+        # call source's: a literal's element may need one.
+        use = replace(use, allow_temps=True)
+    return stamped(_lower_storage_value(
+        init, slot_t, lc, declared, loc, use=use), lc)
+
+
+def slot_fill(held_t: TpyType, storage: RebindStorage) -> SlotFill:
+    """How a rebind's storage of its own takes the value it holds, of type
+    `held_t`, where sema's verdict lands it (`storage`): a union value is
+    emplaced (the alternative it holds need not be the new one's), an
+    in-place rebind of the pointee writes through the pointer, a generator
+    or coroutine object (not assignable) is rebuilt, anything else is
+    assigned."""
+    held = unwrap_readonly(held_t)
+    if isinstance(held, UnionType):
+        return SlotFill.EMPLACE
+    if frame_object_slot(held):
+        return SlotFill.REBUILD
+    if (storage is RebindStorage.IN_PLACE
+            and not isinstance(held, OptionalType)):
+        return SlotFill.IN_PLACE
+    return SlotFill.ASSIGN
+
+
+def _fresh_pointer_write(stmt: 'TpyVarDecl | BindingSource',
+                         vtype: 'TpyType | None', ptr_u: 'UnionType | None',
+                         lc: '_LowerCtx', declared: dict[str, TpyType],
+                         loc) -> THIRAssign:
+    """A fresh source's write of a pointer-family local: converted at the
+    local's slot as storage of the write's own holds it (the plan's
+    request), the storage filled as what it holds takes a value
+    (`slot_fill`), the local re-pointed at it."""
+    an = lc.analyzer
+    rec = lc.declaring(stmt.name)
+    t = declared[stmt.name]
+    src = _fresh_source_read(stmt.init, _rebind_slot_target(t, an), ptr_u,
+                             lc, declared, loc)
+    slot = _local_slot(
+        t, BindingForm.POINTER if ptr_u is None
+        else BindingForm.POINTER_UNION, SlotConstruct.ASSIGN, lc,
+        const=rec.const, boundary=binding_boundary(stmt),
+        lifetime=SlotLifetime.REBIND_STORAGE)
+    plan = converted(src, slot, an, render=lc.render_type,
+                     family="reseat." if ptr_u is None else "ptr_union.",
+                     reason=lambda: stmt_reject_reason(stmt))
+    assert plan.storage_request is not None, (
+        f"a fresh write of {stmt.name!r} at {stmt.loc} holds no storage")
+    held_t = unwrap_readonly(plan.storage_request.type)
+    fill = slot_fill(held_t, _rebind_storage(stmt, stmt.name, lc))
+    _witness("reseat.fresh")
+    if isinstance(held_t, UnionType):
+        relift, slot_cpp = SlotLift.VARIANT, _union_storage_val_cpp(held_t)
+        value = plan.expr
+    else:
+        relift = (SlotLift.OPTIONAL if isinstance(held_t, OptionalType)
+                  else SlotLift.ADDRESS)
+        pointee = _rebind_slot_target(held_t, an)
+        slot_cpp = lc.render_type(pointee)
+        value = (plan.expr if fill is SlotFill.IN_PLACE
+                 else _spell_brace(plan.expr, pointee, lc))
+    return THIRAssign(
+        target=THIRName(result_type=vtype, name=stmt.name, loc=loc),
+        value=value,
+        rebind_storage=(RebindStorage.IN_PLACE if fill is SlotFill.IN_PLACE
+                        else RebindStorage.OWN),
+        slot_cpp=slot_cpp, fill=fill, relift=relift,
+        inline_slot=relift is SlotLift.VARIANT and not rec.rebind_slot,
+        loc=loc)
+
+
+def _lower_pointer_write(stmt: 'TpyVarDecl | BindingSource',
+                         vtype: 'TpyType | None', lc: '_LowerCtx',
+                         declared: dict[str, TpyType], loc) -> THIRStmt:
+    """THE write of a pointer-family local in a sync body -- a plain
+    pointer, a pointer-repr Optional, a pointer-variant union -- by every
+    form that writes one (a reassignment, a rebinding walrus, a walrus
+    into a binding declared ahead): a fresh source into storage of its
+    own (`_fresh_pointer_write`), any other converted at the local's slot
+    (`_reseat_convert`)."""
+    t = declared[stmt.name]
+    ptr_u = _eligible_ptr_union_wide(t, lc.analyzer)
+    if (_write_bind_kind(stmt, lc) is BindKind.RVALUE
+            and _fresh_source_admitted(stmt, t, ptr_u, lc, declared)):
+        return _fresh_pointer_write(stmt, vtype, ptr_u, lc, declared, loc)
+    return _reseat_convert(stmt, vtype, lc, declared, loc)
 
 
 def _lower_existing_binding(stmt: 'TpyVarDecl | BindingSource',
@@ -9735,180 +9898,8 @@ def _lower_existing_binding(stmt: 'TpyVarDecl | BindingSource',
                 else None),
             rebuild=frame_object_slot(target_t),
             loc=loc)
-    # A None reseat of a wide-opt POINTER binding nulls the pointer
-    # (`z = nullptr;`) through its conversion -- slot or no slot; checked
-    # before the BRANCH_RVALUE arm, which would misclassify the literal as
-    # a slot-needing rvalue.
-    if (stmt.name in declared and lc.declaring(stmt.name).pointer
-            and isinstance(stmt.init, TpyNoneLiteral)
-            and _optional_ptr_borrow_wide(declared[stmt.name],
-                                          analyzer) is not None):
-        return _reseat_convert(stmt, vtype, lc, declared, loc)
-    # BRANCH_RVALUE reseat: a branch-hoisted `T*` local without an
-    # if-head slot takes an rvalue via the lazily-allocated function-top
-    # slot (`name = &*(__slot_N = <rvalue>);`); lvalue sources fall
-    # through to the pointer reseat arms below. A BORROW-returning
-    # ptr-opt call is `is_rvalue_source`-True but needs NO slot -- it
-    # copies the pointer bare, so it skips to its own row below.
-    if (lc.binding(stmt.name).lazy_rebind_slot
-            and stmt.name in declared
-            and is_rvalue_source(analyzer, stmt.init)
-            and not (isinstance(stmt.init, (TpyCall, TpyMethodCall))
-                     and _optional_ptr_borrow_wide(declared[stmt.name],
-                                                   analyzer) is not None
-                     and _ptr_opt_borrow_call_ret(
-                         stmt.init, analyzer.get_expr_type(stmt.init)))):
-        target_t = declared[stmt.name]
-        slot_t = _rebind_slot_target(target_t, analyzer)
-        if not _rebind_rvalue_source_ok(
-                stmt.init, slot_t, analyzer,
-                frame_roots_ok=_frame_slot_roots_ok(stmt.name, lc)):
-            note_detail("reseat.branch_rvalue_source")
-            raise ThirUnsupported(stmt_reject_reason(stmt))
-        _witness("reseat.branch_rvalue")
-        storage = _rebind_storage(stmt, stmt.name, lc)
-        return THIRPtrLocalRebind(
-            name=stmt.name, kind=PtrSlotKind.BRANCH_RVALUE,
-            value=_slot_fill_value(_lower_storage_value(
-                stmt.init, slot_t, lc, declared, loc,
-                use=_rebind_rvalue_use(stmt.init, slot_t)),
-                slot_t, storage, lc),
-            val_cpp=lc.render_type(slot_t),
-            rebind_storage=storage,
-            rebuild=frame_object_slot(slot_t), loc=loc)
-    # An OPT_STORAGE_CALL-declared name reseats by re-filling ITS slot
-    # and re-lifting (`__slot_1 = make(43); z =
-    # ::tpy::optional_to_ptr(__slot_1);` -- the rebind-slot reuse).
-    # Any other reseat shape rejects: the generic THIRAssign
-    # rebind emit would hijack it into the `&*(__slot = ...)` render.
-    if lc.declaring(stmt.name).opt_storage_call and stmt.name in declared:
-        fi_r = (stmt.init.resolved_function_info
-                if isinstance(stmt.init, (TpyCall, TpyMethodCall))
-                else None)
-        if (fi_r is not None
-                and _call_storage_optional_return(stmt.init, analyzer)
-                is not None):
-            _witness("reseat.opt_storage_call")
-            return THIRPtrLocalRebind(
-                name=stmt.name, kind=PtrSlotKind.OPT_STORAGE_CALL,
-                value=_flush_witness(
-                    "flush.assign",
-                    _lower_expr(stmt.init, lc, declared,
-                                use=_ExprUse(
-                                    result=_ExprResultUse.STORAGE,
-                                    allow_temps=True),
-                                allow_whole_optional=True)),
-                val_cpp=_rebind_slot_cpp(declared[stmt.name], lc),
-                loc=loc)
-        note_detail("reseat.opt_storage_source")
-        raise ThirUnsupported(stmt_reject_reason(stmt))
-    # F2d rebind-slot reseat: a rebind sema stamps as putting an object
-    # of its own into a rebound reference local (`rebind_storage`), or a
-    # branch-first write into a hoisted pointer, which is no rebind and
-    # asks the stamp's question itself. It lowers as a plain value-form
-    # call; emit wraps it as `p = &*(__slot_N = <value>)`. Checked
-    # before the lvalue POINTER reseat -- a rebind-slot local is in both
-    # `pointers` sets.
-    if (lc.declaring(stmt.name).rebind_slot
-            and stmt.name in declared
-            and (stmt.rebind_storage is not None
-                 or (_match._mutable_pointer_hoist(
-                         lc.declaring(stmt.name))
-                     and binds_owned_value(analyzer, stmt.init)))
-            and _eligible_ptr_union_wide(declared[stmt.name],
-                                         lc.analyzer) is None):
-        decl_u = pointer_repr_optional(declared[stmt.name])
-        if decl_u is not None:
-            # OPT_PTR_SLOT reseats: None converts (`p = nullptr;`); an
-            # exact-type F1 rvalue rides THIRAssign's rebind-slot arm
-            # (`p = &*(__slot_N = <rvalue>);`). Lvalue reseats (pointer
-            # copies / optional_to_ptr lifts / address-of) are later rungs.
-            if isinstance(stmt.init, TpyNoneLiteral):
-                return _reseat_convert(stmt, vtype, lc, declared, loc)
-            if _opt_storage_field_rvalue(stmt.init, decl_u, analyzer):
-                # A storage-form Optional FIELD off an rvalue receiver:
-                # the decl-site rebind slot takes the whole optional
-                # INLINE and the pointer lifts off the assignment
-                # (`v = ::tpy::optional_to_ptr(__slot_1 =
-                # make_holder(p).value);`) -- one line, unlike the
-                # OPT_STORAGE_CALL fill-then-lift pair.
-                _witness("reseat.opt_storage_field")
-                return THIRPtrLocalRebind(
-                    name=stmt.name, kind=PtrSlotKind.OPT_FIELD_RVALUE,
-                    value=_lower_expr(
-                        stmt.init, lc, declared,
-                        use=_ExprUse(result=_ExprResultUse.STORAGE,
-                                     allow_temps=True),
-                        allow_whole_optional=True,
-                        field_prechecked=True),
-                    val_cpp=lc.render_type(unwrap_readonly(decl_u.inner)),
-                    loc=loc)
-            if isinstance(stmt.init, (TpyArrayLiteral, TpyDictLiteral,
-                                      TpySetLiteral)):
-                # A container LITERAL at the rebind: an owned rvalue like
-                # the ctor result below, filling the same decl-site rebind
-                # slot (`xs = &*(__slot_N = {1, 2, 3});`) -- the same fill
-                # the first-binding decl arm
-                # (`decl.opt_slot_container_literal`) spells.
-                lit, lit_pointee = _lower_opt_reseat_literal(
-                    stmt, lc, declared)
-                _witness("reseat.opt_container_literal")
-                return THIRAssign(
-                    target=THIRName(result_type=vtype, name=stmt.name,
-                                    loc=loc),
-                    value=lit,
-                    rebind_storage=_rebind_storage(stmt, stmt.name, lc),
-                    slot_cpp=lc.render_type(lit_pointee),
-                    loc=loc)
-            if not (_opt_slot_rvalue_shape(stmt.init, decl_u.inner,
-                                           analyzer)
-                    # `copy(x)` of the slot's own record: the same
-                    # copy-construct rvalue (`&*(__slot_N = Point(p))`).
-                    or copy_construct_source(
-                        stmt.init, analyzer, frozenset())
-                    == unwrap_readonly(decl_u.inner)):
-                note_detail("decl.opt_reseat_source")
-                raise ThirUnsupported(stmt_reject_reason(stmt))
-            _witness("reseat.opt_rvalue")
-            reseat_value = _lower_copy_record(stmt.init, lc, declared,
-                                              loc=loc)
-            if reseat_value is None:
-                # The slot IS the storage sink (`&*(__slot_N = <rvalue>)`),
-                # so the source lowers at STORAGE like its
-                # `reseat.opt_storage_field` sibling -- the default VALUE
-                # use rejects a record-returning marker call here.
-                reseat_value = _lower_expr(
-                    stmt.init, lc, declared,
-                    use=_ExprUse(result=_ExprResultUse.STORAGE,
-                                 allow_temps=True,
-                                 slot_target=decl_u.inner))
-            return THIRAssign(
-                target=THIRName(result_type=vtype, name=stmt.name,
-                                loc=loc),
-                value=reseat_value,
-                rebind_storage=_rebind_storage(stmt, stmt.name, lc),
-                slot_cpp=lc.render_type(unwrap_readonly(decl_u.inner)),
-                loc=loc)
-        if not _rebind_rvalue_source_ok(
-                stmt.init, declared[stmt.name], analyzer,
-                frame_roots_ok=_frame_slot_roots_ok(stmt.name, lc)):
-            note_detail("decl.rebind_source")
-            raise ThirUnsupported(stmt_reject_reason(stmt))
-        storage = _rebind_storage(stmt, stmt.name, lc)
-        return THIRAssign(
-            target=THIRName(result_type=vtype, name=stmt.name,
-                            loc=loc),
-            value=_slot_fill_value(_lower_storage_value(
-                stmt.init, declared[stmt.name], lc, declared, loc,
-                use=_rebind_rvalue_use(stmt.init, declared[stmt.name])),
-                _rebind_slot_target(declared[stmt.name], analyzer),
-                storage, lc),
-            rebind_storage=storage,
-            slot_cpp=_rebind_slot_cpp(declared[stmt.name], lc),
-            rebuild=frame_object_slot(declared[stmt.name]),
-            loc=loc)
-    # An LVALUE reseat of a slot-holding name leaves the slot untouched
-    # and re-points the alias (`p = &(lvalue);`): the pointer reseat below.
+    # Every other write of a pointer local in a sync body is its one write
+    # (`_lower_pointer_write`); a resumable frame's keeps its field arms.
     if lc.declaring(stmt.name).pointer and stmt.name in declared:
         if (lc.declaring(stmt.name).form is BindingForm.DYN
                 and not lc.declaring(stmt.name).coro_frame):
@@ -9937,6 +9928,8 @@ def _lower_existing_binding(stmt: 'TpyVarDecl | BindingSource',
             return THIRPtrLocalRebind(
                 name=stmt.name, kind=PtrSlotKind.DYN_PROTOCOL,
                 value=value, val_cpp=slot_cpp, loc=loc)
+        if not lc.resumable_leaf_mode:
+            return _lower_pointer_write(stmt, vtype, lc, declared, loc)
         reseat_u = pointer_repr_optional(declared[stmt.name])
         if reseat_u is not None:
             # A slotless OPT_PTR_SLOT local (never rvalue-reassigned --
@@ -9948,7 +9941,7 @@ def _lower_existing_binding(stmt: 'TpyVarDecl | BindingSource',
                     and isinstance(stmt.init, (TpyArrayLiteral,
                                                TpyDictLiteral,
                                                TpySetLiteral))):
-                # The frame flavor of `reseat.opt_container_literal`: the
+                # The frame's container-literal reseat: the
                 # literal materializes in the PRESCANNED frame field (an
                 # inline slot dies at the next suspension) and the pointer
                 # field re-points.
@@ -9975,7 +9968,7 @@ def _lower_existing_binding(stmt: 'TpyVarDecl | BindingSource',
             if (lc.resumable_leaf_mode
                     and _opt_storage_field_rvalue(stmt.init, reseat_u,
                                                   analyzer)):
-                # The frame flavor of `reseat.opt_storage_field`: the whole
+                # The frame's stored-Optional-field reseat: the whole
                 # optional lands in the prescanned frame field and the
                 # pointer lifts off it. The sync arm's decl-site slot is an
                 # inline one, which a suspension would outlive.
@@ -10639,40 +10632,12 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                                        loc)
         if node is not None:
             return node
-        # A pointer-variant union local's reseat: a concrete-member rvalue
-        # through a slot (`.emplace` + re-lift), else the slotless value
-        # its declaration binds (`_reseat_convert`).
+        # A pointer-variant union local's reseat: its one write
+        # (`_lower_pointer_write`).
         ptr_u = (_eligible_ptr_union_wide(declared[stmt.name], lc.analyzer)
                  if is_reassign else None)
         if ptr_u is not None and stmt.init is not None:
-            slot_kind = (None if isinstance(stmt.init, TpyNoneLiteral)
-                         or _ptr_union_source_ok(stmt.init, declared,
-                                                 analyzer, ptr_u,
-                                                 allow_field=True)
-                         else _ptr_union_slot_kind(
-                             stmt.init, ptr_u, declared, lc, analyzer,
-                             _recorded_member(stmt, lc)))
-            if slot_kind is PtrSlotKind.UNION_RVALUE:
-                # The rvalue kind through the rebind slot pre-declared at
-                # the decl (`.emplace` + re-lift), or -- when the decl had
-                # no rvalue init and so no slot (`v: A|B|None = None; v =
-                # A(...)`) -- the slotless inline form (a fresh `__slot_N`
-                # declared at the reseat).
-                if lc.declaring(stmt.name).rebind_slot:
-                    _witness("reseat.union_rvalue")
-                    _rk = PtrSlotKind.UNION_RVALUE
-                else:
-                    _witness("reseat.union_inline_slot")
-                    _rk = PtrSlotKind.UNION_INLINE_SLOT
-                return THIRPtrLocalRebind(
-                    name=stmt.name, kind=_rk,
-                    value=land_value(
-                        _lower_expr(stmt.init, lc, declared,
-                                    use=_ExprUse(
-                                        result=_ExprResultUse.BORROW_BIND)),
-                        ptr_u, _recorded_member(stmt, lc), analyzer),
-                    val_cpp=_union_storage_val_cpp(ptr_u), loc=loc)
-            return _reseat_convert(stmt, vtype, lc, declared, loc)
+            return _lower_pointer_write(stmt, vtype, lc, declared, loc)
         decl_tgt = declared.get(stmt.name, vtype)
         if isinstance(stmt.init, TpyStrLiteral) and _eligible_char(decl_tgt):
             # A GLOBAL is pre-seeded into `declared`, so its initializing

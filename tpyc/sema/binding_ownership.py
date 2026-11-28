@@ -79,6 +79,7 @@ from .read_binding import ReadBinding, ReadKind, resolve_read
 
 if TYPE_CHECKING:
     from .context import FunctionTrackingState, SemanticContext
+    from .alias_rebind import BindKind
 
 
 class Acquired(Enum):
@@ -495,6 +496,14 @@ def site_ownership(ctx: 'SemanticContext', site: object,
     handler, a match case)."""
     entry = ctx.site_ownership.get(site)
     return NOT_OWNED if entry is None else entry.get(name, NOT_OWNED)
+
+
+def site_bind_kind(ctx: 'SemanticContext', site: object) -> 'BindKind | None':
+    """What the name binding at `site` (a declaration, an assignment, a
+    walrus) puts in the name's storage -- a fresh object (RVALUE), a borrow
+    of other storage (LVALUE), absence (NONE) -- as sema decided it
+    (`alias_rebind.bind_kind_of`); None for a site sema stamped no kind."""
+    return ctx.site_bind_kinds.get(site)
 
 
 def generator_object(ctx: 'SemanticContext', func: object,

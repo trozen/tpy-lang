@@ -1,12 +1,10 @@
 # A pointer-repr `Optional[T]` local FIRST bound inside a branch, from an
-# optional FIELD read off a dying temporary. The straight-line decl of the same
-# source compiles (`opt_slot_field_rebind`), and so does every REBIND of it
-# inside an `if` / loop / `with` / `try`; only the branch-first decl rejects,
-# because the hoist routes the source through the reseat's rvalue-shape list
-# instead of the slot verdict the straight-line decl took
-# (BUGS.md#branch-first-opt-field-rvalue-source-rejected, which carries the
-# whole sibling table).
+# optional FIELD read off a dying temporary: the whole optional is held in the
+# write's own storage and the pointer lifts off it, as every rebind of the same
+# source does (`opt_slot_field_rebind`). `part_branch`: the other compound
+# statements, over a @nocopy payload (a copy fails the C++ build).
 from tpy import int32, Own
+import part_branch
 
 
 class Point:
@@ -32,7 +30,7 @@ def make_holder(x: int32) -> Own[Holder]:
 def branch_first(x: int32) -> str:
     if x > 1:
         # the subject: the name's FIRST binding, read after the statement
-        p: Point | None = make_holder(x).value  # tpyc: error(/reseat.branch_rvalue_source/)
+        p: Point | None = make_holder(x).value  # tpyc: ok
     else:
         p = None
     return "none" if p is None else p.tag
@@ -40,6 +38,7 @@ def branch_first(x: int32) -> str:
 
 def main() -> None:
     print("branch first:", branch_first(0), branch_first(3))
+    part_branch.main()
 
 
 main()

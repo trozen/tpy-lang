@@ -139,7 +139,7 @@ REPR_FIELDS: tuple[str, ...] = (
     "const_storage_tuple", "borrow_tuple_mixed",
     "tuple_layout", "inline_elems", "const", "const_loop_var",
     "movable", "owned",
-    "optional_storage", "coro_frame", "opt_storage_call",
+    "optional_storage", "coro_frame",
     "iterator_object",
 )
 
@@ -2105,8 +2105,7 @@ def _opt_ptr_slot_decl(site, name, typ, inp: 'PlanInputs', ctx
             and _p._call_storage_optional_return(init, an) is not None
             and _optional_ptr_borrow_wide(vtype, an) is not None):
         return _mk(site, name, typ, F.POINTER, BC.OPT_STORAGE_CALL,
-                   pointer=True,
-                   opt_storage_call=site.storage.pointer)
+                   pointer=True)
     return _mk(site, name, typ, F.POINTER, BC.OPT_PTR, pointer=True,
                rebind_slot=site.storage.pointer)
 

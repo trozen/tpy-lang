@@ -1,0 +1,16 @@
+function 99
+method 5 3
+branch 7
+loop 16 1
+loop 10 1
+comprehension 4 1
+union copy 16 6
+walrus 5 1
+hoisted finally
+hoisted 7
+while head 6 -1
+select 12 1
+select 13 1
+walrus comp 5 1
+literal temps 3 1 1
+union call 3 4

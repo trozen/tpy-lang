@@ -198,14 +198,12 @@ void test_rebind_from_successive_returns() {
     std::optional<P> __slot_1 = ::tpyapp::main::make(41);
     P* z = ::tpy::optional_to_ptr(__slot_1);
     std::optional<P> __slot_2;
-    __slot_2 = ::tpyapp::main::make(43);
-    z = ::tpy::optional_to_ptr(__slot_2);
+    z = ::tpy::optional_to_ptr(__slot_2 = ::tpyapp::main::make(43));
     if ((z != nullptr)) {
         std::cout << z->x << "\n" << ::tpy::check_signals;
     }
     std::optional<P> __slot_3;
-    __slot_3 = ::tpyapp::main::make(-1);
-    z = ::tpy::optional_to_ptr(__slot_3);
+    z = ::tpy::optional_to_ptr(__slot_3 = ::tpyapp::main::make(-1));
     std::cout << ::tpy::print_bool((z == nullptr)) << "\n" << ::tpy::check_signals;
 }
 

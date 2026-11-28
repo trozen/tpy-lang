@@ -446,8 +446,7 @@ _LOWERED: ContextVar[bool] = ContextVar("thir_validate_lowered", default=False)
 
 # The PtrSlotKinds that declare a pointer-variant union rather than a
 # pointer.
-_UNION_SLOT_KINDS = frozenset({PtrSlotKind.UNION_NONE, PtrSlotKind.UNION_RVALUE,
-                               PtrSlotKind.UNION_INLINE_SLOT,
+_UNION_SLOT_KINDS = frozenset({PtrSlotKind.UNION_RVALUE,
                                PtrSlotKind.UNION_ADDR})
 
 

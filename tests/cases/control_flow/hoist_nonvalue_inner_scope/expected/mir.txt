@@ -8,11 +8,11 @@ main::nested_if@114:0: covered (storage: no_proof_required), summary: known
 main::sibling_decl@127:0: covered (storage: no_proof_required), summary: known
 main::post_loop_redecl@143:0: covered (storage: no_proof_required), summary: known
 main::dyn_protocol@157:0: uncovered (missing or inconsistent hoisted binding facts), summary: opaque (missing or inconsistent hoisted binding facts)
-main::optional_both_arms@167:0: uncovered (unsupported optional reseat), summary: opaque (unsupported optional reseat)
+main::optional_both_arms@167:0: covered (storage: no_proof_required), summary: known
 main::optional_slot_loop@181:0: covered (storage: no_proof_required), summary: known
 main::optional_rvalue_init@197:0: covered (storage: no_proof_required), summary: known
 main::optional_list_init@206:0: uncovered (missing alias binding), summary: opaque (missing alias binding)
-main::optional_redecl_post_loop@216:0: uncovered (unsupported optional reseat), summary: opaque (unsupported optional reseat)
+main::optional_redecl_post_loop@216:0: covered (storage: no_proof_required), summary: known
 main::with_body@257:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::try_body@268:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::match_arm@282:0: uncovered (unsupported statement), summary: opaque (unsupported statement)

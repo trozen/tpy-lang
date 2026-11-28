@@ -6,6 +6,7 @@
 import asyncio
 from typing import Callable, Iterator
 from tpy import copy, int32, nocopy, readonly, Own
+import part_generic_branch
 
 
 class P:
@@ -516,6 +517,7 @@ def main() -> None:
         print("own_empty_gen", n)
     ro_copy(d, fb)
     default_in_place()
+    part_generic_branch.main()
 
 
 @nocopy

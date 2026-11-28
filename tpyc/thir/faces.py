@@ -1041,8 +1041,6 @@ THIR_FACES: frozenset[str] = frozenset({
     "reseat.narrow_kill",           # rebind of a NARROWED union subject:
                                     # the narrow dies, the write takes the
                                     # ordinary union reseat
-    "reseat.union_inline_slot",     # slotless union reseat -> fresh
-                                    # __slot_N + to_ptr_variant
     "method.union_property_ret",    # ptr-union property getter call
                                     # at the decl lift's BORROW_BIND
     "method.value_union_property_ret",  # VALUE-union property getter call,
@@ -1100,8 +1098,6 @@ THIR_FACES: frozenset[str] = frozenset({
     "ret.record_copy_ctor",         # `return copy(P(1))` -> the ctor
     "decl.opt_own_param_lift",      # `y = x` off an Own[P|None] param: pure
                                     # lift, `P* y = optional_to_ptr(x);`
-    "reseat.opt_storage_call",      # OPT_STORAGE_CALL reseat re-fills the
-                                    # decl slot and re-lifts the pointer
     "name.func_ref_targs",          # generic fn ref spells the template-args
                                     # suffix (identity<int32_t>)
     "name.async_factory_wrap",      # async-def ref at a Callable slot:
@@ -1765,12 +1761,10 @@ THIR_FACES: frozenset[str] = frozenset({
     # (*p);` (the name lowering's deref render at the alias init).
     "decl.alias_ptr_deref_src",
     "decl.alias_opt_ptr_deref_src",  # proven Optional-ptr source: T& a = (*p)
-    # Rvalue reseat by sema's storage verdict: `(*x) = <rvalue>;` or
-    # `x = &*(__slot_N = <rvalue>);` (THIRAssign's rebind arm).
-    "reseat.opt_rvalue",
-    # ... with a container LITERAL as that rvalue, its element types resolved
-    # against the slot's inner (`xs = &*(__slot_N = {1, 2, 3});`).
-    "reseat.opt_container_literal",
+    # A pointer-family local's fresh source in storage of the write's own
+    # (`x = &*(__slot_N = <rvalue>);`, the whole Optional lifted, a union
+    # emplaced), or through the pointer (`(*x) = <rvalue>;`).
+    "reseat.fresh",
     # Slotless pointer reseat: the source converted at the LOCAL slot
     # (`x = &(h.a);`, `y = ::tpy::optional_to_ptr(h.o);`).
     "reseat.convert",
@@ -1781,9 +1775,6 @@ THIR_FACES: frozenset[str] = frozenset({
     # Ptr-variant union local from a concrete-member lvalue name:
     # `variant<A*, B*> v{&(name)};`.
     "decl.union_addr",
-    # Union rvalue reseat through a slot of the site's own:
-    # `__slot_N.emplace(...); v = ::tpy::to_ptr_variant(*__slot_N);`.
-    "reseat.union_rvalue",
     # A read of a read-only-seeded same-module value global (lowering; the
     # bare-name render shared with locals, so the seed is what distinguishes).
     "name.global_seeded",
@@ -1898,7 +1889,6 @@ THIR_FACES: frozenset[str] = frozenset({
                                     # binds the lowered `T*` ternary bare
     "decl.opt_storage_call",        # Own-declared optional call decl: the
                                     # storage slot + optional_to_ptr lift
-    "reseat.opt_storage_field",     # its INLINE-slot reseat twin
     "decl.opt_storage_field",       # ... and its FIELD-of-rvalue sibling
                                     # (`v = make_holder(p).value`)
     "arg.wide_opt_deref_name",      # narrowed wide ptr-opt name at its
@@ -2028,7 +2018,6 @@ THIR_FACES: frozenset[str] = frozenset({
     "reseat.opt_storage",           # plain assign into an OPTIONAL_STORAGE hoist
     "reseat.opt_storage_comp",      # ... its comprehension source (the whole
                                     # stmt-expr assigns into the optional)
-    "reseat.branch_rvalue",         # lazy-slot rvalue reseat of a branch hoist
     "reseat.rvalue_comp",           # a comprehension source at any slot
                                     # rebind (`&*(__slot_N = ({...}))`)
     "print.hoisted_container_arg",  # ListPrinter((*items)) over a hoisted ptr

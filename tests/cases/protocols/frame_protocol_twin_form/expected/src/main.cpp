@@ -378,8 +378,7 @@ void pointers() {
         orr->n = 9;
     }
     std::optional<R> __slot_2;
-    __slot_2 = ::tpyapp::main::maybe_r(5);
-    orr = ::tpy::optional_to_ptr(__slot_2);
+    orr = ::tpy::optional_to_ptr(__slot_2 = ::tpyapp::main::maybe_r(5));
     ::tpyapp::main::show("optional record", g2);
     ::tpy::Union<R, int32_t> __slot_3 = ::tpyapp::main::pick(2);
     ::tpy::Union<R*, int32_t*> u = ::tpy::to_ptr_variant(__slot_3);

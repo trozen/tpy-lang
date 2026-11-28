@@ -42,7 +42,7 @@ from ..typesys import (NoneType, pointer_trait_cpp, substitute_cpp_ret, Optional
                        unwrap_qualifiers, view_family_for_type)
 from .source import TraitAbi
 from .frame import LeafRole
-from .nodes import (deref_hops_cpp, THIRRebindSlot, THIRStoragePlacement, Form, PrintForm,
+from .nodes import (deref_hops_cpp, SlotFill, SlotLift, THIRRebindSlot, THIRStoragePlacement, Form, PrintForm,
     PtrSlotKind, TruthinessMode, THIRArgTemp, THIRTempRead, THIRInlineTemp, BOUND_SOURCE_READ,
     THIRLent, THIRAssert, THIRAssign, THIRBinOp, THIRChainedCompareStmtExpr,
     THIRDynCast, THIREvalThen,
@@ -1493,8 +1493,6 @@ def binding_write_parts(
         return [f"{tgt} += {_emit_expr(stmt.value, state)}"]
     if isinstance(stmt, THIRPtrLocalRebind):
         name = escape_cpp_name(stmt.name)
-        if stmt.kind is PtrSlotKind.OPT_NONE:
-            return [f"{name} = nullptr"]
         if stmt.kind is PtrSlotKind.FRAME_STORAGE_CALL:
             # The Own-declared optional call's frame-field fill + re-lift
             # (`__ptr_slot_fN = make_opt(3);` then
@@ -1514,23 +1512,6 @@ def binding_write_parts(
             return [_rvalue_reseat_expr(name, value_cpp, state,
                                         rebuild=stmt.rebuild,
                                         frame_slot=stmt.val_cpp)]
-        if stmt.kind is PtrSlotKind.OPT_FIELD_RVALUE:
-            # Storage-form Optional FIELD off an rvalue receiver: the site's
-            # own slot takes the whole optional INLINE and the pointer lifts
-            # off the assignment result, so the optional outlives the
-            # receiver temporary. Always OWN: the field may hold None.
-            value_cpp = _emit_expr(stmt.value, state)
-            slot = _own_slot(state, stmt.own_slot)
-            return [f"{name} = ::tpy::optional_to_ptr({slot} = {value_cpp})"]
-        if stmt.kind is PtrSlotKind.OPT_STORAGE_CALL:
-            # Reseat of an OPT_STORAGE_CALL-declared name: fill the site's
-            # own slot, re-lift the pointer (`__slot_2 = make(43);`
-            # `z = ::tpy::optional_to_ptr(__slot_2);`). Always OWN: the
-            # call may return None.
-            value_cpp = _emit_expr(stmt.value, state)
-            slot = _own_slot(state, stmt.own_slot)
-            return [f"{slot} = {value_cpp}",
-                    f"{name} = ::tpy::optional_to_ptr({slot})"]
         if stmt.kind is PtrSlotKind.DYN_PROTOCOL:
             # @dynamic rebind: a FRESH hoisted optional slot per reseat (a
             # distinct concrete/adapter type per target). `val_cpp` carries
@@ -1584,30 +1565,7 @@ def binding_write_parts(
                                         rebuild=stmt.rebuild,
                                         own_cpp=stmt.own_slot_cpp,
                                         own_slot=stmt.own_slot)]
-        if stmt.kind is PtrSlotKind.BRANCH_RVALUE:
-            # Branch-hoisted rvalue reseat: IN_PLACE writes through the
-            # pointer; OWN fills the slot of its own its predeclaration
-            # declared.
-            val_cpp = _emit_expr(stmt.value, state)
-            return [_rvalue_reseat_expr(name, val_cpp, state,
-                                        rebuild=stmt.rebuild,
-                                        own_cpp=stmt.own_slot_cpp,
-                                        own_slot=stmt.own_slot)]
-        if stmt.kind is PtrSlotKind.UNION_INLINE_SLOT:
-            # The slotless reseat: a FRESH value-variant slot declared at
-            # the reseat line + the lift, for a decl that pre-declared no
-            # rebind slot.
-            val_cpp = _emit_expr(stmt.value, state)
-            slot = (state.assert_local_slot() or state.next_slot())
-            return [f"{stmt.val_cpp} __slot_{slot} = {val_cpp}",
-                    f"{name} = ::tpy::to_ptr_variant(__slot_{slot})"]
-        # PtrSlotKind.UNION_RVALUE -- emplace + re-lift the site's slot.
-        # Always OWN: the pointer variant's current alternative need not
-        # be the new member's type, so there is no in-place write.
-        val_cpp = _emit_expr(stmt.value, state)
-        slot = _own_slot(state, stmt.own_slot)
-        return [f"{slot}.emplace({val_cpp})",
-                f"{name} = ::tpy::to_ptr_variant(*{slot})"]
+        raise THIRCodeGenError(f"unhandled pointer-local write {stmt.kind}")
     # A THIRAssign: target is a THIRName (`x = ...`) or, for F2b, a
     # THIRFieldAccess (`recv.field = ...` / `recv->field = ...`); _emit_expr
     # renders both. An F2d rebind-slot pointer-local reseat reuses its
@@ -1630,6 +1588,8 @@ def binding_write_parts(
                 f"{escape_cpp_name(stmt.target.name)} = "
                 f"{stmt.btuple_opt_cpp}"
                 f"{{{_emit_lent(stmt.btuple_lent, slot, state)}}}"]
+    if stmt.fill is not None:
+        return _fresh_write_parts(stmt, state)
     if stmt.rebind_storage is not None:
         # Rvalue reseat of a pointer-local: sema's alias-rebind verdict
         # picks the storage. IN_PLACE destroys the superseded object
@@ -1663,6 +1623,32 @@ def binding_write_parts(
         parts.append(recv_cpp)
     parts.append(f"{target_cpp} = {value_cpp}")
     return parts
+
+
+def _fresh_write_parts(stmt: 'THIRAssign', state: '_EmitState') -> list[str]:
+    """A pointer-family local's write through storage of its own
+    (`THIRAssign.fill`): the storage takes the value as its fill says, and
+    the local re-points at what it holds (`relift`)."""
+    assert isinstance(stmt.target, THIRName)
+    name = escape_cpp_name(stmt.target.name)
+    value_cpp = _emit_expr(stmt.value, state)
+    if stmt.fill is SlotFill.IN_PLACE:
+        return [f"(*{name}) = {value_cpp}"]
+    if stmt.inline_slot:
+        # Declared at the write, in the write's own block.
+        n = state.assert_local_slot() or state.next_slot()
+        return [f"{stmt.slot_cpp} __slot_{n} = {value_cpp}",
+                f"{name} = ::tpy::to_ptr_variant(__slot_{n})"]
+    slot = _own_slot(state, stmt.own_slot)
+    if stmt.fill is SlotFill.EMPLACE:
+        assert stmt.relift is SlotLift.VARIANT
+        return [f"{slot}.emplace({value_cpp})",
+                f"{name} = ::tpy::to_ptr_variant(*{slot})"]
+    if stmt.relift is SlotLift.OPTIONAL:
+        assert stmt.fill is SlotFill.ASSIGN
+        return [f"{name} = ::tpy::optional_to_ptr({slot} = {value_cpp})"]
+    return [f"{name} = "
+            f"{own_slot_fill(slot, value_cpp, stmt.fill is SlotFill.REBUILD)}"]
 
 
 def _emit_slot_pointer(out: TextIO, indent: str, cpp: str, name: str,
@@ -4533,7 +4519,7 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
             # optional materializes in a slot, the binding lifts the
             # pointer (`std::optional<T> __slot_N = make_some();`
             # `T* s = ::tpy::optional_to_ptr(__slot_N);`). A reseat takes
-            # a slot of its own (the OPT_STORAGE_CALL rebind arm).
+            # a slot of its own (the pointer write's REBIND_STORAGE row).
             init_slot = (state.assert_local_slot() or state.next_slot())
             init_cpp = _emit_expr(stmt.init, state)
             out.write(f"{indent}std::optional<{stmt.cpp_type}> "
