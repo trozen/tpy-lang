@@ -15,7 +15,7 @@ the pytest run.
 
     uv run python scripts/thir_migration/review/binding_shadow.py \\
         [--jobs 4] [-k SUBSTR,...] [--every N] [--examples 5]
-        [--json OUT.json] [--verify-cpp]
+        [--json OUT.json] [--verify-cpp] [--errors] [--extra DIR]
 
 `-k` keeps the cases whose `main.py` path contains any of the
 comma-separated substrings; `--every N` keeps every Nth case; `--examples`
@@ -36,6 +36,14 @@ scope the planner keyed that the walk never entered, and
 `scope_unentered_cfg:<Kind>` one a resumable body's CFG decomposes (its
 leaves enter their own keys).
 The population: records planned, and records per classifier row.
+`form:<label>-><form>` a first declaration or walrus whose form from
+sema's facts (`bindings.local_form`) differs from the form its ladder
+record maps to (`binding_shadow.FORM_OF_CONSTRUCT`); `fresh:...` such a
+binding's reference-typed initializer whose `Source.fresh` differs from
+`is_rvalue_source`; `fresh_only:...` a pointer record whose `fresh_only`
+differs from sema's ownership of the name. `--errors` also runs the
+`error_` cases (those whose sema passes reach the planner); `--extra DIR`
+adds a tpy-examples checkout's entry programs.
 `--verify-cpp` generates every surveyed module twice, with and without the
 shadow check, and reports `cpp_differs` where the C++ is not
 byte-identical.
@@ -56,11 +64,11 @@ LIB = REPO / "lib" / "tpy"
 STDLIB_CASE = "harness/stdlib_render"
 
 
-def corpus() -> tuple[list[Path], int, int]:
+def corpus(errors: bool = False) -> tuple[list[Path], int, int]:
     mains, n_err, n_plugin = [], 0, 0
     for p in sorted((REPO / "tests" / "cases").glob("**/src/main.py")):
         case = p.parent.parent
-        if case.name.startswith("error_"):
+        if case.name.startswith("error_") and not errors:
             n_err += 1
             continue
         plugin = False
@@ -79,6 +87,25 @@ def corpus() -> tuple[list[Path], int, int]:
             continue
         mains.append(p)
     return mains, n_err, n_plugin
+
+
+EXAMPLE_DIRS = ("basics", "tplib", "programs", "landing", "shedskin")
+
+
+def extra_programs(root: Path) -> list[Path]:
+    """The entry programs of a tpy-examples checkout (as
+    scripts/mir_coverage/run.py picks them)."""
+    out: list[Path] = []
+    for sub in EXAMPLE_DIRS:
+        d = root / sub
+        if not d.is_dir():
+            continue
+        if sub in ("programs", "shedskin"):
+            out += sorted(x / f"{x.name}.py" for x in d.iterdir()
+                          if (x / f"{x.name}.py").is_file())
+        else:
+            out += sorted(d.glob("*.py"))
+    return out
 
 
 def _default_int(case: Path) -> str:
@@ -108,11 +135,14 @@ def run_case(path_s: str) -> dict:
     from tpyc.thir.lower import bindings
     path = Path(path_s)
     case = path.parent.parent
-    rel = str(case.relative_to(REPO / "tests" / "cases"))
+    in_corpus = (REPO / "tests" / "cases") in path.parents
+    rel = (str(case.relative_to(REPO / "tests" / "cases")) if in_corpus
+           else "extra:" + str(path))
     res = {"case": rel, "status": "ok", "entries": []}
     bindings.SHADOW_SINK = []
     try:
-        compiler = Compiler(path, default_int=_default_int(case),
+        compiler = Compiler(path, default_int=(_default_int(case)
+                                               if in_corpus else "int32"),
                             lib_dirs=[LIB])
         modules = compiler.compile()
         if any(d.level == DiagnosticLevel.ERROR
@@ -226,15 +256,23 @@ def main() -> None:
                     help="comma-separated path substrings; a case matching "
                          "any of them runs")
     ap.add_argument("--json", default="")
+    ap.add_argument("--errors", action="store_true",
+                    help="also run the error_ cases (those whose sema "
+                         "passes reach the planner)")
+    ap.add_argument("--extra", default="",
+                    help="a directory whose *.py programs run too (e.g. "
+                         "the tpy-examples checkout)")
     ap.add_argument("--verify-cpp", action="store_true",
                     help="also generate each module's C++ with and without "
                          "the shadow check and report any difference")
     args = ap.parse_args()
     global VERIFY_CPP
     VERIFY_CPP = args.verify_cpp
-    mains, n_err, n_plugin = corpus()
+    mains, n_err, n_plugin = corpus(args.errors)
     keys = [k for k in args.k.split(",") if k] or [""]
     mains = [m for m in mains if any(k in str(m) for k in keys)][::args.every]
+    if args.extra:
+        mains += extra_programs(Path(args.extra))
     print(f"corpus: {len(mains)} programs (excluded error_={n_err}, "
           f"plugin={n_plugin}, every={args.every})", flush=True)
     os.environ.setdefault("CCACHE_DISABLE", "1")

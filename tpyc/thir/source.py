@@ -468,6 +468,13 @@ class BindingRepr:
     # A nested def's name: the lowering binds it as a closure local, never
     # in `declared`.
     nested_def: bool = False
+    # Set only under the shadow collector (`binding_shadow.check_records`):
+    # a first declaration's or walrus's form from sema's facts alone
+    # (`bindings.local_form`), compared with `form`, and whether the
+    # binding owns what it holds (`bindings._ownership`), compared with
+    # `fresh_only`.
+    fact_form: 'BindingForm | None' = None
+    fact_owns: bool | None = None
 
     @property
     def label(self) -> str:

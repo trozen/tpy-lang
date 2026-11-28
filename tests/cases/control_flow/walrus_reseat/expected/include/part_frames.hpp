@@ -112,7 +112,8 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_RESUME_2 = 3,
         S_RESUME_3 = 4,
         S_RESUME_4 = 5,
-        S_DONE = 6,
+        S_RESUME_5 = 6,
+        S_DONE = 7,
     };
 
     __gen_gen(::tpyapp::fixtures::H& h)

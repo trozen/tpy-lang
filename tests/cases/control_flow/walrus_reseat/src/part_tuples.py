@@ -64,6 +64,28 @@ def tuple_append() -> None:
     print("tuple_append", l[0][0].n)
 
 
+class OptPair:
+    pair: tuple[A | None, int32]
+    o: A | None
+
+    def __init__(self) -> None:
+        self.pair = (None, 0)
+        self.o = None
+
+
+def opt_element(h: H) -> None:
+    x: A | None = None
+    st = OptPair()
+    # A pointer local rebound as an Optional tuple element: the element
+    # takes the rebound pointer converted to its storage form (the warned
+    # copy a field of a stored tuple makes).
+    st.pair = ((x := h.o), 1)  # tpyc: warning(/copies A \| None into field/)
+    print("opt_element", x is None, st.pair[1])
+    # Its scalar neighbour: an Optional field takes the same conversion.
+    st.o = (x := h.o)  # tpyc: warning(/copies A \| None into field/)
+    print("opt_element", st.o is None)
+
+
 def main() -> None:
     borrow_tuple(H())
     k = own_tuple(H())
@@ -80,3 +102,4 @@ def main() -> None:
     wf[0].n += 1
     print("whole_tuple_finally", wf[0].n, wf[1])
     tuple_append()
+    opt_element(H())

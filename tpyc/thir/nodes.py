@@ -298,6 +298,12 @@ class THIRExpr(THIRNode):
         """The node is a literal value (not `None`)."""
         return False
 
+    @property
+    def is_none_literal(self) -> bool:
+        """The node is the literal `None`: absence, with no evaluation of
+        its own."""
+        return False
+
     def as_member_literal(self, member: TpyType,
                           spell: 'Callable[[int], str]') -> 'THIRExpr | None':
         """This value as an int literal spelled in union member `member`'s
@@ -441,6 +447,10 @@ class THIRLiteral(THIRExpr):
     @property
     def spells_literal(self) -> bool:
         return self.value is not None
+
+    @property
+    def is_none_literal(self) -> bool:
+        return self.value is None
 
     def as_member_literal(self, member: TpyType,
                           spell: 'Callable[[int], str]') -> 'THIRExpr | None':

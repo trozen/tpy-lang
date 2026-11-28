@@ -3,6 +3,7 @@
 #include "tpystd/io_inl.hpp"
 #include "main_inl.hpp"
 #include "tpystd/os_inl.hpp"
+#include "part_field_store_inl.hpp"
 
 namespace tpyapp::main {
 
@@ -1145,6 +1146,7 @@ void else_skipped_by_break() {
 //     alias_call_borrow()
 //     last_use_break()
 //     else_skipped_by_break()
+//     part_field_store.main()
 void main() {
     ::tpyapp::main::for_break();
     ::tpyapp::main::while_break();
@@ -1200,6 +1202,7 @@ void main() {
     ::tpyapp::main::alias_call_borrow();
     ::tpyapp::main::last_use_break();
     ::tpyapp::main::else_skipped_by_break();
+    ::tpyapp::part_field_store::main();
 }
 
 // # A consume that a `break`, a `continue`, a zero-trip loop or a `return` /
@@ -1208,6 +1211,8 @@ void main() {
 // # The copies are the documented Own[T] divergence; `take` does not mutate what
 // # it receives, so the output matches CPython, and a moved-from P prints 0.
 // import asyncio
+//
+// import part_field_store
 //
 // SINK = Sink()
 //

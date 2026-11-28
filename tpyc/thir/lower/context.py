@@ -599,6 +599,10 @@ class SlotConstruct(Enum):
     `operator=`."""
     # A ctor member-init `f(v)`.
     DIRECT_INIT = auto()
+    # A declaration's copy-initialization `T x = v`: no explicit
+    # constructor takes the source (an owned buffer's from its view does
+    # not), unlike `f(v)` or `x.emplace(v)`.
+    COPY_INIT = auto()
     # `this->f = v` / `recv.f = v`.
     ASSIGN = auto()
     PASS = auto()

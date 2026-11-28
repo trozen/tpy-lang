@@ -11,3 +11,5 @@ part_truthy_cond.py:48: warning: copies list[int32] into owned storage; use copy
 part_truthy_cond.py:57: warning: copies list[int32] into owned storage; use copy() to make this explicit
 part_truthy_cond.py:83: warning: copies list[int32] into owned storage; use copy() to make this explicit
 part_truthy_cond.py:97: warning: copies list[int32] into owned storage; use copy() to make this explicit
+part_tuples.py:82: warning: copies A | None into field (tuple element 0); use copy() to make this explicit ('x' is bound to existing storage at line 82)
+part_tuples.py:85: warning: copies A | None into field; use copy() to make this explicit

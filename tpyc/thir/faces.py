@@ -1765,8 +1765,6 @@ THIR_FACES: frozenset[str] = frozenset({
     # (*p);` (the name lowering's deref render at the alias init).
     "decl.alias_ptr_deref_src",
     "decl.alias_opt_ptr_deref_src",  # proven Optional-ptr source: T& a = (*p)
-    # Reseat of a slot-hoist Optional local to None: `x = nullptr;`.
-    "reseat.opt_none",
     # Rvalue reseat by sema's storage verdict: `(*x) = <rvalue>;` or
     # `x = &*(__slot_N = <rvalue>);` (THIRAssign's rebind arm).
     "reseat.opt_rvalue",

@@ -6,6 +6,7 @@
 import asyncio
 from typing import Iterator
 from tpy import int32, Own
+import part_field_store
 
 
 class P:
@@ -532,6 +533,7 @@ def main() -> None:
     alias_call_borrow()
     last_use_break()
     else_skipped_by_break()
+    part_field_store.main()
 
 
 main()

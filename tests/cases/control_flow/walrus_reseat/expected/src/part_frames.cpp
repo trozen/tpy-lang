@@ -12,27 +12,31 @@ namespace tpyapp::part_frames {
 //     x = h.a
 //     # Generator frame: a record field.
 //     print("gen", (x := h.b).n)  # tpyc: ok
-//     yield 0                                                 # -> S_RESUME_0
+//     yield 0                                                        # -> S_RESUME_0
 //     x.n += 10
 //     print("gen", h.a.n, h.b.n)
 //     # An element.
 //     print("gen", (x := h.xs[1]).n)  # tpyc: ok
-//     yield 0                                                 # -> S_RESUME_1
+//     yield 0                                                        # -> S_RESUME_1
 //     x.n += 10
 //     print("gen", h.xs[1].n)
 //     o = h.o
 //     # An Optional field.
 //     if (o := h.b) is not None:  # tpyc: ok
 //         o.n += 100
-//     yield 0                                                 # -> S_RESUME_2
+//     yield 0                                                        # -> S_RESUME_2
 //     print("gen", h.b.n)
+//     # The Optional reset to None, its absence the walrus's value.
+//     print("gen", (o := None) is None)  # tpyc: ok
+//     yield 0                                                        # -> S_RESUME_3
+//     print("gen", o is None)
 //     t = (1, 2)
 //     # A value tuple.
 //     print("gen", (t := (3, 4))[0])  # tpyc: ok
-//     yield t[1]                                              # -> S_RESUME_3
+//     yield t[1]                                                     # -> S_RESUME_4
 //     y = h.a
 //     # A yielded value, lowered outside the frame's leaves.
-//     yield (y := h.xs[0]).n  # tpyc: ok                      # -> S_RESUME_4
+//     yield (y := h.xs[0]).n  # tpyc: ok                             # -> S_RESUME_5
 //     y.n += 10
 //     print("gen", h.xs[0].n)
 std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
@@ -63,17 +67,23 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
     }
     case S_RESUME_2: {  // after: yield 0
         std::cout << "gen" << " " << h.b.n << "\n" << ::tpy::check_signals;
+        std::cout << "gen" << " " << ::tpy::print_bool(((o = nullptr, o) == nullptr)) << "\n" << ::tpy::check_signals;
+        __state = S_RESUME_3;
+        return 0;
+    }
+    case S_RESUME_3: {  // after: yield 0
+        std::cout << "gen" << " " << ::tpy::print_bool((o == nullptr)) << "\n" << ::tpy::check_signals;
         t = std::tuple<int32_t, int32_t>{1, 2};
         std::cout << "gen" << " " << std::get<0>((t = std::tuple<int32_t, int32_t>{3, 4})) << "\n" << ::tpy::check_signals;
-        __state = S_RESUME_3;
+        __state = S_RESUME_4;
         return std::get<1>(t);
     }
-    case S_RESUME_3: {  // after: yield t[1]
+    case S_RESUME_4: {  // after: yield t[1]
         y = &(h.a);
-        __state = S_RESUME_4;
+        __state = S_RESUME_5;
         return (y = &(::tpy::__getitem__(h.xs, 0)), y)->n;
     }
-    case S_RESUME_4: {  // after: yield (y := h.xs[0]).n  # tpyc: ok
+    case S_RESUME_5: {  // after: yield (y := h.xs[0]).n  # tpyc: ok
         y->n = ::tpy::add_check<int32_t>(y->n, 10);
         std::cout << "gen" << " " << ::tpy::__getitem__(h.xs, 0).n << "\n" << ::tpy::check_signals;
         __state = S_DONE;

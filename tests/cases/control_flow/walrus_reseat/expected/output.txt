@@ -70,6 +70,9 @@ gen yield 0
 gen 14
 gen yield 0
 gen 112
+gen True
+gen yield 0
+gen True
 gen 3
 gen yield 4
 gen yield 3
@@ -123,6 +126,8 @@ whole_tuple_return 12 7
 whole_tuple_finally 100 7
 tuple_append 1
 tuple_append 12
+opt_element False 1
+opt_element False
 once in True 1 1
 once or 2 2 2
 once chain True 3 3

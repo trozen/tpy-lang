@@ -857,6 +857,10 @@ def classify_binding(site: _Site, name: str, typ: TpyType | None,
     rec = with_movable(rec, own)
     if _owns_object(site, name, typ, rec, inp):
         rec = replace(rec, owns=True)
+    if SHADOW_SINK is not None:
+        rec = replace(rec, fact_owns=bool(own))
+        if site.kind in FORM_SITES:
+            rec = replace(rec, fact_form=local_form(site, name, typ, inp))
     return rec
 
 
@@ -2105,6 +2109,143 @@ def _opt_ptr_slot_decl(site, name, typ, inp: 'PlanInputs', ctx
                    opt_storage_call=site.storage.pointer)
     return _mk(site, name, typ, F.POINTER, BC.OPT_PTR, pointer=True,
                rebind_slot=site.storage.pointer)
+
+
+# --- the form fact ------------------------------------------------------------
+
+# The sites whose form `local_form` computes: a first declaration and a
+# walrus first binding.
+FORM_SITES = frozenset({"decl", "walrus"})
+
+
+def local_form(site: '_Site', name: str, typ: 'TpyType | None',
+               inp: 'PlanInputs') -> F:
+    """Where a first declaration's or a walrus first binding's name lives,
+    from facts sema decided apart from its initializer's shape: the
+    declared type, what the binding owns (`site.ownership`), the storage
+    policy's verdict (`site.storage`), the prescan, the frame and the
+    statement's error-return unwrap. How the initializer reaches that form
+    is its conversion's."""
+    from . import statements as _st
+    an = inp.analyzer
+    fn = site.func or inp.func
+    walrus = site.kind == "walrus"
+    t = _p.walrus_value_type(site.node, an) if walrus else typ
+    if not isinstance(t, TpyType):
+        return F.NONE if walrus else F.VALUE
+    resumable = fn.is_generator or fn.is_async
+    storage = site.storage
+    own = site.ownership
+    u = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
+    if not walrus and site.init is None:
+        # An annotation-only declaration: a default-constructed slot of the
+        # try-hoist family, else the null pointer of a pointer-repr
+        # Optional, else the object.
+        hoist_slot = _try_hoist_type_ok(t, an)
+        if pointer_repr_optional(t) is not None and not hoist_slot:
+            return F.POINTER
+        if hoist_slot and _declared_value_opt_kind(t, an) is not None:
+            return F.VALUE_OPT
+        return F.VALUE
+    if (not walrus and not resumable
+            and name in an.function_closed_frames.get(fn, ())
+            and isinstance(peel_binding(unwrap_ref_type(t)),
+                           ConcreteGenType)):
+        return F.OWNED_SLOT
+    if _open_result_pointer(site, name, t, inp):
+        return F.POINTER
+    # The statement unwraps an `@error_return` callee's result (sema's
+    # resolution of the call): the binding is declared before the error
+    # check and written on success, so a borrowed result is a pointer, as
+    # is a rebound record's.
+    er_fi = None if walrus else _st._error_return_stmt_fi(site.init, an)
+    if er_fi is not None:
+        if call_returns_cpp_ref(an, er_fi):
+            return F.POINTER
+        bare = (unwrap_readonly(unwrap_ref_type(er_fi.return_type))
+                if isinstance(er_fi.return_type, TpyType) else None)
+        inner = bare.wrapped if isinstance(bare, OwnType) else bare
+        return (F.POINTER if (storage.pointer and _p._f1_record(inner, an)
+                              and is_plain_nonvalue(inner)
+                              and not resumable)
+                else F.VALUE)
+    if is_dyn_base_local(t):
+        return F.DYN
+    if pointer_repr_optional(t) is not None:
+        return F.POINTER
+    if _p._optional_borrow_tuple(t, an) is not None:
+        return F.OPT_BORROW_TUPLE
+    if (_declared_value_opt_kind(t, an) is not None
+            or _value_opt_record(t) is not None):
+        return F.VALUE_OPT
+    if (isinstance(u, OptionalType) and own
+            and _p.record_like(_unwrap_own(unwrap_readonly(u.inner)), an)):
+        # An owned storage `std::optional<T>` of a record whose Optional
+        # is not pointer-repr.
+        return F.VALUE_OPT
+    if _p._eligible_ptr_union_wide(t, an) is not None:
+        return F.POINTER_UNION
+    if not walrus and site.node in an.ctx.val_or_ref_decls:
+        # A declaration binding a call's `val_or_ref_t<T>` result itself.
+        return F.VALUE
+    if isinstance(u, TupleType):
+        form = _tuple_local_form(u, name, own, inp, site)
+        # A walrus declares its target ahead of the expression: an owned
+        # tuple waits in a slot of its own.
+        return (F.OWNED_SLOT if walrus and form is F.STORAGE_TUPLE
+                else form)
+    if is_plain_nonvalue(t):
+        if storage.pointer or storage.hoisted:
+            return F.POINTER
+        if walrus:
+            return F.OWNED_SLOT if own else F.POINTER
+        return F.VALUE if own else F.REFERENCE
+    return F.VALUE
+
+
+def _tuple_local_form(tt: TupleType, name: str, own: BindingOwnership,
+                      inp: 'PlanInputs', site: '_Site') -> F:
+    """A tuple local's form: a tuple holding a reference leaf (at any
+    depth, an open `T` proxy included) is held in storage where the
+    binding owns every such leaf and is never rebound, else in the borrow
+    form; any other tuple is the object. An open-`T` tuple whose borrow
+    form could copy, or that an escaping closure captures, is the storage
+    copy it compiles to at a value `T`."""
+    an, pre = inp.analyzer, inp.prescan
+    fn = site.func or inp.func
+    if (_p._open_t_tuple_slot(tt, an) is not None
+            and _p._value_bounded_tuple_slot(tt, an) is None
+            and (not tt.has_copy_free_borrow_form()
+                 or name in an.function_escaping_captured_locals.get(
+                     fn, ()))):
+        return F.VALUE
+    refs = _reference_leaf_paths(tt, (), an)
+    if not refs and _p._binding_form_tuple(tt, an) is None:
+        return F.STORAGE_TUPLE if (tt.has_nested_own_element()
+                                   and name not in pre.reassigned) \
+            else F.VALUE
+    if name in pre.reassigned:
+        return F.BORROW_TUPLE
+    if refs and own.owns(tt, refs):
+        return F.STORAGE_TUPLE
+    return F.BORROW_TUPLE
+
+
+def _reference_leaf_paths(tt: TupleType, at: tuple[int, ...],
+                          an: 'SemanticAnalyzer') -> list[tuple[int, ...]]:
+    """The paths of `tt`'s elements whose borrow form is a pointer (or an
+    open `T`'s `val_or_ptr_t`, or a wrapper union's reference), nested
+    tuples walked."""
+    out: list[tuple[int, ...]] = []
+    for i, et in enumerate(tt.element_types):
+        bare = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(et)))
+        if isinstance(bare, TupleType):
+            out += _reference_leaf_paths(bare, at + (i,), an)
+        elif (TupleType._element_is_pointer_repr(et)
+              or TupleType._element_is_val_or_ptr(et)
+              or _p._wrapper_union_like(bare, an) is not None):
+            out.append(at + (i,))
+    return out
 
 
 def _declared_const(rec: BindingRepr, an) -> bool:
@@ -4044,6 +4185,9 @@ def install(lc, table: BindingTable) -> None:
         sink.append(("_stat:records", "", "", "", ""))
         sink.append(("_row:" + rec.label + "".join(
             "+" + r.value for r in rec.refinements), "", "", "", ""))
+    # binding_shadow imports this module.
+    from . import binding_shadow
+    binding_shadow.check_records(lc, table)
 
 
 def enter(lc, key) -> None:

@@ -82,7 +82,7 @@ from ..nodes import (
     THIRMatchBinding,
     THIRSubscript,
 )
-from .convert import to_local
+from .convert import converted, local_slot
 from .predicates import (
     _call_lends_held_storage,
     _tuple_opt_elem_subscript,
@@ -2582,8 +2582,9 @@ def _lower_optional_subject(stmt: TpyMatch, lc: _LowerCtx,
         # optional), bound by value -- the pointer, never the object.
         _witness("match.optional_subject_lift")
         elem = _lower_subscript_source(stmt.subject, lc, declared)
-        return to_local(elem, pointer_repr_optional(stmt.subject_type),
-                        BindingForm.POINTER, lc.analyzer), False
+        return converted(elem, local_slot(
+            pointer_repr_optional(stmt.subject_type), BindingForm.POINTER,
+            lc.analyzer), lc.analyzer).expr, False
     # An Optional-typed intermediate link rejects inside the source lift
     # (`field.opt_receiver` / `subscript.opt_receiver` -- such a link needs a
     # None check the lift's prechecked recursion does not emit).

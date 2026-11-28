@@ -126,7 +126,7 @@ void composed(N& a, std::optional<::tpy::BigInt> opt) {
     N& b = a;
     M& t = b.inner;
     if ((t.v.has_value())) {
-        a.inner.v = opt;
+        a.inner.v = std::move(opt);
         std::optional<::tpy::BigInt> y = t.v;
         std::cout << "composed:" << " " << ::tpy::print_optional_val(y) << "\n" << ::tpy::check_signals;
     }
@@ -300,7 +300,7 @@ void direct(N& a) {
 //         print("store_optional:", y)
 void store_optional(N& a, std::optional<::tpy::BigInt> opt) {
     if ((a.v.has_value())) {
-        a.v = opt;
+        a.v = std::move(opt);
         std::optional<::tpy::BigInt> y = a.v;
         std::cout << "store_optional:" << " " << ::tpy::print_optional_val(y) << "\n" << ::tpy::check_signals;
     }

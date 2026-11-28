@@ -173,7 +173,7 @@ void opt_opt(::tpyapp::fixtures::H& h) {
 //     print("opt_none", x is None)
 void opt_none(::tpyapp::fixtures::H& h) {
     ::tpyapp::fixtures::A* x = ::tpy::optional_to_ptr(h.o);
-    std::cout << "opt_none" << " " << ::tpy::print_bool(((x = nullptr) == nullptr)) << "\n" << ::tpy::check_signals;
+    std::cout << "opt_none" << " " << ::tpy::print_bool(((x = nullptr, x) == nullptr)) << "\n" << ::tpy::check_signals;
     std::cout << "opt_none" << " " << ::tpy::print_bool((x == nullptr)) << "\n" << ::tpy::check_signals;
 }
 

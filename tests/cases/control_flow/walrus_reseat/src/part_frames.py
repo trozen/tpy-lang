@@ -25,6 +25,10 @@ def gen(h: H) -> Iterator[int32]:
         o.n += 100
     yield 0
     print("gen", h.b.n)
+    # The Optional reset to None, its absence the walrus's value.
+    print("gen", (o := None) is None)  # tpyc: ok
+    yield 0
+    print("gen", o is None)
     t = (1, 2)
     # A value tuple.
     print("gen", (t := (3, 4))[0])  # tpyc: ok

@@ -19,7 +19,7 @@ Copy warnings are sema's; the conversion emits none. A refusal is a
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import Iterable
+from typing import Callable, Iterable
 from enum import Enum, auto
 
 from ...sema.alias_rebind import (bare_tuple, is_reference_leaf, leaves_at,
@@ -85,7 +85,7 @@ from ..nodes import (
     BOUND_SOURCE_READ,
     THIRTupleLiteral,
 )
-from ..reject import ThirUnsupported, internal_error
+from ..reject import ThirUnsupported, internal_error, note_detail
 from ..source import (BindingForm, BindingRepr, Held, MoveRow, Source,
                       TraitAbi, copy_permitted, path_permitted,
                       tuple_elems)
@@ -141,6 +141,9 @@ class Plan:
     # leaf authorizes -- each as its path in the converted read and the
     # type it lands in (`_copy_permitted` checks them).
     copied: tuple[tuple[ElemPath, TpyType], ...] = ()
+    # The plan takes the address of the object the source names (`&(x)`):
+    # a pointer slot's write of an lvalue (`PtrSlotKind.PTR_ADDR`).
+    address_of: bool = False
 
 
 def held_object_type(expr: THIRExpr, slot_t: TpyType, types) -> TpyType:
@@ -196,6 +199,13 @@ def _lendable(s: Source) -> bool:
     not to die with the statement. The address of a value that dies with
     it -- or whose lifetime nothing states -- would dangle."""
     return s.temporary is False and s.held in _DURABLE_HELD
+
+
+def _name_move_takes(expr: THIRExpr, value_t: 'TpyType | None') -> bool:
+    """Whether moving the name `expr` reads hands its storage over: the
+    name itself, not a conversion of it (which builds a fresh value no move
+    steals), nor a view (whose move is its copy)."""
+    return expr.uncoerced is expr and not holds_borrowing_view(value_t)
 
 
 def _statement_fresh(s: Source) -> bool:
@@ -366,17 +376,30 @@ def _binds(slot_t: TpyType, rt: 'TpyType | None', types) -> bool:
 
 def _to_pointer(expr: THIRExpr, s: Source, st: TpyType,
                 rt: 'TpyType | None', types, *,
-                const: bool = False, call: bool = False,
+                const: bool = False,
+                lifetime: SlotLifetime = SlotLifetime.NONE,
                 member: 'TpyType | None' = None) -> Plan | Refuse:
     """A pointer slot (`T*`): a pointer-repr Optional's, or a plain
     record's. A pointer-repr Optional read in storage form (the
     `std::optional<T>` a field holds) lifts to the borrow form; already in
     borrow form (a `T*` binding, a call handing one back) it passes. A
     `T` lvalue is borrowed by address, unless its read already is the raw
-    pointer; an explicit `Ptr[T]` is the pointer itself."""
+    pointer; an explicit `Ptr[T]` is the pointer itself. A source the slot
+    may not point into is held for a call's parameter (its `lifetime`,
+    `FULL_EXPRESSION`) and refused elsewhere; a parameter spells its own
+    lift and address."""
+    if isinstance(rt, NoneType) and expr.is_none_literal:
+        # Absence: the null pointer -- the pointer variant's monostate
+        # member. Only the literal: any other None-typed read has an
+        # evaluation of its own to keep.
+        return Plan(THIRLiteral(
+            result_type=st, value=None,
+            form=(Form.STORAGE if isinstance(st, UnionType)
+                  else Form.BORROW), loc=expr.loc), Effect.PASS)
     if isinstance(st, UnionType):
         return _to_pointer_variant(expr, s, st, rt, types, const=const,
-                                   call=call, member=member)
+                                   lifetime=lifetime, member=member)
+    call = lifetime is SlotLifetime.FULL_EXPRESSION
     record_slot = not isinstance(st, OptionalType)
     if record_slot:
         # A plain record's pointer is its Optional's borrow form (`T*`).
@@ -428,7 +451,8 @@ def _to_pointer(expr: THIRExpr, s: Source, st: TpyType,
         # The address of the stored object (`&(x)`).
         return Plan(THIRFormConvert(result_type=pointee, value=expr,
                                     form=Form.BORROW, is_const=const,
-                                    loc=expr.loc), Effect.LIFT)
+                                    loc=expr.loc), Effect.LIFT,
+                    address_of=True)
     return Plan(THIROptionalPtrArg(result_type=st, form=Form.BORROW,
                                    value=expr, addr_of=True, loc=expr.loc),
                 Effect.LIFT)
@@ -437,7 +461,7 @@ def _to_pointer(expr: THIRExpr, s: Source, st: TpyType,
 def _to_pointer_variant(expr: THIRExpr, s: Source, st: UnionType,
                         rt: 'TpyType | None', types, *,
                         const: bool = False,
-                        call: bool = False,
+                        lifetime: SlotLifetime = SlotLifetime.NONE,
                         member: 'TpyType | None' = None) -> Plan | Refuse:
     """A pointer-variant union slot (`Union<A*, B*>`). The union's own
     value read in storage form (a `Union<A, B>` field) lifts to the
@@ -446,6 +470,7 @@ def _to_pointer_variant(expr: THIRExpr, s: Source, st: UnionType,
     implicitly). A member's object is borrowed by address, as the
     pointer-repr Optional's pointee is; a parameter spells the variant it
     builds, since an overloaded or template callee deduces from it."""
+    call = lifetime is SlotLifetime.FULL_EXPRESSION
     under = expr.uncoerced
     under_t = _bare(under.result_type)
     if under is not expr and (under.spells_literal or (
@@ -1078,13 +1103,14 @@ def _lift_renders(member_t: TpyType, rt: 'TpyType | None',
 def _view_copied_owner(t: TpyType, construct: SlotConstruct,
                        types) -> 'TpyType | None':
     """The owned type a VALUE slot holds when its construction takes no
-    implicit conversion from its own view: a copy-initialized result or
-    parameter takes none from any owned buffer passed as a view (the view
-    constructor is explicit), an assignment none where
+    implicit conversion from its own view: a copy-initialized result,
+    parameter or declaration takes none from any owned buffer passed as a
+    view (the view constructor is explicit), an assignment none where
     `TypeDef.owned_from_view_explicit`."""
     t = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
     t = _resolve_pending_view(t, types) or t
-    if construct in (SlotConstruct.RETURN, SlotConstruct.PASS):
+    if construct in (SlotConstruct.RETURN, SlotConstruct.PASS,
+                     SlotConstruct.COPY_INIT):
         # Copy-initialized, as a parameter is.
         return t if has_view_param_form(t) else None
     return t if owned_from_view_explicit(t) else None
@@ -1209,15 +1235,18 @@ def _direct_return_handoff(node: 'THIRFormConvert | None', expr: THIRExpr,
 
 
 def open_param_result(expr: THIRExpr, slot: Slot,
-                      member: 'TpyType | None' = None) -> 'Plan | None':
+                      member: 'TpyType | None' = None, *,
+                      sink: OpenTSink = OpenTSink.STORAGE
+                      ) -> 'Plan | None':
     """A result handed the bare read of an open-`T` PARAM, held in its
     parameter form (`param_val_or_ref_t<T>`, a view at a view-family
     instantiation) whatever `T`'s bound: an open-`T` result
     (`val_or_ref_t<T>`) takes `param_to_return<T>`, which owns at a
     value-typed `T` and passes a reference-typed one through; an open-`T`
     member of a storage result (`T | None` as `std::optional<T>`) builds
-    its storage form, `param_to_storage<T>`. Only a bare open-`T` param
-    (not `Own[T]`) is that read."""
+    its storage form, `param_to_storage<T>` -- or, at the `sink` of an
+    assignment, hands the read to it (`param_to_assign<T>`). Only a bare
+    open-`T` param (not `Own[T]`) is that read."""
     if (expr.source is not None and expr.source.open_result
             and expr.source.id_read
             and slot.construct is SlotConstruct.RETURN):
@@ -1234,7 +1263,7 @@ def open_param_result(expr: THIRExpr, slot: Slot,
                 if node is not None else None)
     if isinstance(member, TypeParamRef):
         node = _direct_return_handoff(
-            open_param_convert(expr, member, OpenTSink.STORAGE), expr, slot)
+            open_param_convert(expr, member, sink), expr, slot)
         return (Plan(node, Effect.COPY, copied=tuple(leaves_at(member, ())))
                 if node is not None else None)
     return None
@@ -1668,14 +1697,15 @@ def param_tuple_slot(t: TpyType, types, *, const: bool = False,
     return replace(slot, retained=retained)
 
 
-def to_local(expr: THIRExpr, t: TpyType, form: BindingForm, types, *,
-             const: bool = False) -> THIRExpr:
-    """`expr` converted into a local of type `t` held in its binding's
-    `form` (`const`: the binding is const), as its declaration or
-    reseat writes it."""
-    return converted(expr, slot_for(t, SlotPosition.LOCAL, types,
-                                    construct=SlotConstruct.ASSIGN,
-                                    form=form, result_const=const), types)
+def local_slot(t: TpyType, form: BindingForm, types, *,
+               construct: SlotConstruct = SlotConstruct.ASSIGN,
+               const: bool = False) -> Slot:
+    """The slot of a local of type `t` held in its binding's `form`
+    (`const`: the binding is const), written by `construct`."""
+    slot = slot_for(t, SlotPosition.LOCAL, types, construct=construct,
+                    form=form, result_const=const)
+    assert slot is not None
+    return slot
 
 
 def store_slot(t: TpyType, types) -> Slot:
@@ -1688,14 +1718,27 @@ def store_slot(t: TpyType, types) -> Slot:
 
 
 def converted(expr: THIRExpr, slot: Slot, types, *,
-              explicit_copy: bool = False) -> THIRExpr:
-    """`expr` as `slot` takes it (`convert`); a pair with no conversion
-    rejects under the tuple family (`tuple.<key>`)."""
+              explicit_copy: bool = False,
+              render: 'Callable[[TpyType], str] | None' = None,
+              family: str = "tuple.",
+              reason: 'Callable[[], str] | None' = None,
+              loc=None) -> Plan:
+    """THE convert-or-refuse wrapper: `expr` as `slot` takes it
+    (`convert`), the type its construction builds spelled by the sink's
+    `render` (`spelled`). A pair with no conversion rejects: under
+    `family` + the refusal's key, or -- where the site names its
+    statement's `reason` -- as that reason, the key noted under `family`
+    (`stmt_reject_reason` reads it)."""
     plan = convert(expr, slot, types, explicit_copy=explicit_copy)
     if isinstance(plan, Refuse):
-        raise ThirUnsupported("tuple." + plan.key, loc=expr.loc,
-                              message=plan.message)
-    return plan.expr
+        if reason is None:
+            raise ThirUnsupported(family + plan.key, loc=expr.loc,
+                                  message=plan.message)
+        note_detail(family + plan.key)
+        raise ThirUnsupported(reason(), loc=loc, message=plan.message)
+    if render is None:
+        return plan
+    return replace(plan, expr=spelled(plan, render))
 
 
 def _storage_lift(value: THIRExpr, member: TpyType, *, move: bool = False,
@@ -2047,9 +2090,7 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
                             held=owner))
         # A value slot's own construction / assignment takes the source as
         # it renders (an owned string assigns from a view), except an owned
-        # buffer whose storage takes no view. A body write copies a
-        # value-typed name even where it is movable; a member-init moves an
-        # `Own` name.
+        # buffer whose storage takes no view.
         owned = view_to_owned(expr, slot, types)
         if owned is not None:
             return owned
@@ -2060,7 +2101,13 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
             # param-form read as the storage it builds
             # (`param_to_storage<T>`), and a borrow of an existing `T` (a
             # loop variable over a vararg pack) as its copy.
-            lifted = open_param_result(expr, slot, open_t)
+            # An assignment hands the read to the storage's own assignment
+            # (`param_to_assign<T>`), which reuses what it holds.
+            lifted = open_param_result(
+                expr, slot, open_t,
+                sink=(OpenTSink.ASSIGN
+                      if slot.construct is SlotConstruct.ASSIGN
+                      else OpenTSink.STORAGE))
             if lifted is not None:
                 return lifted
             if s.held is Held.BORROWED and not under.movable:
@@ -2076,8 +2123,10 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
                 and not lands_in_indirection(st, value_t)
                 and (direct or (slot.construct is SlotConstruct.RETURN
                                 and not implicit)
-                     or (slot.construct is SlotConstruct.ASSIGN
-                         and not under.id_read)
+                     or (slot.construct in (SlotConstruct.ASSIGN,
+                                            SlotConstruct.COPY_INIT)
+                         and (not under.id_read
+                              or _name_move_takes(expr, value_t)))
                      or (slot.construct is SlotConstruct.PASS
                          and slot.representation
                          is Representation.STORAGE
@@ -2087,8 +2136,9 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
             # The frame's own value at its last use moves. A return moves
             # an id-expression implicitly, so only a read it does not move
             # (a consuming method's `(*this)`, a staged result) is moved
-            # out explicitly. An assignment moves a value that is no name (an
-            # element its read owns), an argument held as its
+            # out explicitly. An assignment or a declaration moves a value
+            # that is no name (an element its read owns) and a name at its
+            # last use whose storage the move takes, an argument held as its
             # own storage (an owned tuple parameter's element) what it is
             # handed. A slot whose member only refers to the source (a
             # `Ptr`, a view) takes its address and consumes nothing. A
@@ -2192,7 +2242,7 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
             # An open Optional's trait at a reference-typed (or still open)
             # `T` is its borrow form: a pointer at the caller's object.
             return _to_pointer(expr, s, st, rt_whole, types,
-                               const=slot.const, call=True)
+                               const=slot.const, lifetime=slot.lifetime)
         if (slot.lifetime is SlotLifetime.FULL_EXPRESSION
                 and (not slot.const
                      or (slot.retained and _statement_fresh(s)))
@@ -2304,8 +2354,7 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
 
     if holds is SlotHolds.POINTER:
         return _to_pointer(expr, s, st, rt_whole, types, const=slot.const,
-                           call=slot.lifetime is SlotLifetime.FULL_EXPRESSION,
-                           member=m)
+                           lifetime=slot.lifetime, member=m)
 
     if holds is SlotHolds.RELOCATE:
         # No conversion is known for this slot: only an owned value moves

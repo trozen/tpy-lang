@@ -662,7 +662,7 @@ from .predicates import (
     _value_opt_view_name,
 )
 from .convert import (converted, land_paths, land_value, layout_tuple,
-                      param_tuple_slot, store_slot, to_local)
+                      local_slot, param_tuple_slot, store_slot)
 from .context import (ParamSlotClass, Slot, SlotHolds, at_boundary,
                       deduced_slot,
                       param_slot, param_slot_class)
@@ -4452,7 +4452,8 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
         needle_t = (member_at(analyzer.ctx.union_landings,
                               boundary_of(e, "left"))
                     or _literal_render_type(needle, lc))
-        needle = to_local(needle, needle_t, BindingForm.VALUE, analyzer)
+        needle = converted(needle, local_slot(needle_t, BindingForm.VALUE,
+                                              analyzer), analyzer).expr
         return THIRMembership(
             result_type=rtype,
             receiver=_lower_expr(e.right, lc, declared, use=_MEMBERSHIP_RECV),
@@ -6226,8 +6227,9 @@ def lent_holder(held_t: TpyType, slot_t: TupleType, lc: '_LowerCtx', *,
     read_id = next(lc.temp_read_ids)
     read = stamped(THIRTempRead(result_type=held_t, read_id=read_id,
                                 loc=loc), lc)
-    return THIRLent(read_id, to_local(read, slot_t, BindingForm.BORROW_TUPLE,
-                                      lc.analyzer, const=const))
+    return THIRLent(read_id, converted(
+        read, local_slot(slot_t, BindingForm.BORROW_TUPLE, lc.analyzer,
+                         const=const), lc.analyzer).expr)
 
 
 def stamped(node: THIRExpr, lc: '_LowerCtx', *,
@@ -9087,10 +9089,11 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                   and not e.value.needs_optional_runtime_check
                   and _subscript_container_recv_type(
                       e.value.obj, declared, analyzer) is not None):
-                lowered_value = to_local(
+                lowered_value = converted(
                     _lower_expr(e.value, lc, declared,
                                 subscript_prechecked=True),
-                    vtu, BindingForm.BORROW_TUPLE, analyzer, const=const)
+                    local_slot(vtu, BindingForm.BORROW_TUPLE, analyzer,
+                               const=const), analyzer).expr
             elif _mixed_own_btuple_call(e.value, analyzer):
                 # The call renders its own mutable borrow tuple.
                 if const:
@@ -13129,7 +13132,7 @@ def _lower_container_elem_impl(e: TpyExpr, slot: TpyType | None,
                                         suppress_move=suppress_move,
                                         tuple_elem=tuple_elem)
             return converted(inner, store_slot(su_tup, lc.analyzer),
-                             lc.analyzer)
+                             lc.analyzer).expr
         raise ThirUnsupported("expr.tuple_literal.slot")
     if (isinstance(e, TpySubscript) and isinstance(su_tup, TupleType)
             and su_tup.has_pointer_repr_element()
@@ -13161,7 +13164,7 @@ def _lower_container_elem_impl(e: TpyExpr, slot: TpyType | None,
                                  pos=SinkPos.CONTAINER_ELEM,
                                  forms=_ONLY_BTUPLE_SLOT)),
                 store_slot(su_tup, lc.analyzer), lc.analyzer,
-                explicit_copy=True)
+                explicit_copy=True).expr
     if isinstance(e, TpyTupleLiteral):
         # A nested value-tuple element lowers against its slot TupleType;
         # tuple literals have no generic _lower_expr arm.
@@ -13459,7 +13462,7 @@ def _lower_container_elem_impl(e: TpyExpr, slot: TpyType | None,
             and _member_moves_part(e, lc)):
         # A tuple name member some leaves of which move: element by element.
         return converted(el, store_slot(storage_type(ou), lc.analyzer),
-                         lc.analyzer)
+                         lc.analyzer).expr
     return _elem_maybe_move(el, e, lc, suppress_move=suppress_move,
                             tuple_elem=tuple_elem, source=unconverted)
 
@@ -15345,7 +15348,7 @@ def _lower_free_call_arg(e: TpyCall | TpyMethodCall, a: TpyExpr,
                         use=_ExprUse(result=_ExprResultUse.BORROW_BIND)),
             param_tuple_slot(bt_sub, analyzer, const=(
                 const_ref_slot(ptype, readonly_target))),
-            analyzer)
+            analyzer).expr
     # Kind-blind: a native/template callee's tuple slot is the same borrow
     # form (the per-element lend), and the lift is
     # position-independent -- it wraps the read, it does not hoist.
@@ -15372,7 +15375,7 @@ def _lower_free_call_arg(e: TpyCall | TpyMethodCall, a: TpyExpr,
             param_tuple_slot(bt_name, analyzer, const=(
                 const_ref_slot(ptype, readonly_target)
                 or lc.binding(a.name).const_storage_tuple)),
-            analyzer)
+            analyzer).expr
     if plain_kind and _btuple_pass_arg(a, ptype, analyzer):
         # A borrow-tuple-returning CALL at a MATCHING borrow-form tuple
         # param (`show(f(t1, t2))` at `tuple[T | None, int32, T | None]`):
@@ -15403,7 +15406,7 @@ def _lower_free_call_arg(e: TpyCall | TpyMethodCall, a: TpyExpr,
                                     result=_ExprResultUse.BORROW_BIND)),
             param_tuple_slot(bt_slot, analyzer, const=(
                 const_ref_slot(ptype, readonly_target)
-                or _f1_const_rooted_source(a, lc))), analyzer)
+                or _f1_const_rooted_source(a, lc))), analyzer).expr
     _ru_borrow_call = (_recursive_union_borrow_call_arg(a, ptype, analyzer)
                        if plain_kind else False)
     _elem_sub = _record_elem_subscript_arg(a, ptype, analyzer)
@@ -17888,7 +17891,7 @@ def _lower_call_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
                 unwrap_ref_type(unwrap_send_sync(ptype))), lc.analyzer)
             _witness("move.own_tuple_ptr_lift")
             return converted(lowered, param_tuple_slot(slot_t, lc.analyzer),
-                             lc.analyzer)
+                             lc.analyzer).expr
         _witness("move.own_tuple")
         return moved
     if _own_tuple_decay_copy_arg(a, ptype, lc, declared):
@@ -17901,7 +17904,7 @@ def _lower_call_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
             return converted(lowered, param_tuple_slot(
                 resolve_tuple_pending(unwrap_readonly(unwrap_ref_type(
                     unwrap_send_sync(ptype))), lc.analyzer), lc.analyzer),
-                lc.analyzer)
+                lc.analyzer).expr
         _witness("arg.own_tuple_decay_copy")
         return THIRDecayCopy(result_type=lowered.result_type, value=lowered,
                              form=Form.STORAGE, loc=getattr(a, "loc", None))
@@ -18866,7 +18869,8 @@ def _lower_call_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
             elem = _lower_expr(a, lc, declared, use=_NESTED_ARG_USE,
                                subscript_prechecked=True)
             _witness("optptr.pass" if elem.reads_raw_pointer else "optptr.lift")
-            return to_local(elem, ot, BindingForm.POINTER, lc.analyzer)
+            return converted(elem, local_slot(ot, BindingForm.POINTER,
+                                              lc.analyzer), lc.analyzer).expr
         if opt_face == 'ctor':
             # Admitted only under temps_ok; a silent fall-through would render
             # the bare (un-addressed) ctor. A match guard admits calls but is
@@ -19459,7 +19463,7 @@ def _lower_copy_special(src: TpyExpr, callee: str, rtype: 'TpyType | None',
                             cpp_template=f"{lc.render_type(stu)}({{0}})",
                             loc=loc)
         return converted(_tn, store_slot(stu, analyzer), analyzer,
-                         explicit_copy=True)
+                         explicit_copy=True).expr
     # `copy(x)` of a concrete container source (`copy(d.get(k, dflt))`):
     # the general `{arg_type.to_cpp()}(<deref read>)` tail
     # -> `std::vector<T>(<src>)`. Containers are never pointer-locals, so
@@ -20348,9 +20352,10 @@ def _lower_ptr_opt_ternary_arm(arm: TpyExpr, popt: 'OptionalType',
             # An Optional element arm converts to the pointer as any
             # element read does.
             _witness("ifexpr.optptr_elem_lift")
-            return to_local(_lower_expr(arm, lc, declared,
+            return converted(_lower_expr(arm, lc, declared,
                                         subscript_prechecked=True),
-                            popt, BindingForm.POINTER, analyzer)
+                             local_slot(popt, BindingForm.POINTER, analyzer),
+                             analyzer).expr
         if (isinstance(arm, TpyFieldAccess)
                 and _field_receiver_ok(arm, declared, analyzer)
                 and reads_storage_form_optional(analyzer, arm)):

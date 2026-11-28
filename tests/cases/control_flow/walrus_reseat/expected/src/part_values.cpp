@@ -114,7 +114,7 @@ void nonlocal_none() {
     ::tpyapp::fixtures::A* p = &__slot_1;
     ::tpyapp::fixtures::A& keep = (*p);
     auto reset = [&p]() {
-        std::cout << "nonlocal_none" << " " << ::tpy::print_bool(((p = nullptr) == nullptr)) << "\n" << ::tpy::check_signals;
+        std::cout << "nonlocal_none" << " " << ::tpy::print_bool(((p = nullptr, p) == nullptr)) << "\n" << ::tpy::check_signals;
     };
     reset();
     std::cout << "nonlocal_none" << " " << ::tpy::print_bool((p == nullptr)) << " " << keep.n << "\n" << ::tpy::check_signals;

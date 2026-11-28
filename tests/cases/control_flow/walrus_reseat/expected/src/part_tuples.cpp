@@ -135,6 +135,26 @@ void tuple_append() {
     std::cout << "tuple_append" << " " << std::get<0>(::tpy::__getitem__(l, 0)).n << "\n" << ::tpy::check_signals;
 }
 
+// def opt_element(h: H) -> None:
+//     x: A | None = None
+//     st = OptPair()
+//     # A pointer local rebound as an Optional tuple element: the element
+//     # takes the rebound pointer converted to its storage form (the warned
+//     # copy a field of a stored tuple makes).
+//     st.pair = ((x := h.o), 1)  # tpyc: warning(/copies A \| None into field/)
+//     print("opt_element", x is None, st.pair[1])
+//     # Its scalar neighbour: an Optional field takes the same conversion.
+//     st.o = (x := h.o)  # tpyc: warning(/copies A \| None into field/)
+//     print("opt_element", st.o is None)
+void opt_element(::tpyapp::fixtures::H& h) {
+    ::tpyapp::fixtures::A* x = nullptr;
+    OptPair st = OptPair();
+    st.pair = std::tuple<std::optional<::tpyapp::fixtures::A>, int32_t>{(x = ::tpy::optional_to_ptr(h.o), ::tpy::ptr_to_optional(x)), 1};
+    std::cout << "opt_element" << " " << ::tpy::print_bool((x == nullptr)) << " " << std::get<1>(st.pair) << "\n" << ::tpy::check_signals;
+    st.o = ::tpy::ptr_to_optional((x = ::tpy::optional_to_ptr(h.o), x));
+    std::cout << "opt_element" << " " << ::tpy::print_bool((!st.o.has_value())) << "\n" << ::tpy::check_signals;
+}
+
 // def main() -> None:
 //     borrow_tuple(H())
 //     k = own_tuple(H())
@@ -151,6 +171,7 @@ void tuple_append() {
 //     wf[0].n += 1
 //     print("whole_tuple_finally", wf[0].n, wf[1])
 //     tuple_append()
+//     opt_element(H())
 void main() {
     ::tpyapp::part_tuples::borrow_tuple(::tpy::as_mut_lvalue(::tpyapp::fixtures::H()));
     int32_t k = ::tpyapp::part_tuples::own_tuple(::tpy::as_mut_lvalue(::tpyapp::fixtures::H()));
@@ -169,6 +190,7 @@ void main() {
     std::get<0>(wf).n = ::tpy::add_check<int32_t>(std::get<0>(wf).n, 1);
     std::cout << "whole_tuple_finally" << " " << std::get<0>(wf).n << " " << std::get<1>(wf) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_tuples::tuple_append();
+    ::tpyapp::part_tuples::opt_element(::tpy::as_mut_lvalue(::tpyapp::fixtures::H()));
 }
 
 // from fixtures import A, H, N, make_pair

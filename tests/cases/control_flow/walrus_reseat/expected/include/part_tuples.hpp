@@ -14,6 +14,8 @@ using ::tpyapp::fixtures::A;
 using ::tpyapp::fixtures::H;
 using ::tpyapp::fixtures::N;
 
+struct OptPair;
+
 inline constexpr std::string_view __name__ = "part_tuples";
 
 // def borrow_tuple(h: H) -> None:
@@ -30,8 +32,34 @@ std::tuple<::tpyapp::fixtures::A, int32_t> whole_tuple_return();
 std::tuple<::tpyapp::fixtures::A, int32_t> whole_tuple_finally();
 // def tuple_append() -> None:
 void tuple_append();
+// def opt_element(h: H) -> None:
+void opt_element(::tpyapp::fixtures::H& h);
 // def main() -> None:
 void main();
 
+// class OptPair:
+struct OptPair {
+    // pair: tuple[A | None, int32]
+    std::tuple<std::optional<::tpyapp::fixtures::A>, int32_t> pair;
+    // o: A | None
+    std::optional<::tpyapp::fixtures::A> o;
+
+    // def __init__(self) -> None:
+    OptPair();
+    static constexpr std::string_view __tpy_class_name__ = "part_tuples.OptPair";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const OptPair& obj) {
+    ::tpy::print_object_default(os, OptPair::__tpy_class_name__, obj);
+    return os;
+}
+
+
+// def __init__(self) -> None:
+//     self.pair = (None, 0)
+//     self.o = None
+inline OptPair::OptPair()
+    : pair(std::tuple<std::optional<::tpyapp::fixtures::A>, int32_t>{std::nullopt, 0}),
+      o(std::nullopt) {}
 void __tpy_init();
 } // namespace tpyapp::part_tuples
