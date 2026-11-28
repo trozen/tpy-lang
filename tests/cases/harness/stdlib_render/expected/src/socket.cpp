@@ -302,6 +302,7 @@ void socket::settimeout(std::optional<double> value) {
 // # would only report EALREADY / EISCONN. O_NONBLOCK is set for the call
 // # only (connect has no per-call don't-wait flag); flipping it is safe on a
 // # socket that is not yet connected, as no other thread does I/O on it.
+// @readonly
 // def _connect_waiting(self, addr: Ptr[SockaddrIn]) -> None:
 //     was_nonblocking = posix_socket.tpy_set_nonblocking(self.fd, 1)
 //     if was_nonblocking < 0:
@@ -378,6 +379,7 @@ void socket::_connect_waiting(::sockaddr_in* addr) const {
 // # plain accept(): the listener's O_NONBLOCK is shared with every thread
 // # accepting on it and with setblocking(), so it is never flipped for the
 // # call (the multi-acceptor race this leaves is TODO.md's settimeout item).
+// @readonly
 // def _accept_fd(self) -> tuple[int32, tuple[str, int32]]:
 //     addr = SockaddrIn(0, 0, 0)
 //     addrlen: uint32 = _SOCKADDR_IN_LEN
@@ -444,6 +446,7 @@ std::tuple<int32_t, std::tuple<std::string, int32_t>> socket::_accept_fd() const
 // # `_SockSendAll` advances `offset` across parks, so slicing a fresh
 // # `bytes` per park would be O(n^2) (CPython tracks a memoryview offset).
 // # Underscore-private: not part of CPython's socket surface.
+// @readonly
 // def _send_from(self, data: bytes, offset: uint64) -> int32:
 //     data_ptr: Ptr[readonly[uint8]] = unsafe_ptr(data)
 //     start = unsafe_ptr_add(data_ptr, int64.wrap(offset))
@@ -468,6 +471,7 @@ int32_t socket::_send_from(::tpy::BytesView data, uint64_t offset) const {
     return static_cast<int32_t>(n);
 }
 
+// @readonly
 // def sendall(self, data: bytes) -> None:
 //     """Send every byte in `data` (loops over send)."""
 //     total: uint64 = uint64(len(data))
@@ -513,6 +517,7 @@ void socket::sendall(::tpy::BytesView data) const {
 // # stream socket does, unless the timeout expires after part of the data
 // # went out (then the count sent so far, like SO_SNDTIMEO) or a Ctrl-C
 // # arrives (then the count is lost: BUGS.md#interrupted-send-loses-sent-count).
+// @readonly
 // def _send_waiting(self, data: Ptr[readonly[uint8]], size: uint64) -> int64:
 //     deadline = _interrupt.deadline_after(self._timeout)
 //     sent: uint64 = 0
@@ -571,6 +576,7 @@ int64_t socket::_send_waiting(const uint8_t* data, uint64_t size) const {
 
 // # Blocking and timeout mode: a Ctrl-C already pending is delivered before
 // # the call, so no received data is dropped for it.
+// @readonly
 // def _recv_waiting(self, buf: Ptr[uint8], size: uint64) -> int64:
 //     _interrupt.check()
 //     deadline = _interrupt.deadline_after(self._timeout)
@@ -603,6 +609,7 @@ int64_t socket::_recv_waiting(uint8_t* buf, uint64_t size) const {
     }
 }
 
+// @readonly
 // def recv(self, bufsize: int32) -> bytes:
 //     """Receive up to `bufsize` bytes. Empty bytes means peer closed."""
 //     if bufsize < int32(0):

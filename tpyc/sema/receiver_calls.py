@@ -15,6 +15,7 @@ call, so every site answers the same three questions here, once:
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -24,19 +25,22 @@ from ..parse import (
     TpyName, TpyStmt, TpySubscript, TpyUnaryOp,
 )
 from ..value_category import peel_coerce
-from ..type_def_registry import protocol_info_of
+from ..type_def_registry import is_borrowing_view_type, is_span, protocol_info_of
+from ..parse import TpyFunction
 from ..typesys import (
-    FunctionInfo, ReadonlyCause, MutationCallEdge, NominalType,
-    ReadonlyType, RecordInfo, TpyType,
+    FunctionInfo, ReadonlyCause, MutationCallEdge, body_method_info,
+    NominalType, readonly_reason,
+    ReadonlyType, RecordInfo, RefType, TpyType,
     is_bodyless_binding, is_dyn_protocol, is_protocol_type, unwrap_own,
     unwrap_readonly, unwrap_ref_type, unwrap_send_sync,
     receiver_lends_handle,
 )
 from .context import (
-    ReadonlyReceiverCheck, call_param_args, element_index_key,
+    call_param_args, element_index_key,
     element_loan_mutation_warning, storage_loan_mutation_warning,
 )
 from .storage_walk import MarkRequest, StorageKey, mark_roots, receiver_leaves
+from .defining_module import defined_in_library, defining_module_of
 
 if TYPE_CHECKING:
     from .context import HandleConsumer, SemanticContext
@@ -93,7 +97,9 @@ def _user_record(ctx: 'SemanticContext', t: TpyType | None):
 def record_truth_calls(ctx: 'SemanticContext',
                        leaves: 'list[TpyExpr]') -> None:
     """A truth test of a user-type value runs its `__bool__`, or its
-    `__len__` when it has none, on each leaf the test reaches."""
+    `__len__` when it has none, on each leaf the test reaches; a readonly
+    leaf only when that dunder is declared readonly
+    (`readonly_receiver_may_run`)."""
     for leaf in leaves:
         while isinstance(leaf, TpyCoerce):
             leaf = leaf.expr
@@ -105,6 +111,11 @@ def record_truth_calls(ctx: 'SemanticContext',
             for fi in fis:
                 record_implicit_call(ctx, leaf, fi, leaf, method)
             if fis:
+                if (receiver_is_readonly(ctx, leaf)
+                        and not any(readonly_receiver_may_run(fi)
+                                    for fi in fis)):
+                    raise ctx.error(readonly_receiver_refusal(
+                        ctx, fis[0], method, leaf), leaf)
                 break
 
 
@@ -177,6 +188,168 @@ def call_mutates_receiver(fi: FunctionInfo, *, handle_climbs: bool = False) -> b
                 or fi.is_auto_readonly_mutable_clone)
 
 
+def readonly_receiver_may_run(fi: FunctionInfo, *,
+                              handle_climbs: bool = False) -> bool:
+    """Whether a readonly receiver may run `fi`, by its declaration alone:
+    declared readonly (any cause), `@pure`, or the mutable clone of an
+    `@auto_readonly` pair (a readonly receiver runs its const half), and
+    lending no writable handle into the receiver (`handle_climbs` as for
+    `call_mutates_receiver`). The inferred C++ const never admits a call: it
+    is an optimization, and it differs between one module and several. A
+    static or class method takes no receiver: nothing to declare."""
+    root = fi.root
+    if root.is_staticmethod or root.is_classmethod:
+        return True
+    if receiver_lends_handle(fi) and not handle_climbs:
+        return False
+    return fi.declares_readonly_receiver or fi.is_auto_readonly_mutable_clone
+
+
+def _callee_label(fi: FunctionInfo) -> str:
+    root = fi.root
+    owner = root.owning_type_qname
+    return f"{owner.rsplit('.', 1)[-1]}.{root.name}" if owner else root.name
+
+
+def _current_method_info(ctx: SemanticContext) -> FunctionInfo | None:
+    """The FunctionInfo of the method body being analyzed, found through
+    its `self` binding's record."""
+    cur = ctx.func.current_function if ctx.func is not None else None
+    if not isinstance(cur, TpyFunction) or not cur.is_method:
+        return None
+    binding = (ctx.func.current_ns.lookup("self")
+               if ctx.func.current_ns is not None else None)
+    t = getattr(binding, "type", None)
+    if t is None:
+        return None
+    record = ctx.registry.get_record_for_type(
+        unwrap_readonly(unwrap_own(unwrap_ref_type(t))))
+    return body_method_info(record, cur)
+
+
+def _readonly_receiver_why(ctx: SemanticContext, recv: TpyExpr | None) -> str:
+    """Why a receiver rooted at `self` is readonly: the enclosing method's
+    recorded causes (`readonly_reason` names the strongest)."""
+    leaves = receiver_leaves(recv) if recv is not None else []
+    if not any(_roots_at_self(leaf) for leaf in leaves):
+        return ""
+    fi = _current_method_info(ctx)
+    if fi is None or not fi.readonly_causes:
+        return ""
+    cur = ctx.func.current_function
+    assert isinstance(cur, TpyFunction)
+    return (f"; 'self' is readonly because "
+            f"{readonly_reason(repr(cur.name), fi.readonly_causes)}")
+
+
+def _roots_at_self(e: TpyExpr) -> bool:
+    while True:
+        e = peel_coerce(e)
+        if isinstance(e, (TpyFieldAccess, TpySubscript)):
+            e = e.obj
+        elif isinstance(e, TpyMethodCall):
+            e = e.obj
+        else:
+            return isinstance(e, TpyName) and e.name == "self"
+
+
+def readonly_receiver_refusal(ctx: SemanticContext, fi: FunctionInfo | None,
+                              method: str, recv: TpyExpr | None) -> str:
+    """The diagnostic for a readonly receiver's call of `fi` that
+    `readonly_receiver_may_run` refuses (`readonly_receiver_reason`)."""
+    msg = f"Cannot call non-readonly method '{method}' on readonly reference"
+    if fi is None:
+        return msg
+    return f"{msg}: {readonly_receiver_reason(ctx, fi, recv)}"
+
+
+def readonly_receiver_reason(ctx: SemanticContext, fi: FunctionInfo,
+                             recv: TpyExpr | None) -> str:
+    """Why a readonly receiver (`recv`, None for one the program does not
+    spell) may not run `fi`, every refusal of one -- an explicit or
+    implicit call, a `__span__` conversion, a `__call__` at a callable
+    slot -- worded here: the declaration to edit -- for a library method,
+    the user-side lever -- and why the receiver is readonly. Never worded
+    from the inferred const, which differs between one module and several."""
+    name = _callee_label(fi)
+    why = _readonly_receiver_why(ctx, recv)
+    generated = _generated_caller_note(ctx, fi, recv)
+    if generated:
+        why = ""
+    if fi.declares_readonly_receiver or fi.is_auto_readonly_mutable_clone:
+        return (f"'{name}' hands out a writable reference into its "
+                f"receiver{generated}{why}")
+    if defined_in_library(ctx, fi):
+        if _receiver_is_nocopy(ctx, recv):
+            return (f"library method '{name}' is not declared readonly -- "
+                    f"call it on a mutable value{why}")
+        return (f"library method '{name}' is not declared readonly -- call "
+                f"it on a mutable value (or a copy()){why}")
+    decl = fi.root.body or fi.root.declaration
+    if decl is not None and decl.readonly_opt_out:
+        return (f"'{name}' is declared @readonly(False), so it does not run "
+                f"on a readonly receiver{generated}{why}")
+    remedy = _receiver_remedy(fi)
+    return (f"'{name}' is not declared readonly{generated}"
+            f"{f' -- {remedy}' if remedy else ''}{why}")
+
+
+def _receiver_remedy(fi: FunctionInfo) -> str:
+    """The declaration that lets a readonly receiver run `fi`, read off its
+    signature: `@readonly` makes every parameter readonly too, so a method
+    taking a parameter `@readonly` would change (`param_readonly_as_declared`)
+    is offered `self: readonly[Self]` alone, and one taking no parameter is
+    offered no `readonly[Self]`. A protocol requirement (a signature with
+    no def behind it) cannot take `self: readonly[Self]`: it is offered
+    `@readonly` only where that keeps its parameters, else nothing."""
+    params = [p for p in fi.params if not p.is_kwargs]
+    annotatable = fi.root.body is not None or fi.root.declaration is not None
+    if not fi.params_readonly_as_declared:
+        return ("if it does not write self, annotate 'self: readonly[Self]' "
+                "(its parameters stay writable)" if annotatable else "")
+    remedy = "if it does not write self, mark it '@readonly'"
+    rt = fi.return_type
+    if rt is not None and (
+            isinstance(rt, RefType)
+            or is_borrowing_view_type(unwrap_readonly(unwrap_ref_type(rt)))):
+        remedy += (" (or '@auto_readonly' with an 'auto_readonly[...]' "
+                   "result, since it hands out a borrow of its receiver)")
+    if params and annotatable:
+        remedy += (", or annotate 'self: readonly[Self]' if it writes only "
+                   "through its parameters")
+    return remedy
+
+
+def _receiver_is_nocopy(ctx: SemanticContext, recv: TpyExpr | None) -> bool:
+    t = ctx.get_expr_type(recv) if recv is not None else None
+    return t is not None and ctx.is_type_nocopy(
+        unwrap_readonly(unwrap_own(unwrap_ref_type(t))))
+
+
+def _generated_caller_note(ctx: SemanticContext, fi: FunctionInfo,
+                           recv: TpyExpr | None) -> str:
+    """Where a call a macro generated runs `fi` -- the user wrote neither
+    the call nor its readonly receiver: the callee's definition, and the
+    field read through a readonly `self`."""
+    cur = ctx.func.current_function if ctx.func is not None else None
+    if not (isinstance(cur, TpyFunction) and cur.is_macro_generated):
+        return ""
+    decl = fi.root.body or fi.root.declaration
+    loc = decl.loc if decl is not None else None
+    module = defining_module_of(ctx, fi)
+    path = (loc.file if loc is not None and loc.file
+            else module.path if module is not None else None)
+    at = (f" (defined at {os.path.basename(str(path))}:{loc.line})"
+          if loc is not None and path else "")
+    field = peel_coerce(recv) if recv is not None else None
+    by = f"'@{cur.macro_origin}'" if cur.macro_origin else "the generated code"
+    if (isinstance(field, TpyFieldAccess) and isinstance(field.obj, TpyName)
+            and field.obj.name == "self"):
+        return (f"{at}; {by} reaches it through 'self.{field.field}', "
+                f"readonly in the generated '{cur.name}'")
+    return f"{at}; {by} calls it from its readonly '{cur.name}'"
+
+
 def consumer_decides(consumer: 'HandleConsumer | None',
                      fi: FunctionInfo) -> bool:
     """Whether the receiver credit of a call of `fi` written as
@@ -199,7 +372,7 @@ def _overload_invalidates(m: FunctionInfo) -> bool:
     # (BUGS.md#transitive-receiver-growth-unchecked): Phase 2 propagation
     # runs after body analysis. The mutable clone of an @auto_readonly pair
     # hands out a borrow but does not mutate its receiver.
-    if (m.is_readonly or m.native_mutates
+    if (m.emits_const or m.native_mutates
             or m.is_auto_readonly_mutable_clone):
         return False
     if is_bodyless_binding(m):
@@ -248,7 +421,7 @@ def method_writes_receiver(ctx: SemanticContext, obj_type: TpyType,
     caller is asking a syntactic candidate and cannot prove it harmless."""
     owner = _method_definer(ctx, obj_type, method_name)
     overloads = owner.get_method_overloads(method_name) if owner is not None else []
-    return not overloads or any(not m.is_readonly for m in overloads)
+    return not overloads or any(not m.emits_const for m in overloads)
 
 
 def callee_invalidates(callee: FunctionInfo) -> bool:
@@ -475,30 +648,49 @@ def implicit_call_mutates_receiver(ctx: SemanticContext, recv: TpyExpr,
 
 def check_implicit_readonly_receiver(
         ctx: SemanticContext, recv: TpyExpr, callee: FunctionInfo | None,
-        method: str, site: TpyExpr | TpyStmt, *, record: bool = True) -> None:
-    """A readonly receiver may not take a mutating implicit dunder call.
-
-    Whether the dunder may be called on a const receiver is its EMITTED
-    const-ness, which const inference settles for every module only in the
-    workspace-wide finalize pass (`resolve_pending_readonly_receiver_checks`),
-    so a known callee is queued for it. With no callee the caller has
-    already judged the call mutating, and it is rejected at once.
-    `record=False` for a call the frame rules count elsewhere (an awaited
-    frame runs what the calls that built it may write)."""
+        method: str, site: TpyExpr | TpyStmt, *, record: bool = True,
+        handle_climbs: bool = False) -> None:
+    """A readonly receiver may run an implicit dunder call only when the
+    dunder is declared readonly (`readonly_receiver_may_run`). With no
+    callee the caller has already judged the call mutating. `record=False`
+    for a call the frame rules count elsewhere (an awaited frame runs what
+    the calls that built it may write)."""
     if record:
         record_implicit_call(ctx, site, callee, recv, method)
-    if callee is not None and not implicit_call_mutates_receiver(
-            ctx, recv, callee):
-        return
     if not receiver_is_readonly(ctx, recv):
         return
-    if callee is None:
-        raise ctx.error(
-            f"Cannot call non-readonly method '{method}' on readonly reference",
-            site)
-    assert ctx.queue_readonly_receiver_check is not None
-    ctx.queue_readonly_receiver_check(ReadonlyReceiverCheck(
-        callee, method, ctx._resolve_loc(site)))
+    if callee is not None and readonly_receiver_may_run(
+            callee, handle_climbs=handle_climbs):
+        return
+    raise ctx.error(readonly_receiver_refusal(ctx, callee, method, recv), site)
+
+
+def check_readonly_deref_hop(ctx: SemanticContext, deref: FunctionInfo | None,
+                             recv: TpyExpr | None,
+                             site: TpyExpr | TpyStmt) -> None:
+    """A member reached through a readonly value's `__deref__` (`h.f`,
+    `h.m()` on a member of its target) runs that `__deref__` on a readonly
+    receiver: only a declared-readonly one (`readonly_receiver_may_run`).
+    `recv` is the receiver expression when the hop is the first."""
+    if deref is not None and not readonly_receiver_may_run(deref):
+        raise ctx.error(readonly_receiver_refusal(ctx, deref, "__deref__",
+                                                  recv), site)
+
+
+def readonly_span_refusal(ctx: SemanticContext, actual: TpyType,
+                          expected: TpyType) -> str | None:
+    """Why a readonly `actual` may not convert to span `expected` through
+    its `__span__` (the conversion runs it on the readonly value): no
+    variant is declared readonly (`readonly_receiver_may_run`). None when
+    the conversion does not apply or may run."""
+    if not (is_span(expected) and isinstance(actual, NominalType)):
+        return None
+    record = ctx.registry.get_record_for_type(actual)
+    spans = (ctx.registry.get_method_overloads_with_parents(record, "__span__")
+             if record is not None else [])
+    if not spans or any(readonly_receiver_may_run(fi) for fi in spans):
+        return None
+    return readonly_receiver_reason(ctx, spans[0], None)
 
 
 def credit_implicit_receiver_call(
@@ -526,11 +718,13 @@ def credit_implicit_receiver_call(
         record_implicit_call(ctx, site, callee, recv, method)
     else:
         record_member_instantiation(ctx, callee, obj_type, site)
+    # Acceptance before the effect gate: an inferred-const callee writes
+    # nothing, but a readonly receiver still needs it declared readonly.
+    check_implicit_readonly_receiver(ctx, recv, callee, method, site,
+                                     record=False, handle_climbs=handle_climbs)
     if callee is not None and not implicit_call_mutates_receiver(
             ctx, recv, callee, handle_climbs=handle_climbs):
         return
-    check_implicit_readonly_receiver(ctx, recv, callee, method, site,
-                                     record=False)
     if check_loans and obj_type is not None:
         check_receiver_call_loans(ctx, recv, obj_type, method, site,
                                   callee=callee, label=label)

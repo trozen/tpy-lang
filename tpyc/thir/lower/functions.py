@@ -571,7 +571,7 @@ def lower_function(func: TpyFunction, analyzer, render_type=None,
         bindings.plan_and_install(
             lc, func.body, declared,
             readonly_self=bool(has_self and value_self is None
-                               and func.is_readonly))
+                               and func.emits_const))
     except ThirUnsupported as ex:
         note(ex.reason, ex.loc, ex.message)
         return None

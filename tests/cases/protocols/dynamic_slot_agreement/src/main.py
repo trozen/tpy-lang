@@ -55,6 +55,7 @@ class Convex(Lens):
 
 
 class Concave(Convex):
+    @readonly
     def focus(self, ray: readonly[Ray]) -> float:  # tpyc: ok
         return ray.d - self.k
 

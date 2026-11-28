@@ -1,0 +1,1 @@
+main.py:19: error: Cannot call non-readonly method '__iter__' on readonly reference: 'Count.__iter__' is not declared readonly -- if it does not write self, mark it '@readonly'

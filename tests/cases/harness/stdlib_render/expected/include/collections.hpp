@@ -35,9 +35,11 @@ struct Counter {
     // def __contains__(self, key: T) -> bool:
     bool __contains__(::tpy::param_val_or_cref_t<T> key) const;
 
+    // @readonly
     // def total(self) -> int:
     ::tpy::BigInt total() const;
 
+    // @readonly
     // def most_common(self, n: int32) -> Own[list[tuple[T, int]]]:
     std::vector<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>> most_common(int32_t n) const;
 
@@ -113,6 +115,7 @@ inline bool Counter<T>::__contains__(::tpy::param_val_or_cref_t<T> key) const {
     return (this->_data.contains(key));
 }
 
+// @readonly
 // def total(self) -> int:
 //     s = 0
 //     for k in self._data:
@@ -131,6 +134,7 @@ inline ::tpy::BigInt Counter<T>::total() const {
     return s;
 }
 
+// @readonly
 // def most_common(self, n: int32) -> Own[list[tuple[T, int]]]:
 //     pairs: list[tuple[T, int]] = []
 //     for k in self._data:

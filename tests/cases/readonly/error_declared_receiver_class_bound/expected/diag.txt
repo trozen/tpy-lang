@@ -1,0 +1,1 @@
+main.py:31: error: Method 'check' requires type parameter 'T' to satisfy 'Reader', but 'Gauge' does not conform: 'Gauge' fills the @readonly 'read' of 'Reader' with a plain method -- if it does not write self, declare 'Gauge.read' @readonly

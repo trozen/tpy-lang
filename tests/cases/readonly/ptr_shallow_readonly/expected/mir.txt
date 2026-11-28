@@ -5,10 +5,10 @@ main::peek_match@163:0: uncovered (unsupported statement), summary: opaque (unsu
 main::peek_closure@172:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::peek_branch@179:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::peek_ro@187:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::va_local@293:0: uncovered (container name type mismatch)
-main::va_closure@299:0: uncovered (container name type mismatch)
+main::va_local@293:0: certified
+main::va_closure@299:0: uncovered (unsupported statement)
 main::va_match@307:0: uncovered (unsupported statement)
-main::va_unpack@316:0: uncovered (container name type mismatch)
+main::va_unpack@316:0: certified
 main::va_write@323:0: certified
 main::value_sum@365:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 main::value_methods@371:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
@@ -56,7 +56,7 @@ main::Frozen.pick@287:4#2: covered (storage: not_covered: borrow evidence: deman
 main::Frozen.__eq__: uncovered (uncertified binary operation)
 main::Frozen.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
 main::Frozen.__hash__: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
-main::Va.first@339:4: uncovered (container name type mismatch)
+main::Va.first@339:4: certified
 main::GV.__add__@351:4: uncovered (generic body)
 main::GV.aread@354:4: uncovered (async body)
 main::GV.get@358:4: uncovered (generic body)

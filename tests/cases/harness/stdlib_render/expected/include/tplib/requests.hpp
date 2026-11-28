@@ -260,15 +260,19 @@ struct CaseInsensitiveDict {
     // def __len__(self) -> int32:
     int32_t __len__() const;
 
+    // @readonly
     // def get(self, key: str, default: str | None = None) -> str | None:
     std::optional<std::string> get(std::string_view key, std::optional<std::string_view> default_ = std::nullopt) const;
 
+    // @readonly
     // def keys(self) -> Own[list[str]]:
     std::vector<std::string> keys() const;
 
+    // @readonly
     // def values(self) -> Own[list[str]]:
     std::vector<std::string> values() const;
 
+    // @readonly
     // def items(self) -> Own[list[tuple[str, str]]]:
     std::vector<std::tuple<std::string, std::string>> items() const;
 
@@ -277,6 +281,7 @@ struct CaseInsensitiveDict {
     // def update(self, other: CaseInsensitiveDict) -> None:
     void update(const CaseInsensitiveDict& other);
 
+    // @readonly
     // def copy(self) -> Own[CaseInsensitiveDict]:
     CaseInsensitiveDict copy() const;
 
@@ -332,12 +337,15 @@ struct Cookie {
     Cookie() = default;
     explicit Cookie(std::string_view name, std::string_view value, std::string_view domain, std::string_view path, bool secure, bool deleted, double expires_at);
 
+    // @readonly
     // def copy(self) -> Own[Cookie]:
     Cookie copy() const;
 
+    // @readonly
     // def matches(self, host: str, path: str, is_https: bool, now: float) -> bool:
     bool matches(std::string_view host, std::string_view path, bool is_https, double now) const;
 
+    // @readonly
     // def pair(self) -> str:
     std::string pair() const;
 
@@ -376,12 +384,15 @@ struct CookieJar {
     // def __len__(self) -> int32:
     int32_t __len__() const;
 
+    // @readonly
     // def get(self, name: str, default: str | None = None) -> str | None:
     std::optional<std::string> get(std::string_view name, std::optional<std::string_view> default_ = std::nullopt) const;
 
+    // @readonly
     // def keys(self) -> Own[list[str]]:
     std::vector<std::string> keys() const;
 
+    // @readonly
     // def items(self) -> Own[list[tuple[str, str]]]:
     std::vector<std::tuple<std::string, std::string>> items() const;
 
@@ -393,6 +404,7 @@ struct CookieJar {
     // def clear(self) -> None:
     void clear();
 
+    // @readonly
     // def header_for(self, host: str, path: str, is_https: bool,
     //                now: float) -> str:
     std::string header_for(std::string_view host, std::string_view path, bool is_https, double now) const;
@@ -451,9 +463,11 @@ struct Response {
     // def text(self) -> str:
     std::string text() const;
 
+    // @readonly
     // def json(self) -> Own[JsonValue]:
     ::tpystd::json::JsonValue json() const;
 
+    // @readonly
     // def raise_for_status(self) -> None:
     void raise_for_status() const;
 
@@ -512,9 +526,11 @@ struct Session {
     Session(Session&&) = default;
     Session& operator=(Session&&) = default;
 
+    // @readonly
     // def _merge_headers(self, headers: dict[str, str] | None) -> Own[dict[str, str]]:
     ::tpy::ordered_map<std::string, std::string> _merge_headers(const ::tpy::ordered_map<std::string, std::string>* headers) const;
 
+    // @readonly
     // def _merge_params(self, params: dict[str, str] | None) -> Own[dict[str, str]]:
     ::tpy::ordered_map<std::string, std::string> _merge_params(const ::tpy::ordered_map<std::string, std::string>* params) const;
 
@@ -677,6 +693,7 @@ inline std::ostream& operator<<(std::ostream& os, const SSLError& obj) {
     return os;
 }
 
+// @readonly
 // def __iter__(self) -> Iterator[str]:
 struct __gen_CaseInsensitiveDict___iter__ : public ::tpy::next_iter_mixin<__gen_CaseInsensitiveDict___iter__, std::string> {
     ::tpy::frame_state __state;
@@ -709,6 +726,7 @@ inline __gen_CaseInsensitiveDict___iter__ CaseInsensitiveDict::__iter__() const 
     return __gen_CaseInsensitiveDict___iter__(*this);
 }
 
+// @readonly
 // def __iter__(self) -> Iterator[str]:
 struct __gen_CookieJar___iter__ : public ::tpy::next_iter_mixin<__gen_CookieJar___iter__, std::string> {
     ::tpy::frame_state __state;
@@ -874,6 +892,7 @@ inline int32_t CaseInsensitiveDict::__len__() const {
     return ::tpy::__len__(this->_store);
 }
 
+// @readonly
 // def get(self, key: str, default: str | None = None) -> str | None:
 //     lk = key.lower()
 //     if lk in self._store:
@@ -887,6 +906,7 @@ inline std::optional<std::string> CaseInsensitiveDict::get(std::string_view key,
     return default_ ? std::make_optional(std::string(*default_)) : std::nullopt;
 }
 
+// @readonly
 // def keys(self) -> Own[list[str]]:
 //     out: list[str] = []
 //     for lk in self._store:
@@ -904,6 +924,7 @@ inline std::vector<std::string> CaseInsensitiveDict::keys() const {
     return out;
 }
 
+// @readonly
 // def values(self) -> Own[list[str]]:
 //     out: list[str] = []
 //     for lk in self._store:
@@ -921,6 +942,7 @@ inline std::vector<std::string> CaseInsensitiveDict::values() const {
     return out;
 }
 
+// @readonly
 // def items(self) -> Own[list[tuple[str, str]]]:
 //     out: list[tuple[str, str]] = []
 //     for lk in self._store:
@@ -955,6 +977,7 @@ inline void CaseInsensitiveDict::update(const CaseInsensitiveDict& other) {
     }
 }
 
+// @readonly
 // def copy(self) -> Own[CaseInsensitiveDict]:
 //     out = CaseInsensitiveDict()
 //     for lk in self._store:
@@ -1042,6 +1065,7 @@ inline Cookie::Cookie(std::string_view name, std::string_view value, std::string
       deleted(deleted),
       expires_at(expires_at) {}
 
+// @readonly
 // def copy(self) -> Own[Cookie]:
 //     return Cookie(self.name, self.value, self.domain, self.path,
 //                   self.secure, self.deleted, self.expires_at)
@@ -1049,6 +1073,7 @@ inline Cookie Cookie::copy() const {
     return Cookie(this->name, this->value, this->domain, this->path, this->secure, this->deleted, this->expires_at);
 }
 
+// @readonly
 // def pair(self) -> str:
 //     return self.name + "=" + self.value
 inline std::string Cookie::pair() const {
@@ -1113,6 +1138,7 @@ inline int32_t CookieJar::__len__() const {
     return n;
 }
 
+// @readonly
 // def get(self, name: str, default: str | None = None) -> str | None:
 //     if name in self._store and not self._store[name].deleted:
 //         return self._store[name].value
@@ -1124,6 +1150,7 @@ inline std::optional<std::string> CookieJar::get(std::string_view name, std::opt
     return default_ ? std::make_optional(std::string(*default_)) : std::nullopt;
 }
 
+// @readonly
 // def keys(self) -> Own[list[str]]:
 //     out: list[str] = []
 //     for name in self._store:
@@ -1144,6 +1171,7 @@ inline std::vector<std::string> CookieJar::keys() const {
     return out;
 }
 
+// @readonly
 // def items(self) -> Own[list[tuple[str, str]]]:
 //     out: list[tuple[str, str]] = []
 //     for name in self._store:
@@ -1198,6 +1226,7 @@ inline void CookieJar::clear() {
     this->_store.clear();
 }
 
+// @readonly
 // def header_for(self, host: str, path: str, is_https: bool,
 //                now: float) -> str:
 //     # The `Cookie:` request-header value for a target: every matching,
@@ -1247,6 +1276,7 @@ inline std::string Response::text() const {
     return ::tpy::bytes_decode(this->content);
 }
 
+// @readonly
 // def json(self) -> Own[JsonValue]:
 //     # `from json import JsonValue` (not qualified json.JsonValue): the
 //     # qualified alias in a return annotation fails to match loads's own
@@ -1256,6 +1286,7 @@ inline ::tpystd::json::JsonValue Response::json() const {
     return ::tpystd::json::loads(::tpy::bytes_decode(this->content));
 }
 
+// @readonly
 // def raise_for_status(self) -> None:
 //     if self.status_code >= 400:
 //         raise HTTPError(str(self.status_code) + " " + self.reason
@@ -1304,6 +1335,7 @@ inline void Response::__exit__(std::monostate exc_type, const ::tpy::BaseExcepti
     this->close();
 }
 
+// @readonly
 // def _merge_headers(self, headers: dict[str, str] | None) -> Own[dict[str, str]]:
 //     out: dict[str, str] = {}
 //     for kv in self.headers.items():
@@ -1333,6 +1365,7 @@ inline ::tpy::ordered_map<std::string, std::string> Session::_merge_headers(cons
     return out;
 }
 
+// @readonly
 // def _merge_params(self, params: dict[str, str] | None) -> Own[dict[str, str]]:
 //     out: dict[str, str] = {}
 //     for kv in self.params.items():

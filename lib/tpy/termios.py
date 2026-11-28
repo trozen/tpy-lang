@@ -12,7 +12,7 @@ CPython) whose `str()` is CPython's `(errno, 'strerror')`.
 __tpy__ = {"cpp_namespace": "tpystd::termios"}
 from typing import Final
 
-from tpy import int32, int64, Own
+from tpy import int32, int64, Own, readonly
 from tpy.extern import native_global
 from _bindings import posix_termios
 from os import strerror
@@ -107,6 +107,7 @@ class TermAttributes:
     def __str__(self) -> str:
         return self.__repr__()
 
+    @readonly
     def _copy(self) -> Own["TermAttributes"]:
         cc = bytearray(self._cc)
         return TermAttributes(self._iflag, self._oflag, self._cflag,

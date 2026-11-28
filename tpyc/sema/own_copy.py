@@ -45,6 +45,9 @@ from typing import TYPE_CHECKING, Collection
 from ..compilation_context import get_current_compiler
 from ..diagnostics import Diagnostic, DiagnosticLevel, NOCOPY_REMEDIATION_HINT
 from ..identity_map import IdentityMap
+from ..type_def_registry import iter_view_overloads
+from .call_lends import expr_lends_storage
+from .protocols import defined_in_library
 from ..parse import (ResultForm, TpyCallLike, TpyCoerce, TpyExpr, TpyFieldAccess,
                      TpyName, TpySubscript, is_property_getter_read)
 from ..typesys import (CallableType, NominalType, OptionalType, OwnType,
@@ -475,11 +478,54 @@ def value_call_copy_message(
     non_copyable = ctx.is_type_non_copyable(payload)
     if not (expr.copy_observable or non_copyable):
         return None
+    remedy = "use copy() to make this explicit"
+    cursor = undeclared_view_iter(ctx, expr)
+    if cursor is not None:
+        remedy += f", or, {cursor} to keep the alias"
     level, message = slot_message(payload, payload, dest,
-                                  KIND_SLOT, "", non_copyable=non_copyable)
+                                  KIND_SLOT, "", non_copyable=non_copyable,
+                                  remedy=remedy)
     if level is DiagnosticLevel.ERROR:
         raise ctx.error(message, expr)
     return expr, held, message
+
+
+def undeclared_view_iter(ctx: 'SemanticContext',
+                         call: TpyCallLike) -> str | None:
+    """The remedy naming the `__iter__` that made `call` copy its result,
+    when declaring it readonly can compile: the copying operand's user
+    record hands out a readonly borrowing view of its storage
+    (`iter_view_overloads`) through no `__iter__` declared readonly, so the
+    element cursor (`iter_loans._declares_element_cursor`) does not lend;
+    declaring it lets the result alias -- of storage that outlives the call
+    only (`expr_lends_storage`, the borrow decision's own question): a
+    temporary owner's element cannot outlive the call either way."""
+    operand = call.copying_operand
+    if operand is None or not expr_lends_storage(ctx, operand):
+        return None
+    t = ctx.get_expr_type(operand)
+    if t is None:
+        return None
+    t = unwrap_readonly(unwrap_own(unwrap_ref_type(t)))
+    record = (ctx.registry.get_record_for_type(t)
+              if isinstance(t, NominalType) else None)
+    if record is None:
+        return None
+    views = iter_view_overloads(record)
+    if (not views or any(m.declared_readonly for m in views)
+            or defined_in_library(ctx, views[0])
+            or not all(_views_readonly(m.return_type) for m in views)):
+        # Declaring a mutable view's or a library's `__iter__` readonly does
+        # not compile; its own write of the receiver is not knowable here.
+        return None
+    return (f"if iterating writes nothing of the receiver, declare "
+            f"'{record.name}.__iter__' @readonly")
+
+
+def _views_readonly(view: TpyType) -> bool:
+    bare = unwrap_readonly(unwrap_ref_type(view))
+    return (isinstance(bare, NominalType) and bool(bare.type_args)
+            and isinstance(bare.type_args[0], ReadonlyType))
 
 
 def hedge_message(display: TpyType, dest: str, kind: str,

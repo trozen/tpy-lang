@@ -64,12 +64,14 @@ class ArrayList[T, N: int](Spannable[T], MutableSequence[T]):
         self._storage.init(ui, value)
         self._size += 1
 
+    @readonly
     def index[T: Equatable](self, value: T) -> int32:
         for ui in range(self._size):
             if self._storage.load(ui) == value:
                 return int32.wrap(ui)
         assert False, "list.index(x): x not in list"
 
+    @readonly
     def count[T: Equatable](self, value: T) -> int32:
         n: int32 = 0
         for ui in range(self._size):

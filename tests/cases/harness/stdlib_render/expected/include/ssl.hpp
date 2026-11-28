@@ -84,15 +84,18 @@ struct _SslSession {
     // def __del__(self) -> None:
     ~_SslSession();
 
+    // @readonly
     // def raw(self) -> Ptr[mbedtls.Session]:
     ::tpy_tls_session* raw() const;
 
+    // @readonly
     // def fileno(self) -> int32:
     int32_t fileno() const;
 
     // def setblocking(self, flag: bool) -> None:
     void setblocking(bool flag);
 
+    // @readonly
     // def read_into(self, size: int32) -> bytes:
     ::tpy::Bytes read_into(int32_t size) const;
     static constexpr std::string_view __tpy_class_name__ = "ssl._SslSession";
@@ -132,14 +135,17 @@ struct SSLContext {
     // def load_default_certs(self) -> None:
     void load_default_certs();
 
+    // @readonly
     // def wrap_socket(self, sock: Own[socket], server_hostname: str = "",
     //                 do_handshake_on_connect: bool = True,
     //                 server_side: bool = False) -> Own[SSLSocket]:
     SSLSocket wrap_socket(::tpystd::socket::socket&& sock, std::string_view server_hostname = "", bool do_handshake_on_connect = true, bool server_side = false) const;
 
+    // @readonly
     // def _config_client(self, s: Ptr[mbedtls.Session]) -> None:
     void _config_client(::tpy_tls_session* s) const;
 
+    // @readonly
     // def _config_server(self, s: Ptr[mbedtls.Session]) -> None:
     void _config_server(::tpy_tls_session* s) const;
     static constexpr std::string_view __tpy_class_name__ = "ssl.SSLContext";
@@ -174,21 +180,26 @@ struct SSLSocket {
     // def do_handshake_blocking(self) -> None:
     void do_handshake_blocking();
 
+    // @readonly
     // def recv(self, bufsize: int32) -> bytes:
     ::tpy::Bytes recv(int32_t bufsize) const;
 
+    // @readonly
     // def send(self, data: bytes) -> int32:
     int32_t send(::tpy::BytesView data) const;
 
+    // @readonly
     // def sendall(self, data: bytes) -> None:
     void sendall(::tpy::BytesView data) const;
 
     // def makefile(self) -> Own[BufferedReader]:
     ::tpystd::io::BufferedReader makefile();
 
+    // @readonly
     // def version(self) -> str:
     std::string version() const;
 
+    // @readonly
     // def fileno(self) -> int32:
     int32_t fileno() const;
 
@@ -219,9 +230,11 @@ struct SSLRawIO {
     SSLRawIO(SSLRawIO&&) = default;
     SSLRawIO& operator=(SSLRawIO&&) = default;
 
+    // @readonly
     // def read(self, size: int32 = -1) -> bytes:
     ::tpy::Bytes read(int32_t size = -1) const;
 
+    // @readonly
     // def close(self) -> None:
     void close() const;
     static constexpr std::string_view __tpy_class_name__ = "ssl.SSLRawIO";
@@ -325,12 +338,14 @@ inline _SslSession::~_SslSession() {
     ::tpy_tls_free(this->_s);
 }
 
+// @readonly
 // def raw(self) -> Ptr[mbedtls.Session]:
 //     return self._s
 inline ::tpy_tls_session* _SslSession::raw() const {
     return this->_s;
 }
 
+// @readonly
 // def fileno(self) -> int32:
 //     return self._sock.fileno()
 inline int32_t _SslSession::fileno() const {
@@ -397,6 +412,7 @@ inline void SSLContext::load_default_certs() {
     this->_system_cafile = ::tpystd::ssl::_resolve_system_ca_file();
 }
 
+// @readonly
 // def _config_server(self, s: Ptr[mbedtls.Session]) -> None:
 //     """Apply the server config (own cert chain + key) to a fresh session.
 //     Frees `s` and raises on failure."""
@@ -439,6 +455,7 @@ inline void SSLSocket::do_handshake_blocking() {
     }
 }
 
+// @readonly
 // def recv(self, bufsize: int32) -> bytes:
 //     """Receive up to `bufsize` decrypted bytes; b"" means the peer sent
 //     a clean close_notify."""
@@ -447,6 +464,7 @@ inline ::tpy::Bytes SSLSocket::recv(int32_t bufsize) const {
     return this->_session.get().read_into(bufsize);
 }
 
+// @readonly
 // def send(self, data: bytes) -> int32:
 //     """Encrypt + send some of `data`; returns bytes sent."""
 //     rc = mbedtls.tls_write(self._session.get().raw(), unsafe_ptr(data),
@@ -471,6 +489,7 @@ inline ::tpystd::io::BufferedReader SSLSocket::makefile() {
     return ::tpystd::io::BufferedReader(::tpy::make_adapter<::tpystd::io::RawBinaryIO>(SSLRawIO(this->_session.clone())));
 }
 
+// @readonly
 // def version(self) -> str:
 //     """The negotiated protocol, e.g. "TLSv1.3"."""
 //     return unsafe_str_from_cstr(unsafe_cast(
@@ -479,6 +498,7 @@ inline std::string SSLSocket::version() const {
     return std::string(reinterpret_cast<const char*>(reinterpret_cast<const uint8_t*>(::tpy_tls_version(this->_session.get().raw()))));
 }
 
+// @readonly
 // def fileno(self) -> int32:
 //     return self._session.get().fileno()
 inline int32_t SSLSocket::fileno() const {
@@ -512,6 +532,7 @@ inline void SSLSocket::close() {
 //     self._session = session
 inline SSLRawIO::SSLRawIO(::tpystd::tplib::rc::Rc<_SslSession>&& session) : _session(std::move(session)) {}
 
+// @readonly
 // def read(self, size: int32 = -1) -> bytes:
 //     n = size if size > int32(0) else 8192
 //     return self._session.get().read_into(n)
@@ -520,6 +541,7 @@ inline ::tpy::Bytes SSLRawIO::read(int32_t size) const {
     return this->_session.get().read_into(n);
 }
 
+// @readonly
 // def close(self) -> None:
 //     # The session/fd close when the last Rc holder drops; nothing here.
 //     pass

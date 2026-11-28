@@ -2179,10 +2179,13 @@ class Parser:
 
                 # Parse method signature (body should be ... or pass)
                 params = []
+                self_annotation = None
                 for i, arg in enumerate(_positional_ast_args(item)):
                     if i == 0:
                         if arg.arg != "self":
                             raise ParseError(f"First parameter of protocol method '{item.name}' must be 'self'", item)
+                        if arg.annotation is not None:
+                            self_annotation = self._parse_type_ref(arg.annotation)
                         continue
                     if arg.annotation is None:
                         raise ParseError(f"Protocol method parameter '{arg.arg}' must have type annotation", item)
@@ -2221,6 +2224,7 @@ class Parser:
                     num_posonly_params=self._count_posonly_params(
                         item, receiver_name="self"),
                     keyword_only_start=keyword_only_start,
+                    self_annotation=self_annotation,
                 ))
             elif isinstance(item, ast.AnnAssign):
                 # Field declaration: name: Type
@@ -2990,7 +2994,7 @@ class Parser:
             is_property_setter=is_property_setter,
             property_name=property_setter_name,
             is_hotpath=is_hotpath,
-            is_readonly=is_readonly,
+            declared_readonly=is_readonly,
             readonly_opt_out=readonly_opt_out,
             is_pure=is_pure,
             is_transient=transient_dec is not None,
@@ -3364,7 +3368,7 @@ class Parser:
             body=body,
             is_noalloc=is_noalloc,
             is_hotpath=is_hotpath,
-            is_readonly=is_readonly,
+            declared_readonly=is_readonly,
             readonly_opt_out=readonly_opt_out,
             is_pure=is_pure,
             is_transient=transient_dec is not None,

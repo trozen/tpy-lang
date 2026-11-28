@@ -73,6 +73,7 @@ struct Bag {
     // def __init__(self) -> None:
     Bag();
 
+    // @readonly
     // def __iter__(self) -> Iterator[str]:
     auto __iter__() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
@@ -559,10 +560,15 @@ inline __gen_Letters___iter__ Letters::__iter__() const {
 //     self.items = ["b", "a"]
 inline Bag::Bag() : items(std::vector<std::string>{"b", "a"}) {}
 
+// # A readonly receiver reaches iter() through a readonly view: iter() takes
+// # a mutable iterable, and the view costs no copy.
+// @readonly
 // def __iter__(self) -> Iterator[str]:
-//     return iter(self.items)
+//     items: Span[readonly[str]] = self.items
+//     return iter(items)
 inline auto Bag::__iter__() const {
-    return ::tpy::__iter__(this->items);
+    std::span<const std::string> items = ::tpy::as_span(this->items);
+    return ::tpy::__iter__(items);
 }
 
 // def __init__(self, n: int32) -> None:

@@ -1,0 +1,1 @@
+main.py:18: error: Cannot call non-readonly method '__abs__' on readonly reference: 'Vec.__abs__' is not declared readonly -- if it does not write self, mark it '@readonly'

@@ -2203,6 +2203,7 @@ class TypeOperations:
         joined: set[str] | None = None,
         literal: 'Callable[[TpyType], TpyType] | None' = None,
         own_sources: 'dict[str, int] | None' = None,
+        check_bounds: bool = True,
     ) -> dict[str, TpyType] | None:
         """Infer type parameters from function arguments.
 
@@ -2222,6 +2223,8 @@ class TypeOperations:
         `default_int_for_literal`. `own_sources`, when given, gets per type
         parameter an argument binds to a non-plain `Own[X]` the index (in
         `arg_types`) of the first argument whose match bound it so.
+        `check_bounds` False leaves the bounds to the caller: a refusal
+        that words the bound the arguments miss (`type_param_bound_error`).
         """
         return_hint = SlotHint.of(expected_return_type)
         # A fill-only hint prefers no protocol form for the result.
@@ -2414,7 +2417,7 @@ class TypeOperations:
             if arg is not None))
 
         for param_name, type_arg in inferred.items():
-            if param_name in func.type_param_bounds:
+            if check_bounds and param_name in func.type_param_bounds:
                 if not self.protocols.satisfies_bound(
                         type_arg, func.type_param_bounds[param_name], inferred):
                     # Return None to signal inference failure (allows overload resolution to try other candidates)
@@ -3046,7 +3049,9 @@ class TypeOperations:
             params=substituted_params,
             return_type=substituted_return,
             is_noalloc=method.is_noalloc,
-            is_readonly=method.is_readonly,
+            declared_readonly=method.declared_readonly,
+            readonly_causes=method.readonly_causes,
+            auto_readonly_params_resolved=method.auto_readonly_params_resolved,
             # The stub's effect contract (`@pure` / `@transient`) is what MIR
             # admits a call on; a generic `min`/`max` instantiation without
             # it is "no contract", not pure.
@@ -3144,18 +3149,34 @@ class TypeOperations:
         `inherits` a callable fit (`callable_fits`) takes."""
         return inherits_in_cpp(child, base, self.ctx.registry)
 
-    def get_deref_target_type(self, typ: TpyType, is_readonly: bool = False) -> TpyType | None:
-        """If typ has __deref__(), return resolved return type. Else None."""
+    def receiver_dunder(self, typ: TpyType, name: str, is_readonly: bool,
+                        is_consuming: bool | None = None,
+                        ) -> FunctionInfo | None:
+        """The variant of dunder `name` (inherited ones included) that a
+        call no node spells -- `h.f` through `__deref__`, `for x in b`
+        through `__iter__` -- runs on a `typ` receiver of this readonly
+        (and consuming) kind, ranked as the explicit `b.name()` is, as
+        declared; None when `typ` has none."""
         record_info = self.ctx.registry.get_record_for_type(typ)
         if not record_info:
             return None
         overloads = self.ctx.registry.get_method_overloads_with_parents(
-            record_info, "__deref__")
+            record_info, name)
         if not overloads:
             return None
-        method = call_ranking(self.ctx, self.protocols, self,
-                              self.compat).resolve(
-            overloads, [], is_readonly_receiver=is_readonly)
+        return call_ranking(self.ctx, self.protocols, self,
+                            self.compat).resolve(
+            overloads, [], is_readonly_receiver=is_readonly,
+            is_consuming_receiver=is_consuming)
+
+    def deref_method(self, typ: TpyType,
+                     is_readonly: bool = False) -> FunctionInfo | None:
+        """The `__deref__` a hop through `typ` runs (`receiver_dunder`)."""
+        return self.receiver_dunder(typ, "__deref__", is_readonly)
+
+    def get_deref_target_type(self, typ: TpyType, is_readonly: bool = False) -> TpyType | None:
+        """If typ has __deref__(), return resolved return type. Else None."""
+        method = self.deref_method(typ, is_readonly)
         if method is None:
             return None
         if isinstance(typ, NominalType):

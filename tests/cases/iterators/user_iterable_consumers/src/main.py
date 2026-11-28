@@ -3,7 +3,7 @@
 from __future__ import annotations
 import asyncio
 from typing import Iterable, Iterator
-from tpy import Own, int32, readonly
+from tpy import Own, Span, int32, readonly
 
 
 class Bag:
@@ -12,8 +12,12 @@ class Bag:
     def __init__(self) -> None:
         self.items = ["b", "a"]
 
+    # A readonly receiver reaches iter() through a readonly view: iter() takes
+    # a mutable iterable, and the view costs no copy.
+    @readonly
     def __iter__(self) -> Iterator[str]:
-        return iter(self.items)
+        items: Span[readonly[str]] = self.items
+        return iter(items)
 
 
 class Cnt:

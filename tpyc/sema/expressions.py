@@ -130,8 +130,10 @@ from .slot_hint import (ClassMember, SlotHint, callable_return, element,
 from .local_deduction import (collect_pending_source_types,
                               mark_pending_list_mutated,
                               note_pending_elem_read, pending_elem_read)
-from .operators import OperatorAmbiguity
-from .overloads import CallShape, OverloadAmbiguityError, pins_const_receiver
+from .bound_check import type_param_bound_error
+from .operators import DunderStep, OperatorAmbiguity
+from .overloads import (CallShape, OverloadAmbiguityError, pins_const_receiver,
+                        typed_source)
 from .type_ops import InferenceBindings, frame_yield_may_borrow, settle_inferred
 from .registration import referent_type
 from . import own_copy
@@ -139,6 +141,7 @@ from .own_copy import warn_value_call_binding
 from .scope_tracker import lend_places
 from .receiver_calls import (call_mutates_receiver,
                              check_implicit_readonly_receiver,
+                             check_readonly_deref_hop,
                              credit_implicit_receiver_call, receiver_is_readonly,
                              record_member_instantiation,
                              record_protocol_arg_calls, record_truth_calls)
@@ -149,7 +152,8 @@ from .nonlocal_binding import enclosing_scope_facts
 from .iter_loans import (keep_head_arguments, iteration_yields_copies, _record_iter_receiver_mutation, genexpr_iterated_roots, iterated_storage, record_iteration_pull,
                          register_iteration_loans)
 from .loop_frames import comp_live_region, decide_copies_var, worth_const_ref
-from .protocols import REPRESENTABLE_PROTOCOL, STRINGABLE_PROTOCOL, text_leaves
+from .protocols import (REPRESENTABLE_PROTOCOL, STRINGABLE_PROTOCOL,
+                        readonly_fill_note, text_leaves)
 
 if TYPE_CHECKING:
     from ..parse.nodes import SourceLocation
@@ -1451,6 +1455,30 @@ class ExpressionAnalyzer:
             self.ctx.set_expr_type(expr, known)
         return known
 
+    def _check_needle_at(self, taker: FunctionInfo, needle: TpyType,
+                         expr: TpyBinOp) -> None:
+        """The needle of `expr` at the one `__contains__` it can reach,
+        which no ranking took: a type parameter it binds and whose bound it
+        misses is refused as that bound, a needle that does not convert by
+        the conversion to the parameter.
+        `__contains__` takes `readonly[K]` (the key is only looked up), so
+        the bare key type is what the needle is compared with."""
+        param_type = unwrap_ref_type(unwrap_readonly(taker.params[0].type))
+        if taker.type_params:
+            inferred = self.type_ops.infer_type_params_for_function(
+                taker, [needle], slots=[0], check_bounds=False)
+            # Declaring the member does not make the membership compile
+            # (BUGS.md#generic-contains-needle-typed-as-type-param), so the
+            # bound is stated without the remedy.
+            missed = (type_param_bound_error(
+                inferred, taker.type_param_bounds or {}, taker.name,
+                self.protocols, remedy=False) if inferred else None)
+            if missed is not None:
+                raise self.ctx.error(missed, expr)
+        self.compat.check_type_compatible(
+            needle, param_type, f"membership test (expected {param_type})",
+            loc=expr.loc, boundary=boundary_of(expr, "left"))
+
     def resolve_implicit_dunder(self, overloads: list[FunctionInfo],
                                 owner_type: TpyType,
                                 arg_types: list[TpyType],
@@ -1461,13 +1489,43 @@ class ExpressionAnalyzer:
         `async with` (`__enter__()` / `__aenter__()`), `async for`
         (`__aiter__()`, `__anext__()`) -- on a receiver of `owner_type` at
         `arg_types`, as the explicit method call ranks it: the set at the
-        receiver's type args. A genuine tie is the call's ambiguity error."""
+        receiver's type args. A variant whose class-shadowed bound the
+        receiver misses is not applicable; when it is the one the call
+        would run, it is refused naming the bound. A genuine tie is the
+        call's ambiguity error."""
         # Drop int-kind type args (e.g. N in Array[T, N]): no dunder
         # parameter spells one.
         type_subst = {
             k: v for k, v in self.type_ops.build_type_substitution(owner_type).items()
             if isinstance(v, TpyType)
         }
+        applicable = self.operators.applicable_overloads(
+            overloads, owner_type, type_subst)
+
+        def rank(ms: list[FunctionInfo], tie_raises: bool = True
+                 ) -> ImplicitDunderPick:
+            return self._rank_implicit_dunder(
+                ms, type_subst, arg_types, readonly_receiver, name, err_node,
+                tie_raises=tie_raises)
+
+        pick = rank(applicable)
+        if pick.original is None:
+            # A tie over the whole set names no one variant to refuse.
+            self.operators.refuse_bound_kept_out(
+                overloads, applicable, owner_type,
+                lambda ms: (None if (o := rank(ms, False).original) is None
+                            else (o, type_subst)),
+                err_node)
+        return pick
+
+    def _rank_implicit_dunder(self, overloads: list[FunctionInfo],
+                              type_subst: dict[str, TpyType],
+                              arg_types: list[TpyType],
+                              readonly_receiver: bool, name: str,
+                              err_node: TpyExpr, *, tie_raises: bool = True
+                              ) -> ImplicitDunderPick:
+        """`resolve_implicit_dunder`'s ranking of `overloads`; a tie is
+        the call's ambiguity error, or no winner when not `tie_raises`."""
         candidates = [
             self.type_ops.substitute_method_type_params(m, type_subst)
             if type_subst else m
@@ -1477,6 +1535,8 @@ class ExpressionAnalyzer:
             matched = self.calls.ranking().resolve(
                 candidates, arg_types, is_readonly_receiver=readonly_receiver)
         except OverloadAmbiguityError as e:
+            if not tie_raises:
+                return ImplicitDunderPick(candidates, type_subst, None, None)
             raise self.ctx.error(
                 self.compat.ambiguous_overload_text(name, e.candidates),
                 err_node)
@@ -3474,36 +3534,60 @@ class ExpressionAnalyzer:
                             self.narrowing.invalidate_for_code_run(
                                 expr.contains_call)
                         return BOOL
-                    # No __contains__ overload matched. Defer to
-                    # check_type_compatible: it raises for genuine mismatches
-                    # (preserving int-literal range diagnostics) and accepts
-                    # compatible coercions, in which case control falls
-                    # through to the outer iterable-membership path.
+                    # No __contains__ overload matched. CPython calls
+                    # `__contains__` whenever the class defines it, so
+                    # iteration never answers instead: the membership is
+                    # refused. The one variant a needle can reach states its
+                    # own reason first (a missed bound, an int literal out of
+                    # range).
                     int_overload = None
                     if isinstance(left_type, IntLiteralType):
                         for o in subst_overloads:
-                            if int_traits_of(o.params[0].type) is not None:
+                            if (o.params and int_traits_of(
+                                    o.params[0].type) is not None):
                                 int_overload = o
                                 break
-                    if int_overload is not None or len(subst_overloads) == 1:
-                        # __contains__ takes readonly[K] (the key is only looked
-                        # up); membership cares about the bare key type, so unwrap
-                        # for both the check and the diagnostic.
-                        param_type = unwrap_readonly((int_overload or subst_overloads[0]).params[0].type)
-                        self.compat.check_type_compatible(
-                            left_type, param_type,
-                            f"membership test (expected {param_type})",
-                            loc=expr.loc,
-                            boundary=boundary_of(expr, "left"),
-                        )
-                    else:
-                        expected_str = " or ".join(
-                            str(o.params[0].type) for o in subst_overloads)
+                    taker = (int_overload if int_overload is not None
+                             else subst_overloads[0]
+                             if len(subst_overloads) == 1 else None)
+                    def needle_slot(o: FunctionInfo) -> bool:
+                        return (bool(o.params)
+                                and not o.params[0].keyword_only
+                                and not o.params[0].is_variadic
+                                and not o.params[0].is_kwargs)
+
+                    def takes_needle(o: FunctionInfo) -> bool:
+                        return needle_slot(o) and all(
+                            p.has_default or p.is_variadic or p.is_kwargs
+                            for p in o.params[1:])
+                    # A variant that cannot take the needle alone is
+                    # named by its whole signature.
+                    expected_str = " or ".join(
+                        str(unwrap_ref_type(o.params[0].type))
+                        if len(o.params) == 1 and needle_slot(o)
+                        else self.compat.variant_text("__contains__", o)
+                        for o in subst_overloads or contains_overloads
+                        if o.params)
+                    if (taker is not None and not taker.params
+                            or not expected_str):
                         raise self.ctx.error(
                             f"Type mismatch in membership test: "
-                            f"expected {expected_str}, got {left_type}",
-                            expr,
-                        )
+                            f"'__contains__' takes no argument, got "
+                            f"{self.compat.call_type_text(left_type)}",
+                            expr)
+                    if taker is not None and takes_needle(taker):
+                        self._check_needle_at(taker, left_type, expr)
+                    # Declaring a member @readonly helps only at a variant
+                    # the needle alone can reach.
+                    hint = self.calls.readonly_fill_note(
+                        [o for o in contains_overloads if takes_needle(o)],
+                        [left_type], pick.type_subst)
+                    raise self.ctx.error(
+                        f"Type mismatch in membership test: "
+                        f"expected {expected_str}, got "
+                        f"{self.compat.call_type_text(left_type)}{hint}",
+                        expr,
+                    )
             # Tuple literal membership: x in (1, 2, 3) -> x == 1 || x == 2 || x == 3
             if isinstance(right_type, TupleType) and isinstance(expr.right, TpyTupleLiteral):
                 for et in right_type.element_types:
@@ -3661,9 +3745,32 @@ class ExpressionAnalyzer:
         raise SemanticError(
             f"Invalid operand types for '{op_spelling(expr.op)}': "
             f"{self.compat.call_type_text(left_type)} and "
-            f"{self.compat.call_type_text(right_type)}",
+            f"{self.compat.call_type_text(right_type)}"
+            f"{self.operator_readonly_note(left_type, expr.op, right_type, expr)}",
             expr.loc,
         )
+
+    def operator_readonly_note(self, left_type: TpyType, op: str,
+                               right_type: TpyType,
+                               loc_node: 'TpyExpr | TpyStmt | None' = None,
+                               ) -> str:
+        """`dunder_steps_note` for binary operator `op` no step takes, over
+        the steps the resolver tries (`binop_steps`)."""
+        return self.dunder_steps_note(self.operators.binop_steps(
+            left_type, op, right_type, loc_node))
+
+    def dunder_steps_note(self, steps: 'Iterable[DunderStep]') -> str:
+        """': <facts>' for an operator none of the resolver's `steps` takes:
+        the members filling a `@readonly` requirement without the
+        declaration that a step's variants meet at its operand
+        (`readonly_fill_facts`); "" when none does."""
+        facts: list[str] = []
+        for step in steps:
+            facts += self.protocols.readonly_fill_facts(
+                self.operators.step_overloads(step), typed_source([step.operand]),
+                {k: v for k, v in step.subst.items()
+                 if isinstance(v, TpyType)})
+        return readonly_fill_note(facts)
 
     def _warn_mixed_sign_compare(self, expr: TpyBinOp, left: TpyType,
                                  right: TpyType) -> None:
@@ -4358,7 +4465,7 @@ class ExpressionAnalyzer:
 
         # Readonly self propagates into non-value reads so writes through
         # the result are rejected and references come back const.
-        if current_fn.is_readonly:
+        if current_fn.declared_readonly:
             field_type = make_readonly(field_type)
 
         expr.unbound_self_parent_type = parent_type
@@ -4518,6 +4625,10 @@ class ExpressionAnalyzer:
                         fi=expr.resolved_property_getter)
                 return make_ref(result)
 
+            if is_readonly_obj:
+                check_readonly_deref_hop(
+                    self.ctx, self.type_ops.deref_method(current_type, True),
+                    expr.obj if deref_depth == 0 else None, expr)
             deref_target = self.get_deref_target_type(
                 current_type, is_readonly=is_readonly_obj)
             if deref_target is None:
@@ -4932,6 +5043,8 @@ class ExpressionAnalyzer:
         # An Own[Task[T]] rvalue (e.g. `await asyncio.create_task(...)`)
         # is a valid await operand -- strip the Own[] before structural
         # matching so the inner Task[T] / Awaitable conformance check fires.
+        # A readonly operand is not an awaitable: the frame's sub-awaitable
+        # slot has no readonly form.
         unwrapped = unwrap_own(unwrap_ref_type(operand_type))
         if isinstance(unwrapped, NominalType):
             # Bound coroutine handle (owned-erased Own[Cancellable[T]]
@@ -4970,7 +5083,7 @@ class ExpressionAnalyzer:
                 if isinstance(operand, TpyName):
                     self._check_coro_await_consume(operand, expr)
                 return unwrapped.type_args[0]
-            inner, poll_is_readonly = self._extract_awaitable_inner(unwrapped)
+            inner, poll_is_readonly, poll_fi = self._extract_awaitable_inner(unwrapped)
             if inner is not None:
                 if isinstance(inner, TpyType):
                     expr.awaited_task_inner = inner
@@ -4983,6 +5096,11 @@ class ExpressionAnalyzer:
                     # whose only self-touch is `await self` / `await self.f`
                     # is mis-inferred @readonly and captures a const receiver
                     # the mutating __poll__ can't use.
+                    # Acceptance reads the declaration whatever the effect.
+                    if poll_fi is not None:
+                        check_implicit_readonly_receiver(
+                            self.ctx, operand, poll_fi, "__poll__", operand,
+                            record=False)
                     if not poll_is_readonly:
                         self._mark_await_operand_mutated(operand)
                     return inner
@@ -5032,9 +5150,10 @@ class ExpressionAnalyzer:
             return canonical_readonly(ret.type_args[0])
         return ret
 
-    def _extract_awaitable_inner(self, typ) -> 'tuple[TpyType | None, bool]':
-        """Return `(T, poll_is_readonly)` if `typ` conforms to Awaitable[T],
-        else `(None, True)`.
+    def _extract_awaitable_inner(
+            self, typ) -> 'tuple[TpyType | None, bool, FunctionInfo | None]':
+        """Return `(T, poll_is_readonly, __poll__)` if `typ` conforms to
+        Awaitable[T], else `(None, True, None)`.
 
         Structural: any record with `__poll__(self, waker: Waker) -> Own[Poll[T]]`.
         Covers tpy.Task[T] (qname `tpy.Task` -> the @builtin_type stub in
@@ -5050,11 +5169,11 @@ class ExpressionAnalyzer:
         # whose signature matches Awaitable[T].
         record_info = self.ctx.registry.get_record_for_type(typ)
         if record_info is None:
-            return (None, True)
+            return (None, True, None)
         poll_overloads = self.ctx.registry.get_method_overloads_with_parents(
             record_info, "__poll__")
         if not poll_overloads:
-            return (None, True)
+            return (None, True, None)
         # Pick the first overload whose return type is Poll[T] for some T,
         # read at the receiver's binding of its declaring record.
         for fi in poll_overloads:
@@ -5074,8 +5193,8 @@ class ExpressionAnalyzer:
             if (isinstance(ret, NominalType)
                     and ret._module_qname == qnames.POLL
                     and len(ret.type_args) == 1):
-                return (ret.type_args[0], bool(fi.is_readonly))
-        return (None, True)
+                return (ret.type_args[0], bool(fi.emits_const), fi)
+        return (None, True, None)
 
     def method_call_receiver_type(self, call) -> 'NominalType | None':
         """The record a method call's method runs on (`method_owner_type`),
@@ -7342,12 +7461,17 @@ class ExpressionAnalyzer:
         if found is None:
             return
         name, index = found
+        info = protocol_info_of(protocol)
+        getitem = FunctionInfo(name="__getitem__", params=[],
+                               return_type=None,
+                               originating_module=info.module or None)
         if is_any_int_type(index):
             self._check_subscript_bounds_safe(expr)
         expr.written_index = expr.index
         expr.index = self.compat.coerce_expr(
             expr.index, key_type, index, f"argument '{name}'",
-            coercion_ctx=CoercionContext.ARG, param=f"'{name}'",
+            coercion_ctx=CoercionContext.ARG,
+            param=self.calls.arg_param(getitem, name),
             boundary=subscript_boundary(expr, SubscriptDunder.GET.value, 0))
 
     def _protocol_getitem_index(
@@ -7466,9 +7590,15 @@ class ExpressionAnalyzer:
         found = (self.operators.bind_winner(method, type_subst, own_subst)
                  if method is not None else None)
         if found is None:
-            self._raise_subscript_mismatch(expr, sv, ranked, arg_types)
+            # A variant a member filling a `@readonly` requirement without
+            # the declaration refuses is refused as its explicit call is,
+            # naming the member.
+            hint = self.calls.readonly_fill_note(views, ranked)
+            if not hint:
+                self._raise_subscript_mismatch(expr, sv, ranked, arg_types)
             self.calls.raise_no_match(name, views, ranked,
-                                      [expr.index, *(args or [])], expr)
+                                      [expr.index, *(args or [])], expr,
+                                      hint=hint)
         method, subst = found.method, found.subst
         if isinstance(expr.index, TpySlice) and not any(
                 m is method for m in keyed):
@@ -8422,7 +8552,7 @@ class ExpressionAnalyzer:
         candidates: list[FunctionRefMatch] = []
         misfits: list[tuple[FunctionInfo, CallableFit]] = []
         # Track first generic rejection for diagnostics
-        generic_rejection: str | None = None
+        generic_rejection: RefRejection | None = None
         for fi in func_infos:
             if len(fi.params) != len(hint_params):
                 continue
@@ -8457,9 +8587,15 @@ class ExpressionAnalyzer:
             raise self.ctx.error(
                 f"Ambiguous function reference: multiple overloads of '{name}' "
                 f"match {hint}", err_node)
-        # No match -- emit generic rejection diagnostic if we have one
+        # No match -- emit generic rejection diagnostic if we have one. It
+        # states the bound's facts alone: another parameter may refuse the
+        # reference as well.
         if generic_rejection is not None:
-            raise self.ctx.error(generic_rejection, err_node)
+            text, miss = generic_rejection
+            raise self.ctx.error(
+                text + (self.protocols.readonly_bound_hint(*miss, remedy=False)
+                        if miss is not None else ""),
+                err_node)
         if probing:
             return None
         for fi, fi_fit in misfits:
@@ -8501,14 +8637,14 @@ class ExpressionAnalyzer:
         owning: frozenset[int] = frozenset(),
         probing: bool = False,
         member: ClassMember | None = None,
-    ) -> tuple[FunctionRefMatch | None, str | None]:
+    ) -> tuple[FunctionRefMatch | None, RefRejection | None]:
         """Try to infer type parameters for a generic function from an
         Fn/Callable hint: positions naming the function's type parameters
         bind them, then the substituted signature must fit the hint
         (`callable_fit`).
 
         Returns (the match, None) on success,
-        (None, rejection_message) on bound or inference failure or a
+        (None, rejection) on bound or inference failure or a
         substituted signature only a lambda would convert,
         (None, None) on type mismatch (not a candidate at all).
         """
@@ -8526,7 +8662,7 @@ class ExpressionAnalyzer:
         settle_inferred(inferred)
         unresolved = [tp for tp in fi.type_params if tp not in inferred]
         if unresolved:
-            return None, (
+            return None, RefRejection(
                 f"Cannot use '{fi.name}' as function reference: "
                 f"cannot infer type parameter(s) {', '.join(unresolved)} "
                 f"from {hint}"
@@ -8534,19 +8670,18 @@ class ExpressionAnalyzer:
         for param_name, bound_arg in inferred.items():
             if param_name in fi.type_param_bounds:
                 bound = fi.type_param_bounds[param_name]
-                if not self.protocols.satisfies_bound(bound_arg, bound,
-                                                      inferred):
-                    return None, (
-                        f"Cannot use '{fi.name}' as function reference: "
-                        f"inferred type argument {bound_arg} for {param_name} "
-                        f"does not satisfy bound "
-                        f"'{self.protocols.substituted_bound(bound, inferred)}'"
-                    )
+                if self.protocols.satisfies_bound(bound_arg, bound, inferred):
+                    continue
+                shown = self.protocols.substituted_bound(bound, inferred)
+                return None, RefRejection(
+                    f"Cannot use '{fi.name}' as function reference: "
+                    f"inferred type argument {bound_arg} for {param_name} "
+                    f"does not satisfy bound '{shown}'", (bound_arg, shown))
         # A still-OPEN type argument has no C++ parameter form at all, so the
         # Fn/Callable value cannot carry a signature.
         for param_name, bound_arg in inferred.items():
             if contains_type_param(bound_arg):
-                return None, (
+                return None, RefRejection(
                     f"Cannot use '{fi.name}' as function reference with "
                     f"{param_name}={bound_arg}: the type argument is not "
                     f"resolved (use a lambda instead)"
@@ -8561,8 +8696,18 @@ class ExpressionAnalyzer:
                 return None, None
             refusal = self.compat.callable_ref_refusal(
                 fi.name, fi, signature, hint, fit, member)
-            return None, refusal
+            return None, (RefRejection(refusal) if refusal is not None
+                          else None)
         return FunctionRefMatch(fi, type_args, fit), None
+
+
+class RefRejection(NamedTuple):
+    """Why a generic function does not convert to a callable slot: the
+    refusal, and for a type argument missing its bound, (argument, bound)
+    for the note on the members filling a `@readonly` requirement without
+    the declaration."""
+    text: str
+    bound_miss: 'tuple[TpyType, TpyType] | None' = None
 
 
 def _text_spec_error(fields: FormatSpecFields) -> str | None:

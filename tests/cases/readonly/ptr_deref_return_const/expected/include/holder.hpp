@@ -42,12 +42,15 @@ struct M {
     M() = default;
     explicit M(A& a, A& b);
 
+    // @readonly
     // def direct(self) -> A:
     A& direct() const;
 
+    // @readonly
     // def pick(self, first: bool) -> A:
     A& pick(bool first) const;
 
+    // @readonly
     // def via_local(self) -> A:
     A& via_local() const;
 
@@ -71,6 +74,7 @@ struct Holder {
     Holder() = default;
     explicit Holder(::tpy::storage_t<T>* payload);
 
+    // @readonly
     // def get(self) -> T:
     ::tpy::val_or_ref_t<T> get() const;
     static constexpr std::string_view __tpy_class_name__ = "holder.Holder";
@@ -96,19 +100,22 @@ inline M::M(A& a, A& b)
       _b(&b),
       own(A(0)) {}
 
-// # The pointee is not self's storage, so the method is inferred const.
+// # The pointee is not self's storage, so the method may be readonly.
+// @readonly
 // def direct(self) -> A:
 //     return self._a  # tpyc: ok
 inline A& M::direct() const {
     return ::tpy::deref_check(this->_a);
 }
 
+// @readonly
 // def pick(self, first: bool) -> A:
 //     return self._a if first else self._b  # tpyc: ok
 inline A& M::pick(bool first) const {
     return ::tpy::deref_check(((first) ? (this->_a) : (this->_b)));
 }
 
+// @readonly
 // def via_local(self) -> A:
 //     a = self._a
 //     return a
@@ -129,6 +136,7 @@ inline A& M::mine() {
 template<typename T>
 inline Holder<T>::Holder(::tpy::storage_t<T>* payload) : _payload(payload) {}
 
+// @readonly
 // def get(self) -> T:
 //     return self._payload  # tpyc: ok
 template<typename T>

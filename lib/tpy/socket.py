@@ -334,6 +334,7 @@ class socket:
             posix_socket.close(self.fd)
             self.fd = int32(-1)
 
+    @readonly
     def fileno(self) -> int32:
         return self.fd
 
@@ -342,10 +343,12 @@ class socket:
             posix_socket.close(self.fd)
             self.fd = int32(-1)
 
+    @readonly
     def shutdown(self, how: int32) -> None:
         if posix_socket.shutdown(self.fd, how) < int32(0):
             _raise_errno()
 
+    @readonly
     def _check_wait(self, rc: int32) -> None:
         """Raise unless an `_interrupt` wait reported the fd READY: TimeoutError
         once the timeout-mode deadline passed, else the poll()'s errno."""
@@ -354,6 +357,7 @@ class socket:
         if rc != _interrupt.READY:
             self._raise_io()
 
+    @readonly
     def _raise_io(self) -> None:
         """Like the module-level `_raise_errno`, but mode-aware: in non-blocking
         mode an EAGAIN/EWOULDBLOCK is a genuine would-block -> BlockingIOError
@@ -362,6 +366,7 @@ class socket:
         socket.timeout. Other errno -> SocketError."""
         self._raise_err(posix_socket.tpy_errno())
 
+    @readonly
     def _raise_err(self, err: int32) -> None:
         """`_raise_io` for an error code the caller already has."""
         msg = _strerror(err)
@@ -384,6 +389,7 @@ class socket:
         else:
             self.settimeout(0.0)
 
+    @readonly
     def getblocking(self) -> bool:
         """True in blocking or timeout mode, False only in non-blocking mode
         -- matching CPython (a positive timeout still reports blocking=True)."""
@@ -429,6 +435,7 @@ class socket:
         if posix_socket.tpy_set_timeout(self.fd, value) < int32(0):
             _raise_errno()
 
+    @readonly
     def gettimeout(self) -> float | None:
         """The current timeout in seconds, or None if blocking (CPython
         returns 0.0 for non-blocking, a positive float for timeout mode)."""
@@ -436,12 +443,14 @@ class socket:
             return None
         return self._timeout
 
+    @readonly
     def bind(self, address: tuple[str, int32]) -> None:
         host, port = address
         addr = _build_sockaddr_in(host, port)
         if posix_socket.bind(self.fd, take_ptr(addr), _SOCKADDR_IN_LEN) < int32(0):
             _raise_errno()
 
+    @readonly
     def connect(self, address: tuple[str, int32]) -> None:
         host, port = address
         addr = _build_sockaddr_in(host, port)
@@ -458,6 +467,7 @@ class socket:
     # would only report EALREADY / EISCONN. O_NONBLOCK is set for the call
     # only (connect has no per-call don't-wait flag); flipping it is safe on a
     # socket that is not yet connected, as no other thread does I/O on it.
+    @readonly
     def _connect_waiting(self, addr: Ptr[SockaddrIn]) -> None:
         was_nonblocking = posix_socket.tpy_set_nonblocking(self.fd, 1)
         if was_nonblocking < 0:
@@ -486,6 +496,7 @@ class socket:
         _interrupt.check()
 
     # Literal 128 = SOMAXCONN; named-Final-as-default rejected by sema.
+    @readonly
     def listen(self, backlog: int32 = int32(128)) -> None:
         if posix_socket.listen(self.fd, backlog) < int32(0):
             _raise_errno()
@@ -502,6 +513,7 @@ class socket:
     # plain accept(): the listener's O_NONBLOCK is shared with every thread
     # accepting on it and with setblocking(), so it is never flipped for the
     # call (the multi-acceptor race this leaves is TODO.md's settimeout item).
+    @readonly
     def _accept_fd(self) -> tuple[int32, tuple[str, int32]]:
         addr = SockaddrIn(0, 0, 0)
         addrlen: uint32 = _SOCKADDR_IN_LEN
@@ -530,12 +542,14 @@ class socket:
             raise
         return (new_fd, peer)
 
+    @readonly
     def accept(self) -> tuple[Own[socket], tuple[str, int32]]:
         """Block until a client connects, return `(conn, (host, port))`
         matching CPython's `socket.accept()` shape."""
         fd, peer = self._accept_fd()
         return (socket(int32(0), int32(0), int32(0), fileno=fd), peer)
 
+    @readonly
     def _accept_nonblocking(self) -> tuple[Own[socket], tuple[str, int32]]:
         """`accept()` with the returned connection set non-blocking, for the
         asyncio reactor (accepted sockets do NOT inherit O_NONBLOCK on Linux).
@@ -547,6 +561,7 @@ class socket:
         conn.setblocking(False)
         return (conn, peer)
 
+    @readonly
     def send(self, data: bytes) -> int32:
         """Send (some of) `data`; returns bytes actually sent. Use
         `sendall` for full-buffer delivery. Return truncated to int32
@@ -557,6 +572,7 @@ class socket:
     # `_SockSendAll` advances `offset` across parks, so slicing a fresh
     # `bytes` per park would be O(n^2) (CPython tracks a memoryview offset).
     # Underscore-private: not part of CPython's socket surface.
+    @readonly
     def _send_from(self, data: bytes, offset: uint64) -> int32:
         data_ptr: Ptr[readonly[uint8]] = unsafe_ptr(data)
         start = unsafe_ptr_add(data_ptr, int64.wrap(offset))
@@ -569,6 +585,7 @@ class socket:
             self._raise_io()
         return int32.wrap(n)
 
+    @readonly
     def sendall(self, data: bytes) -> None:
         """Send every byte in `data` (loops over send)."""
         total: uint64 = uint64(len(data))
@@ -593,6 +610,7 @@ class socket:
     # stream socket does, unless the timeout expires after part of the data
     # went out (then the count sent so far, like SO_SNDTIMEO) or a Ctrl-C
     # arrives (then the count is lost: BUGS.md#interrupted-send-loses-sent-count).
+    @readonly
     def _send_waiting(self, data: Ptr[readonly[uint8]], size: uint64) -> int64:
         deadline = _interrupt.deadline_after(self._timeout)
         sent: uint64 = 0
@@ -621,6 +639,7 @@ class socket:
 
     # Blocking and timeout mode: a Ctrl-C already pending is delivered before
     # the call, so no received data is dropped for it.
+    @readonly
     def _recv_waiting(self, buf: Ptr[uint8], size: uint64) -> int64:
         _interrupt.check()
         deadline = _interrupt.deadline_after(self._timeout)
@@ -635,6 +654,7 @@ class socket:
                 self._raise_err(err)
             self._check_wait(_interrupt.wait_readable(self.fd, deadline))
 
+    @readonly
     def recv(self, bufsize: int32) -> bytes:
         """Receive up to `bufsize` bytes. Empty bytes means peer closed."""
         if bufsize < int32(0):
@@ -653,12 +673,14 @@ class socket:
                 self._raise_io()
         return unsafe_bytes_from_buf(buf.ptr(), uint64(n))
 
+    @readonly
     def setsockopt_int(self, level: int32, optname: int32, value: int32) -> None:
         """Set an int-valued socket option. Struct options deferred."""
         v = value
         if posix_socket.setsockopt(self.fd, level, optname, take_ptr(v), 4) < int32(0):
             _raise_errno()
 
+    @readonly
     def getsockopt_int(self, level: int32, optname: int32) -> int32:
         """Read an int-valued socket option (e.g. SO_ERROR after a
         non-blocking connect). Struct options deferred."""
@@ -669,6 +691,7 @@ class socket:
             _raise_errno()
         return out
 
+    @readonly
     def getsockname(self) -> tuple[str, int32]:
         addr = SockaddrIn(0, 0, 0)
         addrlen: uint32 = _SOCKADDR_IN_LEN
@@ -677,6 +700,7 @@ class socket:
         return (_ipv4_to_str(unsafe_cast(take_ptr(addr.sin_addr))),
                 int32.wrap(posix_socket.ntohs(addr.sin_port)))
 
+    @readonly
     def getpeername(self) -> tuple[str, int32]:
         addr = SockaddrIn(0, 0, 0)
         addrlen: uint32 = _SOCKADDR_IN_LEN
@@ -685,6 +709,7 @@ class socket:
         return (_ipv4_to_str(unsafe_cast(take_ptr(addr.sin_addr))),
                 int32.wrap(posix_socket.ntohs(addr.sin_port)))
 
+    @readonly
     def makefile(self, mode: str = "r",
                  buffering: int32 = -1) -> Own[BufferedReader]:
         """Return a buffered binary reader over a *dup* of this socket's fd.

@@ -1,1 +1,1 @@
-main.py:19: error: Cannot call non-readonly method 'mutate' on readonly reference
+main.py:19: error: Cannot call non-readonly method 'mutate' on readonly reference: 'mutate' is not declared readonly -- if it does not write self, mark it '@readonly'

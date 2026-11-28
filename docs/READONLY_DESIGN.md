@@ -128,6 +128,35 @@ Forms:
 - `@readonly(True)` -- same as above (explicit)
 - `@readonly(False)` -- opt out of implicit readonly (for dunders)
 
+### `self: readonly[Self]` (the receiver alone)
+
+`self: readonly[Self]` declares only the receiver readonly: the method is
+callable on a readonly receiver (and on a mutable one), and every other
+parameter keeps its own access. It is the const half of the pair
+`self: auto_readonly[Self]` makes, alone:
+
+```python
+class Src:
+    def fill(self: readonly[Self], out: list[int]) -> None:
+        out.append(self.n)
+    # C++: void fill(std::vector<BigInt>& out) const;
+```
+
+It is refused on `__init__` / `__del__`, together with `@readonly`,
+`@readonly(False)` or `@auto_readonly`, and (not yet supported) on a protocol
+method. Such a method meets a `@readonly` protocol requirement exactly when
+its `@readonly` twin would mean the same: each other parameter already is
+what `@readonly` makes it -- `readonly[...]`, or a type readonly protects
+nothing in (a value, or a handle such as `Ptr[T]` / `Span[T]`, through which
+readonly is shallow, see "Pointers and spans are access boundaries"); a
+tuple, Optional, union or `*args` pack counts by its elements
+(`tuple[int32, readonly[Box]]` meets it). A
+`list[int]` parameter makes it miss the requirement; spelling it
+`readonly[list[int]]` meets it. Beside `@pure`, `self: readonly[Self]` and
+`self: auto_readonly[Self]` are redundant and `@pure` wins: every operand is
+readonly, as beside `@auto_readonly`. Its parameters are not readonly by the method's readonly-ness, so a
+readonly argument does not pass as a mutable parameter of it.
+
 ### Implicit readonly on dunders
 
 Most dunders naturally don't mutate their arguments. These are implicitly
@@ -153,21 +182,30 @@ class CachedLookup:
 ```
 
 The implicit call a dunder stands for (`c[i]`, `k in c`, `for x in c:`,
-`with c:`, `await c`) is a method call on the receiver for readonly
-purposes: a function that only reads `c[i]` still takes `c` mutable, and a
-`readonly[...]` record receiver rejects a dunder that is emitted non-const
--- at the subscript, `in` (through `__contains__`, or `__iter__` when there
-is none), `for`, `with` and `await` -- with *Cannot call non-readonly method
-'__iter__' on readonly reference*. The verdict is the dunder's EMITTED
-const-ness, read in the workspace-wide finalize pass after every module's
-const inference: an unannotated `__iter__` that neither mutates nor lends
-mutable borrows is inferred const and iterates a readonly source, while a
-`@readonly(False)` opt-out or a `@dynamic`-protocol override stays non-const
-and is rejected. An explicit `c.method()` is judged earlier, on the declared
-`is_readonly` (TODO.md "Converge the explicit method call with the
-implicit-dunder chokepoint"). Two gaps remain: a non-mutating `__iter__`
-that inference keeps non-const is rejected for mutation it does not do
-(BUGS.md#readonly-source-nonmutating-iter-rejected), and a readonly protocol
+`async for x in c:`, `with c:` in a plain body, `c(x)`, `if c:`, `abs(c)`, a
+member reached through `c`'s `__deref__`, `c` passed where a span is taken
+through its `__span__`) is a method call on the
+receiver for readonly purposes: a function that only reads `c[i]` still
+takes `c` mutable, and a `readonly[...]` record receiver rejects a dunder
+that is not DECLARED readonly at each of them with *Cannot call
+non-readonly method '__iter__' on readonly reference: 'Bag.__iter__' is not
+declared readonly -- ...*. The verdict is the dunder's declaration, the same
+in every module and taken at the call (`receiver_calls.readonly_receiver_may_run`,
+which an explicit `c.method()`, `super()` and `Parent.m(self)` ask too): an
+implicitly readonly dunder from the list above, `@readonly`, `@pure`,
+`self: readonly[Self]`, or the readonly half of an `@auto_readonly` pair; a
+static or class method takes no receiver and always runs. An undecorated
+`__span__` is the readonly half of its implicit pair and runs; one declared
+`@readonly(False)` is refused at the conversion: *Cannot pass readonly[Buf]
+as Span[readonly[int32]] in argument 's': 'Buf.__span__' is declared
+@readonly(False), so it does not run on a readonly receiver*. An unannotated `__iter__` that neither mutates nor
+lends is emitted `const` in C++ but is refused on a readonly receiver until
+it says `@readonly`: the inferred const is an optimization, never part of
+the method's type. A `@readonly(False)` opt-out or a `@dynamic`-protocol
+override stays non-const and is rejected. A readonly `await c`, `async with
+c:` and a `with c:` inside a generator or `async def` are refused as not an
+awaitable / manager: the resumable frame's slot for the operand has no
+readonly form yet. One gap remains: a readonly protocol
 or type-parameter param (`readonly[Iterable[int32]]`, `readonly[T]`)
 iterated over a record with a mutating `__iter__` still fails in C++
 (BUGS.md#readonly-protocol-param-mutating-iter-cpp-error). One helper
@@ -328,7 +366,7 @@ Allowed:
 - `print` is readonly (I/O is fine, doesn't mutate args)
 - Global writes allowed (globals are not parameters)
 - Narrowing integration: readonly calls preserve facts (best-effort)
-- C++ const generation from is_readonly
+- C++ const generation from `emits_const` (declared, or inferred const)
 - Builtins marked readonly: `len`, `chr`, `abs`, `min`, `max`, `range`,
   `copy`, `print`
 
@@ -342,8 +380,9 @@ Allowed:
     registration time; `readonly[T]` params carry it from annotation
   - Expression propagation: `readonly[T].field` -> `readonly[FieldType]` for
     non-value fields; `readonly[list[T]][i]` -> `readonly[T]`
-  - Method resolution checks `is_readonly` on resolved function info when
-    receiver carries `ReadonlyType`
+  - Method resolution checks `declared_readonly` (the declaration, never the
+    inferred `emits_const`) on resolved function info when receiver carries
+    `ReadonlyType`
   - Assignment target enforcement: `isinstance(obj_type, ReadonlyType)` check
     on field/subscript write targets
   - Type compatibility rejects `readonly[T]` -> `T` for non-value types
@@ -363,9 +402,22 @@ Allowed:
 1. **No `@tpy.readonly` form** -- only bare `@readonly` works, not the
    qualified module form.
 
-2. **Automatic inference** -- methods that never mutate `self` (transitively
-   through call edges) are emitted as `const` C++ member functions even without
-   an explicit `@readonly`. Two-phase: Phase 1 records direct mutations and
+2. **Automatic inference is C++ only** -- methods that never mutate `self`
+   (transitively through call edges) are emitted as `const` C++ member
+   functions even without an explicit `@readonly`, and an undecorated
+   `*args` pack the body never writes is emitted `varargs<const T>`
+   (`FunctionInfo.pack_inferred_const`). Neither changes what compiles: a
+   readonly receiver, a `@readonly` protocol requirement or `@dynamic` slot
+   and a readonly `*args` argument read only the declaration, in one module
+   as across several (an overload variant matches only if its `@readonly`
+   requirements and bounds are met by declaration -- also where the
+   requirement is nested in a member's signature or a class-shadowed bound,
+   met by a function reference's bound, or met inside a lambda body a
+   candidate is tried with; another variant runs, or the no-match refusal
+   notes which members fill a `@readonly` requirement without the
+   declaration; a readonly argument at a mutable protocol parameter is
+   refused as that).
+   Two-phase: Phase 1 records direct mutations and
    call edges per body; Phase 2 propagates `self_mutated` through the
    call graph of the import component (one module, or every member of an
    import cycle) to a fixpoint. See `LANGUAGE_FEATURES.md` for the
@@ -430,9 +482,9 @@ Allowed:
 two ordinary methods during sema method expansion (`_clone_auto_readonly`
 in `tpyc/sema/method_expansion.py`):
 
-- **Mutable clone**: `is_readonly=False`, `is_auto_readonly_mutable_clone=True`,
+- **Mutable clone**: `declared_readonly=False`, `emits_const=False`, `is_auto_readonly_mutable_clone=True`,
   `clone_of` = the const clone, return type = `strip_alt(original_return_type)`
-- **Const clone**: `is_readonly=True`, deep-copied body,
+- **Const clone**: `declared_readonly=True`, `emits_const=True`, deep-copied body,
   return type = `apply_alt(original_return_type)`
 
 `strip_alt` removes `auto_readonly[T]` annotation nodes.
@@ -544,8 +596,8 @@ existing loan machinery (a reference), never by the binding site:
   call is a direct operand of, decides otherwise once it resolves (`context.HandleConsumer`,
   `receiver_calls.consumer_decides`): a readonly argument slot -- what the SIGNATURE says: a
   `readonly[...]` parameter, a `Ptr[readonly[T]]` or a view over readonly elements, or a
-  non-value parameter of a callee DECLARED `@readonly` (never an inferred one; `@pure` is
-  trusted, not enforced, so it does not count) -- and the haystack of `in` through a readonly
+  non-value parameter of a callee DECLARED `@readonly` or `@pure` (never an inferred one; a
+  `@pure` body is checked as a `@readonly` one -- except the mutable half of an `@auto_readonly` pair, `BUGS.md#pure-auto-readonly-pair-unsound` -- a bodyless `@pure` stub is trusted) -- and the haystack of `in` through a readonly
   `__contains__` take no credit; any other consumer, and a call with none, credits as before.
   An overloaded or generic call's arguments, analyzed before the winner, wait for it
   (`awaiting_consumers`). A `for` statement's or a comprehension's iterable is the same

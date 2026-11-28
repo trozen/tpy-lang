@@ -180,6 +180,7 @@ void SHA256::_process_block(::tpy::BytesView data, int32_t off) {
     ::tpy::__setitem__(this->h, 7, ::tpy::wrap_add<uint32_t>(::tpy::__getitem__(this->h, 7), hh));
 }
 
+// @readonly
 // def digest(self) -> bytes:
 //     clone: SHA256 = self.copy()
 //     bit_len: uint64 = uint64.wrap_add(clone.length, clone.length)
@@ -225,6 +226,7 @@ void SHA256::_process_block(::tpy::BytesView data, int32_t off) {
     return ::tpy::Bytes(out);
 }
 
+// @readonly
 // def copy(self) -> Own[SHA256]:
 //     c: SHA256 = SHA256()
 //     i: int32 = 0

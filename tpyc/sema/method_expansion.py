@@ -110,6 +110,17 @@ def _expand_one(method: TpyFunction,
 
     _derive_self_flags(method)
     _validate_self_annotation(method)
+    if method.is_pure:
+        # @pure makes every operand readonly, self included: it wins over a
+        # receiver-only `self: readonly[Self]` / `self: auto_readonly[Self]`.
+        # A pair stays only where something else follows the receiver (an
+        # `auto_readonly[...]` operand or result, a property's getter), and
+        # its halves keep every parameter readonly (`declares_whole_readonly`).
+        method.readonly_self = False
+        if (isinstance(method.self_annotation, AutoReadonlyType)
+                and _auto_readonly_marker(method) is None
+                and not method.is_property_getter):
+            method.auto_readonly = False
     pair_spelled = _apply_implicit_auto_readonly(method)
     _apply_auto_readonly_decorator_wrapping(method)
     _detect_per_param_auto_readonly(method)
@@ -117,6 +128,16 @@ def _expand_one(method: TpyFunction,
     _apply_property_setter_wrapping(method)
     _mark_whole_result_follows_receiver(method)
 
+    if method.readonly_self and method.auto_readonly_params_resolved:
+        # Already the expanded const half: a second pass keeps it.
+        return [method]
+    if method.readonly_self:
+        # The const half of the pair alone: a mutable receiver runs it too.
+        const = _clone_auto_readonly(method)[1]
+        const.readonly_self = True
+        # One callable, not a pair's half.
+        const.auto_readonly_polarity = None
+        return [const]
     if method.auto_readonly:
         clones = _clone_auto_readonly(method)
         if pair_spelled is not None:
@@ -142,6 +163,8 @@ def _derive_self_flags(method: TpyFunction) -> None:
         method.auto_own = True
     elif isinstance(stype, AutoReadonlyType) and isinstance(stype.wrapped, SelfType):
         method.auto_readonly = True
+    elif isinstance(stype, ReadonlyType) and isinstance(stype.wrapped, SelfType):
+        method.readonly_self = True
 
 
 def _validate_self_annotation(method: TpyFunction) -> None:
@@ -156,15 +179,53 @@ def _validate_self_annotation(method: TpyFunction) -> None:
         return
 
     shape_ok = (
-        isinstance(stype, (OwnType, AutoOwnType, AutoReadonlyType))
+        isinstance(stype, (OwnType, AutoOwnType, AutoReadonlyType, ReadonlyType))
         and isinstance(stype.wrapped, SelfType)
     )
     if not shape_ok:
         raise SemanticError(
-            f"Only 'Own[Self]', 'auto_own[Self]', or 'auto_readonly[Self]' "
-            f"is allowed as a type annotation for 'self', got '{stype}'",
+            f"Only 'Own[Self]', 'auto_own[Self]', 'auto_readonly[Self]' or "
+            f"'readonly[Self]' is allowed as a type annotation for 'self', "
+            f"got '{stype}'",
             loc=method.loc,
         )
+
+    if isinstance(stype, ReadonlyType):
+        if method.name in _SELF_BARRED_METHODS:
+            raise SemanticError(
+                f"readonly[Self] is not allowed on '{method.name}'",
+                loc=method.loc,
+            )
+        if method.declared_readonly:
+            raise SemanticError(
+                f"'self: readonly[Self]' cannot be combined with @readonly on "
+                f"method '{method.name}'; @readonly already makes self readonly",
+                loc=method.loc,
+            )
+        if method.readonly_opt_out:
+            raise SemanticError(
+                f"'self: readonly[Self]' cannot be combined with "
+                f"@readonly(False) on method '{method.name}'",
+                loc=method.loc,
+            )
+        if (method.has_auto_readonly_decorator
+                or (method.auto_readonly and not method.is_property_getter)):
+            raise SemanticError(
+                f"'self: readonly[Self]' cannot be combined with "
+                f"@auto_readonly on method '{method.name}'",
+                loc=method.loc,
+            )
+        what = _auto_readonly_marker(method)
+        if what is not None:
+            # `auto_readonly[...]` follows the receiver's access, which
+            # `readonly[Self]` fixes: there is no pair to follow.
+            raise SemanticError(
+                f"'self: readonly[Self]' cannot be combined with "
+                f"'auto_readonly[...]' on {what} of method '{method.name}'; "
+                f"spell it 'readonly[...]', or drop it to keep it mutable",
+                loc=method.loc,
+            )
+        return
 
     if isinstance(stype, OwnType) and isinstance(stype.wrapped, SelfType):
         if method.name in _SELF_BARRED_METHODS:
@@ -172,7 +233,7 @@ def _validate_self_annotation(method: TpyFunction) -> None:
                 f"Own[Self] is not allowed on '{method.name}'",
                 loc=method.loc,
             )
-        if method.is_readonly:
+        if method.declared_readonly:
             raise SemanticError(
                 f"Own[Self] cannot be combined with @readonly on method "
                 f"'{method.name}'",
@@ -186,7 +247,7 @@ def _validate_self_annotation(method: TpyFunction) -> None:
                 f"auto_own[Self] is not allowed on '{method.name}'",
                 loc=method.loc,
             )
-        if method.is_readonly:
+        if method.declared_readonly:
             raise SemanticError(
                 f"auto_own[Self] cannot be combined with @readonly on method "
                 f"'{method.name}'",
@@ -201,7 +262,7 @@ def _validate_self_annotation(method: TpyFunction) -> None:
                 f"auto_readonly[Self] is not allowed on '{method.name}'",
                 loc=method.loc,
             )
-        if method.is_readonly:
+        if method.declared_readonly:
             raise SemanticError(
                 f"auto_readonly[Self] cannot be combined with @readonly on "
                 f"method '{method.name}'",
@@ -214,6 +275,23 @@ def _validate_self_annotation(method: TpyFunction) -> None:
                 loc=method.loc,
             )
         return
+
+
+def _auto_readonly_marker(method: TpyFunction) -> str | None:
+    """Where `method`'s signature spells an `auto_readonly[...]` marker:
+    the first marked parameter (`*args` / `**kwargs` included), else the
+    result, worded for a diagnostic; None when it spells none."""
+    operands = list(method.params)
+    if method.vararg_type is not None:
+        operands.append((f"*{method.vararg_name}", method.vararg_type))
+    if method.kwarg_type is not None:
+        operands.append((f"**{method.kwarg_name}", method.kwarg_type))
+    marked = next((n for n, t in operands if has_auto_readonly(t)), None)
+    if marked is not None:
+        return f"parameter '{marked}'"
+    if method.return_type is not None and has_auto_readonly(method.return_type):
+        return "the result"
+    return None
 
 
 def _apply_implicit_auto_readonly(method: TpyFunction) -> bool | None:
@@ -237,9 +315,7 @@ def _apply_implicit_auto_readonly(method: TpyFunction) -> bool | None:
     # A getter's `auto_readonly` flag is the parser's, not the user's.
     spelled = (method.has_auto_readonly_decorator
                or (method.auto_readonly and not method.is_property_getter)
-               or (method.return_type is not None
-                   and has_auto_readonly(method.return_type))
-               or any(has_auto_readonly(t) for _, t in method.params))
+               or _auto_readonly_marker(method) is not None)
     if method.is_property_getter:
         return spelled
     if method.name not in IMPLICIT_AUTO_READONLY_METHODS:
@@ -249,10 +325,14 @@ def _apply_implicit_auto_readonly(method: TpyFunction) -> bool | None:
     # re-clone, multiplying the overload count.
     if method.is_auto_readonly_mutable_clone:
         return None
-    if method.is_readonly or method.readonly_opt_out:
+    if method.declared_readonly or method.readonly_opt_out:
         return None
     rtype = method.return_type
     if rtype is None or isinstance(rtype, ReadonlyType):
+        return None
+    if method.readonly_self:
+        # One callable, its result as written (as `@readonly` leaves it);
+        # a pair would also turn its parameters readonly.
         return None
     # The pair is already asked for: nothing to rewrite.
     asked = (isinstance(rtype, AutoReadonlyType)
@@ -345,8 +425,8 @@ def _apply_property_setter_wrapping(method: TpyFunction) -> None:
 def _clone_auto_readonly(method: TpyFunction) -> list[TpyFunction]:
     """Expand an auto_readonly method into mutable + const overloads.
 
-    - Mutable: params/return stripped of AutoReadonlyType, is_readonly=False.
-    - Const:   params/return with AutoReadonlyType -> ReadonlyType, is_readonly=True.
+    - Mutable: params/return stripped of AutoReadonlyType, declared_readonly=False.
+    - Const:   params/return with AutoReadonlyType -> ReadonlyType, declared_readonly=True.
 
     AutoReadonlyType nodes mark where readonly is applied in the const
     overload. The @auto_readonly decorator path wraps all eligible params
@@ -365,7 +445,8 @@ def _clone_auto_readonly(method: TpyFunction) -> list[TpyFunction]:
         method,
         params=mutable_params,
         return_type=mutable_return,
-        is_readonly=False,
+        declared_readonly=False,
+        emits_const=False,
         auto_readonly=False,
         has_auto_readonly_decorator=False,
         auto_readonly_params_resolved=True,
@@ -382,7 +463,8 @@ def _clone_auto_readonly(method: TpyFunction) -> list[TpyFunction]:
         params=const_params,
         return_type=const_return,
         body=copy.deepcopy(method.body),
-        is_readonly=True,
+        declared_readonly=True,
+        emits_const=True,
         auto_readonly=False,
         has_auto_readonly_decorator=False,
         auto_readonly_params_resolved=True,
@@ -486,16 +568,44 @@ def copy_overload_implementation(impl: TpyFunction,
             vararg_type=stub.vararg_type,
             kwarg_name=stub.kwarg_name,
             kwarg_type=stub.kwarg_type,
-            is_readonly=stub.is_readonly,
-            readonly_opt_out=stub.readonly_opt_out,
-            auto_readonly=stub.auto_readonly or impl.auto_readonly,
-            has_auto_readonly_decorator=(stub.has_auto_readonly_decorator
-                                         or impl.has_auto_readonly_decorator),
+            **_stub_receiver_access(stub, impl),
             pending_macros=list(impl.pending_macros),
             pending_deferred_sema_macros=[],
             loc=stub.loc,
         ))
     return copies
+
+
+def _stub_receiver_access(stub: TpyFunction,
+                          impl: TpyFunction) -> dict[str, object]:
+    """What a `typing.overload` stub declares about its variant's receiver
+    access, the facts `@readonly` / `@pure` / `@auto_readonly` /
+    `self: readonly[Self]` set: the stub declares them per variant, so a
+    copy carries every one of them, never a subset, and never one the
+    implementation declares (its `self: readonly[Self]` included). The
+    stub's `self` annotation is held to a standalone method's rules first,
+    so a form no method may spell is refused. An ownership receiver
+    (`Own[Self]`, `auto_own[Self]`) is NOT carried: the copy silently takes
+    the implementation's `self` (BUGS.md#overload-stub-own-self-dropped)."""
+    _validate_self_annotation(stub)
+    own_access = (_declares_receiver_access(stub.self_annotation)
+                  or _declares_receiver_access(impl.self_annotation))
+    return dict(
+        self_annotation=(stub.self_annotation if own_access
+                         else impl.self_annotation),
+        declared_readonly=stub.declared_readonly,
+        emits_const=stub.emits_const,
+        readonly_opt_out=stub.readonly_opt_out,
+        is_pure=stub.is_pure or impl.is_pure,
+        auto_readonly=stub.auto_readonly or impl.auto_readonly,
+        has_auto_readonly_decorator=(stub.has_auto_readonly_decorator
+                                     or impl.has_auto_readonly_decorator),
+    )
+
+
+def _declares_receiver_access(annotation: TpyType | None) -> bool:
+    return (isinstance(annotation, (ReadonlyType, AutoReadonlyType))
+            and isinstance(annotation.wrapped, SelfType))
 
 
 def _narrowed_param(stub_type, impl_type):

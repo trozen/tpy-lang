@@ -63,7 +63,7 @@ def test_each_variant_carries_its_declared_contract():
     assert [fi.element_access for fi in deleters] == [True]
     assert [fi.element_access for fi in lens] == [None]
     # The @auto_readonly clone pair: both halves are the same element access.
-    assert sorted(fi.is_readonly for fi in getters) == [False, True]
+    assert sorted(fi.declared_readonly for fi in getters) == [False, True]
     assert {fi.element_access for fi in getters} == {"unchecked_get"}
 
 

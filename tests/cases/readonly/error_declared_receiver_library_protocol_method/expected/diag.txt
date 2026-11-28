@@ -1,0 +1,1 @@
+main.py:9: error: Cannot pass readonly[list[int32]] as mutable Sized in argument 'value' -- '__setitem__' is a library function; pass a mutable value

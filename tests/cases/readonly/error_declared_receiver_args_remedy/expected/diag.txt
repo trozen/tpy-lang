@@ -1,0 +1,1 @@
+main.py:18: error: Cannot call non-readonly method 'fill' on readonly reference: 'Bag.fill' is not declared readonly -- if it does not write self, annotate 'self: readonly[Self]' (its parameters stay writable)

@@ -112,6 +112,7 @@ int32_t _bundled_ca_count() {
 }
 
 
+// @readonly
 // def read_into(self, size: int32) -> bytes:
 //     """Decrypt up to `size` bytes; b"" on a clean close_notify (EOF)."""
 //     if size <= int32(0):
@@ -138,6 +139,7 @@ int32_t _bundled_ca_count() {
     return ::tpy::bytes_from_buf(buf.ptr(), ::tpy::int_cast_check<uint64_t>(rc));
 }
 
+// @readonly
 // def wrap_socket(self, sock: Own[socket], server_hostname: str = "",
 //                 do_handshake_on_connect: bool = True,
 //                 server_side: bool = False) -> Own[SSLSocket]:
@@ -212,6 +214,7 @@ SSLSocket SSLContext::wrap_socket(::tpystd::socket::socket&& sock, std::string_v
     return wrapped;
 }
 
+// @readonly
 // def _config_client(self, s: Ptr[mbedtls.Session]) -> None:
 //     """Apply the verifying-client config (trust store + verify mode) to a
 //     fresh session. Frees `s` and raises on failure."""
@@ -281,6 +284,7 @@ bool SSLSocket::do_handshake() {
     throw SSLError((::tpy::str_concat("handshake failed: ", ::tpystd::ssl::_errstr(rc))));
 }
 
+// @readonly
 // def sendall(self, data: bytes) -> None:
 //     """Encrypt + send every byte in `data`."""
 //     total: uint64 = uint64(len(data))

@@ -103,6 +103,7 @@ struct TermAttributes {
     // def __str__(self) -> str:
     std::string __str__() const;
 
+    // @readonly
     // def _copy(self) -> Own["TermAttributes"]:
     TermAttributes _copy() const;
 
@@ -160,6 +161,7 @@ inline std::string TermAttributes::__str__() const {
     return this->__repr__();
 }
 
+// @readonly
 // def _copy(self) -> Own["TermAttributes"]:
 //     cc = bytearray(self._cc)
 //     return TermAttributes(self._iflag, self._oflag, self._cflag,

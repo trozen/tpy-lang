@@ -45,7 +45,7 @@ struct Seconds {
     // def __eq__(self, other: Seconds) -> bool:
     bool __eq__(const Seconds& other) const;
 
-    // def __json_encode__(self, writer: JsonWriter) -> None:
+    // def __json_encode__(self: readonly[Self], writer: JsonWriter) -> None:
     void __json_encode__(::tpystd::tplib::json::writer::JsonWriter& writer) const;
 
     // @staticmethod
@@ -161,7 +161,7 @@ inline bool Seconds::__eq__(const Seconds& other) const {
     return (this->_value == other._value);
 }
 
-// def __json_encode__(self, writer: JsonWriter) -> None:
+// def __json_encode__(self: readonly[Self], writer: JsonWriter) -> None:
 //     writer.write_int32(self._value)
 inline void Seconds::__json_encode__(::tpystd::tplib::json::writer::JsonWriter& writer) const {
     writer.write_int32(this->_value);

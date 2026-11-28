@@ -564,6 +564,7 @@ struct Future {
     // def __del__(self) -> None:
     ~Future();
 
+    // @readonly
     // def done(self) -> bool:
     bool done() const;
 
@@ -601,6 +602,7 @@ struct Event {
     // def __init__(self) -> None:
     Event();
 
+    // @readonly
     // def is_set(self) -> bool:
     bool is_set() const;
 
@@ -651,6 +653,7 @@ struct _WaitQueue {
     // def park(self, waker: Waker) -> uint64:
     uint64_t park(::tpystd::coro::Waker waker);
 
+    // @readonly
     // def parked(self, ticket: uint64) -> bool:
     bool parked(uint64_t ticket) const;
 
@@ -727,6 +730,7 @@ struct Lock {
     Lock(Lock&&) = default;
     Lock& operator=(Lock&&) = default;
 
+    // @readonly
     // def locked(self) -> bool:
     bool locked() const;
 
@@ -739,6 +743,7 @@ struct Lock {
 
     __coro_Lock___aexit__ __aexit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb);
 
+    // @readonly
     // def _ready(self, kind: int32) -> bool:
     bool _ready(int32_t kind) const;
 
@@ -770,6 +775,7 @@ struct Semaphore {
     Semaphore(Semaphore&&) = default;
     Semaphore& operator=(Semaphore&&) = default;
 
+    // @readonly
     // def locked(self) -> bool:
     bool locked() const;
 
@@ -782,6 +788,7 @@ struct Semaphore {
 
     __coro_Semaphore___aexit__ __aexit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb);
 
+    // @readonly
     // def _ready(self, kind: int32) -> bool:
     bool _ready(int32_t kind) const;
 
@@ -852,12 +859,15 @@ struct Queue {
     Queue(Queue&&) = default;
     Queue& operator=(Queue&&) = default;
 
+    // @readonly
     // def qsize(self) -> int32:
     int32_t qsize() const;
 
+    // @readonly
     // def empty(self) -> bool:
     bool empty() const;
 
+    // @readonly
     // def full(self) -> bool:
     bool full() const;
 
@@ -876,9 +886,11 @@ struct Queue {
 
     __coro_Queue_join<T> join();
 
+    // @readonly
     // def _ready(self, kind: int32) -> bool:
     bool _ready(int32_t kind) const;
 
+    // @readonly
     // def _take(self, kind: int32) -> None:
     void _take(int32_t kind) const;
     static constexpr std::string_view __tpy_class_name__ = "asyncio.Queue";
@@ -896,17 +908,17 @@ struct EventLoop {
     // def __init__(self) -> None:
     EventLoop();
 
-    // def sock_recv(self, sock: socket, n: int32) -> Own[_SockRecv]:
+    // def sock_recv(self: readonly[Self], sock: socket, n: int32) -> Own[_SockRecv]:
     _SockRecv sock_recv(::tpystd::socket::socket& sock, int32_t n) const;
 
-    // def sock_sendall(self, sock: socket, data: bytes) -> Own[_SockSendAll]:
+    // def sock_sendall(self: readonly[Self], sock: socket, data: bytes) -> Own[_SockSendAll]:
     _SockSendAll sock_sendall(::tpystd::socket::socket& sock, ::tpy::BytesView data) const;
 
-    // def sock_accept(self, sock: socket
+    // def sock_accept(self: readonly[Self], sock: socket
     //                 ) -> Own[_SockAccept]:
     _SockAccept sock_accept(::tpystd::socket::socket& sock) const;
 
-    // def sock_connect(self, sock: socket,
+    // def sock_connect(self: readonly[Self], sock: socket,
     //                  address: tuple[str, int32]) -> Own[_SockConnect]:
     _SockConnect sock_connect(::tpystd::socket::socket& sock, const std::tuple<std::string, int32_t>& address) const;
     static constexpr std::string_view __tpy_class_name__ = "asyncio.EventLoop";
@@ -957,6 +969,7 @@ struct StreamReader {
     StreamReader(StreamReader&&) = default;
     StreamReader& operator=(StreamReader&&) = default;
 
+    // @readonly
     // def at_eof(self) -> bool:
     bool at_eof() const;
 
@@ -1006,6 +1019,7 @@ struct StreamWriter {
     // def close(self) -> None:
     void close();
 
+    // @readonly
     // def is_closing(self) -> bool:
     bool is_closing() const;
 
@@ -1703,6 +1717,7 @@ inline __coro_StreamWriter_drain StreamWriter::drain() {
     return __coro_StreamWriter_drain(*this);
 }
 
+// @readonly
 // async def wait_closed(self) -> None:
 struct __coro_StreamWriter_wait_closed {
     ::tpy::frame_state __state;
@@ -1763,6 +1778,7 @@ inline __coro_Server_serve_forever Server::serve_forever() {
     return __coro_Server_serve_forever(*this);
 }
 
+// @readonly
 // async def wait_closed(self) -> None:
 struct __coro_Server_wait_closed {
     ::tpy::frame_state __state;
@@ -2320,6 +2336,7 @@ inline Event::Event()
       _waiter(::tpystd::coro::Waker()),
       _cancel_pending(false) {}
 
+// @readonly
 // def is_set(self) -> bool:
 //     return self._is_set
 inline bool Event::is_set() const {
@@ -2392,6 +2409,7 @@ inline uint64_t _WaitQueue::park(::tpystd::coro::Waker waker) {
     return this->_next;
 }
 
+// @readonly
 // def parked(self, ticket: uint64) -> bool:
 //     return ticket > self._last_woken
 inline bool _WaitQueue::parked(uint64_t ticket) const {
@@ -2445,6 +2463,7 @@ inline Lock::Lock()
     : _locked(false),
       _waiters(_WaitQueue()) {}
 
+// @readonly
 // def locked(self) -> bool:
 //     return self._locked
 inline bool Lock::locked() const {
@@ -2465,6 +2484,7 @@ inline void Lock::release() {
 }
 
 // # `_Parking`, for `_PrimitiveWait` (one condition: the lock is free).
+// @readonly
 // def _ready(self, kind: int32) -> bool:
 //     return not self._locked
 inline bool Lock::_ready(int32_t kind) const {
@@ -2492,6 +2512,7 @@ inline Semaphore::Semaphore(int32_t value) {
     this->_bound = -1;
 }
 
+// @readonly
 // def locked(self) -> bool:
 //     # CPython also reports locked while acquirers are parked, not only
 //     # when the count hits 0.
@@ -2514,6 +2535,7 @@ inline void Semaphore::release() {
 }
 
 // # `_Parking`, for `_PrimitiveWait` (one condition: a permit is left).
+// @readonly
 // def _ready(self, kind: int32) -> bool:
 //     return self._value > 0
 inline bool Semaphore::_ready(int32_t kind) const {
@@ -2531,26 +2553,26 @@ inline void Semaphore::_take(int32_t kind) {
 inline EventLoop::EventLoop() {
 }
 
-// def sock_recv(self, sock: socket, n: int32) -> Own[_SockRecv]:
+// def sock_recv(self: readonly[Self], sock: socket, n: int32) -> Own[_SockRecv]:
 //     return _SockRecv(sock, n)
 inline _SockRecv EventLoop::sock_recv(::tpystd::socket::socket& sock, int32_t n) const {
     return _SockRecv(&sock, n);
 }
 
-// def sock_sendall(self, sock: socket, data: bytes) -> Own[_SockSendAll]:
+// def sock_sendall(self: readonly[Self], sock: socket, data: bytes) -> Own[_SockSendAll]:
 //     return _SockSendAll(sock, data)
 inline _SockSendAll EventLoop::sock_sendall(::tpystd::socket::socket& sock, ::tpy::BytesView data) const {
     return _SockSendAll(&sock, data);
 }
 
-// def sock_accept(self, sock: socket
+// def sock_accept(self: readonly[Self], sock: socket
 //                 ) -> Own[_SockAccept]:
 //     return _SockAccept(sock)
 inline _SockAccept EventLoop::sock_accept(::tpystd::socket::socket& sock) const {
     return _SockAccept(&sock);
 }
 
-// def sock_connect(self, sock: socket,
+// def sock_connect(self: readonly[Self], sock: socket,
 //                  address: tuple[str, int32]) -> Own[_SockConnect]:
 //     return _SockConnect(sock, address)
 inline _SockConnect EventLoop::sock_connect(::tpystd::socket::socket& sock, const std::tuple<std::string, int32_t>& address) const {
@@ -2575,6 +2597,7 @@ inline StreamReader::StreamReader(::tpystd::tplib::rc::Rc<::tpystd::socket::sock
       _buf(::tpy::Bytes()),
       _eof(false) {}
 
+// @readonly
 // def at_eof(self) -> bool:
 //     return self._eof and len(self._buf) == 0
 inline bool StreamReader::at_eof() const {
@@ -2627,6 +2650,7 @@ inline void StreamWriter::close() {
     }
 }
 
+// @readonly
 // def is_closing(self) -> bool:
 //     return self._closed
 inline bool StreamWriter::is_closing() const {
@@ -3276,6 +3300,7 @@ inline Future<T>::~Future() {
     }
 }
 
+// @readonly
 // def done(self) -> bool:
 //     return self._done
 template<typename T>
@@ -3483,6 +3508,7 @@ inline Queue<T>::Queue(int32_t maxsize)
       _joiners(_WaitQueue()),
       _unfinished(0) {}
 
+// @readonly
 // def qsize(self) -> int32:
 //     return len(self._items)
 template<typename T>
@@ -3490,6 +3516,7 @@ inline int32_t Queue<T>::qsize() const {
     return ::tpy::__len__(this->_items);
 }
 
+// @readonly
 // def empty(self) -> bool:
 //     return len(self._items) == 0
 template<typename T>
@@ -3497,6 +3524,7 @@ inline bool Queue<T>::empty() const {
     return (::tpy::__len__(this->_items) == 0);
 }
 
+// @readonly
 // def full(self) -> bool:
 //     return self.maxsize > 0 and len(self._items) >= self.maxsize
 template<typename T>
@@ -3555,6 +3583,7 @@ inline void Queue<T>::task_done() {
 
 // # `_Parking`, for `_PrimitiveWait`. Waiting is all a queue condition
 // # does: `get` / `put` take the item / slot after the wait.
+// @readonly
 // def _ready(self, kind: int32) -> bool:
 //     if kind == _QUEUE_GET:
 //         return len(self._items) > 0
@@ -3572,6 +3601,7 @@ inline bool Queue<T>::_ready(int32_t kind) const {
     return (this->_unfinished == 0);
 }
 
+// @readonly
 // def _take(self, kind: int32) -> None:
 //     pass
 template<typename T>

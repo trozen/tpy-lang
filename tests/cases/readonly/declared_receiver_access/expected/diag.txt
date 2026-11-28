@@ -1,0 +1,4 @@
+part_stdlib.py:66: warning: Method 'OverridingBag.__iter__' hides 'CellBag.__iter__' -- any 'CellBag' reference will call 'CellBag.__iter__', not 'OverridingBag.__iter__' (differs from Python's dynamic dispatch); make 'CellBag' a @dynamic protocol for runtime dispatch
+part_stdlib.py:89: warning: copies Cell into local 'copied'; use copy() to make this explicit, or, if iterating writes nothing of the receiver, declare 'PlainBag.__iter__' @readonly to keep the alias
+part_stdlib.py:93: warning: copies PlainBag into local 'pair'; use copy() to make this explicit
+part_stdlib.py:106: warning: copies Cell into local 'own'; use copy() to make this explicit, or, if iterating writes nothing of the receiver, declare 'OverridingBag.__iter__' @readonly to keep the alias

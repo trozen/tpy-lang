@@ -6,7 +6,7 @@ Binary and unary operator resolution using the type registry.
 
 from __future__ import annotations
 from dataclasses import replace as dc_replace
-from typing import TYPE_CHECKING, Callable, NamedTuple
+from typing import TYPE_CHECKING, Callable, Iterable, Iterator, NamedTuple
 
 from ..typesys import (
     call_result_form,
@@ -176,10 +176,38 @@ class RankedDunder(NamedTuple):
     const_receiver: bool = False
 
 
+class DunderStep(NamedTuple):
+    """One step of an operator's resolution (`binop_steps`): the dunder
+    set asked, the operand it is ranked for (at its literal `home` beside
+    the other operand when it has one), the receiver's substitution, the
+    receiver as written (its kind ranks) and as resolved at (`effective`),
+    and how the answer renders."""
+    overloads: list[FunctionInfo]
+    operand: TpyType
+    subst: dict[str, TpyType | int]
+    receiver: TpyType
+    receiver_expr: TpyExpr | None
+    effective: TpyType
+    home: TpyType | None = None
+    left_wrapper: str = "{expr}"
+    right_wrapper: str = "{expr}"
+    is_reverse: bool = False
+    promotion: FunctionInfo | None = None
+    widens_operand: bool = False
+
+
 def _type_entries(subst: dict[str, TpyType | int]) -> dict[str, TpyType]:
     """The entries of a receiver substitution a type substitution applies
     (an int-kind arg such as `N` has no type to put in its place)."""
     return {k: v for k, v in subst.items() if isinstance(v, TpyType)}
+
+
+def _ranked_pair(found: 'RankedDunder | OperatorAmbiguity | None'
+                 ) -> 'tuple[FunctionInfo, dict[str, TpyType | int]] | None':
+    """A ranked winner as `refuse_bound_kept_out` takes it; a tie or no
+    answer is none."""
+    return ((found.method, found.subst) if isinstance(found, RankedDunder)
+            else None)
 
 
 class OperatorResolver:
@@ -212,7 +240,7 @@ class OperatorResolver:
         if violation is not None:
             raise self.ctx.error(
                 bound_violation_text(
-                    method.name, violation,
+                    method.name, violation, self.protocols,
                     builtin_owner=builtin_owned(
                         method, self.ctx.registry.find_record_by_qname)),
                 loc_node)
@@ -301,26 +329,61 @@ class OperatorResolver:
                 subst[name] = resolve_int_literals(typ, self.ctx.default_int_for_literal)
         return {**full, **subst}
 
-    def _rank_set(
-        self, overloads: list[FunctionInfo], operand: TpyType,
-        type_subst: dict[str, TpyType | int],
-        receiver: TpyType, receiver_expr: TpyExpr | None,
-        home: TpyType | None = None,
+    def _rank_step(
+        self, step: DunderStep,
+        overloads: 'list[FunctionInfo] | None' = None,
     ) -> RankedDunder | OperatorAmbiguity | None:
-        """`rank_dunder_set` for an operator's one operand. A numeric
-        literal operand ranks at its `home` beside the other operand when
-        it has one. A record's set answers as the call does
-        (`answers_as_call`); any other answers when the winner takes the
-        operand as it is, or converts it as `_answers_converted` admits,
-        and leaves any other conversion to the later steps, as it does a
-        tie fewer than two of whose candidates would answer."""
-        arg = home if home is not None else operand
-        as_call = answers_as_call(receiver)
+        """`rank_dunder_set` for one step's operand. A numeric literal
+        operand ranks at its `home` beside the other operand when it has
+        one. A record's set answers as the call does (`answers_as_call`);
+        any other answers when the winner takes the operand as it is, or
+        converts it as `_answers_converted` admits, and leaves any other
+        conversion to the later steps, as it does a tie fewer than two of
+        whose candidates would answer. The set ranked is `overloads`, by
+        default the step's applicable variants (`step_overloads`)."""
+        operand = step.operand
+        arg = step.home if step.home is not None else operand
+        as_call = answers_as_call(step.receiver)
         return self.rank_dunder_set(
-            overloads, [arg], type_subst, receiver, receiver_expr,
+            self.step_overloads(step) if overloads is None else overloads,
+            [arg], step.subst, step.receiver, step.receiver_expr,
             admits=None if as_call else (
                 lambda m, strict: strict or _answers_converted(
                     operand, m.params[0].type)))
+
+    def step_overloads(self, step: DunderStep) -> list[FunctionInfo]:
+        """The variants of `step`'s set applicable at its receiver
+        (`applicable_overloads`)."""
+        return self.applicable_overloads(step.overloads, step.effective,
+                                         step.subst)
+
+    def applicable_overloads(
+        self, overloads: list[FunctionInfo], receiver: TpyType,
+        subst: dict[str, 'TpyType | int'],
+    ) -> list[FunctionInfo]:
+        """The variants of a dunder set applicable at `receiver`: those
+        whose class-shadowed bounds it meets (`class_bound_violation`)."""
+        return [m for m in overloads
+                if self.class_bound_violation(m, receiver, subst) is None]
+
+    def refuse_bound_kept_out(
+        self, overloads: list[FunctionInfo], applicable: list[FunctionInfo],
+        receiver: TpyType,
+        rank: Callable[[list[FunctionInfo]],
+                       'tuple[FunctionInfo, dict[str, TpyType | int]] | None'],
+        loc_node: object,
+    ) -> None:
+        """After the `applicable` variants of `overloads` answered nothing:
+        the variant `rank` picks from the whole set, when a class-shadowed
+        bound kept it out, is refused naming the bound
+        (`check_class_bounds`), as the call to it alone is. A tie or no
+        winner there (`rank` answers None, never raises) refuses nothing:
+        the caller goes on as if no bound applied."""
+        if len(applicable) == len(overloads):
+            return
+        found = rank(overloads)
+        if found is not None:
+            self.check_class_bounds(found[0], receiver, found[1], loc_node)
 
     def rank_dunder_set(
         self, overloads: list[FunctionInfo], args: list[TpyType],
@@ -386,18 +449,33 @@ class OperatorResolver:
         return RankedDunder(method, {**bind, **{tp: ranked[tp]
                                                 for tp in own_params}})
 
-    def _make_resolved(
-        self, found: RankedDunder,
-        receiver_type: TpyType, loc_node, left_wrapper: str = "{expr}",
-        right_wrapper: str = "{expr}", is_reverse: bool = False,
-        promotion: FunctionInfo | None = None, widens_operand: bool = False,
-    ) -> ResolvedBinop:
+    def _resolve_steps(
+        self, steps: Iterable[DunderStep], loc_node,
+    ) -> ResolvedBinop | OperatorAmbiguity | None:
+        """The first of `steps` whose set answers, resolved; a tie in a set
+        is the answer. When none answers, a variant only a class-shadowed
+        bound kept out of a step (`step_overloads`) is refused naming the
+        bound (`check_class_bounds`), as the call to it alone is."""
+        asked: list[DunderStep] = []
+        for step in steps:
+            asked.append(step)
+            found = self._rank_step(step)
+            if isinstance(found, OperatorAmbiguity):
+                return found
+            if found:
+                return self._make_resolved(found, step)
+        for step in asked:
+            self.refuse_bound_kept_out(
+                step.overloads, self.step_overloads(step), step.effective,
+                lambda ms, step=step: _ranked_pair(self._rank_step(step, ms)),
+                loc_node)
+        return None
+
+    def _make_resolved(self, found: RankedDunder,
+                       step: DunderStep) -> ResolvedBinop:
         """Create ResolvedBinop with type params substituted in method signature."""
         method, type_subst = found.method, found.subst
-        # Bound check before substitution rewrites `method` (bounds are on the
-        # original FunctionInfo and indexed by class-shadow names). Raises on
-        # violation -- the resolver never returns a result carrying one.
-        self.check_class_bounds(method, receiver_type, type_subst, loc_node)
+        receiver_type = step.effective
         if type_subst:
             new_params = [
                 dc_replace(p, type=substitute_type_params_simple(p.type, type_subst))
@@ -431,12 +509,12 @@ class OperatorResolver:
                 receiver_type = receiver_type.with_inner_types(new_inner)
         return ResolvedBinop(
             method=method,
-            left_wrapper=left_wrapper,
-            right_wrapper=right_wrapper,
-            is_reverse=is_reverse,
+            left_wrapper=step.left_wrapper,
+            right_wrapper=step.right_wrapper,
+            is_reverse=step.is_reverse,
             receiver_type=receiver_type,
-            promotion=promotion,
-            widens_operand=widens_operand,
+            promotion=step.promotion,
+            widens_operand=step.widens_operand,
             const_receiver=found.const_receiver,
         )
 
@@ -519,15 +597,23 @@ class OperatorResolver:
         self, left_type: TpyType, op: str, right_type: TpyType,
         loc_node=None,
     ) -> ResolvedBinop | OperatorAmbiguity | None:
-        """Resolve binary operator using registry.
+        """Resolve binary operator using registry: the first of its steps
+        (`binop_steps`) that answers.
 
         Handles both builtin types and user-defined types with dunder methods.
         User-defined methods have cpp_template set to C++ operator syntax.
 
         Generic methods (e.g. list[T].__add__) have their type params substituted
         based on the receiver's concrete element type.
+        """
+        return self._resolve_steps(
+            self.binop_steps(left_type, op, right_type, loc_node), loc_node)
 
-        Tries in order:
+    def binop_steps(
+        self, left_type: TpyType, op: str, right_type: TpyType,
+        loc_node=None,
+    ) -> Iterator[DunderStep]:
+        """The steps `left op right` tries, in order:
         1. left.__add__(right) - direct match
         2. If left has __int__ returning right's type, promote left and use right's __add__
         3. right.__radd__(left) - reverse operator; for a comparison, a
@@ -541,7 +627,7 @@ class OperatorResolver:
         method_name = builtin_modules.BINOP_TO_METHOD.get(op)
         rmethod_name = builtin_modules.BINOP_TO_RMETHOD.get(op)
         if not method_name:
-            return None
+            return
 
         # Get effective types (IntLiteralType -> configured default int type,
         # PendingListType -> ListType)
@@ -571,13 +657,9 @@ class OperatorResolver:
 
         # 1. Try direct: left.__add__(right)
         if left_record:
-            overloads = self.forward_dunders(left_effective, op)
-            found = self._rank_set(overloads, right_arg, left_subst,
-                                   left_type, left_expr, right_home)
-            if isinstance(found, OperatorAmbiguity):
-                return found
-            if found:
-                return self._make_resolved(found, left_effective, loc_node)
+            yield DunderStep(self.forward_dunders(left_effective, op),
+                             right_arg, left_subst, left_type, left_expr,
+                             left_effective, right_home)
 
         # 2. Try promoting left to right's type via __int__
         if left_record and right_record:
@@ -587,17 +669,12 @@ class OperatorResolver:
                 promoted_type = int_method.return_type
                 # Check if promoted type matches right's type
                 if self.ctx.registry.get_record_for_type(promoted_type) == right_record:
-                    right_overloads = self.dunder_overloads(right_record, method_name)
-                    found = self._rank_set(right_overloads, right_arg, right_subst,
-                                           promoted_type, None, right_home)
-                    if isinstance(found, OperatorAmbiguity):
-                        return found
-                    if found:
-                        return self._make_resolved(
-                            found, right_effective, loc_node,
-                            left_wrapper=int_method.cpp_template or "{expr}",
-                            promotion=int_method,
-                        )
+                    yield DunderStep(
+                        self.dunder_overloads(right_record, method_name),
+                        right_arg, right_subst, promoted_type, None,
+                        right_effective, right_home,
+                        left_wrapper=int_method.cpp_template or "{expr}",
+                        promotion=int_method)
 
         # 3. Try reverse: right.__radd__(left). A comparison asks a record
         # on the right for its reflected comparison (`3 < c` is
@@ -612,15 +689,9 @@ class OperatorResolver:
                 and self.receiver_dunders(left_record, method_name))
             else None)
         if right_record and reflected:
-            overloads = self.receiver_dunders(right_record, reflected)
-            found = self._rank_set(overloads, left_arg, right_subst,
-                                   right_type, right_expr, left_home)
-            if isinstance(found, OperatorAmbiguity):
-                return found
-            if found:
-                return self._make_resolved(
-                    found, right_effective, loc_node, is_reverse=True,
-                )
+            yield DunderStep(self.receiver_dunders(right_record, reflected),
+                             left_arg, right_subst, right_type, right_expr,
+                             right_effective, left_home, is_reverse=True)
 
         # 4. Try promoting right to left's type via __int__, then use left's operator
         if right_record and left_record:
@@ -630,46 +701,27 @@ class OperatorResolver:
                 promoted_type = int_method.return_type
                 # Check if promoted type matches left's type
                 if self.ctx.registry.get_record_for_type(promoted_type) == left_record:
-                    left_overloads = self.dunder_overloads(left_record, method_name)
-                    found = self._rank_set(left_overloads, promoted_type, left_subst,
-                                           left_type, left_expr)
-                    if isinstance(found, OperatorAmbiguity):
-                        return found
-                    if found:
-                        return self._make_resolved(
-                            found, left_effective, loc_node,
-                            right_wrapper=int_method.cpp_template or "{expr}",
-                            promotion=int_method,
-                        )
+                    yield DunderStep(
+                        self.dunder_overloads(left_record, method_name),
+                        promoted_type, left_subst, left_type, left_expr,
+                        left_effective,
+                        right_wrapper=int_method.cpp_template or "{expr}",
+                        promotion=int_method)
 
         # 5. Mixed fixed-width ints: operators use the slot relation, so the
         # conversion is the coercion row's own render. Comparisons (no
         # reflected dunder) already compare mixed widths natively.
         if rmethod_name and op not in ("<<", ">>"):
             if wrap := self._fixed_int_widening_wrap(right_effective, left_effective):
-                overloads = self.dunder_overloads(left_record, method_name)
-                found = self._rank_set(overloads, left_effective, left_subst,
-                                       left_type, left_expr)
-                if isinstance(found, OperatorAmbiguity):
-                    return found
-                if found:
-                    return self._make_resolved(
-                        found, left_effective, loc_node,
-                        right_wrapper=wrap, widens_operand=True,
-                    )
+                yield DunderStep(
+                    self.dunder_overloads(left_record, method_name),
+                    left_effective, left_subst, left_type, left_expr,
+                    left_effective, right_wrapper=wrap, widens_operand=True)
             elif wrap := self._fixed_int_widening_wrap(left_effective, right_effective):
-                overloads = self.dunder_overloads(right_record, method_name)
-                found = self._rank_set(overloads, right_effective, right_subst,
-                                       right_type, right_expr)
-                if isinstance(found, OperatorAmbiguity):
-                    return found
-                if found:
-                    return self._make_resolved(
-                        found, right_effective, loc_node,
-                        left_wrapper=wrap, widens_operand=True,
-                    )
-
-        return None
+                yield DunderStep(
+                    self.dunder_overloads(right_record, method_name),
+                    right_effective, right_subst, right_type, right_expr,
+                    right_effective, left_wrapper=wrap, widens_operand=True)
 
     @staticmethod
     def _fixed_int_widening_wrap(narrow: TpyType, wide: TpyType) -> str | None:
@@ -693,25 +745,29 @@ class OperatorResolver:
         template that mutates {self} in place (e.g. tpy::set_update({self}, {0})).
         For user-defined methods, generates {self}.__iadd__({0}) call.
         """
+        return self._resolve_steps(
+            self.aug_inplace_steps(target_type, op, value_type, loc_node),
+            loc_node)
+
+    def aug_inplace_steps(
+        self, target_type: TpyType, op: str, value_type: TpyType,
+        loc_node=None,
+    ) -> Iterator[DunderStep]:
+        """The one step `target op= value` tries before the binary
+        operator: the target's in-place dunder (`__iadd__`)."""
         method_name = builtin_modules.AUGOP_TO_IMETHOD.get(op)
         if not method_name:
-            return None
-
+            return
         target_effective = self.get_effective_type_for_binop(target_type)
         record = self.ctx.registry.get_record_for_type(target_effective)
         if not record:
-            return None
-
-        type_subst = self._build_type_subst(target_effective, value_type)
-        value_arg = unwrap_ref_type(value_type)
-        home = literal_home(value_type, target_type, target_effective)
-
-        found = self._rank_set(self.dunder_overloads(record, method_name),
-                               value_arg, type_subst, target_type,
-                               _operand_exprs(loc_node)[0], home)
-        if found is None or isinstance(found, OperatorAmbiguity):
-            return found
-        return self._make_resolved(found, target_effective, loc_node)
+            return
+        yield DunderStep(
+            self.dunder_overloads(record, method_name),
+            unwrap_ref_type(value_type),
+            self._build_type_subst(target_effective, value_type),
+            target_type, _operand_exprs(loc_node)[0], target_effective,
+            literal_home(value_type, target_type, target_effective))
 
     def get_aug_inplace_param_types(
         self, target_type: TpyType, op: str,

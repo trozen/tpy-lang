@@ -1,0 +1,1 @@
+main.py:13: error: Cannot pass readonly[list[int32]] as mutable Sized in argument 's' -- declare the parameter 'readonly[Sized]'

@@ -409,7 +409,7 @@ def test_a_declared_owned_result_over_view_parameters_keeps_its_origins(dumps) -
 def test_a_view_result_is_passed_as_it_is(dumps) -> None:
     statements = _statements(dumps["view_result"])
     assert statements[0].startswith("%1 = call first(%0) ")
-    assert statements[1].startswith("%2 = call stub tpy._builtins._funcs.len[Sized](%1) ")
+    assert statements[1].startswith("%2 = call stub tpy._builtins._funcs.len[readonly[Sized]](%1) ")
 
 
 # --- elements and scalar reads -----------------------------------------------------

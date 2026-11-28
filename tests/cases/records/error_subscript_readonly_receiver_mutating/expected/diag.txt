@@ -1,1 +1,1 @@
-main.py:27: error: Cannot call non-readonly method '__getitem__' on readonly reference
+main.py:27: error: Cannot call non-readonly method '__getitem__' on readonly reference: 'F.__getitem__' is declared @readonly(False), so it does not run on a readonly receiver

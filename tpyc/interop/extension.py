@@ -898,7 +898,7 @@ class ExtensionGenerator:
                     continue
                 if property_getter:
                     if m.is_property_getter and (not require_mutable
-                                                 or not m.is_readonly):
+                                                 or not m.emits_const):
                         return m, reg.get_record(rec.name)
                     continue
                 if not (m.is_property_getter or m.is_property_setter):

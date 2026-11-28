@@ -14,19 +14,19 @@ from .._bootstrap._extern import native, cpp_template, builtin_type, builtin_fun
 @pure
 @readonly
 @native("tpy::__len__")
-def len(obj: Sized, /) -> int32: ...
+def len(obj: readonly[Sized], /) -> int32: ...
 
 
 @pure
 @readonly
 @cpp_template("std::string(::tpy::repr_of({0}))")
-def repr(obj: Representable, /) -> str: ...
+def repr(obj: readonly[Representable], /) -> str: ...
 
 
 @pure
 @readonly
 @native("tpy::__hash__")
-def hash(obj: Hashable, /) -> uint64: ...
+def hash(obj: readonly[Hashable], /) -> uint64: ...
 
 
 @dispatch
@@ -677,7 +677,7 @@ def enumerate[T](iterable: Iterable[T], start: int32) -> Iterator[tuple[int32, T
 @readonly
 @type_param_default(T=DefaultInt)
 @cpp_template("::tpy::builtin_reversed({0})", result={"sequence": "adopts"})
-def reversed[T](sequence: Sequence[T], /) -> Iterator[T]: ...
+def reversed[T](sequence: readonly[Sequence[T]], /) -> Iterator[T]: ...
 
 
 # -- zip --

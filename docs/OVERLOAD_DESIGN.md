@@ -418,12 +418,15 @@ neither is registered.
   parameter takes its base from the implementation's parameter (the union
   member its values belong to), so `Literal[2]` over `x: int` holds a
   BigInt as the body expects.
-- **Decorators.** The call contract comes from the stub (`@readonly`,
-  `@auto_readonly`, the parameter kinds; static / class must agree with the
-  implementation), what the body declares about itself from the
-  implementation (`@error_return`, `@pure`, `@noalloc`, the `self`
-  annotation, an `@auto_readonly` on the implementation, a
-  `@function_macro`, which runs on each copy).
+- **Decorators.** The call contract comes from the stub (the parameter
+  kinds; static / class must agree with the implementation), and so does
+  each variant's receiver access: a stub's `@readonly`, `@pure`,
+  `@auto_readonly`, `self: readonly[Self]` or `self: auto_readonly[Self]`
+  declares that variant's receiver, never the implementation's
+  (`_stub_receiver_access`; an implementation's `@pure` / `@auto_readonly`
+  still reaches every copy). What the body declares about itself comes from
+  the implementation (`@error_return`, `@noalloc`, an ownership `self`
+  annotation, a `@function_macro`, which runs on each copy).
 - **Defaults.** The value CPython's implementation receives for an
   omitted argument is its own default, whichever stub a type checker
   picks. So an argument may be omitted where SOME stub of the set writes a
@@ -573,14 +576,16 @@ Operators and record subscripts rank the same way ("Operators" and
 An operator is a call to a dunder, and its dunder set -- an in-place
 `__iadd__` set as one set, `@cpp_template` variants beside bodied ones --
 is ranked exactly as the named call to that dunder ranks it
-(`OperatorResolver._rank_set`,
+(`OperatorResolver._rank_step`, one step of `binop_steps`,
 `tpyc/sema/operators.py`, with the checkers every call ranks with,
 `call_ranking`): the receiver's type parameters substituted
 (int-kind ones such as `ArrayList[T, N]`'s `N` included), the receiver kind
 ranked ("The receiver kind" below) and the consuming
 filter (`filter_receiver_overloads`), the method's own
 type parameters inferred from the operand (a class-shadowed name, as in
-`Rc[T].__eq__[T: Equatable]`, stays the class's). The operand is ranked as
+`Rc[T].__eq__[T: Equatable]`, stays the class's; a variant whose
+class-shadowed bound the receiver misses is not applicable, and is refused
+naming the bound only when no step answers). The operand is ranked as
 analyzed: at the forward arithmetic dunder an undecided list is decided by
 the winning dunder's parameter, as a call argument is (the comparison,
 in-place and reflected dunders see it decided first:
@@ -714,8 +719,11 @@ Declaring the winner first is not enough when two calls to one set have
 different compiler winners the stub cannot tell apart -- a `Literal`
 value vs a plain variable of that value, `@readonly` receiver twins
 called on a readonly receiver, aliased classes (`StrView` / `String` are
-`str` there), element types, union members; such a
-case goes compiler-only (BUGS.md#stub-first-applicable-cannot-split-calls).
+`str` there), element types, union members, a protocol whose `@readonly`
+requirement the argument meets only by a member not declared readonly
+(TPy matches a variant only by declaration; the stub's `hasattr` takes
+it); such a case goes compiler-only
+(BUGS.md#stub-first-applicable-cannot-split-calls).
 `@readonly` twins declare the mutating twin first.
 
 #### Subscripts

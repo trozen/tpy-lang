@@ -1,1 +1,1 @@
-main.py:9: error: Cannot call non-readonly method 'append' on readonly reference
+main.py:9: error: Cannot call non-readonly method 'append' on readonly reference: library method 'list.append' is not declared readonly -- call it on a mutable value (or a copy())

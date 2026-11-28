@@ -23,7 +23,7 @@ from io import StringIO
 #   are emitted.
 MethodEmitMode = Literal["inline", "decl", "def_hpp", "def_cpp"]
 
-from ..typesys import contains_type_param, make_readonly, pointer_repr_optional, readonly_access, union_borrow_form
+from ..typesys import contains_type_param, make_readonly, pointer_repr_optional, readonly_access, union_borrow_form, varargs_as_const, vararg_pack_is_const
 from ..typesys import (
     default_emittable_at, emits_cpp_defaults, none_default_cpp_spelling,
     TpyType, NominalType, OwnType, ReadonlyType, OptionalType, PendingListType, is_fn_type, CallableType,
@@ -510,12 +510,7 @@ class FunctionGenerator:
                 parts.append(part)
                 continue
             own = unwrap_readonly(unwrap_ref_type(ptype))
-            bare_ptype = unwrap_ref_type(ptype)
-            # *args parameter: emit tpy::varargs<T> (varargs<const T> for a
-            # readonly vararg -- the element readonly-ness drives const access).
-            if func and func.vararg_name and pname == func.vararg_name and is_varargs(bare_ptype):
-                inner_cpp = self.types.varargs_elem_cpp(bare_ptype.type_args[0])
-                part = f"::tpy::varargs<{inner_cpp}> {escape_cpp_name(pname)}"
+            if (part := self._vararg_pack_param(pname, ptype, func)) is not None:
                 if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func):
                     part += f" = {default_to_cpp(self.ctx, defaults[i], ptype)}"
                 parts.append(part)
@@ -551,6 +546,20 @@ class FunctionGenerator:
             parts.append(part)
         return ", ".join(parts)
 
+    def _vararg_pack_param(self, pname: str, ptype: TpyType,
+                           func: 'TpyFunction | None') -> str | None:
+        """`func`'s `*args` parameter `pname` as `tpy::varargs<T>`
+        (`varargs<const T>` for a pack emitted const, `vararg_pack_is_const`:
+        the element's readonly-ness drives const access), or None when
+        `pname` is not its pack."""
+        bare = unwrap_ref_type(ptype)
+        if not (func and func.vararg_name and pname == func.vararg_name
+                and is_varargs(bare)):
+            return None
+        pack = varargs_as_const(bare) if vararg_pack_is_const(pname, func) else bare
+        inner_cpp = self.types.varargs_elem_cpp(pack.type_args[0])
+        return f"::tpy::varargs<{inner_cpp}> {escape_cpp_name(pname)}"
+
     def gen_c_params(self, params: list[tuple[str, TpyType]]) -> str:
         """Generate parameter list for extern \"C\" declarations.
 
@@ -572,7 +581,7 @@ class FunctionGenerator:
                                    mutated_params: frozenset[int] | None = None,
                                    defaults: list | None = None,
                                    emit_defaults: bool = False,
-                                   func: 'TpyFunction | None' = None,
+                                   func: TpyFunction,
                                    is_member: bool = False,
                                    passings: 'dict[str, ParamPassing]') -> str:
         """Generate function parameter list, using template types for protocol params.
@@ -586,9 +595,10 @@ class FunctionGenerator:
         semantics as gen_params), for non-protocol params and a nullable
         @dynamic one.
 
-        `func` carries the same member fallback as gen_params: a default's C++
-        legality depends on whether the declaration sits inside a record, so a
-        caller that knows the callable must not have to remember to say so twice.
+        `func` is required: it names the `*args` pack, whose emitted const
+        every declaration and the definition must agree on, and carries the
+        same member fallback as gen_params (a default's C++ legality depends
+        on whether the declaration sits inside a record).
         """
         result = []
         fn_idx = 0
@@ -604,7 +614,9 @@ class FunctionGenerator:
                 result.append(part)
                 continue
             unwrapped = unwrap_readonly(unwrap_ref_type(ptype))
-            if self.protocols.is_static_protocol_param(ptype):
+            if (part := self._vararg_pack_param(pname, ptype, func)) is not None:
+                pass
+            elif self.protocols.is_static_protocol_param(ptype):
                 # Unified static protocol handling (single, optional, or union)
                 info = self._find_protocol_param_info(pname, ptype)
                 # Own[Protocol] and owning element slots (`Iterable[Own[T]]`)
@@ -686,7 +698,8 @@ class FunctionGenerator:
         if lowered is None:
             types = tuple(t for _, t in func.params)
             consts = declared_param_consts(
-                types, is_pure=func.is_pure, is_readonly=func.is_readonly)
+                types, is_pure=func.is_pure,
+                is_readonly=func.emits_whole_const)
             return dict(zip((n for n, _ in func.params), signature_passings(types, consts), strict=True))
         return {n: p.passing for (n, _), p in zip(func.params, lowered.params)}
 
@@ -773,20 +786,20 @@ class FunctionGenerator:
         if record_name is None:
             mp = self._get_func_mutated_params(func)
             ae = self._get_func_addr_escapes(func)
-            use_const_params = func.is_readonly
+            use_const_params = func.emits_const
         else:
             mp = self._get_method_mutated_params(func, record_name)
             ae = self._get_method_addr_escapes(func, record_name)
             # Inplace dunders take const params even though they mutate self;
             # auto_readonly_params_resolved means the parser clone already
             # marked params with ReadonlyType, so don't blanket-apply.
-            use_const_params = ((func.is_readonly and not func.auto_readonly_params_resolved)
+            use_const_params = (func.emits_whole_const
                                 or func.name in CONST_PARAMS_METHODS)
         crp, dcbp = self._build_param_const_sets(
             func.params, mp, rp, use_const_params, addr_escapes_params=ae)
         # `_build_param_const_sets` only looks at `func.params`; `self` isn't
         # in there, so the readonly-self add lives at the caller.
-        if func.is_readonly and record_name is not None:
+        if func.emits_const and record_name is not None:
             crp.add("self")
         return crp, dcbp
 
@@ -898,7 +911,7 @@ class FunctionGenerator:
             # definition; otherwise C++ treats them as two distinct overloads
             # and calls become ambiguous.
             out.write(self._gen_template_header_with_fn(func, proto_params))
-            ret_type = self._resolve_return_type(effective_ret, const=func.is_readonly,
+            ret_type = self._resolve_return_type(effective_ret, const=func.emits_const,
                                                   error_return=func.error_return)
             params = (self.gen_params_with_protocols(func.params, func.type_params,
                                                      mutated_params=mp,
@@ -911,7 +924,7 @@ class FunctionGenerator:
                                            defaults=dfl, emit_defaults=True, func=func))
             out.write(f"{ret_type} {name}({params});\n")
         else:
-            ret_type = self._resolve_return_type(effective_ret, const=func.is_readonly,
+            ret_type = self._resolve_return_type(effective_ret, const=func.emits_const,
                                                   error_return=func.error_return)
             params = (self.gen_params_with_protocols(func.params,
                                                      mutated_params=mp,
@@ -968,7 +981,7 @@ class FunctionGenerator:
                 out.write(self._gen_template_header_with_fn(func, proto_params))
                 ret_type = self._resolve_return_type(func.return_type)
                 params = (self.gen_params_with_protocols(func.params, func.type_params,
-                                                         mutated_params=mp,
+                                                         mutated_params=mp, func=func,
                                                          passings=self.published_passings(func))
                           if has_proto_params or has_dynamic
                           else self.gen_params(func.params, func.type_params,
@@ -981,9 +994,10 @@ class FunctionGenerator:
         # Non-template non-stub: already forward-declared
         if not func.is_stub:
             return False
-        ret_type = self._resolve_return_type(func.return_type, const=func.is_readonly,
+        ret_type = self._resolve_return_type(func.return_type, const=func.emits_const,
                                               error_return=func.error_return)
         params = (self.gen_params_with_protocols(func.params, mutated_params=mp,
+                                                 func=func,
                                                  passings=self.published_passings(func))
                   if has_dynamic
                   else self.gen_params(func.params, func.type_params,
@@ -1041,10 +1055,10 @@ class FunctionGenerator:
             out.write(self._gen_template_header_with_fn(
                 func, proto_params, emit_defaults=False,
             ))
-            ret_type = self._resolve_return_type(func.return_type, const=func.is_readonly,
+            ret_type = self._resolve_return_type(func.return_type, const=func.emits_const,
                                                   error_return=func.error_return)
             params = (self.gen_params_with_protocols(func.params, func.type_params,
-                                                     mutated_params=mp,
+                                                     mutated_params=mp, func=func,
                                                      passings=self.published_passings(func))
                       if has_proto_params or has_dynamic
                       else self.gen_params(func.params, func.type_params,
@@ -1052,9 +1066,10 @@ class FunctionGenerator:
                                            addr_escapes_params=ae, func=func))
             out.write(f"{ret_type} {escape_cpp_name(self.emitted_name(func))}({params}) {{\n")
         else:
-            ret_type = self._resolve_return_type(func.return_type, const=func.is_readonly,
+            ret_type = self._resolve_return_type(func.return_type, const=func.emits_const,
                                                   error_return=func.error_return)
             params = (self.gen_params_with_protocols(func.params, mutated_params=mp,
+                                                     func=func,
                                                      passings=self.published_passings(func))
                       if has_dynamic
                       else self.gen_params(func.params, func.type_params,
@@ -1098,7 +1113,7 @@ class FunctionGenerator:
         declares its own params and forwards by name, so the rename never
         applies, and shims don't repeat C++ default arguments).
         """
-        use_const_params = ((method.is_readonly and not method.auto_readonly_params_resolved)
+        use_const_params = (method.emits_whole_const
                             or method.name in CONST_PARAMS_METHODS)
         return self.gen_params(method.params, method.type_params, const_params=use_const_params,
                                mutated_params=self._get_method_mutated_params(method, record_name),

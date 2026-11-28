@@ -1,0 +1,1 @@
+main.py:18: error: Cannot call non-readonly method '__call__' on readonly reference: 'Adder.__call__' is not declared readonly -- if it does not write self, mark it '@readonly', or annotate 'self: readonly[Self]' if it writes only through its parameters

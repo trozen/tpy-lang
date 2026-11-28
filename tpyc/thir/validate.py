@@ -2140,7 +2140,7 @@ def _check_frame_receiver(owner: str, frame: THIRResumableFrame) -> None:
             or fact.type.is_protocol
             or not all(isinstance(a, TypeParamRef) for a in fact.type.type_args)
             or type(fact.readonly) is not bool
-            or fact.readonly != bool(frame.func.is_readonly)
+            or fact.readonly != bool(frame.func.emits_const)
             or any(p.name == "self" for p in frame.params)):
         _fail(owner, frame, "invalid receiver fact")
 

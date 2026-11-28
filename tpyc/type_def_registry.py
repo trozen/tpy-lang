@@ -27,6 +27,7 @@ from .compilation_context import get_current_compiler, require_current_compiler
 
 if TYPE_CHECKING:
     from tpyc.typesys import TpyType, RecordInfo, ProtocolInfo, TypeParamKind, MethodSignature, NominalType
+    from tpyc.typesys import FunctionInfo
 
 
 class TypeCategory(Enum):
@@ -1129,6 +1130,18 @@ def declares_borrowing_view(td: Optional[TypeDef]) -> bool:
 
 def is_borrowing_view_type(t: "TpyType") -> bool:
     return declares_borrowing_view(type_def_of(t))
+
+
+def iter_view_overloads(record: "RecordInfo") -> "list[FunctionInfo]":
+    """The `__iter__` overloads `record` runs -- its own, else the nearest
+    ancestor's in its MRO (`method_definer_in_mro`) -- that hand
+    out a borrowing view of its storage (`ArrayList`'s `SpanIter`)."""
+    from tpyc.typesys import method_definer_in_mro, unwrap_readonly
+    found = method_definer_in_mro(record, "__iter__", record_info_of)
+    overloads = found[1].get_method_overloads("__iter__") if found else []
+    return [m for m in overloads
+            if m.return_type is not None
+            and is_borrowing_view_type(unwrap_readonly(m.return_type))]
 
 
 def owned_from_view_explicit(t: "TpyType") -> bool:

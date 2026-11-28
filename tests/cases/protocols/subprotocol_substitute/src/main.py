@@ -104,8 +104,12 @@ def fwd_sees(s: Sees) -> int32:
     return use_peeks(s)
 
 
+def ro_sees(s: readonly[Sees]) -> int32:
+    return s.width()
+
+
 def look(w: readonly[Wide]) -> int32:
-    return fwd_sees(w)  # a readonly value reaches an all-@readonly sub-protocol
+    return ro_sees(w)  # a readonly value reaches a readonly[...] sub-protocol slot
 
 
 # --- extra parameter with a default

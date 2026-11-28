@@ -129,6 +129,7 @@ struct HTTPResponse {
     // def _init_framing(self) -> None:
     void _init_framing();
 
+    // @readonly
     // def _check_close(self) -> bool:
     bool _check_close() const;
 
@@ -144,9 +145,11 @@ struct HTTPResponse {
     // def _read_trailer(self) -> None:
     void _read_trailer();
 
+    // @readonly
     // def getheader(self, name: str, default: str | None = None) -> str | None:
     std::optional<std::string> getheader(std::string_view name, std::optional<std::string_view> default_ = std::nullopt) const;
 
+    // @readonly
     // def getheaders(self) -> Own[list[tuple[str, str]]]:
     std::vector<std::tuple<std::string, std::string>> getheaders() const;
 
@@ -389,6 +392,7 @@ inline void HTTPResponse::_read_trailer() {
     }
 }
 
+// @readonly
 // def getheaders(self) -> Own[list[tuple[str, str]]]:
 //     out: list[tuple[str, str]] = []
 //     for kv in self._headers:

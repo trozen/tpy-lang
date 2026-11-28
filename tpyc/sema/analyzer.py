@@ -9,7 +9,7 @@ from dataclasses import replace as dc_replace
 from contextlib import AbstractContextManager, nullcontext
 from typing import Callable, Iterator, Optional, Sequence
 
-from ..typesys import make_iterator, resolve_int_literals
+from ..typesys import make_iterator, readonly_reason, resolve_int_literals
 from ..typesys import (
     make_readonly,
     TpyType, TypeRegistry, NominalType, AliasRef, UnionType, FinalType, STR, VoidType, VOID,
@@ -22,7 +22,7 @@ from ..typesys import (
     param_has_mutable_borrow_surface,
     TypeAliasInfo,
     is_void_like_type,
-    span_as_const, varargs_as_const, varargs_is_readonly,
+    span_as_const, varargs_is_readonly,
     _contains_self_reference,
     contains_type_param,
     BaseInitDuty,
@@ -39,7 +39,7 @@ from ..parse import TpyModule, TpyRecord, TpyFunction, TpyExpr, TpyStmt, TpyVarD
 from ..parse.nodes import RecordLinkage, value_capture_lambdas
 from .registration import (
     receiver_self_type, named_default_type, default_refusal, commit_default_landing, _vararg_span_type, skipped_base_ctor_error,
-    skipped_base_init_warning, skipped_base_inits, readonly_reason,
+    skipped_base_init_warning, skipped_base_inits,
 )
 from ..parse.nodes import (
     TpyStrLiteral, TpyAssign, TpyIf, TpyWhile, TpyForEach,
@@ -253,6 +253,12 @@ def _slot_conflict_message(combiner: str, conflict: SlotConflict) -> str:
             f"slot")
 
 
+def _member_causes(record_info: RecordInfo,
+                   member: EmittedMember) -> frozenset[ReadonlyCause]:
+    fi = body_method_info(record_info, member.func)
+    return fi.readonly_causes if fi is not None else frozenset()
+
+
 def _readonly_remedy(causes: frozenset[ReadonlyCause],
                      pair: bool = False) -> str | None:
     """The edit removing every cause that keeps a readonly form readonly
@@ -260,6 +266,8 @@ def _readonly_remedy(causes: frozenset[ReadonlyCause],
     if ReadonlyCause.FROZEN in causes or ReadonlyCause.PAIR in causes:
         return None
     drops = ["@pure"] if ReadonlyCause.PURE in causes else []
+    if ReadonlyCause.SELF in causes:
+        drops.append("'readonly[Self]' from self")
     if pair:
         drops.append("auto_readonly")
     elif ReadonlyCause.SPELLED in causes and ReadonlyCause.DUNDER not in causes:
@@ -677,8 +685,6 @@ class SemanticAnalyzer:
         self._module = module
         self.ctx.analyze_genexpr_function = self._analyze_genexpr_function
         self.ctx.promote_pending_loop_var = self.expr._promote_pending_loop_var
-        self.ctx.queue_readonly_receiver_check = (
-            self.calls.pending_readonly_receiver_checks.append)
         self._genexpr_enclosing: list = []
         # Module resolver -- consumed by `_infer_field_type_from_default`
         # (same-module record lookup) and the macro post-resolve step in
@@ -892,6 +898,8 @@ class SemanticAnalyzer:
         for record in module.all_records():
             self.registrar.validate_value_type_fields(record)
             self.registrar.prune_value_property_clones(record)
+        for protocol in module.protocols:
+            self.registrar.refuse_readonly_self_requirements(protocol)
         # After the clones are settled and the MRO is resolved: every
         # TPy-bodied method / dunder variant of a set gets its C++ name.
         # A base must be named before its subclasses (they reserve its
@@ -1190,7 +1198,6 @@ class SemanticAnalyzer:
         self.calls.resolve_pending_match_subject_checks()
         resolve_loop_frame_calls(self.ctx)
         resolve_leftover_source_writes(self.ctx)
-        self.calls.resolve_pending_readonly_receiver_checks()
         self.expr.resolve_pending_lambda_borrow_checks()
         # Last diagnostic-emitting step for this analyzer, so it is where a
         # body analyzed once per clone collapses back to one report.
@@ -1294,8 +1301,8 @@ class SemanticAnalyzer:
         propagate_mutation_facts(all_fis)
         infer_method_const(all_fis)
         # Materialize per-param const ABI facts AFTER readonly is finalized
-        # (infer_method_const sets is_readonly): the union deep-const verdict
-        # keys off fi.is_readonly, so it must run last. Imported inside the
+        # (infer_method_const sets emits_const): the union deep-const verdict
+        # keys off fi.emits_const, so it must run last. Imported inside the
         # method to avoid the codegen_cpp <-> sema import cycle.
         from ..codegen_cpp.param_const import populate_const_borrow_params
         for fi in all_fis:
@@ -1321,27 +1328,27 @@ class SemanticAnalyzer:
                          if pname in deferred)
 
     def _sync_inferred_const(self, module: TpyModule) -> None:
-        """Copy inferred is_readonly=True from FunctionInfo back to TpyFunction nodes.
+        """Copy inferred const from FunctionInfo back to TpyFunction nodes.
 
-        infer_method_const() sets FunctionInfo.is_readonly on the registry objects,
-        but codegen reads method.is_readonly from the TpyFunction AST nodes.
-        This pass syncs the two representations.
+        infer_method_const() sets FunctionInfo.emits_const on the registry
+        objects, but codegen reads method.emits_const from the TpyFunction AST
+        nodes. This pass syncs the two representations.
         """
         for record in module.all_records():
             record_info = self.ctx.registry.get_record(record.name)
             if record_info is None:
                 continue
             for method in record.methods:
-                if method.is_readonly:
-                    continue  # already readonly, no need to sync
+                if method.emits_const:
+                    continue  # already const, no need to sync
                 # @auto_readonly mutable clones are paired with a const clone --
                 # keep them mutable so the pair generates both overloads correctly.
                 if method.is_auto_readonly_mutable_clone:
                     continue
                 fi = body_method_info(record_info, method)
-                if fi is None or not fi.is_readonly or fi.root.const_withheld:
+                if fi is None or not fi.emits_const or fi.root.const_withheld:
                     continue
-                method.is_readonly = True
+                method.emits_const = True
 
     def _decide_const_withheld(self, module: TpyModule) -> None:
         """Decide what a method's declaration fixes before its body is
@@ -1367,7 +1374,7 @@ class SemanticAnalyzer:
                     fi = body_method_info(record_info, method)
                     if fi is not None:
                         fi.root.slot_written_params = written
-                if method.is_readonly or method.is_auto_readonly_mutable_clone:
+                if method.declared_readonly or method.is_auto_readonly_mutable_clone:
                     continue
                 # @readonly(False) is an explicit opt-out -- respect it.
                 # For @dynamic protocol overrides, the const-ness of the concrete
@@ -1463,7 +1470,7 @@ class SemanticAnalyzer:
         dispatches). Reads the members codegen emits
         (`record_emitted_members`) against the virtuals the record's class
         inherits (`ProtocolChecker.record_vtable`), once
-        `_sync_inferred_const` has settled each method's `is_readonly`."""
+        `_sync_inferred_const` has settled each method's `emits_const`."""
         for record in module.all_records():
             record_info = self.ctx.registry.get_record(record.name)
             if record_info is None:
@@ -1478,7 +1485,8 @@ class SemanticAnalyzer:
                         and member.func.name in vtable):
                     by_name.setdefault(member.func.name, []).append(member)
             for name, members in by_name.items():
-                self._check_slot_forms(record, record_info, members, vtable[name])
+                slot = vtable[name]
+                self._check_slot_forms(record, record_info, members, slot)
 
     @staticmethod
     def _check_slot_forms(record: TpyRecord, record_info: RecordInfo,
@@ -1497,6 +1505,15 @@ class SemanticAnalyzer:
                     f"{who} takes self as {spelled}, but the '{name}' it "
                     f"fills in @dynamic protocol '{proto}' takes a plain self",
                     member.func.loc)
+        # A @readonly slot is filled only by a declaration: the inferred const
+        # of an undecorated override is the C++ form, not the method's type.
+        undeclared = [m for m in members
+                      if m.readonly and not m.func.declared_readonly]
+        if slot.readonly and undeclared:
+            raise SemanticError(
+                f"{who} is not declared readonly, but it fills the @readonly "
+                f"'{name}' of @dynamic protocol '{proto}' -- mark it "
+                f"'@readonly'", undeclared[0].func.loc)
         of_form: dict[bool, EmittedMember] = {}
         for member in members:
             of_form.setdefault(member.readonly, member)
@@ -1507,7 +1524,7 @@ class SemanticAnalyzer:
             # getter or a reference dunder always gets. Its other form fills
             # nothing: the name is one slot.
             member = of_form[not slot.readonly]
-            causes = of_form[True].func.readonly_causes
+            causes = _member_causes(record_info, of_form[True])
             if slot.readonly:
                 remedy = ("" if ReadonlyCause.PAIR in causes
                           else " -- drop auto_readonly")
@@ -1530,22 +1547,22 @@ class SemanticAnalyzer:
                 f"{who} {what}, but it fills the @readonly '{name}' of "
                 f"@dynamic protocol '{proto}'", member.func.loc)
         source = of_form[True].func
-        remedy = _readonly_remedy(source.readonly_causes)
+        source_causes = _member_causes(record_info, of_form[True])
+        remedy = _readonly_remedy(source_causes)
         raise SemanticError(
-            f"{readonly_reason(who, source.readonly_causes)}, but the "
+            f"{readonly_reason(who, source_causes)}, but the "
             f"'{name}' it fills in @dynamic protocol '{proto}' is not readonly"
             + (f" -- {remedy}" if remedy else ""), source.loc)
 
     def _sync_inferred_vararg_readonly(self, module: TpyModule) -> None:
-        """Flip vararg slots `Span[T]` -> `Span[readonly[T]]` for bodies that
-        don't mutate the vararg pack. Parallels `_sync_inferred_const` for
-        methods and the per-index `mutated_params` gate that `decide_param_const`
-        consumes for non-vararg ref params -- both extend the same body-mutation
-        inference to the vararg case so non-mutating callees collapse to
-        `varargs<const T>` and accept const arg sources without caller-side
-        marking workarounds. Skip rules mirror `_sync_inferred_const`: explicit
-        readonly slot, @native; a @dynamic slot's writable
-        vararg is in `mutated_params` (`FunctionInfo.slot_written_params`).
+        """Mark the `*args` pack of bodies that don't mutate it as emitted
+        `varargs<const T>` (`pack_inferred_const`). Parallels
+        `_sync_inferred_const` for methods and the per-index `mutated_params`
+        gate that `decide_param_const` consumes for non-vararg ref params: a
+        C++ optimization only -- acceptance reads the declared pack. Skip
+        rules mirror `_sync_inferred_const`: explicit readonly slot, @native;
+        a @dynamic slot's writable vararg is in `mutated_params`
+        (`FunctionInfo.slot_written_params`).
         """
         for func in module.functions:
             if func.native_function:
@@ -1581,16 +1598,15 @@ class SemanticAnalyzer:
     def _maybe_flip_vararg_readonly(
         self, func: TpyFunction, fi: 'FunctionInfo',
     ) -> None:
-        """Apply the slot flip when body analysis shows the vararg isn't
-        mutated. Mutates both `fi.params` and `func.params` so codegen
-        (which reads from the AST) and downstream sema (which reads from FI)
-        agree on the resolved slot type.
+        """Record the pack's emitted const when body analysis shows the
+        vararg isn't mutated. The declared pack type stays in `fi.params` and
+        `func.params`; codegen and THIR read `pack_emits_const` /
+        `vararg_pack_is_const`.
         """
         va_idx = next((i for i, p in enumerate(fi.params) if p.is_variadic), -1)
         if va_idx < 0:
             return
-        va_param = fi.params[va_idx]
-        bare_va = unwrap_ref_type(va_param.type)
+        bare_va = unwrap_ref_type(fi.params[va_idx].type)
         if not is_varargs(bare_va) or varargs_is_readonly(bare_va):
             return
         # mutated_params=None means no body was analyzed (native, stub,
@@ -1598,21 +1614,8 @@ class SemanticAnalyzer:
         # don't infer-flip what the user (or C++ binding) declared.
         if fi.mutated_params is None or va_idx in fi.mutated_params:
             return
-        new_span = varargs_as_const(bare_va)
-        new_param_type = make_ref(new_span) if isinstance(va_param.type, RefType) else new_span
-        fi.params[va_idx] = ParamInfo(
-            name=va_param.name,
-            type=new_param_type,
-            requires_mutable_lvalue=va_param.requires_mutable_lvalue,
-            default_expr=va_param.default_expr,
-            keyword_only=va_param.keyword_only,
-            is_variadic=True,
-        )
-        # AST mirror: codegen reads from `func.params` directly.
-        for i, (pname, _) in enumerate(func.params):
-            if pname == func.vararg_name:
-                func.params[i] = (pname, new_param_type)
-                break
+        fi.pack_inferred_const = True
+        func.pack_inferred_const = True
 
     def _is_type_nocopy(self, typ: TpyType) -> bool:
         """Delegate to canonical is_type_nocopy on context."""
@@ -1960,7 +1963,7 @@ class SemanticAnalyzer:
         resolved_params: list[tuple[str, TpyType]] = []
         for i, (pname, ptype) in enumerate(func.params):
             resolved_ptype = self._normalize_param_type(
-                self.type_ops.resolve_type(ptype), func.is_readonly)
+                self.type_ops.resolve_type(ptype), func.declared_readonly)
             func.params[i] = (pname, make_ref(resolved_ptype))
             resolved_params.append((pname, resolved_ptype))
 
@@ -3285,7 +3288,7 @@ class SemanticAnalyzer:
             receiver = method.receiver_name
             if receiver == "self":
                 self_named = receiver_self_type(record, self.ctx.registry)
-                self_type = self._normalize_param_type(self_named, method.is_readonly)
+                self_type = self._normalize_param_type(self_named, method.declared_readonly)
                 scope.define("self", self_type)
                 self.ctx.declare_local("self", scope.depth, block_depth=0)
                 self.ctx.func.definitely_assigned.add("self")
@@ -3311,7 +3314,7 @@ class SemanticAnalyzer:
             # Write back to AST so codegen sees Ref/ReadonlyType (codegen reads func.params directly, not FI).
             # For auto_readonly_params_resolved methods, the parser clone already applied
             # ReadonlyType to the params that need it -- skip blanket wrapping.
-            readonly_ctx = method.is_readonly and not method.auto_readonly_params_resolved
+            readonly_ctx = method.declares_whole_readonly
             resolved_params: list[tuple[str, TpyType]] = []
             for i, (pname, ptype) in enumerate(method.params):
                 resolved_ptype = self._normalize_param_type(

@@ -309,6 +309,7 @@ struct EpollReactor {
     // def unregister_fd(self, fd: int32) -> None:
     void unregister_fd(int32_t fd);
 
+    // @readonly
     // def count(self) -> int32:
     int32_t count() const;
 
@@ -370,6 +371,7 @@ struct Executor : ::tpystd::coro::Awaker {
     // def unregister_fd(self, fd: int32) -> None:
     void unregister_fd(int32_t fd);
 
+    // @readonly
     // def _next_timer_timeout_ms(self) -> int32:
     int32_t _next_timer_timeout_ms() const;
 
@@ -584,6 +586,7 @@ inline void EpollReactor::unregister_fd(int32_t fd) {
     }
 }
 
+// @readonly
 // def count(self) -> int32:
 //     return len(self._waiters)
 inline int32_t EpollReactor::count() const {

@@ -7,7 +7,7 @@ main::read_only@82:0: uncovered (unsupported statement), summary: opaque (unsupp
 main::readonly_loop@89:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::ref_getitem_hop@119:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::ref_property_hop@127:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::pack_read@134:0: uncovered (container name type mismatch)
+main::pack_read@134:0: uncovered (unsupported statement)
 main::pack_bump@143:0: uncovered (unsupported statement)
 main::pack_direct@152:0: uncovered (unsupported statement)
 main::pack_direct_bump@161:0: uncovered (unsupported statement)

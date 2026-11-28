@@ -44,7 +44,7 @@ main::structural@290:0: uncovered (unsupported parameter type), summary: opaque 
 main::int_width@313:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
 main::overload_args_pick@340:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
 main::overload_fills@362:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
-main::pack@403:0: uncovered (container name type mismatch)
+main::pack@403:0: covered (storage: no_proof_required)
 main::main@420:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::<genexpr>@358:17: uncovered (unsupported parameter type)
 main::Maker.make_list@19:4: uncovered (generic body)

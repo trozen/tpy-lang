@@ -27,6 +27,7 @@ from .typesys import (
     unwrap_final,
     unwrap_readonly,
     body_function_info,
+    ReadonlyType, SELF,
 )
 from .type_def_registry import is_str_type, is_str_view_type
 from .symbol_binding import SymbolKind, lookup_imported
@@ -1586,7 +1587,7 @@ class ClassInfo:
         result = [
             MethodInfo(
                 name=m.name,
-                is_readonly=m.is_readonly,
+                is_readonly=m.declared_readonly,
                 is_staticmethod=m.is_staticmethod,
                 is_classmethod=m.is_classmethod,
             )
@@ -1595,7 +1596,7 @@ class ClassInfo:
         result.extend(
             MethodInfo(
                 name=m.name,
-                is_readonly=m.is_readonly,
+                is_readonly=m.declared_readonly,
                 is_staticmethod=m.is_staticmethod,
                 is_classmethod=m.is_classmethod,
             )
@@ -1976,13 +1977,18 @@ class AstBuilder:
                  return_type: TpyType, body: list[Stmt], *,
                  is_method: bool = False, is_staticmethod: bool = False,
                  is_readonly: bool = False, readonly_opt_out: bool = False,
+                 readonly_receiver: bool = False,
                  error_return: str | None = None,
                  defaults: list[Expr | None] | None = None,
                  hides_parent: bool = False) -> Function:
+        """A function or method. `is_readonly` is `@readonly` (every
+        parameter readonly); `readonly_receiver` is `self: readonly[Self]`
+        (the receiver alone)."""
         return TpyFunction(
             name=name, params=params, return_type=return_type, body=body,
             is_method=is_method, is_staticmethod=is_staticmethod,
-            is_readonly=is_readonly, readonly_opt_out=readonly_opt_out,
+            declared_readonly=is_readonly, readonly_opt_out=readonly_opt_out,
+            self_annotation=ReadonlyType(SELF) if readonly_receiver else None,
             error_return=error_return, defaults=defaults or [],
             hides_parent=hides_parent,
         )

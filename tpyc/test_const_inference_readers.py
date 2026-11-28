@@ -64,7 +64,8 @@ def test_const_inference_consumers(
         body=method,
     )
     infer_method_const([fi])
-    assert fi.is_readonly is readonly
+    assert fi.emits_const is readonly
+    assert not fi.declared_readonly
 
     registry = TypeRegistry()
     registry.records["Owner"] = RecordInfo("Owner", [], methods={"get": [fi]})
@@ -87,7 +88,7 @@ def test_self_borrow_through_a_handle_stays_const() -> None:
         return_lends_self_storage=False,
     )
     infer_method_const([fi])
-    assert fi.is_readonly
+    assert fi.emits_const
 
 
 @pytest.mark.parametrize("flags", [
@@ -109,4 +110,4 @@ def test_const_inference_exclusions(flags: dict[str, object]) -> None:
         setattr(fi, name, value)
     # Even an inherently const view does not override these method constraints.
     infer_method_const([fi])
-    assert not fi.is_readonly
+    assert not fi.emits_const

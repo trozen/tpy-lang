@@ -15,7 +15,7 @@
 # bytes, where CPython substitutes U+FFFD (errors='replace'); matching that needs
 # a lossy UTF-8 decode the runtime does not yet expose.
 __tpy__ = {"cpp_namespace": "tpystd::urllib::parse"}
-from tpy import int32, uint8, char, Own
+from tpy import int32, uint8, char, Own, readonly
 
 _HEX: bytes = b"0123456789ABCDEF"
 
@@ -313,6 +313,7 @@ class SplitResult:
     def password(self) -> str | None:
         return _netloc_password(self.netloc)
 
+    @readonly
     def geturl(self) -> str:
         return urlunsplit((self.scheme, self.netloc, self.path, self.query,
                            self.fragment))
@@ -352,6 +353,7 @@ class ParseResult:
     def password(self) -> str | None:
         return _netloc_password(self.netloc)
 
+    @readonly
     def geturl(self) -> str:
         return urlunparse((self.scheme, self.netloc, self.path, self.params,
                            self.query, self.fragment))

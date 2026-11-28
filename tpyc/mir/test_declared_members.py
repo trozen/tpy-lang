@@ -327,9 +327,6 @@ def test_a_stub_method_writes_the_region_its_declaration_names(program, name, re
     # A type with a value member holds leaves only; an element running user code is out.
     ("table", "unsupported native container element"),
     ("equal_elements", "unsupported native container element"),
-    # Sema infers a read-only pack `varargs[readonly[Point]]` and types its
-    # name `varargs[Point]`: the two types of one slot disagree.
-    ("pack_read", "container name type mismatch"),
 ])
 def test_refusals(program, name, reason) -> None:
     verdict = program[1][name]

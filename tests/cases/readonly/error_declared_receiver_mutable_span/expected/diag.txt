@@ -1,0 +1,1 @@
+main.py:12: error: Cannot pass readonly[list[int32]] as mutable Span[int32] in argument 'xs' -- declare the parameter 'Span[readonly[int32]]'

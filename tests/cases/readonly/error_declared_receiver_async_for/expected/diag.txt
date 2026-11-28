@@ -1,0 +1,1 @@
+main.py:33: error: Cannot call non-readonly method '__aiter__' on readonly reference: 'Counts.__aiter__' is not declared readonly -- if it does not write self, mark it '@readonly'

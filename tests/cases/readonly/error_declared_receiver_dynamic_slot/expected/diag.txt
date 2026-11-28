@@ -1,0 +1,1 @@
+main.py:26: error: 'Concave.focus' is not declared readonly, but it fills the @readonly 'focus' of @dynamic protocol 'Lens' -- mark it '@readonly'

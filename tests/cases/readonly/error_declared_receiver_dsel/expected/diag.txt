@@ -1,0 +1,1 @@
+main.py:30: error: No matching overload for 'select' with argument types (Gauge, int): 'Gauge' fills the @readonly 'read' of 'Reader' with a plain method

@@ -7,11 +7,11 @@
 `_executor.py`. See `docs/ASYNC_DESIGN.md`.
 """
 __tpy__ = {"cpp_namespace": "tpystd::asyncio"}
-from typing import Final, Callable, Protocol
+from typing import Final, Callable, Protocol, Self
 from builtins import BaseException, Exception, TimeoutError, EOFError
 from tpy import (
     Own, int32, uint32, uint64, Ptr,
-    CancelledError, Throwable, nocopy, auto_readonly,
+    CancelledError, Throwable, nocopy, auto_readonly, readonly,
 )
 from tpy.coro import (
     Waker, Poll, Cancellable,
@@ -986,6 +986,7 @@ class Future[T]:
         if self._result.has():
             self._result.reset()
 
+    @readonly
     def done(self) -> bool:
         return self._done
 
@@ -1066,6 +1067,7 @@ class Event:
         self._waiter = Waker()
         self._cancel_pending = False
 
+    @readonly
     def is_set(self) -> bool:
         return self._is_set
 
@@ -1142,6 +1144,7 @@ class _WaitQueue:
         self._wakers.append(waker)
         return self._next
 
+    @readonly
     def parked(self, ticket: uint64) -> bool:
         return ticket > self._last_woken
 
@@ -1266,6 +1269,7 @@ class Lock:
         self._locked = False
         self._waiters = _WaitQueue()
 
+    @readonly
     def locked(self) -> bool:
         return self._locked
 
@@ -1287,6 +1291,7 @@ class Lock:
         self.release()
 
     # `_Parking`, for `_PrimitiveWait` (one condition: the lock is free).
+    @readonly
     def _ready(self, kind: int32) -> bool:
         return not self._locked
 
@@ -1320,6 +1325,7 @@ class Semaphore:
         self._waiters = _WaitQueue()
         self._bound = -1
 
+    @readonly
     def locked(self) -> bool:
         # CPython also reports locked while acquirers are parked, not only
         # when the count hits 0.
@@ -1343,6 +1349,7 @@ class Semaphore:
         self.release()
 
     # `_Parking`, for `_PrimitiveWait` (one condition: a permit is left).
+    @readonly
     def _ready(self, kind: int32) -> bool:
         return self._value > 0
 
@@ -1407,12 +1414,15 @@ class Queue[T]:
         self._joiners = _WaitQueue()
         self._unfinished = 0
 
+    @readonly
     def qsize(self) -> int32:
         return len(self._items)
 
+    @readonly
     def empty(self) -> bool:
         return len(self._items) == 0
 
+    @readonly
     def full(self) -> bool:
         return self.maxsize > 0 and len(self._items) >= self.maxsize
 
@@ -1451,6 +1461,7 @@ class Queue[T]:
 
     # `_Parking`, for `_PrimitiveWait`. Waiting is all a queue condition
     # does: `get` / `put` take the item / slot after the wait.
+    @readonly
     def _ready(self, kind: int32) -> bool:
         if kind == _QUEUE_GET:
             return len(self._items) > 0
@@ -1458,6 +1469,7 @@ class Queue[T]:
             return not self.full()
         return self._unfinished == 0
 
+    @readonly
     def _take(self, kind: int32) -> None:
         pass
 
@@ -1478,17 +1490,17 @@ class EventLoop:
     def __init__(self) -> None:
         pass
 
-    def sock_recv(self, sock: socket, n: int32) -> Own[_SockRecv]:
+    def sock_recv(self: readonly[Self], sock: socket, n: int32) -> Own[_SockRecv]:
         return _SockRecv(sock, n)
 
-    def sock_sendall(self, sock: socket, data: bytes) -> Own[_SockSendAll]:
+    def sock_sendall(self: readonly[Self], sock: socket, data: bytes) -> Own[_SockSendAll]:
         return _SockSendAll(sock, data)
 
-    def sock_accept(self, sock: socket
+    def sock_accept(self: readonly[Self], sock: socket
                     ) -> Own[_SockAccept]:
         return _SockAccept(sock)
 
-    def sock_connect(self, sock: socket,
+    def sock_connect(self: readonly[Self], sock: socket,
                      address: tuple[str, int32]) -> Own[_SockConnect]:
         return _SockConnect(sock, address)
 
@@ -1535,6 +1547,7 @@ class StreamReader:
         self._buf = bytes()
         self._eof = False
 
+    @readonly
     def at_eof(self) -> bool:
         return self._eof and len(self._buf) == 0
 
@@ -1646,9 +1659,11 @@ class StreamWriter:
             self._closed = True
             self._sock.get().close()
 
+    @readonly
     def is_closing(self) -> bool:
         return self._closed
 
+    @readonly
     async def wait_closed(self) -> None:
         # close() already shut the socket down synchronously; nothing to
         # await. Present for CPython-shape `close(); await wait_closed()`.
@@ -1744,6 +1759,7 @@ class Server:
             self.close()
             raise
 
+    @readonly
     async def wait_closed(self) -> None:
         # No-op (v1): returns immediately. Unlike CPython it does NOT wait for
         # in-flight handler tasks to drain -- the canonical `close(); await

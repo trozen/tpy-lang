@@ -1,1 +1,1 @@
-main.py:27: error: Type BadReader does not conform to protocol Readable in argument 'r'
+main.py:27: error: Type BadReader does not conform to protocol Readable in argument 'r': 'BadReader' fills the @readonly 'read' of 'Readable' with a plain method -- if it does not write self, declare 'BadReader.read' @readonly

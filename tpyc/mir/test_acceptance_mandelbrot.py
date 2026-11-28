@@ -177,7 +177,7 @@ bb3:
   %19 = read %18 @ 29:4
   %20 = read %19 @ 30:19
   %21 = borrow (*%6) @ 30:34
-  %22 = call stub tpy._builtins._funcs.len[Sized](%21) [pure, reader, may-raise] @ 30:30
+  %22 = call stub tpy._builtins._funcs.len[readonly[Sized]](%21) [pure, reader, may-raise] @ 30:30
   %23 = 1 @ 30:43
   %24 = op - (%22, %23) may-raise @ 30:30
   %25 = op * (%20, %24) may-raise @ 30:19

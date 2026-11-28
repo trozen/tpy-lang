@@ -1,0 +1,6 @@
+Compiler-only: a bodyless @native binding (CPython runs no C++ body), the
+`__deref__` hop and `__span__` conversion (no CPython counterpart), a
+`@dispatch` receiver pair and overload sets whose TPy winner is not the
+first declared variant (the CPython stand-in runs the first variant,
+BUGS.md#dispatch-cpy-stub-first-match-vs-ranking), and
+an operator CPython answers by its forward dunder.

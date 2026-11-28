@@ -8,7 +8,7 @@ from __future__ import annotations
 import itertools
 import math
 import re
-from dataclasses import replace as dc_replace
+from dataclasses import dataclass, replace as dc_replace
 from enum import Enum, auto
 from typing import (TYPE_CHECKING, Callable, Iterable, Iterator, NamedTuple,
                     Optional, Sequence, TypeGuard)
@@ -22,7 +22,7 @@ from ..typesys import (UnownedParam, indirection_referent_readonly, own_arg_is_i
 from ..typesys import (
     contains_reference_type, inner_type_param_names,
     same_class, Representation, return_representation,
-    make_readonly,
+    make_readonly, make_span,
     ELEM,
     TpyType, IntLiteralType, FloatLiteralType, ListRepeatType,
     PendingListType, PendingDictType, PendingSetType, PendingStrType, PendingBytesType, PendingViewType, UnknownElementType,
@@ -106,7 +106,7 @@ from .context import (
     CompTarget, ConsumingLoop, FinallyCapture, OpenResultCopy, ProbeSlot,
     OwnIterMove, OwningRead, PendingCopy, SinkCopy,
     UnneededCopy, UnpackClaim, OwnSlot, ParkedFunctionState, ParkedRebind,
-    BorrowKind, ReadonlyReceiverCheck,
+    BorrowKind,
     BorrowTracker, SitedKey, holds_generator_object,
 )
 from ..prescan import expr_to_narrowing_key
@@ -134,7 +134,8 @@ from ..type_def_registry import (
 )
 from .slot_hint import ClassMember
 from .overloads import type_matches_numeric
-from .receiver_calls import call_mutates_receiver
+from .receiver_calls import (readonly_receiver_may_run, readonly_receiver_reason,
+                             readonly_span_refusal)
 from .int_narrowing import narrowing_proven_safe, site_value_range
 from .pending_num import (ContainerCells, at_path, container_parts,
                           is_numeric_slot, is_pending_num, literal_entries,
@@ -706,6 +707,20 @@ def _call_member(m: TpyExpr) -> bool:
     storage there and takes that slot's copy rule, as the binding's record
     does."""
     return isinstance(peel_value_wrappers(m), TpyCallLike)
+
+
+@dataclass(frozen=True)
+class ArgParam:
+    """The parameter an argument lands in, as a diagnostic names it
+    (`'a'`; `parameter 'object' of list.append`), its callee as a diagnostic
+    names it, and whether that callee is library code the user does not
+    edit (`defined_in_library`)."""
+    label: str
+    callee: str = ""
+    library: bool = False
+
+    def __str__(self) -> str:
+        return self.label
 
 
 class CompatError:
@@ -1427,7 +1442,7 @@ class TypeCompatibility:
                                loc: SourceLocation | None) -> None:
         """The declared return type is the contract of the slot: a readonly
         borrow does not fit a mutable reference return. A slot that copies
-        (a value type, `Own[...]`) or a readonly-only protocol takes it."""
+        (a value type, `Own[...]`) takes it."""
         a = unwrap_ref_type(unwrap_send_sync(actual))
         e = unwrap_ref_type(unwrap_send_sync(expected))
         if (not isinstance(a, ReadonlyType) or a.wrapped.is_value_type()
@@ -1437,10 +1452,6 @@ class TypeCompatibility:
         if isinstance(e, UnionType) and any(
                 isinstance(unwrap_ref_type(m), ReadonlyType) for m in e.members):
             return
-        if is_protocol_type(e) and self.protocols:
-            proto_info = protocol_info_of(e)
-            if proto_info and self.protocols.is_all_readonly(proto_info):
-                return
         raise SemanticError(
             f"Cannot return readonly[{a.wrapped}] "
             f"{self.readonly_return_hint(e, a.wrapped)}", loc)
@@ -1469,7 +1480,7 @@ class TypeCompatibility:
         target_is_storage_form: bool = False,
         landing: 'UnionLanding | None' = None,
         *,
-        param: str | None = None,
+        param: ArgParam | None = None,
         boundary: 'Boundary | None' = None,
     ) -> Optional[Coercion]:
         """Check if actual type is compatible with expected type.
@@ -1506,6 +1517,19 @@ class TypeCompatibility:
             return self._check_type_compatible(
                 actual, expected, context, loc, source_expr, is_return,
                 coercion_ctx, target_is_storage_form, landing, param=param)
+
+    @staticmethod
+    def _readonly_arg_remedy(expected: TpyType, is_mutable_span: bool,
+                             param: ArgParam) -> str:
+        """The lever for a readonly argument refused at a mutable
+        parameter: a user callee declares the parameter readonly; a library
+        one the user cannot edit takes a mutable value."""
+        if param.library:
+            return (f" -- '{param.callee}' is a library function; "
+                    f"pass a mutable value")
+        readonly_slot = (make_span(expected.type_args[0], is_readonly=True)
+                         if is_mutable_span else make_readonly(expected))
+        return f" -- declare the parameter '{readonly_slot}'"
 
     def _upcasts_to(self, actual: TpyType, member: TpyType) -> bool:
         """`actual` converts to record `member` by a record upcast (a
@@ -1546,7 +1570,7 @@ class TypeCompatibility:
         target_is_storage_form: bool,
         landing: 'UnionLanding | None' = None,
         *,
-        param: str | None = None,
+        param: ArgParam | None = None,
         boundary: 'Boundary | None' = None,
     ) -> Optional[Coercion]:
         """`check_type_compatible`, its writes made only where the slot
@@ -1734,7 +1758,7 @@ class TypeCompatibility:
         *,
         slot_readonly: bool = False,
         landing: 'UnionLanding | None' = None,
-        param: str | None = None,
+        param: ArgParam | None = None,
     ) -> CompatResult:
         """Core type compatibility check.
 
@@ -1988,19 +2012,26 @@ class TypeCompatibility:
                 return result
             is_mutable_span = is_span(expected) and not is_readonly_span(expected)
             if (not expected.is_value_type() or is_mutable_span) and (not is_return or is_mutable_span):
-                allow = False
-                if is_protocol_type(expected) and self.protocols:
-                    proto_info = protocol_info_of(expected)
-                    if proto_info and self.protocols.is_all_readonly(proto_info):
-                        allow = True
-                if not allow:
-                    return CompatError(
-                        f"Cannot return readonly[{actual.wrapped}] as mutable {expected}; "
-                        f"use Span[readonly[T]] or annotate return type with auto_readonly[T]"
-                        if is_return else
-                        f"Cannot pass readonly[{actual.wrapped}] as mutable {expected} in {context}",
-                        loc, copy_admits=not (is_return or is_mutable_span),
-                    )
+                declare = ""
+                if (not is_return and param is not None
+                        and (is_mutable_span or is_protocol_type(expected))):
+                    declare = self._readonly_arg_remedy(
+                        expected, is_mutable_span, param)
+                return CompatError(
+                    f"Cannot return readonly[{actual.wrapped}] as mutable {expected}; "
+                    f"use Span[readonly[T]] or annotate return type with auto_readonly[T]"
+                    if is_return else
+                    f"Cannot pass readonly[{actual.wrapped}] as mutable {expected} in {context}{declare}",
+                    loc, copy_admits=not (is_return or is_mutable_span),
+                )
+            span_refused = readonly_span_refusal(self.ctx, actual.wrapped,
+                                                 expected)
+            if span_refused is not None:
+                return CompatError(
+                    f"Cannot return readonly[{actual.wrapped}] as {expected}: "
+                    f"{span_refused}" if is_return else
+                    f"Cannot pass readonly[{actual.wrapped}] as {expected} in "
+                    f"{context}: {span_refused}", loc)
             return self._check_compat(
                 actual.wrapped, expected, context, loc, source_expr, is_return, coercion_ctx, target_is_storage_form,
                 sink_owns, landing=landing, param=param)
@@ -3225,7 +3256,7 @@ class TypeCompatibility:
         target_is_storage_form: bool = False,
         inferred_slot: 'InferredSlot | None' = None,
         *,
-        param: str | None = None,
+        param: ArgParam | None = None,
         boundary: 'Boundary | None' = None,
     ) -> TpyExpr:
         """Wrap expr in a coercion node if a conversion is needed.
@@ -5861,18 +5892,11 @@ class TypeCompatibility:
                     f"points only into its arguments. Take it as an Fn "
                     f"parameter, or make it a module function or a lambda",
                     loc)
-            if (readonly_receiver and call_mutates_receiver(called)
-                    and self.ctx.slot_step_commits()):
-                # Const inference settles an undecorated `__call__` only
-                # after every body is analyzed, so the verdict waits for it.
-                assert self.ctx.queue_readonly_receiver_check is not None
-                self.ctx.queue_readonly_receiver_check(ReadonlyReceiverCheck(
-                    called, "__call__",
-                    loc if loc is not None
-                    else self.ctx._resolve_loc(source_expr),
+            if readonly_receiver and not readonly_receiver_may_run(called):
+                return CompatError(
                     f"'{obj}' cannot be passed as {shown_expected} in "
-                    f"{context}: its '__call__' is not readonly and the "
-                    f"object is readonly here"))
+                    f"{context}: "
+                    f"{readonly_receiver_reason(self.ctx, called, None)}", loc)
             return None
         return CompatError(
             f"no '__call__' overload of '{obj}' matches {expected} "
@@ -5881,7 +5905,7 @@ class TypeCompatibility:
         )
 
     def _lost_override_arg_msg(self, actual: TpyType, expected: TpyType,
-                               param: str | None) -> str | None:
+                               param: ArgParam | None) -> str | None:
         # A parameter keeps the object (it binds by reference or pointer),
         # so only a method the subclass overrides tells the static dispatch
         # through the base apart from Python's.
@@ -5897,7 +5921,7 @@ class TypeCompatibility:
                 f"(static dispatch)")
 
     def warn_lost_override_arg(self, actual: TpyType, expected: TpyType,
-                               param: str | None, source_expr: TpyExpr | None,
+                               param: ArgParam | None, source_expr: TpyExpr | None,
                                loc: SourceLocation | None) -> None:
         msg = self._lost_override_arg_msg(actual, expected, param)
         if msg is None:

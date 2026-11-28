@@ -21,7 +21,7 @@ import errno
 import os
 import time
 from typing import Final, Iterator, Protocol
-from tpy import int32, int64, uint32, uint8, nocopy, Own, BinaryReadable, Closable
+from tpy import int32, int64, uint32, uint8, nocopy, readonly, Own, BinaryReadable, Closable
 from io import BufferedReader, BytesIO, FileIO
 import zlib
 
@@ -260,10 +260,12 @@ class GzipFile(BinaryReadable, Closable):
         self.name = filename
         self._closed = False
 
+    @readonly
     def _check_not_closed(self) -> None:
         if self._closed:
             raise ValueError("I/O operation on closed file")
 
+    @readonly
     def _check_closed_iobase(self) -> None:
         # CPython's IOBase spelling of the check (readlines, iteration,
         # __enter__) ends with a period; GzipFile's own does not.
@@ -292,9 +294,11 @@ class GzipFile(BinaryReadable, Closable):
                 return
             yield line
 
+    @readonly
     def readable(self) -> bool:
         return True
 
+    @readonly
     def writable(self) -> bool:
         return False
 

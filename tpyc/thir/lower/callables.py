@@ -246,7 +246,7 @@ def method_receiver(func: TpyFunction, self_type: TpyType | None,
             or func.is_async or func.is_generator
             or func.is_auto_own_borrowing_clone or func.is_auto_own_consuming_clone):
         return None
-    receiver = borrowed_record(self_type, func.is_readonly, analyzer)
+    receiver = borrowed_record(self_type, func.emits_const, analyzer)
     info = analyzer.registry.get_record_for_type(receiver.type) if receiver is not None else None
     return receiver if info is not None and info.enum_companion_of is None else None
 
@@ -292,7 +292,7 @@ def method_callee(fi: FunctionInfo | None, receiver: TpyType | None, analyzer: '
     if (not root.is_method or root.is_consuming or root.native_function
             or not _bound_by_body(fi, root, arity) or not _closed_signature(fi)):
         return None
-    actual = borrowed_record(receiver, root.is_readonly, analyzer)
+    actual = borrowed_record(receiver, root.emits_const, analyzer)
     registry = analyzer.registry
     info = registry.get_record_for_type(actual.type) if actual is not None else None
     # One canonical spelling, so the definition and every call publish one value.

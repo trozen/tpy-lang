@@ -81,6 +81,7 @@ class DirEntry:
         self.path = path
         self._kind = kind
 
+    @readonly
     def is_dir(self) -> bool:
         if self._kind == 1:
             return True
@@ -88,6 +89,7 @@ class DirEntry:
             return False
         return (_wrap_stat(_stat_raw(self.path)).st_mode & _S_IFMT) == _S_IFDIR
 
+    @readonly
     def is_file(self) -> bool:
         if self._kind == 2:
             return True
@@ -95,6 +97,7 @@ class DirEntry:
             return False
         return (_wrap_stat(_stat_raw(self.path)).st_mode & _S_IFMT) == _S_IFREG
 
+    @readonly
     def is_symlink(self) -> bool:
         if self._kind == 3:
             return True
@@ -102,6 +105,7 @@ class DirEntry:
             return False
         return (_wrap_stat(_lstat_raw(self.path)).st_mode & _S_IFMT) == _S_IFLNK
 
+    @readonly
     def stat(self) -> Own[stat_result]:
         return _wrap_stat(_stat_raw(self.path))
 

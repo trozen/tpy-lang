@@ -79,9 +79,11 @@ struct _ChanState {
     // def __del__(self) -> None:
     ~_ChanState();
 
+    // @readonly
     // def _is_full(self) -> bool:
     bool _is_full() const;
 
+    // @readonly
     // def _is_empty(self) -> bool:
     bool _is_empty() const;
 
@@ -297,6 +299,7 @@ inline _ChanState<T>::~_ChanState() {
     }
 }
 
+// @readonly
 // def _is_full(self) -> bool:
 //     return self._count >= self._cap
 template<typename T>
@@ -304,6 +307,7 @@ inline bool _ChanState<T>::_is_full() const {
     return (this->_count >= this->_cap);
 }
 
+// @readonly
 // def _is_empty(self) -> bool:
 //     return self._count == 0
 template<typename T>

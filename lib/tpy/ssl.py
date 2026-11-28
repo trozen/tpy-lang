@@ -215,15 +215,18 @@ class _SslSession:
         # tls_free tolerates a null pointer; this runs once (single owner).
         mbedtls.tls_free(self._s)
 
+    @readonly
     def raw(self) -> Ptr[mbedtls.Session]:
         return self._s
 
+    @readonly
     def fileno(self) -> int32:
         return self._sock.fileno()
 
     def setblocking(self, flag: bool) -> None:
         self._sock.setblocking(flag)
 
+    @readonly
     def read_into(self, size: int32) -> bytes:
         """Decrypt up to `size` bytes; b"" on a clean close_notify (EOF)."""
         if size <= int32(0):
@@ -284,6 +287,7 @@ class SSLContext:
         self._use_bundled_ca = True
         self._system_cafile = _resolve_system_ca_file()
 
+    @readonly
     def wrap_socket(self, sock: Own[socket], server_hostname: str = "",
                     do_handshake_on_connect: bool = True,
                     server_side: bool = False) -> Own[SSLSocket]:
@@ -325,6 +329,7 @@ class SSLContext:
             wrapped.do_handshake_blocking()
         return wrapped
 
+    @readonly
     def _config_client(self, s: Ptr[mbedtls.Session]) -> None:
         """Apply the verifying-client config (trust store + verify mode) to a
         fresh session. Frees `s` and raises on failure."""
@@ -346,6 +351,7 @@ class SSLContext:
             mbedtls.tls_add_ca_file(s, unsafe_cast(unsafe_ptr(sp)),
                                     uint64(len(sp)))
 
+    @readonly
     def _config_server(self, s: Ptr[mbedtls.Session]) -> None:
         """Apply the server config (own cert chain + key) to a fresh session.
         Frees `s` and raises on failure."""
@@ -416,11 +422,13 @@ class SSLSocket:
         while not self.do_handshake():
             pass
 
+    @readonly
     def recv(self, bufsize: int32) -> bytes:
         """Receive up to `bufsize` decrypted bytes; b"" means the peer sent
         a clean close_notify."""
         return self._session.get().read_into(bufsize)
 
+    @readonly
     def send(self, data: bytes) -> int32:
         """Encrypt + send some of `data`; returns bytes sent."""
         rc = mbedtls.tls_write(self._session.get().raw(), unsafe_ptr(data),
@@ -429,6 +437,7 @@ class SSLSocket:
             _raise_io_error(rc)
         return rc
 
+    @readonly
     def sendall(self, data: bytes) -> None:
         """Encrypt + send every byte in `data`."""
         total: uint64 = uint64(len(data))
@@ -448,11 +457,13 @@ class SSLSocket:
         keeps the connection alive independently of this `SSLSocket`."""
         return BufferedReader(SSLRawIO(self._session.clone()))
 
+    @readonly
     def version(self) -> str:
         """The negotiated protocol, e.g. "TLSv1.3"."""
         return unsafe_str_from_cstr(unsafe_cast(
             mbedtls.tls_version(self._session.get().raw())))
 
+    @readonly
     def fileno(self) -> int32:
         return self._session.get().fileno()
 
@@ -480,10 +491,12 @@ class SSLRawIO:
     def __init__(self, session: Own[Rc[_SslSession]]) -> None:
         self._session = session
 
+    @readonly
     def read(self, size: int32 = -1) -> bytes:
         n = size if size > int32(0) else 8192
         return self._session.get().read_into(n)
 
+    @readonly
     def close(self) -> None:
         # The session/fd close when the last Rc holder drops; nothing here.
         pass

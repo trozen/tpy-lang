@@ -5,9 +5,9 @@ namespace tpyapp::main {
 
 
 // def look(w: readonly[Wide]) -> int32:
-//     return fwd_sees(w)  # a readonly value reaches an all-@readonly sub-protocol
+//     return ro_sees(w)  # a readonly value reaches a readonly[...] sub-protocol slot
 int32_t look(const Wide& w) {
-    return ::tpyapp::main::fwd_sees(w);
+    return ::tpyapp::main::ro_sees(w);
 }
 
 // def use_dyn(s: DynSource[int32]) -> int32:

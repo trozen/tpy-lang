@@ -11,7 +11,7 @@ and one parked receiver, mirroring `Future`'s single-waiter model. Shared
 state is `Rc`-backed (single-threaded; the cross-thread Arc-backed channel
 is Phase 6).
 """
-from tpy import Own, int32, uint32, nocopy, Send, CancelledError
+from tpy import Own, int32, uint32, nocopy, readonly, Send, CancelledError
 from tpy.mem import UninitHeapStorage, UninitStorage
 from tpy.coro import (
     Waker, Poll, poll_ready, poll_pending, poll_ready_none, same_task,
@@ -59,9 +59,11 @@ class _ChanState[T: Send]:
             self._buf.take((self._head + i) % self._cap)
             i += 1
 
+    @readonly
     def _is_full(self) -> bool:
         return self._count >= self._cap
 
+    @readonly
     def _is_empty(self) -> bool:
         return self._count == 0
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import Any, Callable, Iterator, Mapping, NamedTuple, TYPE_CHECKING
 
+import contextlib
 import re
 import dataclasses
 
@@ -25,11 +26,13 @@ from ..typesys import (
 from ..identity_map import IdentityMap
 from ..parse import TpyExpr
 from ..coercions import is_protocol_safe_coercion, is_protocol_type_arg_widening
+from .arg_binding import BindReject, bind
 
 if TYPE_CHECKING:
     from ..typesys import TypeRegistry, ProtocolInfo
     from .context import SemanticContext
     from .type_ops import TypeOperations
+    from .arg_binding import CallSource
 
 from tpyc import modules as builtin_modules
 from ..modules import get_dunder_cpp_template
@@ -51,7 +54,11 @@ from .elem_paths import (
     step_hands_over_lent,
 )
 from .bound_check import find_method_class_param_bound_violation
+# Re-exported until the THIR freeze lifts: a frozen module still imports
+# it from here.
+from .defining_module import defined_in_library  # noqa: F401
 from .pending_num import leaves_as_numbers
+from .type_join import user_type_name
 from .dyn_erasure import declares_dynamic_base, record_inherits_dynamic
 from ..value_category import consuming_only
 
@@ -341,6 +348,63 @@ def _own_arg_dynamic_adapter(actual: TpyType, protocol: NominalType,
             and not record_inherits_dynamic(bare, protocol, registry))
 
 
+def readonly_fill_note(facts: list[str]) -> str:
+    """': <facts>' a refusal appends for the `readonly_fill_facts` it
+    gathered, de-duplicated; "" when there are none."""
+    return f": {'; '.join(dict.fromkeys(facts))}" if facts else ""
+
+
+def readonly_requirement_hint(owner: str, member: FunctionInfo,
+                              protocol: str, library: bool = False, *,
+                              remedy: bool = True) -> str:
+    """Why `member` of `owner` does not fill the `@readonly` requirement of
+    its name in `protocol`, and with `remedy` the declaration to edit -- for
+    a `library` member the user cannot edit, the user-side lever. The
+    member is named by the class that defines it, which an inherited one is
+    not. A refusal that cannot tell whether the edit would make it pass
+    states the fact alone (`remedy` False)."""
+    definer = member.root.owning_type_qname
+    name = f"{definer.rsplit('.', 1)[-1] if definer else owner}.{member.name}"
+    head = f"'{owner}' fills the @readonly '{member.name}' of '{protocol}' with"
+    if library:
+        fact = (f"{head} library method '{name}', which is not declared "
+                f"readonly")
+        return fact + (f" -- take '{owner}' itself, or a protocol whose "
+                       f"'{member.name}' is not @readonly" if remedy else "")
+    decl = member.root.body or member.root.declaration
+    if decl is not None and decl.readonly_opt_out:
+        return (f"{head} '{name}', which is declared @readonly(False) and so "
+                f"does not run on a readonly '{owner}'")
+    if member.root.auto_readonly_params_resolved:
+        # `self: readonly[Self]` or an `@auto_readonly` pair: its parameters
+        # keep their own access, so `@readonly` is not the lever.
+        fact = (f"'{name}' takes only its receiver readonly, where the "
+                f"@readonly '{member.name}' of '{protocol}' promises every "
+                f"operand unwritten")
+        return fact + (" -- declare its parameters readonly" if remedy else "")
+    fact = f"{head} a plain method"
+    if not remedy:
+        return fact
+    if not member.params_readonly_as_declared:
+        # `@readonly` makes the parameters readonly too, as the requirement
+        # promises them.
+        return (f"{fact} -- if it writes neither self nor its parameters, "
+                f"declare '{name}' @readonly")
+    return f"{fact} -- if it does not write self, declare '{name}' @readonly"
+
+
+def _meets_readonly(member: FunctionInfo) -> bool:
+    """Whether `member` meets a readonly requirement, which promises every
+    operand unwritten: a whole-callable promise (`@pure`, `@readonly`), or
+    a receiver-only one (`auto_readonly_params_resolved`) whose parameters
+    each already are what `@readonly` would make them
+    (`param_readonly_as_declared`). `@pure` protects every operand in
+    both halves of a pair."""
+    return member.declares_whole_readonly or (
+        member.declares_readonly_receiver
+        and member.params_readonly_as_declared)
+
+
 def protocol_is_const(protocol_info: 'ProtocolInfo | None') -> bool:
     """Nothing called through the protocol writes the object: the protocol
     is `@readonly`, or every method it requires is."""
@@ -523,6 +587,8 @@ class ProtocolChecker:
         # otherwise-unbounded recursion when a protocol references itself
         # (directly or mutually) in a method signature.
         self._conformance_in_progress: set[tuple[TpyType, NominalType]] = set()
+        # Inside a diagnostic's question (`_ignoring_undeclared_readonly`).
+        self._ignoring_undeclared = False
         # Set once every module of this one's import component has
         # registered its declarations: before that a cycle peer's protocol
         # may still be an empty skeleton, so a vtable is computed uncached.
@@ -531,15 +597,6 @@ class ProtocolChecker:
         self._vtables_in_progress: set[str] = set()
         self._record_vtables: IdentityMap[
             RecordInfo, tuple[Vtable, SlotConflict | None]] = IdentityMap()
-
-    def is_all_readonly(self, proto_info: 'ProtocolInfo') -> bool:
-        """Every method the protocol requires is readonly, judged on its
-        effective members as `protocol_is_const` judges them -- a
-        redeclaration adding @readonly shadows its parent's -- though a
-        protocol requiring no method is all-readonly here."""
-        if proto_info.is_readonly:
-            return True
-        return all(m.is_readonly for m in self.protocol_method_list(proto_info))
 
     def type_conforms_to_protocol(self, actual: TpyType, protocol: NominalType) -> bool:
         """Check if actual type conforms to a protocol.
@@ -1519,9 +1576,21 @@ class ProtocolChecker:
         members beyond iteration, which an element slot would drop, the
         lending iteration it declares. A type parameter answers by its
         bound. None when the refusal has another cause. `declare` False
-        leaves out redeclaring the parameter (an overload set's)."""
+        leaves out redeclaring the parameter (an overload set's).
+
+        A value refused only because a plain method fills a `@readonly`
+        requirement is told which method to declare -- worded only where
+        the refusal is the committed one (`slot_step_commits`): a query or
+        probe step discards its message, and the wording re-asks
+        conformance per member."""
         if not (isinstance(protocol, NominalType) and is_protocol_type(protocol)):
             return None
+        plain = (self.readonly_fill_hint(actual, protocol, spell(actual),
+                                         spell(protocol))
+                 if isinstance(actual, NominalType)
+                 and self.ctx.slot_step_commits() else None)
+        if plain is not None:
+            return plain
         source = actual
         if isinstance(source, TypeParamRef):
             bound = self.type_ops.get_type_param_bound(source)
@@ -1571,12 +1640,193 @@ class ProtocolChecker:
         """The overloads of record or builtin `actual`'s method `req.name`
         (inherited ones included, substituted at `actual`) meeting `req`
         (`_member_meets`) -- the structural conformance check's member
-        match."""
+        match. A diagnostic's question (`_ignoring_undeclared_readonly`)
+        reaches the conformance a member's signature asks in turn as well."""
+        ignoring = self._ignoring_undeclared
         return [resolved for _method, resolved
                 in self._substituted_overloads(actual, req.name)
                 if self._member_meets(actual, resolved.params,
                                       resolved.return_type,
-                                      resolved.is_readonly, req)]
+                                      ignoring or _meets_readonly(resolved),
+                                      req)]
+
+    @contextlib.contextmanager
+    def _ignoring_undeclared_readonly(self) -> Iterator[None]:
+        """Conformance that counts a member filling a `@readonly`
+        requirement by signature, though not declared readonly. Asked only
+        to word a refusal -- which members fill a requirement by signature
+        alone (`plain_readonly_fill`) -- never by selection or acceptance,
+        which read the declaration (`tpyc/test_readonly_readers.py` holds
+        the callers)."""
+        saved = self._ignoring_undeclared
+        self._ignoring_undeclared = True
+        try:
+            yield
+        finally:
+            self._ignoring_undeclared = saved
+
+    def readonly_bound_hint(self, type_arg: TpyType, bound: TpyType, *,
+                            remedy: bool = True) -> str:
+        """': <why>' when `type_arg` misses protocol `bound` only because
+        plain members fill `@readonly` requirements (`readonly_fill_hint`),
+        else ""."""
+        actual = unwrap_readonly(leaves_as_numbers(unwrap_own(type_arg)))
+        bound = unwrap_own(bound)
+        if not (isinstance(actual, NominalType) and isinstance(bound, NominalType)
+                and is_protocol_type(bound)):
+            return ""
+        plain = self.readonly_fill_hint(actual, bound, user_type_name(actual),
+                                        user_type_name(bound), remedy=remedy)
+        return "" if plain is None else ": " + plain
+
+    def readonly_fill_facts(
+            self, views: 'list[FunctionInfo]', args: 'CallSource',
+            subst: 'Mapping[str, TpyType] | None' = None) -> list[str]:
+        """What a refusal of an overloaded call none of `views` takes
+        states: for each variant, each argument filling a `@readonly`
+        requirement of the protocol its parameter asks for
+        (`protocol_slots`, at `subst`) with a plain member, and each type
+        argument of `subst` meeting the variant's bound only so -- the
+        facts alone, since another argument may refuse the variant too."""
+        facts: list[str] = []
+        for f in views:
+            bound = bind(args, f.params, f.name)
+            if isinstance(bound, BindReject):
+                continue
+            for at in args.addresses:
+                i = bound.param_at(at)
+                t = args.at(at)
+                if i is None or t is None:
+                    continue
+                actual = unwrap_readonly(unwrap_own(unwrap_ref_type(t)))
+                if not isinstance(actual, NominalType):
+                    continue
+                for slot in self.protocol_slots(f, f.params[i].type, subst):
+                    h = self.readonly_fill_hint(actual, slot, actual.name,
+                                                user_type_name(slot),
+                                                remedy=False)
+                    if h is not None:
+                        facts.append(h)
+            for name, arg in (subst or {}).items():
+                tp_bound = (f.type_param_bounds or {}).get(name)
+                if tp_bound is None or self.satisfies_bound(arg, tp_bound, subst):
+                    continue
+                h = self.readonly_bound_hint(
+                    arg, self.substituted_bound(tp_bound, subst), remedy=False)
+                if h:
+                    facts.append(h[2:])
+        return list(dict.fromkeys(facts))
+
+    def protocol_slots(self, f: FunctionInfo, ptype: TpyType,
+                       subst: 'Mapping[str, TpyType] | None' = None,
+                       ) -> list[NominalType]:
+        """The protocols parameter type `ptype` of `f` asks an argument to
+        conform to, at `subst`: itself, an optional's or a union's protocol
+        members, or a type parameter's protocol bound, owned or not."""
+        bare = unwrap_own(unwrap_readonly(unwrap_ref_type(ptype)))
+        if isinstance(bare, OptionalType):
+            bare = bare.inner
+        parts = bare.members if isinstance(bare, UnionType) else (bare,)
+        found: list[NominalType] = []
+        for part in parts:
+            part = unwrap_own(unwrap_readonly(unwrap_ref_type(part)))
+            if isinstance(part, TypeParamRef):
+                bound = (f.type_param_bounds or {}).get(part.name)
+                part = (self.substituted_bound(bound, subst)
+                        if bound is not None else None)
+            elif subst:
+                part = self.type_ops.substitute_type_params(part, dict(subst))
+            if isinstance(part, NominalType) and part.is_protocol:
+                found.append(part)
+        return found
+
+    def readonly_fill_hint(self, actual: TpyType, protocol: NominalType,
+                           owner: str, shown: str, *,
+                           remedy: bool = True) -> str | None:
+        """Why `actual` misses `protocol` when plain members filling
+        `@readonly` requirements by signature but not by declaration are
+        all that stands between them (`plain_readonly_fill`): each member,
+        and with `remedy` the declaration to edit
+        (`readonly_requirement_hint`). `owner` and `shown` spell `actual`
+        and `protocol`; a fill nested in a member's signature or a bound
+        names its own owner and protocol."""
+        fills = self.plain_readonly_fill(actual, protocol)
+        if not fills:
+            return None
+        return "; ".join(dict.fromkeys(
+            readonly_requirement_hint(
+                owner if at is actual else user_type_name(at), member,
+                shown if required is protocol else user_type_name(required),
+                defined_in_library(self.ctx, member), remedy=remedy)
+            for at, member, required in fills))
+
+    def plain_readonly_fill(
+            self, actual: TpyType, protocol: NominalType,
+            seen: 'set[tuple[TpyType, NominalType]] | None' = None,
+    ) -> 'list[tuple[TpyType, FunctionInfo, NominalType]]':
+        """Every `(owner, member, protocol')`: a plain `member` of `owner`
+        filling the `@readonly` requirement of its name in `protocol'` by
+        signature but not by declaration, when `actual` conforms to
+        `protocol` only ignoring that (`_ignoring_undeclared_readonly`) --
+        at `protocol` itself, or nested in the conformance a member's
+        return, parameters or class-shadowed bounds ask in turn. Empty when
+        `actual` conforms by declaration, or not even ignoring it."""
+        info = protocol_info_of(protocol)
+        seen = set() if seen is None else seen
+        if (info is None or (actual, protocol) in seen
+                or self.type_conforms_to_protocol(actual, protocol)):
+            return []
+        with self._ignoring_undeclared_readonly():
+            if not self.type_conforms_to_protocol(actual, protocol):
+                return []
+        seen.add((actual, protocol))
+        fills: list[tuple[TpyType, FunctionInfo, NominalType]] = []
+        for req in self._method_requirements(actual, protocol, info) or ():
+            if self._matching_overloads(actual, req):
+                continue
+            with self._ignoring_undeclared_readonly():
+                ignoring = self._matching_overloads(actual, req)
+            plain = [r for r in ignoring if not _meets_readonly(r)]
+            if req.readonly and plain:
+                fills += [(actual, r, protocol) for r in plain]
+                continue
+            for r in ignoring:
+                fills += self._nested_plain_fill(actual, req, r, seen)
+        return fills
+
+    def _nested_plain_fill(
+            self, actual: TpyType, req: '_MethodRequirement',
+            member: FunctionInfo, seen: 'set[tuple[TpyType, NominalType]]',
+    ) -> 'list[tuple[TpyType, FunctionInfo, NominalType]]':
+        """`plain_readonly_fill` inside the conformance member `member` of
+        `actual` asks to meet `req`: its return at the required one, each
+        required parameter at its own, and a class-shadowed bound."""
+        fills: list[tuple[TpyType, FunctionInfo, NominalType]] = []
+        pairs: list[tuple[TpyType, TpyType]] = [
+            (member.return_type, req.return_type)]
+        pairs += [(rp.type, mp.type) for rp, mp in zip(req.params, member.params)]
+        for sub, sup in pairs:
+            sub = unwrap_own(unwrap_readonly(unwrap_ref_type(sub)))
+            for slot in self.protocol_slots(member, sup):
+                fills += self.plain_readonly_fill(sub, slot, seen)
+        record_info = self.ctx.registry.get_record_for_type(actual)
+        if record_info is None:
+            return fills
+        subst = self.type_ops.build_type_substitution(actual)
+        definer = self.ctx.registry.mro_method_definer(record_info, req.name)
+        params = (definer[1].type_params if definer is not None
+                  else record_info.type_params)
+        origin = member.root
+        for tp, bound in (origin.type_param_bounds or {}).items():
+            concrete = subst.get(tp) if subst and tp in params else None
+            if not (isinstance(concrete, TpyType)
+                    and isinstance(bound, NominalType)
+                    and is_protocol_type(bound)):
+                continue
+            fills += self.plain_readonly_fill(
+                unwrap_own(concrete), self.substituted_bound(bound, subst),
+                seen)
+        return fills
 
     def _substituted_overloads(
         self, actual: TpyType, method_name: str,
@@ -1924,7 +2174,8 @@ class ProtocolChecker:
         method = overloads[0]
         if readonly_receiver and method.is_auto_readonly_mutable_clone:
             method = next((m for m in overloads
-                           if m.is_readonly and not m.is_auto_readonly_mutable_clone
+                           if m.declared_readonly
+                           and not m.is_auto_readonly_mutable_clone
                            and len(m.params) == len(method.params)), method)
         return self.type_ops.substitute_method_type_params(method, type_subst) if type_subst else method
 
@@ -2252,7 +2503,17 @@ class ProtocolChecker:
                 return (self.type_ops.substitute_types(t, inherited_subst)
                         if inherited_subst else t)
             members = [([dataclasses.replace(p, type=subst(p.type)) for p in m.params],
-                        subst(m.return_type), m.is_readonly) for m in overloads]
+                        subst(m.return_type), _meets_readonly(m))
+                       for m in overloads]
+            if req.readonly and protocol is not None:
+                plain = [m for m, r in self._substituted_overloads(actual, method_name)
+                         if not _meets_readonly(r)
+                         and self._member_meets(actual, r.params, r.return_type,
+                                                True, req)]
+                if plain and not self._matching_overloads(actual, req):
+                    return readonly_requirement_hint(
+                        record_info.name, plain[0], protocol.name,
+                        defined_in_library(self.ctx, plain[0]))
 
         actual_desc = " / ".join(
             f"'{self._format_method_signature(method_name, params, ret, ro)}'"

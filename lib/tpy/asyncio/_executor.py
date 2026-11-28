@@ -457,6 +457,7 @@ class EpollReactor:
             posix_epoll.epoll_ctl(self._epfd, _EPOLL_CTL_DEL, fd, 0)
             del self._waiters[fd]
 
+    @readonly
     def count(self) -> int32:
         return len(self._waiters)
 
@@ -571,6 +572,7 @@ class Executor(Awaker):
     # -1 (block forever) when no timer is pending, 0 when one is already
     # due, else the rounded-up delta. Capped to keep the int32 from
     # overflowing on far-future deadlines.
+    @readonly
     def _next_timer_timeout_ms(self) -> int32:
         if len(self.timer_heap) == 0:
             return -1

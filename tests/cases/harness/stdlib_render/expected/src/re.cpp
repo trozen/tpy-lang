@@ -152,6 +152,7 @@ std::vector<std::string> split(std::string_view pattern, std::string_view subjec
     return Pattern(pattern, flags).split(subject, maxsplit);
 }
 
+// @readonly
 // def finditer(self, subject: str) -> Iterator[Own[Match]]:
 //     """All non-overlapping matches, yielded lazily (like CPython).
 //
@@ -266,6 +267,7 @@ std::expected<Match, ::tpy::StopIteration> __gen_Pattern_finditer::__next__() {
     return code;
 }
 
+// @readonly
 // def _do_match(self, subject: str, start_offset: uint64,
 //               opts: uint32) -> Optional[Own[Match]]:
 //     md_raw = pcre2.match_data_create_from_pattern(self._code.get(), None)
@@ -297,6 +299,7 @@ std::optional<Match> Pattern::_do_match(std::string_view subject, uint64_t start
     return Match(std::move(md), subject, rc);
 }
 
+// @readonly
 // def _substitute(self, repl: str, subject: str, opts: uint32,
 //                 md: Ptr[pcre2.MatchData]) -> str:
 //     """One pcre2_substitute call (plus the buffer-resize retry).
@@ -357,6 +360,7 @@ std::string Pattern::_substitute(std::string_view repl, std::string_view subject
     return std::string(reinterpret_cast<const char*>(reinterpret_cast<const uint8_t*>(outbuf->ptr())), static_cast<size_t>(outlen));
 }
 
+// @readonly
 // def sub(self, repl: str, subject: str, count: int32 = 0) -> str:
 //     """Replace matches of the pattern in `subject` with `repl`.
 //     PCRE2-native backref syntax: $1..$9, ${name}. `count` limits the
@@ -466,6 +470,7 @@ std::string Pattern::sub(std::string_view repl, std::string_view subject, int32_
     return result;
 }
 
+// @readonly
 // def split(self, subject: str, maxsplit: int32 = 0) -> Own[list[str]]:
 //     """Split `subject` at each match. `maxsplit=0` means no limit.
 //

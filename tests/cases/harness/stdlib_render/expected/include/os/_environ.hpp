@@ -39,15 +39,19 @@ struct _Environ {
     // def __iter__(self) -> Iterator[str]:
     auto __iter__() const;
 
+    // @readonly
     // def keys(self) -> Own[list[str]]:
     std::vector<std::string> keys() const;
 
+    // @readonly
     // def values(self) -> Own[list[str]]:
     std::vector<std::string> values() const;
 
+    // @readonly
     // def items(self) -> Own[list[tuple[str, str]]]:
     std::vector<std::tuple<std::string, std::string>> items() const;
 
+    // @readonly
     // def get(self, key: str, default: str | None = None) -> str | None:
     std::optional<std::string> get(std::string_view key, std::optional<std::string_view> default_ = std::nullopt) const;
 
@@ -63,6 +67,7 @@ struct _Environ {
     // def clear(self) -> None:
     void clear();
 
+    // @readonly
     // def copy(self) -> Own[dict[str, str]]:
     ::tpy::ordered_map<std::string, std::string> copy() const;
 
@@ -149,6 +154,7 @@ inline auto _Environ::__iter__() const {
 // # that the wrapper return type can't name. Iteration is identical; what is
 // # lost is live reflection and set ops (uncommon for os.environ, itself a
 // # snapshot). See STDLIB_ROADMAP.md.
+// @readonly
 // def keys(self) -> Own[list[str]]:
 //     out: list[str] = []
 //     for k in self._data:
@@ -166,6 +172,7 @@ inline std::vector<std::string> _Environ::keys() const {
     return out;
 }
 
+// @readonly
 // def values(self) -> Own[list[str]]:
 //     out: list[str] = []
 //     for k in self._data:
@@ -183,6 +190,7 @@ inline std::vector<std::string> _Environ::values() const {
     return out;
 }
 
+// @readonly
 // def items(self) -> Own[list[tuple[str, str]]]:
 //     out: list[tuple[str, str]] = []
 //     for k in self._data:
@@ -203,6 +211,7 @@ inline std::vector<std::tuple<std::string, std::string>> _Environ::items() const
 // # Single method, not the typeshed str / str|None overload pair: an
 // # overloaded method on a cross-module-imported type does not resolve (see
 // # BUGS.md), and os.environ.get is always called from a downstream module.
+// @readonly
 // def get(self, key: str, default: str | None = None) -> str | None:
 //     if key in self._data:
 //         return self._data[key]
@@ -293,6 +302,7 @@ inline void _Environ::clear() {
     this->_data.clear();
 }
 
+// @readonly
 // def copy(self) -> Own[dict[str, str]]:
 //     out: dict[str, str] = {}
 //     for k in self._data:

@@ -1,0 +1,1 @@
+main.py:9: error: Cannot pass readonly[Cell] as mutable Cell when unpacking into *args (call to 'size'); declare the parameter '*xs: readonly[...]' to accept it

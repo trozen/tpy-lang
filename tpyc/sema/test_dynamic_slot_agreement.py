@@ -559,6 +559,7 @@ class Glass(ReadSurface):
     def bounce(self) -> float:
         return 1.0
 class Pane(Glass):
+    @readonly
     def bounce(self) -> float:
         return 2.0
 """)
@@ -1422,8 +1423,8 @@ def main() -> None:
 
 def test_readonly_requirement_rejects_inferred_converting_method() -> None:
     # A @readonly requirement takes no undecorated method on the
-    # return-conversion path, as on the plain one
-    # (BUGS.md#protocol-readonly-method-inferred-conformer-rejected).
+    # return-conversion path, as on the plain one: the bound is not met by
+    # declaration, refused as any other inferred bound miss.
     with pytest.raises(SemanticError,
                        match=r"Cannot infer type arguments for 'show'"):
         _compile(HEADER + """

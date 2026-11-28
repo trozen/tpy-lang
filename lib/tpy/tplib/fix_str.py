@@ -75,6 +75,7 @@ class FixStr[N: int]:
     def __str__(self) -> StrView:
         return unsafe_str_view(self._storage.ptr(), uint32(self._size))
 
+    @readonly
     def __iter__(self) -> Own[FixStrIter]:
         return FixStrIter(self._storage.ptr(), self._size)
 

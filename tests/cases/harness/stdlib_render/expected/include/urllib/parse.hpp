@@ -121,6 +121,7 @@ struct SplitResult {
     // def password(self) -> str | None:
     std::optional<std::string> password() const;
 
+    // @readonly
     // def geturl(self) -> str:
     std::string geturl() const;
     static constexpr std::string_view __tpy_class_name__ = "urllib.parse.SplitResult";
@@ -167,6 +168,7 @@ struct ParseResult {
     // def password(self) -> str | None:
     std::optional<std::string> password() const;
 
+    // @readonly
     // def geturl(self) -> str:
     std::string geturl() const;
     static constexpr std::string_view __tpy_class_name__ = "urllib.parse.ParseResult";
@@ -220,6 +222,7 @@ inline std::optional<std::string> SplitResult::password() const {
     return ::tpystd::urllib::parse::_netloc_password(this->netloc);
 }
 
+// @readonly
 // def geturl(self) -> str:
 //     return urlunsplit((self.scheme, self.netloc, self.path, self.query,
 //                        self.fragment))
@@ -271,6 +274,7 @@ inline std::optional<std::string> ParseResult::password() const {
     return ::tpystd::urllib::parse::_netloc_password(this->netloc);
 }
 
+// @readonly
 // def geturl(self) -> str:
 //     return urlunparse((self.scheme, self.netloc, self.path, self.params,
 //                        self.query, self.fragment))

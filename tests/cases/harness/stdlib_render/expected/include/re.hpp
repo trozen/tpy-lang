@@ -87,6 +87,7 @@ struct _OwnedMatchData {
     // def __del__(self) -> None:
     ~_OwnedMatchData();
 
+    // @readonly
     // def get(self) -> Ptr[pcre2.MatchData]:
     ::pcre2_match_data_8* get() const;
     static constexpr std::string_view __tpy_class_name__ = "re._OwnedMatchData";
@@ -131,6 +132,7 @@ struct _OwnedCode {
     // def __del__(self) -> None:
     ~_OwnedCode();
 
+    // @readonly
     // def get(self) -> Ptr[pcre2.Code]:
     ::pcre2_code_8* get() const;
 
@@ -163,6 +165,7 @@ struct _OwnedMatchContext {
     // def __del__(self) -> None:
     ~_OwnedMatchContext();
 
+    // @readonly
     // def get(self) -> Ptr[pcre2.MatchContext]:
     ::pcre2_match_context_8* get() const;
     static constexpr std::string_view __tpy_class_name__ = "re._OwnedMatchContext";
@@ -191,21 +194,27 @@ struct Match {
     Match(Match&&) = default;
     Match& operator=(Match&&) = default;
 
+    // @readonly
     // def _ovec_load(self, i: uint32) -> uint64:
     uint64_t _ovec_load(uint32_t i) const;
 
+    // @readonly
     // def span(self, group: int32 = 0) -> tuple[int32, int32]:
     std::tuple<int32_t, int32_t> span(int32_t group = 0) const;
 
+    // @readonly
     // def start(self, group: int32 = 0) -> int32:
     int32_t start(int32_t group = 0) const;
 
+    // @readonly
     // def end(self, group: int32 = 0) -> int32:
     int32_t end(int32_t group = 0) const;
 
+    // @readonly
     // def group(self, i: int32 = 0) -> str:
     std::string group(int32_t i = 0) const;
 
+    // @readonly
     // def groups(self) -> Own[list[str]]:
     std::vector<std::string> groups() const;
     static constexpr std::string_view __tpy_class_name__ = "re.Match";
@@ -235,31 +244,39 @@ struct Pattern {
     Pattern(Pattern&&) = default;
     Pattern& operator=(Pattern&&) = default;
 
+    // @readonly
     // def _do_match(self, subject: str, start_offset: uint64,
     //               opts: uint32) -> Optional[Own[Match]]:
     std::optional<Match> _do_match(std::string_view subject, uint64_t start_offset, uint32_t opts) const;
 
+    // @readonly
     // def search(self, subject: str) -> Optional[Own[Match]]:
     std::optional<Match> search(std::string_view subject) const;
 
+    // @readonly
     // def match(self, subject: str) -> Optional[Own[Match]]:
     std::optional<Match> match(std::string_view subject) const;
 
+    // @readonly
     // def fullmatch(self, subject: str) -> Optional[Own[Match]]:
     std::optional<Match> fullmatch(std::string_view subject) const;
 
     __gen_Pattern_finditer finditer(std::string_view subject) const;
 
+    // @readonly
     // def findall(self, subject: str) -> Own[list[str]]:
     std::vector<std::string> findall(std::string_view subject) const;
 
+    // @readonly
     // def _substitute(self, repl: str, subject: str, opts: uint32,
     //                 md: Ptr[pcre2.MatchData]) -> str:
     std::string _substitute(std::string_view repl, std::string_view subject, uint32_t opts, ::pcre2_match_data_8* md) const;
 
+    // @readonly
     // def sub(self, repl: str, subject: str, count: int32 = 0) -> str:
     std::string sub(std::string_view repl, std::string_view subject, int32_t count = 0) const;
 
+    // @readonly
     // def split(self, subject: str, maxsplit: int32 = 0) -> Own[list[str]]:
     std::vector<std::string> split(std::string_view subject, int32_t maxsplit = 0) const;
     static constexpr std::string_view __tpy_class_name__ = "re.Pattern";
@@ -270,6 +287,7 @@ inline std::ostream& operator<<(std::ostream& os, const Pattern& obj) {
     return os;
 }
 
+// @readonly
 // def finditer(self, subject: str) -> Iterator[Own[Match]]:
 struct __gen_Pattern_finditer : public ::tpy::next_iter_mixin<__gen_Pattern_finditer, Match> {
     ::tpy::frame_state __state;
@@ -333,6 +351,7 @@ inline _OwnedMatchData::~_OwnedMatchData() {
     ::pcre2_match_data_free_8(this->_p);
 }
 
+// @readonly
 // def get(self) -> Ptr[pcre2.MatchData]:
 //     return self._p
 inline ::pcre2_match_data_8* _OwnedMatchData::get() const {
@@ -361,6 +380,7 @@ inline _OwnedCode::~_OwnedCode() {
     ::pcre2_code_free_8(this->_p);
 }
 
+// @readonly
 // def get(self) -> Ptr[pcre2.Code]:
 //     return self._p
 inline ::pcre2_code_8* _OwnedCode::get() const {
@@ -389,6 +409,7 @@ inline _OwnedMatchContext::~_OwnedMatchContext() {
     ::pcre2_match_context_free_8(this->_p);
 }
 
+// @readonly
 // def get(self) -> Ptr[pcre2.MatchContext]:
 //     return self._p
 inline ::pcre2_match_context_8* _OwnedMatchContext::get() const {
@@ -405,6 +426,7 @@ inline Match::Match(_OwnedMatchData&& md, std::string_view subject, int32_t ngro
       _subject(subject),
       _ngroups(ngroups) {}
 
+// @readonly
 // def _ovec_load(self, i: uint32) -> uint64:
 //     ovec = pcre2.get_ovector_pointer(self._md.get())
 //     return unsafe_load(ovec, i)
@@ -413,6 +435,7 @@ inline uint64_t Match::_ovec_load(uint32_t i) const {
     return ovec[i];
 }
 
+// @readonly
 // def span(self, group: int32 = 0) -> tuple[int32, int32]:
 //     """(start, end) byte offsets of `group` in the subject. (-1, -1)
 //     means the group did not participate.
@@ -440,18 +463,21 @@ inline std::tuple<int32_t, int32_t> Match::span(int32_t group) const {
     return std::tuple<int32_t, int32_t>{static_cast<int32_t>(start), static_cast<int32_t>(end)};
 }
 
+// @readonly
 // def start(self, group: int32 = 0) -> int32:
 //     return self.span(group)[0]
 inline int32_t Match::start(int32_t group) const {
     return std::get<0>(this->span(group));
 }
 
+// @readonly
 // def end(self, group: int32 = 0) -> int32:
 //     return self.span(group)[1]
 inline int32_t Match::end(int32_t group) const {
     return std::get<1>(this->span(group));
 }
 
+// @readonly
 // def group(self, i: int32 = 0) -> str:
 //     """Substring of the subject for `group` (0 = full match)."""
 //     s, e = self.span(i)
@@ -463,6 +489,7 @@ inline std::string Match::group(int32_t i) const {
     return std::string(::tpy::str_slice(this->_subject, ::tpy::BasicSlice{s, e}));
 }
 
+// @readonly
 // def groups(self) -> Own[list[str]]:
 //     """All capture groups as a list (excluding group 0).
 //
@@ -501,18 +528,21 @@ inline Pattern::Pattern(std::string_view pattern, int32_t flags)
     this->flags = flags;
 }
 
+// @readonly
 // def search(self, subject: str) -> Optional[Own[Match]]:
 //     return self._do_match(subject, 0, 0)
 inline std::optional<Match> Pattern::search(std::string_view subject) const {
     return this->_do_match(subject, 0, 0);
 }
 
+// @readonly
 // def match(self, subject: str) -> Optional[Own[Match]]:
 //     return self._do_match(subject, 0, pcre2.PCRE2_ANCHORED)
 inline std::optional<Match> Pattern::match(std::string_view subject) const {
     return this->_do_match(subject, 0, ::tpystd::_bindings::pcre2::PCRE2_ANCHORED);
 }
 
+// @readonly
 // def fullmatch(self, subject: str) -> Optional[Own[Match]]:
 //     return self._do_match(subject, 0,
 //                           pcre2.PCRE2_ANCHORED | pcre2.PCRE2_ENDANCHORED)
@@ -520,6 +550,7 @@ inline std::optional<Match> Pattern::fullmatch(std::string_view subject) const {
     return this->_do_match(subject, 0, (static_cast<uint32_t>(::tpystd::_bindings::pcre2::PCRE2_ANCHORED | ::tpystd::_bindings::pcre2::PCRE2_ENDANCHORED)));
 }
 
+// @readonly
 // def findall(self, subject: str) -> Own[list[str]]:
 //     """All non-overlapping match strings (group 0).
 //

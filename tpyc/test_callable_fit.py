@@ -603,10 +603,12 @@ def via_it(f: Fn[[int32], int32], n: int32) -> None:
     # A readonly object whose one `__call__` mutates it, at both slot kinds.
     ("def ro(r: readonly[Mut]) -> int32:\n        return call32(r, 1)\n    print(ro(Mut()))",
      r"^'Mut' cannot be passed as Fn\[\[int32\], int32\] in argument 'f': "
-     r"its '__call__' is not readonly and the object is readonly here$"),
+     r"'Mut.__call__' is not declared readonly -- if it does not write self, "
+     r"mark it '@readonly'"),
     ("def ro(r: readonly[Mut]) -> int32:\n        return callc32(r)\n    print(ro(Mut()))",
      r"^'Mut' cannot be passed as Callable\[\[int32\], int32\] in argument "
-     r"'f': its '__call__' is not readonly and the object is readonly here$"),
+     r"'f': 'Mut.__call__' is not declared readonly -- if it does not write "
+     r"self, mark it '@readonly'"),
     # An Fn slot's return is the callable's own: no Optional or union wrap
     # and no widening into a payload.
     ("fn_opt(same)",

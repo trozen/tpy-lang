@@ -71,12 +71,12 @@ from .call_lends import (
     proven_lend_roots,
 )
 from .context import (GenericCallRoute, GenericCtorRoute, OpenCallArgs,
-                      PENDING_CONTAINER_TYPES, ProbeSlot, ReadonlyReceiverCheck,
+                      PENDING_CONTAINER_TYPES, ProbeSlot,
                       SinkCopy)
 from ..parse.nodes import bound_callee, name_path
 from .literal_utils import (enriched_literal, is_char_literal_init,
                             ranks_literals)
-from ..diagnostics import SemanticError
+from ..diagnostics import NOCOPY_REMEDIATION_HINT, SemanticError
 from ..value_category import (protocol_binding, declared_result_is_value, frame_factory_callee, is_rvalue_source,
                               consuming_iter_of,
                               is_iterator_protocol,
@@ -84,7 +84,8 @@ from ..value_category import (protocol_binding, declared_result_is_value, frame_
                               peel_coerce, origin_shared)
 from .own_copy import (KIND_SLOT, copy_result_under_write,
                        lost_write_message,
-                       slot_message, value_call_copy_message)
+                       slot_message, undeclared_view_iter,
+                       value_call_copy_message)
 from .iter_loans import IterElementSource, iter_element_source, temp_arg_spelling
 from .overloads import (
     type_matches_numeric,
@@ -92,7 +93,7 @@ from .overloads import (
     OverloadCandidate, OverloadPick, rank_overload_candidates,
     call_resolves_param, call_resolves_params,
     CallRanking, CallShape, call_ranking, pins_const_receiver,
-    declared_readonly, shape_of, structural_matches, bound_evidence,
+    shape_of, structural_matches, bound_evidence,
     operand_param_type, typed_source, filter_receiver_overloads,
 )
 from .list_elem import without_mutable_twins
@@ -104,17 +105,20 @@ from .storage_walk import (Ask, MarkRequest, StorageKey, Use, mark_roots,
 from .dead_arms import (Relation, class_relation, queue_disjoint_check,
                         truthy_operands)
 from .receiver_calls import (call_mutates_receiver, consumer_decides,
+                             check_implicit_readonly_receiver,
                              credit_implicit_receiver_call,
+                             receiver_is_readonly,
                              record_receiver_edges,
                              record_truth_calls)
 from .match import peel_match_qualifiers
 from .scope_tracker import lend_places
 from .elem_paths import owned_slot_paths
-from .compatibility import InferredSlot, TupleSink
+from .compatibility import ArgParam, InferredSlot, TupleSink
 from .landings import Boundary, boundary_of, param_boundary
+from .defining_module import defined_in_library
 from .protocols import (
-    dynamic_dispatch_type_conforms, handle_payload_may_be, is_runtime_checkable,
-    protocol_methods,
+    readonly_fill_note, dynamic_dispatch_type_conforms, handle_payload_may_be,
+    is_runtime_checkable, protocol_methods,
 )
 from .dyn_erasure import erased_source
 from .type_ops import (ConstraintOrigin, InferenceBindings, ReturnSeed, _fills_none_arm, partial_substitute, settle_inferred,
@@ -952,11 +956,6 @@ class CallAnalyzer:
         # reassign the borrowed subject storage) only settles in Phase 2.
         # Entry: (method_call, subject_path_str, match arm).
         self.pending_match_subject_checks: list = []
-        # Implicit dunder calls (`for x in g`, `g[k]`, `with g`, ...) on a
-        # readonly receiver, and a readonly callable object at a callback
-        # slot: whether the callee mutates its receiver reads its emitted
-        # const-ness, final only once every module's const inference has run.
-        self.pending_readonly_receiver_checks: list[ReadonlyReceiverCheck] = []
 
     def resolve_template_placeholders(
             self, fi: FunctionInfo,
@@ -1090,7 +1089,7 @@ class CallAnalyzer:
             if arm in warned_arms:
                 continue
             fi = mcall.resolved_function_info
-            if fi is not None and fi.is_readonly is False:
+            if fi is not None and not fi.emits_const:
                 warned_arms.add(arm)
                 self.ctx.warning(
                     f"'{subj_str}' may be mutated by '{mcall.method}()' in this "
@@ -1098,22 +1097,6 @@ class CallAnalyzer:
                     f"bindings dangle (undefined behavior). Copy the bound "
                     f"values before the call", mcall)
         self.pending_match_subject_checks.clear()
-
-    def resolve_pending_readonly_receiver_checks(self) -> None:
-        """Reject a queued call on a readonly receiver whose callee mutates
-        it (`call_mutates_receiver`, the question that queued it) once const
-        inference has settled: emitted non-const -- not inferred readonly,
-        or inferred but kept non-const (`FunctionInfo.const_withheld`) -- or
-        lending a writable handle into the receiver."""
-        pending = self.pending_readonly_receiver_checks[:]
-        self.pending_readonly_receiver_checks.clear()
-        for check in pending:
-            if not call_mutates_receiver(check.callee):
-                continue
-            message = check.message or (
-                f"Cannot call non-readonly method '{check.method}' on "
-                f"readonly reference")
-            raise self.ctx.error_from_loc(message, check.site)
 
     def bind_args(self, call: 'TpyCallLike', params: list[ParamInfo],
                   name: str, src: CallSource | None = None) -> ArgBinding:
@@ -1304,10 +1287,12 @@ class CallAnalyzer:
         # The construction spells every field, so no default is left to C++;
         # a step that does not commit fills none (`commit_args`). It is a
         # node of the call's own, laid out whatever the step.
+        ctor = FunctionInfo(name=record.name, params=params,
+                            return_type=td_type, _emits_cpp_defaults=False,
+                            originating_module=(record.defining_module
+                                                or record.module))
         layout = self.lay_out_args(
-            CallSource((), tuple(td_kwargs.items())),
-            FunctionInfo(name=record.name, params=params,
-                         return_type=td_type, _emits_cpp_defaults=False),
+            CallSource((), tuple(td_kwargs.items())), ctor,
             binding, {}, expr.loc, fill=True,
             filling=self.step_commits(expr))
         relayout(td_call, layout.args, layout.binding)
@@ -1319,7 +1304,8 @@ class CallAnalyzer:
                 arg = self.expr.live_part(arg)
             td_call.args[k] = self.compat.coerce_expr(
                 arg, arg_type, fld.type, f"argument '{fld.name}'",
-                coercion_ctx=CoercionContext.ARG, param=f"'{fld.name}'",
+                coercion_ctx=CoercionContext.ARG,
+                param=self.arg_param(ctor, fld.name),
                 boundary=param_boundary(td_call, i))
         self.ctx.set_expr_type(td_call, td_type)
         # Built analyzed: the receive meets it through its record.
@@ -1480,7 +1466,7 @@ class CallAnalyzer:
             name=record.name,
             params=cand.matched.params if has_init else [],
             return_type=return_type,
-            is_readonly=False,
+            declared_readonly=False,
             is_constructor=True,
             canonical_fi=cand.declared.root if has_init else None,
         )
@@ -1578,6 +1564,7 @@ class CallAnalyzer:
         that is not read-only is a mutable use of them."""
         expr.result_form = ResultForm.NOT_DECLARED
         expr.copy_observable = False
+        expr.copying_operand = None
         fi = expr.resolved_function_info
         # Only a DECLARATION decides a form: a native method's receiver
         # borrow inferred from its signature keeps its own convention.
@@ -1622,6 +1609,8 @@ class CallAnalyzer:
             expr.result_form = ResultForm.BORROW
         elif any(v.copies for v in verdicts):
             expr.result_form = ResultForm.COPY
+            expr.copying_operand = next(
+                s.expr for s, v in zip(lent, verdicts) if v.copies)
         else:
             expr.result_form = ResultForm.REFERENCE_VALUE
         expr.copy_observable = (expr.result_form.is_fresh
@@ -1631,9 +1620,12 @@ class CallAnalyzer:
             # non-copyable element to make.
             payload = unwrap_readonly(unwrap_ref_type(result_type))
             if self.ctx.is_type_non_copyable(payload):
+                cursor = undeclared_view_iter(self.ctx, expr)
                 _, message = slot_message(
                     payload, payload, f"the result of {expr.call_display}",
-                    KIND_SLOT, "", non_copyable=True)
+                    KIND_SLOT, "", non_copyable=True,
+                    nocopy_hint=(NOCOPY_REMEDIATION_HINT if cursor is None
+                                 else f" -- {cursor} to lend the element"))
                 raise self.ctx.error(message, expr)
         read_only = any(v.read_only for v in verdicts)
         if not read_only and expr.result_form is not ResultForm.COPY:
@@ -1807,7 +1799,7 @@ class CallAnalyzer:
                         name="__init__",
                         params=[],
                         return_type=expr.call_type,
-                        is_readonly=False,
+                        declared_readonly=False,
                     )
                 return expr.call_type
             # Otherwise fall through to function handling (type_args will be used)
@@ -1832,9 +1824,11 @@ class CallAnalyzer:
                     return self._analyze_fn_type_call(expr, var_type)
                 if isinstance(var_type, CallableType):
                     return self._analyze_callable_type_call(expr, var_type)
-                # Check for record type with __call__ method
-                if isinstance(var_type, NominalType):
-                    record = self.ctx.registry.get_record_for_type(var_type)
+                # Check for record type with __call__ method; a readonly
+                # object runs it as `a.__call__(...)` does.
+                if isinstance(unwrap_readonly(var_type), NominalType):
+                    record = self.ctx.registry.get_record_for_type(
+                        unwrap_readonly(var_type))
                     if record and self.ctx.registry.get_method_overloads_with_parents(record, "__call__"):
                         return self._analyze_dunder_call(expr)
                 raise self.ctx.error(f"'{expr.func_name}' is not callable", expr)
@@ -2399,7 +2393,7 @@ class CallAnalyzer:
             name="print",
             params=[],
             return_type=VOID,
-            is_readonly=True,
+            declared_readonly=True,
             is_builtin_function=True,
             special_handling=True,
             # It formats its arguments (a user `__str__` may run) and
@@ -2600,7 +2594,7 @@ class CallAnalyzer:
             name="copy",
             params=[ParamInfo("x", arg_type)],
             return_type=OwnType(result_type),
-            is_readonly=True,
+            declared_readonly=True,
             is_builtin_function=True,
             qualified_name="tpy.copy",
         )
@@ -2660,7 +2654,7 @@ class CallAnalyzer:
             name="own_iter",
             params=[ParamInfo("x", arg_type)],
             return_type=result_type,
-            is_readonly=True,
+            declared_readonly=True,
             is_builtin_function=True,
             qualified_name="tpy.own_iter",
         )
@@ -3543,7 +3537,7 @@ class CallAnalyzer:
             name="isinstance",
             params=[],
             return_type=BOOL,
-            is_readonly=True,
+            declared_readonly=True,
             is_builtin_function=True,
             special_handling=True,
             qualified_name="builtins.isinstance",
@@ -3623,7 +3617,7 @@ class CallAnalyzer:
             name="cast",
             params=[],
             return_type=target_type,
-            is_readonly=True,
+            declared_readonly=True,
             is_builtin_function=True,
             special_handling=True,
             qualified_name="typing.cast",
@@ -4118,6 +4112,11 @@ class CallAnalyzer:
                     tuple(declared.get(id(c), c) for c in e.candidates),
                     e.converted))
         if pick.winner is None:
+            hint = self.readonly_fill_note(subs, typed)
+            if hint:
+                raise self.ctx.error(
+                    self.no_match_head(expr.func_name, typed, source_view(expr))
+                    + hint, expr)
             raise self._ambiguous_overload_error(
                 expr, expr.func_name,
                 OverloadAmbiguityError(tuple(c for c, _ in fits)))
@@ -4881,7 +4880,7 @@ class CallAnalyzer:
                         params=[ParamInfo(pname, arg_type)],
                         return_type=BOOL,
                         cpp_template="(::tpy::__len__({0}) != 0)",
-                        is_readonly=True,
+                        declared_readonly=True,
                     )
                     if keyed:
                         self.fill_positional_call(
@@ -4904,10 +4903,14 @@ class CallAnalyzer:
             raise self.ctx.error(
                 f"{type_name}() takes {expected} argument{'s' if expected != 1 else ''}, got {got}", expr)
         elif got == 1:
-            raise self.ctx.error(f"{type_name}() cannot convert {arg_types[0]}", expr)
+            raise self.ctx.error(
+                f"{type_name}() cannot convert {arg_types[0]}"
+                f"{self.readonly_fill_note(init_overloads, typed)}", expr)
         elif got in arities:
             arg_str = ", ".join(str(t) for t in arg_types)
-            raise self.ctx.error(f"{type_name}() cannot convert ({arg_str})", expr)
+            raise self.ctx.error(
+                f"{type_name}() cannot convert ({arg_str})"
+                f"{self.readonly_fill_note(init_overloads, typed)}", expr)
         else:
             arity_str = ", ".join(str(a) for a in arities)
             raise self.ctx.error(
@@ -6141,14 +6144,18 @@ class CallAnalyzer:
                        args: 'CallSource | list[TpyExpr | None]',
                        loc: 'TpyExpr | TpyStmt',
                        arg_texts: 'list[str] | None' = None, *,
-                       constructed: RecordInfo | None = None) -> NoReturn:
+                       constructed: RecordInfo | None = None,
+                       hint: str = "") -> NoReturn:
         """The error of an overloaded call no variant of `views` takes. When
         the call's arguments bind to none of them, all for one reason, that
         reason (`bind`'s); else the argument types as the call has them,
         each keyword by its name (`arg_texts` where a positional is named by
         its spelling instead), and what types a literal-seeded local the
-        variants refuse (`no_match_hint`). `constructed`: the type the call
-        constructs, whose constructor may read keywords as entries."""
+        variants refuse (`no_match_hint`), or the members filling a
+        `@readonly` requirement without the declaration
+        (`readonly_fill_note`), unless the caller worded that `hint`
+        already. `constructed`: the type the call constructs, whose
+        constructor may read keywords as entries."""
         typed = typed_source(arg_types)
         for i, t in enumerate(typed.positional):
             # A value no variant can lend its elements (its only
@@ -6177,15 +6184,7 @@ class CallAnalyzer:
                 f"{name} literal", loc)
         if refused and len(reasons) == 1:
             raise self.ctx.error(reasons.pop(), loc)
-        texts = (list(arg_texts) if arg_texts is not None
-                 else [self._arg_type_text(t, src.positional[i]
-                                           if i < len(src.positional)
-                                           else None)
-                       for i, t in enumerate(typed.positional)])
-        texts += [f"{k}={self.compat.call_type_text(t)}"
-                  for k, t in typed.keywords]
-        head = (f"No matching overload for '{name}' with argument types "
-                f"({', '.join(texts)})")
+        head = self.no_match_head(name, typed, src, arg_texts)
         if refused:
             # Each variant names itself by its parameter types, so the
             # reason it gives is told apart from its siblings'.
@@ -6194,9 +6193,43 @@ class CallAnalyzer:
                 for f in views))
             raise self.ctx.error(
                 "\n".join([head] + [f"  {line}" for line in lines]), loc)
-        hint = (self.no_match_hint(views, typed, src)
+        hint = (hint or self.no_match_hint(views, typed, src)
+                or self.readonly_fill_note(views, typed)
                 or self._handover_no_match_hint(views, typed, src))
         raise self.ctx.error(f"{head}{hint}", loc)
+
+    def readonly_fill_note(
+            self, views: list[FunctionInfo],
+            arg_types: 'CallSource | list[TpyType]',
+            subst: 'Mapping[str, TpyType] | None' = None) -> str:
+        """': <facts>' for an overloaded call no variant of `views` takes at
+        `arg_types`: the members filling a `@readonly` requirement without
+        the declaration (`readonly_fill_facts`); "" when none does."""
+        if self.protocols is None:
+            return ""
+        return readonly_fill_note(self.protocols.readonly_fill_facts(
+            views, typed_source(arg_types), subst))
+
+    def no_match_head(self, name: str,
+                      arg_types: 'CallSource | list[TpyType]',
+                      args: 'CallSource | list[TpyExpr | None]',
+                      arg_texts: 'list[str] | None' = None) -> str:
+        """"No matching overload for `name`" with the call's argument
+        types, each keyword by its name (`arg_texts` where a positional is
+        named by its spelling instead)."""
+        typed = typed_source(arg_types)
+        src = (args if isinstance(args, CallSource) else CallSource(
+            tuple(args) + (None,) * (len(typed.positional) - len(args)),
+            tuple((k, None) for k, _ in typed.keywords)))
+        texts = (list(arg_texts) if arg_texts is not None
+                 else [self._arg_type_text(t, src.positional[i]
+                                           if i < len(src.positional)
+                                           else None)
+                       for i, t in enumerate(typed.positional)])
+        texts += [f"{k}={self.compat.call_type_text(t)}"
+                  for k, t in typed.keywords]
+        return (f"No matching overload for '{name}' with argument types "
+                f"({', '.join(texts)})")
 
     def _handover_no_match_hint(self, views: list[FunctionInfo],
                                 typed: CallSource, src: CallSource) -> str:
@@ -6392,8 +6425,10 @@ class CallAnalyzer:
         probing = not self.step_commits(call)
         # A callee Phase 2 inferred const may still write its argument
         # (inference reads `self` only), so only a declared one waives
-        # the readonly restore.
-        readonly = declared is not None and declared_readonly(declared)
+        # the readonly restore -- and only one whose readonly is the whole
+        # callable's, not the receiver's alone (its parameters keep their
+        # own `readonly[...]`).
+        readonly = declared is not None and declared.declares_whole_readonly
         value_ptr = declared is not None and declared.value_ptr_coercion
         if scope is not None and scope.scored and declared is not None:
             scope.resolved = any(call_resolves_params(declared))
@@ -6531,12 +6566,36 @@ class CallAnalyzer:
         """Parameter `pname` of callee `declared` as a diagnostic names it:
         `'a'` for a free function, and with its method for a method of any
         class (`parameter 'object' of list.append`, not a class `object`)."""
-        owner = (self.ctx.registry.find_record_by_qname(
+        return self._param_label_at(self._callee_owner(declared), declared,
+                                    pname)
+
+    def _callee_owner(self, declared: FunctionInfo | None
+                      ) -> 'RecordInfo | None':
+        if declared is None or not declared.owning_type_qname:
+            return None
+        return self.ctx.registry.find_record_by_qname(
             declared.owning_type_qname)
-            if declared is not None and declared.owning_type_qname else None)
-        if owner is None:
+
+    @staticmethod
+    def _param_label_at(owner: 'RecordInfo | None',
+                        declared: FunctionInfo | None, pname: str) -> str:
+        if owner is None or declared is None:
             return f"'{pname}'"
         return f"parameter '{pname}' of {owner.name}.{declared.name}"
+
+    def arg_param(self, declared: FunctionInfo | None,
+                  pname: str) -> ArgParam:
+        """Parameter `pname` of callee `declared` as an argument's
+        diagnostic names it (`param_label`), with its callee and whether
+        the user can edit it."""
+        if declared is None:
+            return ArgParam(f"'{pname}'")
+        owner = self._callee_owner(declared)
+        return ArgParam(
+            self._param_label_at(owner, declared, pname),
+            callee=(f"{owner.name}.{declared.name}" if owner is not None
+                    else declared.name),
+            library=defined_in_library(self.ctx, declared))
 
     def class_member_param(self, declared: FunctionInfo | None,
                            pname: str) -> ClassMember | None:
@@ -6621,7 +6680,7 @@ class CallAnalyzer:
                 arg, arg_type, check_ptype, context,
                 coercion_ctx=CoercionContext.ARG,
                 inferred_slot=inferred_slot,
-                param=self.param_label(declared, pname),
+                param=self.arg_param(declared, pname),
                 boundary=boundary)
         # After the coercion: a handle's deref reads the place it points at.
         self.compat.note_open_same_t_arg(args[i], check_ptype)
@@ -6672,9 +6731,12 @@ class CallAnalyzer:
         readonly there by its SIGNATURE: a `readonly[...]` parameter, a
         `Ptr[readonly[T]]` or a view over readonly elements
         (`Span[readonly[T]]`), or a non-value parameter of a callee
-        declared `@readonly` (`declared_readonly`; all its non-value
-        parameters are readonly, READONLY_DESIGN "@readonly decorator").
-        `@pure` is trusted, not enforced, so it does not count."""
+        declared `@readonly` or `@pure` (`declares_whole_readonly`; all its
+        non-value parameters are readonly, READONLY_DESIGN "@readonly
+        decorator"). A `@pure` body is checked as a `@readonly` one, except
+        the mutable half of an `@auto_readonly` pair
+        (BUGS.md#pure-auto-readonly-pair-unsound); a bodyless `@pure` stub is
+        trusted (TODO.md "What `@pure` means")."""
         bare = unwrap_send_sync(unwrap_ref_type(ptype))
         if isinstance(bare, ReadonlyType):
             return True
@@ -6685,7 +6747,7 @@ class CallAnalyzer:
             return True
         if callee is None or bare.is_value_type():
             return False
-        return declared_readonly(callee) or declared_readonly(callee.root)
+        return callee.declares_whole_readonly
 
     def consume_at_iterating_slot(self, arg: TpyExpr, ptype: TpyType,
                                   node: 'TpyExpr | TpyStmt') -> None:
@@ -6853,18 +6915,37 @@ class CallAnalyzer:
             inner = unwrap_readonly(unwrap_ref_type(arg_types[0]))
             if isinstance(inner, NominalType):
                 abs_rec = self.ctx.registry.get_record_for_type(inner)
-                abs_overloads = abs_rec.get_method_overloads("__abs__") if abs_rec else None
+                abs_overloads = (
+                    self.ctx.registry.get_method_overloads_with_parents(
+                        abs_rec, "__abs__") if abs_rec else None)
                 if abs_overloads:
-                    ret = abs_overloads[0].return_type
+                    operand = src.positional[0]
+                    # The variant a direct `x.__abs__()` runs: an
+                    # @auto_readonly pair's const clone on a readonly x.
+                    try:
+                        callee = self.type_ops.receiver_dunder(
+                            inner, "__abs__",
+                            receiver_is_readonly(self.ctx, operand,
+                                                 arg_types[0]))
+                    except OverloadAmbiguityError as e:
+                        raise self._ambiguous_overload_error(
+                            expr, "__abs__", e) from None
+                    callee = callee or abs_overloads[0]
+                    check_implicit_readonly_receiver(
+                        self.ctx, operand, callee, "__abs__", expr)
+                    # Its result at the receiver's (or the inheriting
+                    # owner's) type arguments, as `x.__abs__()` binds it.
+                    _, bound = self.type_ops.bind_inherited_method(callee, inner)
+                    ret = bound.return_type
                     expr.resolved_function_info = FunctionInfo(
                         name="abs",
                         params=[ParamInfo("x", arg_types[0])],
                         return_type=ret,
                         cpp_template="({0}).__abs__()",
-                        # Track the resolved __abs__'s readonly status so a
-                        # mutating __abs__ reached via abs(x) records the same
-                        # mutation-propagation edge as a direct x.__abs__() call.
-                        is_readonly=abs_overloads[0].is_readonly,
+                        # The resolved __abs__'s declared readonly-ness, so a
+                        # readonly argument is accepted as by a direct
+                        # x.__abs__() call.
+                        declared_readonly=callee.declared_readonly,
                         is_builtin_function=True,
                     )
                     return ret
@@ -6957,6 +7038,7 @@ class CallAnalyzer:
             raise self.ctx.error(
                 f"Type '{user_type_name(unwrap_own(type_arg))}' does not satisfy "
                 f"'{bound}' required by '{expr.func_name}'"
+                f"{self.protocols.readonly_bound_hint(type_arg, bound, remedy=False)}"
                 f"{self._marker_bound_note(type_arg, bound, bound_failures)}",
                 expr,
             )
@@ -7513,6 +7595,10 @@ class CallAnalyzer:
             if len(expr.type_args) == len(func.type_params) and None not in expr.type_args:
                 # Full explicit -- existing path; seed unused here.
                 type_subst = dict(zip(func.type_params, expr.type_args))
+                validate_type_param_bounds(
+                    type_subst, func.type_param_bounds, func.name,
+                    self.protocols, lambda msg: self.ctx.error(msg, expr),
+                )
             else:
                 # Partial explicit -- infer remaining from args + context.
                 # Explicit positional type args override the seed at those
@@ -7532,11 +7618,6 @@ class CallAnalyzer:
                         f"Cannot infer remaining type arguments for '{func.name}'",
                         expr
                     )
-
-            validate_type_param_bounds(
-                type_subst, func.type_param_bounds, func.name, self.protocols,
-                lambda msg: self.ctx.error(msg, expr),
-            )
         else:
             # Infer from arguments (seeded with LHS hint for nested-call hints).
             # Lets nested generic calls (e.g. `Rc.new(Box(Dog(...)))` with LHS
@@ -8314,8 +8395,9 @@ class CallAnalyzer:
             return self._analyze_fn_type_call(expr, callee_type)
         if isinstance(callee_type, CallableType):
             return self._analyze_callable_type_call(expr, callee_type)
-        if isinstance(callee_type, NominalType):
-            record = self.ctx.registry.get_record_for_type(callee_type)
+        if isinstance(unwrap_readonly(callee_type), NominalType):
+            record = self.ctx.registry.get_record_for_type(
+                unwrap_readonly(callee_type))
             if record and self.ctx.registry.get_method_overloads_with_parents(record, "__call__"):
                 return self._analyze_dunder_call(expr)
         raise self.ctx.error(
@@ -8391,7 +8473,7 @@ class CallAnalyzer:
             name=label,
             params=[ParamInfo(f"arg{i + 1}", t) for i, t in enumerate(param_types)],
             return_type=return_type,
-            is_readonly=False,
+            declared_readonly=False,
             callable_type=callable_type,
         )
         self._check_borrow_arg_conflicts(expr)

@@ -117,7 +117,6 @@ from ...typesys import (
     unwrap_ref_type,
     unwrap_send_sync,
     property_getter_returns_storage_ref,
-    varargs_is_readonly,
     view_family_for_type,
 )
 from ...type_def_registry import (
@@ -7733,18 +7732,6 @@ def param_passing(name: str, typ: TpyType, func: TpyFunction, fi: 'FunctionInfo 
     read off `fi` (`_owning_fi`): the body's `THIRParam.passing` and the
     passing every callee signature of that body publishes for it."""
     return typ.param_passing(_param_is_const_at(name, func, fi))
-
-def _vararg_pack_is_const(name: str, func: TpyFunction) -> bool:
-    """Whether `name` is a `*args` pack whose ELEMENTS are const. A pack's
-    const-ness is not in `const_borrow_params`: sema flips an unmutated pack's
-    slot to `varargs[readonly[T]]`, and the pack's own spelling
-    (`varargs_elem_cpp` -> `varargs<const T>`) reads that flip. A consumer
-    asking `_param_is_const_at` alone reads False here and spells a mutable
-    borrow out of a const element."""
-    if func.vararg_name != name:
-        return False
-    ptype = next((t for n, t in func.params if n == name), None)
-    return ptype is not None and varargs_is_readonly(unwrap_ref_type(ptype))
 
 def _ptr_pointee_is_readonly(name: str, func: TpyFunction) -> bool:
     """Whether `name` is a pointer param whose POINTEE is readonly. A

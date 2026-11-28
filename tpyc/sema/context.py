@@ -1762,17 +1762,6 @@ class ReceiverCredit(NamedTuple):
         return bool(self.targets or self.bindings or self.captured)
 
 
-class ReadonlyReceiverCheck(NamedTuple):
-    """A call of `callee` on a readonly receiver that waits for const
-    inference (`SemanticContext.queue_readonly_receiver_check`): `method`
-    is the dunder a default message names, `site` where the call is, and
-    `message` the diagnostic when the default does not fit."""
-    callee: 'FunctionInfo'
-    method: str
-    site: SourceLocation | None
-    message: str | None = None
-
-
 class LambdaResultCheck(NamedTuple):
     """A lambda whose result is a borrow: refused once every body is
     analyzed if the borrow roots in a temporary its body creates
@@ -3472,10 +3461,6 @@ class SemanticContext:
     # Set by the analyzer: registers and analyzes a genexpr's function at the
     # expression that creates it, under a function state of its own.
     analyze_genexpr_function: 'Callable[[TpyFunction, tuple[tuple[str, LoanInfo], ...]], None] | None' = None
-    # Queues a call on a readonly receiver for the workspace-wide finalize
-    # pass (`CallAnalyzer.pending_readonly_receiver_checks`), installed by
-    # the analyzer.
-    queue_readonly_receiver_check: 'Callable[[ReadonlyReceiverCheck], None] | None' = None
     # Installed by the analyzer: promotes a loop-bound local read after its
     # loop (`ExpressionAnalyzer._promote_pending_loop_var`), True when it
     # did -- the one way `resolve_name` answers a `Blocked` read.

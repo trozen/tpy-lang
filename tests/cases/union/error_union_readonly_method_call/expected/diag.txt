@@ -1,1 +1,1 @@
-main.py:20: error: Cannot call non-readonly method 'rename' on readonly reference
+main.py:20: error: Cannot call non-readonly method 'rename' on readonly reference: 'Dog.rename' is not declared readonly -- if it does not write self, mark it '@readonly', or annotate 'self: readonly[Self]' if it writes only through its parameters

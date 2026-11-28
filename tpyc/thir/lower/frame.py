@@ -37,7 +37,7 @@ from ...parse.nodes import (
 from ...typesys import (
     IntLiteralType, NominalType, TpyType, OptionalType, OwnType,
     ReadonlyType, TupleType, TypeParamRef, VoidType, unwrap_readonly, unwrap_ref_type, unwrap_own, unwrap_send_sync,
-    varargs_is_readonly, is_readonly_ptr, is_dyn_protocol,
+    varargs_as_const, is_readonly_ptr, is_dyn_protocol,
     body_function_info, body_method_info,
     pointer_repr_optional, is_protocol_type,
     coro_struct_owner,
@@ -70,7 +70,7 @@ from ...codegen_cpp.context import (CodeGenError, FrameSourceUnnameable, escape_
 from ...codegen_cpp.emit_prims import placeholder_init
 from ...codegen_cpp.forms import (is_plain_nonvalue,
                                   reads_storage_form_optional)
-from ...typesys import union_borrow_form
+from ...typesys import union_borrow_form, vararg_pack_is_const
 from ...codegen_cpp.frame_names import (recursive_delegation_error,
                                         sub_struct_qualname)
 from ..frame import (
@@ -522,15 +522,15 @@ def frame_capture_const_names(
     const_ref: set[str] = set()
     deep: set[str] = set()
     # A `*args` pack binds const storage without the CAPTURE being a const
-    # borrow: sema flips an unmutated pack to `varargs[readonly[T]]` and
-    # the pack's own spelling carries it, so the field stays as it was and
-    # only the lifts rooted at it turn const.
+    # borrow: an unmutated pack is emitted `varargs<const T>`
+    # (`pack_emits_const`) and the pack's own spelling carries it, so the
+    # field stays as it was and only the lifts rooted at it turn const.
     pack: set[str] = set()
-    if func.is_readonly and (record_name is not None or func.is_method):
+    if func.emits_const and (record_name is not None or func.is_method):
         const_ref.add("self")
     verdict = frame_deep_const_verdict(analyzer, func, record_name)
     for pidx, (pname, ptype) in enumerate(func.params):
-        if varargs_is_readonly(unwrap_ref_type(ptype)):
+        if vararg_pack_is_const(pname, func):
             pack.add(pname)
             continue
         outer = unwrap_send_sync(unwrap_ref_type(ptype))
@@ -730,7 +730,7 @@ class FrameBuilder:
         if self.record_name is None:
             return None
         self_type = method_self_type_by_name(self.record_name, self.analyzer)
-        return (record_receiver(self_type, bool(func.is_readonly),
+        return (record_receiver(self_type, bool(func.emits_const),
                                 self.analyzer)
                 if self_type is not None else None)
 
@@ -747,7 +747,12 @@ class FrameBuilder:
         # like the body's definition and its callers, reads each passing.
         passings = body_passings(
             func, _owning_fi(func, self.analyzer, self.record_name))
-        params = tuple(THIRParam(name=pname, type=ptype, passing=passing,
+        # A pack emitted const is captured as its `varargs<const T>`.
+        params = tuple(THIRParam(name=pname,
+                                 type=(varargs_as_const(unwrap_ref_type(ptype))
+                                       if vararg_pack_is_const(pname, func)
+                                       else ptype),
+                                 passing=passing,
                                  source_span=func.genexpr_source_spans.get(pname))
                        for (pname, ptype), passing in zip(func.params, passings))
         captures = tuple(capture_kind(func, pname, ptype, self.deps.is_static_protocol_param)

@@ -1,0 +1,10 @@
+free: [3]
+mutable: [3, 3]
+dunder: 5
+generator: 3 [3, 3, 5]
+loop: [6, 7]
+async: 1 [1]
+closure: 2 [1, 1]
+lambda: 3 [1, 1, 1]
+comprehension: 5 [1, 1, 1, 2, 3]
+conformance: 3 3

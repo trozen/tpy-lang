@@ -186,7 +186,7 @@ def warn_export_class_return_alias(ctx: 'SemanticContext',
                 # identity; the borrow-return warning doesn't apply.
                 continue
             if m.is_property_setter or (m.is_property_getter
-                                        and m.is_readonly):
+                                        and m.emits_const):
                 # Setter returns None; the const getter clone shares the
                 # mutable clone's return (one warning per property).
                 continue

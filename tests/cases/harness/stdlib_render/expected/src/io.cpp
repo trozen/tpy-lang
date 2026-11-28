@@ -534,6 +534,7 @@ FileIO::FileIO(int64_t fd, std::string_view mode, bool closefd, bool timeout_mod
     }
 }
 
+// @readonly
 // def read(self, size: int32 = -1) -> bytes:
 //     self._check_open()
 //     if not self._readable:

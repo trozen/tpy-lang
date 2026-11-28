@@ -374,7 +374,7 @@ def _exit_body_write(ctx: 'SemanticContext', fi: 'FunctionInfo',
     write one of `globals_`, else None. Its body's stores, iterations and
     calls count as a loop body's do; a name it binds itself may alias the
     receiver, so writes through one count too."""
-    if fi.is_pure or fi.is_readonly:
+    if fi.is_pure or fi.emits_const:
         return None
     compiler = get_current_compiler()
     decl = compiler.single_method_body(fi.owning_type_qname, fi.name) if compiler is not None else None
@@ -726,7 +726,7 @@ def call_write(ctx: 'SemanticContext', parts: CallParts,
         return None
     if not bodyless and globals_written:
         return CallWrite.GLOBAL, None
-    if (parts.receiver is not None and not root.is_readonly
+    if (parts.receiver is not None and not root.emits_const
             and not fi.is_auto_readonly_mutable_clone
             and not (facts_final and root.self_mutated is False)):
         label = written(parts.receiver)

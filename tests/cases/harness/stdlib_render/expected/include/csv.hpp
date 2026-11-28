@@ -85,10 +85,10 @@ struct _Writer {
     _Writer() = default;
     explicit _Writer(::tpy::param_val_or_ref_t<W> fp, std::string_view delimiter, std::string_view quotechar, bool doublequote, std::string_view lineterminator);
 
-    // def writerow(self, row: list[str]) -> None:
+    // def writerow(self: readonly[Self], row: list[str]) -> None:
     void writerow(const std::vector<std::string>& row) const;
 
-    // def writerows(self, rows: list[list[str]]) -> None:
+    // def writerows(self: readonly[Self], rows: list[list[str]]) -> None:
     void writerows(const std::vector<std::vector<std::string>>& rows) const;
     static constexpr std::string_view __tpy_class_name__ = "csv._Writer";
 };
@@ -165,10 +165,11 @@ struct DictWriter {
     // def writeheader(self) -> None:
     void writeheader() const;
 
+    // @readonly
     // def writerow(self, row: dict[str, str]) -> None:
     void writerow(const ::tpy::ordered_map<std::string, std::string>& row) const;
 
-    // def writerows(self, rows: list[dict[str, str]]) -> None:
+    // def writerows(self: readonly[Self], rows: list[dict[str, str]]) -> None:
     void writerows(const std::vector<::tpy::ordered_map<std::string, std::string>>& rows) const;
     static constexpr std::string_view __tpy_class_name__ = "csv.DictWriter";
 };
@@ -793,7 +794,7 @@ inline _Writer<W>::_Writer(::tpy::param_val_or_ref_t<W> fp, std::string_view del
       _doublequote(doublequote),
       _lineterminator(lineterminator) {}
 
-// def writerow(self, row: list[str]) -> None:
+// def writerow(self: readonly[Self], row: list[str]) -> None:
 //     self._fp.write(_format_row(
 //         row, self._delimiter, self._quotechar,
 //         self._doublequote, self._lineterminator))
@@ -802,7 +803,7 @@ inline void _Writer<W>::writerow(const std::vector<std::string>& row) const {
     ::tpy::none_attr(this->_fp, "write").write(::tpystd::csv::_format_row(row, this->_delimiter, this->_quotechar, this->_doublequote, this->_lineterminator));
 }
 
-// def writerows(self, rows: list[list[str]]) -> None:
+// def writerows(self: readonly[Self], rows: list[list[str]]) -> None:
 //     for row in rows:
 //         self.writerow(row)
 template<::tpystd::tpy::Writable W>
@@ -876,6 +877,7 @@ inline void DictWriter<W>::writeheader() const {
     this->_w.writerow(this->fieldnames);
 }
 
+// @readonly
 // def writerow(self, row: dict[str, str]) -> None:
 //     # CPython's DictWriter defaults: extrasaction='raise' (a key not in
 //     # fieldnames is a ValueError) and restval='' (a missing field is
@@ -918,7 +920,7 @@ inline void DictWriter<W>::writerow(const ::tpy::ordered_map<std::string, std::s
     this->_w.writerow(ordered);
 }
 
-// def writerows(self, rows: list[dict[str, str]]) -> None:
+// def writerows(self: readonly[Self], rows: list[dict[str, str]]) -> None:
 //     for row in rows:
 //         self.writerow(row)
 template<::tpystd::tpy::Writable W>

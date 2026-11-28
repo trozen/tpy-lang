@@ -412,6 +412,7 @@ struct Scale {
     Scale() = default;
     explicit Scale(int64_t k);
 
+    // @readonly
     // def __call__(self, x: int32) -> int64:
     int64_t __call__(int32_t x) const;
 
@@ -702,6 +703,7 @@ inline int64_t Offset::operator()(int32_t x) const {
 //     self.k = k
 inline Scale::Scale(int64_t k) : k(k) {}
 
+// @readonly
 // def __call__(self, x: int32) -> int64:
 //     return x * self.k
 inline int64_t Scale::__call__(int32_t x) const {

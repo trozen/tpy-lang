@@ -1334,8 +1334,8 @@ class Compiler:
             compiled = self.modules[module_name]
             analyzer = compiled.analyzer
             if analyzer is not None:
-                # The deferred readonly-receiver checks raise here, after
-                # every module's const inference.
+                # The deferred borrow, copy and match-subject checks raise
+                # here, after every module's const inference.
                 try:
                     analyzer.finalize_borrow_checks()
                 except SemanticError as e:

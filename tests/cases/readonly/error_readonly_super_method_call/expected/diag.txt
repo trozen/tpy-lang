@@ -1,1 +1,1 @@
-main.py:12: error: Cannot call non-readonly method 'value' on readonly reference
+main.py:12: error: Cannot call non-readonly method 'value' on readonly reference: 'Base.value' is not declared readonly -- if it does not write self, mark it '@readonly'; 'self' is readonly because 'value_plus_one' takes a readonly receiver

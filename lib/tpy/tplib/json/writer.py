@@ -1,5 +1,5 @@
 # JSON writer: builds a JSON string incrementally.
-from tpy import int32, int64, float64, float32, char, String
+from tpy import int32, int64, float64, float32, char, String, readonly
 
 _HEX = "0123456789abcdef"
 
@@ -168,6 +168,7 @@ class JsonWriter:
         self._buf += "null"
         self._needs_comma = True
 
+    @readonly
     def finish(self) -> String:
         return self._buf
 

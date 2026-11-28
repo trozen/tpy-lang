@@ -1,1 +1,1 @@
-main.py:25: error: Cannot call non-readonly method '__iter__' on readonly reference
+main.py:25: error: Cannot call non-readonly method '__iter__' on readonly reference: 'Counter.__iter__' is not declared readonly -- if it does not write self, mark it '@readonly' (or '@auto_readonly' with an 'auto_readonly[...]' result, since it hands out a borrow of its receiver)

@@ -1,1 +1,1 @@
-main.py:20: error: Cannot call non-readonly method 'bump' on readonly reference
+main.py:20: error: Cannot call non-readonly method 'bump' on readonly reference: 'Counter.bump' is not declared readonly -- if it does not write self, mark it '@readonly'; 'self' is readonly because 'snapshot' takes a readonly receiver

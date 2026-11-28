@@ -21,8 +21,8 @@
 # extrasaction='ignore'.
 #
 __tpy__ = {"cpp_namespace": "tpystd::csv"}
-from typing import Iterator
-from tpy import Own, Ptr, Readable, Writable, int32
+from typing import Iterator, Self
+from tpy import Own, Ptr, Readable, Writable, int32, readonly
 
 
 def _parse_rows[R: Readable](
@@ -230,12 +230,12 @@ class _Writer[W: Writable]:
         self._doublequote = doublequote
         self._lineterminator = lineterminator
 
-    def writerow(self, row: list[str]) -> None:
+    def writerow(self: readonly[Self], row: list[str]) -> None:
         self._fp.write(_format_row(
             row, self._delimiter, self._quotechar,
             self._doublequote, self._lineterminator))
 
-    def writerows(self, rows: list[list[str]]) -> None:
+    def writerows(self: readonly[Self], rows: list[list[str]]) -> None:
         for row in rows:
             self.writerow(row)
 
@@ -334,6 +334,7 @@ class DictWriter[W: Writable]:
     def writeheader(self) -> None:
         self._w.writerow(self.fieldnames)
 
+    @readonly
     def writerow(self, row: dict[str, str]) -> None:
         # CPython's DictWriter defaults: extrasaction='raise' (a key not in
         # fieldnames is a ValueError) and restval='' (a missing field is
@@ -357,6 +358,6 @@ class DictWriter[W: Writable]:
             raise ValueError("dict contains fields not in fieldnames")
         self._w.writerow(ordered)
 
-    def writerows(self, rows: list[dict[str, str]]) -> None:
+    def writerows(self: readonly[Self], rows: list[dict[str, str]]) -> None:
         for row in rows:
             self.writerow(row)

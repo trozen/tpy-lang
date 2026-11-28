@@ -1,0 +1,1 @@
+main.py:34: error: Cannot pass readonly[A] as mutable A in argument 'out'

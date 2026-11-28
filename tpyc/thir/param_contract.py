@@ -117,15 +117,17 @@ def stub_param_consts(fi: FunctionInfo) -> tuple[bool, ...]:
     `readonly[...]` parameter, or a whole-callable promise -- `@pure` or
     `@readonly`, which sema reads as "mutates no argument" for a callee it
     cannot analyze, on a method as on a free function (the TPy twin's
-    `@readonly` makes every parameter readonly)."""
+    `@readonly` makes every parameter readonly). A receiver-only declaration
+    (`self: readonly[Self]`, an `@auto_readonly` clone) promises only its
+    receiver, so its parameters are const only where declared `readonly[...]`."""
     return declared_param_consts(tuple(p.type for p in fi.params), is_pure=fi.is_pure,
-                                 is_readonly=fi.is_readonly)
+                                 is_readonly=fi.emits_whole_const)
 
 
 def method_stub_param_consts(fi: FunctionInfo) -> tuple[bool, ...]:
     """A method stub's const verdicts, its receiver first: the method's
     `@readonly` for the receiver, then each declared parameter's."""
-    return (fi.is_readonly, *stub_param_consts(fi))
+    return (fi.emits_const, *stub_param_consts(fi))
 
 
 def published_passing(signature: THIRCallableSignature | None, index: int) -> ParamPassing | None:

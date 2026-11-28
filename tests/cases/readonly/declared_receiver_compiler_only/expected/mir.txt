@@ -1,0 +1,47 @@
+main::__tpy_init: uncovered (module initialization)
+main::binding@29:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::twin@34:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::main@39:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::Vec.add@13:4: uncovered (no body to lower)
+main::Vec.fill@16:4: uncovered (no body to lower)
+main::Twin.fill@25:4: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
+main::Twin.__init__@22:4: covered (storage: no_proof_required), summary: known
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::first@58:0: covered (storage: no_proof_required), summary: known
+part_positions::total@62:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::run@70:0: uncovered (unsupported metadata: deref_chain), summary: opaque (unsupported metadata: deref_chain)
+part_positions::main@75:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_positions::Cell.get@14:4: covered (storage: no_proof_required), summary: known
+part_positions::Handle.__deref__@25:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_positions::Buf.__span__@36:4: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+part_positions::Bag.__iter__@48:4: uncovered (no body to lower)
+part_positions::Bag.__iter__@54:4: uncovered (no body to lower)
+part_positions::Cell.__init__@10:4: covered (storage: no_proof_required), summary: known
+part_positions::Handle.__init__@21:4: covered (storage: no_proof_required), summary: known
+part_positions::Buf.__init__@32:4: covered (storage: no_proof_required), summary: known
+part_positions::Bag.__init__@43:4: covered (storage: no_proof_required), summary: known
+part_selection::__tpy_init: uncovered (module initialization)
+part_selection::select@55:0: uncovered (no body to lower)
+part_selection::select@60:0: uncovered (no body to lower)
+part_selection::call_pick@103:0: uncovered (no body to lower)
+part_selection::call_pick@108:0: uncovered (no body to lower)
+part_selection::run_task@112:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_selection::run_declared_task@117:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_selection::outer@123:0: uncovered (no body to lower)
+part_selection::outer@129:0: uncovered (no body to lower)
+part_selection::main@134:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+part_selection::Plain.read@30:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_selection::Plain.tag@33:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_selection::Plain.__radd__@36:4: covered (storage: no_proof_required)
+part_selection::Declared.read@42:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_selection::Declared.tag@45:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_selection::Left.__add__@50:4: uncovered (unsupported parameter type)
+part_selection::Service.__add__@69:4: uncovered (no body to lower)
+part_selection::Service.__add__@73:4: uncovered (no body to lower)
+part_selection::Service.__contains__@77:4: uncovered (no body to lower)
+part_selection::Service.__contains__@81:4: uncovered (no body to lower)
+part_selection::Task.__call__@86:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_selection::Task.tag@89:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_selection::DeclaredTask.__call__@95:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_selection::DeclaredTask.tag@98:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_selection::Service.__init__@65:4: uncovered (generic constructor)

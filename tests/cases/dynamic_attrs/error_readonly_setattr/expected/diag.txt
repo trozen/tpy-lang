@@ -1,1 +1,1 @@
-main.py:17: error: Cannot call non-readonly method '__setattr__' on readonly reference
+main.py:17: error: Cannot call non-readonly method '__setattr__' on readonly reference: 'Bag.__setattr__' is not declared readonly -- if it does not write self, mark it '@readonly', or annotate 'self: readonly[Self]' if it writes only through its parameters; 'self' is readonly because 'touch' takes a readonly receiver

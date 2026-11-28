@@ -239,7 +239,7 @@ def _resolve_cycle(cycle_fis: list[FunctionInfo]) -> None:
 
 
 def infer_method_const(all_fis: list[FunctionInfo]) -> None:
-    """Back-propagate const inference: set is_readonly=True for methods proven non-self-mutating.
+    """Back-propagate const inference: set emits_const for methods proven non-self-mutating.
 
     A method is eligible for const inference when:
     - It is a method (is_method=True) but not a staticmethod.
@@ -255,13 +255,12 @@ def infer_method_const(all_fis: list[FunctionInfo]) -> None:
     reference reached through a `Ptr` or borrowing view self holds stays writable
     under a const receiver, so it does not count.
 
-    Setting is_readonly=True reuses all existing checks: codegen emits `const`,
-    readonly-receiver enforcement passes, protocol conformance passes unchanged.
+    Only the emission fact is set (`emits_const`): codegen emits `const`;
+    `declared_readonly` stays what the declaration says.
     """
     for fi in all_fis:
-        if not fi.is_readonly and const_inferable(fi) and not fi.self_mutated:
-            fi.is_readonly = True
-            fi.readonly_inferred = True
+        if not fi.emits_const and const_inferable(fi) and not fi.self_mutated:
+            fi.emits_const = True
 
 
 def const_inferable(fi: FunctionInfo) -> bool:

@@ -259,6 +259,7 @@ class _Compress:
                                           strategy))
         self._ended = False
 
+    @readonly
     def compress(self, data: bytes) -> bytes:
         """Compress `data`; the result may hold only part of it until a
         flush."""

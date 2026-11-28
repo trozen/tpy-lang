@@ -728,7 +728,7 @@ class RecordGenerator:
                     # Only emit const overloads when a readonly __span__ exists;
                     # otherwise `this->__span__()` on `const this` fails to compile.
                     span_overloads = record_info.methods["__span__"]
-                    if any(m.is_readonly for m in span_overloads):
+                    if any(m.emits_const for m in span_overloads):
                         out.write(f"{INDENT}auto begin() const {{ return this->__span__().begin(); }}\n")
                         out.write(f"{INDENT}auto end() const {{ return this->__span__().end(); }}\n")
 
@@ -911,7 +911,7 @@ class RecordGenerator:
                 mutated_params=init_mp,
                 defaults=init_defaults,
                 emit_defaults=emit_defaults,
-                is_member=True,
+                is_member=True, func=init,
                 passings=self.functions.published_passings(init),
             )
             template_header = ""

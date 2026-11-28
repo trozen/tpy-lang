@@ -1,0 +1,17 @@
+binding [1]
+twin [1, 2]
+deref 9 9
+span 4
+dispatch readonly 1 2
+dispatch mutable 3
+selection plain 2
+selection declared reader
+selection outer int
+selection lambda 3
+selection binop 2
+selection shadowed op 2
+selection shadowed op declared 1
+selection shadowed in False
+selection shadowed in declared True
+selection call object 2
+selection call object declared 3

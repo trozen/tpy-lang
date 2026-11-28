@@ -13,10 +13,11 @@ import pytest
 
 from .parse.nodes import TpyFunction, TpyRecord, RecordLinkage
 from .diagnostics import SemanticError
-from .sema.method_expansion import expand_methods_for_record
+from .sema.method_expansion import copy_overload_implementation, expand_methods_for_record
 from .typesys import (
     AutoReadonlyType,
     AutoOwnType,
+    ReadonlyType,
     OwnType,
     SelfType,
     NominalType,
@@ -61,9 +62,9 @@ class TestAutoReadonlyDecoratorExpansion:
         assert len(record.methods) == 2
         mutable, const = record.methods
         assert mutable.is_auto_readonly_mutable_clone
-        assert not mutable.is_readonly
+        assert not mutable.declared_readonly
         assert not const.is_auto_readonly_mutable_clone
-        assert const.is_readonly
+        assert const.declared_readonly
         # Both clones are "expansion done" and carry no derivation source.
         assert mutable.self_annotation is None
         assert const.self_annotation is None
@@ -99,6 +100,22 @@ class TestAutoReadonlySelfExpansion:
         # on both halves so _derive_self_flags doesn't re-set auto_readonly.
         expand_methods_for_record(record)
         assert len(record.methods) == 2
+
+
+class TestReadonlySelfExpansion:
+    def test_second_expansion_keeps_the_const_half(self):
+        # A class macro's record (`@model`) may be expanded again: the
+        # receiver-only callable must not be cloned a second time.
+        method = _make_method(name="fill", self_annotation=ReadonlyType(SELF))
+        record = _make_record([method])
+
+        expand_methods_for_record(record)
+        assert len(record.methods) == 1
+        const = record.methods[0]
+        assert const.readonly_self and const.auto_readonly_params_resolved
+        expand_methods_for_record(record)
+        assert record.methods == [const]
+        assert record.methods[0] is const
 
 
 class TestAutoOwnSelfExpansion:
@@ -181,7 +198,7 @@ class TestSelfAnnotationValidation:
         method = _make_method(
             name="m",
             self_annotation=OwnType(SELF),
-            is_readonly=True,
+            declared_readonly=True,
         )
         record = _make_record([method])
 
@@ -211,9 +228,9 @@ class TestPerParamAutoReadonlyTriggersCloning:
         assert len(record.methods) == 2
         mutable, const = record.methods
         assert mutable.is_auto_readonly_mutable_clone
-        assert not mutable.is_readonly
+        assert not mutable.declared_readonly
         assert not const.is_auto_readonly_mutable_clone
-        assert const.is_readonly
+        assert const.declared_readonly
         # Mutable clone strips the AutoReadonlyType; const clone applies it.
         from .typesys import ReadonlyType, strip_auto_readonly, apply_auto_readonly
         _, mut_ptype = mutable.params[0]
@@ -252,3 +269,88 @@ class TestMacroAddedMethodExpansion:
         names = [m.name for m in record.methods]
         assert names.count("existing") == 1
         assert names.count("new_method") == 2
+
+
+class TestReadonlySelf:
+    def test_expands_to_the_const_clone_alone(self):
+        record = _make_record([_make_method(
+            params=[("out", NominalType("list", (INT32,)))],
+            self_annotation=ReadonlyType(SELF))])
+        expand_methods_for_record(record)
+        [const] = record.methods
+        assert const.declared_readonly and const.readonly_self
+        assert const.auto_readonly_params_resolved
+        assert not const.is_auto_readonly_mutable_clone
+        assert const.params[0][1] == NominalType("list", (INT32,))
+
+    @pytest.mark.parametrize("kwargs,message", [
+        ({"name": "__init__"}, "readonly\\[Self\\] is not allowed on '__init__'"),
+        ({"declared_readonly": True}, "cannot be combined with @readonly on"),
+        ({"readonly_opt_out": True}, "cannot be combined with @readonly\\(False\\)"),
+        ({"has_auto_readonly_decorator": True}, "cannot be combined with @auto_readonly"),
+    ])
+    def test_refused_combinations(self, kwargs, message):
+        record = _make_record([_make_method(self_annotation=ReadonlyType(SELF), **kwargs)])
+        with pytest.raises(SemanticError, match=message):
+            expand_methods_for_record(record)
+
+    @pytest.mark.parametrize("kwargs,where", [
+        ({"params": [("b", AutoReadonlyType(NominalType("list", (INT32,))))]},
+         "on parameter 'b'"),
+        ({"return_type": AutoReadonlyType(NominalType("list", (INT32,)))},
+         "on the result"),
+        ({"vararg_name": "cells",
+          "vararg_type": AutoReadonlyType(NominalType("list", (INT32,)))},
+         "on parameter '\\*cells'"),
+    ])
+    def test_refused_beside_auto_readonly_marker(self, kwargs, where):
+        record = _make_record([_make_method(self_annotation=ReadonlyType(SELF), **kwargs)])
+        with pytest.raises(SemanticError,
+                           match=f"cannot be combined with 'auto_readonly\\[...\\]' {where}"):
+            expand_methods_for_record(record)
+
+    def test_pure_wins(self):
+        # @pure already makes every operand readonly: one plain @pure method.
+        record = _make_record([_make_method(
+            params=[("out", NominalType("list", (INT32,)))],
+            self_annotation=ReadonlyType(SELF), is_pure=True)])
+        expand_methods_for_record(record)
+        [method] = record.methods
+        assert method.is_pure and not method.readonly_self
+        assert not method.auto_readonly_params_resolved
+
+    def test_dunder_keeps_its_result_and_parameters(self):
+        # No implicit pair: the parameter keeps its own access.
+        log = NominalType("list", (INT32,))
+        record = _make_record([_make_method(
+            name="__getitem__", params=[("log", log)],
+            return_type=NominalType("list", (INT32,)),
+            self_annotation=ReadonlyType(SELF))])
+        expand_methods_for_record(record)
+        [const] = record.methods
+        assert const.params[0][1] == log
+        assert const.return_type == NominalType("list", (INT32,))
+
+
+class TestOverloadCopies:
+    def test_stub_readonly_self_reaches_its_copy(self):
+        impl = _make_method(name="put", params=[("x", INT32)])
+        stub = _make_method(name="put", params=[("x", INT32)],
+                            self_annotation=ReadonlyType(SELF))
+        [copy] = copy_overload_implementation(impl, [stub])
+        assert copy.self_annotation == ReadonlyType(SELF)
+
+    def test_stub_pure_reaches_its_copy(self):
+        # `@pure` on a stub declares that variant's receiver as `@readonly`
+        # does.
+        impl = _make_method(name="put", params=[("x", INT32)])
+        stub = _make_method(name="put", params=[("x", INT32)], is_pure=True)
+        [copy] = copy_overload_implementation(impl, [stub])
+        assert copy.is_pure
+
+    def test_other_stub_receiver_forms_stay_the_implementations(self):
+        impl = _make_method(name="put", params=[("x", INT32)])
+        stub = _make_method(name="put", params=[("x", INT32)],
+                            self_annotation=OwnType(SELF))
+        [copy] = copy_overload_implementation(impl, [stub])
+        assert copy.self_annotation is None

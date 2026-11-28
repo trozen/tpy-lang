@@ -1107,6 +1107,7 @@ bool CaseInsensitiveDict::__eq__(const CaseInsensitiveDict& other) const {
     return true;
 }
 
+// @readonly
 // def matches(self, host: str, path: str, is_https: bool, now: float) -> bool:
 //     if self.deleted:
 //         return False

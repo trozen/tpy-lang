@@ -329,6 +329,7 @@ struct Pair {
     // def __init__(self) -> None:
     Pair();
 
+    // @readonly
     // def __iter__(self) -> Iterator[int32]:
     auto __iter__() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
@@ -647,11 +648,15 @@ inline std::expected<int32_t, ::tpy::StopIteration> Bag::__next__() {
 //     self.xs = [1, 2]
 inline Pair::Pair() : xs(std::vector<int32_t>{1, 2}) {}
 
-// # Not annotated, but it does not mutate: inferred readonly.
+// # It does not mutate: declared readonly, so a readonly receiver may
+// # iterate it; iter() takes a mutable iterable, so it gets a readonly view.
+// @readonly
 // def __iter__(self) -> Iterator[int32]:
-//     return iter(self.xs)
+//     xs: Span[readonly[int32]] = self.xs
+//     return iter(xs)
 inline auto Pair::__iter__() const {
-    return ::tpy::__iter__(this->xs);
+    std::span<const int32_t> xs = ::tpy::as_span(this->xs);
+    return ::tpy::__iter__(xs);
 }
 
 // def __init__(self) -> None:

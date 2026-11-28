@@ -1,0 +1,1 @@
+main.py:14: error: Cannot call non-readonly method 'get' on readonly reference: 'Base.get' is declared @readonly(False), so it does not run on a readonly receiver; 'self' is readonly because 'f' takes a readonly receiver

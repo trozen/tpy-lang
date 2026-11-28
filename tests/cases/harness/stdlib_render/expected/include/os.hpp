@@ -167,15 +167,19 @@ struct DirEntry {
     DirEntry() = default;
     explicit DirEntry(std::string_view name, std::string_view path, int64_t kind);
 
+    // @readonly
     // def is_dir(self) -> bool:
     bool is_dir() const;
 
+    // @readonly
     // def is_file(self) -> bool:
     bool is_file() const;
 
+    // @readonly
     // def is_symlink(self) -> bool:
     bool is_symlink() const;
 
+    // @readonly
     // def stat(self) -> Own[stat_result]:
     ::tpystd::os::_types::stat_result stat() const;
     static constexpr std::string_view __tpy_class_name__ = "os.DirEntry";
@@ -310,6 +314,7 @@ inline DirEntry::DirEntry(std::string_view name, std::string_view path, int64_t 
       path(path),
       _kind(kind) {}
 
+// @readonly
 // def is_dir(self) -> bool:
 //     if self._kind == 1:
 //         return True
@@ -326,6 +331,7 @@ inline bool DirEntry::is_dir() const {
     return ((static_cast<int64_t>(::tpystd::os::_wrap_stat(::tpy::stdlib::os::stat_raw(this->path)).st_mode & _S_IFMT)) == _S_IFDIR);
 }
 
+// @readonly
 // def is_file(self) -> bool:
 //     if self._kind == 2:
 //         return True
@@ -342,6 +348,7 @@ inline bool DirEntry::is_file() const {
     return ((static_cast<int64_t>(::tpystd::os::_wrap_stat(::tpy::stdlib::os::stat_raw(this->path)).st_mode & _S_IFMT)) == _S_IFREG);
 }
 
+// @readonly
 // def is_symlink(self) -> bool:
 //     if self._kind == 3:
 //         return True
@@ -358,6 +365,7 @@ inline bool DirEntry::is_symlink() const {
     return ((static_cast<int64_t>(::tpystd::os::_wrap_stat(::tpy::stdlib::os::lstat_raw(this->path)).st_mode & _S_IFMT)) == _S_IFLNK);
 }
 
+// @readonly
 // def stat(self) -> Own[stat_result]:
 //     return _wrap_stat(_stat_raw(self.path))
 inline ::tpystd::os::_types::stat_result DirEntry::stat() const {

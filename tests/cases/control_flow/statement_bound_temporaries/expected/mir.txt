@@ -6,9 +6,9 @@ fixtures::same@49:0: certified, summary: known
 fixtures::head@53:0: covered (storage: no_proof_required), summary: known
 fixtures::show@57:0: uncovered (container holds a borrow)
 fixtures::total@62:0: uncovered (container holds a borrow)
-fixtures::tick@69:0: uncovered (container name type mismatch)
+fixtures::tick@69:0: covered (storage: no_proof_required)
 fixtures::addall@76:0: covered (storage: no_proof_required)
-fixtures::sum_nm@82:0: uncovered (container name type mismatch)
+fixtures::sum_nm@82:0: covered (storage: no_proof_required)
 fixtures::P.__init__@10:4: covered (storage: no_proof_required), summary: known
 fixtures::M.__init__@20:4: covered (storage: no_proof_required), summary: known
 fixtures::NM.__init__@30:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
@@ -24,8 +24,8 @@ part_checks::er_int@42:0: uncovered (error-return body)
 part_checks::er_q@50:0: uncovered (error-return body)
 part_checks::er_p@58:0: uncovered (error-return body)
 part_checks::one@65:0: covered (storage: no_proof_required), summary: known
-part_checks::sum_pins@69:0: uncovered (container name type mismatch)
-part_checks::count@76:0: uncovered (container name type mismatch)
+part_checks::sum_pins@69:0: covered (storage: no_proof_required)
+part_checks::count@76:0: covered (storage: no_proof_required)
 part_checks::run@85:0: uncovered (error-return body)
 part_checks::main@130:0: uncovered (missing or invalid native iteration facts), summary: opaque (missing or invalid native iteration facts)
 part_checks::Pin.__init__@18:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)

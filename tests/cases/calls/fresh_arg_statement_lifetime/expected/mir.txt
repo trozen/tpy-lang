@@ -30,7 +30,7 @@ part_ctor::Body.__init__@89:4: uncovered (incomplete constructor initialization)
 part_inverse::__tpy_init: uncovered (module initialization)
 part_inverse::walk@9:0: incomplete (suspension: loan of caller storage held across a suspension)
 part_inverse::keep@14:0: covered (storage: no_proof_required), summary: known
-part_inverse::count@19:0: uncovered (container name type mismatch)
+part_inverse::count@19:0: covered (storage: no_proof_required)
 part_inverse::own_copy@23:0: uncovered (constructor argument type), summary: opaque (constructor argument type)
 part_inverse::main@32:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
 part_opened::__tpy_init: uncovered (module initialization)

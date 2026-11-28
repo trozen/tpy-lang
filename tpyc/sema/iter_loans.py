@@ -35,7 +35,7 @@ from ..parse.nodes import walk_expr_tree
 from ..storage_trace import StepKind
 from ..coercions import OperandStorage
 from ..type_def_registry import (get_type_def, is_borrowing_view_type,
-                                 protocol_info_of)
+                                 iter_view_overloads, protocol_info_of)
 from ..typesys import (
     contains_reference_type, FunctionInfo, GenExprType, NominalType,
     PendingDictType, PendingListType, ReadonlyType, PendingSetType, RecordInfo,
@@ -71,8 +71,10 @@ from .storage_walk import (Leaf, LeafKind, LoanKey, MarkRequest, StorageKey,
 from .receiver_calls import (
     check_implicit_readonly_receiver, implicit_call_mutates_receiver,
     check_receiver_call_loans, credit_implicit_receiver_call,
+    receiver_is_readonly,
 )
 from .protocols import ProtocolChecker, protocol_is_const, runs_as_step_member
+from .overloads import OverloadAmbiguityError
 from .scope_tracker import lend_places
 
 if TYPE_CHECKING:
@@ -121,9 +123,7 @@ def _declares_element_cursor(t: 'TpyType', registry: 'TypeRegistry') -> bool:
         return members.cursor
     record = registry.get_record_for_type(t)
     return record is not None and any(
-        m.is_readonly and m.return_type is not None
-        and is_borrowing_view_type(unwrap_readonly(m.return_type))
-        for m in record.get_method_overloads("__iter__"))
+        m.declared_readonly for m in iter_view_overloads(record))
 
 
 def iter_element_source(iterable_type: 'TpyType | None',
@@ -1209,15 +1209,28 @@ def genexpr_iterated_roots(func: TpyFunction) -> set[str]:
 
 
 def iter_receiver_callee(ctx: 'SemanticContext', iterable_type: 'TpyType',
-                         method: str = "__iter__") -> FunctionInfo | None:
+                         method: str = "__iter__", *,
+                         readonly: bool = False) -> FunctionInfo | None:
     """The user `__iter__` (or `method`: a self-iterator's `__next__`) a
     `for` over `iterable_type` calls (MRO walk: an inherited one mutates
-    the receiver too), or None."""
+    the receiver too) -- of a `@dispatch` pair the one a `readonly`
+    receiver selects (`receiver_dunder`) -- or None."""
     record_info = ctx.registry.get_record_for_type(iterable_type)
     if record_info is None:
         return None
-    return next((fi for fi in ctx.registry.get_method_overloads_with_parents(
-                     record_info, method) if not fi.is_consuming), None)
+    variants = [fi for fi in ctx.registry.get_method_overloads_with_parents(
+                    record_info, method) if not fi.is_consuming]
+    if len(variants) > 1 and ctx.protocols is not None:
+        try:
+            picked = ctx.protocols.type_ops.receiver_dunder(
+                iterable_type, method, readonly, is_consuming=False)
+        except OverloadAmbiguityError:
+            # Only variants taking arguments tie on `__iter__()`, and a loop
+            # over such a set is refused ("Cannot iterate over type").
+            picked = None
+        if picked is not None:
+            return picked
+    return variants[0] if variants else None
 
 
 def _loop_var_climbs(ctx: 'SemanticContext', iterable_expr: TpyExpr,
@@ -1238,7 +1251,8 @@ def check_iter_receiver_loans(ctx: 'SemanticContext', iterable_expr: TpyExpr,
     files the iteration's own loan in between: a mutating `__iter__` runs
     before that loan exists, so it must not be reported as a mutation of the
     storage being iterated."""
-    iter_fi = iter_receiver_callee(ctx, iterable_type)
+    iter_fi = iter_receiver_callee(
+        ctx, iterable_type, readonly=receiver_is_readonly(ctx, iterable_expr))
     if iter_fi is not None and implicit_call_mutates_receiver(
             ctx, iterable_expr, iter_fi,
             handle_climbs=_loop_var_climbs(ctx, iterable_expr, loop_var)):
@@ -1258,7 +1272,8 @@ def _record_iter_receiver_mutation(
     filing the iteration's own loan. `loop_var` when a `for` statement's
     loop variable takes the elements (`_loop_var_climbs`).
     """
-    iter_fi = iter_receiver_callee(ctx, iterable_type)
+    iter_fi = iter_receiver_callee(
+        ctx, iterable_type, readonly=receiver_is_readonly(ctx, iterable_expr))
     if iter_fi is None:
         return
     # An rvalue iterable (a call result) has no durable root to credit, but
@@ -1394,7 +1409,7 @@ def iterator_advanced_twice(ctx: 'SemanticContext', exprs: 'list[TpyExpr]'
                 # The fact that the callee leaves the container alone is
                 # per operand: `@readonly` speaks for the receiver only, a
                 # parameter is left alone when it is declared readonly.
-                untouched = (ops.fi.root.is_readonly if src.idx == -1
+                untouched = (ops.fi.root.declared_readonly if src.idx == -1
                              else _declared_readonly_param(ops.fi, src.idx))
                 if (untouched
                         and iter_element_source(ctx.get_expr_type(src.expr),

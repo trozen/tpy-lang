@@ -2362,7 +2362,7 @@ class StatementAnalyzer:
         if (isinstance(target, TpyFieldAccess)
                 and target.unbound_self_parent_type is not None):
             cur = self.ctx.func.current_function
-            if isinstance(cur, TpyFunction) and cur.is_readonly:
+            if isinstance(cur, TpyFunction) and cur.declared_readonly:
                 raise self.ctx.error("Cannot mutate readonly reference", target)
             # The unbound spelling bypasses the receiver-typed branch below
             # (the class-name receiver has no cached expr type), so record
@@ -4248,7 +4248,10 @@ class StatementAnalyzer:
                 "function body", stmt)
 
         iterable_type = self.expr.analyze_expr(stmt.iterable)
-        iterable_inner = unwrap_own(unwrap_ref_type(iterable_type))
+        # A readonly iterable runs its `__aiter__` as declared
+        # (`_resolve_statement_dunder` asks the receiver's readonly).
+        iterable_inner = unwrap_readonly(unwrap_own(unwrap_ref_type(
+            iterable_type)))
 
         record_info = self.ctx.registry.get_record_for_type(iterable_inner)
         if record_info is None:
@@ -4266,6 +4269,9 @@ class StatementAnalyzer:
             aiter_overloads, iterable_inner,
             receiver_is_readonly(self.ctx, stmt.iterable), "__aiter__",
             stmt.iterable)
+        check_implicit_readonly_receiver(self.ctx, stmt.iterable, aiter_info,
+                                         "__aiter__", stmt.iterable,
+                                         record=False)
         # An inherited __aiter__ reports its self-type with a generic base's
         # unbound T; bind it so aiter_type carries concrete args.
         if isinstance(iterable_inner, NominalType):
@@ -4423,8 +4429,19 @@ class StatementAnalyzer:
         before: FlowFacts | None = None
         consume_mark = 0
         pushed: list[tuple[str, Scope, object]] = []
+        # A readonly manager runs its dunders as declared
+        # (`check_implicit_readonly_receiver` below), but a resumable body
+        # keeps it in a frame slot that has no readonly form yet, so there
+        # it stays refused as not a manager.
+        cur = self.ctx.func.current_function
+        peel_readonly = not stmt.is_async and not (
+            isinstance(cur, TpyFunction)
+            and (cur.is_generator or cur.is_async))
         for item in stmt.items:
-            ctx_type = unwrap_own(unwrap_ref_type(self.expr.analyze_expr(item.context_expr)))
+            ctx_type = unwrap_own(unwrap_ref_type(
+                self.expr.analyze_expr(item.context_expr)))
+            if peel_readonly:
+                ctx_type = unwrap_readonly(ctx_type)
             keep_head_arguments(self.ctx, item.context_expr)
 
             # A reference-type manager that names EXISTING storage must be
@@ -4503,13 +4520,19 @@ class StatementAnalyzer:
             # marking). Without this the manager's param/local can be
             # inferred const and the borrow binds `const T&`, failing on the
             # mutating enter/exit call.
+            # Acceptance reads the declaration, before the effect gate below.
+            for method, fi in ((enter_method, enter_info),
+                               (exit_method, exit_info)):
+                check_implicit_readonly_receiver(
+                    self.ctx, item.context_expr, fi, method,
+                    item.context_expr, record=False)
             if item.manager_borrowed and not (
-                    enter_info.is_readonly and exit_info.is_readonly):
+                    enter_info.emits_const and exit_info.emits_const):
                 self._mark_with_manager_mutated(
                     item.context_expr, ctx_type,
                     [(m, fi) for m, fi in ((enter_method, enter_info),
                                            (exit_method, exit_info))
-                     if not fi.is_readonly])
+                     if not fi.emits_const])
 
             # An @error_return enter/exit has no admission site: the `with`
             # header calls it implicitly, so it never reaches the call
@@ -9348,9 +9371,12 @@ class StatementAnalyzer:
                     for p in expected_params):
                 expected_str = " or ".join(user_type_name(unwrap_ref_type(p))
                                            for p in expected_params)
+                hint = self.expr.dunder_steps_note(operators.aug_inplace_steps(
+                    target_type, stmt.op, value_type, stmt))
                 raise self.ctx.error(
                     f"Type mismatch in '{op_spelling(stmt.op)}=' operand: "
-                    f"expected {expected_str}, got {user_type_name(value_type)}",
+                    f"expected {expected_str}, got "
+                    f"{self.compat.call_type_text(value_type)}{hint}",
                     stmt)
             if result := self.expr.decide_operator(operators.resolve_binop(
                     target_type, stmt.op, value_type, loc_node=stmt), stmt):
@@ -9397,7 +9423,8 @@ class StatementAnalyzer:
                         self.ctx.warning(in_place, stmt)
                 return
             raise self.ctx.error(
-                f"Operator '{op_spelling(stmt.op)}=' is not supported for {target_type}",
+                f"Operator '{op_spelling(stmt.op)}=' is not supported for {target_type}"
+                f"{self.expr.operator_readonly_note(target_type, stmt.op, value_type, stmt)}",
                 stmt,
             )
         check_value_type = value_type.wrapped if isinstance(value_type, OwnType) else value_type

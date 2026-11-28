@@ -1,0 +1,1 @@
+main.py:9: error: 'self: readonly[Self]' is not supported on protocol methods yet ('tick' of 'Counter'); mark the method @readonly

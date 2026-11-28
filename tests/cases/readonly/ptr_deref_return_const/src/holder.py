@@ -1,6 +1,6 @@
 # Methods returning what a `Ptr` field points at; `main.py` calls them on a
 # readonly receiver.
-from tpy import int32, Ptr
+from tpy import int32, Ptr, readonly
 
 
 class A:
@@ -20,13 +20,16 @@ class M:
         self._b = b
         self.own = A(0)
 
-    # The pointee is not self's storage, so the method is inferred const.
+    # The pointee is not self's storage, so the method may be readonly.
+    @readonly
     def direct(self) -> A:
         return self._a  # tpyc: ok
 
+    @readonly
     def pick(self, first: bool) -> A:
         return self._a if first else self._b  # tpyc: ok
 
+    @readonly
     def via_local(self) -> A:
         a = self._a
         return a
@@ -42,5 +45,6 @@ class Holder[T]:
     def __init__(self, payload: Ptr[T]) -> None:
         self._payload = payload
 
+    @readonly
     def get(self) -> T:
         return self._payload  # tpyc: ok

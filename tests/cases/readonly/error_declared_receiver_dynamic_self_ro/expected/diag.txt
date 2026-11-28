@@ -1,0 +1,1 @@
+main.py:19: error: 'Impl.get' takes a readonly receiver, but the 'get' it fills in @dynamic protocol 'Counter' is not readonly -- drop 'readonly[Self]' from self

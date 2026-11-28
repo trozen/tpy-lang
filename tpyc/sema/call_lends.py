@@ -175,7 +175,7 @@ def getter_holds_root(fi: FunctionInfo) -> bool:
     return that is fresh (`Own[...]`, a value with nothing borrowed in it),
     a handle or readonly; every other return -- a reference, a borrow-form
     tuple into the receiver -- lends the receiver writable."""
-    if fi.is_pure or fi.is_readonly:
+    if fi.is_pure or fi.emits_const:
         return False
     rt = fi.return_type
     if rt is None:
@@ -1522,9 +1522,9 @@ class MayLend(CallPolicy):
         # declaration gives the result its receiver's access. Of an argument
         # only a callee that writes nothing BY DECLARATION says so
         # (`declares_no_writes`: `return iter(self.items)` keeps a method
-        # const); a bodied callee's `is_readonly` speaks for its receiver.
+        # const); a bodied callee's `emits_const` speaks for its receiver.
         no_writes = declares_no_writes(fi)
-        receiver_writes = declared or not fi.is_readonly
+        receiver_writes = declared or not fi.emits_const
         return [s._replace(declared_only=only_declared,
                            grants_write=receiver_writes,
                            how=(Lent.CONVENTION if only_declared

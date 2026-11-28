@@ -1,0 +1,1 @@
+main.py:15: error: Cannot call non-readonly method 'get' on readonly reference: 'Gauge.get' is not declared readonly -- if it does not write self, mark it '@readonly'; 'self' is readonly because '__len__' is implicitly readonly

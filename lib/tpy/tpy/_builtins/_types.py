@@ -20,7 +20,7 @@ class bool(Equatable, Stringable, Representable):
     @native("tpy::__bool__", function=True)
     @readonly
     @pure
-    def __init__(self, x: Truthy, /) -> None: ...
+    def __init__(self, x: readonly[Truthy], /) -> None: ...
 
     @cpp_template("{self}")
     @readonly
@@ -399,7 +399,7 @@ class str(NativeIterable[char], Iterable[char], Comparable, Equatable, Stringabl
     @cpp_template("std::string(::tpy::__str__({0}))")
     @readonly
     @pure
-    def __init__(self, object: Stringable) -> None: ...
+    def __init__(self, object: readonly[Stringable]) -> None: ...
 
     @cpp_template("::tpy::__iter__({self})")
     @readonly

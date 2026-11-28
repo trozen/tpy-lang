@@ -135,6 +135,7 @@ std::string _utf8_str(int32_t cp) {
 }
 
 
+// @readonly
 // def describe(self, data: str) -> str:
 //     """Format error with context from the input string.
 //
@@ -622,6 +623,7 @@ std::expected<std::string, JsonError> JsonReader::_read_raw_str() {
 }
 
 // @error_return(JsonError)
+// @readonly
 // def _unescape(self, start: int32, end: int32) -> str:
 //     result = ""
 //     i = start
@@ -756,6 +758,7 @@ std::expected<std::string, JsonError> JsonReader::_unescape(int32_t start, int32
 }
 
 // @error_return(JsonError)
+// @readonly
 // def _parse_hex4(self, pos: int32) -> int32:
 //     result: int32 = 0
 //     i: int32 = 0

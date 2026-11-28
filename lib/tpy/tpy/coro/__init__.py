@@ -5,7 +5,7 @@ Module name borrowed from the design-doc's `Coroutine[T]` terminology
 """
 __tpy__ = {"cpp_namespace": "tpystd::coro"}
 from .._typing import Protocol
-from .._bootstrap._decorators import Own, dynamic
+from .._bootstrap._decorators import Own, dynamic, readonly
 from .._bootstrap._extern import builtin_type
 from .._builtins._exceptions import CancelledError
 from .._core import Poll, Ptr, ValueType, int32
@@ -49,6 +49,7 @@ class Waker(ValueType):
         self.task_id = task_id
         self.generation = generation
 
+    @readonly
     def wake(self) -> None:
         if self.awaker is None:
             return

@@ -140,87 +140,112 @@ struct socket {
     // def __del__(self) -> None:
     ~socket();
 
+    // @readonly
     // def fileno(self) -> int32:
     int32_t fileno() const;
 
     // def close(self) -> None:
     void close();
 
+    // @readonly
     // def shutdown(self, how: int32) -> None:
     void shutdown(int32_t how) const;
 
+    // @readonly
     // def _check_wait(self, rc: int32) -> None:
     void _check_wait(int32_t rc) const;
 
+    // @readonly
     // def _raise_io(self) -> None:
     void _raise_io() const;
 
+    // @readonly
     // def _raise_err(self, err: int32) -> None:
     void _raise_err(int32_t err) const;
 
     // def setblocking(self, flag: bool) -> None:
     void setblocking(bool flag);
 
+    // @readonly
     // def getblocking(self) -> bool:
     bool getblocking() const;
 
     // def settimeout(self, value: float | None) -> None:
     void settimeout(std::optional<double> value);
 
+    // @readonly
     // def gettimeout(self) -> float | None:
     std::optional<double> gettimeout() const;
 
+    // @readonly
     // def bind(self, address: tuple[str, int32]) -> None:
     void bind(const std::tuple<std::string, int32_t>& address) const;
 
+    // @readonly
     // def connect(self, address: tuple[str, int32]) -> None:
     void connect(const std::tuple<std::string, int32_t>& address) const;
 
+    // @readonly
     // def _connect_waiting(self, addr: Ptr[SockaddrIn]) -> None:
     void _connect_waiting(::sockaddr_in* addr) const;
 
+    // @readonly
     // def listen(self, backlog: int32 = int32(128)) -> None:
     void listen(int32_t backlog = 128) const;
 
+    // @readonly
     // def _accept_fd(self) -> tuple[int32, tuple[str, int32]]:
     std::tuple<int32_t, std::tuple<std::string, int32_t>> _accept_fd() const;
 
+    // @readonly
     // def accept(self) -> tuple[Own[socket], tuple[str, int32]]:
     std::tuple<socket, std::tuple<std::string, int32_t>> accept() const;
 
+    // @readonly
     // def _accept_nonblocking(self) -> tuple[Own[socket], tuple[str, int32]]:
     std::tuple<socket, std::tuple<std::string, int32_t>> _accept_nonblocking() const;
 
+    // @readonly
     // def send(self, data: bytes) -> int32:
     int32_t send(::tpy::BytesView data) const;
 
+    // @readonly
     // def _send_from(self, data: bytes, offset: uint64) -> int32:
     int32_t _send_from(::tpy::BytesView data, uint64_t offset) const;
 
+    // @readonly
     // def sendall(self, data: bytes) -> None:
     void sendall(::tpy::BytesView data) const;
 
+    // @readonly
     // def _send_waiting(self, data: Ptr[readonly[uint8]], size: uint64) -> int64:
     int64_t _send_waiting(const uint8_t* data, uint64_t size) const;
 
+    // @readonly
     // def _recv_waiting(self, buf: Ptr[uint8], size: uint64) -> int64:
     int64_t _recv_waiting(uint8_t* buf, uint64_t size) const;
 
+    // @readonly
     // def recv(self, bufsize: int32) -> bytes:
     ::tpy::Bytes recv(int32_t bufsize) const;
 
+    // @readonly
     // def setsockopt_int(self, level: int32, optname: int32, value: int32) -> None:
     void setsockopt_int(int32_t level, int32_t optname, int32_t value) const;
 
+    // @readonly
     // def getsockopt_int(self, level: int32, optname: int32) -> int32:
     int32_t getsockopt_int(int32_t level, int32_t optname) const;
 
+    // @readonly
     // def getsockname(self) -> tuple[str, int32]:
     std::tuple<std::string, int32_t> getsockname() const;
 
+    // @readonly
     // def getpeername(self) -> tuple[str, int32]:
     std::tuple<std::string, int32_t> getpeername() const;
 
+    // @readonly
     // def makefile(self, mode: str = "r",
     //              buffering: int32 = -1) -> Own[BufferedReader]:
     ::tpystd::io::BufferedReader makefile(std::string_view mode = "r", int32_t buffering = -1) const;
@@ -299,6 +324,7 @@ inline socket::~socket() {
     }
 }
 
+// @readonly
 // def fileno(self) -> int32:
 //     return self.fd
 inline int32_t socket::fileno() const {
@@ -316,6 +342,7 @@ inline void socket::close() {
     }
 }
 
+// @readonly
 // def shutdown(self, how: int32) -> None:
 //     if posix_socket.shutdown(self.fd, how) < int32(0):
 //         _raise_errno()
@@ -325,6 +352,7 @@ inline void socket::shutdown(int32_t how) const {
     }
 }
 
+// @readonly
 // def _check_wait(self, rc: int32) -> None:
 //     """Raise unless an `_interrupt` wait reported the fd READY: TimeoutError
 //     once the timeout-mode deadline passed, else the poll()'s errno."""
@@ -341,6 +369,7 @@ inline void socket::_check_wait(int32_t rc) const {
     }
 }
 
+// @readonly
 // def _raise_io(self) -> None:
 //     """Like the module-level `_raise_errno`, but mode-aware: in non-blocking
 //     mode an EAGAIN/EWOULDBLOCK is a genuine would-block -> BlockingIOError
@@ -352,6 +381,7 @@ inline void socket::_raise_io() const {
     this->_raise_err(::tpy_errno());
 }
 
+// @readonly
 // def _raise_err(self, err: int32) -> None:
 //     """`_raise_io` for an error code the caller already has."""
 //     msg = _strerror(err)
@@ -392,6 +422,7 @@ inline void socket::setblocking(bool flag) {
     }
 }
 
+// @readonly
 // def getblocking(self) -> bool:
 //     """True in blocking or timeout mode, False only in non-blocking mode
 //     -- matching CPython (a positive timeout still reports blocking=True)."""
@@ -400,6 +431,7 @@ inline bool socket::getblocking() const {
     return (this->_timeout != 0.0);
 }
 
+// @readonly
 // def gettimeout(self) -> float | None:
 //     """The current timeout in seconds, or None if blocking (CPython
 //     returns 0.0 for non-blocking, a positive float for timeout mode)."""
@@ -413,6 +445,7 @@ inline std::optional<double> socket::gettimeout() const {
     return this->_timeout;
 }
 
+// @readonly
 // def bind(self, address: tuple[str, int32]) -> None:
 //     host, port = address
 //     addr = _build_sockaddr_in(host, port)
@@ -427,6 +460,7 @@ inline void socket::bind(const std::tuple<std::string, int32_t>& address) const 
     }
 }
 
+// @readonly
 // def connect(self, address: tuple[str, int32]) -> None:
 //     host, port = address
 //     addr = _build_sockaddr_in(host, port)
@@ -448,6 +482,7 @@ inline void socket::connect(const std::tuple<std::string, int32_t>& address) con
 }
 
 // # Literal 128 = SOMAXCONN; named-Final-as-default rejected by sema.
+// @readonly
 // def listen(self, backlog: int32 = int32(128)) -> None:
 //     if posix_socket.listen(self.fd, backlog) < int32(0):
 //         _raise_errno()
@@ -457,6 +492,7 @@ inline void socket::listen(int32_t backlog) const {
     }
 }
 
+// @readonly
 // def accept(self) -> tuple[Own[socket], tuple[str, int32]]:
 //     """Block until a client connects, return `(conn, (host, port))`
 //     matching CPython's `socket.accept()` shape."""
@@ -469,6 +505,7 @@ inline std::tuple<socket, std::tuple<std::string, int32_t>> socket::accept() con
     return std::tuple<socket, std::tuple<std::string, int32_t>>{socket(0, 0, 0, fd), peer};
 }
 
+// @readonly
 // def _accept_nonblocking(self) -> tuple[Own[socket], tuple[str, int32]]:
 //     """`accept()` with the returned connection set non-blocking, for the
 //     asyncio reactor (accepted sockets do NOT inherit O_NONBLOCK on Linux).
@@ -488,6 +525,7 @@ inline std::tuple<socket, std::tuple<std::string, int32_t>> socket::_accept_nonb
     return std::tuple<socket, std::tuple<std::string, int32_t>>{std::move(conn), peer};
 }
 
+// @readonly
 // def send(self, data: bytes) -> int32:
 //     """Send (some of) `data`; returns bytes actually sent. Use
 //     `sendall` for full-buffer delivery. Return truncated to int32
@@ -497,6 +535,7 @@ inline int32_t socket::send(::tpy::BytesView data) const {
     return this->_send_from(data, 0);
 }
 
+// @readonly
 // def setsockopt_int(self, level: int32, optname: int32, value: int32) -> None:
 //     """Set an int-valued socket option. Struct options deferred."""
 //     v = value
@@ -509,6 +548,7 @@ inline void socket::setsockopt_int(int32_t level, int32_t optname, int32_t value
     }
 }
 
+// @readonly
 // def getsockopt_int(self, level: int32, optname: int32) -> int32:
 //     """Read an int-valued socket option (e.g. SO_ERROR after a
 //     non-blocking connect). Struct options deferred."""
@@ -527,6 +567,7 @@ inline int32_t socket::getsockopt_int(int32_t level, int32_t optname) const {
     return out;
 }
 
+// @readonly
 // def getsockname(self) -> tuple[str, int32]:
 //     addr = SockaddrIn(0, 0, 0)
 //     addrlen: uint32 = _SOCKADDR_IN_LEN
@@ -543,6 +584,7 @@ inline std::tuple<std::string, int32_t> socket::getsockname() const {
     return std::tuple<std::string, int32_t>{::tpystd::socket::_ipv4_to_str(reinterpret_cast<uint8_t*>(&addr.sin_addr)), static_cast<int32_t>(::ntohs(addr.sin_port))};
 }
 
+// @readonly
 // def getpeername(self) -> tuple[str, int32]:
 //     addr = SockaddrIn(0, 0, 0)
 //     addrlen: uint32 = _SOCKADDR_IN_LEN
@@ -559,6 +601,7 @@ inline std::tuple<std::string, int32_t> socket::getpeername() const {
     return std::tuple<std::string, int32_t>{::tpystd::socket::_ipv4_to_str(reinterpret_cast<uint8_t*>(&addr.sin_addr)), static_cast<int32_t>(::ntohs(addr.sin_port))};
 }
 
+// @readonly
 // def makefile(self, mode: str = "r",
 //              buffering: int32 = -1) -> Own[BufferedReader]:
 //     """Return a buffered binary reader over a *dup* of this socket's fd.

@@ -366,7 +366,7 @@ class Condvar:
     # `_CondvarLock` structural hook -- static (monomorphized), and `_RawMutex`
     # never appears in the signature. Spurious wakeups possible -> loop.
     @readonly
-    def wait(self, lock: _CondvarLock) -> None:
+    def wait(self, lock: readonly[_CondvarLock]) -> None:
         self._cv.wait(lock._raw_mutex())
 
     @readonly

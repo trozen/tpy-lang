@@ -33,7 +33,7 @@
 from __future__ import annotations
 __tpy__ = {"cpp_namespace": "tpystd::http::client"}
 from typing import Final, Protocol
-from tpy import int32, Own, String, dynamic, copy
+from tpy import int32, Own, String, dynamic, copy, readonly
 import socket
 import ssl
 from io import BufferedReader
@@ -207,6 +207,7 @@ class HTTPResponse:
         if cl is not None:
             self._length = _digits_to_int(cl)
 
+    @readonly
     def _check_close(self) -> bool:
         # CPython HTTPResponse._check_close (substring match on the Connection
         # header, like CPython), minus the HTTP/1.0 Proxy-Connection case, plus
@@ -295,6 +296,7 @@ class HTTPResponse:
             if t == "":
                 break
 
+    @readonly
     def getheader(self, name: str, default: str | None = None) -> str | None:
         low = name.lower()
         result: str = ""
@@ -310,6 +312,7 @@ class HTTPResponse:
             return default
         return result
 
+    @readonly
     def getheaders(self) -> Own[list[tuple[str, str]]]:
         out: list[tuple[str, str]] = []
         for kv in self._headers:

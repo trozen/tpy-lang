@@ -365,7 +365,7 @@ struct Condvar {
     ~Condvar();
 
     // @readonly
-    // def wait(self, lock: _CondvarLock) -> None:
+    // def wait(self, lock: readonly[_CondvarLock]) -> None:
     template<::tpystd::tpy::sync::_CondvarLock T_lock>
     void wait(const T_lock& lock) const;
 
@@ -915,7 +915,7 @@ inline auto WriteGuard<T>::operator*() const -> decltype(__deref__()) {
 // # `_CondvarLock` structural hook -- static (monomorphized), and `_RawMutex`
 // # never appears in the signature. Spurious wakeups possible -> loop.
 // @readonly
-// def wait(self, lock: _CondvarLock) -> None:
+// def wait(self, lock: readonly[_CondvarLock]) -> None:
 //     self._cv.wait(lock._raw_mutex())
 template<::tpystd::tpy::sync::_CondvarLock T_lock>
 inline void Condvar::wait(const T_lock& lock) const {

@@ -1,0 +1,47 @@
+implicit 7
+iter [3, 4]
+super 14
+fn 15
+imported 4
+after 5
+pure stub 6
+select 1
+bound 1
+bound tie 2
+self_ro local [5]
+self_ro imported [5, 6]
+self_ro cycle [5, 6, 7, 8]
+self_ro overload 4
+self_ro pure 9
+self_ro dunder 5 [5, 6, 7, 8, 5]
+self_ro protocol pack 8 8
+self_ro dynamic pack 42
+self_ro pack fill [5]
+self_ro stubs 3 3
+dunders abs 6
+dunders call 4 4
+dunders with 5
+dunders truth 3
+dunders static 8 8
+async for 6
+stdlib len 2
+stdlib 2 [1, 2] True 3
+stdlib max declared 9
+stdlib max plain 7
+stdlib max pair 7
+stdlib max nocopy 7
+stdlib max inherited 7
+stdlib max override 7
+stdlib reversed 2
+stdlib reversed 1
+stdlib span 2 4
+stdlib str [1, 2] Row(2)
+unwritten protocol 15
+unwritten generic 28
+unwritten stub 10 10
+unwritten handles 34
+unwritten phantom 15
+shallow whole handle 2 3 4 5 5
+shallow whole span 9 1 0
+shallow receiver handle 2 3 4 5 5
+shallow receiver span 9 1 0

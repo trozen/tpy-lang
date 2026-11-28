@@ -1,1 +1,1 @@
-main.py:15: error: Cannot call non-readonly method 'clear' on readonly reference
+main.py:15: error: Cannot call non-readonly method 'clear' on readonly reference: 'Buffer.clear' is not declared readonly -- if it does not write self, mark it '@readonly'; 'self' is readonly because 'clear_and_span' takes a readonly receiver

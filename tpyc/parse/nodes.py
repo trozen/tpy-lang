@@ -16,7 +16,7 @@ from typing import (Any, Callable, Iterable, Iterator, Literal, NamedTuple,
 from ..typesys import (
     TpyType, NominalType, FieldInfo, FunctionInfo,
     MethodSignature, TypeParamKind, LiteralValue, FunctionLinkage,
-    LiteralType, ReadonlyCause, param_takes_ownership,
+    LiteralType, param_takes_ownership, whole_readonly_declared,
 )
 
 class NarrowFacts(dict[str, TpyType]):
@@ -557,6 +557,11 @@ class TpyCallLike(TpyExpr):
     # every lent argument is a fresh owner, where nothing can tell the copy
     # apart.
     copy_observable: bool = field(default=False, kw_only=True)
+    # With a COPY form: the lent argument (receiver included) whose own
+    # verdict made the call copy -- an element source walked through an
+    # iterator of the callee's own; None otherwise.
+    copying_operand: 'TpyExpr | None' = field(default=None, kw_only=True,
+                                              compare=False, repr=False)
 
     __deepcopy__ = _relaid_deepcopy
 
@@ -2287,7 +2292,16 @@ class TpyFunction:
     body: list[TpyStmt]
     is_noalloc: bool = False
     is_hotpath: bool = False
-    is_readonly: bool = False
+    # The receiver is readonly by declaration: `@readonly` as spelled, then
+    # (registration) every declared cause -- frozen, implicit dunder, `@pure`,
+    # the const half of a pair. Never set by inference.
+    declared_readonly: bool = False
+    # The C++ member is emitted const: declared, or proven by the Phase-2
+    # const inference (`_sync_inferred_const`). Codegen and THIR read it.
+    emits_const: bool = False
+    # Mirror of `FunctionInfo.pack_inferred_const`: the `*args` pack is
+    # proven unwritten. `params` keeps the declared pack.
+    pack_inferred_const: bool = False
     readonly_opt_out: bool = False
     is_pure: bool = False
     is_transient: bool = False
@@ -2344,13 +2358,13 @@ class TpyFunction:
     # at (`typesys.auto_readonly_components`).
     marked_return_type: Any = field(default=None, compare=False, repr=False)
     following_components: frozenset = frozenset()
-    # Every reason the method is readonly, recorded by registration beside
-    # `is_readonly` (which it then overwrites); empty for a mutable one.
-    readonly_causes: frozenset[ReadonlyCause] = frozenset()
     # Set on both clones after _clone_auto_readonly resolves AutoReadonlyType
     # in params. Tells sema/codegen not to blanket-apply readonly to all params
     # (each param already carries ReadonlyType or not from the clone).
     auto_readonly_params_resolved: bool = False
+    # `self: readonly[Self]`: the method is the const clone of the pair
+    # `self: auto_readonly[Self]` would make, alone (ReadonlyCause.SELF).
+    readonly_self: bool = False
     # Set on each clone by _clone_auto_readonly: 'strip' (mutable half) or
     # 'apply' (const half). Lets the body's construction type-args carrying an
     # `auto_readonly[...]` marker (e.g. `Rc[auto_readonly[T]](...)`) resolve per
@@ -2489,6 +2503,22 @@ class TpyFunction:
     # inferred expression types (which don't exist yet at macro-expansion time).
     pending_deferred_sema_macros: list[Any] = field(default_factory=list)
     loc: SourceLocation | None = None
+
+    def __post_init__(self) -> None:
+        if self.declared_readonly:
+            self.emits_const = True
+
+    @property
+    def declares_whole_readonly(self) -> bool:
+        """`FunctionInfo.declares_whole_readonly` of the declaration."""
+        return whole_readonly_declared(self.declared_readonly,
+                                       self.auto_readonly_params_resolved,
+                                       self.is_pure)
+
+    @property
+    def emits_whole_const(self) -> bool:
+        """`FunctionInfo.emits_whole_const` of the declaration."""
+        return self.emits_const and not self.auto_readonly_params_resolved
 
     @property
     def genexpr_loop(self) -> 'TpyForEach | None':

@@ -213,7 +213,7 @@ int64_t ro_offset(const Offset& o) {
 }
 
 // def ro_scale(o: readonly[Scale]) -> int64:
-//     # An undecorated __call__ inferred readonly runs on a readonly object.
+//     # A @readonly __call__ declared on the class runs on a readonly object.
 //     return call32(o, 5)  # tpyc: ok
 int64_t ro_scale(const Scale& o) {
     return ::tpyapp::main::call32(o, 5);

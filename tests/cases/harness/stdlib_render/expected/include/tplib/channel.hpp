@@ -73,9 +73,11 @@ struct _Buf {
     // def __del__(self) -> None:
     ~_Buf();
 
+    // @readonly
     // def _is_full(self) -> bool:
     bool _is_full() const;
 
+    // @readonly
     // def _is_empty(self) -> bool:
     bool _is_empty() const;
 
@@ -143,9 +145,11 @@ struct Sender {
     // def clone(self) -> Own[Sender[T]]:
     Sender<T> clone();
 
+    // @readonly
     // def send(self, value: Own[T]) -> None:
     void send(::tpy::own_param_t<T> value) const;
 
+    // @readonly
     // def close(self) -> None:
     void close() const;
     static constexpr std::string_view __tpy_class_name__ = "tplib.channel.Sender";
@@ -176,6 +180,7 @@ struct Receiver {
     // def __del__(self) -> None:
     ~Receiver();
 
+    // @readonly
     // def recv(self) -> Own[T]:
     ::tpy::own_return_t<T> recv() const;
 
@@ -189,6 +194,7 @@ inline std::ostream& operator<<(std::ostream& os, const Receiver<T>& obj) {
     return os;
 }
 
+// @readonly
 // def __iter__(self) -> Iterator[Own[T]]:
 template <typename T>
 struct __gen_Receiver___iter__ : public ::tpy::next_iter_mixin<__gen_Receiver___iter__<T>, ::tpy::storage_t<T>> {
@@ -216,6 +222,7 @@ struct __gen_Receiver___iter__ : public ::tpy::next_iter_mixin<__gen_Receiver___
     }
 };
 
+// @readonly
 // def __iter__(self) -> Iterator[Own[T]]:
 //     while True:
 //         try:
@@ -315,6 +322,7 @@ inline _Buf<T>::~_Buf() {
     }
 }
 
+// @readonly
 // def _is_full(self) -> bool:
 //     return self._count >= self._cap
 template<typename T>
@@ -322,6 +330,7 @@ inline bool _Buf<T>::_is_full() const {
     return (this->_count >= this->_cap);
 }
 
+// @readonly
 // def _is_empty(self) -> bool:
 //     return self._count == 0
 template<typename T>
@@ -458,6 +467,7 @@ inline Sender<T> Sender<T>::clone() {
     return Sender<T>(this->_chan.clone());
 }
 
+// @readonly
 // def send(self, value: Own[T]) -> None:
 //     c = self._chan.get()
 //     with c._buf.lock() as g:
@@ -493,6 +503,7 @@ inline void Sender<T>::send(::tpy::own_param_t<T> value) const {
     c._not_empty.notify_one();
 }
 
+// @readonly
 // def close(self) -> None:
 //     c = self._chan.get()
 //     with c._buf.lock() as g:
@@ -574,6 +585,7 @@ inline Receiver<T>::~Receiver() {
     }
 }
 
+// @readonly
 // def recv(self) -> Own[T]:
 //     c = self._chan.get()
 //     with c._buf.lock() as g:

@@ -297,6 +297,9 @@ int32_t use_peeks(T_p&& p);
 // def fwd_sees(s: Sees) -> int32:
 template<Sees T_s>
 int32_t fwd_sees(T_s&& s);
+// def ro_sees(s: readonly[Sees]) -> int32:
+template<Sees T_s>
+int32_t ro_sees(const T_s& s);
 // def look(w: readonly[Wide]) -> int32:
 int32_t look(const Wide& w);
 // def use_scaler(s: Scaler) -> int32:
@@ -1216,6 +1219,12 @@ int32_t use_peeks(T_p&& p) {
 template<Sees T_s>
 int32_t fwd_sees(T_s&& s) {
     return ::tpyapp::main::use_peeks(s);
+}
+// def ro_sees(s: readonly[Sees]) -> int32:
+//     return s.width()
+template<Sees T_s>
+int32_t ro_sees(const T_s& s) {
+    return s.width();
 }
 // def use_scaler(s: Scaler) -> int32:
 //     return s.f(1)

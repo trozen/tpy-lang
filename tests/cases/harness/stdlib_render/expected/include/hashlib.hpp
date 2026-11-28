@@ -47,12 +47,15 @@ struct SHA256 {
     // def _process_block(self, data: bytes, off: int32) -> None:
     void _process_block(::tpy::BytesView data, int32_t off);
 
+    // @readonly
     // def digest(self) -> bytes:
     ::tpy::Bytes digest() const;
 
+    // @readonly
     // def hexdigest(self) -> str:
     std::string hexdigest() const;
 
+    // @readonly
     // def copy(self) -> Own[SHA256]:
     SHA256 copy() const;
     static constexpr std::string_view __tpy_class_name__ = "hashlib.SHA256";
@@ -83,6 +86,7 @@ inline void SHA256::update(::tpy::BytesView data) {
     this->_drain_blocks();
 }
 
+// @readonly
 // def hexdigest(self) -> str:
 //     return self.digest().hex()
 inline std::string SHA256::hexdigest() const {

@@ -1,0 +1,1 @@
+main.py:31: error: Cannot infer type arguments for method 'check'. Specify explicitly: .check[T](...)

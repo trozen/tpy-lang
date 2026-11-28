@@ -1,0 +1,1 @@
+main.py:24: error: Cannot pass readonly[Buf] as Span[readonly[int32]] in argument 'xs': 'Buf.__span__' is declared @readonly(False), so it does not run on a readonly receiver

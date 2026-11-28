@@ -3822,11 +3822,12 @@ def canonical_readonly(t: 'TpyType') -> 'TpyType':
 
 class ReadonlyCause(Enum):
     """One reason a method is readonly, recorded at registration as the
-    full set that applies (`TpyFunction.readonly_causes`): a frozen class,
+    full set that applies (`FunctionInfo.readonly_causes`): a frozen class,
     an implicitly readonly dunder, `@pure`, a spelled `@readonly` /
-    `@auto_readonly` (SPELLED), or the readonly half of the mutable /
+    `@auto_readonly` (SPELLED), the readonly half of the mutable /
     readonly pair a property getter or a reference-returning dunder gets
-    whatever is spelled (PAIR). PURE, FROZEN and DUNDER also make a
+    whatever is spelled (PAIR), or `self: readonly[Self]` (SELF), which
+    makes the receiver alone readonly. PURE, FROZEN and DUNDER also make a
     borrowed result readonly when nothing readonly is spelled
     (`readonly_result`, `FunctionInfo.implicit_readonly_result`)."""
     PURE = "pure"
@@ -3834,13 +3835,14 @@ class ReadonlyCause(Enum):
     DUNDER = "dunder"
     SPELLED = "spelled"
     PAIR = "pair"
+    SELF = "self"
 
 
 # The order a diagnostic names why a method is readonly in: what the class
 # or the decorators say before what the dunder rule implies.
 READONLY_CAUSE_RANK = (ReadonlyCause.FROZEN, ReadonlyCause.PURE,
-                       ReadonlyCause.SPELLED, ReadonlyCause.PAIR,
-                       ReadonlyCause.DUNDER)
+                       ReadonlyCause.SPELLED, ReadonlyCause.SELF,
+                       ReadonlyCause.PAIR, ReadonlyCause.DUNDER)
 # The order the readonly-result hint names the cause that made a borrowed
 # result readonly in (`FunctionInfo.implicit_readonly_result`): the
 # decorator the user can drop before the class or the dunder rule.
@@ -3854,6 +3856,20 @@ def strongest_readonly_cause(causes: 'Iterable[ReadonlyCause]',
     """The first of `causes` in ``rank``."""
     present = set(causes)
     return next((c for c in rank if c in present), None)
+
+
+def readonly_reason(name: str, causes: 'frozenset[ReadonlyCause]') -> str:
+    """Why method `name` is readonly, from registration's causes
+    (`strongest_readonly_cause`), for a diagnostic that names only a
+    readonly-ness the user wrote."""
+    why = strongest_readonly_cause(causes)
+    if why in (ReadonlyCause.DUNDER, ReadonlyCause.PAIR):
+        return f"{name} is implicitly readonly"
+    if why is ReadonlyCause.PURE:
+        return f"{name} is readonly as @pure"
+    if why is ReadonlyCause.FROZEN:
+        return f"{name} is readonly in a frozen class"
+    return f"{name} takes a readonly receiver"
 
 
 def settled_substitution(declared: 'TpyType', substituted: 'TpyType') -> 'TpyType':
@@ -6642,6 +6658,33 @@ def varargs_is_readonly(t: 'TpyType') -> bool:
     return is_varargs(t) and isinstance(t.type_args[0], ReadonlyType)
 
 
+def _pack_const(inferred: bool, pack: 'TpyType | None') -> bool:
+    return isinstance(pack, TpyType) and (
+        inferred or varargs_is_readonly(unwrap_ref_type(pack)))
+
+
+def pack_emits_const(fi: 'FunctionInfo | None', slot: 'TpyType | None') -> bool:
+    """Whether a call's `*args` pack at `slot` is emitted `varargs<const T>`:
+    the callee's pack declared readonly or inferred unwritten
+    (`pack_inferred_const`), else (no FunctionInfo) the declared slot."""
+    if fi is not None:
+        va = next((p for p in fi.params if p.is_variadic), None)
+        return va is not None and _pack_const(fi.pack_inferred_const, va.type)
+    return _pack_const(False, slot)
+
+
+def vararg_pack_is_const(name: str, func: 'TpyFunction') -> bool:
+    """Whether `name` is body `func`'s `*args` pack and its ELEMENTS are
+    const: emitted `varargs<const T>` (`pack_emits_const` of the body). A
+    pack's const-ness is not in `const_borrow_params`; a consumer asking a
+    parameter's own const verdict alone spells a mutable borrow out of a
+    const element."""
+    if func.vararg_name is None or name != func.vararg_name:
+        return False
+    return _pack_const(func.pack_inferred_const,
+                       next((t for n, t in func.params if n == name), None))
+
+
 def varargs_as_const(t: 'TpyType') -> 'NominalType':
     """Const variant (varargs[readonly[T]]) of a varargs. No-op if already
     readonly. Parallels span_as_const but preserves the varargs qname so a
@@ -9249,11 +9292,18 @@ class FunctionInfo:
     # may treat `return_type` as non-None.
     return_type: Optional[TpyType]
     is_noalloc: bool = False
-    is_readonly: bool = False
-    # `is_readonly` was set by the Phase-2 const inference, not declared:
-    # overload ranking must not read it, or the pick would depend on whether
-    # the callee's module was inferred before the call was analyzed.
-    readonly_inferred: bool = False
+    # The receiver (and, for a whole-callable cause, every parameter) is
+    # readonly BY DECLARATION: set at registration / method expansion only,
+    # never by inference, so it answers the same whatever the analysis order.
+    declared_readonly: bool = False
+    # Why the method is readonly by declaration (`ReadonlyCause`); empty for
+    # a mutable one and for a FunctionInfo sema builds itself.
+    readonly_causes: frozenset[ReadonlyCause] = frozenset()
+    # The declared readonly is the receiver's alone: the const clone of an
+    # `@auto_readonly` pair, or `self: readonly[Self]`, whose parameters
+    # keep their own access. False: a declared readonly is the whole
+    # callable's (every non-value parameter readonly too).
+    auto_readonly_params_resolved: bool = False
     is_pure: bool = False
     # `transient=True` on the binding: the stub's C++ reads or writes only
     # its arguments, retains nothing and reaches no other TPy storage.
@@ -9440,6 +9490,14 @@ class FunctionInfo:
     # Self-mutation inference (Phase 1 + Phase 2, methods only)
     # None = not yet analyzed; True/False = Phase 1 direct fact; finalized by Phase 2.
     direct_self_mutated: Optional[bool] = None
+    # The C++ member is emitted const: declared readonly, or proven by the
+    # Phase-2 const inference (`infer_method_const`). An emission fact --
+    # acceptance never reads it. Read through `root` (`emits_const`).
+    _emits_const: bool = field(default=False, compare=False)
+    # The `*args` pack is proven unwritten by the Phase-2 body inference
+    # (`_sync_inferred_vararg_readonly`). An emission fact like
+    # `_emits_const`: `params` keeps the declared pack, which acceptance reads.
+    _pack_inferred_const: bool = field(default=False, compare=False)
     # The emitted C++ member stays non-const even when inference proves the
     # method readonly (a `@readonly(False)` opt-out, a `@dynamic` protocol
     # override), set before Phase 2: a const receiver cannot call it.
@@ -9458,7 +9516,7 @@ class FunctionInfo:
     # compare/repr=False to keep dataclass equality and reprs unaffected.
     canonical_fi: Optional['FunctionInfo'] = field(default=None, compare=False, repr=False)
     # Auto-const inference must skip the mutable clone of an @auto_readonly
-    # pair: flipping it to is_readonly=True would merge it with the const
+    # pair: flipping it to emits_const would merge it with the const
     # sibling and break overload resolution.
     is_auto_readonly_mutable_clone: bool = False
     # The components of the declared result whose access follows the
@@ -9530,6 +9588,11 @@ class FunctionInfo:
     # ad-hoc FunctionInfos minted in sema for virtual calls / partial
     # application) -- readers must tolerate None as "unknown owner".
     originating_module: str | None = None
+    # The module whose declaration a FunctionInfo sema builds for a
+    # signature with no def behind it (a protocol method's) stands for, so
+    # a diagnostic can tell a library declaration from the user's;
+    # `originating_module` stays None for it.
+    declaring_module: str | None = field(default=None, compare=False)
     # Codegen ABI facts: param indices whose emitted spelling and inner
     # surface should be const, computed by `param_const.populate_const_borrow_params`
     # AFTER Phase-2 mutation propagation finalizes mutated_params /
@@ -9610,6 +9673,12 @@ class FunctionInfo:
     direct_protocol_only_mutated_params = _root_fact(
         "direct_protocol_only_mutated_params")
     call_edges = _root_fact("call_edges")
+    emits_const = _root_fact("emits_const")
+    pack_inferred_const = _root_fact("pack_inferred_const")
+
+    def __post_init__(self) -> None:
+        if self.declared_readonly:
+            self._emits_const = True
 
     @property
     def callable_return_type(self) -> Optional[TpyType]:
@@ -9733,7 +9802,42 @@ class FunctionInfo:
         it: declared or inferred readonly, and not kept non-const
         (`const_withheld`: a `@readonly(False)` opt-out, a `@dynamic`
         override)."""
-        return (self.is_readonly or self.root.is_readonly) and not self.root.const_withheld
+        return self.emits_const and not self.root.const_withheld
+
+    @property
+    def declares_whole_readonly(self) -> bool:
+        """Whether `@readonly` is declared for the whole callable, every
+        operand readonly -- not the receiver alone, as `self:
+        readonly[Self]` and an `@auto_readonly` clone promise
+        (`auto_readonly_params_resolved`), whose parameters keep their own
+        `readonly[...]`. `@pure` is whole in both halves of a pair."""
+        root = self.root
+        return whole_readonly_declared(
+            self.declared_readonly or root.declared_readonly,
+            root.auto_readonly_params_resolved, self.is_pure or root.is_pure)
+
+    @property
+    def declares_readonly_receiver(self) -> bool:
+        """Whether the receiver is readonly by declaration (any cause,
+        `@pure` included): the inferred C++ const of an undecorated method
+        never counts."""
+        root = self.root
+        return (self.declared_readonly or root.declared_readonly
+                or self.is_pure or root.is_pure)
+
+    @property
+    def params_readonly_as_declared(self) -> bool:
+        """Whether every parameter already is what `@readonly` makes it
+        (`param_readonly_as_declared`): a receiver-only declaration then
+        promises what `@readonly` would."""
+        return all(param_readonly_as_declared(p.type) for p in self.params)
+
+    @property
+    def emits_whole_const(self) -> bool:
+        """`declares_whole_readonly`'s emitted form: the C++ member is const
+        (`emits_const`, declared or inferred) and its parameters are const
+        with it, not the receiver alone."""
+        return self.emits_const and not self.root.auto_readonly_params_resolved
 
     def is_generic(self) -> bool:
         """Return True if this is a generic function with type parameters."""
@@ -9861,6 +9965,36 @@ def declared_param_consts(types: 'tuple[TpyType, ...]', *, is_pure: bool,
     return tuple(whole or isinstance(unwrap_ref_type(t), ReadonlyType) for t in types)
 
 
+def whole_readonly_declared(declared_readonly: bool, receiver_only: bool,
+                            is_pure: bool) -> bool:
+    """`declares_whole_readonly` of a declaration and of its FunctionInfo:
+    `@readonly` not narrowed to the receiver (`receiver_only`: an
+    `@auto_readonly` clone, `self: readonly[Self]`), or `@pure`."""
+    return (declared_readonly and not receiver_only) or is_pure
+
+
+def param_readonly_as_declared(t: 'TpyType') -> bool:
+    """Whether parameter type `t` already is what `@readonly` makes it
+    (`make_readonly` over `canonical_readonly`, as registration normalizes a
+    `@readonly` method's parameters): `readonly[...]`, or a type readonly
+    protects nothing in (`readonly_protects`: a copy, or a handle -- readonly
+    is shallow through `Ptr` / `Span`). A `*args` pack is judged by its
+    element, a tuple, Optional or union by each element it holds
+    (`tuple[int32, readonly[Box]]` holds nothing writable). A receiver-only
+    member (`self: readonly[Self]`, an `@auto_readonly` const clone)
+    promises what `@readonly` would exactly when every parameter is."""
+    from tpyc.type_def_registry import is_varargs
+    bare = unwrap_ref_type(t)
+    if is_varargs(bare):
+        return (varargs_is_readonly(bare)
+                or param_readonly_as_declared(bare.type_args[0]))
+    if isinstance(bare, ReadonlyType) or not readonly_protects(bare):
+        return True
+    if isinstance(bare, (TupleType, OptionalType, UnionType)):
+        return all(param_readonly_as_declared(e) for e in bare.inner_types())
+    return False
+
+
 def declares_no_writes(fi: 'FunctionInfo') -> bool:
     """Whether a call to `fi` writes nothing BY DECLARATION: a callee with no
     body sema analyzes, marked `@readonly` or `@pure`, where the
@@ -9869,12 +10003,13 @@ def declares_no_writes(fi: 'FunctionInfo') -> bool:
     a signature with no def behind it (a protocol method's call info). A
     callee with recorded mutation facts -- a bodied one, or a stub carrying
     its implementation's -- answers through them instead: a bodied
-    callee's `is_readonly` speaks for its receiver only."""
+    callee's `emits_const` speaks for its receiver only, and so does a
+    receiver-only declaration (`auto_readonly_params_resolved`), whose
+    parameters keep their own `readonly[...]`."""
     root = fi.root
     return ((root.special_handling or signature_only(fi)
              or is_declaration_only(fi))
-            and (fi.is_readonly or root.is_readonly or fi.is_pure
-                 or root.is_pure)
+            and (fi.emits_whole_const or fi.is_pure or root.is_pure)
             and root.direct_mutated_params is None)
 
 
@@ -10221,10 +10356,10 @@ class ResolvedUnaryop:
     method: FunctionInfo
 
 
-# Dunders implicitly marked is_readonly=True for the *single-overload* case.
+# Dunders implicitly declared readonly for the *single-overload* case.
 # IMPLICIT_AUTO_READONLY_METHODS members appear here too, by design: when
 # their return type is value-typed they take the single-overload path (no
-# cloning, marked is_readonly=True via this set); when reference-typed they
+# cloning, declared readonly via this set); when reference-typed they
 # go through the dual-overload synthesis in method_expansion and the
 # `mutable_clone_ids` check at registration.py keeps this set from
 # clobbering the mutable clone. Keep the two sets in sync if either is
@@ -10292,6 +10427,10 @@ class MethodSignature:
     param_defaults: list = field(default_factory=list)  # list[TpyExpr | None]
     num_posonly_params: int = 0  # leading params before a '/' separator (self excluded)
     keyword_only_start: int | None = None  # index into params where keyword-only begins
+    # The annotation spelled on `self`: a readonly one, resolved, is kept
+    # from `resolve_refs` until registration refuses it, at its location.
+    self_annotation: 'TpyType | TypeRefNode | None' = None
+    self_annotation_loc: 'SourceLocation | None' = None
 
     def param_infos(self, subst: 'Callable[[TpyType], TpyType] | None' = None,
                     ) -> list[ParamInfo]:
@@ -10461,6 +10600,22 @@ class ModuleInfo:
         return (name in self.functions or name in self.records or
                 name in self.protocols or name in self.enums or
                 name in self.type_aliases or name in self.variables)
+
+
+
+def method_definer_in_mro(
+    record: RecordInfo, method: str,
+    resolve: 'Callable[[TpyType], RecordInfo | None]', *, own: bool = True,
+) -> 'tuple[TpyType | None, RecordInfo] | None':
+    """`TypeRegistry.mro_method_definer`, each MRO entry resolved to its
+    record by `resolve`: for a caller holding no registry."""
+    if own and record.get_method_overloads(method):
+        return None, record
+    for anc_type in record.mro_ancestors:
+        anc = resolve(anc_type)
+        if anc is not None and anc.get_method_overloads(method):
+            return anc_type, anc
+    return None
 
 
 class TypeRegistry:
@@ -11251,12 +11406,8 @@ class TypeRegistry:
         off, else the first ancestor in its MRO, with its MRO entry --
         inherited methods do not count, matching Python's `__dict__` walk.
         None when no class does."""
-        if own and record.get_method_overloads(method):
-            return None, record
-        for anc_type, anc in self.iter_mro_entries(record):
-            if anc.get_method_overloads(method):
-                return anc_type, anc
-        return None
+        return method_definer_in_mro(record, method,
+                                     self.get_record_for_type, own=own)
 
     def answers_str_or_repr(self, record: RecordInfo) -> bool:
         """Whether the `__str__` or `__repr__` the MRO resolves for `record`

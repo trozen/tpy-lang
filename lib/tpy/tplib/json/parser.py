@@ -35,6 +35,7 @@ class JsonError(Exception, ReturnException):
         # CPython keeps the message only in `args`; `describe()` reads the attribute.
         self.message = message
 
+    @readonly
     def describe(self, data: str) -> str:
         """Format error with context from the input string.
 
@@ -90,6 +91,7 @@ class JsonReader:
         self._pos = 0
         self._len = len(data)
 
+    @readonly
     def position(self) -> int32:
         """Current byte offset into the input. Used for error reporting."""
         return self._pos
@@ -377,6 +379,7 @@ class JsonReader:
         return self._unescape(start, end)
 
     @error_return(JsonError)
+    @readonly
     def _unescape(self, start: int32, end: int32) -> str:
         result = ""
         i = start
@@ -435,6 +438,7 @@ class JsonReader:
         return result
 
     @error_return(JsonError)
+    @readonly
     def _parse_hex4(self, pos: int32) -> int32:
         result: int32 = 0
         i: int32 = 0

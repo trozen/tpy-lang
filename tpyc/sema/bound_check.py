@@ -73,6 +73,7 @@ def raise_if_class_param_bound_violated(
     if violation is None:
         return
     raise error_fn(bound_violation_text(method_info.name, violation,
+                                        protocols,
                                         builtin_owner=builtin_owner),
                    loc_node)
 
@@ -86,15 +87,19 @@ def builtin_owned(method_info: FunctionInfo,
 
 
 def bound_violation_text(method_name: str,
-                         violation: tuple[str, TpyType, TpyType], *,
+                         violation: tuple[str, TpyType, TpyType],
+                         protocols: 'ProtocolChecker', *,
                          builtin_owner: bool = False) -> str:
-    """The one bound-violation diagnostic. A builtin type's stub names its
-    type parameters for itself (`list[T]`), not for the user, so its
-    parameter goes unnamed."""
+    """The one bound-violation diagnostic, naming the member to declare
+    when only an undeclared readonly stands in the way, as a function's
+    bound does (`ProtocolChecker.readonly_bound_hint`). A builtin type's
+    stub names its type parameters for itself (`list[T]`), not for the
+    user, so its parameter goes unnamed."""
     tp, bound, concrete = violation
     subject = "its type argument" if builtin_owner else f"type parameter '{tp}'"
     return (f"Method '{method_name}' requires {subject} to satisfy "
-            f"'{bound}', but '{concrete}' does not conform")
+            f"'{bound}', but '{concrete}' does not conform"
+            f"{protocols.readonly_bound_hint(concrete, bound)}")
 
 
 def validate_type_param_bounds(
@@ -119,6 +124,7 @@ def type_param_bound_error(
     func_name: str,
     protocols: 'ProtocolChecker',
     detail: str = "",
+    *, remedy: bool = True,
 ) -> str | None:
     """Why a resolved type arg breaks its type parameter's bound, or None.
 
@@ -128,19 +134,34 @@ def type_param_bound_error(
 
     `detail` is appended to the message by a call site whose type args are
     INFERRED from the argument slots, where the reason the bound has to hold is
-    not obvious from the source.
+    not obvious from the source. `remedy`: name the declaration to edit
+    where a plain member fills a `@readonly` requirement.
     """
+    missed = first_bound_miss(type_subst, bounds, protocols)
+    if missed is None:
+        return None
+    param_name, type_arg = missed
+    bound = protocols.substituted_bound(bounds[param_name], type_subst)
+    return (
+        f"Type argument '{type_arg}' does not satisfy bound '{bound}' "
+        f"for type parameter '{param_name}' of '{func_name}'"
+        f"{protocols.readonly_bound_hint(type_arg, bound, remedy=remedy)}"
+        f"{detail}"
+        f"{_send_sync_bound_detail(bound, unwrap_own(type_arg))}")
+
+
+def first_bound_miss(
+    type_subst: dict[str, TpyType],
+    bounds: dict[str, TpyType],
+    protocols: 'ProtocolChecker',
+) -> tuple[str, TpyType] | None:
+    """The first (type parameter, type argument) of `type_subst` that
+    breaks its bound, or None: `type_param_bound_error`'s question, for a
+    caller that asks it without wording a refusal."""
     for param_name, type_arg in type_subst.items():
-        if param_name in bounds:
-            if not protocols.satisfies_bound(type_arg, bounds[param_name],
-                                             type_subst):
-                bound = protocols.substituted_bound(bounds[param_name],
-                                                    type_subst)
-                return (
-                    f"Type argument '{type_arg}' does not satisfy bound '{bound}' "
-                    f"for type parameter '{param_name}' of '{func_name}'"
-                    f"{detail}"
-                    f"{_send_sync_bound_detail(bound, unwrap_own(type_arg))}")
+        if param_name in bounds and not protocols.satisfies_bound(
+                type_arg, bounds[param_name], type_subst):
+            return param_name, type_arg
     return None
 
 

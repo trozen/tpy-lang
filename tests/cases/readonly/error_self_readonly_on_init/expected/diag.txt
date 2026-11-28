@@ -1,0 +1,1 @@
+main.py:11: error: readonly[Self] is not allowed on '__init__'

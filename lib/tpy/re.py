@@ -79,6 +79,7 @@ class _OwnedMatchData:
         self._p = p
     def __del__(self) -> None:
         pcre2.match_data_free(self._p)
+    @readonly
     def get(self) -> Ptr[pcre2.MatchData]:
         return self._p
 
@@ -132,6 +133,7 @@ class _OwnedCode:
         self._p = _OwnedCode._compile(pattern, flags)
     def __del__(self) -> None:
         pcre2.code_free(self._p)
+    @readonly
     def get(self) -> Ptr[pcre2.Code]:
         return self._p
 
@@ -157,6 +159,7 @@ class _OwnedMatchContext:
         self._p = pcre2.match_context_create(None)
     def __del__(self) -> None:
         pcre2.match_context_free(self._p)
+    @readonly
     def get(self) -> Ptr[pcre2.MatchContext]:
         return self._p
 
@@ -221,10 +224,12 @@ class Match:
         self._subject = subject
         self._ngroups = ngroups
 
+    @readonly
     def _ovec_load(self, i: uint32) -> uint64:
         ovec = pcre2.get_ovector_pointer(self._md.get())
         return unsafe_load(ovec, i)
 
+    @readonly
     def span(self, group: int32 = 0) -> tuple[int32, int32]:
         """(start, end) byte offsets of `group` in the subject. (-1, -1)
         means the group did not participate.
@@ -241,17 +246,21 @@ class Match:
             return (0, 0)
         return (int32.wrap(start), int32.wrap(end))
 
+    @readonly
     def start(self, group: int32 = 0) -> int32:
         return self.span(group)[0]
 
+    @readonly
     def end(self, group: int32 = 0) -> int32:
         return self.span(group)[1]
 
+    @readonly
     def group(self, i: int32 = 0) -> str:
         """Substring of the subject for `group` (0 = full match)."""
         s, e = self.span(i)
         return self._subject[s:e]
 
+    @readonly
     def groups(self) -> Own[list[str]]:
         """All capture groups as a list (excluding group 0).
 
@@ -287,6 +296,7 @@ class Pattern:
         self.pattern = pattern
         self.flags = flags
 
+    @readonly
     def _do_match(self, subject: str, start_offset: uint64,
                   opts: uint32) -> Optional[Own[Match]]:
         md_raw = pcre2.match_data_create_from_pattern(self._code.get(), None)
@@ -302,16 +312,20 @@ class Pattern:
             raise error(_pcre2_error_msg(rc))   # same
         return Match(md, subject, rc)           # md moves into the Match
 
+    @readonly
     def search(self, subject: str) -> Optional[Own[Match]]:
         return self._do_match(subject, 0, 0)
 
+    @readonly
     def match(self, subject: str) -> Optional[Own[Match]]:
         return self._do_match(subject, 0, pcre2.PCRE2_ANCHORED)
 
+    @readonly
     def fullmatch(self, subject: str) -> Optional[Own[Match]]:
         return self._do_match(subject, 0,
                               pcre2.PCRE2_ANCHORED | pcre2.PCRE2_ENDANCHORED)
 
+    @readonly
     def finditer(self, subject: str) -> Iterator[Own[Match]]:
         """All non-overlapping matches, yielded lazily (like CPython).
 
@@ -344,6 +358,7 @@ class Pattern:
             else:
                 offset = mend
 
+    @readonly
     def findall(self, subject: str) -> Own[list[str]]:
         """All non-overlapping match strings (group 0).
 
@@ -356,6 +371,7 @@ class Pattern:
             out.append(m.group(int32(0)))
         return out
 
+    @readonly
     def _substitute(self, repl: str, subject: str, opts: uint32,
                     md: Ptr[pcre2.MatchData]) -> str:
         """One pcre2_substitute call (plus the buffer-resize retry).
@@ -398,6 +414,7 @@ class Pattern:
             raise error(_pcre2_error_msg(rc))
         return unsafe_str_from_buf(unsafe_cast(outbuf.ptr()), outlen)
 
+    @readonly
     def sub(self, repl: str, subject: str, count: int32 = 0) -> str:
         """Replace matches of the pattern in `subject` with `repl`.
         PCRE2-native backref syntax: $1..$9, ${name}. `count` limits the
@@ -458,6 +475,7 @@ class Pattern:
             remaining -= 1
         return result      # md drops at end of scope
 
+    @readonly
     def split(self, subject: str, maxsplit: int32 = 0) -> Own[list[str]]:
         """Split `subject` at each match. `maxsplit=0` means no limit.
 

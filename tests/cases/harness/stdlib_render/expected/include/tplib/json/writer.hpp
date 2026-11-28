@@ -82,6 +82,7 @@ struct JsonWriter {
     // def write_null(self) -> None:
     void write_null();
 
+    // @readonly
     // def finish(self) -> String:
     ::tpy::String finish() const;
 
@@ -349,6 +350,7 @@ inline void JsonWriter::write_null() {
     this->_needs_comma = true;
 }
 
+// @readonly
 // def finish(self) -> String:
 //     return self._buf
 inline ::tpy::String JsonWriter::finish() const {

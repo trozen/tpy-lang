@@ -1,8 +1,8 @@
-# A method that returns its `Ptr` field's pointee is const, so a READONLY
-# receiver can call it and write through the result: readonly does not reach
+# A @readonly method that returns its `Ptr` field's pointee lets a READONLY
+# receiver call it and write through the result: readonly does not reach
 # through a pointer. Returning self's own storage stays non-const. The methods
-# live in `holder.py` because a same-module readonly receiver cannot call an
-# inferred-const method yet (BUGS.md#inferred-const-invisible-to-readonly-receiver).
+# live in `holder.py`, another module: the declaration decides in either
+# layout.
 from tpy import Ptr, readonly
 from holder import A, Holder, M
 

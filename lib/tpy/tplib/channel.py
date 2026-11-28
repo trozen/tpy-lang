@@ -19,7 +19,7 @@ See docs/CHANNEL_DESIGN.md.
 """
 from __future__ import annotations
 from typing import Iterator
-from tpy import Own, int32, uint32, nocopy, Send
+from tpy import Own, int32, uint32, nocopy, readonly, Send
 from tpy.mem import UninitHeapStorage
 from tpy.sync import Mutex, Condvar
 from tplib.arc import Arc
@@ -59,9 +59,11 @@ class _Buf[T: Send]:
             self._buf.take((self._head + i) % self._cap)
             i += 1
 
+    @readonly
     def _is_full(self) -> bool:
         return self._count >= self._cap
 
+    @readonly
     def _is_empty(self) -> bool:
         return self._count == 0
 
@@ -121,6 +123,7 @@ class Sender[T: Send]:
             g.get()._senders += 1
         return Sender[T](self._chan.clone())
 
+    @readonly
     def send(self, value: Own[T]) -> None:
         c = self._chan.get()
         with c._buf.lock() as g:
@@ -131,6 +134,7 @@ class Sender[T: Send]:
             g.get()._push(value)
         c._not_empty.notify_one()
 
+    @readonly
     def close(self) -> None:
         c = self._chan.get()
         with c._buf.lock() as g:
@@ -158,6 +162,7 @@ class Receiver[T: Send]:
             g.get()._closed = True
         c._not_full.notify_all()
 
+    @readonly
     def recv(self) -> Own[T]:
         c = self._chan.get()
         with c._buf.lock() as g:
@@ -169,6 +174,7 @@ class Receiver[T: Send]:
         c._not_full.notify_one()
         return value
 
+    @readonly
     def __iter__(self) -> Iterator[Own[T]]:
         while True:
             try:

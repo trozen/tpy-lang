@@ -83,7 +83,7 @@
 from __future__ import annotations
 __tpy__ = {"cpp_namespace": "tpystd::tplib::requests"}
 from typing import Final, Iterator
-from tpy import int32, Own, String
+from tpy import int32, Own, String, readonly
 from tpy.version import version_info as _tpy_version_info
 from tplib import Box
 from http.client import HTTPConnection, HTTPSConnection, HTTPResponse, _Connection
@@ -192,24 +192,28 @@ class CaseInsensitiveDict:
     def __len__(self) -> int32:
         return len(self._store)
 
+    @readonly
     def get(self, key: str, default: str | None = None) -> str | None:
         lk = key.lower()
         if lk in self._store:
             return self._store[lk][1]
         return default
 
+    @readonly
     def keys(self) -> Own[list[str]]:
         out: list[str] = []
         for lk in self._store:
             out.append(self._store[lk][0])
         return out
 
+    @readonly
     def values(self) -> Own[list[str]]:
         out: list[str] = []
         for lk in self._store:
             out.append(self._store[lk][1])
         return out
 
+    @readonly
     def items(self) -> Own[list[tuple[str, str]]]:
         out: list[tuple[str, str]] = []
         for lk in self._store:
@@ -217,6 +221,7 @@ class CaseInsensitiveDict:
             out.append((pair[0], pair[1]))
         return out
 
+    @readonly
     def __iter__(self) -> Iterator[str]:
         # Yields the original-cased header names (last-set casing wins). A
         # generator method, so `for k in headers` needs no separate iterator.
@@ -228,6 +233,7 @@ class CaseInsensitiveDict:
             pair = other._store[lk]
             self[pair[0]] = pair[1]
 
+    @readonly
     def copy(self) -> Own[CaseInsensitiveDict]:
         out = CaseInsensitiveDict()
         for lk in self._store:
@@ -350,10 +356,12 @@ class Cookie:
         self.deleted = deleted
         self.expires_at = expires_at
 
+    @readonly
     def copy(self) -> Own[Cookie]:
         return Cookie(self.name, self.value, self.domain, self.path,
                       self.secure, self.deleted, self.expires_at)
 
+    @readonly
     def matches(self, host: str, path: str, is_https: bool, now: float) -> bool:
         if self.deleted:
             return False
@@ -370,6 +378,7 @@ class Cookie:
             return host == d[1:] or host.endswith(d)
         return host == d
 
+    @readonly
     def pair(self) -> str:
         return self.name + "=" + self.value
 
@@ -414,11 +423,13 @@ class CookieJar:
                 n += 1
         return n
 
+    @readonly
     def get(self, name: str, default: str | None = None) -> str | None:
         if name in self._store and not self._store[name].deleted:
             return self._store[name].value
         return default
 
+    @readonly
     def keys(self) -> Own[list[str]]:
         out: list[str] = []
         for name in self._store:
@@ -426,6 +437,7 @@ class CookieJar:
                 out.append(name)
         return out
 
+    @readonly
     def items(self) -> Own[list[tuple[str, str]]]:
         out: list[tuple[str, str]] = []
         for name in self._store:
@@ -433,6 +445,7 @@ class CookieJar:
                 out.append((name, self._store[name].value))
         return out
 
+    @readonly
     def __iter__(self) -> Iterator[str]:
         # Deleted markers are tombstones, invisible through every accessor
         # (get / in / keys / items) -- iteration must hide them too.
@@ -456,6 +469,7 @@ class CookieJar:
     def clear(self) -> None:
         self._store.clear()
 
+    @readonly
     def header_for(self, host: str, path: str, is_https: bool,
                    now: float) -> str:
         # The `Cookie:` request-header value for a target: every matching,
@@ -621,12 +635,14 @@ class Response:
     def text(self) -> str:
         return self.content.decode()
 
+    @readonly
     def json(self) -> Own[JsonValue]:
         # `from json import JsonValue` (not qualified json.JsonValue): the
         # qualified alias in a return annotation fails to match loads's own
         # return form across the module boundary.
         return loads(self.content.decode())
 
+    @readonly
     def raise_for_status(self) -> None:
         if self.status_code >= 400:
             raise HTTPError(str(self.status_code) + " " + self.reason
@@ -1205,6 +1221,7 @@ class Session:
         self._pool = {}
         self.max_redirects = 30
 
+    @readonly
     def _merge_headers(self, headers: dict[str, str] | None) -> Own[dict[str, str]]:
         out: dict[str, str] = {}
         for kv in self.headers.items():
@@ -1214,6 +1231,7 @@ class Session:
                 out[kv[0]] = kv[1]
         return out
 
+    @readonly
     def _merge_params(self, params: dict[str, str] | None) -> Own[dict[str, str]]:
         out: dict[str, str] = {}
         for kv in self.params.items():

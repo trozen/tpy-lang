@@ -367,6 +367,7 @@ void HTTPResponse::_init_framing() {
     }
 }
 
+// @readonly
 // def _check_close(self) -> bool:
 //     # CPython HTTPResponse._check_close (substring match on the Connection
 //     # header, like CPython), minus the HTTP/1.0 Proxy-Connection case, plus
@@ -518,6 +519,7 @@ bool HTTPResponse::_check_close() const {
     return ::tpy::Bytes(result);
 }
 
+// @readonly
 // def getheader(self, name: str, default: str | None = None) -> str | None:
 //     low = name.lower()
 //     result: str = ""

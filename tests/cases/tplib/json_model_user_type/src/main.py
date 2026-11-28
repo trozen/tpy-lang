@@ -1,7 +1,7 @@
 # User-defined types as @model fields via __json_encode__/__json_decode__.
 from __future__ import annotations
-from typing import Optional
-from tpy import int32, Own, error_return
+from typing import Optional, Self
+from tpy import int32, Own, error_return, readonly
 from tplib.json import JsonReader, JsonWriter, JsonError
 from tplib.json.model import model
 
@@ -15,7 +15,7 @@ class Seconds:
     def __eq__(self, other: Seconds) -> bool:
         return self._value == other._value
 
-    def __json_encode__(self, writer: JsonWriter) -> None:
+    def __json_encode__(self: readonly[Self], writer: JsonWriter) -> None:
         writer.write_int32(self._value)
 
     @staticmethod

@@ -1,0 +1,1 @@
+main.py:20: error: Cannot call non-readonly method '__exit__' on readonly reference: 'Guard.__exit__' is not declared readonly -- if it does not write self, annotate 'self: readonly[Self]' (its parameters stay writable)

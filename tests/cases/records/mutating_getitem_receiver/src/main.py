@@ -2,7 +2,7 @@
 # its receiver: whatever only reads through it still takes the receiver mutable.
 import asyncio
 from typing import Callable, Iterator, Protocol
-from tpy import Hashable, Own, copy, dispatch, int32, int64, readonly
+from tpy import Hashable, Own, Span, copy, dispatch, int32, int64, readonly
 
 
 class Counts:
@@ -179,9 +179,12 @@ class Pair:
     def __init__(self) -> None:
         self.xs = [1, 2]
 
-    # Not annotated, but it does not mutate: inferred readonly.
+    # It does not mutate: declared readonly, so a readonly receiver may
+    # iterate it; iter() takes a mutable iterable, so it gets a readonly view.
+    @readonly
     def __iter__(self) -> Iterator[int32]:
-        return iter(self.xs)
+        xs: Span[readonly[int32]] = self.xs
+        return iter(xs)
 
 
 class Lookup(Protocol):

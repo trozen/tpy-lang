@@ -35,7 +35,7 @@ from ..prescan import expr_to_narrowing_key
 from .compatibility import InferredSlot, inferred_receiver
 from .landings import param_boundary
 from ..diagnostics import OPTIONAL_NONE_ACCESS_WARNING, SemanticError
-from ..type_def_registry import is_list, is_set, is_borrowing_view_type, protocol_info_of
+from ..type_def_registry import is_list, is_set, is_borrowing_view_type, protocol_info_of, protocol_mro
 from .bound_check import builtin_owned, raise_if_class_param_bound_violated
 from .arg_binding import (
     ArgBinding, Candidate, CallSource, SlotKind, adopt_temp_call, candidate_of, relayout,
@@ -46,7 +46,7 @@ from .calls import (
     call_shape, resolve_cpp_template_type_params,
     resolve_inferred_type_arg,
 )
-from .bound_check import validate_type_param_bounds
+from .bound_check import first_bound_miss, validate_type_param_bounds
 from .context import (CallOperands, HandleConsumer, ConsumeCause, CompTarget, GenericMethodRoute,
                       PENDING_CONTAINER_TYPES)
 from .overloads import CallShape, operand_param_type
@@ -58,6 +58,8 @@ from .iter_loans import iterated_storage
 from .receiver_calls import (call_mutates_receiver, check_receiver_call_loans,
                              consumer_decides,
                              credit_receiver_mutation, implicit_readonly_result_hint,
+                             readonly_receiver_may_run, readonly_receiver_refusal,
+                             check_readonly_deref_hop,
                              receiver_is_readonly, record_protocol_arg_calls)
 from ..symbol_binding import SymbolBinding, SymbolKind
 
@@ -175,7 +177,7 @@ class MethodAnalyzer:
         if record is None:
             return False
         overloads = record.get_method_overloads(method_name)
-        return bool(overloads) and all(m.is_readonly for m in overloads)
+        return bool(overloads) and all(m.emits_const for m in overloads)
 
     def prepares(self, obj_type: TpyType) -> bool:
         """Whether a call on a receiver of `obj_type` takes a container
@@ -1042,9 +1044,10 @@ class MethodAnalyzer:
                 # needs a mutable one (std::function::operator() is const).
                 if is_readonly_receiver and not expr.is_callable_field:
                     info = expr.resolved_function_info
-                    if info is not None and call_mutates_receiver(info):
+                    if info is not None and not readonly_receiver_may_run(info):
                         raise self.ctx.error(
-                            f"Cannot call non-readonly method '{expr.method}' on readonly reference"
+                            readonly_receiver_refusal(
+                                self.ctx, info, expr.method, expr.obj)
                             + implicit_readonly_result_hint(self.ctx, expr.obj),
                             expr)
                 # Enforce consuming methods: receiver must be a local variable.
@@ -1080,6 +1083,10 @@ class MethodAnalyzer:
                         credit()
                 return result
 
+            if is_readonly_receiver:
+                check_readonly_deref_hop(
+                    self.ctx, self.type_ops.deref_method(current_type, True),
+                    expr.obj if deref_depth == 0 else None, expr)
             deref_target = self.expr.get_deref_target_type(
                 current_type, is_readonly=is_readonly_receiver)
             if deref_target is None:
@@ -1491,7 +1498,7 @@ class MethodAnalyzer:
         # mutate self through a const receiver.
         is_readonly_context = (
             isinstance(self.ctx.func.current_function, TpyFunction)
-            and self.ctx.func.current_function.is_readonly
+            and self.ctx.func.current_function.declared_readonly
         )
         method_info = overloads[0]
         if method_info.is_generic():
@@ -1510,9 +1517,11 @@ class MethodAnalyzer:
             self._settle_base_init_template(fake_expr, type_subst)
 
         resolved_info = fake_expr.resolved_function_info
-        if is_readonly_context and resolved_info is not None and not resolved_info.is_readonly:
+        if (is_readonly_context and resolved_info is not None
+                and not readonly_receiver_may_run(resolved_info)):
             raise self.ctx.error(
-                f"Cannot call non-readonly method '{method_name}' on readonly reference",
+                readonly_receiver_refusal(self.ctx, resolved_info, method_name,
+                                          self_arg),
                 expr)
 
         # Codegen emits Parent::method(args) with args matching
@@ -2018,8 +2027,10 @@ class MethodAnalyzer:
             return None
         if not commit:
             resolved = self._pending_generic_type(info, settled)
-            return resolved if self.calls.construction_bound_error(
-                info.record_info, resolved.name, settled) is None else None
+            record = info.record_info
+            return resolved if first_bound_miss(
+                {p: settled[p] for p in record.type_params},
+                record.type_param_bounds, self.protocols) is None else None
         return self._eagerly_resolve_pending_generic(info)
 
     def _pending_generic_type(self, info: 'PendingGenericInstanceInfo',
@@ -2360,6 +2371,20 @@ class MethodAnalyzer:
                 return msig.is_readonly
         return False
 
+    @staticmethod
+    def _protocol_method_module(protocol: NominalType,
+                                method_name: str) -> str | None:
+        """The module of the protocol along `protocol`'s method resolution
+        order that declares `method_name`."""
+        info = protocol_info_of(protocol)
+        if info is None:
+            return None
+        for owner in (info, *map(protocol_info_of, protocol_mro(info))):
+            if owner is not None and any(m.name == method_name
+                                         for m in owner.methods):
+                return owner.module or "__main__"
+        return None
+
     def _build_protocol_method_info(self, protocol: NominalType, method_name: str,
                                      raw_params: list[tuple[str, TpyType]],
                                      return_type: TpyType,
@@ -2381,9 +2406,10 @@ class MethodAnalyzer:
         return FunctionInfo(
             name=method_name, params=params, return_type=return_type,
             is_method=True,
-            is_readonly=self._is_protocol_method_readonly(protocol, method_name),
+            declared_readonly=self._is_protocol_method_readonly(protocol, method_name),
             cpp_template=cpp_template,
             error_return_type=error_return_type,
+            declaring_module=self._protocol_method_module(protocol, method_name),
         )
 
     def _analyze_protocol_or_bound_method(self, expr: TpyMethodCall, obj_type: TpyType) -> TpyType | None:
@@ -2493,7 +2519,7 @@ class MethodAnalyzer:
         # Check readonly constraint: super() in @readonly method inherits readonly
         is_readonly_context = (
             isinstance(self.ctx.func.current_function, TpyFunction)
-            and self.ctx.func.current_function.is_readonly
+            and self.ctx.func.current_function.declared_readonly
         )
 
         # Look up the method in the parent class.
@@ -2547,9 +2573,11 @@ class MethodAnalyzer:
                 is_readonly_receiver=is_readonly_context)
         if expr.method == "__init__":
             self._settle_base_init_template(expr, type_subst)
-        if is_readonly_context and not expr.resolved_function_info.is_readonly:
+        if (is_readonly_context
+                and not readonly_receiver_may_run(expr.resolved_function_info)):
             raise self.ctx.error(
-                f"Cannot call non-readonly method '{expr.method}' on readonly reference",
+                readonly_receiver_refusal(self.ctx, expr.resolved_function_info,
+                                          expr.method, receiver),
                 expr)
         return return_type
 

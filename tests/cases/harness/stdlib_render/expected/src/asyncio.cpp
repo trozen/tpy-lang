@@ -798,6 +798,7 @@ __coro_start_server start_server(std::function<std::unique_ptr<::tpystd::coro::C
 }
 
 
+// @readonly
 // async def wait_closed(self) -> None:
 //     # close() already shut the socket down synchronously; nothing to
 //     # await. Present for CPython-shape `close(); await wait_closed()`.
@@ -869,6 +870,7 @@ __coro_start_server start_server(std::function<std::unique_ptr<::tpystd::coro::C
 }
 
 
+// @readonly
 // async def wait_closed(self) -> None:
 //     # No-op (v1): returns immediately. Unlike CPython it does NOT wait for
 //     # in-flight handler tasks to drain -- the canonical `close(); await

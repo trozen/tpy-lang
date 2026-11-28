@@ -5,6 +5,7 @@
 
 namespace tpystd::tplib::requests {
 
+// @readonly
 // def __iter__(self) -> Iterator[str]:
 //     # Yields the original-cased header names (last-set casing wins). A
 //     # generator method, so `for k in headers` needs no separate iterator.
@@ -35,6 +36,7 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_CaseInsensitiveDic
     __builtin_unreachable();
 }
 
+// @readonly
 // def __iter__(self) -> Iterator[str]:
 //     # Deleted markers are tombstones, invisible through every accessor
 //     # (get / in / keys / items) -- iteration must hide them too.

@@ -78,6 +78,7 @@ struct FixStr {
     // def __str__(self) -> StrView:
     std::string_view __str__() const;
 
+    // @readonly
     // def __iter__(self) -> Own[FixStrIter]:
     FixStrIter __iter__() const;
 
@@ -233,6 +234,7 @@ inline std::string_view FixStr<N>::__str__() const {
     return std::string_view(this->_storage.ptr(), ::tpy::int_cast_check<uint32_t>(this->_size));
 }
 
+// @readonly
 // def __iter__(self) -> Own[FixStrIter]:
 //     return FixStrIter(self._storage.ptr(), self._size)
 template<std::size_t N>

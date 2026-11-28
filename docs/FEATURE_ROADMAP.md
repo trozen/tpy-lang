@@ -1576,9 +1576,11 @@ invalidations).
 
 **Current state**: Done. `tpyc/sema/mutation_propagation.py::infer_method_const`
 runs in Phase 2 (call-graph fixpoint) and back-propagates const inference: any
-method with `self_mutated=False` (Phase 1 + Phase 2 facts) gets `is_readonly=True`
-implicitly, reusing all existing readonly checks (codegen `const`, receiver
-enforcement, protocol conformance). Excluded: staticmethods, consuming methods
+method with `self_mutated=False` (Phase 1 + Phase 2 facts) gets `emits_const=True`:
+the C++ member is `const`, and nothing else reads it -- receiver enforcement,
+protocol conformance and overload selection read the declaration
+(`declared_readonly`), so the inferred const is an optimization only, the
+same in one module and across several. Excluded: staticmethods, consuming methods
 (`Own[Self]` receiver), explicit `@readonly` (already set), `auto_readonly` mutable
 clones, constructors / in-place operators (`_NEVER_INFER_CONST`), and methods
 that return a borrow from self's mutable storage (would silently change `T&`

@@ -57,6 +57,7 @@ struct JsonError : ::tpy::ReturnException {
     // def __init__(self, message: str = "", pos: int32 = -1) -> None:
     explicit JsonError(std::string_view message = "", int32_t pos = -1);
 
+    // @readonly
     // def describe(self, data: str) -> str:
     std::string describe(std::string_view data) const;
 
@@ -82,6 +83,7 @@ struct JsonReader {
     JsonReader() = default;
     explicit JsonReader(std::string_view data);
 
+    // @readonly
     // def position(self) -> int32:
     int32_t position() const;
 
@@ -169,10 +171,12 @@ struct JsonReader {
     std::expected<std::string, JsonError> _read_raw_str();
 
     // @error_return(JsonError)
+    // @readonly
     // def _unescape(self, start: int32, end: int32) -> str:
     std::expected<std::string, JsonError> _unescape(int32_t start, int32_t end) const;
 
     // @error_return(JsonError)
+    // @readonly
     // def _parse_hex4(self, pos: int32) -> int32:
     std::expected<int32_t, JsonError> _parse_hex4(int32_t pos) const;
 
@@ -208,6 +212,7 @@ inline JsonReader::JsonReader(std::string_view data)
       _pos(0),
       _len(::tpy::__len__(data)) {}
 
+// @readonly
 // def position(self) -> int32:
 //     """Current byte offset into the input. Used for error reporting."""
 //     return self._pos

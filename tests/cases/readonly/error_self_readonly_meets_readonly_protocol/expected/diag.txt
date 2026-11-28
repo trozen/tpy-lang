@@ -1,0 +1,1 @@
+main.py:33: error: Type Fill does not conform to protocol Reader in argument 'r': 'Fill.fetch' takes only its receiver readonly, where the @readonly 'fetch' of 'Reader' promises every operand unwritten -- declare its parameters readonly

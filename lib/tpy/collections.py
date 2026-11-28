@@ -18,7 +18,7 @@
 #
 __tpy__ = {"cpp_namespace": "tpystd::collections"}
 from typing import Iterable
-from tpy import Own, int32, Hashable, copy, own_iter
+from tpy import Own, int32, Hashable, copy, own_iter, readonly
 
 
 class Counter[T: Hashable]:
@@ -43,12 +43,14 @@ class Counter[T: Hashable]:
     def __contains__(self, key: T) -> bool:
         return key in self._data
 
+    @readonly
     def total(self) -> int:
         s = 0
         for k in self._data:
             s = s + self._data[k]
         return s
 
+    @readonly
     def most_common(self, n: int32) -> Own[list[tuple[T, int]]]:
         pairs: list[tuple[T, int]] = []
         for k in self._data:

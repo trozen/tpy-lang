@@ -167,6 +167,7 @@ class Scale:
     def __init__(self, k: int64) -> None:
         self.k = k
 
+    @readonly
     def __call__(self, x: int32) -> int64:
         return x * self.k
 
@@ -307,7 +308,7 @@ def ro_offset(o: readonly[Offset]) -> int64:
 
 
 def ro_scale(o: readonly[Scale]) -> int64:
-    # An undecorated __call__ inferred readonly runs on a readonly object.
+    # A @readonly __call__ declared on the class runs on a readonly object.
     return call32(o, 5)  # tpyc: ok
 
 

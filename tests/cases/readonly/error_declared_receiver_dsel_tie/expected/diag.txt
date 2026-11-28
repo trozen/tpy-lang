@@ -1,0 +1,3 @@
+main.py:41: error: Ambiguous overload for 'outer': multiple candidates match equally:
+  outer(Fn[[int32], int32], int32)
+  outer(Fn[[float], int32], int32)

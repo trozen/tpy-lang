@@ -1,1 +1,1 @@
-main.py:16: error: Cannot call non-readonly method 'set' on readonly reference
+main.py:16: error: Cannot call non-readonly method 'set' on readonly reference: library method 'MutexGuard.set' is not declared readonly -- call it on a mutable value

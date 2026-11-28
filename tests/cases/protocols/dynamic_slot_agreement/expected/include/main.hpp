@@ -1002,6 +1002,7 @@ struct Concave : Convex {
 
     using Convex::Convex;
 
+    // @readonly
     // def focus(self, ray: readonly[Ray]) -> float:  # tpyc: ok
     double focus(const Ray& ray) const override;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Concave";
@@ -1731,6 +1732,7 @@ inline double Bent::reflect(Ray& ray) {
     return ray.d;
 }
 
+// @readonly
 // def focus(self, ray: readonly[Ray]) -> float:  # tpyc: ok
 //     return ray.d - self.k
 inline double Concave::focus(const Ray& ray) const {

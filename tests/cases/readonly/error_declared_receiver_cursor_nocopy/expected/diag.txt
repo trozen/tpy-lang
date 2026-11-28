@@ -1,0 +1,1 @@
+main.py:35: error: cannot copy non-copyable type 'Cell' into the result of 'max(...)' -- if iterating writes nothing of the receiver, declare 'PlainBag.__iter__' @readonly to lend the element

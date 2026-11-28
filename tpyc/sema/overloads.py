@@ -1236,7 +1236,7 @@ def rank_overload_candidates(
     mutable receiver the mutating variants are ranked first, both stages,
     and the readonly ones only when none of them applies. A tie among the
     variants ranked together stays ambiguous."""
-    declared = [declared_readonly(c.overload) for c in candidates]
+    declared = [c.overload.declared_readonly for c in candidates]
     split = readonly_receiver is not None and len(set(declared)) > 1
     if not split:
         return _rank_stages(candidates, ranking)
@@ -1253,20 +1253,13 @@ def rank_overload_candidates(
     return OverloadPick(None)
 
 
-def declared_readonly(fi: FunctionInfo) -> bool:
-    """Whether variant `fi` is readonly by declaration (`@readonly`, a
-    dunder's default, an `@auto_readonly` clone) -- never by the const
-    inference, which a call may be analyzed before or after."""
-    return fi.is_readonly and not fi.readonly_inferred
-
-
 def _receiver_ranked(rank: tuple, cand: OverloadCandidate,
                      readonly_tiebreak: bool) -> tuple:
     """`rank`, with a readonly variant ahead in a tie when
     ``readonly_tiebreak``."""
     if not readonly_tiebreak:
         return rank
-    return (*rank, not declared_readonly(cand.overload))
+    return (*rank, not cand.overload.declared_readonly)
 
 
 def _rank_stages(
@@ -1403,8 +1396,8 @@ def pins_const_receiver(winner: FunctionInfo, overloads: list[FunctionInfo],
     its clone family only (`variant_cpp_name`), a native one with the
     variants bound to the same C++ symbol (`cpp_overload_name`)."""
     name = cpp_overload_name(winner)
-    return (winner.is_readonly and not readonly_receiver
-            and any(not m.is_readonly
+    return (winner.emits_const and not readonly_receiver
+            and any(not m.emits_const
                     and (name is None or cpp_overload_name(m) in (name, None))
                     for m in overloads))
 

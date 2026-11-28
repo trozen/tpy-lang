@@ -24,7 +24,7 @@
 __tpy__ = {"cpp_namespace": "tpystd::io"}
 from typing import Final, Iterator, Protocol
 from tpy import (
-    int32, int64, Own, nocopy, dynamic,
+    int32, int64, Own, nocopy, dynamic, readonly,
     Writable, Readable, BinaryWritable, BinaryReadable,
     Seekable, Closable,
 )
@@ -161,6 +161,7 @@ class StringIO(Writable, Readable, Seekable, Closable):
             return self._chunks[0]
         return "".join(self._chunks)
 
+    @readonly
     def tell(self) -> int32:
         self._check_open()
         return self._pos
@@ -200,6 +201,7 @@ class StringIO(Writable, Readable, Seekable, Closable):
             self._pos = n
         return n
 
+    @readonly
     def flush(self) -> None:
         self._check_open()
 
@@ -213,14 +215,17 @@ class StringIO(Writable, Readable, Seekable, Closable):
     def closed(self) -> bool:
         return self._closed
 
+    @readonly
     def readable(self) -> bool:
         self._check_open()
         return True
 
+    @readonly
     def writable(self) -> bool:
         self._check_open()
         return True
 
+    @readonly
     def seekable(self) -> bool:
         self._check_open()
         return True
@@ -241,6 +246,7 @@ class StringIO(Writable, Readable, Seekable, Closable):
             # robust against hand-edited state.
             self._chunks = [""]
 
+    @readonly
     def _check_open(self) -> None:
         if self._closed:
             # CPython StringIO drops the trailing period; BytesIO keeps it.
@@ -350,6 +356,7 @@ class BytesIO(BinaryWritable, BinaryReadable, Seekable, Closable):
             return self._chunks[0]
         return b"".join(self._chunks)
 
+    @readonly
     def tell(self) -> int32:
         self._check_open()
         return self._pos
@@ -387,6 +394,7 @@ class BytesIO(BinaryWritable, BinaryReadable, Seekable, Closable):
             self._pos = n
         return n
 
+    @readonly
     def flush(self) -> None:
         self._check_open()
 
@@ -400,14 +408,17 @@ class BytesIO(BinaryWritable, BinaryReadable, Seekable, Closable):
     def closed(self) -> bool:
         return self._closed
 
+    @readonly
     def readable(self) -> bool:
         self._check_open()
         return True
 
+    @readonly
     def writable(self) -> bool:
         self._check_open()
         return True
 
+    @readonly
     def seekable(self) -> bool:
         self._check_open()
         return True
@@ -424,6 +435,7 @@ class BytesIO(BinaryWritable, BinaryReadable, Seekable, Closable):
         elif len(self._chunks) == 0 and self._total > 0:
             self._chunks = [b""]
 
+    @readonly
     def _check_open(self) -> None:
         if self._closed:
             raise ValueError("I/O operation on closed file.")
@@ -531,6 +543,7 @@ class FileIO:
         except OSError:
             pass
 
+    @readonly
     def read(self, size: int32 = -1) -> bytes:
         self._check_open()
         if not self._readable:
@@ -543,6 +556,7 @@ class FileIO:
             return b""
         return self._os_read(int64(size))
 
+    @readonly
     def write(self, data: bytes) -> int32:
         self._check_open()
         if not self._writable:
@@ -555,13 +569,16 @@ class FileIO:
     # can change it, and a wait in front of a non-blocking call would turn
     # its BlockingIOError into a hang. `deliverable()` first, so a thread no
     # Ctrl-C reaches pays nothing.
+    @readonly
     def _waits_for_interrupt(self) -> bool:
         return (self._interruptible and _interrupt.deliverable()
                 and os.get_blocking(self._fd))
 
+    @readonly
     def flush(self) -> None:
         self._check_open()
 
+    @readonly
     def _readall(self) -> bytes:
         # Join once at the end: appending each chunk would copy the whole
         # result per chunk.
@@ -573,6 +590,7 @@ class FileIO:
             chunks.append(chunk)
         return b"".join(chunks)
 
+    @readonly
     def _os_read(self, n: int64) -> bytes:
         if self._waits_for_interrupt():
             _interrupt.before_read(int32(self._fd))
@@ -585,14 +603,17 @@ class FileIO:
             # socket.timeout, i.e. TimeoutError("timed out").
             raise TimeoutError("timed out")
 
+    @readonly
     def readable(self) -> bool:
         self._check_open()
         return self._readable
 
+    @readonly
     def writable(self) -> bool:
         self._check_open()
         return self._writable
 
+    @readonly
     def fileno(self) -> int64:
         self._check_open()
         return self._fd
@@ -618,6 +639,7 @@ class FileIO:
     def __exit__(self, exc_type, exc_val, exc_tb) -> None:
         self.close()
 
+    @readonly
     def _check_open(self) -> None:
         if self._closed:
             raise ValueError("I/O operation on closed file")
@@ -666,9 +688,11 @@ class BufferedReader(BinaryReadable, Closable):
         if buffer_size <= 0:
             raise ValueError("buffer size must be strictly positive")
 
+    @readonly
     def _available(self) -> int32:
         return len(self._buf) - self._pos
 
+    @readonly
     def _newline_at(self) -> int32:
         # Index of the first unread `\n`, relative to `_pos`; -1 if none.
         # bytes.find takes no start argument (BUGS.md#str-search-start-end-args),
@@ -752,6 +776,7 @@ class BufferedReader(BinaryReadable, Closable):
                 return
             yield line
 
+    @readonly
     def readable(self) -> bool:
         # CPython asks the raw stream, whose closed check has no period.
         if self._closed:
@@ -775,6 +800,7 @@ class BufferedReader(BinaryReadable, Closable):
     def __exit__(self, exc_type, exc_val, exc_tb) -> None:
         self.close()
 
+    @readonly
     def _check_open(self) -> None:
         if self._closed:
             raise ValueError("I/O operation on closed file.")
@@ -868,6 +894,7 @@ class BufferedWriter(BinaryWritable, Closable):
             raise ValueError("flush of closed file")
         self._flush_buffer()
 
+    @readonly
     def writable(self) -> bool:
         # CPython asks the raw stream, whose closed check has no period.
         if self._closed:

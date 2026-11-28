@@ -1,0 +1,1 @@
+main.py:23: error: Cannot call non-readonly method 'step' on readonly reference: 'Box.step' is not declared readonly -- if it does not write self, mark it '@readonly', or annotate 'self: readonly[Self]' if it writes only through its parameters

@@ -2,7 +2,7 @@
 # A leaf module (imports only os._native) so both os/__init__ and os/path can
 # read `environ` without an os <-> os.path cycle. Internal: import via `os`.
 from typing import Iterator
-from tpy import int32, Own
+from tpy import int32, Own, readonly
 from ._native import (
     environ_keys, env_get, setenv as _setenv, unsetenv as _unsetenv,
 )
@@ -51,18 +51,21 @@ class _Environ:
     # that the wrapper return type can't name. Iteration is identical; what is
     # lost is live reflection and set ops (uncommon for os.environ, itself a
     # snapshot). See STDLIB_ROADMAP.md.
+    @readonly
     def keys(self) -> Own[list[str]]:
         out: list[str] = []
         for k in self._data:
             out.append(k)
         return out
 
+    @readonly
     def values(self) -> Own[list[str]]:
         out: list[str] = []
         for k in self._data:
             out.append(self._data[k])
         return out
 
+    @readonly
     def items(self) -> Own[list[tuple[str, str]]]:
         out: list[tuple[str, str]] = []
         for k in self._data:
@@ -72,6 +75,7 @@ class _Environ:
     # Single method, not the typeshed str / str|None overload pair: an
     # overloaded method on a cross-module-imported type does not resolve (see
     # BUGS.md), and os.environ.get is always called from a downstream module.
+    @readonly
     def get(self, key: str, default: str | None = None) -> str | None:
         if key in self._data:
             return self._data[key]
@@ -110,6 +114,7 @@ class _Environ:
             _unsetenv(k)
         self._data.clear()
 
+    @readonly
     def copy(self) -> Own[dict[str, str]]:
         out: dict[str, str] = {}
         for k in self._data:

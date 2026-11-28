@@ -1,0 +1,157 @@
+main::__tpy_init: uncovered (module initialization)
+main::apply@65:0: uncovered (unsupported parameter type)
+main::ro_scale@69:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::ro_gauge@74:0: covered (storage: no_proof_required), summary: known
+main::ro_probe@79:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+main::select@94:0: uncovered (no body to lower)
+main::select@99:0: uncovered (no body to lower)
+main::select_bound@105:0: uncovered (no body to lower)
+main::select_bound@110:0: uncovered (no body to lower)
+main::tie_pick@129:0: uncovered (no body to lower)
+main::tie_pick@134:0: uncovered (no body to lower)
+main::mutate_after@138:0: covered (storage: no_proof_required), summary: known
+main::main@143:0: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
+main::Bag.total@21:4: covered (storage: no_proof_required), summary: known
+main::Bag.__len__@25:4: covered (storage: no_proof_required), summary: known
+main::Bag.__iter__@31:4: uncovered (unsupported return type)
+main::Base.value@43:4: covered (storage: no_proof_required), summary: known
+main::Child.twice@49:4: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::Scale.__call__@61:4: covered (storage: no_proof_required), summary: known
+main::Plain.read@120:4: covered (storage: no_proof_required), summary: known
+main::Plain.tag@123:4: covered (storage: no_proof_required), summary: known
+main::Bag.__init__@17:4: covered (storage: no_proof_required), summary: known
+main::Base.__init__@39:4: covered (storage: no_proof_required), summary: known
+main::Scale.__init__@57:4: covered (storage: no_proof_required), summary: known
+main::Plain.__init__@117:4: covered (storage: no_proof_required), summary: known
+part_async::__tpy_init: uncovered (module initialization)
+part_async::total@30:0: uncovered (async body)
+part_async::run@37:0: uncovered (async body)
+part_async::main@41:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+part_async::Counter.__anext__@12:4: uncovered (async body)
+part_async::Counts.__aiter__@26:4: covered (storage: no_proof_required), summary: known
+part_async::Counter.__init__@9:4: covered (storage: no_proof_required), summary: known
+part_async::Counts.__init__@22:4: covered (storage: no_proof_required), summary: known
+part_cycle_left::__tpy_init: uncovered (module initialization)
+part_cycle_left::through_right@19:0: covered (storage: no_proof_required), summary: known
+part_cycle_left::Left.fill@15:4: covered (storage: no_proof_required), summary: known
+part_cycle_left::Left.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_cycle_right::__tpy_init: uncovered (module initialization)
+part_cycle_right::through_left@18:0: covered (storage: no_proof_required), summary: known
+part_cycle_right::Right.fill@14:4: covered (storage: no_proof_required), summary: known
+part_cycle_right::Right.__init__@11:4: covered (storage: no_proof_required), summary: known
+part_dunders::__tpy_init: uncovered (module initialization)
+part_dunders::run@62:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
+part_dunders::main@73:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_dunders::Vec.__abs__@13:4: covered (storage: no_proof_required), summary: known
+part_dunders::Adder.__call__@24:4: covered (storage: no_proof_required), summary: known
+part_dunders::Guard.__enter__@33:4: covered (storage: no_proof_required), summary: known
+part_dunders::Guard.__exit__@37:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_dunders::Sized3.__len__@45:4: covered (storage: no_proof_required), summary: known
+part_dunders::Tool.twice@54:4: covered (storage: no_proof_required)
+part_dunders::Tool.eight@58:4: covered (storage: no_proof_required)
+part_dunders::Vec.__init__@9:4: covered (storage: no_proof_required), summary: known
+part_dunders::Adder.__init__@20:4: covered (storage: no_proof_required), summary: known
+part_dunders::Guard.__init__@29:4: covered (storage: no_proof_required), summary: known
+part_dunders::Sized3.__init__@42:4: covered (storage: no_proof_required), summary: known
+part_dunders::Tool.__init__@50:4: covered (storage: no_proof_required), summary: known
+part_self_ro::__tpy_init: uncovered (module initialization)
+part_self_ro::local@37:0: covered (storage: no_proof_required), summary: known
+part_self_ro::imported@41:0: covered (storage: no_proof_required), summary: known
+part_self_ro::stubs@45:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_self_ro::total@57:0: uncovered (unsupported parameter type)
+part_self_ro::dyn_total@75:0: uncovered (unsupported parameter type)
+part_self_ro::fill_ro@113:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+part_self_ro::step_ro@117:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_self_ro::main@121:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+part_self_ro::Src.fill@16:4: covered (storage: no_proof_required), summary: known
+part_self_ro::Src.put@21:4: uncovered (no body to lower)
+part_self_ro::Src.put@23:4: uncovered (no body to lower)
+part_self_ro::Src.peek@28:4: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
+part_self_ro::Src.__getitem__@32:4: covered (storage: no_proof_required), conflicts: alias_obligation, summary: known
+part_self_ro::Ruler.size@69:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_self_ro::Adder.total@80:4: uncovered (unsupported parameter type)
+part_self_ro::Bag.fill@91:4: covered (storage: no_proof_required)
+part_self_ro::Box.step@105:4: uncovered (no body to lower)
+part_self_ro::Box.step@108:4: uncovered (no body to lower)
+part_self_ro::Src.__init__@13:4: covered (storage: no_proof_required), summary: known
+part_self_ro::Point.__init__@52:4: covered (storage: no_proof_required), summary: known
+part_self_ro::Bag.__init__@87:4: covered (storage: no_proof_required), summary: known
+part_self_ro::Box.__init__@98:4: covered (storage: no_proof_required), summary: known
+part_shallow::__tpy_init: uncovered (module initialization)
+part_shallow::run@119:0: uncovered (generic body)
+part_shallow::main@133:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+part_shallow::Whole.touch@51:4: uncovered (unsupported reference parameter passing), summary: opaque (unsupported reference parameter passing)
+part_shallow::Whole.take@56:4: uncovered (unmodeled record), summary: opaque (unmodeled record)
+part_shallow::Whole.fill@61:4: covered (storage: no_proof_required), summary: known
+part_shallow::Whole.maybe@65:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_shallow::Whole.either@69:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_shallow::Whole.unbox@76:4: uncovered (unsupported parameter type)
+part_shallow::Whole.pair@82:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_shallow::ReceiverOnly.touch@90:4: uncovered (unsupported reference parameter passing), summary: opaque (unsupported reference parameter passing)
+part_shallow::ReceiverOnly.take@94:4: uncovered (unmodeled record), summary: opaque (unmodeled record)
+part_shallow::ReceiverOnly.fill@98:4: covered (storage: no_proof_required), summary: known
+part_shallow::ReceiverOnly.maybe@101:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_shallow::ReceiverOnly.either@104:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_shallow::ReceiverOnly.unbox@110:4: uncovered (unsupported parameter type)
+part_shallow::ReceiverOnly.pair@115:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_shallow::Cell.__init__@10:4: covered (storage: no_proof_required), summary: known
+part_shallow::Handle.__init__@17:4: uncovered (missing record layout)
+part_shallow::Whole.__init__@47:4: covered (storage: no_proof_required), summary: known
+part_shallow::ReceiverOnly.__init__@87:4: covered (storage: no_proof_required), summary: known
+part_stdlib::__tpy_init: uncovered (module initialization)
+part_stdlib::show@29:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_stdlib::key@35:0: covered (storage: no_proof_required), summary: known
+part_stdlib::token_key@72:0: covered (storage: no_proof_required), summary: known
+part_stdlib::bag_key@76:0: covered (storage: no_proof_required), summary: known
+part_stdlib::winners@80:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
+part_stdlib::builtins_ro@125:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_stdlib::main@134:0: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
+part_stdlib::Matcher.__len__@15:4: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
+part_stdlib::Box.__deref__@25:4: covered (storage: no_proof_required), summary: known
+part_stdlib::TokenBag.__span__@54:4: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+part_stdlib::TokenBag.__iter__@58:4: uncovered (view of container storage), summary: opaque (view of container storage)
+part_stdlib::OverridingBag.__iter__@68:4: uncovered (view of container storage), summary: opaque (view of container storage)
+part_stdlib::Row.__span__@117:4: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+part_stdlib::Row.__str__@120:4: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_stdlib::Matcher.__init__@11:4: uncovered (member definition: missing constructor definition), summary: opaque (member definition: missing constructor definition)
+part_stdlib::Box.__init__@22:4: covered (storage: no_proof_required), summary: known
+part_stdlib::Token.__init__@43:4: covered (storage: no_proof_required), summary: known
+part_stdlib::TokenBag.__init__@50:4: covered (storage: no_proof_required), summary: known
+part_stdlib::Row.__init__@113:4: covered (storage: no_proof_required), summary: known
+part_unwritten::__tpy_init: uncovered (module initialization)
+part_unwritten::through@83:0: uncovered (unsupported parameter type)
+part_unwritten::generic@89:0: uncovered (generic body)
+part_unwritten::handles@94:0: uncovered (generic body)
+part_unwritten::phantom@99:0: uncovered (generic body)
+part_unwritten::stub@103:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_unwritten::main@107:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_unwritten::Impl.total@55:4: covered (storage: no_proof_required), summary: known
+part_unwritten::Impl.pair@58:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_unwritten::Impl.cell@61:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_unwritten::Impl.peek@65:4: uncovered (unsupported reference parameter passing), summary: opaque (unsupported reference parameter passing)
+part_unwritten::Impl.first@68:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_unwritten::Impl.tagged@71:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_unwritten::Impl.read@76:4: uncovered (no body to lower)
+part_unwritten::Impl.read@76:4#2: uncovered (no body to lower)
+part_unwritten::Impl.read@78:4: uncovered (no body to lower)
+part_unwritten::Cell.__init__@10:4: covered (storage: no_proof_required), summary: known
+part_unwritten::RoHandle.__init__@17:4: uncovered (missing record layout)
+part_unwritten::Tag.__init__@25:4: uncovered (generic constructor)
+part_unwritten::Impl.__init__@52:4: covered (storage: no_proof_required), summary: known
+provider::__tpy_init: uncovered (module initialization)
+provider::Gauge.read@13:4: covered (storage: no_proof_required), summary: known
+provider::Gauge.tag@16:4: covered (storage: no_proof_required), summary: known
+provider::Gauge.bump@19:4: covered (storage: no_proof_required), summary: known
+provider::Meter.fill@30:4: covered (storage: no_proof_required), summary: known
+provider::CellBag.__span__@47:4: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+provider::CellBag.__iter__@52:4: uncovered (view of container storage), summary: opaque (view of container storage)
+provider::PlainBag.__span__@62:4: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+provider::PlainBag.__iter__@66:4: uncovered (view of container storage), summary: opaque (view of container storage)
+provider::Probe.read@79:4: uncovered (no body to lower)
+provider::Probe.read@81:4: uncovered (no body to lower)
+provider::Gauge.__init__@9:4: covered (storage: no_proof_required), summary: known
+provider::Meter.__init__@26:4: covered (storage: no_proof_required), summary: known
+provider::Cell.__init__@37:4: covered (storage: no_proof_required), summary: known
+provider::CellBag.__init__@44:4: covered (storage: no_proof_required), summary: known
+provider::PlainBag.__init__@59:4: covered (storage: no_proof_required), summary: known
+provider::Probe.__init__@73:4: covered (storage: no_proof_required), summary: known

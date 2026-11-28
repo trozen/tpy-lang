@@ -1,0 +1,1 @@
+main.py:23: error: Type 'readonly[Guard]' cannot be used as a context manager (not a record type)

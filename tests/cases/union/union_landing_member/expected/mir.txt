@@ -228,7 +228,7 @@ part_shapes::tn@123:0: uncovered (unsupported parameter type), summary: opaque (
 part_shapes::narrow_take@127:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 part_shapes::narrow_make@131:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
 part_shapes::narrow@145:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-part_shapes::pack@153:0: uncovered (container name type mismatch)
+part_shapes::pack@153:0: uncovered (wrapper loop variable needs local payload)
 part_shapes::star@159:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
 part_shapes::float_exact@164:0: covered (storage: no_proof_required), summary: known
 part_shapes::shares@169:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)

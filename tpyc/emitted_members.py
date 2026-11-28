@@ -174,9 +174,9 @@ class EmittedMember:
     @property
     def readonly(self) -> bool:
         """The receiver is const. Read when asked, since Phase 2's const
-        inference settles `is_readonly` after the import-cycle gate has
+        inference settles `emits_const` after the import-cycle gate has
         built the members."""
-        return self.func.is_readonly and not self.func.is_staticmethod
+        return self.func.emits_const and not self.func.is_staticmethod
 
     @property
     def receiver_suffix(self) -> str:
@@ -200,7 +200,7 @@ def clone_families(items: Sequence[_M],
     for item in items:
         key = params_key(item)
         for i, k in enumerate(keys):
-            if k == key and all(m.is_readonly != item.is_readonly
+            if k == key and all(m.emits_const != item.emits_const
                                 or m.is_consuming != item.is_consuming
                                 for m in families[i]):
                 families[i].append(item)

@@ -1,0 +1,24 @@
+imported 2
+imported bound 2
+local 2
+local bound 2
+declared 1
+declared bound 1
+nested 2
+nested declared 1
+shadow 2
+shadow declared 1
+callback 2
+lambda 2
+library 2
+library declared 1
+readonly arg 2
+dsel callback 10
+dsel callback imported 10
+dsel callback tie 2
+dsel lambda loser 102
+dsel lambda gen loser 2
+members method 2
+members method declared 1
+members inherited 2
+members inherited declared 1

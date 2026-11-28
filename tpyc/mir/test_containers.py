@@ -438,7 +438,7 @@ def test_an_owned_container_local_is_built_from_its_literal(active) -> None:
     assert lines.index("%6 = 3") < lines.index("%7 = borrow (*%4)[elements]")
     assert "%9 = read %7[elements] may-raise" in lines
     # `len` reads the container whole.
-    assert any(re.fullmatch(r"%10 = call stub tpy\._builtins\._funcs\.len\[Sized\]\(%4\) .*", line) for line in lines)
+    assert any(re.fullmatch(r"%10 = call stub tpy\._builtins\._funcs\.len\[readonly\[Sized\]\]\(%4\) .*", line) for line in lines)
 
 
 def test_a_literal_of_records_moves_built_temporaries(active) -> None:
@@ -468,7 +468,7 @@ def test_an_owned_container_parameter_is_the_body_storage(active) -> None:
     lines = _lines(_fn(active, "own_param"))
     assert "%0: list[int32] owned-storage element=int32:leaf parameter xs" in lines
     assert lines.index("%1 = borrow %0") < next(
-        i for i, line in enumerate(lines) if line.startswith("%2 = call stub tpy._builtins._funcs.len[Sized](%1)"))
+        i for i, line in enumerate(lines) if line.startswith("%2 = call stub tpy._builtins._funcs.len[readonly[Sized]](%1)"))
 
 
 def test_a_span_parameter_and_result_view_a_region(active) -> None:
@@ -840,7 +840,7 @@ def test_a_dict_view_loop_walks_the_member_its_iteration_declares(fresh) -> None
 def test_a_pure_stub_reads_a_dict_view_whole(active) -> None:
     lines = _lines(_fn(active, "values_len"))
     assert "%1 = call stub builtins.dict.values[dict[str, int32]](%0) [pure, reader, returns={param0[elements]}, may-raise]" in lines
-    assert "%2 = call stub tpy._builtins._funcs.len[Sized](%1) [pure, reader, may-raise]" in lines
+    assert "%2 = call stub tpy._builtins._funcs.len[readonly[Sized]](%1) [pure, reader, may-raise]" in lines
 
 
 def test_validator_rejects_damaged_view_cursors(fresh) -> None:

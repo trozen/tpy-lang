@@ -2088,7 +2088,7 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
     _bindings.plan_and_install(
         lc, list(cfg.lifted_body or func.body),
         seeds, frame=frame_seed,
-        readonly_self=bool(has_self and func.is_readonly))
+        readonly_self=bool(has_self and func.emits_const))
 
     # Every lowered leaf, keyed by the frame slot it renders at.
     leaves: IdentityMap = IdentityMap()

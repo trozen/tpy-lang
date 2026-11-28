@@ -1,0 +1,1 @@
+main.py:29: error: Cannot call non-readonly method '__json_encode__' on readonly reference: 'Seconds.__json_encode__' is not declared readonly (defined at main.py:19); '@model' reaches it through 'self.when', readonly in the generated '__json_encode__' -- if it does not write self, annotate 'self: readonly[Self]' (its parameters stay writable)

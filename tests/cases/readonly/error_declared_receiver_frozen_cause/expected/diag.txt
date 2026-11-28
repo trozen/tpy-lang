@@ -1,0 +1,1 @@
+main.py:30: error: Cannot call non-readonly method 'get' on readonly reference: 'Holder.get' is not declared readonly -- if it does not write self, mark it '@readonly'; 'self' is readonly because 'peek' is readonly in a frozen class

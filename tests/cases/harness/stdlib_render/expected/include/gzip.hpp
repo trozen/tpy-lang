@@ -188,9 +188,11 @@ struct GzipFile {
     GzipFile(GzipFile&&) = default;
     GzipFile& operator=(GzipFile&&) = default;
 
+    // @readonly
     // def _check_not_closed(self) -> None:
     void _check_not_closed() const;
 
+    // @readonly
     // def _check_closed_iobase(self) -> None:
     void _check_closed_iobase() const;
 
@@ -205,9 +207,11 @@ struct GzipFile {
 
     __gen_GzipFile___iter__ __iter__();
 
+    // @readonly
     // def readable(self) -> bool:
     bool readable() const;
 
+    // @readonly
     // def writable(self) -> bool:
     bool writable() const;
 
@@ -344,6 +348,7 @@ inline GzipFile::GzipFile(std::string_view filename)
       name(filename),
       _closed(false) {}
 
+// @readonly
 // def _check_not_closed(self) -> None:
 //     if self._closed:
 //         raise ValueError("I/O operation on closed file")
@@ -353,6 +358,7 @@ inline void GzipFile::_check_not_closed() const {
     }
 }
 
+// @readonly
 // def _check_closed_iobase(self) -> None:
 //     # CPython's IOBase spelling of the check (readlines, iteration,
 //     # __enter__) ends with a period; GzipFile's own does not.
@@ -388,12 +394,14 @@ inline std::vector<::tpy::Bytes> GzipFile::readlines() {
     return this->_buffer.readlines();
 }
 
+// @readonly
 // def readable(self) -> bool:
 //     return True
 inline bool GzipFile::readable() const {
     return true;
 }
 
+// @readonly
 // def writable(self) -> bool:
 //     return False
 inline bool GzipFile::writable() const {

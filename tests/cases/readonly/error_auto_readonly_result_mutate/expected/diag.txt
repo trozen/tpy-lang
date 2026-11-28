@@ -1,2 +1,2 @@
 main.py:22: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
-main.py:30: error: Cannot call non-readonly method 'set_x' on readonly reference
+main.py:30: error: Cannot call non-readonly method 'set_x' on readonly reference: 'Point.set_x' is not declared readonly -- if it does not write self, mark it '@readonly', or annotate 'self: readonly[Self]' if it writes only through its parameters

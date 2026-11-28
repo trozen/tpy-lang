@@ -422,7 +422,7 @@ def test_a_caller_construct_copies_through_a_view_argument(active) -> None:
 def test_a_field_read_borrows_or_copies_the_field_place(active) -> None:
     lines = _lines(_body(active, "read_len"))
     assert "%1 = borrow (*%0).__main__.Rec::name" in lines
-    assert "%2 = call stub tpy._builtins._funcs.len[Sized](%1) [pure, reader, may-raise]" in lines
+    assert "%2 = call stub tpy._builtins._funcs.len[readonly[Sized]](%1) [pure, reader, may-raise]" in lines
     assert "%1 = copy (*%0).__main__.Rec::name may-raise [initialize]" in _lines(_body(active, "read_copy"))
     deps = prepared(_body(active, "read_len")).dependencies
     holder = MIRPlace(_body(active, "read_len").slots[1].id)

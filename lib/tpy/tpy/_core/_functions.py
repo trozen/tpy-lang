@@ -11,12 +11,12 @@ from .._typing import Iterable, Iterator
 @pure
 @readonly
 @native("tpy::as_span")
-def span[T](x: Spannable[T]) -> Span[readonly[T]]: ...
+def span[T](x: readonly[Spannable[T]]) -> Span[readonly[T]]: ...
 
 @pure
 @readonly
 @native("tpy::deref_check", result={"x": "borrow"})
-def deref[T](x: Deref[T]) -> T: ...
+def deref[T](x: readonly[Deref[T]]) -> T: ...
 
 @value_ptr_coercion
 @cpp_template("{0}")

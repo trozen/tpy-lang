@@ -325,7 +325,7 @@ def test_pure_stub_lends_an_owned_leaf_to_its_protocol_parameter(active) -> None
     refs = prepared(fn).dependencies.referents[_point_after(fn, stmt)]
     assert refs[MIRPlace(argument.id)] == frozenset({MIRReferent(MIRPlace(param), external=True)})
     assert not any(isinstance(s.value, MIRCopy) for s in _statements(fn) if isinstance(s, MIRAssign))
-    assert "%2 = call stub tpy._builtins._funcs.len[Sized](%1) [pure, reader, may-raise]" in _lines(fn)
+    assert "%2 = call stub tpy._builtins._funcs.len[readonly[Sized]](%1) [pure, reader, may-raise]" in _lines(fn)
     # The stub's scalar result leaves the caller summarizable.
     assert active.summaries["lent_len"].state is MIRSummaryState.KNOWN
 

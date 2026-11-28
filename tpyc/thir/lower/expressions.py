@@ -184,6 +184,7 @@ from ...codegen_cpp.protocols import (dynamic_adapter_type,
 from ...sema.dyn_erasure import DynSlotEntry
 from ...sema.match import peel_match_qualifiers
 from ...typesys import (
+    pack_emits_const,
     varargs_elem_cpp,
     polymorphic_source_inner,
     polymorphic_source_is_pointer,
@@ -1858,18 +1859,19 @@ def _lower_method_arg(call: MethodCallFacts, a: TpyExpr,
         # pack render as a free call (the method arg loop forwards
         # the pack unchanged). A pack at a protocol receiver goes
         # on to the arg gate, which has no row for it.
-        # The slot's const-ness reads off the RAW method fi
-        # -- on a GENERIC method the resolved
-        # fi's substituted slot lacks the phase-2 vararg-readonly
-        # wrapper the raw slot carries (base type still comes from
-        # the pack, so the unsubstituted slot is const-only input).
+        # The slot's const-ness is the method's emission fact
+        # (`pack_emits_const`), read off the RAW method fi (base
+        # type still comes from the pack, so the unsubstituted slot
+        # is const-only input).
         vslot = ptype
         if (raw_method_fi is not None
                 and index < len(raw_method_fi.params)):
             vslot = raw_method_fi.params[index].type
         return _lower_vararg_pack(a, vslot, lc, declared,
                                   temp_args=temp_args, keep=keep,
-                                  keep_slot=ptype)
+                                  keep_slot=ptype,
+                                  slot_const=pack_emits_const(
+                                      raw_method_fi or fi, vslot))
     # Before the argument rows: a lifetime refusal must not read as a shape
     # refusal a caller retries with another render (`_record_key`).
     _refuse_dying_arg(a, ptype, keep, lc.analyzer)
@@ -14822,12 +14824,14 @@ def _lower_generic_plain_call(e, callee_cpp, lc: '_LowerCtx',
             # `_lower_vararg_pack` already applies the readonly-slot const
             # override; the generic path just never routed to it. The slot is
             # passed UNSUBSTITUTED like the plain path -- the element spelling
-            # comes from the pack, the slot supplies only const-ness.
+            # comes from the pack, the callee's `pack_emits_const` supplies
+            # only const-ness.
             _witness("call.generic_vararg_pack")
             args.append(_lower_vararg_pack(
                 a, ptype, lc, declared, temp_args=temp_args,
                 keep=arg_retention(root, i, e, analyzer, a),
-                keep_slot=resolved))
+                keep_slot=resolved,
+                slot_const=pack_emits_const(root, ptype)))
             continue
         if isinstance(a, TpyTypeParamConstruct):
             # A `T()` default filling an omitted param renders the resolved
@@ -15225,7 +15229,8 @@ def _lower_free_call_arg(e: TpyCall | TpyMethodCall, a: TpyExpr,
         # `::tpy::varargs<T>(__tmp_N)`) the same way for a @native callee,
         # and the temp hoists at the same enclosing flush point.
         return _lower_vararg_pack(a, ptype, lc, declared, temp_args=temp_args,
-                                  keep=_keep, keep_slot=ptype)
+                                  keep=_keep, keep_slot=ptype,
+                                  slot_const=pack_emits_const(_callee_fi, ptype))
     _refuse_dying_arg(a, ptype, _keep, analyzer)
     native = kind is not None and kind[0] in ("native", "native_c",
                                               "template")
@@ -15751,10 +15756,12 @@ def _seat_inline_temp(lowered: THIRExpr, slot: TpyType, lc: '_LowerCtx',
 def _lower_vararg_pack(pack: TpyVarargPack, ptype: 'TpyType | None',
                        lc: '_LowerCtx', declared: dict[str, TpyType], *,
                        temp_args: bool, keep: 'Retention | None',
-                       keep_slot: 'TpyType | None') -> THIRExpr:
+                       keep_slot: 'TpyType | None',
+                       slot_const: bool) -> THIRExpr:
     """Lower a `*args` pack. The element spelling combines
-    the pack's base type with the slot's const-ness (a readonly vararg slot
-    adds const, a mutable one strips it); the
+    the pack's base type with the slot's const-ness, `slot_const` (the
+    callee's `pack_emits_const`: a const pack adds const, a mutable one
+    strips it); the
     ref/value split follows the element's value category. A sole `*expr`
     unpack forwards the container (direct span or borrowed span); the per-arg
     form hoists the std::array temp (flushable position only), each value
@@ -15768,8 +15775,7 @@ def _lower_vararg_pack(pack: TpyVarargPack, ptype: 'TpyType | None',
     slot_bare = unwrap_ref_type(ptype) if ptype is not None else None
     if (slot_bare is not None and is_varargs(slot_bare)
             and getattr(slot_bare, "type_args", None)):
-        slot_elem = slot_bare.type_args[0]
-        slot_is_const = isinstance(slot_elem, ReadonlyType)
+        slot_is_const = slot_const
         pack_is_const = isinstance(elem_type, ReadonlyType)
         if slot_is_const and not pack_is_const:
             elem_type = ReadonlyType(elem_type)

@@ -66,10 +66,11 @@ complete before every lifetime proof is; give the analyses separate completeness
 
 ## Consumers of today's verdict that must move
 
-- Readonly-receiver acceptance (explicit calls reject during sema; implicit ones already defer)
-  -> obligations (point 5).
-- Protocol conformance and `@dynamic` overrides read `is_readonly` -> deferred conformance
-  obligations; virtual-slot qualifiers stay ABI constraints.
+- Readonly-receiver acceptance: moved off the verdict -- explicit and implicit calls alike read
+  the callee's declaration at the call (point 2).
+- Protocol conformance and `@dynamic` overrides: moved off the verdict -- a `@readonly`
+  requirement or slot reads the implementation's declaration; virtual-slot qualifiers stay
+  ABI constraints.
 - Borrow conflicts, view demotion, copy diagnostics, match-subject warnings -> after solving,
   including representation decisions, not just diagnostics.
 - Const spellings and conversion admission in THIR -> finalized from solved access.
@@ -138,9 +139,9 @@ well as a write. Witnesses need the call edges that propagation clears today.
 Incremental, one implementation at every step, no global flag day:
 1. Separate the three facts (contracts / effects / ABI) in today's data structures, moving
    real consumers in the same step (declared readonly vs inferred const first).
-2. Calls from a readonly context into callees without declared readonly become obligations,
-   discharged after workspace finalization by the existing pending readonly-receiver checks
-   (`CallChecks.resolve_pending_readonly_receiver_checks`), with a witness.
+2. Calls from a readonly context into callees without declared readonly: done differently --
+   acceptance reads only the declaration, at the call, so no obligation waits for the
+   inference, and the pending readonly-receiver queue is gone.
 3. Extract the inference into the shared solver; move its consumers onto it.
 4. Replace the body-fact producer once its prerequisites hold (below), retiring the old one.
 5. Retire the interim sema rules: the call-site handle demotion, the `for`-loop `__iter__`

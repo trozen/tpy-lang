@@ -72,7 +72,7 @@ from ...sema.own_copy import contains_reference_type
 from ...type_def_registry import (is_array, is_bytes_view_type,
                                   is_owned_in_coro_frame,
                                   is_str_view_type)
-from ...typesys import union_borrow_form
+from ...typesys import union_borrow_form, vararg_pack_is_const
 from ...typesys import (ConcreteGenType, FloatLiteralType, IntLiteralType,
                         NominalType, OptionalType, OwnType, PendingListType,
                         peel_binding, peel_slot,
@@ -1023,7 +1023,7 @@ def _param_row(site, name, typ, inp: PlanInputs, visible):
     f["const"] = _p._param_is_const_at(name, func, fi)
     f["deep_const"] = (
         _p._param_is_deep_const(name, func, analyzer, inp.record_name)
-        or _p._vararg_pack_is_const(name, func)
+        or vararg_pack_is_const(name, func)
         or _p._ptr_pointee_is_readonly(name, func))
     if name in func.genexpr_nonlocals:
         # A generator expression's written capture is the enclosing scope's

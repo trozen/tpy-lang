@@ -29,7 +29,7 @@ def _adopt_skeleton(skeleton, full):
 
 from .may_interrupt import binding_may_interrupt, warn_dead_interrupt_handlers
 from ..emitted_members import clone_families
-from ..typesys import (ElementEffect,
+from ..typesys import (ElementEffect, readonly_reason, param_readonly_as_declared,
     ReadonlyCause, READONLY_RESULT_CAUSE_RANK, strongest_readonly_cause, readonly_result, readonly_protects, RESULT_ROOT,
     mark_overload_group, name_overload_variants,
     unique_cpp_name,
@@ -203,7 +203,7 @@ def _declared_native_members(record: RecordInfo) -> NativeMembers | str | None:
     yields: set[tuple[int, ...]] = set()
     for method in record.get_method_overloads("__iter__"):
         iterator = method.return_type
-        if (not method.is_readonly or not isinstance(iterator, NominalType)
+        if (not method.declared_readonly or not isinstance(iterator, NominalType)
                 or iterator.qualified_name() != qnames.ITERATOR or len(iterator.type_args) != 1):
             continue
         yielded = iterator.type_args[0]
@@ -1253,20 +1253,6 @@ def returns_borrow_rooted_at_self(func: 'TpyFunction') -> bool:
     return not all(is_external(root, external) for root in return_roots)
 
 
-def readonly_reason(name: str, causes: 'frozenset[ReadonlyCause]') -> str:
-    """Why method `name` is readonly, from registration's causes
-    (`strongest_readonly_cause`), for a diagnostic that names only a
-    readonly-ness the user wrote."""
-    why = strongest_readonly_cause(causes)
-    if why in (ReadonlyCause.DUNDER, ReadonlyCause.PAIR):
-        return f"{name} is implicitly readonly"
-    if why is ReadonlyCause.PURE:
-        return f"{name} is readonly as @pure"
-    if why is ReadonlyCause.FROZEN:
-        return f"{name} is readonly in a frozen class"
-    return f"{name} takes a readonly receiver"
-
-
 class TypeRegistrar:
     """Registers builtin types, records, protocols, and functions."""
 
@@ -2206,7 +2192,7 @@ class TypeRegistrar:
         record_self_type = receiver_self_type(record, self.ctx.registry)
 
         # Pre-compute ids of mutable clones from @auto_readonly (flagged by the parser).
-        # Used below to prevent implicit_readonly from clobbering is_readonly=False on these
+        # Used below to prevent implicit_readonly from clobbering declared_readonly=False on these
         # methods, which would break mutable-vs-const overload tie-breaking.
         mutable_clone_ids: set[int] = {id(m) for m in record.methods
                                        if not m.is_written_def}
@@ -2338,10 +2324,10 @@ class TypeRegistrar:
                 self._validate_generator_yield_copyable(
                     method.generator_yield_type, method.loc or record.loc)
             # For the mutable clone of a auto_readonly pair, skip implicit_readonly so
-            # that the mutable clone keeps is_readonly=False. This allows tie-breaking in
+            # that the mutable clone keeps declared_readonly=False. This allows tie-breaking in
             # method resolution to correctly distinguish the two clones based on receiver
             # const-ness. Without this, implicitly-readonly methods like __span__ would have
-            # both clones marked is_readonly=True, making tie-breaking pick the wrong clone.
+            # both clones marked declared_readonly=True, making tie-breaking pick the wrong clone.
             is_mutable_propagate_clone = id(method) in mutable_clone_ids
             is_implicit_readonly = (
                 method.name in IMPLICIT_READONLY_METHODS
@@ -2356,25 +2342,26 @@ class TypeRegistrar:
                                and not method.readonly_opt_out
                                and not is_mutable_propagate_clone)
             pure_readonly = method.is_pure and not is_mutable_propagate_clone
-            resolved_readonly = (method.is_readonly or frozen_readonly
+            resolved_readonly = (method.declared_readonly or frozen_readonly
                                  or is_implicit_readonly or pure_readonly)
             # An implicit pair's readonly half is readonly as the clone,
             # spelled only when the user wrote the pair as well.
-            spelled = method.is_readonly and implicit_pairs.get(method, True)
+            spelled = (method.declared_readonly and not method.readonly_self
+                       and implicit_pairs.get(method, True))
             causes = frozenset(cause for cause, holds in (
                 (ReadonlyCause.FROZEN, frozen_readonly),
                 (ReadonlyCause.DUNDER, is_implicit_readonly),
                 (ReadonlyCause.PURE, pure_readonly),
                 (ReadonlyCause.SPELLED, spelled),
+                (ReadonlyCause.SELF, method.readonly_self),
                 (ReadonlyCause.PAIR, method in implicit_pairs)) if holds)
-            method.readonly_causes = causes
             # A readonly the user did not spell (an implicitly-readonly
             # dunder, `@pure`, a frozen record) declares what the result
             # borrows readonly with it -- in the declared type, which every
             # reader of the result takes its access from. An explicit
             # `@readonly` leaves the return type as written.
             implicit_result: ReadonlyCause | None = None
-            if (resolved_readonly and not method.is_readonly and not method.is_generator
+            if (resolved_readonly and not method.declared_readonly and not method.is_generator
                     and not method.is_staticmethod and not method.is_classmethod
                     # `copy()` hands out what `__copy__` returns: a fresh
                     # object however its type is spelled.
@@ -2384,7 +2371,8 @@ class TypeRegistrar:
                     implicit_result = strongest_readonly_cause(
                         causes, READONLY_RESULT_CAUSE_RANK)
                 method_return = implied
-            method.is_readonly = resolved_readonly
+            method.declared_readonly = resolved_readonly
+            method.emits_const = resolved_readonly
             method_defaults = method.defaults if method.defaults else []
             # Propagate resolved types back to AST so analyzer/codegen see concrete types.
             # Attach class-level type param bounds to TypeParamRef instances so that
@@ -2494,7 +2482,9 @@ class TypeRegistrar:
                 params=method_param_infos,
                 return_type=fi_method_return,
                 async_inner_return=method_return if method.is_async else None,
-                is_readonly=resolved_readonly,
+                declared_readonly=resolved_readonly,
+                readonly_causes=causes,
+                auto_readonly_params_resolved=method.auto_readonly_params_resolved,
                 is_pure=method.is_pure,
                 is_transient=method.is_transient,
                 checks_signals=method.checks_signals,
@@ -2576,7 +2566,7 @@ class TypeRegistrar:
                 methods.setdefault(method.name, []).append(func_info)
                 method_nodes.setdefault(method.name, []).append(method)
             elif (method.name in methods
-                  and any(m.is_readonly != func_info.is_readonly
+                  and any(m.declared_readonly != func_info.declared_readonly
                           or m.is_consuming != func_info.is_consuming
                           for m in methods[method.name])):
                 # auto_readonly or auto_own clone: add the complementary overload
@@ -2617,7 +2607,7 @@ class TypeRegistrar:
                 params=[],
                 return_type=record_self_type,
                 is_method=True,
-                is_readonly=False,
+                declared_readonly=False,
                 owning_type_qname=owning_type_qname,
             )]
 
@@ -3875,7 +3865,7 @@ class TypeRegistrar:
                     continue
                 # The member that keeps the plain frame name: the readonly
                 # one, else the lending one of a consuming pair.
-                head = next((fi for fi in family if fi.is_readonly),
+                head = next((fi for fi in family if fi.emits_const),
                             next((fi for fi in family if not fi.is_consuming),
                                  family[0]))
                 for fi in family:
@@ -4324,6 +4314,32 @@ class TypeRegistrar:
             return False
         return self.ctx.registry.get_builtin_record(qname) is not None
 
+    def refuse_readonly_self_requirements(self,
+                                          protocol: TpyProtocol) -> None:
+        """A readonly `self` on a protocol requirement, however spelled
+        (`Self` or the protocol's own name, an alias, a string), is not
+        supported yet: the requirement would promise a receiver-only
+        readonly that conformance cannot compare. `@readonly` is the lever
+        only where it promises nothing more: every parameter already is what
+        `@readonly` makes it (`param_readonly_as_declared`), asked once the
+        value records are known."""
+        for msig in protocol.methods:
+            if msig.self_annotation is not None:
+                self._refuse_readonly_self_requirement(msig, protocol)
+
+    def _refuse_readonly_self_requirement(self, msig: MethodSignature,
+                                          protocol: TpyProtocol) -> None:
+        what = (f"'self: readonly[Self]' is not supported on protocol "
+                f"methods yet ('{msig.name}' of '{protocol.name}')")
+        loc = msig.self_annotation_loc or protocol.loc
+        if all(param_readonly_as_declared(self.type_ops.resolve_type(
+                t, protocols_only=True)) for _, t in msig.params):
+            raise SemanticError(f"{what}; mark the method @readonly", loc=loc)
+        raise SemanticError(
+            f"{what}: a requirement that takes only its receiver readonly "
+            f"and its parameters writable cannot be declared on a protocol "
+            f"yet; declare the method without 'readonly[Self]'", loc=loc)
+
     def register_protocol(self, protocol: TpyProtocol) -> None:
         """Register a protocol type (without validating parents yet)."""
         # Resolve implicit readonly and cross-module protocol flags on method
@@ -4584,12 +4600,12 @@ class TypeRegistrar:
                             f"result does not match the variant's "
                             f"'{access_free(info.return_type)}'",
                             node.loc or record.loc)
-                if info.is_readonly and not any(t.is_readonly
-                                                for t in same_args):
+                if info.declared_readonly and not any(t.declared_readonly
+                                                      for t in same_args):
                     raise SemanticError(
                         f"element_access= on {where} names {twin}, which "
                         f"does not accept a readonly receiver: "
-                        f"{readonly_reason(name, node.readonly_causes)} "
+                        f"{readonly_reason(name, info.readonly_causes)} "
                         f"(declare the twin @readonly)",
                         node.loc or record.loc)
                 # A variant with no twin of its own access (a mutable
@@ -4599,7 +4615,7 @@ class TypeRegistrar:
                 # (`_keep_measured_twins`, once the bases are known).
                 info.unchecked_twin = next(
                     (t for t in same_args
-                     if t.is_readonly == info.is_readonly
+                     if t.declared_readonly == info.declared_readonly
                      and (declared_result_readonly(info)
                           or not declared_result_readonly(t))), None)
 
@@ -5199,7 +5215,7 @@ class TypeRegistrar:
             return_type=fi_return_type,
             async_inner_return=resolved_return if func.is_async else None,
             is_noalloc=func.is_noalloc,
-            is_readonly=func.is_readonly or func.is_pure,
+            declared_readonly=func.declared_readonly or func.is_pure,
             is_pure=func.is_pure,
             is_transient=func.is_transient,
             checks_signals=func.checks_signals,
@@ -5770,7 +5786,7 @@ class TypeRegistrar:
                 if not p.is_variadic
             ]
             if is_method:
-                key_parts.append(info.is_readonly)
+                key_parts.append(info.declared_readonly)
                 key_parts.append(info.is_consuming)
             if is_bodyless_binding(info):
                 # No C++ declaration is emitted for a binding, so two that

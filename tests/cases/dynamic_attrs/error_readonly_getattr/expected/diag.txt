@@ -1,1 +1,1 @@
-main.py:21: error: Cannot call non-readonly method '__getattr__' on readonly reference
+main.py:21: error: Cannot call non-readonly method '__getattr__' on readonly reference: 'Bag.__getattr__' is not declared readonly -- if it does not write self, mark it '@readonly', or annotate 'self: readonly[Self]' if it writes only through its parameters; 'self' is readonly because 'peek' takes a readonly receiver

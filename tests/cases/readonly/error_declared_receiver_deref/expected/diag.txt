@@ -1,0 +1,1 @@
+main.py:27: error: Cannot call non-readonly method '__deref__' on readonly reference: 'Handle.__deref__' is declared @readonly(False), so it does not run on a readonly receiver

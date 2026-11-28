@@ -51,11 +51,12 @@ Supported field types:
   - User-defined types implementing __json_encode__/__json_decode__
 
 User-defined type protocol -- any class with these two methods can be
-used as a field in @model classes:
+used as a field in @model classes (the encoder reads the field through a
+readonly `self`, so `__json_encode__` declares its receiver readonly):
 
     class Seconds:
         _value: int32
-        def __json_encode__(self, writer: JsonWriter) -> None:
+        def __json_encode__(self: readonly[Self], writer: JsonWriter) -> None:
             writer.write_int32(self._value)
         @staticmethod
         @error_return(JsonError)
@@ -610,7 +611,7 @@ def _build_json_encode(cls: ClassInfo, all_fields: list[FieldInfo]) -> Function:
 
     return ast.function(
         "__json_encode__", [("__writer", writer_type)], types.void, body,
-        is_method=True,
+        is_method=True, readonly_receiver=True,
     )
 
 
@@ -625,7 +626,7 @@ def _build_to_json(cls: ClassInfo) -> Function:
     ]
     return ast.function(
         "to_json", [("indent", types.int32)], types.str, body,
-        is_method=True, defaults=[ast.int_lit(0)],
+        is_method=True, defaults=[ast.int_lit(0)], is_readonly=True,
     )
 
 
@@ -638,7 +639,7 @@ def _build_save_json(cls: ClassInfo) -> Function:
     return ast.function(
         "save_json", [("__path", types.str), ("indent", types.int32)],
         types.void, body,
-        is_method=True, defaults=[None, ast.int_lit(0)],
+        is_method=True, defaults=[None, ast.int_lit(0)], is_readonly=True,
     )
 
 

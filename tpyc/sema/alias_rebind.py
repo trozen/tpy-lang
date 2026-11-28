@@ -660,7 +660,7 @@ class _RootRule(NamedTuple):
                     if _readonly_type(self.params[name]) else None)
         if receiver:
             return (f"'{name}', the receiver of a readonly method"
-                    if self.func.is_readonly else None)
+                    if self.func.declared_readonly else None)
         if name in self.captures:
             return f"'{name}', a name '{fn}' captures"
         return f"'{name}', a module global"

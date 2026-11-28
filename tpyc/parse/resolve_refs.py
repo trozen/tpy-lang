@@ -24,7 +24,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ..typesys import (
-    TpyType, NominalType, UnionType, VOID, TypeParamKind,
+    TpyType, NominalType, ReadonlyType, UnionType, VOID, TypeParamKind,
     TypeAliasInfo,
     BIGINT, FLOAT, STR,
 )
@@ -465,6 +465,15 @@ def resolve_refs(module: TpyModule) -> None:
         for msig in protocol.methods:
             msig.params = [(n, _annotation(t, scope)) for (n, t) in msig.params]
             msig.return_type = _resolve_return_type(msig.return_type, scope)
+            if msig.self_annotation is not None:
+                # Only a readonly one is kept, for registration to refuse
+                # (`refuse_readonly_self_requirement`): the others are the
+                # receiver every requirement takes.
+                resolved = _annotation(msig.self_annotation, scope)
+                msig.self_annotation_loc = (
+                    getattr(msig.self_annotation, "loc", None) or protocol.loc)
+                msig.self_annotation = (resolved if isinstance(
+                    resolved, ReadonlyType) else None)
 
     # Top-level TpyVarDecls
     for stmt in module.top_level_stmts:

@@ -1,0 +1,1 @@
+main.py:22: error: 'Scale' cannot be passed as Fn[[int32], int64] in argument 'f': 'Scale.__call__' is not declared readonly -- if it does not write self, mark it '@readonly', or annotate 'self: readonly[Self]' if it writes only through its parameters

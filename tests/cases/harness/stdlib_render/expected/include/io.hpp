@@ -118,6 +118,7 @@ struct StringIO {
     // def getvalue(self) -> str:
     std::string getvalue() const;
 
+    // @readonly
     // def tell(self) -> int32:
     int32_t tell() const;
 
@@ -127,6 +128,7 @@ struct StringIO {
     // def truncate(self, size: int32 = -1) -> int32:
     int32_t truncate(int32_t size = -1);
 
+    // @readonly
     // def flush(self) -> None:
     void flush() const;
 
@@ -137,12 +139,15 @@ struct StringIO {
     // def closed(self) -> bool:
     bool closed() const;
 
+    // @readonly
     // def readable(self) -> bool:
     bool readable() const;
 
+    // @readonly
     // def writable(self) -> bool:
     bool writable() const;
 
+    // @readonly
     // def seekable(self) -> bool:
     bool seekable() const;
 
@@ -155,6 +160,7 @@ struct StringIO {
     // def _collapse(self) -> None:
     void _collapse();
 
+    // @readonly
     // def _check_open(self) -> None:
     void _check_open() const;
     static constexpr std::string_view __tpy_class_name__ = "io.StringIO";
@@ -202,6 +208,7 @@ struct BytesIO {
     // def getvalue(self) -> bytes:
     ::tpy::Bytes getvalue() const;
 
+    // @readonly
     // def tell(self) -> int32:
     int32_t tell() const;
 
@@ -211,6 +218,7 @@ struct BytesIO {
     // def truncate(self, size: int32 = -1) -> int32:
     int32_t truncate(int32_t size = -1);
 
+    // @readonly
     // def flush(self) -> None:
     void flush() const;
 
@@ -221,12 +229,15 @@ struct BytesIO {
     // def closed(self) -> bool:
     bool closed() const;
 
+    // @readonly
     // def readable(self) -> bool:
     bool readable() const;
 
+    // @readonly
     // def writable(self) -> bool:
     bool writable() const;
 
+    // @readonly
     // def seekable(self) -> bool:
     bool seekable() const;
 
@@ -239,6 +250,7 @@ struct BytesIO {
     // def _collapse(self) -> None:
     void _collapse();
 
+    // @readonly
     // def _check_open(self) -> None:
     void _check_open() const;
     static constexpr std::string_view __tpy_class_name__ = "io.BytesIO";
@@ -281,30 +293,39 @@ struct FileIO {
     // def __del__(self) -> None:
     ~FileIO();
 
+    // @readonly
     // def read(self, size: int32 = -1) -> bytes:
     ::tpy::Bytes read(int32_t size = -1) const;
 
+    // @readonly
     // def write(self, data: bytes) -> int32:
     int32_t write(::tpy::BytesView data) const;
 
+    // @readonly
     // def _waits_for_interrupt(self) -> bool:
     bool _waits_for_interrupt() const;
 
+    // @readonly
     // def flush(self) -> None:
     void flush() const;
 
+    // @readonly
     // def _readall(self) -> bytes:
     ::tpy::Bytes _readall() const;
 
+    // @readonly
     // def _os_read(self, n: int64) -> bytes:
     ::tpy::Bytes _os_read(int64_t n) const;
 
+    // @readonly
     // def readable(self) -> bool:
     bool readable() const;
 
+    // @readonly
     // def writable(self) -> bool:
     bool writable() const;
 
+    // @readonly
     // def fileno(self) -> int64:
     int64_t fileno() const;
 
@@ -321,6 +342,7 @@ struct FileIO {
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
     void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb);
 
+    // @readonly
     // def _check_open(self) -> None:
     void _check_open() const;
     static constexpr std::string_view __tpy_class_name__ = "io.FileIO";
@@ -356,9 +378,11 @@ struct BufferedReader {
     BufferedReader(BufferedReader&&) = default;
     BufferedReader& operator=(BufferedReader&&) = default;
 
+    // @readonly
     // def _available(self) -> int32:
     int32_t _available() const;
 
+    // @readonly
     // def _newline_at(self) -> int32:
     int32_t _newline_at() const;
 
@@ -379,6 +403,7 @@ struct BufferedReader {
 
     __gen_BufferedReader___iter__ __iter__();
 
+    // @readonly
     // def readable(self) -> bool:
     bool readable() const;
 
@@ -395,6 +420,7 @@ struct BufferedReader {
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
     void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb);
 
+    // @readonly
     // def _check_open(self) -> None:
     void _check_open() const;
     static constexpr std::string_view __tpy_class_name__ = "io.BufferedReader";
@@ -441,6 +467,7 @@ struct BufferedWriter {
     // def flush(self) -> None:
     void flush();
 
+    // @readonly
     // def writable(self) -> bool:
     bool writable() const;
 
@@ -651,6 +678,7 @@ inline std::string StringIO::getvalue() const {
     return ::tpy::str_join("", this->_chunks);
 }
 
+// @readonly
 // def tell(self) -> int32:
 //     self._check_open()
 //     return self._pos
@@ -659,6 +687,7 @@ inline int32_t StringIO::tell() const {
     return this->_pos;
 }
 
+// @readonly
 // def flush(self) -> None:
 //     self._check_open()
 inline void StringIO::flush() const {
@@ -684,6 +713,7 @@ inline bool StringIO::closed() const {
     return this->_closed;
 }
 
+// @readonly
 // def readable(self) -> bool:
 //     self._check_open()
 //     return True
@@ -692,6 +722,7 @@ inline bool StringIO::readable() const {
     return true;
 }
 
+// @readonly
 // def writable(self) -> bool:
 //     self._check_open()
 //     return True
@@ -700,6 +731,7 @@ inline bool StringIO::writable() const {
     return true;
 }
 
+// @readonly
 // def seekable(self) -> bool:
 //     self._check_open()
 //     return True
@@ -737,6 +769,7 @@ inline void StringIO::_collapse() {
     }
 }
 
+// @readonly
 // def _check_open(self) -> None:
 //     if self._closed:
 //         # CPython StringIO drops the trailing period; BytesIO keeps it.
@@ -805,6 +838,7 @@ inline ::tpy::Bytes BytesIO::getvalue() const {
     return ::tpy::bytes_join(::tpy::BytesView{}, this->_chunks);
 }
 
+// @readonly
 // def tell(self) -> int32:
 //     self._check_open()
 //     return self._pos
@@ -813,6 +847,7 @@ inline int32_t BytesIO::tell() const {
     return this->_pos;
 }
 
+// @readonly
 // def flush(self) -> None:
 //     self._check_open()
 inline void BytesIO::flush() const {
@@ -838,6 +873,7 @@ inline bool BytesIO::closed() const {
     return this->_closed;
 }
 
+// @readonly
 // def readable(self) -> bool:
 //     self._check_open()
 //     return True
@@ -846,6 +882,7 @@ inline bool BytesIO::readable() const {
     return true;
 }
 
+// @readonly
 // def writable(self) -> bool:
 //     self._check_open()
 //     return True
@@ -854,6 +891,7 @@ inline bool BytesIO::writable() const {
     return true;
 }
 
+// @readonly
 // def seekable(self) -> bool:
 //     self._check_open()
 //     return True
@@ -887,6 +925,7 @@ inline void BytesIO::_collapse() {
     }
 }
 
+// @readonly
 // def _check_open(self) -> None:
 //     if self._closed:
 //         raise ValueError("I/O operation on closed file.")
@@ -938,6 +977,7 @@ inline FileIO::~FileIO() {
     }
 }
 
+// @readonly
 // def write(self, data: bytes) -> int32:
 //     self._check_open()
 //     if not self._writable:
@@ -960,6 +1000,7 @@ inline int32_t FileIO::write(::tpy::BytesView data) const {
 // # can change it, and a wait in front of a non-blocking call would turn
 // # its BlockingIOError into a hang. `deliverable()` first, so a thread no
 // # Ctrl-C reaches pays nothing.
+// @readonly
 // def _waits_for_interrupt(self) -> bool:
 //     return (self._interruptible and _interrupt.deliverable()
 //             and os.get_blocking(self._fd))
@@ -967,12 +1008,14 @@ inline bool FileIO::_waits_for_interrupt() const {
     return ((this->_interruptible && ::tpystd::_interrupt::deliverable()) && ::tpystd::os::get_blocking(this->_fd));
 }
 
+// @readonly
 // def flush(self) -> None:
 //     self._check_open()
 inline void FileIO::flush() const {
     this->_check_open();
 }
 
+// @readonly
 // def _readall(self) -> bytes:
 //     # Join once at the end: appending each chunk would copy the whole
 //     # result per chunk.
@@ -995,6 +1038,7 @@ inline ::tpy::Bytes FileIO::_readall() const {
     return ::tpy::bytes_join(::tpy::BytesView{}, chunks);
 }
 
+// @readonly
 // def _os_read(self, n: int64) -> bytes:
 //     if self._waits_for_interrupt():
 //         _interrupt.before_read(int32(self._fd))
@@ -1022,6 +1066,7 @@ inline ::tpy::Bytes FileIO::_os_read(int64_t n) const {
     }
 }
 
+// @readonly
 // def readable(self) -> bool:
 //     self._check_open()
 //     return self._readable
@@ -1030,6 +1075,7 @@ inline bool FileIO::readable() const {
     return this->_readable;
 }
 
+// @readonly
 // def writable(self) -> bool:
 //     self._check_open()
 //     return self._writable
@@ -1038,6 +1084,7 @@ inline bool FileIO::writable() const {
     return this->_writable;
 }
 
+// @readonly
 // def fileno(self) -> int64:
 //     self._check_open()
 //     return self._fd
@@ -1087,6 +1134,7 @@ inline void FileIO::__exit__(std::monostate exc_type, const ::tpy::BaseException
     this->close();
 }
 
+// @readonly
 // def _check_open(self) -> None:
 //     if self._closed:
 //         raise ValueError("I/O operation on closed file")
@@ -1096,12 +1144,14 @@ inline void FileIO::_check_open() const {
     }
 }
 
+// @readonly
 // def _available(self) -> int32:
 //     return len(self._buf) - self._pos
 inline int32_t BufferedReader::_available() const {
     return (::tpy::sub_check<int32_t>(::tpy::__len__(this->_buf), this->_pos));
 }
 
+// @readonly
 // def _newline_at(self) -> int32:
 //     # Index of the first unread `\n`, relative to `_pos`; -1 if none.
 //     # bytes.find takes no start argument (BUGS.md#str-search-start-end-args),
@@ -1148,6 +1198,7 @@ inline std::vector<::tpy::Bytes> BufferedReader::readlines() {
     return out;
 }
 
+// @readonly
 // def readable(self) -> bool:
 //     # CPython asks the raw stream, whose closed check has no period.
 //     if self._closed:
@@ -1194,6 +1245,7 @@ inline void BufferedReader::__exit__(std::monostate exc_type, const ::tpy::BaseE
     this->close();
 }
 
+// @readonly
 // def _check_open(self) -> None:
 //     if self._closed:
 //         raise ValueError("I/O operation on closed file.")
@@ -1276,6 +1328,7 @@ inline void BufferedWriter::flush() {
     this->_flush_buffer();
 }
 
+// @readonly
 // def writable(self) -> bool:
 //     # CPython asks the raw stream, whose closed check has no period.
 //     if self._closed:

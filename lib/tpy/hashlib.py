@@ -33,7 +33,7 @@
 # addition (TPy's +/<< on fixed-width ints are overflow-checked; hash
 # algorithms need modular arithmetic).
 __tpy__ = {"cpp_namespace": "tpystd::hashlib"}
-from tpy import int32, uint8, uint32, uint64, Own
+from tpy import int32, uint8, uint32, uint64, Own, readonly
 from tpy.bits import rotr32
 
 # ---------- SHA-256 ----------
@@ -158,6 +158,7 @@ class SHA256:
         self.h[6] = uint32.wrap_add(self.h[6], g)
         self.h[7] = uint32.wrap_add(self.h[7], hh)
 
+    @readonly
     def digest(self) -> bytes:
         clone: SHA256 = self.copy()
         bit_len: uint64 = uint64.wrap_add(clone.length, clone.length)
@@ -179,9 +180,11 @@ class SHA256:
             i += 1
         return bytes(out)
 
+    @readonly
     def hexdigest(self) -> str:
         return self.digest().hex()
 
+    @readonly
     def copy(self) -> Own[SHA256]:
         c: SHA256 = SHA256()
         i: int32 = 0

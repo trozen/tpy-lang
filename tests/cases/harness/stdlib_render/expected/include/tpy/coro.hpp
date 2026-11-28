@@ -87,6 +87,7 @@ struct Waker {
     //              generation: int32 = 0) -> None:
     explicit Waker(Awaker* awaker = nullptr, int32_t task_id = 0, int32_t generation = 0);
 
+    // @readonly
     // def wake(self) -> None:
     void wake() const;
     static constexpr std::string_view __tpy_class_name__ = "tpy.coro.Waker";
@@ -150,6 +151,7 @@ inline Waker::Waker(Awaker* awaker, int32_t task_id, int32_t generation)
       task_id(task_id),
       generation(generation) {}
 
+// @readonly
 // def wake(self) -> None:
 //     if self.awaker is None:
 //         return

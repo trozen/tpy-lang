@@ -55,10 +55,12 @@ struct ArrayList {
     // def insert(self, index: int32, value: Own[T]) -> None:
     void insert(int32_t index, ::tpy::own_param_t<T> value);
 
+    // @readonly
     // def index[T: Equatable](self, value: T) -> int32:
     int32_t index(::tpy::param_val_or_cref_t<T> value) const
       requires ::tpystd::tpy::Equatable<T>;
 
+    // @readonly
     // def count[T: Equatable](self, value: T) -> int32:
     int32_t count(::tpy::param_val_or_cref_t<T> value) const
       requires ::tpystd::tpy::Equatable<T>;
@@ -305,6 +307,7 @@ inline void ArrayList<T, N>::insert(int32_t index, ::tpy::own_param_t<T> value) 
     this->_size = ::tpy::add_check<uint32_t>(this->_size, 1);
 }
 
+// @readonly
 // def index[T: Equatable](self, value: T) -> int32:
 //     for ui in range(self._size):
 //         if self._storage.load(ui) == value:
@@ -322,6 +325,7 @@ inline int32_t ArrayList<T, N>::index(::tpy::param_val_or_cref_t<T> value) const
     ::tpy::raise_assertion_error("list.index(x): x not in list");
 }
 
+// @readonly
 // def count[T: Equatable](self, value: T) -> int32:
 //     n: int32 = 0
 //     for ui in range(self._size):

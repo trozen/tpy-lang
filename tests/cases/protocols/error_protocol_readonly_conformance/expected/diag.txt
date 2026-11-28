@@ -1,1 +1,1 @@
-main.py:26: error: Type BadContainer does not conform to protocol Sequence[int32] in argument 's'
+main.py:26: error: Type BadContainer does not conform to protocol Sequence[int32] in argument 's': 'BadContainer' fills the @readonly '__getitem__' of 'Sequence[int32]' with 'BadContainer.__getitem__', which is declared @readonly(False) and so does not run on a readonly 'BadContainer'

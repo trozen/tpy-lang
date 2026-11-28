@@ -547,8 +547,9 @@ peers included. The facts live on the ROOT FunctionInfo: a call site's
 view of it (a substituted generic, a filled-in `cpp_template`, a
 synthetic constructor -- `canonical_fi` set) holds none of its own and
 reads the root's, so a fact a body or Phase 2 settles later reaches
-every view. An edge gate must never read `is_readonly` -- a RECEIVER
-fact that also arrives late -- as "the callee mutates nothing"; a
+every view. An edge gate must never read `emits_const` -- a RECEIVER
+fact that also arrives late (the inferred C++ const; acceptance reads
+`declared_readonly`) -- as "the callee mutates nothing"; a
 callee answers "writes no argument" by declaration (`@readonly` /
 `@pure`) only when it has no analyzed facts at all
 (`typesys.declares_no_writes`: a `native` / builtin stub, a protocol

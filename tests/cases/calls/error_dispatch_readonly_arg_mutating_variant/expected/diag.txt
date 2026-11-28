@@ -1,1 +1,1 @@
-main.py:33: error: Cannot pass readonly[A] as mutable Named in argument 'x'
+main.py:33: error: Cannot pass readonly[A] as mutable Named in argument 'x' -- declare the parameter 'readonly[Named]'

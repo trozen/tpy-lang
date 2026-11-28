@@ -1,0 +1,3 @@
+main.py:23: error: Ambiguous overload for '__abs__': multiple candidates match equally:
+  __abs__(int32)
+  __abs__(str)

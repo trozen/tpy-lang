@@ -302,8 +302,8 @@ def test_a_view_reads_its_leaf_through_the_borrow(active) -> None:
     assert any(re.fullmatch(rf"%\d+ = %{v} < %{w}", line) for line in lines)
     assert any(re.fullmatch(rf"%\d+ = op getitem \(%{v}, %\d+\) may-raise", line) for line in lines)
     # `len` dispatches to the viewed leaf's runtime code: the stub reads the view in place.
-    assert "%3 = call stub tpy._builtins._funcs.len[Sized](%3)" not in _lines(_fn(active, "slice_local"))
-    assert any(line.startswith("%4 = call stub tpy._builtins._funcs.len[Sized](%3)")
+    assert "%3 = call stub tpy._builtins._funcs.len[readonly[Sized]](%3)" not in _lines(_fn(active, "slice_local"))
+    assert any(line.startswith("%4 = call stub tpy._builtins._funcs.len[readonly[Sized]](%3)")
                for line in _lines(_fn(active, "slice_local")))
 
 

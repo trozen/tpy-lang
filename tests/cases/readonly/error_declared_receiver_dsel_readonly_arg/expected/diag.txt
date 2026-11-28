@@ -1,0 +1,1 @@
+main.py:38: error: Cannot pass readonly[Gauge] as mutable Reader in argument 'x' -- declare the parameter 'readonly[Reader]'

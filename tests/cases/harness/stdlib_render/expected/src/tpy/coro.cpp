@@ -33,7 +33,7 @@ bool same_task(::tpystd::coro::Waker a, ::tpystd::coro::Waker b) {
 // """
 //
 // from .._typing import Protocol
-// from .._bootstrap._decorators import Own, dynamic
+// from .._bootstrap._decorators import Own, dynamic, readonly
 // from .._bootstrap._extern import builtin_type
 // from .._builtins._exceptions import CancelledError
 // from .._core import Poll, Ptr, ValueType, int32
