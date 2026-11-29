@@ -83,7 +83,7 @@ main::read_pair@625:0: covered (storage: no_proof_required), summary: known
 main::read_pair_ro@630:0: covered (storage: no_proof_required), summary: known
 main::stored_mixed@634:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
 main::mixed_gen@643:0: uncovered (reference yield)
-main::yielded_mixed@648:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::yielded_mixed@648:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
 main::make_ht@663:0: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
 main::read_opt_first@667:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 main::temp_optional@674:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

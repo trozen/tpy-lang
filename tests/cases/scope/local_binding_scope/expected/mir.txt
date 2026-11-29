@@ -54,7 +54,7 @@ main::Summer.__init__@348:4: covered (storage: no_proof_required), summary: know
 user_range::__tpy_init: uncovered (module initialization)
 user_range::range@13:0: covered (storage: no_proof_required), summary: known
 user_range::for_over@17:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
-user_range::comp_over@23:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+user_range::comp_over@23:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
 user_range::gen_over@28:0: uncovered (container source needs a place)
 user_range::coro_over@34:0: uncovered (async body)
 user_range::Shape.__init__@44:4: covered (storage: no_proof_required), summary: known

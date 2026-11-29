@@ -3,7 +3,7 @@ main::pick@54:0: covered (storage: no_proof_required), summary: known
 main::relay@58:0: uncovered (unsupported parameter type)
 main::free@72:0: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
 main::bump_all@86:0: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
-main::bump_nested@91:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::bump_nested@91:0: covered (storage: no_proof_required), summary: known
 main::gen@101:0: uncovered (unsupported hoisted value)
 main::work@107:0: uncovered (async body)
 main::captured@113:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
@@ -17,10 +17,10 @@ main::shelves@222:0: uncovered (unsupported hoisted value)
 main::grow_cs@230:0: covered (storage: no_proof_required), summary: known
 main::keep@235:0: covered (storage: no_proof_required), summary: known
 main::inner_src@240:0: covered (storage: no_proof_required), summary: known
-main::lc_free@245:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::lc_free@245:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
 main::lc_walrus_source@288:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
-main::lc_holder_names@304:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
-main::lc_sources@317:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::lc_holder_names@304:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
+main::lc_sources@317:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
 main::grow@331:0: covered (storage: no_proof_required), conflicts: alias_obligation, summary: known
 main::lc_src_temps@337:0: uncovered (named argument needs complete temporary plan), summary: opaque (named argument needs complete temporary plan)
 main::lc_walrus_values@363:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
@@ -29,16 +29,16 @@ main::lc_range_bounds@382:0: uncovered (unsupported range bound), summary: opaqu
 main::lc_gen_src@399:0: uncovered (unsupported hoisted value)
 main::lc_async_src@407:0: uncovered (async body)
 main::lc_ranges@415:0: uncovered (unsupported metadata: step), summary: opaque (unsupported metadata: step)
-main::lc_grow@445:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::lc_grow@445:0: covered (storage: no_proof_required), conflicts: replacement, summary: known
 main::lc_owned@453:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
-main::lc_owned_outer@463:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::lc_owned_outer@463:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
 main::own_for_stmt@488:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::own_gen@510:0: uncovered (unsupported hoisted value)
 main::own_async@519:0: uncovered (async body)
 main::own_positions@529:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::own_main@554:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::lc_copy@565:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
-main::lc_bump@570:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::lc_copy@565:0: covered (storage: no_proof_required), summary: known
+main::lc_bump@570:0: covered (storage: no_proof_required), summary: known
 main::lc_gen@585:0: uncovered (unsupported hoisted value)
 main::lc_async@592:0: uncovered (async body)
 main::lc_nested@598:0: uncovered (unsupported statement), summary: opaque (unsupported statement)

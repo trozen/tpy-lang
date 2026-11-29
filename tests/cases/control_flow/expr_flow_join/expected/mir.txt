@@ -14,14 +14,14 @@ main::assert_message@113:0: uncovered (unsupported expression type), summary: op
 main::match_guard@124:0: uncovered (missing or inconsistent optional read), summary: opaque (missing or inconsistent optional read)
 main::ternary_both_arms@134:0: covered (storage: no_proof_required), summary: known
 main::ternary_range@142:0: covered (storage: no_proof_required), summary: known
-main::rotate@168:0: covered (storage: no_proof_required), summary: known
+main::rotate@168:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
 main::and_receiver@175:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 main::ternary_receiver@180:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-main::and_container@186:0: covered (storage: no_proof_required), summary: known
+main::and_container@186:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::and_walrus_index@191:0: covered (storage: no_proof_required), summary: known
-main::filter_container@198:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::filter_container@198:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::if_head_walrus@204:0: covered (storage: no_proof_required), summary: known
-main::while_head@212:0: covered (storage: no_proof_required), summary: known
+main::while_head@212:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::comp_alias@234:0: uncovered (missing or invalid native iteration facts), summary: opaque (missing or invalid native iteration facts)
 main::chained_walrus@244:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
 main::comp_zero_trip@250:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)

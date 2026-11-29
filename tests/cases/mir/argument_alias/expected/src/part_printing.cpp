@@ -150,7 +150,7 @@ void stderr_caller(int32_t n) {
 }
 
 // # a record with a user `__str__` printed
-// def show_named(r: Named) -> None:  # tpyc: mir(uncovered /unsupported expression form/)
+// def show_named(r: Named) -> None:  # tpyc: mir(uncovered /print argument needs a scalar leaf/)
 //     print(r)
 void show_named(const Named& r) {
     std::cout << r << "\n" << ::tpy::check_signals;

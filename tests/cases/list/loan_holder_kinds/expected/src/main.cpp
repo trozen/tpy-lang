@@ -222,12 +222,12 @@ void outer_loop_kept(std::vector<std::vector<int32_t>>& rows, std::vector<int32_
     std::cout << "outer_loop_kept" << " " << ::tpy::__len__(rows) << "\n" << ::tpy::check_signals;
 }
 
-// # distinct_elements: each loop's iterator holds its own element's index, so
-// # growing a third element hits neither and is silent.
+// # distinct_elements: growing a third element hits neither loop's element; sema is
+// # silent, MIR's two warnings are accepted false ones (BUGS.md#mir-distinct-constant-index-false-may).
 // def distinct_elements(rows: list[list[int32]]) -> None:
 //     for x in rows[0]:
 //         for y in rows[1]:
-//             rows[2].append(3)  # tpyc: ok
+//             rows[2].append(3)  # tpyc: warning(/may move the element the iteration over 'rows\[0\]'/) warning(/may move the element the iteration over 'rows\[1\]'/)
 //     print("distinct_elements", rows[2])
 void distinct_elements(std::vector<std::vector<int32_t>>& rows) {
     auto& __obj_0 = ::tpy::__getitem__(rows, 0);

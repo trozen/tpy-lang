@@ -476,9 +476,11 @@ class MIRCallStmt:
 @dataclass(frozen=True)
 class MIRPrint:
     """Write scalar and owned leaves (str, bytes, String, int and their
-    views) to standard output through the runtime's formatter: a read of each
-    argument and a possible exceptional exit; it writes no TPy storage, so a
-    summary publishes nothing more for it."""
+    views), and builtin containers of them lent whole for the print, to
+    standard output through the runtime's formatter, which runs no user
+    code (`formats_as_data`): a read of each argument -- a lent
+    container's every element -- and a possible exceptional exit; it
+    writes no TPy storage, so a summary publishes nothing more for it."""
     arguments: tuple[MIRSlotId, ...]
     loc: SourceLocation | None = None
 

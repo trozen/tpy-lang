@@ -40,7 +40,7 @@ main::same_element@294:0: covered (storage: no_proof_required), conflicts: argum
 main::same_int_element@298:0: covered (storage: no_proof_required), conflicts: argument_alias, summary: known
 main::touch@303:0: covered (storage: no_proof_required), conflicts: alias_obligation, summary: known
 main::element_field@310:0: covered (storage: no_proof_required), conflicts: argument_alias, summary: known
-main::main@314:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+main::main@314:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::H.setname@19:4: covered (storage: no_proof_required), conflicts: alias_obligation, summary: known
 main::Counter.merge_from@146:4: covered (storage: no_proof_required), conflicts: alias_obligation, summary: known
 main::Log.record_first@207:4: covered (storage: no_proof_required), conflicts: argument_alias, summary: known
@@ -74,7 +74,7 @@ part_printing::custom_sep@110:0: uncovered (unsupported metadata: sep_expr), sum
 part_printing::sep_caller@114:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 part_printing::to_stderr@119:0: uncovered (unsupported metadata: sink_expr), summary: opaque (unsupported metadata: sink_expr)
 part_printing::stderr_caller@123:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-part_printing::show_named@138:0: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
+part_printing::show_named@138:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
 part_printing::named_caller@142:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 part_printing::ro_two@158:0: covered (storage: not_covered: storage evidence: replacement of external storage retained by a live holder), conflicts: alias_obligation, summary: known
 part_printing::ro_two_caller@165:0: covered (storage: no_proof_required), conflicts: argument_alias, summary: known

@@ -5,7 +5,7 @@ main::same@48:0: certified, summary: known
 main::valof@52:0: covered (storage: no_proof_required), summary: known
 main::mk@60:0: covered (storage: no_proof_required), summary: known
 main::each@64:0: uncovered (reference yield)
-main::show@69:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::show@69:0: covered (storage: no_proof_required), summary: known
 main::ro_enumerate@75:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::ro_zip@82:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::ro_filter@89:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
@@ -27,7 +27,7 @@ main::gen_mut@195:0: uncovered (unsupported hoisted value)
 main::gen_zip_mut@200:0: uncovered (unsupported hoisted value)
 main::genexpr_ro@207:0: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
 main::genexpr_mut@211:0: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
-main::comp_shapes@216:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::comp_shapes@216:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
 main::async_mut@265:0: uncovered (async body)
 main::explicit_ro@276:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::values@285:0: uncovered (unsupported statement), summary: opaque (unsupported statement)

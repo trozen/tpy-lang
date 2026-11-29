@@ -1,3 +1,5 @@
 main.py:21: warning: Mutation of 'c' while borrowed (field assignment may invalidate references)
+main.py:21: warning: this assignment overwrites 'c._items' in place, but 'v' still refers to it and sees the new value on line 22; copy what 'v' refers to first, or use 'v' before this assignment
 main.py:27: warning: Mutation of 'c' while iterating over it (field assignment invalidates the iterator)
 main.py:34: warning: Mutation of 'c' while borrowed (field assignment may invalidate references)
+main.py:34: warning: this call overwrites 'c._items' in place, but 'v' still refers to it and sees the new value on line 35; copy what 'v' refers to first, or use 'v' before this call

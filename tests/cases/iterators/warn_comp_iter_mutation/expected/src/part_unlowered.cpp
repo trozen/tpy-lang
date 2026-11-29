@@ -55,9 +55,9 @@ int32_t unpack_head(std::vector<std::tuple<int32_t, int32_t>>& ps, bool big) {
     }));
 }
 
-// def printed(xs: list[int32], big: bool) -> None:  # tpyc: mir(uncovered /print argument needs a scalar leaf/)
-//     # a comprehension printed whole
-//     print("printed:", [v for v in xs if big and grow(xs)])  # tpyc: warning(/Passing borrowed container 'xs' to non-readonly parameter/)
+// def printed(xs: list[int32], big: bool) -> None:  # tpyc: mir(conflict /replacement/)
+//     # a comprehension printed whole: MIR lowers this row and warns too
+//     print("printed:", [v for v in xs if big and grow(xs)])  # tpyc: warning(/Passing borrowed container 'xs' to non-readonly parameter/) warning(/may move the elements of 'xs'/)
 void printed(std::vector<int32_t>& xs, bool big) {
     std::cout << "printed:" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;

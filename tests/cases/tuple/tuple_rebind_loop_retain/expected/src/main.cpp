@@ -268,8 +268,8 @@ __coro_co_nested_loop_rebind co_nested_loop_rebind(bool c) {
 //         for x in p.ns:
 //             out.append(x)
 //             j += 1
-//             if c and j == 2:
-//                 p = N(10 * (k + 1))  # tpyc: warning(/the loop over `p\.ns` will not keep iterating the object it was given/)
+//             if c and j == 2:  # rebinding `p` below frees the object whose `p.ns` the loop walks
+//                 p = N(10 * (k + 1))  # tpyc: warning(/the loop over `p\.ns` will not keep iterating the object it was given/) warning(/frees the old value of 'p'/)
 //     print("scalar-nested-loop", out)
 void scalar_nested_loop_rebind(bool c) {
     N __slot_1 = N(1);

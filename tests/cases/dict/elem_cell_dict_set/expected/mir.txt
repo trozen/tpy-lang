@@ -13,30 +13,30 @@ main::with_pos@133:0: uncovered (unsupported statement), summary: opaque (unsupp
 main::try_pos@144:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::er_pos@156:0: uncovered (error-return body)
 main::match_pos@167:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::worked_pos@182:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::worked_pos@182:0: uncovered (stub parameter is not a readonly leaf), summary: opaque (stub parameter is not a readonly leaf)
 main::empty_seed_pos@193:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
-main::independent_pos@204:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
-main::rows_pos@214:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::independent_pos@204:0: covered (storage: no_proof_required), summary: known
+main::rows_pos@214:0: certified, summary: known
 main::set_pos@225:0: uncovered (stub parameter is not a readonly leaf), summary: opaque (stub parameter is not a readonly leaf)
 main::key_pos@234:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
 main::tuple_key_pos@241:0: uncovered (unsupported owned-leaf expression type), summary: opaque (unsupported owned-leaf expression type)
-main::nested_dict_pos@249:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
-main::dict_in_list_pos@258:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::nested_dict_pos@249:0: certified, summary: known
+main::dict_in_list_pos@258:0: covered (storage: no_proof_required), summary: known
 main::optional_read_pos@265:0: uncovered (unsupported metadata: cpp_local_representation), summary: opaque (unsupported metadata: cpp_local_representation)
 main::update_narrower_pos@274:0: uncovered (stub parameter is not a readonly leaf), summary: opaque (stub parameter is not a readonly leaf)
-main::field_ctx_pos@285:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::field_ctx_pos@285:0: covered (storage: no_proof_required), summary: known
 main::own_return_pos@295:0: covered (storage: no_proof_required), summary: known
-main::select_pos@302:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
-main::rebind_pos@310:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::select_pos@302:0: certified, summary: known
+main::rebind_pos@310:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
 main::sinks_pos@317:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
-main::methods_pos@328:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::methods_pos@328:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
 main::loop_pos@337:0: uncovered (missing or invalid native iteration facts), summary: opaque (missing or invalid native iteration facts)
-main::ctx_then_fits_pos@345:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::ctx_then_fits_pos@345:0: covered (storage: no_proof_required), summary: known
 main::set_update_narrower_pos@354:0: uncovered (stub parameter is not a readonly leaf), summary: opaque (stub parameter is not a readonly leaf)
 main::tuple_in_pos@363:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
 main::update_rows_pos@373:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
 main::optional_param_pos@387:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::alias_pos@402:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::alias_pos@402:0: covered (storage: no_proof_required), summary: known
 main::setdefault_key_pos@412:0: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
 main::narrow_lookup_pos@420:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
 main::dict_of_sets_pos@431:0: covered (storage: no_proof_required), summary: known

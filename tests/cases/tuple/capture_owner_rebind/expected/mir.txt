@@ -8,7 +8,7 @@ main::self_assignment@66:0: covered (storage: not_covered: THIRVarDecl: borrowed
 main::call_result@77:0: uncovered (unsupported tuple expression), summary: opaque (unsupported tuple expression)
 main::branch@87:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
 main::scalar_inverse@99:0: covered (storage: no_proof_required), summary: known
-main::walrus@107:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+main::walrus@107:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
 main::moved_inverse@117:0: uncovered (missing or invalid layout fact), summary: opaque (missing or invalid layout fact)
 main::generic@148:0: uncovered (generic body)
 main::suspended@158:0: uncovered (unsupported hoisted value)

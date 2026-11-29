@@ -5,4 +5,5 @@ main.py:78: warning: the loop over `enumerate(t[0].ns)` will not keep iterating 
 main.py:88: warning: the loop over `enumerate(t[0].ns)` will not keep iterating the object it was given -- 't' is rebound here into that object's storage; bind the new value to a name of its own
 main.py:103: warning: the loop over `enumerate(t[0].ns)` will not keep iterating the object it was given -- 't' is rebound here into that object's storage; bind the new value to a name of its own
 main.py:117: warning: the loop over `p.ns` will not keep iterating the object it was given -- 'p' is rebound here into that object's storage; bind the new value to a name of its own
+main.py:117: warning: this assignment frees the old value of 'p', and the iteration over 'p.ns' may still walk it and continues on line 113; make the change after the loop
 main.py:137: warning: 'saved' will not keep the object it was given -- 't' is rebound here and both names share its storage; bind the new value to a name of its own

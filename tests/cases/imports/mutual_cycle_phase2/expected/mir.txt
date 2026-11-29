@@ -41,7 +41,7 @@ main::borrow_section@31:0: uncovered (call needs finalized known summary), summa
 main::genexpr_section@35:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::receiver_section@43:0: uncovered (unsupported metadata: constructs), summary: opaque (unsupported metadata: constructs)
 main::method_section@54:0: uncovered (unsupported metadata: constructs), summary: opaque (unsupported metadata: constructs)
-main::writer_section@64:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::writer_section@64:0: covered (storage: no_proof_required), summary: known
 main::main@72:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 ra::__tpy_init: uncovered (module initialization)
 ra::peek@9:0: covered (storage: no_proof_required), summary: known

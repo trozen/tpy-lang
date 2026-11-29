@@ -40,7 +40,7 @@ part_bindings::from_local@45:0: uncovered (missing alias binding), summary: opaq
 part_bindings::two_slices@56:0: uncovered (unsupported parameter type)
 part_bindings::pending_slice@64:0: uncovered (unsupported parameter type)
 part_bindings::self_slice@73:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-part_bindings::main@80:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+part_bindings::main@80:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
 part_bindings::R.__init__@10:4: covered (storage: no_proof_required), summary: known
 part_builtins::__tpy_init: uncovered (module initialization)
 part_builtins::rkey@26:0: covered (storage: no_proof_required), summary: known

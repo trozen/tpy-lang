@@ -1,5 +1,5 @@
 main::__tpy_init: uncovered (module initialization)
-main::main@17:0: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
+main::main@17:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
 main::A.__eq__: covered (storage: no_proof_required)
 main::A.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
 main::B.__eq__: covered (storage: no_proof_required)

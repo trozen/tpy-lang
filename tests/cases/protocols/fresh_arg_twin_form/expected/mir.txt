@@ -21,7 +21,7 @@ part_more::main@63:0: uncovered (call needs finalized known summary), summary: o
 part_positions::__tpy_init: uncovered (module initialization)
 part_positions::gen_body@77:0: uncovered (call needs resolved ordinary callee)
 part_positions::gen_with@85:0: uncovered (argument held across a suspension)
-part_positions::comp_pos@95:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+part_positions::comp_pos@95:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
 part_positions::main@103:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 part_positions::Calc.run@16:4: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
 part_positions::Count.__enter__@70:4: covered (storage: no_proof_required), summary: known

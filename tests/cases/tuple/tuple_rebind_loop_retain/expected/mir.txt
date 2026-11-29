@@ -7,7 +7,7 @@ main::nested_loop_rebind@71:0: uncovered (unsupported statement), summary: opaqu
 main::gen_nested_loop_rebind@82:0: uncovered (unsupported hoisted value)
 main::pause@91:0: uncovered (async body)
 main::co_nested_loop_rebind@96:0: uncovered (async body)
-main::scalar_nested_loop_rebind@108:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::scalar_nested_loop_rebind@108:0: covered (storage: no_proof_required), conflicts: replacement, summary: known
 main::holder_two_hop_loop@131:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::fresh_iterable_loop@157:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::range_len_loop@172:0: uncovered (unsupported statement), summary: opaque (unsupported statement)

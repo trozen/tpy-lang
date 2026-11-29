@@ -47,7 +47,7 @@ main::union_literal@449:0: uncovered (unsupported parameter type), summary: opaq
 main::union_render@462:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
 main::arg_positions@481:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
 main::gen@493:0: uncovered (unsupported hoisted value)
-main::generator@500:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::generator@500:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
 main::comprehension@504:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
 main::call0@512:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 main::lambda_body@516:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

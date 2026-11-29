@@ -16,7 +16,7 @@ main::gen_rows@111:0: uncovered (reference yield)
 main::first@118:0: covered (storage: no_proof_required), summary: known
 main::first_ro@124:0: uncovered (unsupported native container type), summary: opaque (unsupported native container type)
 main::first_opt@129:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-main::main@134:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::main@134:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::Filler.fill@88:4: covered (storage: no_proof_required), conflicts: alias_obligation, summary: known
 main::K.take@99:4: covered (storage: no_proof_required), conflicts: alias_obligation, summary: known
 main::Row.__init__@12:4: covered (storage: no_proof_required), summary: known

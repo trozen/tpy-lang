@@ -17,14 +17,14 @@ fixtures::S.__init__@103:4: covered (storage: no_proof_required), summary: known
 fixtures::SH.__init__@110:4: covered (storage: no_proof_required), summary: known
 fixtures::T.__init__@118:4: covered (storage: no_proof_required), summary: known
 main::__tpy_init: uncovered (module initialization)
-main::main@14:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+main::main@14:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 part_alias::__tpy_init: uncovered (module initialization)
 part_alias::alias@7:0: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), conflicts: alias_obligation, summary: known
 part_alias::alias_call@17:0: covered (storage: no_proof_required), conflicts: argument_alias, summary: known
 part_alias::alias_read_first@22:0: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
 part_alias::alias_other_field@32:0: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
 part_alias::callee@41:0: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), conflicts: replacement, summary: known
-part_alias::main@50:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+part_alias::main@50:0: covered (storage: no_proof_required), summary: known
 part_elements::__tpy_init: uncovered (module initialization)
 part_elements::clears@16:0: covered (storage: no_proof_required), summary: known
 part_elements::clear_view@21:0: covered (storage: no_proof_required), conflicts: replacement, summary: known
@@ -149,7 +149,7 @@ part_tuple::idx_literal@142:0: covered (storage: no_proof_required), summary: kn
 part_tuple::ro_read@147:0: covered (storage: no_proof_required), summary: known
 part_tuple::copy_field@152:0: covered (storage: no_proof_required), summary: known
 part_tuple::members@157:0: covered (storage: no_facts: storage facts have not been published)
-part_tuple::main@163:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+part_tuple::main@163:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 part_tuple::TS.reset@17:4: covered (storage: no_proof_required), summary: known
 part_tuple::TS.__init__@13:4: covered (storage: no_proof_required), summary: known
 part_tuple::TP.__init__@25:4: covered (storage: no_proof_required), summary: known
@@ -170,5 +170,5 @@ part_writes::payload_into_element@95:0: covered (storage: no_proof_required), su
 part_writes::payload_into_union_copy@102:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
 part_writes::payload_into_tuple@107:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
 part_writes::payload_copies@112:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-part_writes::main@130:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+part_writes::main@130:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 part_writes::Into.__init__@60:4: covered (storage: no_proof_required), summary: known

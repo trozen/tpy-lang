@@ -1,5 +1,5 @@
 main::__tpy_init: uncovered (module initialization)
-main::literal_capture@13:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+main::literal_capture@13:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
 main::storage_source@20:0: uncovered (unsupported tuple expression), summary: opaque (unsupported tuple expression)
 main::main@27:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::Box.__init__@9:4: covered (storage: no_proof_required), summary: known

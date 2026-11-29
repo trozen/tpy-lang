@@ -2174,14 +2174,50 @@ as the corpus grows).
   number-literal operand converts into the typed operand's primitive. Comparisons lower to `MIRCompare`, every
   other certified operator to `MIROp(op, operands, may_raise)`, a read of its
   operands with no dependency transfer. No method-name list decides either.
-  The validator re-checks the contract on every `MIROp`, `MIRCompare` and
-  `MIRPrint` operand (`scalar_leaves.primitive_leaf`).
+  The validator re-checks the contract on every `MIROp` and `MIRCompare`
+  operand and every leaf argument of a `MIRPrint`
+  (`coverage.primitive_operand`); a container a `MIRPrint` lends is
+  re-checked by `formats_as_data` instead (see the print rule).
 - **Print rule.** `print` lowers to `MIRPrint`, a read of its arguments, when
-  every argument is a leaf whose TypeDef carries the primitive contract
-  (printed by the runtime, no user method can run) and whose `PrintForm` is
-  scalar (RAW, INT8, BOOL, FLOAT, FLOAT32), with a literal or default
-  `sep`/`end` and no `file=` sink. Enum values stay out of print (a user enum
-  may define `__str__`).
+  every argument formats as data (`scalar_leaves.formats_as_data`: the
+  runtime's own code formats it, no user function can run), with a literal
+  or default `sep`/`end` and no `file=` sink. An argument is either a leaf
+  whose TypeDef carries the primitive contract and whose `PrintForm` is
+  scalar (RAW, INT8, BOOL, FLOAT, FLOAT32) or owned (RAW, BYTES), or a
+  builtin container (`PrintForm` LIST, SET, DICT: a list, set, dict, Array,
+  Span, nested) storing only such leaves and tuples of them at every depth,
+  by place or built in place (a literal, a comprehension). A container is
+  lent whole for the print through the helper a formatting stub's protocol
+  argument takes (`str(xs)`), so `str()`, `repr()` and a container's
+  `__repr__` follow the same rule (`MIRProtocolParameter.formats`,
+  `formatting_method`). Fail-closed: a record (even without dunders: C++
+  argument-dependent lookup can pick a module-level `__repr__`,
+  BUGS.md#free-dunder-hijacks-formatting), an enum, an Optional, a union or
+  a native type, as the argument or inside a container, keeps the body
+  unanalyzed ("formatting not shown to run only runtime code" inside a
+  container, "print argument needs a scalar leaf" as the argument). A
+  borrowed call result (`print(h.get())`, `len(h.get())`) is analyzed; a
+  top-level tuple argument, an owned call result (`print(make())`,
+  `sorted(xs)`, a slice), a `readonly[list]` parameter or call result
+  (`print(c.get())` with `get() -> readonly[list[int32]]`), a module-level list
+  and a printed dict view (`print(d.keys())`, print form RAW) stay refused;
+  `len(d.keys())` is analyzed (TODO.md "print, str and len of call
+  results"). The validator re-checks `formats_as_data` at every print,
+  formatting protocol argument and formatting receiver.
+- **Operand-order rule.** A number, str, char or bytes literal (or its
+  conversion into the slot's type) reads and writes no existing TPy storage,
+  so it never makes operand order matter (`_order_free`) at the sites of
+  `argument_order_rule` (call, constructor and method arguments, binary
+  operands, print arguments, slice bounds, element stores) and the
+  subscript checks. The named-temporary checks keep their own literal
+  tests (`stable_constructor_operands`, `ordered_temporary_expression`:
+  a number literal, and a char literal in the latter; never a str or bytes
+  one), as does the THIR
+  temporary planner (TODO.md "One operand-literal fact"). The receiver of
+  an element store, a `__setitem__`, a method stub call and a slice is an
+  operand of that check, as a call's arguments are; a slice receiver that
+  names a local counts as order-free (a module global does not: a call may
+  rebind it).
 - **Exception rule** (superseded by the B2 contract's exit rule). The
   primitive contract admits raising (checked overflow, a zero divisor), so
   every `MIROp` is `may_raise`. Under B1 a body containing one had an
@@ -2195,7 +2231,8 @@ as the corpus grows).
 - **Deferred (not covered).** User ValueType records as opaque kinds;
   certifying operations on whole aggregates; enum operations and enum print
   (no enum TypeDef carries the primitive contract); formatter resolution for
-  aggregates in print. (Summaries of raising calls, builtin calls such as
+  records and enums in print (the Print rule admits builtin containers of
+  plain values only). (Summaries of raising calls, builtin calls such as
   `len()`, and BigInt, str, bytes and String were deferred here and are
   covered by the B2 contract below.)
 - **Measured** (`scripts/mir_coverage/`, same name-hash sample as the
@@ -3964,10 +4001,7 @@ and setter and `getter_through_field`; `mir/method_calls`
     `record_accessors`), "reference needs local name": THIR publishes no
     `field_identity` on a field read whose receiver is a call.
   - `print` with a writing call beside a non-literal read (the case's
-    `main`, pinned), "order-sensitive eager operands", as it should; a
-    string literal beside a writing call (`print("label", tick(c))`,
-    probed) refuses the same, because `lower._literal` counts no
-    `THIRStrLiteral`.
+    `main`, pinned), "order-sensitive eager operands", as it should.
   - Precision, with no refusal: a member-borrow result (`Line.first`) is
     covered, not certified ("borrow evidence: demanded operation is not a
     supported record borrow"); a moved `Own[R]` constructor parameter keeps

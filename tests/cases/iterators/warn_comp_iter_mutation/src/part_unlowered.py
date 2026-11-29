@@ -19,9 +19,9 @@ def unpack_head(ps: list[tuple[int32, int32]], big: bool) -> int32:  # tpyc: mir
     return len([a + b for a, b in ps if big and grow_pairs(ps)])  # tpyc: warning(/Passing borrowed container 'ps' to non-readonly parameter/)
 
 
-def printed(xs: list[int32], big: bool) -> None:  # tpyc: mir(uncovered /print argument needs a scalar leaf/)
-    # a comprehension printed whole
-    print("printed:", [v for v in xs if big and grow(xs)])  # tpyc: warning(/Passing borrowed container 'xs' to non-readonly parameter/)
+def printed(xs: list[int32], big: bool) -> None:  # tpyc: mir(conflict /replacement/)
+    # a comprehension printed whole: MIR lowers this row and warns too
+    print("printed:", [v for v in xs if big and grow(xs)])  # tpyc: warning(/Passing borrowed container 'xs' to non-readonly parameter/) warning(/may move the elements of 'xs'/)
 
 
 def array_comp(xs: list[int32], big: bool) -> int32:  # tpyc: mir(uncovered /unsupported record initializer/)

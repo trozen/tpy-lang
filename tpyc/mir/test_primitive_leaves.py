@@ -26,6 +26,7 @@ from .testutil import bind_parameters, execute, leaf_shape, reslot, prepared
 from ..thir.validate import THIRValidationError, validate_function as validate_thir
 from ..thir.scalar_leaves import MIRClass
 from .prepare import validate_function
+from . import lower as lowering
 
 SOURCE = """\
 from enum import Enum
@@ -356,9 +357,9 @@ def test_raising_bodies_summarize_their_exit_and_printing_reads_its_arguments(ar
 @pytest.mark.parametrize("name,reason", [
     ("pointer", "unsupported parameter type"),
     ("view", "unsupported reference parameter passing"),
-    # The enum parameter is a leaf; print refuses it (a user enum may define `__str__`).
+    # The enum parameter is a leaf; print refuses it (no primitive leaf).
     ("enum_print", "print argument needs a scalar leaf"),
-    ("record_print", "unsupported expression form"),
+    ("record_print", "print argument needs a scalar leaf"),
     ("tuple_print", "print argument needs a scalar leaf"),
     ("optional_print", "print argument needs a scalar leaf"),
     ("enum_equal", "uncertified binary operation"),
@@ -580,5 +581,50 @@ def test_validator_rejects_malformed_operations_and_prints(artifacts) -> None:
     moved = replace(glob, id=replace(glob.id, body=prints.id, index=len(prints.slots)))
     printed = bind_parameters(replace(prints, slots=(*prints.slots, moved)))
     printed = _replace_statement(printed, MIRPrint, lambda s: replace(s, arguments=(moved.id,)))
-    with pytest.raises(MIRValidationError, match="print needs local inert leaf arguments"):
+    with pytest.raises(MIRValidationError, match="print needs local inert leaf or lent container arguments"):
         validate_function(printed)
+
+
+FORMATTING = """\
+from tpy import int32
+
+class Cell:
+    n: int32
+    def __init__(self, n: int32):
+        self.n = n
+
+def prints(xs: list[Cell]) -> None:
+    print(xs)
+
+def strs(xs: list[Cell]) -> str:
+    return str(xs)
+
+def reprs(xs: list[Cell]) -> str:
+    return xs.__repr__()
+
+def repr_calls(xs: list[Cell]) -> str:
+    return repr(xs)
+"""
+
+
+@pytest.mark.parametrize("name,message", [
+    ("prints", "print argument lacks the primitive contract"),
+    ("strs", "call formatting argument does not format as data"),
+    ("reprs", "call formatting receiver does not format as data"),
+    ("repr_calls", "call formatting argument does not format as data"),
+])
+def test_validator_rechecks_that_formatting_runs_no_user_code(monkeypatch, name: str, message: str) -> None:
+    # A record's `__repr__` may run anything: with the lowering's own check
+    # bypassed, the validator refuses each way of formatting a container of them.
+    compiler, modules = _compile(FORMATTING)
+    entry = _entry(modules)
+    _, ctx = compiler.generate_code_and_thir(entry)
+    fn = next(fn for fn in ctx.thir_functions.values() if fn.name == name)
+    with compiler.mir_analysis(((entry, ctx),)) as mir:
+        refused = lower_function(fn, MIRBodyId("formatting", name), definitions=mir.definitions,
+                                 summaries=mir.workspace.summaries)
+        assert isinstance(refused, MIRNotCovered) and refused.reason == "formatting not shown to run only runtime code"
+        monkeypatch.setattr(lowering, "formats_as_data", lambda _typ: True)
+        with pytest.raises(MIRValidationError, match=message):
+            lower_function(fn, MIRBodyId("formatting", name), definitions=mir.definitions,
+                           summaries=mir.workspace.summaries)

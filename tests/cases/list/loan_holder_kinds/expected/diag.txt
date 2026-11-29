@@ -6,4 +6,6 @@ main.py:104: warning: Mutation of 'b.xs' while iterating over it (field assignme
 main.py:107: warning: Mutation of 'b.xs' while iterating over it (field assignment invalidates the iterator)
 main.py:121: warning: Mutation of 'rows' while iterating over it ('append' invalidates the iterator)
 main.py:121: warning: this call may move the elements of 'rows', but the iteration over 'row' still walks them and continues on line 116; iterate over a copy ('copy(row)'), or make the changes after the loop
+main.py:130: warning: this call may move the element the iteration over 'rows[0]' still walks, and the loop continues on line 128; iterate over a copy ('copy(rows[0])'), or make the changes after the loop
+main.py:130: warning: this call may move the element the iteration over 'rows[1]' still walks, and the loop continues on line 129; iterate over a copy ('copy(rows[1])'), or make the changes after the loop
 main.py:138: warning: Mutation of 'ps' while borrowed (slice assignment may invalidate references)

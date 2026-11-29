@@ -48,7 +48,7 @@ main::lend_text@396:0: covered (storage: no_proof_required), conflicts: alias_ob
 main::retext_view@402:0: covered (storage: no_proof_required), conflicts: alias_obligation, summary: known
 main::retext_view_call@408:0: covered (storage: no_proof_required), conflicts: argument_alias, summary: known
 main::pick@413:0: uncovered (unsupported metadata: optional_read), summary: opaque (unsupported metadata: optional_read)
-main::main@419:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+main::main@419:0: uncovered (union literal needs its literal fact), summary: opaque (union literal needs its literal fact)
 main::Q.get@12:4: covered (storage: no_proof_required), summary: known
 main::H.peek@35:4: covered (storage: no_proof_required), summary: known
 main::H.store@41:4: covered (storage: no_proof_required), summary: known

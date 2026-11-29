@@ -5,7 +5,8 @@ from dataclasses import dataclass
 from enum import Enum, auto
 
 from ..type_def_registry import (
-    NativeMembers, float_traits_of, int_traits_of, is_borrowing_view_type, type_def_of, zero_value_of,
+    RUNTIME_CONTAINER_CATEGORIES, NativeMembers, float_traits_of, int_traits_of, is_borrowing_view_type, type_def_of,
+    zero_value_of,
 )
 from ..typesys import (
     readonly_elements,
@@ -548,6 +549,41 @@ def primitive_leaf(typ: object) -> bool:
     return storage_leaf(typ) and td is not None and td.primitive_ops
 
 
+# The refusal where formatting a value is not shown to run only the
+# runtime's own code (`formats_as_data`).
+FORMAT_NOT_DATA = "formatting not shown to run only runtime code"
+
+
+def formats_as_data(typ: object) -> bool:
+    """Whether formatting a value of `typ` -- `str()`, `repr()`, `print` --
+    runs only the runtime's own code: a primitive leaf or primitive owned
+    leaf, or a tuple or builtin container (`RUNTIME_CONTAINER_CATEGORIES`)
+    storing only those at every depth (`walk_stored`). Fail-closed: a
+    record formats through a function C++ overload resolution picks (its
+    own dunder, or a module-level `__repr__` found by argument-dependent
+    lookup), and an enum (the same lookup, BUGS.md#free-dunder-hijacks-formatting),
+    a native type's own printer, an Optional, a union or a member no rule
+    enumerates is not shown to run none. Narrower than
+    `TpyType.value_ops_run_user_code`, which answers for an enum's copy and
+    a pointer's copy, not for their formatting (a `Ptr` prints its pointee)."""
+    for step in walk_stored([typ], typedef_fields, lambda _t, cls: cls in _FORMATTED_AGGREGATES):
+        t, cls = step.type, step.cls
+        if step.unexpanded:
+            return False
+        if cls is MIRClass.LEAF:
+            admitted = primitive_leaf(t)
+        elif cls is MIRClass.OWNED_LEAF:
+            admitted = primitive_owned_leaf(t)
+        elif cls in (MIRClass.CONTAINER, MIRClass.CONTAINER_VIEW):
+            td = type_def_of(t)
+            admitted = td is not None and td.category in RUNTIME_CONTAINER_CATEGORIES
+        else:
+            admitted = cls is MIRClass.TUPLE
+        if not admitted:
+            return False
+    return True
+
+
 def leaf_constant(typ: object, value: object) -> bool:
     """Whether a leaf of `typ` holds the Python constant `value` exactly: the
     value has the Python type of the leaf's declared zero value
@@ -626,6 +662,8 @@ class MIRClass(Enum):
 
 # The classes that store their members inline.
 WRAPPER_CLASSES = frozenset({MIRClass.TUPLE, MIRClass.OPTIONAL, MIRClass.UNION})
+# The aggregates formatting enters (`formats_as_data`).
+_FORMATTED_AGGREGATES = frozenset({MIRClass.CONTAINER, MIRClass.CONTAINER_VIEW, MIRClass.TUPLE})
 
 
 def modeled_field(typ: object) -> bool:

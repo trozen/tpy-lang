@@ -7,7 +7,7 @@ main::method_streaming@94:0: uncovered (member definition: missing constructor d
 main::objects@101:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
 main::chunks_of@185:0: uncovered (unsupported hoisted value)
 main::generator_body@193:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::comprehension@200:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::comprehension@200:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
 main::with_body@206:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::constants@214:0: covered (storage: no_proof_required), summary: known
 main::main@222:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

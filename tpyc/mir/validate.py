@@ -9,7 +9,7 @@ from ..parse import SourceLocation
 from ..thir.nodes import COMPARISON_OPS, THIRStubCallee, THIRStubContract
 from ..type_def_registry import is_array
 from ..thir.scalar_leaves import (
-    MIRClass, leaf_constant, modeled_field, owned_constant, owned_value_type,
+    MIRClass, formats_as_data, leaf_constant, modeled_field, owned_constant, owned_value_type,
     primitive_leaf, record_type, value_class, walk_stored,
 )
 from ..type_def_registry import type_def_of, zero_value_of
@@ -37,6 +37,7 @@ from .region_flow import MIRRegionFlow, outgoing_edges
 from .call_contract import (
     MIRParameterBinding, binds_at, crossed_records, owned_aggregate_result, signature_result,
     parameter_contract_problem, result_problem, summary_problem, MIRCallSummary, MIRPathWalks,
+    formatting_method, stub_protocol_argument,
 )
 from .definitions import MIRAggregateFacts, aggregate_facts, copy_may_raise, owned_aggregate_parameter
 from .shapes import (
@@ -979,6 +980,10 @@ def _validate_structure(fn: MIRFunction) -> MIRRegionFlow:
                                                                      unbound)), "call path record has no layout")
         # A pure stub reads every argument whatever its declared access.
         pure = isinstance(summary.callee, THIRStubCallee) and summary.callee.contract is THIRStubContract.PURE
+        # A receiver's formatting dunder (`xs.__repr__()`) formats the receiver whole.
+        _require(not (isinstance(summary.callee, THIRStubCallee) and formatting_method(summary.callee))
+                 or call.arguments and call.arguments[0] in slots and formats_as_data(read_leaf(slots[call.arguments[0]])),
+                 "call formatting receiver does not format as data")
         for sid, binding in zip(call.arguments, summary.parameters):
             _require(sid in slots, "unknown slot ID")
             source = slots[sid]
@@ -991,6 +996,8 @@ def _validate_structure(fn: MIRFunction) -> MIRRegionFlow:
                 _require(source.shape.container_or_view or bound is not None and (
                     bound.owned_leaf and source.shape.leaf_borrow or bound.loan_inert and source.shape.is_scalar),
                          "call protocol argument is not a builtin leaf")
+                _require(not binding.value.formats or formats_as_data(read_leaf(source)),
+                         "call formatting argument does not format as data")
                 continue
             cls = binding.cls
             if cls is MIRClass.CONTAINER_VIEW:
@@ -1295,12 +1302,19 @@ def _validate_structure(fn: MIRFunction) -> MIRRegionFlow:
                      "unknown instruction")
             target_place = statement_target(stmt)
             if isinstance(stmt, MIRPrint):
+                # A container is read whole by the runtime's printer, through a holder lent for the print.
+                lent = {sid for sid in stmt.arguments if sid in slots
+                        and slots[sid].shape.container_or_view and slots[sid].shape.borrow_holder
+                        } if isinstance(stmt.arguments, tuple) else set()
                 _require(isinstance(stmt.arguments, tuple) and all(
-                    sid in slots and (slots[sid].shape.is_scalar or slots[sid].shape.leaf_borrow)
+                    sid in slots and (slots[sid].shape.is_scalar or slots[sid].shape.leaf_borrow or sid in lent)
                     and slots[sid].kind is not MIRSlotKind.GLOBAL
-                    for sid in stmt.arguments), "print needs local inert leaf arguments")
-                # A user method could format any other leaf (an enum's `__str__`).
-                _require(all(primitive_operand(slots[sid]) for sid in stmt.arguments),
+                    for sid in stmt.arguments), "print needs local inert leaf or lent container arguments")
+                # A user function could format any other leaf (an enum's `repr()`),
+                # or a record a container holds (its `__repr__`).
+                _require(all(primitive_operand(slots[sid]) if sid not in lent
+                             else stub_protocol_argument(slots[sid].type) and formats_as_data(slots[sid].type)
+                             for sid in stmt.arguments),
                          "print argument lacks the primitive contract")
             if isinstance(stmt, MIRSuspend):
                 # The caller receives the value as its own: no loan of the frame's storage.

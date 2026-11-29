@@ -44,7 +44,7 @@ main::first_unchanged@492:0: uncovered (uncertified binary operation), summary: 
 main::first_float_explicit@506:0: covered (storage: no_proof_required), summary: known
 main::first_gen@514:0: covered (storage: no_facts: storage facts have not been published)
 main::first_async@522:0: uncovered (async body)
-main::first_comp@532:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::first_comp@532:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
 main::first_closure@540:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::first_with@551:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::first_try@560:0: uncovered (unsupported statement), summary: opaque (unsupported statement)

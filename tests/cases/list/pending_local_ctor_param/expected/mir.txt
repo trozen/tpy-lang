@@ -1,5 +1,5 @@
 main::__tpy_init: uncovered (module initialization)
-main::main@35:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::main@35:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
 main::Holder.__init__@8:4: covered (storage: no_proof_required), summary: known
 main::Wrap.__init__@13:4: uncovered (generic constructor)
 main::DictHolder.__init__@18:4: covered (storage: no_proof_required), summary: known

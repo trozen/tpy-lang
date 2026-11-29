@@ -48,7 +48,7 @@ main::outer_alias_nested@401:0: uncovered (unsupported statement), summary: opaq
 main::local_source@410:0: covered (storage: no_proof_required), summary: known
 main::comp_shadow@419:0: covered (storage: no_proof_required), summary: known
 main::comp_shadow_alias@425:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
-main::loop_shadow_alias@434:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::loop_shadow_alias@434:0: certified, summary: known
 main::reused_loop_name@451:0: uncovered (missing or invalid layout fact), summary: opaque (missing or invalid layout fact)
 main::join_loop_name@464:0: uncovered (missing or invalid layout fact), summary: opaque (missing or invalid layout fact)
 main::raise_if@475:0: uncovered (unsupported statement), summary: opaque (unsupported statement)

@@ -1,0 +1,67 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::grow@5:0: covered (storage: no_proof_required), summary: known
+fixtures::tick@10:0: covered (storage: no_proof_required), summary: known
+fixtures::grow_rows@15:0: covered (storage: no_proof_required), summary: known
+fixtures::grow_maps@20:0: covered (storage: no_proof_required), summary: known
+fixtures::sink@25:0: covered (storage: no_proof_required), summary: known
+fixtures::sink_int@29:0: covered (storage: no_proof_required), summary: known
+fixtures::sink_bytes@33:0: covered (storage: no_proof_required), summary: known
+fixtures::sink_view@37:0: covered (storage: no_proof_required), summary: known
+fixtures::sink_char@41:0: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::free@14:0: covered (storage: no_proof_required), summary: known
+main::comprehension@20:0: covered (storage: no_proof_required), conflicts: replacement, summary: known
+main::after_loop@25:0: covered (storage: no_proof_required), summary: known
+main::label_order@33:0: covered (storage: no_proof_required), summary: known
+main::sink_order@39:0: covered (storage: no_proof_required), summary: known
+main::main@43:0: uncovered (unsupported tuple scalar), summary: opaque (unsupported tuple scalar)
+part_borrowed::__tpy_init: uncovered (module initialization)
+part_borrowed::borrowed@15:0: covered (storage: no_proof_required), conflicts: replacement, summary: known
+part_borrowed::unchanged@23:0: covered (storage: no_proof_required), summary: known
+part_borrowed::main@28:0: covered (storage: no_proof_required), summary: known
+part_borrowed::Holder.__init__@10:4: covered (storage: no_proof_required), summary: known
+part_kinds::__tpy_init: uncovered (module initialization)
+part_kinds::kinds@9:0: covered (storage: no_proof_required), summary: known
+part_kinds::span_hazard@15:0: covered (storage: no_proof_required), conflicts: replacement, summary: known
+part_kinds::formatted@23:0: covered (storage: no_proof_required), summary: known
+part_kinds::repr_plain@28:0: covered (storage: no_proof_required), summary: known
+part_kinds::main@32:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
+part_order::__tpy_init: uncovered (module initialization)
+part_order::swap_items@11:0: covered (storage: no_proof_required), summary: known
+part_order::element_store@17:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+part_order::setitem_store@22:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+part_order::method_receiver@27:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+part_order::slice_receiver@32:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+part_order::slice_literal@38:0: covered (storage: no_proof_required), summary: known
+part_order::name_receiver@45:0: covered (storage: no_proof_required), summary: known
+part_order::local_str_receiver@52:0: covered (storage: no_proof_required), summary: known
+part_order::global_receiver@59:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+part_order::slice_lower@64:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+part_order::int_order@70:0: covered (storage: no_proof_required), summary: known
+part_order::bytes_order@75:0: covered (storage: no_proof_required), summary: known
+part_order::view_order@80:0: covered (storage: no_proof_required), summary: known
+part_order::char_order@85:0: covered (storage: no_proof_required), summary: known
+part_order::binop_order@90:0: covered (storage: no_proof_required), summary: known
+part_order::main@94:0: covered (storage: no_proof_required), summary: known
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::gen_grown@39:0: covered (storage: no_facts: storage facts have not been published), conflicts: replacement
+part_positions::gen@45:0: covered (storage: no_facts: storage facts have not been published)
+part_positions::main@51:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::Bag.show@18:4: covered (storage: no_proof_required), summary: known
+part_positions::Grower.grown@34:4: covered (storage: no_proof_required), conflicts: replacement, summary: known
+part_positions::Bag.__init__@13:4: covered (storage: no_proof_required), summary: known
+part_positions::Grower.__init__@28:4: covered (storage: no_proof_required), conflicts: replacement, summary: known
+part_refused::__tpy_init: uncovered (module initialization)
+part_refused::plain_list@30:0: uncovered (formatting not shown to run only runtime code), summary: opaque (formatting not shown to run only runtime code)
+part_refused::shown_list@37:0: uncovered (formatting not shown to run only runtime code), summary: opaque (formatting not shown to run only runtime code)
+part_refused::enum_list@42:0: uncovered (formatting not shown to run only runtime code), summary: opaque (formatting not shown to run only runtime code)
+part_refused::record_arg@49:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+part_refused::nested_record@54:0: uncovered (formatting not shown to run only runtime code), summary: opaque (formatting not shown to run only runtime code)
+part_refused::repr_method@59:0: uncovered (formatting not shown to run only runtime code), summary: opaque (formatting not shown to run only runtime code)
+part_refused::str_call@64:0: uncovered (formatting not shown to run only runtime code), summary: opaque (formatting not shown to run only runtime code)
+part_refused::repr_call@69:0: uncovered (formatting not shown to run only runtime code), summary: opaque (formatting not shown to run only runtime code)
+part_refused::optional_list@74:0: uncovered (formatting not shown to run only runtime code), summary: opaque (formatting not shown to run only runtime code)
+part_refused::main@78:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_refused::Shown.__repr__@21:4: covered (storage: no_proof_required), summary: known
+part_refused::Plain.__init__@11:4: covered (storage: no_proof_required), summary: known
+part_refused::Shown.__init__@18:4: covered (storage: no_proof_required), summary: known

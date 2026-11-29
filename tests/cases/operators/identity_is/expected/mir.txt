@@ -32,7 +32,7 @@ main::optional_fn@394:0: uncovered (unsupported expression), summary: opaque (un
 main::derived_fn@424:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::same_rc@429:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 main::rc_fn@433:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
-main::positions_fn@446:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::positions_fn@446:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
 main::main@490:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::A.same@18:4: uncovered (unsupported expression), summary: opaque (unsupported expression)
 main::Holder.first@42:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known

@@ -21,10 +21,10 @@ from ..thir.frame import (
 from ..thir.source import BindingConstruct, BindingRepr, Held
 from ..thir.temp_plan import if_chain, validate_plan
 from ..thir.scalar_leaves import (
-    UNEXPANDED, MIRClass, binds_cursor, container_view, converted_literal, declared_members, holds_loan,
+    FORMAT_NOT_DATA, UNEXPANDED, MIRClass, binds_cursor, container_view, converted_literal, declared_members, holds_loan,
     leaf_constant, leaf_global, modeled_field, native_container_subject, native_container_type, optional_record_field,
     owned_constant, owned_leaf,
-    owned_value_type, primitive_leaf, primitive_owned_leaf, record_type, storage_leaf, stored_types, value_class,
+    formats_as_data, owned_value_type, primitive_leaf, primitive_owned_leaf, record_type, storage_leaf, stored_types, value_class,
     view_compatible, view_leaf,
 )
 from ..type_def_registry import ParamPassing, int_traits_of, record_info_of, zero_value_of
@@ -69,7 +69,7 @@ from .call_contract import (
     BORROWING_PASSINGS, MIRCallSummary, MIRParameterBinding, MIRPathWalks, MIRSummaryResult, MIRSummaryState, binds_at,
     body_result, call_result, crossed_records,
     owned_aggregate_result, bound_params, parameter_binding, region_view, signature_params, signature_result,
-    stub_protocol_argument, stub_summary, summary_problem,
+    formatting_method, stub_protocol_argument, stub_summary, summary_problem,
 )
 from .validate import MIRDefiniteAssignmentError, MIRPresenceError, MIRRepeatedInitializationError, reaches_element
 from .prepare import MIRPrepared, validated
@@ -110,6 +110,15 @@ def _last_loc(stmts: tuple[th.THIRStmt, ...]) -> object:
 def _literal(expr: th.THIRExpr) -> bool:
     return isinstance(expr, th.THIRLiteral) or (
         isinstance(expr, th.THIRCoerce) and isinstance(expr.expr, th.THIRLiteral))
+
+
+def _order_free(expr: th.THIRExpr) -> bool:
+    """An operand whose evaluation reads and writes no existing TPy
+    storage, so its order against the other operands is unobservable: a
+    number, str, char or bytes literal (a bytes literal builds a fresh buffer),
+    or its conversion into the slot's type (the `StrView` twin)."""
+    inner = expr.expr if isinstance(expr, th.THIRCoerce) else expr
+    return isinstance(inner, (th.THIRLiteral, th.THIRStrLiteral, th.THIRBytesLiteral, th.THIRCharLiteral))
 
 
 def _user_call(expr: th.THIRExpr) -> bool:
@@ -370,6 +379,16 @@ _SCALAR_PRINT_FORMS = frozenset({th.PrintForm.RAW, th.PrintForm.INT8, th.PrintFo
 # The print forms that stream an owned leaf through the runtime: its own
 # `operator<<`, or the bytes printer.
 _OWNED_PRINT_FORMS = frozenset({th.PrintForm.RAW, th.PrintForm.BYTES})
+# The print forms that stream a builtin container through the runtime's
+# container printers.
+_CONTAINER_PRINT_FORMS = frozenset({th.PrintForm.LIST, th.PrintForm.SET, th.PrintForm.DICT})
+
+
+def _prints_scalar(form: th.PrintForm, typ: TpyType) -> bool:
+    """Whether a print argument of `typ` (a view: the leaf it views) is a
+    primitive leaf its print form streams as one value."""
+    return (form in _SCALAR_PRINT_FORMS and primitive_leaf(typ)
+            or form in _OWNED_PRINT_FORMS and primitive_owned_leaf(typ))
 
 
 @dataclass(frozen=True)
@@ -930,36 +949,48 @@ class _Lowering:
         origins = {o.parameter for o in summary.returns}
         for index, (arg, binding) in enumerate(zip(expr.args, summary.parameters)):
             lent = False
+            argument = None
             if binding.protocol:
-                # A view dispatches to the runtime code of the leaf it views;
-                # an unresolved number literal, to its C++ literal's leaf.
-                read = through_view(literal_type(arg))
-                _require(arg, stub_protocol_argument(read), "stub protocol argument is not a builtin leaf")
-                built = _built_aggregate(arg)
-                if built or self.container_receiver(arg):
-                    # A container (or a view of one) is read whole by the
-                    # stub's own runtime code (`len`): no element is lent
-                    # past the call.
-                    _require(arg, callee.contract is th.THIRStubContract.PURE,
-                             "stub protocol parameter needs a pure contract")
-                    _require(arg, index not in origins, "stub result may borrow a container argument")
-                    lent = True
-                    # A built one lives in storage of the full expression, read whole there.
-                    argument = (self.aggregate_operand(arg, unwrap_readonly(arg.result_type)) if built
-                                else self.container_place(arg))
-                elif owned_leaf(read):
-                    argument = self.operand(arg, self.lent_value(arg))
-                else:
-                    # A result borrowing what the parameter binds has no storage
-                    # to borrow in a scalar argument.
-                    _require(arg, index not in origins, "stub result may borrow a scalar argument")
-                    argument = self.argument(binding, arg)
-            else:
+                argument, lent = self.protocol_argument(
+                    arg, pure=callee.contract is th.THIRStubContract.PURE, origin=index in origins,
+                    formats=binding.value.formats)
+            if argument is None:
                 argument = self.argument(binding, arg)
             built_arguments.append(argument)
             slots.append(f.lend(argument) if lent else f.splice(argument))
         self.argument_order_rule(expr, expr.args, built_arguments)
         return self.call_value(f, expr, summary, slots, False, expr.loc)
+
+    def protocol_argument(self, arg: th.THIRExpr, *, pure: bool, origin: bool, formats: bool,
+                          containers: bool = True) -> tuple[Fragment | None, bool]:
+        """An argument the callee's own runtime code reads through a
+        protocol (`stub_protocol_argument`), and whether it is lent whole;
+        None for a scalar leaf, which the caller builds by its own row.
+        `pure`: the callee's contract is pure; `origin`: its result may
+        borrow the argument; `formats`: it formats the argument, which
+        must then format as data (`formats_as_data`); `containers`: a
+        container place may be lent whole."""
+        # A view dispatches to the runtime code of the leaf it views;
+        # an unresolved number literal, to its C++ literal's leaf.
+        read = through_view(literal_type(arg))
+        _require(arg, stub_protocol_argument(read) and (containers or not self.container_receiver(arg)),
+                 "stub protocol argument is not a builtin leaf")
+        _require(arg, not formats or formats_as_data(read), FORMAT_NOT_DATA)
+        built = containers and _built_aggregate(arg)
+        if built or containers and self.container_receiver(arg):
+            # A container (or a view of one) is read whole by the callee's
+            # own runtime code (`len`): no element is lent past the call.
+            _require(arg, pure, "stub protocol parameter needs a pure contract")
+            _require(arg, not origin, "stub result may borrow a container argument")
+            # A built one lives in storage of the full expression, read whole there.
+            return (self.aggregate_operand(arg, unwrap_readonly(arg.result_type)) if built
+                    else self.container_place(arg)), True
+        if owned_leaf(read):
+            return self.operand(arg, self.lent_value(arg)), False
+        # A result borrowing what the parameter binds has no storage
+        # to borrow in a scalar argument.
+        _require(arg, not origin, "stub result may borrow a scalar argument")
+        return None, False
 
     def method_call(self, expr: th.THIRMethodCall, *, view: bool = False) -> Fragment:
         """A call to a native container's method stub, summarized from its
@@ -997,6 +1028,7 @@ class _Lowering:
                  and len(expr.args) + 1 == len(summary.parameters), "call signature mismatch")
         place = self.container_place(expr.receiver)
         shape = place.shape_of()
+        _require(expr.receiver, not formatting_method(callee) or formats_as_data(shape.type), FORMAT_NOT_DATA)
         f = self.fragment()
         slots = [f.lend(place)]
         receiver = summary.parameters[0]
@@ -1006,19 +1038,21 @@ class _Lowering:
                                                          or callee.contract is th.THIRStubContract.PURE),
                  "call container argument mismatch")
         built_arguments: list[Fragment] = []
-        for arg, binding in zip(expr.args, summary.parameters[1:]):
-            argument = None
+        origins = {o.parameter for o in summary.returns}
+        for index, (arg, binding) in enumerate(zip(expr.args, summary.parameters[1:]), 1):
+            argument, lent = None, False
             if binding.protocol:
-                read = through_view(literal_type(arg))
-                _require(arg, stub_protocol_argument(read) and not self.container_receiver(arg),
-                         "stub protocol argument is not a builtin leaf")
-                if owned_leaf(read):
-                    argument = self.operand(arg, self.lent_value(arg))
+                # A container argument is refused: the protocol may dispatch
+                # to its own dunder, which can run TPy code no stub summary
+                # covers (BUGS.md#stub-protocol-container-dunder-runs-code).
+                argument, lent = self.protocol_argument(
+                    arg, pure=callee.contract is th.THIRStubContract.PURE, origin=index in origins,
+                    formats=binding.value.formats, containers=False)
             if argument is None:
                 argument = self.argument(binding, arg)
             built_arguments.append(argument)
-            slots.append(f.splice(argument))
-        self.argument_order_rule(expr, expr.args, built_arguments)
+            slots.append(f.lend(argument) if lent else f.splice(argument))
+        self.argument_order_rule(expr, _call_arguments(expr), (place, *built_arguments))
         if not view:
             return self.call_value(f, expr, summary, slots, shape.readonly, expr.loc)
         self.register_container(expr, result.type)
@@ -1122,13 +1156,22 @@ class _Lowering:
         return f
 
     def argument_order_rule(self, node: object, operands: tuple[th.THIRExpr, ...],
-                            fragments: 'tuple[Fragment | None, ...] | list[Fragment | None]') -> None:
+                            fragments: 'tuple[Fragment | None, ...] | list[Fragment | None]',
+                            *, name_free: th.THIRExpr | None = None) -> None:
         # Operands evaluate in an unspecified order: one that writes needs every other to be a literal.
         # An operand with no fragment (a borrowed tuple capture's name) evaluates nothing.
+        # `name_free` (a slice's receiver) is order-free when it names a local: a sibling operand
+        # rebinds a local only through a walrus, which makes that operand writing, and the slice
+        # reads the receiver after the bounds -- a list by reference, so it sees every element
+        # write; a str / bytes by value, which no write can change since they are immutable. A
+        # global may be rebound by any call.
         assert len(operands) == len(fragments)
         for operand, fragment in zip(operands, fragments):
             if fragment is not None and fragment.writes:
-                _require(node, all(other is operand or _literal(other) for other in operands),
+                _require(node, all(other is operand or _order_free(other)
+                                   or other is name_free and isinstance(other, th.THIRName)
+                                   and other.global_binding is None
+                                   for other in operands),
                          "order-sensitive eager operands")
 
     def owned_argument(self, arg: th.THIRExpr, typ: TpyType, passing: ParamPassing) -> Fragment:
@@ -2571,7 +2614,7 @@ class _Lowering:
                 shape = place.shape_of()
                 _require(expr, shape.value is None and shape.element.type == element,
                          "view source type mismatch")
-                self.argument_order_rule(expr, tuple(bounds), plans)
+                self.argument_order_rule(expr, (*bounds, expr.receiver), (*plans, place), name_free=expr.receiver)
                 f, loc = self.fragment(), expr.loc
                 readonly = shape.readonly
                 # Its bounds are read, then its receiver's region borrowed.
@@ -2676,12 +2719,7 @@ class _Lowering:
                 for plan in plans:
                     f.splice(plan)
                 f.value = MIRValue(f.splice(receiver), shape, expr.loc)
-                # The bounds and the receiver evaluate in an unspecified order.
-                operands = (*bounds, expr.receiver)
-                for operand, built in zip(operands, (*plans, receiver)):
-                    if built.writes:
-                        _require(expr, all(other is operand or _literal(other) or isinstance(other, th.THIRName)
-                                           for other in operands), "order-sensitive eager operands")
+                self.argument_order_rule(expr, (*bounds, expr.receiver), (*plans, receiver), name_free=expr.receiver)
             case th.THIRCall() | th.THIRMethodCall() if _user_call(expr):
                 f, _ = self.view_call(expr, typ)
             case _:
@@ -2826,9 +2864,7 @@ class _Lowering:
                               "both_literal_int_operands"})
                 _require(expr, expr.op not in ("&&", "||") and expr.certified_op, "uncertified binary operation")
                 left, right = self.promotion(expr, *self.operands(expr))
-                if ((left.writes and not _literal(expr.right))
-                        or (right.writes and not _literal(expr.left))):
-                    raise MIRUnsupported(expr, "order-sensitive eager operands")
+                self.argument_order_rule(expr, (expr.left, expr.right), (left, right))
                 operands = (f.splice(left), f.splice(right))
                 f.value = MIRValue(MIROp(expr.op, operands, may_raise=True), owned_leaf_shape(typ, MIRRole.STORAGE),
                                    loc)
@@ -3507,7 +3543,7 @@ class _Lowering:
         shape = place.shape_of()
         keyed = shape.value is not None
         index = self.element_index(expr.index, shape)
-        _require(expr, not index.writes or _literal(expr.index), "order-sensitive eager operands")
+        _require(expr, not index.writes, "order-sensitive eager operands")
         e = self.fragment()
         # Its index or key is evaluated, then its container named: any
         # element, never one by identity.
@@ -4358,7 +4394,7 @@ class _Lowering:
                 # reading index is an order MIR does not model. A writing index is
                 # seen only while the receiver's loan is live (TODO.md "One
                 # operand-order rule for every unspecified-order composite").
-                _require(expr, not receiver.writes or _literal(expr.index), "order-sensitive eager operands")
+                _require(expr, not receiver.writes or _order_free(expr.index), "order-sensitive eager operands")
                 # An element read of an owned leaf may raise (an index out of range).
                 result = f.leaf(typ, MIROp("getitem", (f.splice(receiver), f.splice(index)), may_raise=True), loc)
             case th.THIRIsNone() if expr.union_monostate:
@@ -4433,9 +4469,7 @@ class _Lowering:
                 else:
                     _require(expr, expr.certified_op, "uncertified binary operation")
                     left, right = self.promotion(expr, *self.operands(expr))
-                    if ((left.writes and not _literal(expr.right))
-                            or (right.writes and not _literal(expr.left))):
-                        raise MIRUnsupported(expr, "order-sensitive eager operands")
+                    self.argument_order_rule(expr, (expr.left, expr.right), (left, right))
                     _require(expr, expr.op not in th.COMPARISON_OPS or typ == BOOL and certified_primitive_comparison(
                         left.shape_of().type, right.shape_of().type), "comparison operand type mismatch")
                     operands = (f.splice(left), f.splice(right))
@@ -5031,7 +5065,9 @@ class _Lowering:
             # restriction (TODO.md "readonly element store").
             _require(stmt, not member.readonly, "readonly element store")
             value = self.element_value(stmt.value, member)
-            self.argument_order_rule(stmt, (target.index, stmt.value), (element, value))
+            # `element_access` refuses an index that writes, so the element's
+            # writes are its receiver's.
+            self.argument_order_rule(stmt, (target.receiver, target.index, stmt.value), (element, None, value))
             # `xs[i] = v`: the value in the member's form (Python evaluates
             # it first), then the index, replaces the element region in
             # place under the container's root.
@@ -5066,7 +5102,7 @@ class _Lowering:
             _require(arg, not binding.protocol, "unsupported element call parameter")
             built.append(self.argument(binding, arg))
             slots.append(call.splice(built[-1]))
-        self.argument_order_rule(stmt, (target.index, stmt.value), built)
+        self.argument_order_rule(stmt, (target.receiver, target.index, stmt.value), (place, *built))
         # No call site: `xs[i] = v` is no call expression a diagnostic could find its arguments in.
         return self.call_statement(self.call_value(call, stmt, summary, slots, shape.readonly, None), stmt.loc)
 
@@ -5076,17 +5112,25 @@ class _Lowering:
         plans: list[Fragment] = []
         for arg in stmt.args:
             _plain(arg, {"expr", "print_form"})
-            _require(arg.expr, arg.print_form in _SCALAR_PRINT_FORMS | _OWNED_PRINT_FORMS,
-                     "print argument needs a scalar leaf")
-            plan = self.value(arg.expr)
-            plans.append(plan)
-            arguments.append(f.splice(plan))
             # A view prints the leaf it views.
-            typ = through_view(plan.shape_of().type)
-            _require(arg.expr, arg.print_form in _SCALAR_PRINT_FORMS and primitive_leaf(typ)
-                     or arg.print_form in _OWNED_PRINT_FORMS and primitive_owned_leaf(typ),
-                     "print argument needs a scalar leaf")
-        # The arguments of the variadic print call evaluate in an unspecified order.
+            read = through_view(literal_type(arg.expr))
+            if _prints_scalar(arg.print_form, read):
+                plan = self.value(arg.expr)
+                arguments.append(f.splice(plan))
+                _require(arg.expr, _prints_scalar(arg.print_form, through_view(plan.shape_of().type)),
+                         "print argument needs a scalar leaf")
+            else:
+                # A builtin container the runtime's printer reads whole, as a
+                # formatting stub's protocol parameter does (`str(xs)`).
+                _require(arg.expr, arg.print_form in _CONTAINER_PRINT_FORMS
+                         and value_class(read) in (MIRClass.CONTAINER, MIRClass.CONTAINER_VIEW),
+                         "print argument needs a scalar leaf")
+                plan, lent = self.protocol_argument(arg.expr, pure=True, origin=False, formats=True)
+                _require(arg.expr, lent, "print argument needs a scalar leaf")
+                arguments.append(f.lend(plan))
+            plans.append(plan)
+        # The `<<` chain runs left to right, but each argument prints before the next one
+        # evaluates, where CPython evaluates them all first.
         self.argument_order_rule(stmt, tuple(arg.expr for arg in stmt.args), plans)
         f.append(MIRPrint(tuple(arguments), stmt.loc))
         return f

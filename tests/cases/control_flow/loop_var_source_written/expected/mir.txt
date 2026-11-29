@@ -10,7 +10,7 @@ main::dict_values@61:0: covered (storage: no_proof_required), conflicts: replace
 main::array_source@67:0: covered (storage: no_proof_required), summary: known
 main::poke@73:0: covered (storage: no_proof_required), summary: known
 main::poke_arr@78:0: covered (storage: no_proof_required), summary: known
-main::comps@83:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::comps@83:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
 main::gen_body@96:0: covered (storage: no_facts: storage facts have not been published)
 main::via_callee@104:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
 main::via_nested_def@110:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
@@ -19,7 +19,7 @@ main::walk@137:0: uncovered (call needs finalized known summary), summary: opaqu
 main::two@143:0: covered (storage: no_proof_required), conflicts: alias_obligation, summary: known
 main::alias_target@149:0: covered (storage: no_proof_required), summary: known
 main::nested_grid@159:0: covered (storage: no_proof_required), summary: known
-main::keep_owned_target@167:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::keep_owned_target@167:0: covered (storage: no_proof_required), summary: known
 main::keep_read_only@174:0: covered (storage: no_proof_required), summary: known
 main::keep_unrelated@185:0: covered (storage: no_proof_required), conflicts: alias_obligation, summary: known
 main::keep_enumerate@192:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
@@ -63,7 +63,7 @@ main::span_call@579:0: uncovered (call needs finalized known summary), summary: 
 main::span_write@586:0: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
 main::loop_in_with@604:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::loop_in_error_return@616:0: uncovered (error-return body)
-main::comp_condition@625:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::comp_condition@625:0: covered (storage: no_proof_required), summary: known
 main::dict_comp@631:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
 main::keep_cast@637:0: covered (storage: no_proof_required), summary: known
 main::via_getter@656:0: uncovered (container source needs a place), summary: opaque (container source needs a place)

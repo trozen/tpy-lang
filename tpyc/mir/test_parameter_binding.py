@@ -744,7 +744,8 @@ def test_the_contract_refuses_a_malformed_binding(active: _Program) -> None:
     record, maybe, container = _binding(active, "record"), _binding(active, "maybe"), _binding(active, "container")
     protocol, = _stub(active, "container").parameters
     for forged in (replace(record, private_owned=0), replace(record, value=replace(record.value, readonly=1)),
-                   replace(record, value="P"), replace(protocol, value=MIRProtocolParameter(1))):
+                   replace(record, value="P"), replace(protocol, value=MIRProtocolParameter(1)),
+                   replace(protocol, value=replace(protocol.value, formats=int(protocol.value.formats)))):
         assert _contract(forged) == "malformed call parameter binding", forged
     # A member's access is a bool too, though equality takes 1 for True.
     element = replace(container.value.element, readonly=int(container.value.element.readonly))

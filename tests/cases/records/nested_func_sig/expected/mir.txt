@@ -2,5 +2,5 @@ main::__tpy_init: uncovered (module initialization)
 main::make_inner@15:0: covered (storage: no_proof_required), summary: known
 main::take_inner@18:0: covered (storage: no_proof_required), summary: known
 main::get_kind@21:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
-main::main@24:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::main@24:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
 main::Container.Inner.__init__@8:8: covered (storage: no_proof_required), summary: known

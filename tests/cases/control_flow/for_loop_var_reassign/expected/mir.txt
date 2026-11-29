@@ -19,7 +19,7 @@ main::generic_count@427:0: uncovered (generic body)
 main::concrete_count@438:0: uncovered (unsupported range bound), summary: opaque (unsupported range bound)
 main::readonly32@448:0: covered (storage: no_proof_required), summary: known
 main::readonly_big@456:0: uncovered (range needs int32 unit step), summary: opaque (range needs int32 unit step)
-main::container_inverse@473:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::container_inverse@473:0: covered (storage: no_proof_required), summary: known
 main::main@488:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::Worker.method@238:4: covered (storage: no_proof_required), summary: known
 main::Worker.static@249:4: covered (storage: no_proof_required)

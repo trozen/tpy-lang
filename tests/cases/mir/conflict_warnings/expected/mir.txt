@@ -55,7 +55,7 @@ part_elements::kept_store_then_grow@117:0: covered (storage: not_covered: storag
 part_elements::kept_grow_then_store@125:0: covered (storage: not_covered: storage evidence: replacement of external storage retained by a live holder), conflicts: replacement, summary: known
 part_elements::row_store_then_grow@134:0: covered (storage: not_covered: storage evidence: replacement of external storage retained by a live holder), conflicts: replacement, summary: known
 part_elements::row_grow_then_store@142:0: covered (storage: not_covered: storage evidence: replacement of external storage retained by a live holder), conflicts: replacement, summary: known
-part_elements::main@149:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+part_elements::main@149:0: uncovered (call container argument needs a place), summary: opaque (call container argument needs a place)
 part_loop_resets::__tpy_init: uncovered (module initialization)
 part_loop_resets::mk@17:0: covered (storage: no_proof_required), summary: known
 part_loop_resets::clear_tok@21:0: covered (storage: no_proof_required), summary: known

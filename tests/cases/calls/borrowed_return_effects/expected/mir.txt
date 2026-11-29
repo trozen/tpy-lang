@@ -8,7 +8,7 @@ main::reseated@61:0: certified, summary: known
 main::repeated@74:0: certified, summary: known
 main::readonly_result@82:0: certified, summary: known
 main::lazy@90:0: certified, summary: known
-main::main@100:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+main::main@100:0: certified, summary: known
 main::Cell.via_method@13:4: certified, summary: known
 main::Cell.__init__@10:4: covered (storage: no_proof_required), summary: known
 main::Caller.__init__@40:4: certified, summary: known

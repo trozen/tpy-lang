@@ -1,7 +1,7 @@
 main::__tpy_init: uncovered (module initialization)
 main::global_aug@14:0: covered (storage: no_proof_required), summary: opaque (summary global access)
 main::global_plain@19:0: covered (storage: no_proof_required), summary: opaque (summary global access)
-main::global_walrus@24:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+main::global_walrus@24:0: covered (storage: no_proof_required), summary: opaque (summary global access)
 main::global_count@29:0: covered (storage: no_proof_required), summary: opaque (summary global access)
 main::global_mixed_sign@34:0: covered (storage: no_proof_required), summary: opaque (summary global access)
 main::global_bigint@39:0: uncovered (temporary global assignment), summary: opaque (temporary global assignment)

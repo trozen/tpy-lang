@@ -445,9 +445,9 @@ def lc_ranges(n: int, s: int, z: int) -> None:
 def lc_grow() -> None:
     grid: list[list[int]] = [[1, 2], [3]]
     # an element that may grow the inner source is diagnosed like a for loop
-    print("lc grow", [grow(row, x) for row in grid for x in row])  # tpyc: warning(/Passing borrowed container 'row' to non-readonly parameter/)
+    print("lc grow", [grow(row, x) for row in grid for x in row])  # tpyc: warning(/Passing borrowed container 'row' to non-readonly parameter/) warning(/may move the element the iteration over 'row' still walks/)
     # a filter shrinking the inner source is the inner loop's iteration loan
-    print("lc shrink", [x for row in grid for x in row if x < 100 or row.pop() > 0])  # tpyc: warning(/Mutation of 'row' while iterating/)
+    print("lc shrink", [x for row in grid for x in row if x < 100 or row.pop() > 0])  # tpyc: warning(/Mutation of 'row' while iterating/) warning(/may move the element the iteration over 'row' still walks/)
 
 
 def lc_owned() -> None:

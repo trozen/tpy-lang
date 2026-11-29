@@ -8,7 +8,7 @@ main::ctor_nested_call@90:0: uncovered (stub declares no contract), summary: opa
 main::make@95:0: uncovered (stub declares no contract), summary: opaque (stub declares no contract)
 main::ctor_element_and_condition@100:0: uncovered (stub declares no contract), summary: opaque (stub declares no contract)
 main::own_slots@109:0: uncovered (stub declares no contract), summary: opaque (stub declares no contract)
-main::own_stub_elem@122:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::own_stub_elem@122:0: uncovered (unsupported borrowed expression form), summary: opaque (unsupported borrowed expression form)
 main::own_marker_and_pending@136:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
 main::rebind_slot_reseat@148:0: uncovered (stub declares no contract), summary: opaque (stub declares no contract)
 main::closure@171:0: uncovered (unsupported statement), summary: opaque (unsupported statement)

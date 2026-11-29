@@ -1,0 +1,39 @@
+free: [1, 2] [[1], [2, 3]] {'a': 1} [(1, 'a')]
+comprehension: []
+after_loop: [1, 2, 0, 1]
+label_order: [3, 4]
+sink: abc 7
+main: [1, 2, 0, 1, 9, 9, 9]
+ctor: [4, 5]
+method: [0] [[1, 2], [3]]
+generator item: 2
+generator: [6, 7]
+generator item: 0
+ctor_grown: []
+method_grown: []
+generator_grown item: 1
+generator_grown: []
+borrowed: [1, 2, 3]
+unchanged: [1, 2, 3]
+plain_list: 1
+shown_list: [Shown]
+enum_list: 1
+record_arg: Shown
+nested_record: [(1, Shown)]
+repr_method: [Shown]
+str_call: [Shown]
+repr_call: [Shown]
+optional_list: [1, None]
+slice_literal: [1, 2]
+name_receiver: [1, 2, 9]
+local_str_receiver: cdef
+sink_int: 3 2
+sink_bytes: b'ab' 3
+sink_view: cd 4
+sink_char: e 5
+binop_order: xTrue
+order: [1, 9, 9, 9, 9]
+kinds: {5} [1, 2, 3] [1, 2]
+span_hazard: [1, 2]
+formatted: [1, 2] [1, 2]
+repr_plain: [3, 4]

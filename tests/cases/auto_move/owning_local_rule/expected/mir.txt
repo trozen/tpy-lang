@@ -62,7 +62,7 @@ main::opt_back_head@601:0: uncovered (unsupported local type or form), summary: 
 main::opt_own_n@609:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
 main::copy_back@617:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
 main::copy_owning@629:0: covered (storage: no_proof_required), summary: known
-main::main@634:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::main@634:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::Box.finish@14:4: uncovered (missing receiver fact)
 main::Box.items@17:4: covered (storage: no_proof_required), summary: known
 main::Cell.finish@28:4: uncovered (missing receiver fact)

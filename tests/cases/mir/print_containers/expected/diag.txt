@@ -1,0 +1,11 @@
+part_borrowed.py:18: warning: Mutation of 'h.items' while borrowed (field assignment may invalidate references)
+part_borrowed.py:18: warning: this assignment overwrites 'h.items' in place, but 'v' still refers to it and sees the new value on line 19; copy what 'v' refers to first, or use 'v' before this assignment
+part_kinds.py:18: warning: Passing borrowed container 'xs' to non-readonly parameter 'ys' (function may invalidate references)
+part_kinds.py:18: warning: this call may move the elements of 'xs', but 'sp' still views them and is read on line 19; look it up again after this call, or copy what 'sp' views first
+part_positions.py:31: warning: Passing borrowed container 'xs' to non-readonly parameter 'ys' (function may invalidate references)
+part_positions.py:31: warning: this call may move the elements of 'xs', but the iteration over 'xs' still walks them and continues on line 31; iterate over a copy ('copy(xs)'), or make the changes after the loop
+part_positions.py:35: warning: this call may move the elements of 'self.xs', but the iteration over 'self.xs' still walks them and continues on line 35; iterate over a copy ('copy(self.xs)'), or make the changes after the loop
+part_positions.py:41: warning: Passing borrowed container 'xs' to non-readonly parameter 'ys' (function may invalidate references)
+part_positions.py:41: warning: this call may move the elements of 'xs', but the iteration over 'xs' still walks them and continues on line 41; iterate over a copy ('copy(xs)'), or make the changes after the loop
+main.py:21: warning: Passing borrowed container 'xs' to non-readonly parameter 'ys' (function may invalidate references)
+main.py:21: warning: this call may move the elements of 'xs', but the iteration over 'xs' still walks them and continues on line 21; iterate over a copy ('copy(xs)'), or make the changes after the loop

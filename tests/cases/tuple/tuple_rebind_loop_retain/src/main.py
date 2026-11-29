@@ -113,8 +113,8 @@ def scalar_nested_loop_rebind(c: bool) -> None:
         for x in p.ns:
             out.append(x)
             j += 1
-            if c and j == 2:
-                p = N(10 * (k + 1))  # tpyc: warning(/the loop over `p\.ns` will not keep iterating the object it was given/)
+            if c and j == 2:  # rebinding `p` below frees the object whose `p.ns` the loop walks
+                p = N(10 * (k + 1))  # tpyc: warning(/the loop over `p\.ns` will not keep iterating the object it was given/) warning(/frees the old value of 'p'/)
     print("scalar-nested-loop", out)
 
 

@@ -11,6 +11,6 @@ main::find@59:0: covered (storage: no_proof_required), summary: known
 main::tally@63:0: covered (storage: no_proof_required), summary: known
 main::drop_bytes_literal@67:0: covered (storage: no_proof_required), summary: known
 main::drop_bytes_param@73:0: covered (storage: no_proof_required), summary: known
-main::empty_keys@77:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::empty_keys@77:0: covered (storage: no_proof_required), conflicts: alias_obligation, summary: known
 main::key_len@86:0: covered (storage: no_proof_required), summary: known
-main::main@92:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::main@92:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

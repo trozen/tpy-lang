@@ -15,7 +15,7 @@ from ..thir.scalar_leaves import (
     native_container_type, owned_leaf, owned_value_type,
     record_type, storage_leaf, value_class, view_compatible, view_endpoint, view_leaf,
 )
-from ..type_def_registry import ParamPassing, type_def_of
+from ..type_def_registry import ParamPassing, protocol_effective_methods, protocol_info_of, type_def_of
 from ..typesys import (
     NominalType, OwnType, Representation, TpyType, VoidType, is_owned_leaf,
     is_protocol_type, passing_representation, return_representation, unwrap_own, unwrap_readonly, unwrap_ref_type,
@@ -33,6 +33,9 @@ from .value import (
     handed_type, holding_of, laid_value, layout_fact, lent_record, loan_access, shape_problem,
     subject_class, value_shape,
 )
+
+# The dunders formatting a value (`str()`, `repr()`, `print`).
+FORMAT_DUNDERS = ("__str__", "__repr__", "__format__")
 
 # The passings at which a parameter borrows an owned leaf the caller keeps,
 # and those at which the callee receives its own copy.
@@ -161,8 +164,11 @@ class MIRLoanTransfer:
 @dataclass(frozen=True)
 class MIRProtocolParameter:
     """A stub's protocol parameter: no value MIR models until an argument
-    binds it (the argument's fact, checked at each call); read only."""
+    binds it (the argument's fact, checked at each call); read only.
+    `formats`: the protocol formats what it binds (`formatting_protocol`),
+    so the argument must format as data (`formats_as_data`)."""
     readonly: bool
+    formats: bool = False
 
 
 class MIRBindingContext(Enum):
@@ -354,7 +360,7 @@ def derived_binding(declared: TpyType, passing: ParamPassing, laid: MIRShape | N
         return problem
     subject = native_container_subject(declared)
     if protocol:
-        value: MIRShape | MIRProtocolParameter | str = MIRProtocolParameter(readonly)
+        value: MIRShape | MIRProtocolParameter | str = MIRProtocolParameter(readonly, formatting_protocol(declared))
     elif laid is not None:
         value = laid
     elif (problem := admission_problem(subject, cls)) is not None:
@@ -406,7 +412,8 @@ def parameter_contract_problem(binding: object, context: BindingContext = FUNCTI
     is, else the refusal."""
     if (not isinstance(binding, MIRParameterBinding) or not isinstance(binding.passing, ParamPassing)
             or not isinstance(binding.value, (MIRShape, MIRProtocolParameter))
-            or type(binding.value.readonly) is not bool or type(binding.private_owned) is not bool):
+            or type(binding.value.readonly) is not bool or type(binding.private_owned) is not bool
+            or isinstance(binding.value, MIRProtocolParameter) and type(binding.value.formats) is not bool):
         return "malformed call parameter binding"
     declared, passing, value = binding.declared, binding.passing, binding.value
     if binding.cls is not _parameter_class(declared)[1]:
@@ -712,6 +719,20 @@ def stub_protocol_argument(read: TpyType) -> bool:
         return modeled_members(read) and not _holds_borrow(read)
     td = type_def_of(read)
     return td is not None and (td.owned_leaf or td.loan_inert)
+
+
+def formatting_protocol(protocol: TpyType) -> bool:
+    """Whether a protocol parameter of type `protocol` formats what it
+    binds (`str()`, `repr()`): the protocol declares or inherits a
+    formatting dunder (`protocol_effective_methods`)."""
+    info = protocol_info_of(unwrap_readonly(protocol))
+    return info is not None and any(m.name in FORMAT_DUNDERS for m in protocol_effective_methods(info))
+
+
+def formatting_method(callee: THIRStubCallee) -> bool:
+    """Whether a method stub formats its receiver: it is the receiver
+    type's formatting dunder (`xs.__repr__()`)."""
+    return callee.receiver and callee.identity.qualified_name.rpartition(".")[2] in FORMAT_DUNDERS
 
 
 def _stub_origins(callee: THIRStubCallee, bindings: list[MIRParameterBinding],

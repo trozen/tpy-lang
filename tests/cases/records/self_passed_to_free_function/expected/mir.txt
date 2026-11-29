@@ -4,7 +4,7 @@ main::on_announce@54:0: covered (storage: no_proof_required), summary: known
 main::get_description@59:0: covered (storage: no_proof_required), summary: known
 main::to_upper@63:0: covered (storage: no_proof_required), summary: known
 main::append_item@67:0: covered (storage: no_proof_required), summary: known
-main::main@71:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::main@71:0: covered (storage: no_proof_required), summary: known
 main::Module.log@17:4: covered (storage: no_proof_required), summary: known
 main::Module.init@22:4: covered (storage: no_proof_required), summary: known
 main::Module.describe@26:4: covered (storage: no_proof_required), summary: known

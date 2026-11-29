@@ -17,8 +17,8 @@ class Container:
 
 def test_borrow_via_property() -> None:
     c = Container()
-    v = c.items
-    c._items = [4, 5, 6]  # tpyc: warning(/Mutation of 'c' while borrowed/)
+    v = c.items  # TPy overwrites this list in place, so `v` sees [4, 5, 6]; CPython rebinds and `v` keeps the old list
+    c._items = [4, 5, 6]  # tpyc: warning(/Mutation of 'c' while borrowed/) warning(/overwrites 'c\._items' in place, but 'v' still refers to it/)
     print(v)
 
 def test_iter_via_property() -> None:
@@ -30,8 +30,8 @@ def test_iter_via_property() -> None:
 
 def test_setter_invalidates_borrow() -> None:
     c = Container()
-    v = c.items
-    c.items = [10, 11, 12]  # tpyc: warning(/Mutation of 'c' while borrowed/)
+    v = c.items  # TPy overwrites this list in place, so `v` sees the new list; CPython rebinds and `v` keeps the old one
+    c.items = [10, 11, 12]  # tpyc: warning(/Mutation of 'c' while borrowed/) warning(/overwrites 'c\._items' in place, but 'v' still refers to it/)
     print(v)
 
 def test_value_type_no_warn() -> None:

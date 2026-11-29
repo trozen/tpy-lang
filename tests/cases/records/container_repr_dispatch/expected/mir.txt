@@ -1,6 +1,6 @@
 main::__tpy_init: uncovered (module initialization)
 main::matches_default_repr@35:0: uncovered (unsupported stub receiver), summary: opaque (unsupported stub receiver)
-main::main@44:0: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
+main::main@44:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
 main::Both.__str__@10:4: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
 main::Both.__repr__@12:4: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
 main::StrOnly.__str__@18:4: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)

@@ -2,7 +2,7 @@ main::__tpy_init: uncovered (module initialization)
 main::through_readonly@39:0: covered (storage: no_proof_required), summary: known
 main::walk@43:0: covered (storage: no_facts: storage facts have not been published)
 main::readonly_view@48:0: covered (storage: no_proof_required), summary: known
-main::main@52:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::main@52:0: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
 main::Src.fill@17:4: covered (storage: no_proof_required), summary: known
 main::Bundle.__len__@33:4: covered (storage: no_proof_required), summary: known
 main::Src.__init__@13:4: covered (storage: no_proof_required), summary: known

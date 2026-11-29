@@ -111,7 +111,7 @@ part_equality::Pt.__init__@97:4: covered (storage: no_proof_required), summary: 
 part_equality::Pr.__init__@155:4: covered (storage: no_proof_required), summary: known
 part_init::__tpy_init: uncovered (module initialization)
 part_init::multi_builtin@27:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
-part_init::seeded@44:0: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
+part_init::seeded@44:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
 part_init::own_repr@55:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
 part_init::seeded_multi@73:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
 part_init::seeded_kinds@96:0: uncovered (unsupported tuple scalar), summary: opaque (unsupported tuple scalar)

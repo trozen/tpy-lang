@@ -4,7 +4,7 @@ main::dict_comp@60:0: uncovered (missing or inconsistent hoisted binding facts),
 main::set_comp@70:0: uncovered (missing or inconsistent hoisted binding facts), summary: opaque (missing or inconsistent hoisted binding facts)
 main::genexpr@80:0: uncovered (missing or inconsistent hoisted binding facts), summary: opaque (missing or inconsistent hoisted binding facts)
 main::unpack_head@92:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::reassigned_rec@101:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::reassigned_rec@101:0: certified, summary: known
 main::array_range@110:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::array_source@119:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::in_lambda@128:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
@@ -12,7 +12,7 @@ main::nested_def@157:0: uncovered (unsupported statement), summary: opaque (unsu
 main::nested_comp@169:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::later_clause@178:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::two_ptrs@187:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::global_name@201:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::global_name@201:0: uncovered (unsupported metadata: is_arrow), summary: opaque (unsupported metadata: is_arrow)
 main::main@208:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
 main::<genexpr>@19:9: uncovered (unsupported parameter type)
 main::<genexpr>@84:10: uncovered (unsupported hoisted value)

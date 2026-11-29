@@ -45,7 +45,7 @@ part_positions::while_arm@44:0: covered (storage: no_proof_required), summary: k
 part_positions::match_arm@53:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 part_positions::element@66:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
 part_positions::gen_payload@77:0: uncovered (unsupported hoisted value)
-part_positions::main@83:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+part_positions::main@83:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 part_positions::Node.bump@19:4: covered (storage: no_proof_required), summary: known
 part_positions::Node.put@27:4: covered (storage: no_proof_required), summary: known
 part_positions::Node.__init__@12:4: covered (storage: no_proof_required), summary: known
@@ -76,5 +76,5 @@ part_writes::element_view@170:0: covered (storage: no_proof_required), conflicts
 part_writes::explicit_self_copy@184:0: covered (storage: not_covered: storage evidence: replacement of external storage retained by a live holder), conflicts: replacement, summary: known
 part_writes::explicit_self_copy_record@191:0: covered (storage: not_covered: storage evidence: replacement of external storage retained by a live holder), conflicts: replacement, summary: known
 part_writes::explicit_self_copy_optional@199:0: covered (storage: no_proof_required), conflicts: replacement, summary: known
-part_writes::main@207:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+part_writes::main@207:0: covered (storage: no_proof_required), summary: known
 part_writes::Ps.__init__@179:4: covered (storage: no_proof_required), summary: known

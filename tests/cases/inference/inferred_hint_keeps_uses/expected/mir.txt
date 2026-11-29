@@ -33,8 +33,8 @@ main::nested_declared@198:0: covered (storage: no_proof_required), summary: know
 main::float32_width@205:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
 main::lambda_params@212:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 main::generic_t@219:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
-main::nested_empty@227:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
-main::float_values@235:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::nested_empty@227:0: covered (storage: no_proof_required), summary: known
+main::float_values@235:0: covered (storage: no_proof_required), summary: known
 main::int_hint_round@254:0: covered (storage: no_proof_required), summary: known
 main::generic_method@261:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
 main::global_slot@269:0: covered (storage: no_proof_required), summary: opaque (summary global access)
@@ -48,7 +48,7 @@ main::pack@403:0: covered (storage: no_proof_required)
 main::main@420:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::<genexpr>@358:17: uncovered (unsupported parameter type)
 main::Maker.make_list@19:4: uncovered (generic body)
-main::Holder.rebind@247:4: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::Holder.rebind@247:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
 main::PackUser.run@413:4: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
 main::Bag.__init__@27:4: uncovered (generic constructor)
 main::Rec.__init__@90:4: covered (storage: no_proof_required), summary: known

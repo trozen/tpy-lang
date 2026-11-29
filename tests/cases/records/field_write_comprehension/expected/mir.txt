@@ -1,7 +1,7 @@
 main::__tpy_init: uncovered (module initialization)
 main::fill_free@55:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
 main::reseat_opt@62:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
-main::setitems@71:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::setitems@71:0: uncovered (unsupported range bound), summary: opaque (unsupported range bound)
 main::gen@91:0: covered (storage: no_facts: storage facts have not been published)
 main::closure@99:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::main@108:0: uncovered (unsupported record fields), summary: opaque (unsupported record fields)

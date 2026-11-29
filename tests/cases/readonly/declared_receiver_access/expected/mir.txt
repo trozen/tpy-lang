@@ -62,7 +62,7 @@ part_self_ro::total@57:0: uncovered (unsupported parameter type)
 part_self_ro::dyn_total@75:0: uncovered (unsupported parameter type)
 part_self_ro::fill_ro@113:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
 part_self_ro::step_ro@117:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
-part_self_ro::main@121:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+part_self_ro::main@121:0: uncovered (unsupported metadata: constructs), summary: opaque (unsupported metadata: constructs)
 part_self_ro::Src.fill@16:4: covered (storage: no_proof_required), summary: known
 part_self_ro::Src.put@21:4: uncovered (no body to lower)
 part_self_ro::Src.put@23:4: uncovered (no body to lower)

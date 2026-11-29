@@ -50,7 +50,7 @@ void sep_caller(int32_t n);
 void to_stderr(int32_t n);
 // def stderr_caller(n: int32) -> None:  # tpyc: mir(uncovered /call needs finalized known summary/)
 void stderr_caller(int32_t n);
-// def show_named(r: Named) -> None:  # tpyc: mir(uncovered /unsupported expression form/)
+// def show_named(r: Named) -> None:  # tpyc: mir(uncovered /print argument needs a scalar leaf/)
 void show_named(const Named& r);
 // def named_caller() -> None:  # tpyc: mir(uncovered /call needs finalized known summary/)
 void named_caller();

@@ -15,7 +15,7 @@ part_positions::take@8:0: covered (storage: no_proof_required), summary: known
 part_positions::gen@12:0: covered (storage: no_facts: storage facts have not been published)
 part_positions::coro@20:0: uncovered (async body)
 part_positions::coro32@26:0: uncovered (async body)
-part_positions::main@32:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+part_positions::main@32:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
 part_slots::__tpy_init: uncovered (module initialization)
 part_slots::opt_eq@8:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
 part_slots::opt_eq01@14:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
