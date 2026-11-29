@@ -79,7 +79,7 @@ inline B::B(std::optional<std::string_view> filter_) : filter_(filter_ ? std::ma
 
 // def __init__(self, sub: A | B) -> None:
 //     self.sub = sub
-inline Holder::Holder(::tpy::Union<const A*, const B*> sub) : sub(::tpy::to_value_variant<::tpy::Union<A, B>>(sub)) {}
+inline Holder::Holder(::tpy::Union<const A*, const B*> sub) : sub(::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::deref_all>(sub)) {}
 
 // @property
 // def label(self) -> str:
@@ -90,7 +90,7 @@ inline Holder::Holder(::tpy::Union<const A*, const B*> sub) : sub(::tpy::to_valu
 //         case B(filter_=_):
 //             return "b"
 inline std::string Holder::label() const {
-    ::tpy::Union<const A*, const B*> v = ::tpy::to_const_ptr_variant(this->sub);
+    ::tpy::Union<const A*, const B*> v = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(this->sub);
     auto& __match_subject_1 = v;
     switch (__match_subject_1.index()) {
     case 0: {

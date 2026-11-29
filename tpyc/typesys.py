@@ -23,6 +23,7 @@ from .symbol_binding import SymbolKind, is_kind, walk_attribute_chain
 
 if TYPE_CHECKING:
     from .sema.storage_walk import StorageKey
+    from .type_def_registry import TypeDef
     from .parse.nodes import TpyArrayLiteral, TpyListRepeat, TpyListComprehension, TpyCall, TpyDictLiteral, TpyExpr, TpyFunction, TpyImport, TpyMethodCall, TypeRefNode, TpyExceptHandler
 
 
@@ -37,19 +38,42 @@ _qualify_local_module: str | None = None
 # renders as its fully-qualified C++ spelling (`::tpyapp::mod::Name`) so the
 # member can't shadow the type reference. Off everywhere else -> bare name.
 _qualify_shadowed_nominals = False
+# Set together with it where a spelling must survive ANY name in scope: a
+# standard type renders `::std::vector` and a fixed-width integer
+# `::std::int32_t`, since a C++ parameter or local may be named `std` or
+# `int32_t` too.
+_qualify_std_scalars = False
 
 
 @contextmanager
-def qualify_shadowed_nominals():
+def qualify_shadowed_nominals(*, scalars: bool = False):
     """Render local nominal leaves fully-qualified for the duration -- used
-    around the C++ emission of a record whose member shadows a same-named type."""
-    global _qualify_shadowed_nominals
-    prev = _qualify_shadowed_nominals
+    around the C++ emission of a record whose member shadows a same-named
+    type; `scalars` qualifies the standard types and fixed-width integers
+    as well."""
+    global _qualify_shadowed_nominals, _qualify_std_scalars
+    prev, prev_scalars = _qualify_shadowed_nominals, _qualify_std_scalars
     _qualify_shadowed_nominals = True
+    _qualify_std_scalars = prev_scalars or scalars
     try:
         yield
     finally:
         _qualify_shadowed_nominals = prev
+        _qualify_std_scalars = prev_scalars
+
+
+def spell_std(cpp: str) -> str:
+    """A standard type's C++ spelling `std::...`, rooted at the global
+    namespace (`::std::...`) under `qualify_shadowed_nominals(scalars=True)`
+    -- read by every formatter that spells a `std::` type."""
+    return f"::{cpp}" if _qualify_std_scalars else cpp
+
+
+def qualifying_std_scalars() -> bool:
+    """Whether a fixed-width integer spells `::std::int32_t` here (under
+    `qualify_shadowed_nominals(scalars=True)`) -- read by its TypeDef's
+    formatter, where its C++ spelling is decided."""
+    return _qualify_std_scalars
 
 
 def qualified_type_str(t: 'TpyType', local_module: str | None = None) -> str:
@@ -306,6 +330,30 @@ def register_recursive_alias_cpp_name(qname: str, cpp_name: str) -> None:
     """Map a generic recursive alias's canonical qname to its qualified C++
     wrapper name (collision-proof across same-short-named aliases)."""
     require_current_compiler().recursive_alias_cpp_names[qname] = ensure_qualified(cpp_name)
+
+
+def union_storage_cpp(ptr_u: 'UnionType') -> str:
+    """The value-variant STORAGE spelling for a ptr-variant union slot
+    (`__slot_N`): a NAMED plain union alias (`type Shape = A | B`) spells its
+    C++ name, everything else the expanded `std::variant<...>`. The codegen
+    `union_alias_names` registry is not populated until header emission (after
+    lowering), so the sema-time `union_display_names` is the lowering-visible
+    source. The two agree for every slot lowering reaches: a module-LOCAL alias keys
+    the same short name in both, and a NON-renamed cross-module alias registers
+    that same short name under both the defining module's `setdefault` (display)
+    and the importing module's `register_union_alias` (alias). A RENAMED
+    cross-module alias (`from mod import Shape as MyShape`) is the only shape
+    where they DIVERGE -- display keeps "Shape", alias becomes "MyShape" -- but
+    that form is currently rejected at sema (the local-decl annotation cannot
+    resolve the renamed name; see BUGS.md + error_union_type_alias_cross_module
+    _renamed), so no such slot reaches this function. If that rejection is
+    lifted, this must read `union_alias_names` instead."""
+    compiler = get_current_compiler()
+    if compiler is not None:
+        alias = compiler.union_display_names.get(ptr_u.members)
+        if alias is not None:
+            return alias
+    return ptr_u.to_cpp()
 
 
 def register_union_alias(members: tuple['TpyType', ...], alias_name: str) -> None:
@@ -2250,7 +2298,7 @@ class OwnType(TpyType):
         # Own[P] for abstract @dynamic P -- heap-owned via std::unique_ptr<P>
         # since the abstract base has no sizeof.
         if is_dyn_protocol(self.wrapped):
-            return f"std::unique_ptr<{self.wrapped.to_cpp()}>"
+            return spell_std(f"std::unique_ptr<{self.wrapped.to_cpp()}>")
         return self.wrapped.to_cpp()
 
     def is_value_type(self) -> bool:
@@ -2274,7 +2322,7 @@ class OwnType(TpyType):
 
     def to_cpp_param_type(self) -> str:
         if is_dyn_protocol(self.wrapped):
-            return f"std::unique_ptr<{self.wrapped.to_cpp()}>"
+            return spell_std(f"std::unique_ptr<{self.wrapped.to_cpp()}>")
         if self.wrapped.is_value_type():
             return self.wrapped.to_cpp()
         cpp_type = self.wrapped.to_cpp()
@@ -2302,7 +2350,7 @@ class OwnType(TpyType):
 
     def to_cpp_param(self, name: str) -> str:
         if is_dyn_protocol(self.wrapped):
-            return f"std::unique_ptr<{self.wrapped.to_cpp()}> {name}"
+            return f"{spell_std('std::unique_ptr')}<{self.wrapped.to_cpp()}> {name}"
         if self.wrapped.is_value_type():
             return f"{self.wrapped.to_cpp()} {name}"
         cpp_type = self.wrapped.to_cpp()
@@ -5033,7 +5081,7 @@ class NoneType(TpyType):
         # used by the runtime for variant None-members and printing. A
         # `Foo[None]` lowering to `Foo<std::monostate>` is uniform with
         # how nullable-union None members are spelled.
-        return "std::monostate"
+        return spell_std("std::monostate")
 
     def __str__(self) -> str:
         return "None"
@@ -5314,7 +5362,7 @@ class OptionalType(TpyType):
         return self.inner.drop_runs_user_code()
 
     def to_cpp(self) -> str:
-        return f"std::optional<{self.inner.to_cpp()}>"
+        return spell_std(f"std::optional<{self.inner.to_cpp()}>")
 
     def is_value_type(self) -> bool:
         return self.inner.is_value_type()
@@ -5710,7 +5758,8 @@ class RecursiveAliasInstanceType(TpyType):
         # renders the defining module's qualified wrapper name. Mixing the two
         # in one module (local `Tree` + imported `other.Tree`) stays correct
         # because the key is the qname, not the short name.
-        base = _recursive_alias_cpp_names_view().get(self.qname) or self._short()
+        base = (_recursive_alias_cpp_names_view().get(self.qname)
+                or shadowed_local_cpp_name(self.qname) or self._short())
         if self.type_args:
             # The alias is a template TPy emits: an `Own[X]` argument is
             # part of what it instantiates, as a class's (`type_arg_cpp`).
@@ -5829,10 +5878,18 @@ class UnionType(TpyType):
         compiler = get_current_compiler()
         if compiler is not None:
             alias = compiler.union_alias_names.get(self.members)
+            # A plain alias is a `using` of this very union: where a body
+            # name may shadow the alias, the expansion is spelled, its
+            # leaves qualified. A recursive alias names its wrapper struct.
             if alias is not None:
-                return alias
+                info = self.wrapper_info()
+                if not _qualify_shadowed_nominals:
+                    return alias
+                if info is not None:
+                    return (shadowed_local_cpp_name(
+                        f"{info.origin}.{info.name}") or alias)
         cpp_members = [
-            "std::monostate" if is_void_like_type(m) else m.to_cpp()
+            spell_std("std::monostate") if is_void_like_type(m) else m.to_cpp()
             for m in self.members
         ]
         # Every union spells the TPy type that owns Python's comparison
@@ -5898,8 +5955,11 @@ class UnionType(TpyType):
             return ()
         return tuple(self.member_is_pointer(borrow, m) for m in self.members)
 
-    def to_cpp_ptr_variant(self) -> str:
-        """Return the borrow-form type: ::tpy::Union<Dog*, Cat*>.
+    def to_cpp_ptr_variant(self, spell: 'Callable[[TpyType], str] | None' = None
+                           ) -> str:
+        """Return the borrow-form type: ::tpy::Union<Dog*, Cat*>. `spell`
+        renders a member (default `to_cpp`; codegen passes its qualifying
+        renderer for a cross-module member).
 
         The TPy type that owns Python's comparison rule AT A BORROW (through
         the pointee, identity when the pointee defines no `__eq__`), and that
@@ -5909,20 +5969,20 @@ class UnionType(TpyType):
         Monostate members (None) stay as std::monostate.
         Does not use type aliases (aliases are for value variants only).
         """
-        cpp_members = [
-            "std::monostate" if is_void_like_type(m)
-            else f"{m.to_cpp()}*" if self.member_is_pointer(True, m)
-            else m.to_cpp()
-            for m in self.members
-        ]
-        return f"::tpy::Union<{', '.join(cpp_members)}>"
+        return self._borrow_cpp("", spell)
 
-    def to_cpp_const_ptr_variant(self) -> str:
+    def to_cpp_const_ptr_variant(
+            self, spell: 'Callable[[TpyType], str] | None' = None) -> str:
         """Return the read-borrow form: ::tpy::Union<const Dog*, const Cat*>."""
+        return self._borrow_cpp("const ", spell)
+
+    def _borrow_cpp(self, const: str,
+                    spell: 'Callable[[TpyType], str] | None') -> str:
+        render = spell or (lambda m: m.to_cpp())
         cpp_members = [
-            "std::monostate" if is_void_like_type(m)
-            else f"const {m.to_cpp()}*" if self.member_is_pointer(True, m)
-            else m.to_cpp()
+            spell_std("std::monostate") if is_void_like_type(m)
+            else f"{const}{render(m)}*" if self.member_is_pointer(True, m)
+            else render(m)
             for m in self.members
         ]
         return f"::tpy::Union<{', '.join(cpp_members)}>"
@@ -6064,11 +6124,11 @@ class TupleType(TpyType):
 
     def to_cpp(self) -> str:
         args = ", ".join(t.to_cpp() for t in self.element_types)
-        return f"std::tuple<{args}>"
+        return spell_std(f"std::tuple<{args}>")
 
     def to_cpp_stored(self) -> str:
         args = ", ".join(t.to_cpp_stored() for t in self.element_types)
-        return f"std::tuple<{args}>"
+        return spell_std(f"std::tuple<{args}>")
 
     def is_value_type(self) -> bool:
         return True
@@ -6087,11 +6147,11 @@ class TupleType(TpyType):
 
     def to_cpp_return(self) -> str:
         args = ", ".join(self._element_to_cpp_param(t, const=False) for t in self.element_types)
-        return f"std::tuple<{args}>"
+        return spell_std(f"std::tuple<{args}>")
 
     def to_cpp_return_const(self) -> str:
         args = ", ".join(self._element_to_cpp_param(t, const=True) for t in self.element_types)
-        return f"std::tuple<{args}>"
+        return spell_std(f"std::tuple<{args}>")
 
     def return_passing(self) -> ReturnPassing:
         return ReturnPassing.ELEMENTS
@@ -6414,7 +6474,7 @@ class TupleType(TpyType):
             return f"{pointer_trait_cpp('val_or_ptr_t', is_const)}<{core.name}>"
         # A pointer-variant union element always borrows as the const pointer
         # variant: std::variant has no mutable->const converting ctor, so the
-        # call-site slot (which uses to_const_ptr_variant) and this param/return
+        # call-site slot (which uses union_convert (ref, read borrow)) and this param/return
         # form must agree on const pointees regardless of the surrounding const.
         if isinstance(core, UnionType) and not core.is_value_type():
             return t.to_cpp_return_const()
@@ -7237,7 +7297,7 @@ class CallableType(TpyType):
                if self.returns_borrow() or self.returns_open()
                else self.return_type.to_cpp())
         params = ", ".join(self._callable_param_cpp(t) for t in self.param_types)
-        return f"std::function<{ret}({params})>"
+        return spell_std(f"std::function<{ret}({params})>")
 
     def to_cpp(self) -> str:
         if self.is_template:

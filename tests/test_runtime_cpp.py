@@ -75,6 +75,8 @@ _SELFCHECKS = [
      "str of a temporary str/String moves its buffer; a list[bool] element renders True/False"),
     ("test_bool_builtin_forms.cpp",
      "bool of each builtin is its Python truth value; no conversion makes a pointer, optional or char Truthy"),
+    ("test_union_convert_forms.cpp",
+     "union_convert's plan admission, each op's copies and moves by index, a field write, and a valueless source"),
     ("test_none_access_host.cpp",
      "a failed None check is caught as NoneAccessError with its message, and keeps the marker through clone/__raise__"),
 ]

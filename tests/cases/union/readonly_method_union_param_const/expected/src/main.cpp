@@ -13,11 +13,11 @@ namespace tpyapp::main {
 void main() {
     Classifier c = Classifier();
     ::tpy::Union<Cat, Dog> __slot_1 = Dog();
-    ::tpy::Union<Cat*, Dog*> d = ::tpy::to_ptr_variant(__slot_1);
-    std::cout << c.which(d.as_const()) << "\n" << ::tpy::check_signals;
+    ::tpy::Union<Cat*, Dog*> d = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
+    std::cout << c.which(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d)) << "\n" << ::tpy::check_signals;
     ::tpy::Union<Cat, Dog> __slot_2 = Cat();
-    ::tpy::Union<Cat*, Dog*> t = ::tpy::to_ptr_variant(__slot_2);
-    std::cout << c.which(t.as_const()) << "\n" << ::tpy::check_signals;
+    ::tpy::Union<Cat*, Dog*> t = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
+    std::cout << c.which(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(t)) << "\n" << ::tpy::check_signals;
 }
 
 // main()

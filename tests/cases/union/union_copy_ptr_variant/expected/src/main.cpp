@@ -11,8 +11,8 @@ namespace tpyapp::main {
 //     elif isinstance(pet2, Cat):
 //         print(pet2.name)
 void print_copy_param(::tpy::Union<const Cat*, const Dog*> pet) {
-    ::tpy::Union<Cat, Dog> __slot_1 = ::tpy::to_value_variant<::tpy::Union<Cat, Dog>>(pet);
-    ::tpy::Union<Cat*, Dog*> pet2 = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<Cat, Dog> __slot_1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet);
+    ::tpy::Union<Cat*, Dog*> pet2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
     if (std::holds_alternative<Dog*>(pet2)) {
         auto& __pet2 = *std::get<Dog*>(pet2);
         std::cout << __pet2.name << "\n" << ::tpy::check_signals;
@@ -32,8 +32,8 @@ void print_copy_param(::tpy::Union<const Cat*, const Dog*> pet) {
 //     if isinstance(q, Dog):
 //         print("module", q.name)
 void copy_module_spelling(::tpy::Union<Cat*, Dog*> pet) {
-    ::tpy::Union<Cat, Dog> __slot_1 = ::tpy::to_value_variant<::tpy::Union<Cat, Dog>>(pet);
-    ::tpy::Union<Cat*, Dog*> q = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<Cat, Dog> __slot_1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet);
+    ::tpy::Union<Cat*, Dog*> q = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
     if (std::holds_alternative<Dog*>(pet)) {
         auto& __pet = *std::get<Dog*>(pet);
         __pet.name = "Moved";
@@ -85,8 +85,8 @@ void copy_module_spelling(::tpy::Union<Cat*, Dog*> pet) {
 void main() {
     Dog d = Dog("Rex");
     ::tpy::Union<Cat*, Dog*> pet{&(d)};
-    ::tpy::Union<Cat, Dog> __slot_1 = ::tpy::to_value_variant<::tpy::Union<Cat, Dog>>(pet);
-    ::tpy::Union<Cat*, Dog*> pet2 = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<Cat, Dog> __slot_1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet);
+    ::tpy::Union<Cat*, Dog*> pet2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
     d.name = "Changed";
     if (std::holds_alternative<Dog*>(pet2)) {
         auto& __pet2 = *std::get<Dog*>(pet2);
@@ -94,30 +94,30 @@ void main() {
     }
     Cat c = Cat("Whiskers");
     ::tpy::Union<Cat*, Dog*> pet3{&(c)};
-    ::tpy::Union<Cat, Dog> __slot_2 = ::tpy::to_value_variant<::tpy::Union<Cat, Dog>>(pet3);
-    ::tpy::Union<Cat*, Dog*> pet4 = ::tpy::to_ptr_variant(__slot_2);
+    ::tpy::Union<Cat, Dog> __slot_2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet3);
+    ::tpy::Union<Cat*, Dog*> pet4 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
     if (std::holds_alternative<Cat*>(pet4)) {
         auto& __pet4 = *std::get<Cat*>(pet4);
         std::cout << __pet4.name << "\n" << ::tpy::check_signals;
     }
     Dog d2 = Dog("Fido");
     ::tpy::Union<Cat*, Dog*> param_pet{&(d2)};
-    ::tpyapp::main::print_copy_param(param_pet.as_const());
+    ::tpyapp::main::print_copy_param(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(param_pet));
     Cat c2 = Cat("Mittens");
     ::tpy::Union<Cat*, Dog*> pet6{&(c2)};
     if (true) {
         auto& __pet6 = *std::get<Cat*>(pet6);
-        ::tpy::Union<Cat, Dog> __slot_3 = ::tpy::to_value_variant<::tpy::Union<Cat, Dog>>(pet6);
-        ::tpy::Union<Cat*, Dog*> pet7 = ::tpy::to_ptr_variant(__slot_3);
+        ::tpy::Union<Cat, Dog> __slot_3 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet6);
+        ::tpy::Union<Cat*, Dog*> pet7 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_3);
         if (std::holds_alternative<Cat*>(pet7)) {
             auto& __pet7 = *std::get<Cat*>(pet7);
             std::cout << __pet7.name << "\n" << ::tpy::check_signals;
         }
     }
     ::tpy::Union<std::monostate, Cat, Dog> __slot_4 = Dog("Buddy");
-    ::tpy::Union<std::monostate, Cat*, Dog*> pet8 = ::tpy::to_ptr_variant(__slot_4);
-    ::tpy::Union<std::monostate, Cat, Dog> __slot_5 = ::tpy::to_value_variant<::tpy::Union<std::monostate, Cat, Dog>>(pet8);
-    ::tpy::Union<std::monostate, Cat*, Dog*> pet9 = ::tpy::to_ptr_variant(__slot_5);
+    ::tpy::Union<std::monostate, Cat*, Dog*> pet8 = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_4);
+    ::tpy::Union<std::monostate, Cat, Dog> __slot_5 = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::deref<1>, ::tpy::uc::deref<2>>>(pet8);
+    ::tpy::Union<std::monostate, Cat*, Dog*> pet9 = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_5);
     if ((!std::holds_alternative<std::monostate>(pet9))) {
         if (std::holds_alternative<Dog*>(pet9)) {
             auto& __pet9 = *std::get<Dog*>(pet9);

@@ -29,14 +29,14 @@ void greet_cat(const Cat& c) {
 //         greet_dog(pet)
 void main() {
     ::tpy::Union<Cat, Dog> __slot_1 = Dog("Rex");
-    ::tpy::Union<Cat*, Dog*> pet = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<Cat*, Dog*> pet = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
     if (true) {
         auto& __pet = *std::get<Dog*>(pet);
         ::tpyapp::main::greet_dog(__pet);
     }
     std::optional<::tpy::Union<Cat, Dog>> __slot_2;
     __slot_2.emplace(Cat("Whiskers"));
-    pet = ::tpy::to_ptr_variant(*__slot_2);
+    pet = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(*__slot_2);
     if (std::holds_alternative<Cat*>(pet)) {
         auto& __pet = *std::get<Cat*>(pet);
         ::tpyapp::main::greet_cat(__pet);

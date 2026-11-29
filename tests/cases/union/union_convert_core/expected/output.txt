@@ -1,0 +1,61 @@
+field_local 2
+local_ro 12
+param_ro 23
+ret_borrow 24
+ret_owned 4
+reseat 21
+field_write 21
+closure 12
+comp 15 7
+frame_read 1
+frame_read 3
+finally 23
+with 33
+error_return 44
+elem_local 6
+elem_param 7
+elem_ro 17
+loop_bump 18 7
+dict_local 2
+dict_param 12
+copy 2 3
+literal 3
+setitem 3
+setitem_mixed 4
+append 4
+own_param 5 4
+mir_ro 7 7
+mir_alias 8 8
+ternary 2
+append_last 1 8
+repeat 2 3 3
+append_reuse 2
+repeat_param 2 2 2
+copy_wide 6
+copy_wide_orig 5
+repeat_hook True True
+null_field 5
+null_ro 15
+null_copy 15 16
+inline_slot 31
+null_none -1
+wrapper_reseat 0
+wrapper_reseat 4
+wrapper_reseat 2
+shadow_std 11
+shadow_free 12
+shadow_local 103
+shadow_ctor 34
+shadow_method 46
+shadow_nested 12
+shadow_lambda 14
+shadow_int 7
+shadow_alias 6
+shadow_alias_member 5
+shadow_recursive 3 4
+shadow_new 4
+shadow_element 7
+nomove_return 3
+nomove_sinks 4
+nomove_mixed 1 5
+shadow_module [3]

@@ -32,10 +32,10 @@ std::string describe(::tpy::Union<std::monostate, const Circle*, const Rect*> s)
 //     print(describe(b))
 void main() {
     MaybeShape __slot_1 = Circle(1);
-    ::tpy::Union<std::monostate, Circle*, Rect*> a = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<std::monostate, Circle*, Rect*> a = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_1);
     ::tpy::Union<std::monostate, Circle*, Rect*> b = std::monostate{};
-    std::cout << ::tpyapp::main::describe(a.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(b.as_const()) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(a)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(b)) << "\n" << ::tpy::check_signals;
 }
 
 // main()

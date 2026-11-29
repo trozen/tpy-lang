@@ -148,7 +148,7 @@ namespace tpyapp::part_mixed {
 //         print("mixed-field-zero", y)
 void main() {
     ::tpy::Union<A, int32_t> __slot_1 = ::tpyapp::part_mixed::ret_zero();
-    ::tpy::Union<A*, int32_t*> r0 = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<A*, int32_t*> r0 = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     if (std::holds_alternative<A*>(r0)) {
         auto& __r0 = *std::get<A*>(r0);
         std::cout << "mixed-ret-zero" << " " << "A" << " " << __r0.n << "\n" << ::tpy::check_signals;
@@ -157,36 +157,36 @@ void main() {
         std::cout << "mixed-ret-zero" << " " << ::tpy::__str__(__r0) << "\n" << ::tpy::check_signals;
     }
     ::tpy::Union<A, int16_t, int64_t> __slot_2 = ::tpyapp::part_mixed::ret_narrow();
-    ::tpy::Union<A*, int16_t*, int64_t*> n = ::tpy::to_ptr_variant(__slot_2);
+    ::tpy::Union<A*, int16_t*, int64_t*> n = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::std::int16_t*, ::std::int64_t*>, ::tpy::uc::ref_all>(__slot_2);
     std::cout << "mixed-ret-narrow" << " " << ::tpy::print_bool(std::holds_alternative<int16_t*>(n)) << "\n" << ::tpy::check_signals;
     ::tpy::Union<A, ::tpy::BigInt, int64_t> __slot_3 = ::tpyapp::part_mixed::ret_wide();
-    ::tpy::Union<A*, ::tpy::BigInt*, int64_t*> w = ::tpy::to_ptr_variant(__slot_3);
+    ::tpy::Union<A*, ::tpy::BigInt*, int64_t*> w = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::tpy::BigInt*, ::std::int64_t*>, ::tpy::uc::ref_all>(__slot_3);
     std::cout << "mixed-ret-wide" << " " << ::tpy::print_bool(std::holds_alternative<A*>(w)) << "\n" << ::tpy::check_signals;
     ::tpy::Union<A, int32_t, int64_t> __slot_4 = ::tpyapp::part_mixed::ret_int32_last();
-    ::tpy::Union<A*, int32_t*, int64_t*> r1 = ::tpy::to_ptr_variant(__slot_4);
+    ::tpy::Union<A*, int32_t*, int64_t*> r1 = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::std::int32_t*, ::std::int64_t*>, ::tpy::uc::ref_all>(__slot_4);
     std::cout << "mixed-ret-int32-last" << " " << ::tpy::print_bool(std::holds_alternative<int64_t*>(r1)) << "\n" << ::tpy::check_signals;
     ::tpy::Union<A, int16_t, int32_t> __slot_5 = ::tpyapp::part_mixed::ret_int16_int32();
-    ::tpy::Union<A*, int16_t*, int32_t*> r2 = ::tpy::to_ptr_variant(__slot_5);
+    ::tpy::Union<A*, int16_t*, int32_t*> r2 = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::std::int16_t*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_5);
     std::cout << "mixed-ret-int16-int32" << " " << ::tpy::print_bool(std::holds_alternative<int16_t*>(r2)) << "\n" << ::tpy::check_signals;
     ::tpy::Union<A, double, int64_t> __slot_6 = ::tpyapp::part_mixed::ret_float_int64();
-    ::tpy::Union<A*, double*, int64_t*> r3 = ::tpy::to_ptr_variant(__slot_6);
+    ::tpy::Union<A*, double*, int64_t*> r3 = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, double*, ::std::int64_t*>, ::tpy::uc::ref_all>(__slot_6);
     std::cout << "mixed-ret-float-int64" << " " << ::tpy::print_bool(std::holds_alternative<double*>(r3)) << "\n" << ::tpy::check_signals;
     ::tpy::Union<A, int64_t> __slot_7 = ::tpyapp::part_mixed::ret_int64();
-    ::tpy::Union<A*, int64_t*> r4 = ::tpy::to_ptr_variant(__slot_7);
+    ::tpy::Union<A*, int64_t*> r4 = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::std::int64_t*>, ::tpy::uc::ref_all>(__slot_7);
     std::cout << "mixed-ret-int64" << " " << ::tpy::print_bool(std::holds_alternative<A*>(r4)) << "\n" << ::tpy::check_signals;
     ::tpy::Union<std::monostate, A, int64_t> __slot_8 = ::tpyapp::part_mixed::ret_opt();
-    ::tpy::Union<std::monostate, A*, int64_t*> o = ::tpy::to_ptr_variant(__slot_8);
+    ::tpy::Union<std::monostate, A*, int64_t*> o = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::part_mixed::A*, ::std::int64_t*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_8);
     std::cout << "mixed-ret-opt" << " " << ::tpy::print_bool((std::holds_alternative<std::monostate>(o))) << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpy::BigInt, uint64_t> t = ::tpyapp::part_mixed::ret_big_twin();
     std::cout << "mixed-ret-big-twin" << " " << ::tpy::print_bool(std::holds_alternative<uint64_t>(t)) << "\n" << ::tpy::check_signals;
     ::tpy::Union<A, ::tpy::BigInt, uint64_t> __slot_9 = ::tpyapp::part_mixed::ret_big();
-    ::tpy::Union<A*, ::tpy::BigInt*, uint64_t*> b = ::tpy::to_ptr_variant(__slot_9);
+    ::tpy::Union<A*, ::tpy::BigInt*, uint64_t*> b = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::tpy::BigInt*, ::std::uint64_t*>, ::tpy::uc::ref_all>(__slot_9);
     std::cout << "mixed-ret-big" << " " << ::tpy::print_bool(std::holds_alternative<uint64_t*>(b)) << "\n" << ::tpy::check_signals;
     ::tpy::Union<A, float, ::tpy::BigInt> __slot_10 = ::tpyapp::part_mixed::ret_float();
-    ::tpy::Union<A*, float*, ::tpy::BigInt*> f = ::tpy::to_ptr_variant(__slot_10);
+    ::tpy::Union<A*, float*, ::tpy::BigInt*> f = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, float*, ::tpy::BigInt*>, ::tpy::uc::ref_all>(__slot_10);
     std::cout << "mixed-ret-float" << " " << ::tpy::print_bool(std::holds_alternative<::tpy::BigInt*>(f)) << "\n" << ::tpy::check_signals;
     ::tpy::Union<A, int32_t> __slot_11 = ::tpyapp::part_mixed::ret_record();
-    ::tpy::Union<A*, int32_t*> rr = ::tpy::to_ptr_variant(__slot_11);
+    ::tpy::Union<A*, int32_t*> rr = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_11);
     if (std::holds_alternative<A*>(rr)) {
         auto& __rr = *std::get<A*>(rr);
         std::cout << "mixed-ret-record" << " " << "A" << " " << __rr.n << "\n" << ::tpy::check_signals;
@@ -197,26 +197,26 @@ void main() {
     std::vector<::tpy::Union<Bag, int32_t, int64_t>> xs = {Bag(1)};
     std::cout << "mixed-needle" << " " << ::tpy::print_bool(::tpy::seq_contains(xs, static_cast<int64_t>(5))) << "\n" << ::tpy::check_signals;
     H h1 = H(2);
-    ::tpy::Union<A*, int32_t*, int64_t*> x1 = ::tpy::to_ptr_variant(h1.f);
+    ::tpy::Union<A*, int32_t*, int64_t*> x1 = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::std::int32_t*, ::std::int64_t*>, ::tpy::uc::ref_all>(h1.f);
     std::cout << "mixed-field-ctor" << " " << ::tpy::print_bool(std::holds_alternative<int64_t*>(x1)) << "\n" << ::tpy::check_signals;
     H h2 = H(2);
     h2.put_lit();
-    ::tpy::Union<A*, int32_t*, int64_t*> x2 = ::tpy::to_ptr_variant(h2.f);
+    ::tpy::Union<A*, int32_t*, int64_t*> x2 = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::std::int32_t*, ::std::int64_t*>, ::tpy::uc::ref_all>(h2.f);
     std::cout << "mixed-field-lit" << " " << ::tpy::print_bool(std::holds_alternative<int64_t*>(x2)) << "\n" << ::tpy::check_signals;
     H h3 = H(2);
     h3.put16(3);
-    ::tpy::Union<A*, int32_t*, int64_t*> x3 = ::tpy::to_ptr_variant(h3.f);
+    ::tpy::Union<A*, int32_t*, int64_t*> x3 = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::std::int32_t*, ::std::int64_t*>, ::tpy::uc::ref_all>(h3.f);
     std::cout << "mixed-field-16" << " " << ::tpy::print_bool(std::holds_alternative<int64_t*>(x3)) << "\n" << ::tpy::check_signals;
     H h4 = H(2);
     h4.put64();
-    ::tpy::Union<A*, int32_t*, int64_t*> x4 = ::tpy::to_ptr_variant(h4.f);
+    ::tpy::Union<A*, int32_t*, int64_t*> x4 = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::std::int32_t*, ::std::int64_t*>, ::tpy::uc::ref_all>(h4.f);
     std::cout << "mixed-field-64" << " " << ::tpy::print_bool(std::holds_alternative<int64_t*>(x4)) << "\n" << ::tpy::check_signals;
     H h5 = H(2);
     h5.put_record();
-    ::tpy::Union<A*, int32_t*, int64_t*> x5 = ::tpy::to_ptr_variant(h5.f);
+    ::tpy::Union<A*, int32_t*, int64_t*> x5 = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::std::int32_t*, ::std::int64_t*>, ::tpy::uc::ref_all>(h5.f);
     std::cout << "mixed-field-record" << " " << ::tpy::print_bool(std::holds_alternative<A*>(x5)) << "\n" << ::tpy::check_signals;
     Z z = Z();
-    ::tpy::Union<A*, int32_t*> y = ::tpy::to_ptr_variant(z.f);
+    ::tpy::Union<A*, int32_t*> y = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::std::int32_t*>, ::tpy::uc::ref_all>(z.f);
     if (std::holds_alternative<A*>(y)) {
         auto& __y = *std::get<A*>(y);
         std::cout << "mixed-field-zero" << " " << "A" << " " << __y.n << "\n" << ::tpy::check_signals;

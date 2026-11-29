@@ -14,14 +14,14 @@ namespace tpyapp::main {
 //     return total
 ::tpy::BigInt drain(std::vector<::tpy::BigInt>&& seed) {
     ::tpy::Union<A, B> __slot_1 = A(std::move(seed));
-    ::tpy::Union<A*, B*> t = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<A*, B*> t = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_1);
     int32_t total = 0;
     std::optional<::tpy::Union<A, B>> __slot_2;
     while (std::holds_alternative<A*>(t)) {
         auto& __t = *std::get<A*>(t);
         total = ::tpy::add_check<int32_t>(total, ::tpy::__len__(__t.items));
         __slot_2.emplace(B("done"));
-        t = ::tpy::to_ptr_variant(*__slot_2);
+        t = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(*__slot_2);
     }
     return ::tpy::BigInt(total);
 }
@@ -36,7 +36,7 @@ namespace tpyapp::main {
 //     return n
 ::tpy::BigInt invariant(std::vector<::tpy::BigInt>&& seed) {
     ::tpy::Union<A, B> __slot_1 = A(std::move(seed));
-    ::tpy::Union<A*, B*> t = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<A*, B*> t = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_1);
     int32_t n = 0;
     while (true) {
         auto& __t = *std::get<A*>(t);
@@ -56,14 +56,14 @@ namespace tpyapp::main {
 //     return total
 ::tpy::BigInt compound(std::vector<::tpy::BigInt>&& seed, bool flag) {
     ::tpy::Union<A, B> __slot_1 = A(std::move(seed));
-    ::tpy::Union<A*, B*> t = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<A*, B*> t = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_1);
     int32_t total = 0;
     std::optional<::tpy::Union<A, B>> __slot_2;
     while ((std::holds_alternative<A*>(t) && flag)) {
         auto& __t = *std::get<A*>(t);
         total = ::tpy::add_check<int32_t>(total, ::tpy::__len__(__t.items));
         __slot_2.emplace(B("x"));
-        t = ::tpy::to_ptr_variant(*__slot_2);
+        t = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(*__slot_2);
     }
     return ::tpy::BigInt(total);
 }
@@ -80,14 +80,14 @@ namespace tpyapp::main {
 //     return n
 ::tpy::BigInt or_rebind() {
     ::tpy::Union<A, B> __slot_1 = A(std::vector<::tpy::BigInt>{1});
-    ::tpy::Union<A*, B*> t = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<A*, B*> t = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_1);
     bool keep = true;
     int32_t n = 0;
     std::optional<::tpy::Union<A, B>> __slot_2;
     while ((std::holds_alternative<A*>(t) || keep)) {
         n = ::tpy::add_check<int32_t>(n, 1);
         __slot_2.emplace(B("x"));
-        t = ::tpy::to_ptr_variant(*__slot_2);
+        t = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(*__slot_2);
         keep = false;
     }
     return ::tpy::BigInt(n);
@@ -103,14 +103,14 @@ namespace tpyapp::main {
 //     return n
 ::tpy::BigInt not_rebind() {
     ::tpy::Union<A, B> __slot_1 = A(std::vector<::tpy::BigInt>{1, 2});
-    ::tpy::Union<A*, B*> t = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<A*, B*> t = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_1);
     int32_t n = 0;
     std::optional<::tpy::Union<A, B>> __slot_2;
     while ((!(std::holds_alternative<B*>(t)))) {
         auto& __t = *std::get<A*>(t);
         n = ::tpy::add_check<int32_t>(n, 1);
         __slot_2.emplace(B("x"));
-        t = ::tpy::to_ptr_variant(*__slot_2);
+        t = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(*__slot_2);
     }
     return ::tpy::BigInt(n);
 }

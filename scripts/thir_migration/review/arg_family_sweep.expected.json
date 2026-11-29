@@ -37412,42 +37412,42 @@
  "uni_rec__ro__own_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [form_convert[const borrow](inline_temp<mut>(call(mk, [])))]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(call(mk, [])))]) print(%k0.tag [raw])"
  ],
  "uni_rec__ro__own_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [form_convert[const borrow](inline_temp<mut>(call(mk, [])))])"
+  "call(CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(call(mk, [])))])"
  ],
  "uni_rec__ro__own_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), form_convert[const borrow](inline_temp<mut>(call(mk, [])))])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_convert[const borrow; ref, ref](inline_temp<mut>(call(mk, [])))])"
  ],
  "uni_rec__ro__own_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [form_convert[const borrow](inline_temp<mut>(call(mk, [])))])"
+  "method_call(%g, CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(call(mk, [])))])"
  ],
  "uni_rec__ro__own_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [form_convert[const borrow](inline_temp<mut>(call(mk, [])))])"
+  "method_call(%t, CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(call(mk, [])))])"
  ],
  "uni_rec__ro__own_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [form_convert[const borrow](inline_temp<mut>(call(mk, [])))]) -> Own[DynP])])]) print(m"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(call(mk, [])))]) -> Own[DynP])]"
  ],
  "uni_rec__ro__own_call__proto": [
   "ok",
   "",
-  "method_call(%pp, CALLEE, [form_convert[borrow](inline_temp<mut>(call(mk, [])))])"
+  "method_call(%pp, CALLEE, [union_convert[borrow; ref, ref](inline_temp<mut>(call(mk, [])))])"
  ],
  "uni_rec__ro__own_call__static": [
   "ok",
   "",
-  "call(CALLEE, [form_convert[const borrow](inline_temp<mut>(call(mk, [])))])"
+  "call(CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(call(mk, [])))])"
  ],
  "uni_rec__ro__param__ctor": [
   "ok",
@@ -37492,42 +37492,42 @@
  "uni_rec__ro__prop_own__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [form_convert[const borrow](inline_temp<mut>(method_call(%b, v_own, [])))]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))]) print(%k0.tag [raw])"
  ],
  "uni_rec__ro__prop_own__fn": [
   "ok",
   "",
-  "call(CALLEE, [form_convert[const borrow](inline_temp<mut>(method_call(%b, v_own, [])))])"
+  "call(CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))])"
  ],
  "uni_rec__ro__prop_own__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), form_convert[const borrow](inline_temp<mut>(method_call(%b, v_own, [])))])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_convert[const borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))])"
  ],
  "uni_rec__ro__prop_own__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [form_convert[const borrow](inline_temp<mut>(method_call(%b, v_own, [])))])"
+  "method_call(%g, CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))])"
  ],
  "uni_rec__ro__prop_own__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [form_convert[const borrow](inline_temp<mut>(method_call(%b, v_own, [])))])"
+  "method_call(%t, CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))])"
  ],
  "uni_rec__ro__prop_own__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [form_convert[const borrow](inline_temp<mut>(method_call(%b, v_own, [])))]) -> Own[DynP"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))]) "
  ],
  "uni_rec__ro__prop_own__proto": [
   "ok",
   "",
-  "method_call(%pp, CALLEE, [form_convert[borrow](inline_temp<mut>(method_call(%b, v_own, [])))])"
+  "method_call(%pp, CALLEE, [union_convert[borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))])"
  ],
  "uni_rec__ro__prop_own__static": [
   "ok",
   "",
-  "call(CALLEE, [form_convert[const borrow](inline_temp<mut>(method_call(%b, v_own, [])))])"
+  "call(CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))])"
  ],
  "uni_rec__ro__prop_ref__ctor": [
   "reject:expr.method_call:method.ret_type",

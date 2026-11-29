@@ -292,6 +292,17 @@ class CodeGenerator:
                 continue  # imported -> already handled via native_cpp_names
             local_qualified[f"{proto_info.module}.{local_name}"] = \
                 qualified_cpp_name(emit_module, local_name)
+        # A local recursive alias names its wrapper struct, which a body
+        # name may shadow as it may a record: keyed as its type looks it up
+        # (a generic instance by its qname, a plain union by its wrapper).
+        for alias_name in module.recursive_union_names:
+            entry = module.type_aliases.get(alias_name)
+            if entry is None:
+                continue
+            info = None if entry[2] else entry[0].wrapper_info()
+            key = (f"{info.origin}.{info.name}" if info is not None
+                   else f"{current_module}.{alias_name}")
+            local_qualified[key] = qualified_cpp_name(emit_module, alias_name)
         # Cross-module @dynamic protocols (e.g. `Awaker` imported into
         # `asyncio._executor` from `tpy.coro`) need the same `native_cpp_names`
         # qualification as user records: `NominalType.to_cpp()` consults the

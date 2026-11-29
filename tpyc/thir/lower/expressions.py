@@ -73,7 +73,7 @@ from ...parse.nodes import (
     TpyVarargPack,
 )
 from ...emitted_members import frame_struct_is_template
-from ...typesys import ANY, binds_runtime_symbol, indirection_referent_readonly, is_readonly_result_type, pointer_repr_optional, union_borrow_form, repr_shape, ResolvedBinop
+from ...typesys import ANY, binds_runtime_symbol, indirection_referent_readonly, is_readonly_result_type, pointer_repr_optional, union_borrow_form, union_storage_cpp, repr_shape, ResolvedBinop
 from ...typesys import (
     drop_own_marker, dyn_protocol_borrow_result, make_readonly,
     param_takes_ownership, template_args_cpp)
@@ -249,6 +249,7 @@ from ..source import (BindingConstruct, BindingForm, BindingRepr, Held,
                       elem_borrow_form_differs, element_source, tuple_elems,
                       SelectResult, Source, TraitAbi)
 from ..nodes import (
+    FORM_CONVERSIONS,
     deref_hops_cpp,
     OpenTSink,
     PtrSlotKind,
@@ -287,6 +288,7 @@ from ..nodes import (
     THIRExpr,
     THIRFieldAccess,
     THIRFormConvert,
+    THIRUnionConvert,
     THIRIfExpr,
     THIRIsinstance,
     THIRFString,
@@ -407,7 +409,6 @@ from .predicates import (
     _container_tuple_source_elem,
     getitem_result_by_value,
     _container_ref_alias_elem,
-    _union_storage_val_cpp,
     _container_scalar_read,
     _container_value_leaf_read,
     _container_opt_record_elem,
@@ -661,8 +662,9 @@ from .predicates import (
     _unrouted_binding_read,
     _value_opt_view_name,
 )
-from .convert import (converted, land_paths, land_value, layout_tuple,
-                      local_slot, param_tuple_slot, store_slot)
+from .convert import (converted, copied_union, land_paths, land_value,
+                      layout_tuple, lend_held_union, local_slot,
+                      param_tuple_slot, store_slot)
 from .context import (ParamSlotClass, Slot, SlotHolds, at_boundary,
                       deduced_slot,
                       param_slot, param_slot_class)
@@ -912,7 +914,7 @@ def _lower_copy_record(e: TpyExpr, lc: '_LowerCtx',
     if crec is not None and (isinstance(e.args[0], TpyName)
                              and lc.binding(e.args[0].name).union_borrow):
         # An assign-narrowed ptr-variant binding reads as its member
-        # record, but its copy is the variant deep copy (to_value_variant,
+        # record, but its copy is the variant deep copy (union_convert (deref),
         # the copy-special ptr-variant arm) -- not the record
         # copy-construct this row spells. The container leg needs no twin:
         # sema types `copy(u)` of a narrowed union NAME as the whole union,
@@ -1079,7 +1081,7 @@ def _call_use_supported(e: TpyCall, lc: '_LowerCtx',
                   and _witness("call.ptr_opt_whole"))
               # The value-variant UNION field-write sink: a ptr-variant
               # union result consumed whole by the sink's
-              # `to_value_variant` lift.
+              # `union_convert` (deref) lift.
               or (use.admits(SinkForm.UNION_VALUE_LIFT)
                   and union_borrow_form(record) is not None
                   and _witness("call.union_value_lift_ret"))
@@ -1929,7 +1931,7 @@ def _lower_method_arg(call: MethodCallFacts, a: TpyExpr,
                                         call.boundary_at(index)))
                           is not None)))
     # The deep-const verdict rides into the union const-wrap arm
-    # (`z.names(other)` -> `other.as_const()`), like
+    # (`z.names(other)` -> `union_convert<..., pass_all>(other)`), like
     # the free-call loop. Read it off the RAW method fi: the
     # call-site substituted copy drops const_borrow_params
     # (substitute_method_type_params does not carry it), so a
@@ -6132,8 +6134,15 @@ def _held_from_facts(e: 'TpyExpr | None', node: THIRExpr, lc: '_LowerCtx',
             and node.static_view):
         # Literal construction: the view over the literal's static storage.
         return Held.BORROWED
+    if isinstance(node, THIRUnionConvert) and not (node.copies or node.move):
+        # Only ref / pass steps: the result is the pointer variant into the
+        # storage the source holds or lends, never that storage itself. A
+        # fresh union is stored first (a local's `__slot_N`, a frame field)
+        # and converted from there, or converted bare only at a borrowed
+        # argument (`as_mut_lvalue`), which dies with its statement.
+        return Held.BORROWED
     if isinstance(node, (THIRCtorCall, THIRBytesLiteral, THIRFString,
-                         THIRFormConvert)):
+                         *FORM_CONVERSIONS)):
         return Held.FRESH
     if isinstance(node, THIRStrSlice):
         # A view-typed slice views its receiver; a stepped one builds an
@@ -8196,7 +8205,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 # level, so the checked read copies bare into its sink.
                 or _value_tuple(rtype, analyzer) is not None
                 # A RECORD-member union element at a BORROW-lift consumer
-                # (`pet = pets["rex"]` -- to_ptr_variant wraps the whole
+                # (`pet = pets["rex"]` -- union_convert (ref) wraps the whole
                 # variant lvalue): the read is the same checked getitem.
                 or (use.result is _ExprResultUse.BORROW_BIND
                     and _eligible_ptr_union(rtype, analyzer) is not None)
@@ -9334,7 +9343,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 # and gate in their own lowering.
                 or _eligible_ptr_value(rtype, analyzer)
                 # A WIDE ptr-union ternary: each arm normalizes to the
-                # pointer variant (bare binding name / to_ptr_variant field
+                # pointer variant (bare binding name / union_convert (ref) field
                 # lift); arm shapes gate in _lower_if_expr.
                 or _eligible_ptr_union_wide(
                     unwrap_readonly(unwrap_ref_type(unwrap_send_sync(rtype))),
@@ -10644,7 +10653,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                     # the resolver reads, is only populated at header
                     # emission, after lowering. The sema-time display map is
                     # the lowering-visible source of the same name.
-                    elem_cpp = (_union_storage_val_cpp(_su)
+                    elem_cpp = (union_storage_cpp(_su)
                                 if isinstance(_su, UnionType)
                                 else lc.render_type(slot))
         if make and any(isinstance(x, TpyArrayLiteral) and not x.elements
@@ -12172,7 +12181,7 @@ def _lower_into_any(e: TpyCoerce, lc: '_LowerCtx',
     # into the cell, so a redundant `copy()` is dropped at this coerce
     # rather than emitting `T(x)` on top of it. A ptr-variant union source is
     # excluded -- there `copy()` is a REPRESENTATION convert
-    # (`to_value_variant`), and dropping it would store dangling pointers.
+    # (`union_convert` (deref)), and dropping it would store dangling pointers.
     peeled = copy_call_arg(src, lc.analyzer)
     if peeled is not None:
         pt = lc.analyzer.get_expr_type(peeled)
@@ -13273,7 +13282,7 @@ def _lower_container_elem_impl(e: TpyExpr, slot: TpyType | None,
             and isinstance(e, TpyName)):
         # A NAME at a value-union element slot. The verdict is the BINDING's
         # (the union narrow binding-form fence): a TRACKED ptr-variant
-        # binding lifts via to_value_variant; a member-record binding --
+        # binding lifts via union_convert (deref); a member-record binding --
         # a narrowed alias included, `declared` holds its narrowed member
         # type -- renders bare/moved (the record twin).
         # Anything else -- an assign-narrowed or untracked union binding --
@@ -13290,12 +13299,15 @@ def _lower_container_elem_impl(e: TpyExpr, slot: TpyType | None,
                 _witness("containerlit.union_name_lift")
                 read = _lower_expr(e, lc, declared,
                                    allow_union_divergent=True)
-                # The pointees a movable read owns move out
-                # (`to_value_variant_move`).
-                return THIRFormConvert(
-                    result_type=su_elem, value=read, form=Form.STORAGE,
-                    move=not suppress_move and _node_moves(read),
-                    loc=getattr(e, "loc", None))
+                if suppress_move:
+                    # A repeat copies its one element into every slot,
+                    # unchecked and unwarned as its scalar twin is
+                    # (BUGS.md#list-repeat-reference-elem-copy).
+                    return copied_union(read, su_elem)
+                # The element's own storage takes the union: the pointees a
+                # movable read owns move out, any other read's are copied.
+                return converted(read, store_slot(su_elem, lc.analyzer),
+                                 lc.analyzer).expr
             raise ThirUnsupported("expr.container_literal")
     if (isinstance(e, TpyArrayLiteral)
             and ((isinstance(su_elem, UnionType)
@@ -13580,7 +13592,7 @@ def _elem_needs_emplace(el: THIRExpr, e: TpyExpr, slot: 'TpyType | None',
     while `_node_moves` asks whether the node itself may be spelled
     `std::move` -- so the two peel differently on purpose."""
     inner = el
-    while isinstance(inner, (THIRMove, THIRFormConvert)):
+    while isinstance(inner, (THIRMove, *FORM_CONVERSIONS)):
         inner = inner.value
     return (_builds_by_move(el) or _container_elem_move_source(inner, lc)
             or _container_storage_call_rvalue(e, slot, lc.analyzer))
@@ -13595,7 +13607,7 @@ def _builds_by_move(el: THIRExpr) -> bool:
     to right."""
     if isinstance(el, THIRMove):
         return True
-    if isinstance(el, THIRFormConvert):
+    if isinstance(el, FORM_CONVERSIONS):
         return el.move or _builds_by_move(el.value)
     return (isinstance(el, THIRTupleLiteral)
             and any(_builds_by_move(m) for m in el.elements))
@@ -13623,7 +13635,8 @@ def _copying_lift(el: THIRExpr) -> bool:
     form conversion, or a tuple built element by element (a brace-init
     would copy it once more out of its const list)."""
     st = storage_type(el.result_type)
-    lift = ((isinstance(el, THIRFormConvert) and el.form is Form.STORAGE)
+    lift = ((isinstance(el, FORM_CONVERSIONS)
+             and el.form is Form.STORAGE)
             or isinstance(el, THIRTupleLiteral))
     # An open `T` builds through the helpers whatever its bound: its
     # instantiation decides what the copy costs.
@@ -14285,8 +14298,7 @@ def _lower_borrow_tuple_literal(e: TpyTupleLiteral, slot: 'TupleType',
             dest, analyzer, const=target_readonly,
             retained=_seat_needed(e, lc)), analyzer)
         if isinstance(plan, Refuse):
-            raise ThirUnsupported("tuple." + plan.key, loc=source.loc,
-                                  message=plan.message)
+            plan.reject(source.loc)
         return _with_held(plan.expr, plan.storage_request, lc,
                           getattr(e, "loc", None), e)
     _witness("btuple.literal")
@@ -15643,7 +15655,7 @@ def _already_hoisted(e: THIRExpr) -> bool:
         e = e.expr
     if isinstance(e, THIRUnionArgLift):
         return _already_hoisted_opt(e.value)
-    if isinstance(e, (THIROptionalPtrArg, THIRFormConvert)):
+    if isinstance(e, (THIROptionalPtrArg, *FORM_CONVERSIONS)):
         return _already_hoisted_opt(e.value)
     return isinstance(e, (THIRArgTemp, THIRVarargPack))
 
@@ -15739,7 +15751,7 @@ def _seat_inline_temp(lowered: THIRExpr, slot: TpyType, lc: '_LowerCtx',
     (`THIRInlineTemp`, under the borrow lift that hands it on) seated on a
     local of its storage type instead, which `place` places; None when it
     binds none."""
-    if isinstance(lowered, (THIRUnionArgLift, THIRFormConvert)):
+    if isinstance(lowered, (THIRUnionArgLift, *FORM_CONVERSIONS)):
         inner = (_seat_inline_temp(lowered.value, slot, lc, loc, place=place)
                  if lowered.value is not None else None)
         return None if inner is None else replace(lowered, value=inner)
@@ -17340,11 +17352,14 @@ def _lent_inline(expr: THIRExpr, t: TpyType, slot: Slot,
         # An optional or a union built for the call lends its borrow form
         # (a union's const one at a const slot; an optional's follows its
         # own const-ness).
+        held = _mut_lvalue(expr, t, lc, loc, form=Form.STORAGE, kept=arg)
+        if isinstance(t, UnionType):
+            # The union convert's MATERIALIZE asked for: its borrow of
+            # the storage now held for the call.
+            return lend_held_union(held, slot)
         return THIRFormConvert(
             result_type=slot.type, form=Form.BORROW, loc=loc,
-            is_const=slot.const and isinstance(t, UnionType),
-            value=_mut_lvalue(expr, t, lc, loc, form=Form.STORAGE,
-                              kept=arg))
+            value=held)
     return _mut_lvalue(expr, t, lc, loc, addr_of=pointer,
                        kept=arg,
                        form=(Form.BORROW if pointer or not t.is_value_type()
@@ -18684,7 +18699,7 @@ def _lower_call_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
         # The Own-cascade's union lift fires BEFORE the move and
         # before the inline_template lvalue skip: a ptr-variant-BOUND name
         # at the value-variant `Own[union]` slot copies the active member
-        # out (`push_back(::tpy::to_value_variant<std::variant<A, B>>(p))`).
+        # out (`push_back(::tpy::union_convert<::tpy::Union<A, B>, ::tpy::uc::deref_all>(p))`).
         # Keyed on the BINDING set, not the type -- a value-variant-bound
         # name (a for-each element) keeps the plain copy machinery below.
         _ow_u = union_borrow_form(ow)
@@ -18697,11 +18712,13 @@ def _lower_call_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
                 and a.name not in lc.narrow.narrowed
                 and a.name not in lc.inline_narrowed):
             _witness("arg.union_value_lift")
-            return THIRFormConvert(
-                result_type=_ow_u,
-                value=_lower_expr(a, lc, declared, use=_NESTED_ARG_USE,
-                                  allow_unrouted_name=True),
-                form=Form.STORAGE, loc=getattr(a, "loc", None))
+            read = _lower_expr(a, lc, declared, use=_NESTED_ARG_USE,
+                               allow_unrouted_name=True)
+            # The owned parameter's storage takes a copy of the union the
+            # name borrows, at its last use too, as master's lift did; its
+            # scalar twin moves (TODO.md "A union member behaves as its
+            # scalar").
+            return copied_union(read, _ow_u)
     ow_bare = _peel_coerce(a)
     if (ow is not None and inline_template
             and isinstance(a, (TpyCall, TpyMethodCall))):
@@ -19046,7 +19063,7 @@ def _flush_witness(pos: str, value: THIRExpr) -> THIRExpr:
     (temp_args never propagates into subexpressions), possibly behind a
     coerce/form-convert wrapper. Identity on `value` -- instrumentation only."""
     v = value
-    while isinstance(v, (THIRCoerce, THIRFormConvert)):
+    while isinstance(v, (THIRCoerce, *FORM_CONVERSIONS)):
         v = v.expr if isinstance(v, THIRCoerce) else v.value
     if (isinstance(v, (THIRCall, THIRMethodCall))
             and any(isinstance(x, THIRArgTemp) for x in v.args)):
@@ -19075,7 +19092,7 @@ def _constructs_value(value: THIRExpr) -> bool:
     """Whether a lowered expression is a call on a TYPE: a THIRCtorCall, or a
     THIRCall whose arm recorded a type callee."""
     v = value
-    while isinstance(v, (THIRCoerce, THIRFormConvert)):
+    while isinstance(v, (THIRCoerce, *FORM_CONVERSIONS)):
         v = v.expr if isinstance(v, THIRCoerce) else v.value
     return isinstance(v, THIRCtorCall) or (
         isinstance(v, THIRCall) and v.constructs)
@@ -19417,23 +19434,25 @@ def _lower_copy_special(src: TpyExpr, callee: str, rtype: 'TpyType | None',
             and src.name not in lc.inline_narrowed):
         stu = _cb
         # `copy(pet)` of a ptr-variant union binding: the active-member
-        # deep copy is the `to_value_variant<VT>(name)` conversion
-        # (the ptr-variant copy arm), i.e. the STORAGE FormConvert
-        # render on the bare name. The copy consumes the WHOLE variant, so
+        # deep copy is the `union_convert<VT, deref...>(name)` conversion
+        # (the ptr-variant copy arm), i.e. the STORAGE union conversion
+        # on the bare name. The copy consumes the WHOLE variant, so
         # an assign-narrowed read type is immaterial (the divergent fence's
         # member-typed-sink miscompile cannot arise -- the union field
         # sink's argument). An ISINSTANCE-narrowed name reads the ORIGINAL
         # binding too (the copy keys on the binding's form, never the
         # alias) -- construct the bare name past the rename.
         if src.name in lc.narrow.narrowed:
-            _cval: THIRExpr = THIRName(result_type=stu, name=src.name,
-                                       form=Form.BORROW, loc=loc)
+            # The whole union's read, stamped as the lowered read is, so
+            # its source names the union the binding declares.
+            _cval: THIRExpr = stamped(
+                THIRName(result_type=stu, name=src.name, form=Form.BORROW,
+                         loc=loc), lc, record_of=src)
         else:
             _cval = _lower_expr(src, lc, declared,
                                 allow_union_divergent=True)
         _witness("call.copy_ptr_variant")
-        return THIRFormConvert(result_type=stu, value=_cval,
-                               form=Form.STORAGE, move=False, loc=loc)
+        return copied_union(_cval, stu)
     if (isinstance(stu, TupleType) and stu.has_pointer_repr_element()
             and isinstance(src, TpyTupleLiteral)
             and len(src.elements) == len(stu.element_types)):
@@ -20441,9 +20460,9 @@ def _lower_ptr_union_ternary_arm(arm: TpyExpr, u: 'UnionType',
                                  loc) -> THIRExpr:
     """One ternary arm normalized to the pointer variant a WIDE ptr-union
     result renders as: a same-union ptr-variant BINDING name passes bare;
-    a value-variant field lvalue lifts via `to_ptr_variant` (the
-    FormConvert emit's union BORROW arm). A CONST source rejects -- its
-    `to_const_ptr_variant` lift (or const variant spelling) would split
+    a value-variant field lvalue lifts via `union_convert` (ref) (the
+    conversion to a borrow local). A CONST source rejects -- its
+    read-borrow lift (or const variant spelling) would split
     the C++ ternary's operand types against the mutable sibling arm."""
     analyzer = lc.analyzer
     if isinstance(arm, TpyName):
@@ -20461,10 +20480,11 @@ def _lower_ptr_union_ternary_arm(arm: TpyExpr, u: 'UnionType',
         recv = arm.obj
         if (at == u and isinstance(recv, TpyName)
                 and not lc.binding(recv.name).const):
-            return THIRFormConvert(
-                result_type=u,
-                value=_lower_field_source(arm, lc, declared),
-                form=Form.BORROW, loc=loc)
+            # The arm is the pointer variant a borrow local of the union
+            # holds.
+            return converted(_lower_field_source(arm, lc, declared),
+                             local_slot(u, BindingForm.POINTER_UNION,
+                                        analyzer), analyzer).expr
     note_detail("ifexpr.union_arm")
     raise ThirUnsupported("expr.ifexpr")
 
@@ -20839,7 +20859,7 @@ def _lower_if_expr(e: TpyIfExpr, rtype: 'TpyType | None', lc: '_LowerCtx',
     if u_res is not None:
         # A WIDE ptr-union result: each arm normalizes to the pointer
         # variant so the C++ ?: operands match (`((c) ? (p)
-        # : (::tpy::to_ptr_variant(h.pet)))`); the whole ternary is a
+        # : (::tpy::union_convert<..., ref_all>(h.pet)))`); the whole ternary is a
         # BORROW variant its sinks bind bare.
         then = _lower_ptr_union_ternary_arm(e.then_expr, u_res, lc, declared,
                                             loc)

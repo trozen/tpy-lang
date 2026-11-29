@@ -945,7 +945,7 @@ void main() {
     Inner d = Inner(9);
     ::tpyapp::main::narrowed_member(nu, d).value = 5;
     std::cout << "narrowed_member" << " " << i.value << "\n" << ::tpy::check_signals;
-    std::cout << "ro_narrowed_member" << " " << ::tpyapp::main::ro_narrowed_member(nu.as_const(), d).value << "\n" << ::tpy::check_signals;
+    std::cout << "ro_narrowed_member" << " " << ::tpyapp::main::ro_narrowed_member(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::Inner*>, ::tpy::uc::pass_all>(nu), d).value << "\n" << ::tpy::check_signals;
     std::vector<A> oes = {A(30)};
     A oe = ::tpyapp::main::own_elem(oes);
     oe.x = 31;

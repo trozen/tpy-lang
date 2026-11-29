@@ -77,7 +77,7 @@ void loops() {
     auto __end_1 = __obj_1.end();
     for (; __beg_1 != __end_1; ++__beg_1) {
         const auto& u = *__beg_1;
-        std::cout << "loop union" << " " << ::tpyapp::main::text(::tpy::to_const_ptr_variant(u)) << "\n" << ::tpy::check_signals;
+        std::cout << "loop union" << " " << ::tpyapp::main::text(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(u)) << "\n" << ::tpy::check_signals;
     }
 }
 
@@ -90,7 +90,7 @@ void loops() {
 //     for s in gtext(make_uni()):  # tpyc: ok
 //         print("fresh gen union", s)
 void fresh() {
-    std::cout << "fresh plain" << " " << ::tpyapp::main::text(::tpy::optional_to_ptr(::tpy::as_mut_lvalue(::tpyapp::main::make_opt()))) << " " << ::tpyapp::main::text(::tpy::optional_to_ptr(::tpy::as_mut_lvalue(::tpyapp::main::make_none()))) << " " << ::tpyapp::main::text(::tpy::to_const_ptr_variant(::tpy::as_mut_lvalue(::tpyapp::main::make_uni()))) << "\n" << ::tpy::check_signals;
+    std::cout << "fresh plain" << " " << ::tpyapp::main::text(::tpy::optional_to_ptr(::tpy::as_mut_lvalue(::tpyapp::main::make_opt()))) << " " << ::tpyapp::main::text(::tpy::optional_to_ptr(::tpy::as_mut_lvalue(::tpyapp::main::make_none()))) << " " << ::tpyapp::main::text(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::main::make_uni()))) << "\n" << ::tpy::check_signals;
     {
         std::optional<A> __tmp_1 = ::tpyapp::main::make_opt();
         auto __src_0 = ::tpyapp::main::gtext(::tpy::optional_to_ptr(__tmp_1));
@@ -104,7 +104,7 @@ void fresh() {
     }
     {
         ::tpy::Union<A, B> __tmp_2 = ::tpyapp::main::make_uni();
-        auto __src_2 = ::tpyapp::main::gtext(::tpy::to_const_ptr_variant(__tmp_2));
+        auto __src_2 = ::tpyapp::main::gtext(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__tmp_2));
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {
             auto __r_3 = __itr_2.__next__();
@@ -147,7 +147,7 @@ void fresh() {
         if (__r1.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         __await_lift_1 = std::move(__r1).value();
         __sub_1.reset();
-        __sub_2.emplace(::tpy::to_const_ptr_variant(__head_arg_1.emplace(::tpyapp::main::make_uni())));
+        __sub_2.emplace(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__head_arg_1.emplace(::tpyapp::main::make_uni())));
         __state = S_RESUME_2;
         continue;
     }

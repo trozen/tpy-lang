@@ -1,0 +1,11 @@
+native_alias 5
+native_addressof 7
+native_pinned 2
+native_stuck 2
+native_all_stuck 2
+native_lit_stuck 1 1
+native_twice 24 6
+native_tally 3 1 3 1
+native_adl 2 3
+last_use_hook 6 3
+last_use_nomove 6

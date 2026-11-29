@@ -461,7 +461,7 @@ def _ptr_union_source_ok(e: TpyExpr, declared: dict[str, TpyType], analyzer,
             and not e.needs_optional_runtime_check):
         # A union container-ELEMENT read (`pet = pets["rex"]`): the
         # checked `__getitem__` yields the value-variant lvalue the
-        # to_ptr_variant lift wraps; the subscript's own lowering
+        # union_convert (ref) lift wraps; the subscript's own lowering
         # re-validates receiver/index shapes. Bare-NAME receiver only:
         # the decl arm's const verdict reads the receiver name, and a
         # chained receiver (`self.store["k"]`) takes its const from the
@@ -488,7 +488,7 @@ def _ptr_union_source_ok(e: TpyExpr, declared: dict[str, TpyType], analyzer,
     if isinstance(e, TpyIfExpr):
         # A ternary joining two union sources renders as one expression
         # with PER-ARM normalization (`((c) ? (p) :
-        # (::tpy::to_ptr_variant(h.pet)))` -- the ifexpr lowering's
+        # (::tpy::union_convert<..., ref_all>(h.pet)))` -- the ifexpr lowering's
         # ptr-union row); each arm re-classifies here, const/mixed arm
         # shapes gate there.
         return (_ptr_union_source_ok(e.then_expr, declared, analyzer, u,
@@ -917,7 +917,7 @@ def _container_lit_elem_ok(e: TpyExpr, slot: 'TpyType | None',
         # convert implicitly and render BARE (`{1, "two"}`
         # into `std::vector<std::variant<int32_t, std::string>>`).
         # Non-literal sources (names, calls -- the member-selection /
-        # to_ptr_variant renders) are not admitted.
+        # union_convert renders) are not admitted.
         if (_eligible_value_union(su) is not None
                 and isinstance(e, (TpyIntLiteral, TpyFloatLiteral,
                                    TpyBoolLiteral, TpyStrLiteral,
@@ -1053,7 +1053,7 @@ def _container_lit_elem_ok(e: TpyExpr, slot: 'TpyType | None',
         # make/move switch rides the shared move facts. Pointer-locals stay
         # out. A SAME-UNION name (`[a, b]` over `a: Cat | Dog`) admits too:
         # the lowering row discriminates the tracked ptr-variant binding
-        # (the `to_value_variant` lift) from a narrowed alias (bare member)
+        # (the `union_convert` (deref) lift) from a narrowed alias (bare member)
         # and REJECTS untracked bindings -- the union narrow binding-form
         # fence -- so this admission alone never picks a render.
         if (isinstance(e, TpyName) and e.name not in pointers
@@ -3201,7 +3201,7 @@ def _setitem_widened_family_ok(recv_t: 'TpyType | None', analyzer) -> bool:
     admits (list/Array/dict receivers, same key slice): a nested scalar-read
     container (container-literal values, the type-prefix face), a
     pointer-repr Optional[F1] element (the ptr_to_optional lift), or a
-    value-variant union of F1 members (the to_value_variant lift). The VALUE
+    value-variant union of F1 members (the union_convert (deref) lift). The VALUE
     shape is narrowed at the lowering per slot kind -- an unsupported source
     rejects there. The aug gates stay scalar/str via their own element
     checks; reads keep the scalar family."""
@@ -7101,7 +7101,7 @@ def _own_union_ctor_arg(a: TpyExpr, ptype: TpyType | None,
     """A same-module record-ctor rvalue into an `Own[union]` value-variant slot
     (`take_own(A(7))` -> `take_own(A(7))`): the Own cascade is inert
     for the shape -- the ctor is an rvalue (no `_maybe_move`, no copy temp) and
-    no `to_value_variant` lift fires (a ctor is not a ptr-variant source) -- so
+    no `union_convert` lift fires (a ctor is not a ptr-variant source) -- so
     the render is the bare ctor expansion. The arg record must be the
     member sema landed it in (slice guard). An Own[union] slot with a NAME
     arg is the auto-move cascade (`std::move(u)`) -> reject."""
@@ -11132,7 +11132,7 @@ def _pre_container_slot_family(req: _ArgReq) -> 'bool | None':
     if isinstance(_es, UnionType):
         # A plain UNION element slot takes two rows: the member
         # ctor rvalue the variant absorbs, and a same-union NAME (the
-        # `to_value_variant` lift for a ptr-variant binding, the bare copy
+        # `union_convert` (deref) lift for a ptr-variant binding, the bare copy
         # for a value-variant one -- the arg arm keys the split on the
         # BINDING set). Every other source stays out.
         if (isinstance(a, TpyName) and a.name not in req.narrowed

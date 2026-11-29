@@ -23,7 +23,7 @@ namespace tpyapp::main {
 //         print(v[1])   # 99 -- proves v aliases the union member, not a copy
 void main() {
     ::tpy::Union<Bag, ::tpy::BigInt> __slot_1 = ::tpyapp::main::get(true);
-    ::tpy::Union<Bag*, ::tpy::BigInt*> v = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<Bag*, ::tpy::BigInt*> v = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Bag*, ::tpy::BigInt*>, ::tpy::uc::ref_all>(__slot_1);
     if (std::holds_alternative<Bag*>(v)) {
         auto& __v = *std::get<Bag*>(v);
         std::cout << __v[::tpy::BigInt(1)] << "\n" << ::tpy::check_signals;

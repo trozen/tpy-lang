@@ -55,7 +55,7 @@ int32_t borrow_union(::tpy::Union<const A*, const B*> u) {
 //     # slot needs to_ptr_variant; the bare value-variant doesn't convert.
 //     return borrow_union(u)
 int32_t forward_to_borrow(::tpy::Union<A, B>&& u) {
-    return ::tpyapp::main::borrow_union(::tpy::to_const_ptr_variant(u));
+    return ::tpyapp::main::borrow_union(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(u));
 }
 
 // def test_body_isinstance_narrowing() -> None:

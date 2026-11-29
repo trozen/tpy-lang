@@ -266,7 +266,13 @@ def _isinstance_targets(fn) -> set[str]:
                 and call.func.id == "isinstance" and len(call.args) == 2):
             target = call.args[1]
             elts = target.elts if isinstance(target, ast.Tuple) else [target]
-            names.update(e.id for e in elts if isinstance(e, ast.Name))
+            for e in elts:
+                if isinstance(e, ast.Starred) and isinstance(e.value, ast.Name):
+                    # A shared kind tuple (`*FORM_CONVERSIONS`) names its
+                    # members.
+                    names.update(k.__name__ for k in fn.__globals__[e.value.id])
+                elif isinstance(e, ast.Name):
+                    names.add(e.id)
     return names
 
 

@@ -51,6 +51,7 @@ from .nodes import (
     THIRForEach,
     THIRForRange,
     THIRFormConvert,
+    THIRUnionConvert,
     THIRFString,
     THIRIf,
     THIRIdentity,
@@ -276,13 +277,10 @@ def _expr(e: THIRExpr) -> str:
     if isinstance(e, THIRCtorCall):
         return f"ctor({e.type_cpp}, [{', '.join(_expr(a) for a in e.args)}])"
     if isinstance(e, THIRUnionArgLift):
-        # The three inline arms: monostate (None), the const conversion of an
-        # already-union name, and the address-of member lift (deref for a
-        # pointer-local / self receiver).
+        # The two inline arms: monostate (None) and the address-of member
+        # lift (deref for a pointer-local / self receiver).
         if e.value is None:
             inner = "monostate"
-        elif e.const_wrap:
-            inner = f"to_const:{e.const_wrap}({_expr(e.value)})"
         else:
             inner = f"&({'*' if e.deref else ''}{_expr(e.value)})"
         return f"union_lift[{e.variant_cpp}]{{{inner}}}"
@@ -356,6 +354,11 @@ def _expr(e: THIRExpr) -> str:
     if isinstance(e, THIRFormConvert):
         cst = "const " if e.is_const else ""
         return f"form_convert[{cst}{e.form.name.lower()}]({_expr(e.value)})"
+    if isinstance(e, THIRUnionConvert):
+        cst = "const " if e.is_const else ""
+        steps = ", ".join(st.value for st in e.steps)
+        return (f"union_convert[{cst}{e.form.name.lower()}; {steps}]"
+                f"({_expr(e.value)})")
     if isinstance(e, THIRIsinstance):
         return (f"isinstance({_expr(e.subject)}"
                 f"{'.value' if e.wrapper else ''}, "

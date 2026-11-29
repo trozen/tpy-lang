@@ -42,7 +42,7 @@ int32_t peek_twin(const Base& x) {
 void main() {
     std::cout << "ctor-ptr" << " " << ::tpyapp::part_ctor::peek(::tpy::Union<const Base*, const int32_t*>{&(static_cast<const Base&>(::tpy::as_mut_lvalue(Sub(5))))}) << " " << ::tpyapp::part_ctor::peek_twin(Sub(5)) << "\n" << ::tpy::check_signals;
     ::tpy::Union<Base, int32_t> __slot_1 = ::tpyapp::part_ctor::own_union(6);
-    ::tpy::Union<Base*, int32_t*> o = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<Base*, int32_t*> o = ::tpy::union_convert<::tpy::Union<::tpyapp::part_ctor::Base*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     Base b = Sub(6);
     if (std::holds_alternative<Base*>(o)) {
         auto& __o = *std::get<Base*>(o);

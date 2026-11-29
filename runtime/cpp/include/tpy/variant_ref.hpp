@@ -6,7 +6,9 @@
  *   - Storage: ::tpy::Union<Dog, Cat>    (owns the values)
  *   - Borrow:  ::tpy::Union<Dog*, Cat*>  (borrows them)
  *
- * to_ptr_variant() converts a storage variant reference into a borrow union.
+ * union_convert<Target, Plan>() converts one form into the other (and a
+ * mutable borrow into its read borrow), alternative by alternative at the
+ * source's index, with the per-alternative plan the compiler decided.
  * std::monostate members (representing None in nullable unions) pass through.
  *
  * `Union` is DERIVED from std::variant, so every trait here asks for a base
@@ -15,8 +17,12 @@
 
 #pragma once
 
-#include <variant>
+#include <cstddef>
+#include <memory>
+#include <tuple>
 #include <type_traits>
+#include <utility>
+#include <variant>
 
 #include "union_type.hpp"
 
@@ -35,127 +41,215 @@ using variant_base_t =
     decltype(detail::variant_base_of(std::declval<const std::remove_cvref_t<T>&>()));
 
 
-namespace detail {
-
-// Map T -> T*, but monostate -> monostate
-template<typename T>
-struct ptr_of { using type = T*; };
-
-template<>
-struct ptr_of<std::monostate> { using type = std::monostate; };
-
-// Map T -> const T*, but monostate -> monostate
-template<typename T>
-struct const_ptr_of { using type = const T*; };
-
-template<>
-struct const_ptr_of<std::monostate> { using type = std::monostate; };
-
-// Try to convert alternative I: if active, emplace pointer into result.
-// Returns true (short-circuits fold) on match.
-template<std::size_t I, typename Result, typename Variant>
-bool try_emplace_ptr(Result& r, Variant& v) {
-    if (v.index() != I) return false;
-    // The base, not the type itself. Both callers below already deduce the
-    // base at their own parameter, so `Variant` is never a derived type today;
-    // `variant_base_t` keeps the line correct for either.
-    using Alt = std::variant_alternative_t<I, variant_base_t<Variant>>;
-    if constexpr (std::is_same_v<Alt, std::monostate>) {
-        r.template emplace<I>(std::monostate{});
-    } else {
-        r.template emplace<I>(&std::get<I>(v));
-    }
-    return true;
-}
-
-template<typename Result, typename Variant, std::size_t... Is>
-Result to_ptr_variant_impl(Variant& v, std::index_sequence<Is...>) {
-    Result r;
-    (try_emplace_ptr<Is>(r, v) || ...);
-    return r;
-}
-
-} // namespace detail
-
-// Convert std::variant<Ts...>& -> Union<Ts*...> (monostate passthrough)
+// --- union_convert: one union form into another, alternative by alternative ---
 //
-// Each converter below returns a borrow OF ITS ARGUMENT: the result holds
-// `&std::get<I>(v)`. A temporary argument therefore hands back a dangling
-// union, which ASan reports as a stack-use-after-scope at the first read,
-// so the rvalue overload is deleted rather than left to bind.
-template<typename... Ts>
-Union<typename detail::ptr_of<Ts>::type...>
-to_ptr_variant(std::variant<Ts...>& v) {
-    using Result = Union<typename detail::ptr_of<Ts>::type...>;
-    return detail::to_ptr_variant_impl<Result>(v, std::index_sequence_for<Ts...>{});
-}
+// The compiler decides, per alternative, what its value becomes at the
+// target holder and spells it as a plan: `union_convert<Target, Plan>(src)`.
+// The target keeps the source's alternative INDEX -- the two holders have one
+// member set -- so nothing is selected by C++ type, and the target is built
+// in place (`std::in_place_index<I>`), never default-constructed first.
+//
+//   pass<I>   the alternative as it is: a monostate, or a pointer (possibly
+//             gaining const on its pointee)
+//   ref<I>    the address of the source's alternative (storage -> borrow);
+//             the source must be an lvalue, or the borrow dangles
+//   deref<I>  a copy of the pointee (borrow -> storage), from the lvalue
+//             `*p` as the pointee's own copy takes it
+//   take<I>   the pointee moved out (borrow -> storage of pointees the
+//             caller owns and gives up); a const pointee is refused
+//
+// `steps<S...>` lists one step per alternative; `pass_all` / `ref_all` /
+// `deref_all` / `take_all` name a plan whose every alternative takes the one
+// op (no monostate among them).
+namespace uc {
 
-template<typename... Ts>
-Union<typename detail::ptr_of<Ts>::type...>
-to_ptr_variant(std::variant<Ts...>&&) = delete;
+enum class op { pass, ref, deref, take };
 
-// Convert const std::variant<Ts...>& -> Union<const Ts*...> (monostate passthrough)
-template<typename... Ts>
-Union<typename detail::const_ptr_of<Ts>::type...>
-to_const_ptr_variant(const std::variant<Ts...>& v) {
-    using Result = Union<typename detail::const_ptr_of<Ts>::type...>;
-    return detail::to_ptr_variant_impl<Result>(v, std::index_sequence_for<Ts...>{});
-}
+template<op K, std::size_t I>
+struct step_of {
+    static constexpr op kind = K;
+    static constexpr std::size_t index = I;
+};
 
-template<typename... Ts>
-Union<typename detail::const_ptr_of<Ts>::type...>
-to_const_ptr_variant(std::variant<Ts...>&&) = delete;
+template<std::size_t I> struct pass : step_of<op::pass, I> {};
+template<std::size_t I> struct ref : step_of<op::ref, I> {};
+template<std::size_t I> struct deref : step_of<op::deref, I> {};
+template<std::size_t I> struct take : step_of<op::take, I> {};
 
-// A mutable borrow union reaches its read-borrow sibling through the type's
-// own `Union::as_const()`, which needs no target spelling from the caller.
+template<class... S>
+struct steps {
+    static constexpr bool borrows = ((S::kind == op::ref) || ...);
+    static constexpr std::size_t count = sizeof...(S);
+    template<std::size_t I>
+    using at = std::tuple_element_t<I, std::tuple<S...>>;
+};
 
-// Reverse: convert pointer variant to value variant (copies active member).
-// Used when storing into fields/containers that own their values.
-// ValueVariant = target type (e.g. std::variant<Dog, Cat>)
-// PtrVariant = source type (e.g. std::variant<Dog*, Cat*>)
+template<template<std::size_t> class Step, bool Borrows>
+struct uniform {
+    static constexpr bool borrows = Borrows;
+    static constexpr std::size_t count = std::size_t(-1);
+    template<std::size_t I>
+    using at = Step<I>;
+};
+
+struct pass_all : uniform<pass, false> {};
+struct ref_all : uniform<ref, true> {};
+struct deref_all : uniform<deref, false> {};
+struct take_all : uniform<take, false> {};
+
+}  // namespace uc
+
 namespace detail {
 
-// Visitor that converts each pointer alternative to its value type.
-// Constructs the Result variant directly, avoiding default-construction
-// (which would require the first alternative to be default-constructible).
-template<typename Result>
-struct deref_visitor {
-    template<typename T>
-    Result operator()(T* p) const { return Result{*p}; }
+template<typename P>
+using uc_pointee = std::remove_pointer_t<std::remove_cv_t<P>>;
 
-    Result operator()(std::monostate) const { return Result{std::monostate{}}; }
-};
+// Whether `To` is at least as cv-qualified as `From`: a step may add a
+// qualifier, never drop one.
+template<class To, class From>
+inline constexpr bool uc_cv_covers =
+    (std::is_const_v<To> || !std::is_const_v<From>)
+    && (std::is_volatile_v<To> || !std::is_volatile_v<From>);
 
-template<typename Result>
-struct move_visitor {
-    template<typename T>
-    Result operator()(T* p) const {
-        // A const pointee would bind std::move(*p) to the copy constructor.
-        static_assert(!std::is_const_v<T>,
-                      "to_value_variant_move needs mutable pointees");
-        return Result{std::move(*p)};
+// Whether step `Step` takes source alternative `A` (cv-qualified as the
+// source is) to target alternative `T`. A plan that disagrees with either
+// holder is a build error, never a conversion by type. Types compare with
+// their cv-qualifiers stripped on both sides; the qualifiers are checked
+// apart, since an alternative may be a cv-qualified native type itself (a
+// `using Handle = int* const`).
+template<class Step, class T, class A>
+consteval bool uc_step_ok() {
+    using AV = std::remove_cv_t<A>;
+    if constexpr (Step::kind == uc::op::pass) {
+        if constexpr (std::same_as<AV, std::monostate>) {
+            return std::same_as<T, std::monostate>;
+        } else if constexpr (std::is_pointer_v<AV> && std::is_pointer_v<T>) {
+            return std::same_as<std::remove_cv_t<uc_pointee<T>>,
+                                std::remove_cv_t<uc_pointee<AV>>>
+                && uc_cv_covers<uc_pointee<T>, uc_pointee<AV>>;
+        } else {
+            return false;
+        }
+    } else if constexpr (Step::kind == uc::op::ref) {
+        // The alternative may itself be a pointer (a native `using Handle =
+        // int*`): what is checked is that the target points at it.
+        if constexpr (std::same_as<AV, std::monostate>
+                      || !std::is_pointer_v<T>) {
+            return false;
+        } else {
+            return std::same_as<std::remove_cv_t<uc_pointee<T>>, AV>
+                && uc_cv_covers<uc_pointee<T>, A>;
+        }
+    } else {
+        // The target alternative may itself be a pointer, as `ref`'s source.
+        if constexpr (!std::is_pointer_v<AV>) {
+            return false;
+        } else {
+            // A const pointee is never moved out, even into a const
+            // target: std::move(*p) would bind the copy constructor. A
+            // scalar (a native `int* const` alternative) has none.
+            using E = uc_pointee<AV>;
+            return std::same_as<std::remove_cv_t<T>, std::remove_cv_t<E>>
+                && (Step::kind == uc::op::deref
+                    || (uc_cv_covers<T, E>
+                        && (!std::is_const_v<E> || std::is_scalar_v<E>)));
+        }
     }
-
-    Result operator()(std::monostate) const { return Result{std::monostate{}}; }
-};
-
-} // namespace detail
-
-// Convert pointer variant to value variant: to_value_variant<std::variant<Dog,Cat>>(pv)
-// Caller must specify the target value-variant type explicitly.
-template<typename ValueVariant, typename... PtrAlts>
-ValueVariant to_value_variant(const std::variant<PtrAlts...>& v) {
-    return std::visit(detail::deref_visitor<ValueVariant>{}, v);
 }
 
-// The moving sibling: the active member's pointee is moved out. Only for a
-// pointer variant whose pointees the caller owns and gives up (an owned
-// union local at its last use); a pointer variant into storage someone else
-// owns goes through the copying `to_value_variant`.
-template<typename ValueVariant, typename... PtrAlts>
-ValueVariant to_value_variant_move(const std::variant<PtrAlts...>& v) {
-    return std::visit(detail::move_visitor<ValueVariant>{}, v);
+template<class Target, class Plan, class B, std::size_t... I>
+consteval bool uc_steps_ok(std::index_sequence<I...>) {
+    return ((Plan::template at<I>::index == I
+             && uc_step_ok<typename Plan::template at<I>,
+                           std::variant_alternative_t<I, variant_base_t<Target>>,
+                           std::conditional_t<
+                               std::is_const_v<B>,
+                               const std::variant_alternative_t<
+                                   I, std::remove_const_t<B>>,
+                               std::variant_alternative_t<I, B>>>())
+            && ...);
 }
+
+// `B`: the source's variant base, const as the source is.
+template<class Target, class Plan, class B>
+consteval bool uc_plan_ok() {
+    constexpr std::size_t n = std::variant_size_v<std::remove_const_t<B>>;
+    if constexpr (n != std::variant_size_v<variant_base_t<Target>>
+                  || (Plan::count != std::size_t(-1) && Plan::count != n)) {
+        // The two holders have one member set; one step per alternative.
+        return false;
+    } else {
+        return uc_steps_ok<Target, Plan, B>(std::make_index_sequence<n>{});
+    }
+}
+
+template<class Src>
+using uc_base = std::conditional_t<
+    std::is_const_v<std::remove_reference_t<Src>>,
+    const variant_base_t<Src>, variant_base_t<Src>>;
+
+template<class Target, class Plan, class Src>
+concept uc_unions = !std::is_void_v<variant_base_t<Src>>
+    && !std::is_void_v<variant_base_t<Target>>;
+
+template<class Target, class Plan, class Src>
+concept uc_plan_fits = uc_unions<Target, Plan, Src>
+    && (uc_plan_ok<Target, Plan, uc_base<Src>>());
+
+template<class Step, class A>
+constexpr decltype(auto) uc_value(A& a) {
+    if constexpr (Step::kind == uc::op::pass) {
+        return std::remove_cv_t<A>(a);
+    } else if constexpr (Step::kind == uc::op::ref) {
+        return std::addressof(a);
+    } else if constexpr (Step::kind == uc::op::take) {
+        return std::move(*a);
+    } else {
+        // The lvalue `*p`, as the pointee's own copy takes it.
+        return *a;
+    }
+}
+
+// The index chain: alternative I of `base`, else the next. Past the last
+// index the source is valueless by exception: a borrowing plan answers the
+// target's default (index 0, as a default-constructed borrow is), any other
+// plan raises as a visit does.
+template<class Target, class Plan, std::size_t I, class B>
+constexpr Target uc_at(B& base) {
+    if constexpr (I == std::variant_size_v<std::remove_const_t<B>>) {
+        if constexpr (Plan::borrows) {
+            return Target{};
+        } else {
+            vc_valueless();
+        }
+    } else {
+        // Qualified: an alternative's namespace must not offer its own
+        // `uc_value` / `uc_at` to argument-dependent lookup.
+        if (base.index() == I) {
+            return Target(std::in_place_index<I>,
+                          ::tpy::detail::uc_value<
+                              typename Plan::template at<I>>(
+                              *std::get_if<I>(std::addressof(base))));
+        }
+        return ::tpy::detail::uc_at<Target, Plan, I + 1>(base);
+    }
+}
+
+}  // namespace detail
+
+template<class Target, class Plan, class Src>
+    requires detail::uc_plan_fits<Target, Plan, Src>
+             && (!Plan::borrows || std::is_lvalue_reference_v<Src>)
+constexpr Target union_convert(Src&& src) {
+    return ::tpy::detail::uc_at<Target, Plan, 0>(
+        static_cast<detail::uc_base<Src>&>(src));
+}
+
+// A borrow of a temporary would dangle at the end of the full expression.
+template<class Target, class Plan, class Src>
+    requires detail::uc_plan_fits<Target, Plan, Src>
+             && (Plan::borrows && !std::is_lvalue_reference_v<Src>)
+Target union_convert(Src&& src) = delete;
 
 namespace detail {
 
@@ -169,13 +263,6 @@ struct variant_ref_pins {
     using BU = Union<A*, B*>;
     static_assert(std::is_same_v<variant_base_t<SU>, std::variant<A, B>>);
     static_assert(std::is_same_v<variant_base_t<BU>, std::variant<A*, B*>>);
-    // The converters answer with the borrow form, so a lifted slot needs no
-    // spelling of its own.
-    static_assert(std::is_same_v<
-        decltype(to_ptr_variant(std::declval<std::variant<A, B>&>())), BU>);
-    static_assert(std::is_same_v<
-        decltype(to_const_ptr_variant(std::declval<const std::variant<A, B>&>())),
-        BU::const_form>);
 };
 
 }  // namespace detail

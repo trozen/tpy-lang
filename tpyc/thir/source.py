@@ -701,6 +701,20 @@ class Source:
         return b.union_borrow
 
     @property
+    def union_borrowed(self) -> bool | None:
+        """Whether a union read holds its pointer variant (True) or the
+        union's own storage (False): a name by its binding (`variant`), any
+        other read -- a field, an element, a call -- by where its value
+        lives. None for a value, where the two forms coincide."""
+        if self.variant is not None:
+            return self.variant
+        if self.pointer_held or self.held is Held.BORROWED:
+            return True
+        if self.held in (Held.STORAGE, Held.FRESH):
+            return False
+        return None
+
+    @property
     def deep_const(self) -> bool:
         """The read's pointees are const beyond `const`: a deep-const borrow
         parameter, a `readonly` declaration."""

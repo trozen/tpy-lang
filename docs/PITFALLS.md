@@ -79,7 +79,7 @@ unsupported-construct reject and only the call result `xs.append(make(v))` warne
 `std::tuple<std::string>(std::string(v))`.
 (open: `BUGS.md#consume-own-element-of-mixed-tuple`, `BUGS.md#str-tuple-element-local-owned`)
 Union: `def get_u(h: Holder) -> Node | int32: return h.u` (a `Node | int32` field holding 5) renders
-`return ::tpy::to_ptr_variant(h.u);`, a pointer to the field's int, so `r = get_u(h); h.set_u(9)`
+`return ::tpy::union_convert<::tpy::Union<Node*, int32_t*>, ::tpy::uc::ref_all>(h.u);`, a pointer to the field's int, so `r = get_u(h); h.set_u(9)`
 leaves `r` reading 9 where CPython keeps 5 -- and after `h.set_node(42)` it reads the `Node` through
 an `int32_t*`; the scalar twin `-> int32` returns `h.n` by value
 (open: `BUGS.md#union-value-member-borrowed-from-field`).

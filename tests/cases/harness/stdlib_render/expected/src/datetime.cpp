@@ -563,7 +563,8 @@ std::optional<std::string> datetime::tzname() const {
 //     y, mo, d, hh, mm, ss, us, has_tz, off_us, zname = _strptime_impl(
 //         date_string, format)
 //     # Annotated as the ctor's full union: a timezone | None value does
-//     # not coerce into the wider param union (BUGS.md).
+//     # not coerce into the wider param union
+//     # (BUGS.md#union-to-other-member-set-unconverted).
 //     tz: timezone | ZoneInfo | None = None
 //     if has_tz:
 //         delta = timedelta(microseconds=off_us)

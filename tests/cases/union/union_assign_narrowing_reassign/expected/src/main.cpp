@@ -27,11 +27,11 @@ void check(::tpy::Union<const Circle*, const Rect*> s) {
 //         print(s.width)
 void main() {
     ::tpy::Union<Circle, Rect> __slot_1 = Circle(1.0);
-    ::tpy::Union<Circle*, Rect*> s = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<Circle*, Rect*> s = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::ref_all>(__slot_1);
     std::cout << ::tpy::print_float((*std::get<Circle*>(s)).radius) << "\n" << ::tpy::check_signals;
     std::optional<::tpy::Union<Circle, Rect>> __slot_2;
     __slot_2.emplace(Rect(3.0, 4.0));
-    s = ::tpy::to_ptr_variant(*__slot_2);
+    s = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::ref_all>(*__slot_2);
     if (std::holds_alternative<Rect*>(s)) {
         auto& __s = *std::get<Rect*>(s);
         std::cout << ::tpy::print_float(__s.width) << "\n" << ::tpy::check_signals;

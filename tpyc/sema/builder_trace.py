@@ -651,7 +651,7 @@ def _build_default_init(
     body: list[Any] = []
     for fname, ftype in fields:
         # A union of reference types stays bare: its store lowers from the
-        # pointer-variant parameter (`to_value_variant`), not from `Own`.
+        # pointer-variant parameter (`union_convert` (deref)), not from `Own`.
         if isinstance(ftype, UnionType) or not types.owns_reference(ftype):
             param_type = ftype
         else:

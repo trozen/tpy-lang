@@ -33,7 +33,7 @@ void main() {
     }
     H h = H(B(7));
     std::cout << h.n << "\n" << ::tpy::check_signals;
-    ::tpy::Union<A*, B*> u = ::tpy::to_ptr_variant(h.u);
+    ::tpy::Union<A*, B*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(h.u);
     if (std::holds_alternative<B*>(u)) {
         auto& __u = *std::get<B*>(u);
         std::cout << __u.y << "\n" << ::tpy::check_signals;

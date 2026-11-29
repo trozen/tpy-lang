@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     h = UQ((u, 2))  # tpyc: warning(/copies P \| Q into owned storage \(argument 'pair' tuple element 0\)/)
 //     print("union leaf:", h)
 void wrap(::tpy::Union<const P*, const Q*> u) {
-    UQ h = UQ(std::tuple<::tpy::Union<P, Q>, int32_t>{::tpy::to_value_variant<::tpy::Union<P, Q>>(u), 2});
+    UQ h = UQ(std::tuple<::tpy::Union<P, Q>, int32_t>{::tpy::union_convert<::tpy::Union<::tpyapp::main::P, ::tpyapp::main::Q>, ::tpy::uc::deref_all>(u), 2});
     std::cout << "union leaf:" << " " << h << "\n" << ::tpy::check_signals;
 }
 

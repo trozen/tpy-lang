@@ -100,7 +100,7 @@ inline Container::Container(const ::tpy::Union<int32_t, std::string>& value) : v
 
 // def __init__(self, item: Box[str] | Box[int32]) -> None:
 //     self.item = item
-inline Outer::Outer(::tpy::Union<const Box<int32_t>*, const Box<std::string>*> item) : item(::tpy::to_value_variant<::tpy::Union<Box<int32_t>, Box<std::string>>>(item)) {}
+inline Outer::Outer(::tpy::Union<const Box<int32_t>*, const Box<std::string>*> item) : item(::tpy::union_convert<::tpy::Union<::tpyapp::main::Box<::std::int32_t>, ::tpyapp::main::Box<::std::string>>, ::tpy::uc::deref_all>(item)) {}
 
 // def __init__(self, label: str, inner: str | int32) -> None:
 //     self.label = label

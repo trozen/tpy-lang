@@ -288,13 +288,13 @@ inline Dog::Dog(const ::tpy::BigInt& y) : y(y) {}
 
 // def __init__(self, u: Cat | Dog) -> None:
 //     self.u = copy(u)
-inline Pen::Pen(::tpy::Union<const Cat*, const Dog*> u) : u(::tpy::to_value_variant<::tpy::Union<Cat, Dog>>(u)) {}
+inline Pen::Pen(::tpy::Union<const Cat*, const Dog*> u) : u(::tpy::union_convert<::tpy::Union<::tpyapp::part_records::Cat, ::tpyapp::part_records::Dog>, ::tpy::uc::deref_all>(u)) {}
 
 // def has_cat(self) -> bool:
 //     u = self.u
 //     return isinstance(u, Cat)
 inline bool Pen::has_cat() const {
-    ::tpy::Union<const Cat*, const Dog*> u = ::tpy::to_const_ptr_variant(this->u);
+    ::tpy::Union<const Cat*, const Dog*> u = ::tpy::union_convert<::tpy::Union<const ::tpyapp::part_records::Cat*, const ::tpyapp::part_records::Dog*>, ::tpy::uc::ref_all>(this->u);
     return std::holds_alternative<const Cat*>(u);
 }
 

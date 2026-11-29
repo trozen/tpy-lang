@@ -845,8 +845,11 @@ Invariant: `THIRFormConvert` preserves `result_type` and changes only `form` --
 this is what distinguishes it from `THIRCoerce` (which changes the TYPE). No
 `kind` field: the spike proved the runtime helper is a pure function of
 (family(result_type), value.form -> form, is_const, move) -- Optional ->
-`optional_to_ptr` / `ptr_to_optional[_move]`; Union -> `to_[const_]ptr_variant` /
-`to_value_variant<...>`. A tuple takes no `THIRFormConvert` and no helper: `convert()`
+`optional_to_ptr` / `ptr_to_optional[_move]`. A union takes no `THIRFormConvert`:
+its form conversion is `THIRUnionConvert`, one step per alternative by index
+(`pass` / `ref` / `deref` / `take`, planned by `convert._union_plan` from the pair of
+member forms and the whole-union copy / move verdict), rendered
+`::tpy::union_convert<Target, Plan>(...)`. A tuple takes no `THIRFormConvert` and no helper: `convert()`
 builds it element by element (`per_element`, `tpyc/thir/lower/convert.py`), a
 `THIRTupleLiteral` over `THIRSubscript` element reads, each element converted as
 its scalar is at that element's slot. (Open caveat below: whether those four inputs suffice for ALL ~150 direct
@@ -1077,7 +1080,7 @@ tally, not this table.
 | **F1** *(landed 2026-06)* | single-assignment non-value **record** locals + Optional[record] storage->borrow read (`T&` alias, lvalue `optional_to_ptr`, is_const propagation, record borrow params) + scalar field reads; excludes reassigned/rebound/rvalue-slot, container/cross-module/native records, and calls passing a non-value arg (auto-move). Container locals fold in with F3 | most of section 1 non-value-local + section 4 read |
 | **F2** *(landed 2026-06)* | reassigned/rebound locals + Optional borrow<->storage write/return. **Landed:** reseatable `T*` pointer-locals -- **lvalue** reseat (`&(...)`, no slot, F2a) and the **rvalue** `__slot_N` rebind machinery (F2d) -- `->` reads; the optional-field/return **write** from a borrow source, copy (`ptr_to_optional`, F2b) and **move** (`ptr_to_optional_move`, F2e); the storage-Optional **return** + **`None`** write/return (`std::nullopt`, F2c). **Deferred -- separate frontiers, not form cells (AST path):** ctor-MIL (M3 constructor frontier; M1 landed 2026-06 so F2 routes corpus method bodies, and M3a landed 2026-06 for pure-MIL scalar inits -- the `ptr_to_optional` MIL cell is M3b) and the call-arg / call+`copy()`-write sources (non-value call args + auto-move). | section 3b slot machinery + section 4 write/lift (the local + free-function sites) |
 | **F3** *(landed, increments 22-28)* | Tuple form (per-element pointer/optional mask). **Landed:** storage->borrow read (`tuple_to_pointer`: borrow-form tuple return + storage-tuple `auto&&` alias locals) + borrow->storage write (`tuple_to_storage`, tuple-field write off a borrow tuple param) for pointer-repr tuples of scalar / F1-record / `Optional[F1-record]` elements; and the tuple-subscript family (statement-shape axis, incr 25-28): value / record / `Optional[record]`-element `t[N].field` reads (`std::get<N>`, `->`/`.` per element form, `deref_check` for unproven Optional) + record-element `t[N].field = /+= <scalar>` writes. **Deferred (AST path):** storage-Name alias sources, reassignable BORROW_TUPLE / OPTIONAL_BORROW_TUPLE, the `tuple_to_storage_move` `Own[tuple]` move arm, loop-var / unpack sources (statement-shape axis), Optional-field/tuple-field writes through a subscript, tuple-literal MIL construction | section 1 tuple, section 4 tuple sites |
-| **F4** | Union form (`to_ptr_variant` / `to_value_variant`, value/ptr-variant split, the 3 consumer-dictated exhibits) | section 1 union |
+| **F4** | Union form (`THIRUnionConvert` / `::tpy::union_convert`, value/ptr-variant split, the 3 consumer-dictated exhibits) | section 1 union |
 | **F5** | Generic-slot form (`val_or_ref_t` / `val_or_ptr_t` over TypeParamRef) | section 1 generic, section 3c RefType (begin) |
 | **F6** | str/bytes view split (Open Q 11 scope extension) | section 3d |
 | **F-final** | `RefType` removal + AST form-codegen retirement | section 3c, end state |
@@ -2886,7 +2889,7 @@ or eliminating the C++ compiler dependency), the MIR is ready.
    (`(*std::get<i>(t))`), an owned element moved
    (`std::move(std::get<i>(__t))`), an Optional through
    `optional_to_ptr` / `ptr_to_optional`, a union through
-   `to_const_ptr_variant` / `to_value_variant`, an open `T` through
+   `THIRUnionConvert` (`union_convert` with `ref` / `deref` steps), an open `T` through
    `param_to_storage<T>(tuple_elem_ref(...))` / `to_val_or_ptr`. A source
    that is no place is evaluated once (`THIRTupleLiteral.binds`), bound
    where it is written to the parameter of a captureless one-parameter

@@ -13,11 +13,11 @@ namespace tpyapp::main {
 void main() {
     Speaker s = Speaker();
     ::tpy::Union<Cat, Dog> __slot_1 = Dog();
-    ::tpy::Union<Cat*, Dog*> d = ::tpy::to_ptr_variant(__slot_1);
-    std::cout << s.voice(d.as_const()) << "\n" << ::tpy::check_signals;
+    ::tpy::Union<Cat*, Dog*> d = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
+    std::cout << s.voice(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d)) << "\n" << ::tpy::check_signals;
     ::tpy::Union<Cat, Dog> __slot_2 = Cat();
-    ::tpy::Union<Cat*, Dog*> c = ::tpy::to_ptr_variant(__slot_2);
-    std::cout << s.voice(c.as_const()) << "\n" << ::tpy::check_signals;
+    ::tpy::Union<Cat*, Dog*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
+    std::cout << s.voice(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -82,6 +82,6 @@ inline B::B(const ::tpy::BigInt& y) : y(y) {}
 //     self.payload = p
 inline UErr::UErr(::tpy::Union<const A*, const B*> p)
     : ::tpy::Exception("u"),
-      payload(::tpy::to_value_variant<::tpy::Union<A, B>>(p)) {}
+      payload(::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::deref_all>(p)) {}
 void __tpy_init();
 } // namespace tpyapp::main

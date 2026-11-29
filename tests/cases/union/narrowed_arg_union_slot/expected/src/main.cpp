@@ -464,7 +464,7 @@ int32_t ctor_call_arg(const A& a) {
 // def own_forward(u: Own[A | B]) -> int32:  # tpyc: warning(/never consumed/)
 //     return total(u)  # tpyc: ok
 int32_t own_forward(::tpy::Union<A, B>&& u) {
-    return ::tpyapp::main::total(::tpy::to_const_ptr_variant(u));
+    return ::tpyapp::main::total(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(u));
 }
 
 // # loop variable over list[A | B]: a storage binding as well, un-narrowed
@@ -480,7 +480,7 @@ int32_t loop_const(const std::vector<::tpy::Union<A, B>>& xs) {
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         const auto& e = *__beg_0;
-        k = (::tpy::add_check<int32_t>(k, ::tpyapp::main::total(::tpy::to_const_ptr_variant(e))));
+        k = (::tpy::add_check<int32_t>(k, ::tpyapp::main::total(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(e))));
     }
     return k;
 }
@@ -537,7 +537,7 @@ int32_t loop_method(const std::vector<::tpy::Union<A, B>>& xs, const Reader& r) 
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         const auto& e = *__beg_0;
-        k = (::tpy::add_check<int32_t>(k, r.read(::tpy::to_const_ptr_variant(e))));
+        k = (::tpy::add_check<int32_t>(k, r.read(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(e))));
     }
     return k;
 }
@@ -582,7 +582,7 @@ int32_t closure_forward(::tpy::Union<const A*, const B*> u) {
 //     return total(u)  # tpyc: ok
 int32_t wrap_then_mutate(::tpy::Union<A*, B*> u) {
     ::tpyapp::main::bump(u);
-    return ::tpyapp::main::total(u.as_const());
+    return ::tpyapp::main::total(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(u));
 }
 
 // # inverse: both ends non-mutating, so the forward needs no conversion at all
@@ -817,9 +817,9 @@ int32_t value_union_record(const ::tpy::Union<Pt, double>& v) {
 //     return peek(x)
 int32_t assign_narrowed() {
     ::tpy::Union<A, B> __slot_1 = A(50);
-    ::tpy::Union<A*, B*> x = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<A*, B*> x = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpyapp::main::bump(x);
-    return ::tpyapp::main::peek(x.as_const());
+    return ::tpyapp::main::peek(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(x));
 }
 
 // async def async_main() -> None:
@@ -856,7 +856,7 @@ int32_t assign_narrowed() {
         __sub_1.reset();
         std::cout << "async-match" << " " << __await_lift_1 << " " << (*u).n << "\n" << ::tpy::check_signals;
         w.emplace(A(240));
-        __sub_2.emplace(::tpy::to_const_ptr_variant((*w)));
+        __sub_2.emplace(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>((*w)));
         __state = S_RESUME_2;
         continue;
     }
@@ -996,8 +996,8 @@ void main() {
     Relay r = Relay(::tpy::Union<A*, B*>{&(b)});
     std::cout << "ctor-body" << " " << b.n << " " << r.hits << "\n" << ::tpy::check_signals;
     ::tpy::Union<A, B> __slot_1 = A(15);
-    ::tpy::Union<A*, B*> mv = ::tpy::to_ptr_variant(__slot_1);
-    std::cout << "method" << " " << r.go(mv) << " " << ::tpyapp::main::peek(mv.as_const()) << " " << r.hits << "\n" << ::tpy::check_signals;
+    ::tpy::Union<A*, B*> mv = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_1);
+    std::cout << "method" << " " << r.go(mv) << " " << ::tpyapp::main::peek(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(mv)) << " " << r.hits << "\n" << ::tpy::check_signals;
     A c = A(20);
     std::cout << "comprehension" << " " << ::tpyapp::main::comprehension(::tpy::Union<A*, B*>{&(c)}) << " " << c.n << "\n" << ::tpy::check_signals;
     A d = A(30);
@@ -1056,11 +1056,11 @@ void main() {
     A q = A(120);
     std::cout << "str-member" << " " << ::tpyapp::main::str_member(::tpy::Union<const A*, const std::string*>{&(q)}) << "\n" << ::tpy::check_signals;
     A cm = A(210);
-    std::cout << "const-member" << " " << ::tpyapp::main::const_member(cm) << " " << Reader(1000).read(mv.as_const()) << "\n" << ::tpy::check_signals;
+    std::cout << "const-member" << " " << ::tpyapp::main::const_member(cm) << " " << Reader(1000).read(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(mv)) << "\n" << ::tpy::check_signals;
     std::cout << "ctor-call-arg" << " " << ::tpyapp::main::ctor_call_arg(cm) << " " << ::tpyapp::main::own_forward(A(220)) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::Union<A, B>> cxs = {A(1), A(2)};
     std::cout << "loop-const" << " " << ::tpyapp::main::loop_const(cxs) << " " << ::tpyapp::main::loop_method(cxs, Reader(1000)) << "\n" << ::tpy::check_signals;
-    std::cout << "closure" << " " << ::tpyapp::main::closure_narrow(mv.as_const()) << " " << ::tpyapp::main::closure_forward(mv.as_const()) << "\n" << ::tpy::check_signals;
+    std::cout << "closure" << " " << ::tpyapp::main::closure_narrow(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(mv)) << " " << ::tpyapp::main::closure_forward(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(mv)) << "\n" << ::tpy::check_signals;
     int32_t gt3 = 0;
     {
         auto __src_4 = ::tpyapp::main::gen_total(::tpy::Union<const A*, const B*>{&(cm)});
@@ -1074,8 +1074,8 @@ void main() {
     }
     std::cout << "gen-const" << " " << gt3 << "\n" << ::tpy::check_signals;
     ::tpy::Union<A, B> __slot_2 = A(230);
-    ::tpy::Union<A*, B*> wm = ::tpy::to_ptr_variant(__slot_2);
-    std::cout << "as-const" << " " << ::tpyapp::main::wrap_then_mutate(wm) << " " << ::tpyapp::main::forward_union(wm.as_const()) << " " << ::tpyapp::main::total(wm.as_const()) << "\n" << ::tpy::check_signals;
+    ::tpy::Union<A*, B*> wm = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_2);
+    std::cout << "as-const" << " " << ::tpyapp::main::wrap_then_mutate(wm) << " " << ::tpyapp::main::forward_union(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(wm)) << " " << ::tpyapp::main::total(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(wm)) << "\n" << ::tpy::check_signals;
     A s = A(130);
     ::tpy::Union<A*, B*> ret = ::tpyapp::main::pick_isinstance(::tpy::Union<A*, B*>{&(s)});
     s.n = (::tpy::add_check<int32_t>(s.n, 1));

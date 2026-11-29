@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     print(a.x)
 void f() {
     ::tpy::Union<A, B> __slot_1 = A(1.0);
-    ::tpy::Union<A*, B*> a = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<A*, B*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_1);
     std::cout << ::tpy::print_float((*std::get<A*>(a)).x) << "\n" << ::tpy::check_signals;
 }
 

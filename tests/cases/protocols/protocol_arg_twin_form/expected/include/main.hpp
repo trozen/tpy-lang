@@ -372,7 +372,7 @@ struct __coro_coros {
     ::tpy::frame_slot<::tpy::Union<A, B>> __head_arg_1;
     std::optional<__coro_atext<::tpy::await_arg_capture_t<decltype((::tpy::optional_to_ptr((*h).o)))>>> __sub_0;
     std::optional<__coro_atext<::tpy::await_arg_capture_t<decltype((::tpy::optional_to_ptr(std::declval<std::optional<A>&>())))>>> __sub_1;
-    std::optional<__coro_atext<::tpy::await_arg_capture_t<decltype((::tpy::to_const_ptr_variant(std::declval<::tpy::Union<A, B>&>())))>>> __sub_2;
+    std::optional<__coro_atext<::tpy::await_arg_capture_t<decltype((::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(std::declval<::tpy::Union<A, B>&>())))>>> __sub_2;
     std::optional<__coro_arebind<::tpy::await_arg_capture_t<decltype((auto(v)))>>> __sub_3;
     std::optional<__coro_arebind<::tpy::await_arg_capture_t<decltype((auto(V(2))))>>> __sub_4;
 

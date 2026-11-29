@@ -188,6 +188,10 @@ class _Planner:
                 _plain(expr, {"value", "is_const", "move", "materialize",
                               "open_t_sink"})
                 self.expr(expr.value)
+            case th.THIRUnionConvert():
+                _plain(expr, {"value", "steps", "holder", "source_form",
+                              "is_const"})
+                self.expr(expr.value)
             case _:
                 raise _Unplanned()
 

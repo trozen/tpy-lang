@@ -43,8 +43,8 @@ from ..thir.lower import bindings as _bindings
 from ..thir.lower import convert as _lower_convert
 from ..thir.lower import iter_module_callables
 from ..thir.validate import THIRValidationError
-from ..thir.nodes import (THIRCoerce, THIRConsumingIter, THIRFieldAccess,
-                          THIRFormConvert, THIRFunction, THIRMethodCall,
+from ..thir.nodes import (FORM_CONVERSIONS, THIRCoerce, THIRConsumingIter,
+                          THIRFieldAccess, THIRFunction, THIRMethodCall,
                           THIRMove, THIRName, THIRNode, THIRResumableLeaves,
                           THIRReturn, THIRSelf, THIRSubscript)
 from ..thir.testutil import _compile as _compile_program, _entry
@@ -360,7 +360,7 @@ def _peel_read(e: object) -> object:
     while not isinstance(e, _READS):
         inner = getattr(e, "value", None) or getattr(e, "expr", None)
         if inner is None or not isinstance(e, (THIRMove, THIRCoerce,
-                                               THIRFormConvert,
+                                               *FORM_CONVERSIONS,
                                                THIRConsumingIter)):
             return e
         e = inner
@@ -371,7 +371,7 @@ def _peel_moved(e: object) -> object:
     """The read a move of `e` moves out of; None where a conversion between
     them copies the read first (the move then takes the copy)."""
     while not isinstance(e, _READS):
-        if isinstance(e, THIRFormConvert):
+        if isinstance(e, FORM_CONVERSIONS):
             if not e.move:
                 return None
             e = e.value
@@ -553,7 +553,7 @@ def _emitted_reads(compiler: object, entry: object, source: str
             mark(node.value, ())
         elif isinstance(node, THIRMethodCall) and node.move_receiver:
             mark(node.receiver, ())
-        elif isinstance(node, THIRFormConvert):
+        elif isinstance(node, FORM_CONVERSIONS):
             if node.move:
                 mark(node.value, ())
         elif (isinstance(node, THIRReturn) and not frame

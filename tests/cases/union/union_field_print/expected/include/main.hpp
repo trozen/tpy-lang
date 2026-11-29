@@ -107,7 +107,7 @@ inline std::string Cat::__repr__() const {
 //     self.pet = pet
 //     self.tag = tag
 inline Zoo::Zoo(::tpy::Union<const Cat*, const Dog*> pet, std::string_view tag)
-    : pet(::tpy::to_value_variant<::tpy::Union<Cat, Dog>>(pet)),
+    : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet)),
       tag(tag) {}
 void __tpy_init();
 } // namespace tpyapp::main

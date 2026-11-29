@@ -19,7 +19,7 @@ Sink-position checks (where borrow/storage conversions become
 load-bearing across union slots):
   * A field write into a POINTER-LIFTED storage slot (pointer-repr Optional /
     pointer-variant union / pointer-repr tuple) never takes a BORROW value --
-    the borrow->storage converts (`ptr_to_optional` / `to_value_variant` /
+    the borrow->storage converts (`ptr_to_optional` / `union_convert (deref)` /
     a tuple built element by element) must have wrapped it. A plain record
     borrow (`T&`)
     copy-constructs implicitly and form alone cannot tell `T&` from `T*`, so
@@ -66,13 +66,14 @@ from ..typesys import (
     TupleType, receiver_neutral_return,
     UnionType, TpyType,
     TypeParamRef,
-    is_inert_leaf, return_representation, is_void_like_type, unwrap_readonly, unwrap_ref_type, unwrap_send_sync,
+    is_inert_leaf, return_representation, is_void_like_type, unwrap_qualifiers, unwrap_readonly, unwrap_ref_type,
+    unwrap_send_sync,
 )
 from .scalar_leaves import (
     holds_elements, leaf_constant, leaf_global, modeled_ancestors, native_container_subject, native_container_type,
     optional_record_field, owned_leaf, storage_leaf,
 )
-from .nodes import (UNION_MEMBER_COERCION, iter_children,
+from .nodes import (FORM_CONVERSIONS, SlotFill, UNION_MEMBER_COERCION, iter_children,
     may_leave_function,
     FLUSHING_REBIND_KINDS, Form, OpenTSink, SeatLifetime,
     THIRArgTemp, THIRAssign, THIRInlineTemp, THIRVarargArray, THIRVarargPack,
@@ -92,7 +93,8 @@ from .nodes import (UNION_MEMBER_COERCION, iter_children,
     THIRWith, THIRWithItem, WithTargetArm, THIRFrameSlotWrite, TupleElemBind,
     THIRPtrLocalDecl, THIRPtrLocalRebind, THIRResumableLeaves,
     THIRResumableReturn, THIRResumeExtraction, THIRStmt, THIRLent, THIRSelf,
-    PtrSlotKind, THIRUnionArgLift, THIRValueSelect, THIRVarDecl,
+    PtrSlotKind, SlotLift, THIRUnionArgLift, THIRUnionConvert, THIRUnionSlotLift, UnionStep,
+    THIRValueSelect, THIRVarDecl,
     THIRBorrowedRecord, THIRBorrowTupleLiteral, THIRLiteral, THIRTupleLiteral,
     THIRContainerLiteral,
     THIRTupleLayout, THIROwnedRecord, THIRStoragePlacement,
@@ -583,6 +585,10 @@ def _check_binding_contracts(owner: str, node: object) -> None:
 def _check_node(owner: str, node: THIRNode) -> None:
     _check_binding_contracts(owner, node)
     _check_landed_elements(owner, node)
+    if isinstance(node, (THIRPtrLocalDecl, THIRAssign)):
+        problem = _slot_lift_problem(node)
+        if problem is not None:
+            _fail(owner, node, problem)
     if (isinstance(node, (THIRIfExpr, THIRValueSelect))
             and node.form is Form.VALUE):
         # A prvalue `?:` of a reference type initializes its storage by
@@ -891,6 +897,14 @@ def _check_node(owner: str, node: THIRNode) -> None:
                                        or node.cpp_template is not None):
             _fail(owner, node,
                   "template_args_cpp combined with a native/template callee")
+    if (isinstance(node, THIRFormConvert)
+            and isinstance(unwrap_qualifiers(node.result_type), UnionType)
+            and not unwrap_qualifiers(node.result_type).needs_wrapper()):
+        # Every union-to-union form conversion is one THIRUnionConvert,
+        # planned alternative by alternative (`convert._union_plan`); a
+        # recursive alias's wrapper is one struct, lent by address.
+        _fail(owner, node, "a union form conversion outside "
+                           "THIRUnionConvert")
     if isinstance(node, THIRFormConvert):
         # `move` is part of the node's identity (its helper is a pure function of
         # family / form / is_const / move), so a same-form same-type convert that
@@ -943,6 +957,10 @@ def _check_node(owner: str, node: THIRNode) -> None:
             _fail(owner, node,
                   "bytearray STORAGE convert without an explicit "
                   "materialize decision")
+    elif isinstance(node, THIRUnionConvert):
+        problem = _union_convert_problem(node)
+        if problem is not None:
+            _fail(owner, node, problem)
     elif isinstance(node, THIRCoerce):
         rt = node.result_type
         rt = (unwrap_readonly(unwrap_ref_type(unwrap_send_sync(rt)))
@@ -1254,13 +1272,13 @@ def _walk_arg_list(owner: str, args: 'Sequence[THIRExpr]',
 # The wrappers this walk treats as pass-through for flushability -- the ONE
 # place that says "transparent": a coerce, a form conversion and a
 # pointer-variant lift are pure inline wraps around their source
-# (`::tpy::as_mut_span({0})`, `::tpy::to_const_ptr_variant({0})`,
+# (`::tpy::as_mut_span({0})`, `::tpy::union_convert<..>({0})`,
 # `V{&({0})}`) and an error-return unwrap only composes the `({ ... })`
 # render around its call. None moves where an inner temp's decl lands, so a
 # temp reached through one keeps the flush right (and the
 # conditional-operand rule) of the position the wrapper sits in. All reach
 # their child through the generic tail, which reads this tuple.
-_TRANSPARENT_WRAPPERS = (THIRCoerce, THIRErrorReturnUnwrap, THIRFormConvert,
+_TRANSPARENT_WRAPPERS = (THIRCoerce, THIRErrorReturnUnwrap, *FORM_CONVERSIONS,
                          THIRUnionArgLift)
 
 
@@ -1783,7 +1801,7 @@ def _check_lambda_bound(owner: str, node: THIRTupleLiteral) -> None:
                 _fail(owner, e, "a lambda-bound tuple reads another temp")
         elif isinstance(e, THIRSubscript) and e.tuple_index is not None:
             body(e.receiver)
-        elif isinstance(e, (THIRFormConvert, THIRMove)):
+        elif isinstance(e, (*FORM_CONVERSIONS, THIRMove)):
             body(e.value)
         elif isinstance(e, THIRCoerce):
             # An element built into its union member.
@@ -2243,3 +2261,132 @@ def validate_resumable_frame(frame: THIRResumableFrame) -> None:
                   "the body")
     for missing in sorted(hoisted - set(names)):
         _fail(owner, frame, f"hoisted local {missing} is no frame local")
+
+
+def _union_steps_problem(holder: UnionType, st: UnionType, *,
+                         source_borrow: bool, target_borrow: bool,
+                         steps: 'tuple[UnionStep, ...]') -> 'str | None':
+    """The first step that disagrees with its member's form at either
+    holder (`member_is_pointer`): a pointer stays a pointer (`PASS`),
+    storage is borrowed (`REF`), a pointee is copied or moved into storage
+    (`DEREF` / `TAKE`), a monostate passes -- or a step count that is not
+    one per alternative of the source's holder."""
+    if len(steps) != len(holder.members):
+        return (f"{len(steps)} union steps for the {len(holder.members)} "
+                f"alternatives of {holder}")
+    for m, step in zip(holder.members, steps):
+        if step in UnionStep.for_member(m, holder, st,
+                                        source_borrow=source_borrow,
+                                        target_borrow=target_borrow):
+            continue
+        if is_void_like_type(m):
+            return f"a {step.value} step at the monostate of {holder}"
+        from_ptr = holder.member_is_pointer(source_borrow, m)
+        to_ptr = st.member_is_pointer(target_borrow, m)
+        return (f"a {step.value} step for member {m}, held "
+                f"{'by pointer' if from_ptr else 'by value'} at the "
+                f"source and {'by pointer' if to_ptr else 'by value'} "
+                f"at the target")
+    return None
+
+
+def _union_convert_problem(node: THIRUnionConvert) -> 'str | None':
+    """A union conversion whose steps disagree with either holder, as the
+    node records them (`holder`, `source_form`), or whose recorded source
+    form disagrees with what the operand's binding holds."""
+    st = unwrap_qualifiers(node.result_type)
+    if not isinstance(st, UnionType):
+        return f"a union conversion to {node.result_type}"
+    if node.form not in (Form.BORROW, Form.STORAGE):
+        return f"a union conversion at form {node.form.name}"
+    if node.source_form not in (Form.BORROW, Form.STORAGE):
+        return f"a union conversion from form {node.source_form.name}"
+    if node.form is Form.STORAGE and node.is_const:
+        return "a const union conversion into storage"
+    holder = node.holder
+    if not (isinstance(holder, UnionType)
+            and (holder == st or set(st.members) < set(holder.members))):
+        return f"a union conversion to {st} over the holder {holder}"
+    problem = _union_steps_problem(
+        holder, st, source_borrow=node.source_form is Form.BORROW,
+        target_borrow=node.form is Form.BORROW, steps=node.steps)
+    if problem is not None:
+        return problem
+    # The steps run over the operand's own alternatives: its declared
+    # union (a narrowed read keeps its storage's), else its type's.
+    src = node.value.uncoerced.source
+    named = (unwrap_qualifiers(src.named_type)
+             if src is not None and src.named_type is not None else None)
+    actual = (named if isinstance(named, UnionType)
+              else unwrap_qualifiers(node.value.result_type)
+              if node.value.result_type is not None else None)
+    if not isinstance(actual, UnionType):
+        return (f"a union conversion over the holder {holder} of an "
+                f"operand of type {node.value.result_type}")
+    if actual != holder:
+        return (f"a union conversion over the holder {holder} of an "
+                f"operand holding {actual}")
+    # A name's binding says which form it holds; any other operand, where
+    # its value lives.
+    borrowed = src.union_borrowed if src is not None else None
+    if borrowed is not None and borrowed != (node.source_form is Form.BORROW):
+        return (f"a union conversion planned from its "
+                f"{node.source_form.name.lower()} form over an operand that "
+                f"holds the {'pointer variant' if borrowed else 'storage'}")
+    # The operand's pointee constness: a conversion's own target, else what
+    # the read denotes.
+    inner = node.value.uncoerced
+    const_pointees = (inner.is_const if isinstance(inner, THIRUnionConvert)
+                      else src is not None and src.const)
+    if (node.form is Form.BORROW and node.source_form is Form.BORROW
+            and all(step is UnionStep.PASS for step in node.steps)
+            and (not node.is_const or const_pointees)):
+        return "a union conversion that converts nothing"
+    return None
+
+
+def _slot_lift_problem(node: 'THIRPtrLocalDecl | THIRAssign'
+                       ) -> 'str | None':
+    """A pointer-variant local over storage of its own (`__slot_N`) borrows
+    that storage -- the union storage the node spells -- through the one
+    union conversion plan, over the union the local declares: a
+    UNION_RVALUE declaration, or a write re-lifting a whole union
+    (`SlotLift.VARIANT`). Nothing else carries one."""
+    lift = node.slot_lift
+    if isinstance(node, THIRPtrLocalDecl):
+        needs, what, spelled = (node.kind is PtrSlotKind.UNION_RVALUE,
+                                f"a {node.kind} local", node.val_cpp)
+    else:
+        needs, what, spelled = (node.relift is SlotLift.VARIANT,
+                                "a union re-lifting write", node.slot_cpp)
+        # The union storage is emplaced, then re-lifted; nothing else is.
+        emplaced = node.fill is SlotFill.EMPLACE or node.inline_slot
+        if needs and not emplaced:
+            return f"{what} filling its slot {node.fill}"
+    if not needs:
+        if lift is not None:
+            return f"{what} carrying a slot lift"
+        if isinstance(node, THIRAssign) and emplaced:
+            return f"a union slot write re-lifting by {node.relift}"
+        return None
+    if lift is None:
+        return f"{what} without its slot lift"
+    if spelled is None:
+        return f"{what} lifting a slot it does not spell"
+    st = unwrap_qualifiers(lift.target)
+    if not isinstance(st, UnionType):
+        return f"a slot lift to {lift.target}"
+    declared = (node.resolved_type if isinstance(node, THIRPtrLocalDecl)
+                else node.binding.type if node.binding is not None
+                else None)
+    # The slot holds the declared union's storage: the lift's target is
+    # that union, by type identity, whatever scope spelled the slot.
+    if declared is None:
+        return f"a slot lift to {st} for a local with no declared union"
+    if unwrap_qualifiers(declared) != st:
+        return (f"a slot lift to {st} for a local declared {declared}")
+    if node.binding is not None and lift.is_const != node.binding.const:
+        return (f"a {'const' if lift.is_const else 'mutable'} slot lift for "
+                f"a {'const' if node.binding.const else 'mutable'} local")
+    return _union_steps_problem(st, st, source_borrow=False,
+                                target_borrow=True, steps=lift.steps)

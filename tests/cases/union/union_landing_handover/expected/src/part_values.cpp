@@ -207,7 +207,7 @@ void params() {
 //     print("values-lambda-union", isinstance(r, int32), len(v.items))
 void apply_u(const std::function<::tpy::Union<RBase, int32_t>(RSub&)>& f, RSub& v) {
     ::tpy::Union<RBase, int32_t> __slot_1 = f(v);
-    ::tpy::Union<RBase*, int32_t*> r = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<RBase*, int32_t*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::part_values::RBase*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     std::cout << "values-lambda-union" << " " << ::tpy::print_bool(std::holds_alternative<int32_t*>(r)) << " " << ::tpy::__len__(v.items) << "\n" << ::tpy::check_signals;
 }
 
@@ -233,7 +233,7 @@ void apply_opt(const std::function<std::optional<RBase>(RSub&)>& f, RSub& v) {
 void references() {
     RSub v = RSub();
     ::tpy::Union<RBase, int32_t> __slot_1 = ::tpyapp::part_values::ret_ref(v);
-    ::tpy::Union<RBase*, int32_t*> r = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<RBase*, int32_t*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::part_values::RBase*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     std::cout << "values-ret-ref" << " " << ::tpy::print_bool(std::holds_alternative<int32_t*>(r)) << " " << ::tpy::__len__(v.items) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_values::apply_u([](RSub& x) -> ::tpy::Union<RBase, int32_t> { return static_cast<const RBase&>(x); }, v);
     ::tpyapp::part_values::apply_opt([](RSub& x) -> std::optional<RBase> { return static_cast<const RBase&>(x); }, v);

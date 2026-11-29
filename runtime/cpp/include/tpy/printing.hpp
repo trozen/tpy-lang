@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
+#include <memory>
 #include <optional>
 #include <ranges>
 #include <span>
@@ -200,7 +201,7 @@ void print_union_alternative(std::ostream& os, const ::tpy::Union<Ts...>& elem) 
         throw std::bad_variant_access{};
     } else {
         if (elem.index() == I) {
-            print_element(os, *std::get_if<I>(&elem));
+            print_element(os, *std::get_if<I>(std::addressof(elem)));
             return;
         }
         print_union_alternative<I + 1>(os, elem);

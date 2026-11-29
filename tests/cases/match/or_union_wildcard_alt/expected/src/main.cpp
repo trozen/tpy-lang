@@ -61,9 +61,9 @@ std::string only_wildcard_covers(::tpy::Union<std::monostate, const Dog*, const 
 //     print(only_wildcard_covers(None))
 void main() {
     ::tpy::Union<std::monostate, Cat, Dog> __slot_1 = Dog(::tpy::BigInt(5));
-    ::tpy::Union<std::monostate, Cat*, Dog*> d = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<std::monostate, Cat*, Dog*> d = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_1);
     ::tpy::Union<std::monostate, Cat, Dog> __slot_2 = Cat(::tpy::BigInt(7));
-    ::tpy::Union<std::monostate, Cat*, Dog*> c = ::tpy::to_ptr_variant(__slot_2);
+    ::tpy::Union<std::monostate, Cat*, Dog*> c = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_2);
     std::cout << ::tpyapp::main::feed(d) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::feed(c) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::feed(::tpy::Union<std::monostate, Cat*, Dog*>{std::monostate{}}) << "\n" << ::tpy::check_signals;

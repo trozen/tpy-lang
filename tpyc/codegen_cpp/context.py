@@ -2634,7 +2634,7 @@ class CodeGenContext:
         container element off a const-ref param or const-indirect local,
         recursing through chained field/subscript access to the base name.
         The general "rooted in a const source" predicate: consulted by the
-        value-variant lift (needs `to_const_ptr_variant`), the storage-optional
+        value-variant lift (needs `union_convert (ref, read borrow)`), the storage-optional
         lift, the REF_ALIAS borrow-local arm, the `.get()` accessor local, and
         `is_const_storage_source` (the tuple sinks)."""
         return const_place(expr, self.analyzer.get_expr_type, lambda e, stepped: (

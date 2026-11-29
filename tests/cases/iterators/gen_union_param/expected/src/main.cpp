@@ -31,9 +31,9 @@ void main() {
         }
     }
     ::tpy::Union<Cat, Dog> __slot_1 = Cat("tom");
-    ::tpy::Union<Cat*, Dog*> pet = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<Cat*, Dog*> pet = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
     {
-        auto __src_2 = ::tpyapp::main::describe(pet.as_const());
+        auto __src_2 = ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pet));
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {
             auto __r_3 = __itr_2.__next__();

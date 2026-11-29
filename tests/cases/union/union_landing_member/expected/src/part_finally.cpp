@@ -578,11 +578,11 @@ FBase scalar_result() {
 //     print("finally-str", t)
 //     show("finally-rebind", rebinding())
 void main() {
-    ::tpyapp::part_finally::show("finally-pointer", ::tpy::to_const_ptr_variant(::tpy::as_mut_lvalue(::tpyapp::part_finally::pointer_bound(true))));
-    ::tpyapp::part_finally::show("finally-pointer-same", ::tpy::to_const_ptr_variant(::tpy::as_mut_lvalue(::tpyapp::part_finally::pointer_bound_same(true))));
-    ::tpyapp::part_finally::show("finally-narrowed-optional", ::tpy::to_const_ptr_variant(::tpy::as_mut_lvalue(::tpyapp::part_finally::narrowed_optional())));
-    ::tpyapp::part_finally::show("finally-owned-param", ::tpy::to_const_ptr_variant(::tpy::as_mut_lvalue(::tpyapp::part_finally::owned_param(FSub(5)))));
-    ::tpyapp::part_finally::show("finally-loop-optional", ::tpy::to_const_ptr_variant(::tpy::as_mut_lvalue(::tpyapp::part_finally::loop_optional())));
+    ::tpyapp::part_finally::show("finally-pointer", ::tpy::union_convert<::tpy::Union<const ::tpyapp::part_finally::FBase*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::part_finally::pointer_bound(true))));
+    ::tpyapp::part_finally::show("finally-pointer-same", ::tpy::union_convert<::tpy::Union<const ::tpyapp::part_finally::FBase*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::part_finally::pointer_bound_same(true))));
+    ::tpyapp::part_finally::show("finally-narrowed-optional", ::tpy::union_convert<::tpy::Union<const ::tpyapp::part_finally::FBase*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::part_finally::narrowed_optional())));
+    ::tpyapp::part_finally::show("finally-owned-param", ::tpy::union_convert<::tpy::Union<const ::tpyapp::part_finally::FBase*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::part_finally::owned_param(FSub(5)))));
+    ::tpyapp::part_finally::show("finally-loop-optional", ::tpy::union_convert<::tpy::Union<const ::tpyapp::part_finally::FBase*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::part_finally::loop_optional())));
     std::optional<FBase> __slot_1 = ::tpyapp::part_finally::loop_optional_result();
     FBase* lo = ::tpy::optional_to_ptr(__slot_1);
     if ((lo != nullptr)) {
@@ -612,12 +612,12 @@ void main() {
         std::cout << "finally-optional" << " " << o->n << "\n" << ::tpy::check_signals;
     }
     std::cout << "finally-scalar" << " " << ::tpyapp::part_finally::scalar_result().n << "\n" << ::tpy::check_signals;
-    ::tpyapp::part_finally::show("finally-subclass", ::tpy::to_const_ptr_variant(::tpy::as_mut_lvalue(::tpyapp::part_finally::subclass())));
-    ::tpyapp::part_finally::show("finally-same", ::tpy::to_const_ptr_variant(::tpy::as_mut_lvalue(::tpyapp::part_finally::same_type())));
-    ::tpyapp::part_finally::show("finally-nested", ::tpy::to_const_ptr_variant(::tpy::as_mut_lvalue(::tpyapp::part_finally::nested())));
+    ::tpyapp::part_finally::show("finally-subclass", ::tpy::union_convert<::tpy::Union<const ::tpyapp::part_finally::FBase*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::part_finally::subclass())));
+    ::tpyapp::part_finally::show("finally-same", ::tpy::union_convert<::tpy::Union<const ::tpyapp::part_finally::FBase*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::part_finally::same_type())));
+    ::tpyapp::part_finally::show("finally-nested", ::tpy::union_convert<::tpy::Union<const ::tpyapp::part_finally::FBase*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::part_finally::nested())));
     ::tpy::Union<int32_t, std::string> t = ::tpyapp::part_finally::str_member("ab");
     std::cout << "finally-str" << " " << ::tpy::__str__(t) << "\n" << ::tpy::check_signals;
-    ::tpyapp::part_finally::show("finally-rebind", ::tpy::to_const_ptr_variant(::tpy::as_mut_lvalue(::tpyapp::part_finally::rebinding())));
+    ::tpyapp::part_finally::show("finally-rebind", ::tpy::union_convert<::tpy::Union<const ::tpyapp::part_finally::FBase*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::part_finally::rebinding())));
 }
 
 void __tpy_init() {

@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //         return p.name
 //     return ""
 std::string get_pet_name(const Zoo& z) {
-    ::tpy::Union<const Cat*, const Dog*> p = ::tpy::to_const_ptr_variant(z.pet);
+    ::tpy::Union<const Cat*, const Dog*> p = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(z.pet);
     if (std::holds_alternative<const Dog*>(p)) {
         auto& __p = *std::get<const Dog*>(p);
         return __p.name;
@@ -33,7 +33,7 @@ std::string get_pet_name(const Zoo& z) {
 //         return p.name
 //     return ""
 std::string get_pet_name_ro(const Zoo& z) {
-    ::tpy::Union<const Cat*, const Dog*> p = ::tpy::to_const_ptr_variant(z.pet);
+    ::tpy::Union<const Cat*, const Dog*> p = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(z.pet);
     if (std::holds_alternative<const Dog*>(p)) {
         auto& __p = *std::get<const Dog*>(p);
         return __p.name;
@@ -116,18 +116,18 @@ std::string forward_pet(::tpy::Union<const Cat*, const Dog*> pet) {
 void main() {
     Dog d = Dog("Rex");
     ::tpy::Union<Cat*, Dog*> pet{&(d)};
-    Zoo z = Zoo(pet.as_const(), "test");
+    Zoo z = Zoo(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pet), "test");
     std::cout << ::tpyapp::main::get_pet_name(z) << "\n" << ::tpy::check_signals;
     Cat c = Cat("Whiskers");
     ::tpy::Union<Cat*, Dog*> pet2{&(c)};
-    Zoo z2 = Zoo(pet2.as_const(), "cats");
+    Zoo z2 = Zoo(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pet2), "cats");
     std::cout << ::tpyapp::main::get_pet_name(z2) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::get_pet_name_ro(z) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::greet_pet(pet.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << "forward_pet:" << " " << ::tpyapp::main::forward_pet(pet.as_const()) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::greet_pet(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pet)) << "\n" << ::tpy::check_signals;
+    std::cout << "forward_pet:" << " " << ::tpyapp::main::forward_pet(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pet)) << "\n" << ::tpy::check_signals;
     d.name = "Buddy";
-    std::cout << "forward_pet:" << " " << ::tpyapp::main::forward_pet(pet.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << "forward_pet:" << " " << ::tpyapp::main::forward_pet(pet2.as_const()) << "\n" << ::tpy::check_signals;
+    std::cout << "forward_pet:" << " " << ::tpyapp::main::forward_pet(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pet)) << "\n" << ::tpy::check_signals;
+    std::cout << "forward_pet:" << " " << ::tpyapp::main::forward_pet(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pet2)) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -10,15 +10,17 @@ these bodies carry still reject their adjacent form."""
 from __future__ import annotations
 
 import dataclasses
+from unittest import mock
 
 import pytest
 
 from ..codegen_cpp.context import CodeGenOptions
 from ..compilation_context import activate_compiler
-from ..typesys import (BOOL, CHAR, INT32, INT64, AliasRef, NominalType,
+from ..typesys import (BOOL, CHAR, INT32, INT64, NONE, AliasRef, NominalType,
                        TupleType, UnionType, VoidType, make_list,
-                       unwrap_readonly, unwrap_ref_type)
-from .nodes import (Form, HoistDecl, SeatLifetime, THIRArgTemp, THIRInlineTemp, THIRBaseInit, THIRBinOp,
+                       qualify_shadowed_nominals, unwrap_readonly,
+                       unwrap_ref_type)
+from .nodes import (Form, SlotFill, SlotLift, THIRAssign, HoistDecl, SeatLifetime, THIRArgTemp, THIRInlineTemp, THIRBaseInit, THIRBinOp,
     THIRCall, THIRCoerce, THIRComprehensionBlock, THIRContainerLiteral, THIRCompInsert, THIRCtorCall,
     THIRConstructor, THIRExpr, THIRExprStmt, THIRForEach, THIRForRange,
     THIRMilInit, THIRFieldAccess, THIRFieldIdentity, THIRFormConvert,
@@ -29,10 +31,14 @@ from .nodes import (Form, HoistDecl, SeatLifetime, THIRArgTemp, THIRInlineTemp, 
     THIRTupleUnpack, THIRUnionArgLift, THIREvalThen, THIRIsinstance,
     THIRErrorReturnUnwrap,
     THIRUnionLayout, THIRUnionTest, THIRDynIsinstanceMulti, THIRWhile,
-    THIRMatch, THIRMatchArm, THIRMatchArmEntry)
+    THIRMatch, THIRMatchArm, THIRMatchArmEntry, THIRPtrLocalDecl, THIRStmt,
+    THIRUnionConvert, UnionStep, iter_children)
 from . import validate as _validate
 from .lower import iter_module_callables, iter_module_constructors, lower_constructor, lower_function
 from .lower import resumable as _lower_resumable_mod
+from .lower import expressions as _lower_expressions
+from .lower.convert import Refuse, convert, local_slot
+from .source import BindingForm, Held
 from .testutil import _compile, _entry, _lower_fn
 from .validate import (
     THIRValidationError, validate_constructor, validate_function,
@@ -1025,3 +1031,282 @@ class TestHeldArgumentKeepPlan:
         temp = dataclasses.replace(self._held(field, Form.BORROW), held=True)
         with pytest.raises(THIRValidationError, match="fresh object"):
             validate_stmts("f", self._stmt(temp))
+
+
+class TestUnionConvertRules:
+    """The union form conversion's rules over a real lowering: (1) no
+    union-typed `THIRFormConvert` but a recursive alias's wrapper, (2) each
+    step against its member's form at the two holders the node records,
+    (3) the recorded source form against what the operand's binding holds,
+    and the slot lift a pointer-variant local takes of its `__slot_N`."""
+
+    _SRC = (_PTR_RECORDS
+            + "def rd(u: A | B) -> int32:\n    return 0\n"
+            + "def bump(u: A | B) -> None:\n    pass\n"
+            + "def wf(h: H, p: A | B) -> int32:\n"
+            + "    x = h.u\n"
+            + "    bump(p)\n"
+            + "    rd(p)\n"
+            + "    v: A | B = A(1)\n"
+            + "    v = B(2)\n"
+            + "    return rd(v)\n")
+
+    @staticmethod
+    def _all(fn: THIRFunction):
+        stack = list(fn.body)
+        while stack:
+            n = stack.pop(0)
+            yield n
+            stack.extend(iter_children(n))
+
+    def _lowered(self):
+        compiler, modules = _compile(self._SRC)
+        entry = _entry(modules)
+        func = next(f for f, _ in iter_module_callables(entry.ast, entry.analyzer)
+                    if f.name == "wf")
+        return compiler, entry, func
+
+    def _check(self, compiler, node, match: 'str | None') -> None:
+        stmt = node if isinstance(node, THIRStmt) else THIRExprStmt(expr=node)
+        with activate_compiler(compiler):
+            if match is None:
+                validate_stmts("wf", (stmt,))
+            else:
+                with pytest.raises(THIRValidationError, match=match):
+                    validate_stmts("wf", (stmt,))
+
+    def _nodes(self):
+        compiler, entry, func = self._lowered()
+        with activate_compiler(compiler):
+            fn = lower_function(func, entry.analyzer)
+        converts = [n for n in self._all(fn) if isinstance(n, THIRUnionConvert)]
+        ref = next(n for n in converts if UnionStep.REF in n.steps
+                   and isinstance(n.value, THIRFieldAccess))
+        passed = next(n for n in converts if n.steps
+                      and all(s is UnionStep.PASS for s in n.steps))
+        decl = next(n for n in self._all(fn) if isinstance(n, THIRPtrLocalDecl)
+                    and n.slot_lift is not None)
+        return compiler, ref, passed, decl
+
+    def test_lowered_conversions_pass(self):
+        compiler, ref, passed, decl = self._nodes()
+        for node in (ref, passed, decl):
+            self._check(compiler, node, None)
+
+    def test_union_form_convert_fails(self):
+        compiler, ref, _, _ = self._nodes()
+        bad = THIRFormConvert(result_type=ref.result_type, value=ref.value,
+                              form=Form.BORROW)
+        self._check(compiler, bad, "outside THIRUnionConvert")
+
+    def test_wrapper_form_convert_is_not_a_union_conversion(self):
+        compiler, modules = _compile(
+            "from tpy import int32\n"
+            "type Tree = None | int32 | list[Tree]\n"
+            "def f(t: Tree) -> None:\n    pass\n")
+        entry = _entry(modules)
+        func = next(f for f, _ in iter_module_callables(entry.ast, entry.analyzer)
+                    if f.name == "f")
+        with activate_compiler(compiler):
+            wrapper = unwrap_readonly(unwrap_ref_type(
+                lower_function(func, entry.analyzer).params[0].type))
+            assert wrapper.needs_wrapper()
+        node = THIRFormConvert(result_type=wrapper,
+                               value=THIRName(result_type=wrapper, name="t",
+                                              form=Form.STORAGE),
+                               form=Form.BORROW)
+        with activate_compiler(compiler):
+            try:
+                validate_stmts("f", (THIRExprStmt(expr=node),))
+            except THIRValidationError as e:
+                assert "outside THIRUnionConvert" not in str(e)
+
+    def test_step_against_member_form_fails(self):
+        compiler, ref, passed, _ = self._nodes()
+        self._check(compiler, dataclasses.replace(
+            ref, steps=(UnionStep.DEREF,) * len(ref.steps)), "a deref step")
+        self._check(compiler, dataclasses.replace(
+            passed, steps=(UnionStep.REF,) * len(passed.steps)), "a ref step")
+
+    def test_step_count_fails(self):
+        compiler, ref, _, _ = self._nodes()
+        self._check(compiler, dataclasses.replace(ref, steps=ref.steps[:1]),
+                    "1 union steps")
+
+    def test_holder_against_operand_union_fails(self):
+        # `h.u` holds `A | B`: a plan over a wider holder passes its own
+        # step checks but spells steps the operand does not have.
+        compiler, ref, _, _ = self._nodes()
+        bad = dataclasses.replace(
+            ref, holder=UnionType((NONE, *ref.holder.members)),
+            steps=(UnionStep.PASS, *ref.steps))
+        self._check(compiler, bad, "of an operand holding")
+
+    def test_source_form_against_binding_fails(self):
+        # `p` is bound to the pointer variant: a plan over its storage
+        # form disagrees with the binding, though its steps agree with the
+        # form it records.
+        compiler, _, passed, _ = self._nodes()
+        bad = dataclasses.replace(passed, source_form=Form.STORAGE,
+                                  steps=(UnionStep.REF,) * len(passed.steps))
+        self._check(compiler, bad, "operand that holds the pointer variant")
+
+    def test_source_form_against_field_storage_fails(self):
+        # `h.u` reads the field's own storage: a plan recording it as the
+        # pointer variant fails, though its steps agree with that form.
+        compiler, ref, _, _ = self._nodes()
+        bad = dataclasses.replace(ref, source_form=Form.BORROW,
+                                  steps=(UnionStep.PASS,) * len(ref.steps))
+        self._check(compiler, bad, "operand that holds the storage")
+
+    def test_identity_conversion_fails(self):
+        # `rd(p)` hands the mutable pointer variant to the read one: the same
+        # plan to the mutable variant changes neither a form nor a const.
+        compiler, _, passed, _ = self._nodes()
+        assert passed.is_const
+        self._check(compiler, dataclasses.replace(passed, is_const=False),
+                    "converts nothing")
+
+    def _stamped_ref(self):
+        """The `x = h.u` field borrow of a mutable `h`, stamped as a sink
+        reading it would stamp it, under the context the lowering ran
+        with."""
+        # The write keeps `h` mutable, so the borrow is the mutable one.
+        self._SRC = type(self)._SRC.replace("    x = h.u",
+                                            "    h.n += 1\n    x = h.u")
+        compiler, entry, func = self._lowered()
+        seen: list = []
+        orig = _lower_expressions.stamp_source
+
+        def capture(e, node, lc, *args, **kwargs):
+            if not seen:
+                seen.append(lc)
+            return orig(e, node, lc, *args, **kwargs)
+        with activate_compiler(compiler), mock.patch.object(
+                _lower_expressions, "stamp_source", capture):
+            fn = lower_function(func, entry.analyzer)
+            ref = next(n for n in self._all(fn)
+                       if isinstance(n, THIRUnionConvert)
+                       and isinstance(n.value, THIRFieldAccess))
+            ref = _lower_expressions.stamped(ref, seen[0])
+        return compiler, entry, ref
+
+    def test_field_borrow_is_held_borrowed(self):
+        # A copy-free conversion of a field's storage is the pointer
+        # variant into it: a read borrow of it plans and validates.
+        compiler, entry, ref = self._stamped_ref()
+        assert not ref.is_const
+        assert ref.source.held is Held.BORROWED
+        assert ref.source.union_borrowed
+        with activate_compiler(compiler):
+            plan = convert(ref, local_slot(
+                ref.result_type, BindingForm.POINTER_UNION, entry.analyzer,
+                const=True), entry.analyzer)
+        assert not isinstance(plan, Refuse)
+        read = THIRUnionConvert(
+            result_type=ref.result_type, value=ref,
+            steps=(UnionStep.PASS,) * len(ref.steps), holder=ref.holder,
+            source_form=Form.BORROW, form=Form.BORROW, is_const=True)
+        self._check(compiler, read, None)
+
+    def test_const_pass_over_const_conversion_fails(self):
+        # `rd(p)`'s read borrow passed to the read borrow again: the inner
+        # conversion's pointees are const already.
+        compiler, _, passed, _ = self._nodes()
+        self._check(compiler, dataclasses.replace(passed, value=passed),
+                    "converts nothing")
+
+    def test_relift_write_requires_emplaced_slot(self):
+        # `v = B(2)` emplaces the union storage and re-lifts it; neither
+        # half without the other.
+        compiler, entry, func = self._lowered()
+        with activate_compiler(compiler):
+            fn = lower_function(func, entry.analyzer)
+        w = next(n for n in self._all(fn) if isinstance(n, THIRAssign)
+                 and n.relift is SlotLift.VARIANT)
+        self._check(compiler, w, None)
+        self._check(compiler, dataclasses.replace(w, fill=SlotFill.IN_PLACE),
+                    "filling its slot")
+        self._check(compiler, dataclasses.replace(
+            w, relift=SlotLift.ADDRESS, slot_lift=None), "re-lifting by")
+
+    def test_slot_lift_rules(self):
+        compiler, _, _, decl = self._nodes()
+        lift = decl.slot_lift
+        self._check(compiler, dataclasses.replace(decl, slot_lift=None),
+                    "without its slot lift")
+        self._check(compiler, dataclasses.replace(decl, val_cpp=None),
+                    "lifting a slot it does not spell")
+        self._check(compiler, dataclasses.replace(
+            decl, slot_lift=dataclasses.replace(
+                lift, steps=(UnionStep.PASS,) * len(lift.steps))),
+            "a pass step")
+        other = UnionType(tuple(reversed(lift.target.members)))
+        self._check(compiler, dataclasses.replace(
+            decl, slot_lift=dataclasses.replace(lift, target=other)),
+            "for a local declared")
+
+    def test_relift_write_carries_slot_lift_iff_variant(self):
+        # `v = B(2)` re-lifts the whole union: its lift and its relift
+        # cannot disagree in either direction.
+        compiler, entry, func = self._lowered()
+        with activate_compiler(compiler):
+            fn = lower_function(func, entry.analyzer)
+        w = next(n for n in self._all(fn) if isinstance(n, THIRAssign)
+                 and n.relift is SlotLift.VARIANT)
+        self._check(compiler, w, None)
+        self._check(compiler, dataclasses.replace(w, slot_lift=None),
+                    "without its slot lift")
+        self._check(compiler, dataclasses.replace(
+            w, relift=SlotLift.ADDRESS), "carrying a slot lift")
+        self._check(compiler, dataclasses.replace(w, slot_cpp=None),
+                    "lifting a slot it does not spell")
+
+    def test_slot_lift_check_is_render_scope_independent(self):
+        # The slot lift is checked by type identity: the same lowered
+        # local passes inside and outside a qualifying render scope, and
+        # its target fails against another union in both.
+        compiler, _, _, decl = self._nodes()
+        compiler.local_qualified_cpp_names.update(
+            {"__main__.A": "::tpyapp::main::A",
+             "__main__.B": "::tpyapp::main::B"})
+        other = UnionType(tuple(reversed(decl.slot_lift.target.members)))
+        bad = dataclasses.replace(decl, slot_lift=dataclasses.replace(
+            decl.slot_lift, target=other))
+        self._check(compiler, decl, None)
+        self._check(compiler, bad, "for a local declared")
+        with qualify_shadowed_nominals():
+            self._check(compiler, decl, None)
+            self._check(compiler, bad, "for a local declared")
+
+    def test_non_union_operand_fails(self):
+        # A plain `A` operand under the plan of `h.u`'s `A | B`.
+        compiler, ref, _, _ = self._nodes()
+        a = ref.holder.members[0]
+        bad = dataclasses.replace(ref, value=THIRName(
+            result_type=a, name="a", form=Form.STORAGE))
+        self._check(compiler, bad, "of an operand of type")
+
+    def test_union_step_table_is_shared(self):
+        # The planner and the validator read one table: every step the
+        # planner may pick for a form pair is one the validator allows.
+        assert UnionStep.between(True, True) == (UnionStep.PASS,)
+        assert UnionStep.between(False, True) == (UnionStep.REF,)
+        assert UnionStep.between(True, False) == (UnionStep.DEREF,
+                                                  UnionStep.TAKE)
+        assert UnionStep.between(False, False) == ()
+        # A monostate passes at every pair of holder forms.
+        u = UnionType((NONE, INT32))
+        for sb in (False, True):
+            for tb in (False, True):
+                assert UnionStep.for_member(NONE, u, u, source_borrow=sb,
+                                            target_borrow=tb) == (
+                    UnionStep.PASS,)
+
+    def test_slot_lift_const_against_binding_fails(self):
+        compiler, _, _, decl = self._nodes()
+        assert decl.binding is not None and not decl.binding.const
+        self._check(compiler, dataclasses.replace(
+            decl, slot_lift=dataclasses.replace(decl.slot_lift,
+                                                is_const=True)),
+            "a const slot lift for a mutable local")

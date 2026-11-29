@@ -38,23 +38,23 @@ namespace tpyapp::main {
 void main() {
     Dog d = Dog("Rex");
     ::tpy::Union<Cat*, Dog*> init_pet{&(d)};
-    Zoo z = Zoo(init_pet.as_const(), "v1");
+    Zoo z = Zoo(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(init_pet), "v1");
     ::tpy::Union<Cat, Dog> __slot_1 = Cat("Whiskers");
-    ::tpy::Union<Cat*, Dog*> new_pet = ::tpy::to_ptr_variant(__slot_1);
-    z.pet = ::tpy::to_value_variant<::tpy::Union<Cat, Dog>>(new_pet);
-    ::tpy::Union<Cat*, Dog*> p = ::tpy::to_ptr_variant(z.pet);
+    ::tpy::Union<Cat*, Dog*> new_pet = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
+    z.pet = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(new_pet);
+    ::tpy::Union<Cat*, Dog*> p = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(z.pet);
     if (std::holds_alternative<Cat*>(p)) {
         auto& __p = *std::get<Cat*>(p);
         std::cout << __p.name << "\n" << ::tpy::check_signals;
     }
-    z.pet = ::tpy::to_value_variant<::tpy::Union<Cat, Dog>>(::tpyapp::main::identity(new_pet));
-    ::tpy::Union<Cat*, Dog*> p2 = ::tpy::to_ptr_variant(z.pet);
+    z.pet = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(::tpyapp::main::identity(new_pet));
+    ::tpy::Union<Cat*, Dog*> p2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(z.pet);
     if (std::holds_alternative<Cat*>(p2)) {
         auto& __p2 = *std::get<Cat*>(p2);
         std::cout << __p2.name << "\n" << ::tpy::check_signals;
     }
     z.pet = Dog("Buddy");
-    ::tpy::Union<Cat*, Dog*> p3 = ::tpy::to_ptr_variant(z.pet);
+    ::tpy::Union<Cat*, Dog*> p3 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(z.pet);
     if (std::holds_alternative<Dog*>(p3)) {
         auto& __p3 = *std::get<Dog*>(p3);
         std::cout << __p3.name << "\n" << ::tpy::check_signals;

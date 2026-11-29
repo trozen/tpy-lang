@@ -73,8 +73,11 @@ here because the form fact subsumes the split (Open Q 11 "scope extension").
 **Optional** (`runtime/cpp/include/tpy/format.hpp` ~744-790):
 `ptr_to_optional`, `ptr_to_optional_move`, `optional_to_ptr` (mut + const).
 
-**Union** (`runtime/cpp/include/tpy/variant_ref.hpp` ~81-146):
-`to_ptr_variant`, `to_const_ptr_variant`, `to_value_variant`.
+**Union** (`runtime/cpp/include/tpy/variant_ref.hpp`): one executor,
+`union_convert<Target, Plan>`, run alternative by alternative by index; the
+plan's steps (`uc::pass` / `ref` / `deref` / `take`, uniform plans spelled
+`uc::<step>_all`) are each a conversion kind, decided in THIR
+(`THIRUnionConvert`, `UnionStep`).
 
 **Tuple**: no conversion helper. A tuple whose source form differs from its
 slot's is built element by element (`per_element` in `tpyc/thir/lower/convert.py`:
@@ -198,7 +201,7 @@ form-tagged node) at lowering.
 - Container insert; Own[tuple] param (owned elements moved element by element).
 
 ### Boundary lift sites (storage/value -> borrow, on pass/return)
-- Call-arg bridges: `_gen_optional_ptr_arg`, union-arg `to_ptr_variant`, tuple-arg
+- Call-arg bridges: `_gen_optional_ptr_arg`, union-arg `union_convert`, tuple-arg
   lent element by element.
 - return/yield: `_ensure_optional_return_is_ptr`, tuple yield lent element
   by element.

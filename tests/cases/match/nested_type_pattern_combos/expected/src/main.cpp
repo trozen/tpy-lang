@@ -147,20 +147,20 @@ void double_union(const std::vector<Tagged>& items) {
 //     double_union(items)
 void main() {
     ::tpy::Union<Box<Box<int32_t>>, Box<Box<std::string>>> __slot_1 = Box<Box<std::string>>(Box<std::string>("hello"));
-    ::tpy::Union<Box<Box<int32_t>>*, Box<Box<std::string>>*> a1 = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<Box<Box<int32_t>>*, Box<Box<std::string>>*> a1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Box<::tpyapp::main::Box<::std::int32_t>>*, ::tpyapp::main::Box<::tpyapp::main::Box<::std::string>>*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpy::Union<Box<Box<int32_t>>, Box<Box<std::string>>> __slot_2 = Box<Box<int32_t>>(Box<int32_t>(42));
-    ::tpy::Union<Box<Box<int32_t>>*, Box<Box<std::string>>*> a2 = ::tpy::to_ptr_variant(__slot_2);
-    std::cout << ::tpyapp::main::nested_param(a1.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::nested_param(a2.as_const()) << "\n" << ::tpy::check_signals;
+    ::tpy::Union<Box<Box<int32_t>>*, Box<Box<std::string>>*> a2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Box<::tpyapp::main::Box<::std::int32_t>>*, ::tpyapp::main::Box<::tpyapp::main::Box<::std::string>>*>, ::tpy::uc::ref_all>(__slot_2);
+    std::cout << ::tpyapp::main::nested_param(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Box<::tpyapp::main::Box<::std::int32_t>>*, const ::tpyapp::main::Box<::tpyapp::main::Box<::std::string>>*>, ::tpy::uc::pass_all>(a1)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::nested_param(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Box<::tpyapp::main::Box<::std::int32_t>>*, const ::tpyapp::main::Box<::tpyapp::main::Box<::std::string>>*>, ::tpy::uc::pass_all>(a2)) << "\n" << ::tpy::check_signals;
     ::tpy::Union<Container, int32_t> __slot_3 = Container(::tpy::Union<int32_t, std::string>(std::in_place_type<std::string>, "world"));
-    ::tpy::Union<Container*, int32_t*> b1 = ::tpy::to_ptr_variant(__slot_3);
+    ::tpy::Union<Container*, int32_t*> b1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Container*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_3);
     ::tpy::Union<Container, int32_t> __slot_4 = Container(::tpy::Union<int32_t, std::string>(7));
-    ::tpy::Union<Container*, int32_t*> b2 = ::tpy::to_ptr_variant(__slot_4);
+    ::tpy::Union<Container*, int32_t*> b2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Container*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_4);
     ::tpy::Union<Container, int32_t> __slot_5 = 99;
-    ::tpy::Union<Container*, int32_t*> b3 = ::tpy::to_ptr_variant(__slot_5);
-    std::cout << ::tpyapp::main::union_subj_union_field(b1.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::union_subj_union_field(b2.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::union_subj_union_field(b3.as_const()) << "\n" << ::tpy::check_signals;
+    ::tpy::Union<Container*, int32_t*> b3 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Container*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_5);
+    std::cout << ::tpyapp::main::union_subj_union_field(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Container*, const ::std::int32_t*>, ::tpy::uc::pass_all>(b1)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::union_subj_union_field(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Container*, const ::std::int32_t*>, ::tpy::uc::pass_all>(b2)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::union_subj_union_field(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Container*, const ::std::int32_t*>, ::tpy::uc::pass_all>(b3)) << "\n" << ::tpy::check_signals;
     Outer c1 = Outer(::tpy::Union<const Box<int32_t>*, const Box<std::string>*>{&(::tpy::as_mut_lvalue(Box<std::string>("abc")))});
     Outer c2 = Outer(::tpy::Union<const Box<int32_t>*, const Box<std::string>*>{&(::tpy::as_mut_lvalue(Box<int32_t>(10)))});
     std::cout << ::tpyapp::main::union_field_param(c1) << "\n" << ::tpy::check_signals;

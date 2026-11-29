@@ -18,7 +18,7 @@ std::string L;
 //     print("handover-lambda-ref", isinstance(u, RBase), len(r.items))
 void apply_r(const std::function<::tpy::Union<::tpyapp::part_values::RBase, int32_t>(::tpyapp::part_values::RSub&)>& f, ::tpyapp::part_values::RSub& r) {
     ::tpy::Union<::tpyapp::part_values::RBase, int32_t> __slot_1 = f(r);
-    ::tpy::Union<::tpyapp::part_values::RBase*, int32_t*> u = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<::tpyapp::part_values::RBase*, int32_t*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_values::RBase*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     r.items.push_back(9);
     std::cout << "handover-lambda-ref" << " " << ::tpy::print_bool(std::holds_alternative<::tpyapp::part_values::RBase*>(u)) << " " << ::tpy::__len__(r.items) << "\n" << ::tpy::check_signals;
 }

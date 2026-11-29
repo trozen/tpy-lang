@@ -1488,14 +1488,14 @@ int32_t own_key_param(const OwnGet& ob, std::string_view key) {
 //         k.n += 10
 //     print("union_key_alias:", t[k], t.__getitem__(k))  # tpyc: ok
 void union_key(UTable& t, ::tpy::Union<UA*, UB*> k) {
-    std::cout << "union_key_read:" << " " << t[k.as_const()] << " " << t.__getitem__(k.as_const()) << "\n" << ::tpy::check_signals;
-    t.__setitem__(k.as_const(), ::tpy::add_check<int32_t>(t[k.as_const()], 5));
-    std::cout << "union_key_aug:" << " " << t.v << " " << t[k.as_const()] << "\n" << ::tpy::check_signals;
+    std::cout << "union_key_read:" << " " << t[::tpy::union_convert<::tpy::Union<const ::tpyapp::main::UA*, const ::tpyapp::main::UB*>, ::tpy::uc::pass_all>(k)] << " " << t.__getitem__(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::UA*, const ::tpyapp::main::UB*>, ::tpy::uc::pass_all>(k)) << "\n" << ::tpy::check_signals;
+    t.__setitem__(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::UA*, const ::tpyapp::main::UB*>, ::tpy::uc::pass_all>(k), ::tpy::add_check<int32_t>(t[::tpy::union_convert<::tpy::Union<const ::tpyapp::main::UA*, const ::tpyapp::main::UB*>, ::tpy::uc::pass_all>(k)], 5));
+    std::cout << "union_key_aug:" << " " << t.v << " " << t[::tpy::union_convert<::tpy::Union<const ::tpyapp::main::UA*, const ::tpyapp::main::UB*>, ::tpy::uc::pass_all>(k)] << "\n" << ::tpy::check_signals;
     if (std::holds_alternative<UA*>(k)) {
         auto& __k = *std::get<UA*>(k);
         __k.n = ::tpy::add_check<int32_t>(__k.n, 10);
     }
-    std::cout << "union_key_alias:" << " " << t[k.as_const()] << " " << t.__getitem__(k.as_const()) << "\n" << ::tpy::check_signals;
+    std::cout << "union_key_alias:" << " " << t[::tpy::union_convert<::tpy::Union<const ::tpyapp::main::UA*, const ::tpyapp::main::UB*>, ::tpy::uc::pass_all>(k)] << " " << t.__getitem__(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::UA*, const ::tpyapp::main::UB*>, ::tpy::uc::pass_all>(k)) << "\n" << ::tpy::check_signals;
 }
 
 // def opt_key(t: Token | None) -> int32:

@@ -374,7 +374,7 @@ void main() {
     Rec g = Rec(5, 0);
     ::tpy::Union<Other*, Rec*> gu{&(g)};
     ::tpy::Union<Other, Rec> __slot_1 = Other(0);
-    ::tpy::Union<Other*, Rec*> other = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<Other*, Rec*> other = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Other*, ::tpyapp::main::Rec*>, ::tpy::uc::ref_all>(__slot_1);
     Holder holder = Holder(other);
     std::cout << "method" << " " << holder.bump(gu) << " " << g.n << "\n" << ::tpy::check_signals;
     Rec h = Rec(6, 0);

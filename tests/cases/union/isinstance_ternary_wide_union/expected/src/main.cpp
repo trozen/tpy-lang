@@ -46,20 +46,20 @@ int32_t pair(::tpy::Union<const A*, const B*> x) {
 //     print("method", Reader("r").pick(a), Reader("r").pick(b))
 void main() {
     ::tpy::Union<A, B, C> __slot_1 = A(7);
-    ::tpy::Union<A*, B*, C*> a = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<A*, B*, C*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*, ::tpyapp::main::C*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpy::Union<A, B, C> __slot_2 = B(8);
-    ::tpy::Union<A*, B*, C*> b = ::tpy::to_ptr_variant(__slot_2);
+    ::tpy::Union<A*, B*, C*> b = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*, ::tpyapp::main::C*>, ::tpy::uc::ref_all>(__slot_2);
     ::tpy::Union<A, B, C> __slot_3 = C(9);
-    ::tpy::Union<A*, B*, C*> c = ::tpy::to_ptr_variant(__slot_3);
-    std::cout << "pick" << " " << ::tpyapp::main::pick(a.as_const()) << " " << ::tpyapp::main::pick(b.as_const()) << " " << ::tpyapp::main::pick(c.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << "then" << " " << ::tpyapp::main::then_reads(a.as_const()) << " " << ::tpyapp::main::then_reads(c.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << "label" << " " << ::tpyapp::main::label(a.as_const()) << " " << ::tpyapp::main::label(b.as_const()) << "\n" << ::tpy::check_signals;
+    ::tpy::Union<A*, B*, C*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*, ::tpyapp::main::C*>, ::tpy::uc::ref_all>(__slot_3);
+    std::cout << "pick" << " " << ::tpyapp::main::pick(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*>, ::tpy::uc::pass_all>(a)) << " " << ::tpyapp::main::pick(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*>, ::tpy::uc::pass_all>(b)) << " " << ::tpyapp::main::pick(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
+    std::cout << "then" << " " << ::tpyapp::main::then_reads(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*>, ::tpy::uc::pass_all>(a)) << " " << ::tpyapp::main::then_reads(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
+    std::cout << "label" << " " << ::tpyapp::main::label(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*>, ::tpy::uc::pass_all>(a)) << " " << ::tpyapp::main::label(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*>, ::tpy::uc::pass_all>(b)) << "\n" << ::tpy::check_signals;
     ::tpy::Union<A, B> __slot_4 = A(3);
-    ::tpy::Union<A*, B*> p = ::tpy::to_ptr_variant(__slot_4);
+    ::tpy::Union<A*, B*> p = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_4);
     ::tpy::Union<A, B> __slot_5 = B(4);
-    ::tpy::Union<A*, B*> q = ::tpy::to_ptr_variant(__slot_5);
-    std::cout << "pair" << " " << ::tpyapp::main::pair(p.as_const()) << " " << ::tpyapp::main::pair(q.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << "method" << " " << Reader("r").pick(a.as_const()) << " " << Reader("r").pick(b.as_const()) << "\n" << ::tpy::check_signals;
+    ::tpy::Union<A*, B*> q = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_5);
+    std::cout << "pair" << " " << ::tpyapp::main::pair(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(p)) << " " << ::tpyapp::main::pair(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(q)) << "\n" << ::tpy::check_signals;
+    std::cout << "method" << " " << Reader("r").pick(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*>, ::tpy::uc::pass_all>(a)) << " " << Reader("r").pick(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*>, ::tpy::uc::pass_all>(b)) << "\n" << ::tpy::check_signals;
 }
 
 // main()

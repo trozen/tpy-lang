@@ -408,7 +408,7 @@ inline bool Kennel::pet_dict_eq(const ::tpy::ordered_map<std::string, ::tpy::Uni
 
 // def __init__(self, pet: Pet) -> None:
 //     self.pet = pet  # tpyc: warning(/copies Pet into field/)
-inline Crate::Crate(::tpy::Union<const Cat*, const Dog*> pet) : pet(::tpy::to_value_variant<::tpy::Union<Cat, Dog>>(pet)) {}
+inline Crate::Crate(::tpy::Union<const Cat*, const Dog*> pet) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet)) {}
 using Labelled = ::tpy::Union<Mark, Tag>;
 using Mixed = ::tpy::Union<Dog, double, int32_t>;
 using Pet = ::tpy::Union<Cat, Dog>;

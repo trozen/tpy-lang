@@ -1169,7 +1169,7 @@ void main() {
     if ((tower.spare.has_value())) {
         std::cout << "protocol optional" << " " << ::tpyapp::main::ring__Pinger((*tower.spare)) << " " << (*tower.spare).n << "\n" << ::tpy::check_signals;
     }
-    ::tpy::Union<Bell*, Gong*> mixed = ::tpy::to_ptr_variant(tower.mixed);
+    ::tpy::Union<Bell*, Gong*> mixed = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Bell*, ::tpyapp::main::Gong*>, ::tpy::uc::ref_all>(tower.mixed);
     if (std::holds_alternative<Bell*>(mixed)) {
         auto& __mixed = *std::get<Bell*>(mixed);
         std::cout << "protocol union" << " " << ::tpyapp::main::ring__Pinger(__mixed) << " " << __mixed.n << "\n" << ::tpy::check_signals;

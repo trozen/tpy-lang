@@ -682,7 +682,7 @@ THIR_FACES: frozenset[str] = frozenset({
                                     # brace-init stores directly, each
                                     # element carrying its own view->owned
     "setitem.borrow_lift",          # Optional/union element: borrow NAME lifts
-                                    # via ptr_to_optional / to_value_variant
+                                    # via ptr_to_optional / union_convert (deref)
                                     # (narrowed member names store bare)
                                     # (`::tpy::__setitem__(this->xs, i, v);`)
     # Container-literal FIELD write: the decl-init literal render assigned
@@ -713,7 +713,7 @@ THIR_FACES: frozenset[str] = frozenset({
     # `::tpy::Bytes(...)`; an owned source lands bare.
     "field_write.bytes",
     # The union field sink's CALL twin: a ptr-variant union call result
-    # consumed whole by the sink's to_value_variant lift.
+    # consumed whole by the sink's union_convert (deref) lift.
     "call.union_value_lift_ret",
     # A record-NAME print sink (`file=f`): the bare lvalue under the
     # pinned as_ostream consumer.
@@ -727,7 +727,7 @@ THIR_FACES: frozenset[str] = frozenset({
     # chain token reads.
     "print.kw_expr",
     # `return self` at an Optional[Self] ptr-opt return: the bare `this`.
-    # copy() of a ptr-variant union binding: the to_value_variant deep
+    # copy() of a ptr-variant union binding: the union_convert (deref) deep
     # copy (STORAGE FormConvert on the bare name).
     "call.copy_ptr_variant",
     # A tuple LITERAL at an Own-ELEMENT tuple slot: the spelled
@@ -1174,7 +1174,7 @@ THIR_FACES: frozenset[str] = frozenset({
                                     # element: the same copy-construct,
                                     # implicit (`P(get(..))`)
     "containerlit.union_name_lift",  # tracked ptr-variant NAME at a value-
-                                    # union slot -> `to_value_variant<..>(a)`
+                                    # union slot -> `union_convert<.., deref_all>(a)`
     "containerlit.tparam_elem",     # plain declared NAME at a `T` element
                                     # slot -> bare brace init (`return {x};`)
     "containerlit.tparam_copy_elem",  # `copy(x)` of an open-T NAME at a `T`
@@ -1679,7 +1679,7 @@ THIR_FACES: frozenset[str] = frozenset({
     # generic coerce-template render is the whole emit.
     "call.own_coerce_cast",
     # A ptr-variant-BOUND union name at a value-variant Own[union] slot
-    # copies the active member out (`to_value_variant<...>(p)`) -- the
+    # copies the active member out (`union_convert<.., deref_all>(p)`) -- the
     # Own-cascade's union lift, keyed on the binding set.
     "arg.union_value_lift",
     # Ptr[T] value-slot admission (bare passes / field reads share the
@@ -1770,7 +1770,7 @@ THIR_FACES: frozenset[str] = frozenset({
     "reseat.convert",
     "reseat.open_result",
     # Ptr-variant union local from a concrete-member rvalue: value-variant
-    # `__slot_N` + `to_ptr_variant(__slot_N)`.
+    # `__slot_N` + `union_convert<.., ref_all>(__slot_N)`.
     "decl.union_slot_rvalue",
     # Ptr-variant union local from a concrete-member lvalue name:
     # `variant<A*, B*> v{&(name)};`.
@@ -1878,7 +1878,7 @@ THIR_FACES: frozenset[str] = frozenset({
                                     # addr-of), whole ternary BORROW
     "ifexpr.ptr_union",             # WIDE ptr-union result: per-arm
                                     # normalization (bare binding name /
-                                    # to_ptr_variant field lift), BORROW
+                                    # union_convert (ref) field lift), BORROW
     "ifexpr.record",                # reference-axis lvalue ternary (record
                                     # or container): bare name / borrow-call
                                     # / element arms, a BORROW lvalue

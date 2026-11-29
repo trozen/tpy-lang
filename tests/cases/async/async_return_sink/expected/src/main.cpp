@@ -830,13 +830,13 @@ void show_sync_finally() {
         std::cout << "sync_local_opt_finally" << " " << (*slo).v << "\n" << ::tpy::check_signals;
     }
     ::tpy::Union<Box, int32_t> __slot_1 = ::tpyapp::main::own_union_finally();
-    ::tpy::Union<Box*, int32_t*> ou = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<Box*, int32_t*> ou = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Box*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     if (std::holds_alternative<Box*>(ou)) {
         auto& __ou = *std::get<Box*>(ou);
         std::cout << "own_union_finally" << " " << __ou.v << "\n" << ::tpy::check_signals;
     }
     ::tpy::Union<Box, int32_t> __slot_2 = ::tpyapp::main::sub_union_finally();
-    ::tpy::Union<Box*, int32_t*> su = ::tpy::to_ptr_variant(__slot_2);
+    ::tpy::Union<Box*, int32_t*> su = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Box*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_2);
     if (std::holds_alternative<Box*>(su)) {
         auto& __su = *std::get<Box*>(su);
         std::cout << "sub_union_finally" << " " << __su.v << "\n" << ::tpy::check_signals;

@@ -54,7 +54,7 @@ bool howls(::tpystd::tplib::rc::Rc<Animal>& rc, std::string_view s) {
 // def chosen(xs: list[A | B], i: int) -> A | B:
 //     return xs[i]
 ::tpy::Union<A*, B*> chosen(std::vector<::tpy::Union<A, B>>& xs, const ::tpy::BigInt& i) {
-    return ::tpy::to_ptr_variant(::tpy::__getitem__(xs, (i).to_fixed_check<int32_t>()));
+    return ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, (i).to_fixed_check<int32_t>()));
 }
 
 // def ident(u: A | B) -> A | B:

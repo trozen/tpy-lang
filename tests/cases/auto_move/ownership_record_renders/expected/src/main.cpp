@@ -479,13 +479,13 @@ void nested_member(std::vector<std::tuple<std::tuple<A, int32_t>, int32_t>>& xs)
 //     h.u = another  # tpyc: ok
 void union_field(H& h, bool c) {
     ::tpy::Union<A, B> __slot_1 = A(2);
-    ::tpy::Union<A*, B*> another = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<A*, B*> another = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_1);
     std::optional<::tpy::Union<A, B>> __slot_2;
     if (c) {
         __slot_2.emplace(B(3));
-        another = ::tpy::to_ptr_variant(*__slot_2);
+        another = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(*__slot_2);
     }
-    h.u = ::tpy::to_value_variant_move<::tpy::Union<A, B>>(another);
+    h.u = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::take_all>(another);
 }
 
 // def any_field(h: H) -> None:
@@ -946,7 +946,7 @@ void main() {
     ::tpyapp::main::show("comp_clause 0", c0);
     ::tpyapp::main::show("comp_clause 1", c1);
     ::tpyapp::main::union_field(h, false);
-    ::tpy::Union<A*, B*> u = ::tpy::to_ptr_variant(h.u);
+    ::tpy::Union<A*, B*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(h.u);
     if (std::holds_alternative<A*>(u)) {
         auto& __u = *std::get<A*>(u);
         ::tpyapp::main::show("union_field", __u);

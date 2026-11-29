@@ -18,8 +18,8 @@ int32_t get_radius(::tpy::Union<const Circle*, const Rect*> s) {
 //     print(get_radius(r))
 void main() {
     ::tpy::Union<Circle, Rect> __slot_1 = Rect(4);
-    ::tpy::Union<Circle*, Rect*> r = ::tpy::to_ptr_variant(__slot_1);
-    std::cout << ::tpyapp::main::get_radius(r.as_const()) << "\n" << ::tpy::check_signals;
+    ::tpy::Union<Circle*, Rect*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::ref_all>(__slot_1);
+    std::cout << ::tpyapp::main::get_radius(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::pass_all>(r)) << "\n" << ::tpy::check_signals;
 }
 
 // main()

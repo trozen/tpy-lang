@@ -23,7 +23,7 @@ namespace tpyapp::main {
 //         print(v[0], v[1])  # std::get<0>, std::get<1>
 void main() {
     ::tpy::Union<Rec, std::tuple<std::string, ::tpy::BigInt>> __slot_1 = ::tpyapp::main::pick(true);
-    ::tpy::Union<Rec*, std::tuple<std::string, ::tpy::BigInt>*> v = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<Rec*, std::tuple<std::string, ::tpy::BigInt>*> v = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Rec*, ::std::tuple<::std::string, ::tpy::BigInt>*>, ::tpy::uc::ref_all>(__slot_1);
     if (std::holds_alternative<Rec*>(v)) {
         auto& __v = *std::get<Rec*>(v);
         std::cout << __v.n << "\n" << ::tpy::check_signals;

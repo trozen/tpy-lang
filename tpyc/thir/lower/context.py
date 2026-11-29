@@ -292,7 +292,7 @@ class SinkForm(Enum):
     # verdict cannot stand for both renders.
     PTR_OPT_LIFT = auto()
     # A ptr-variant union result the sink consumes whole through the
-    # `to_value_variant` lift (`z.pet = identity(new_pet);`).
+    # `union_convert` (deref) lift (`z.pet = identity(new_pet);`).
     UNION_VALUE_LIFT = auto()
     # A pointer-repr tuple result the sink binds WHOLE, with no form
     # conversion -- the `auto` decl off `pair_of(b)`, and the mixed
@@ -461,7 +461,7 @@ def _slot_lift_forms(ptr_opt_slot: bool,
     """Which lift a field-write slot admits, read off the SLOT's type: a
     pointer-repr Optional field lifts a borrowed `T*` through
     `ptr_to_optional`, a ptr-variant union field lifts through
-    `to_value_variant`, and a slot that is neither takes no lift. One sink
+    `union_convert` (deref), and a slot that is neither takes no lift. One sink
     position, three verdicts -- the type picks, not the position."""
     if ptr_opt_slot:
         return _ONLY_PTR_OPT_LIFT
@@ -894,7 +894,7 @@ class _ExprUse:
     pos: SinkPos = SinkPos.UNSPECIFIED
     # The verdict this site wants, when it is not the sink's default row --
     # a ptr-Optional field write lifts through `ptr_to_optional` and a
-    # union one through `to_value_variant`, and both are the same sink, so
+    # union one through `union_convert` (deref), and both are the same sink, so
     # the SLOT TYPE and not the sink picks. None takes the sink's row.
     forms: 'frozenset[SinkForm] | None' = None
     # The SLOT this expression renders into -- the annotated decl / param /

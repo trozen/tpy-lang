@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //     elif isinstance(s, Square):
 //         print(s.side)
 void describe(const Canvas& c) {
-    ::tpy::Union<const Circle*, const Square*> s = ::tpy::to_const_ptr_variant(c.shape());
+    ::tpy::Union<const Circle*, const Square*> s = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Square*>, ::tpy::uc::ref_all>(c.shape());
     if (std::holds_alternative<const Circle*>(s)) {
         auto& __s = *std::get<const Circle*>(s);
         std::cout << __s.radius << "\n" << ::tpy::check_signals;

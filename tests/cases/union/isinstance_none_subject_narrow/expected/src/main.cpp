@@ -56,10 +56,10 @@ void main() {
     std::cout << ::tpyapp::main::scalar_tuple(n) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::scalar_inline(n) << "\n" << ::tpy::check_signals;
     ::tpy::Union<std::monostate, A, B> __slot_1 = A();
-    ::tpy::Union<std::monostate, A*, B*> x = ::tpy::to_ptr_variant(__slot_1);
-    std::cout << ::tpyapp::main::ref_tuple(x.as_const()) << "\n" << ::tpy::check_signals;
+    ::tpy::Union<std::monostate, A*, B*> x = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_1);
+    std::cout << ::tpyapp::main::ref_tuple(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(x)) << "\n" << ::tpy::check_signals;
     ::tpy::Union<std::monostate, A*, B*> y = std::monostate{};
-    std::cout << ::tpyapp::main::ref_tuple(y.as_const()) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::ref_tuple(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(y)) << "\n" << ::tpy::check_signals;
 }
 
 // main()

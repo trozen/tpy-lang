@@ -715,7 +715,7 @@ inline int32_t Slots::show_op() const {
 //     e = self.pq
 //     return e.v if isinstance(e, P) else -e.n
 inline int32_t Slots::showu_pq() const {
-    ::tpy::Union<const P*, const R*> e = ::tpy::to_const_ptr_variant(this->pq);
+    ::tpy::Union<const P*, const R*> e = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::P*, const ::tpyapp::main::R*>, ::tpy::uc::ref_all>(this->pq);
     return ((std::holds_alternative<const P*>(e)) ? ((*std::get<const P*>(e)).v) : (::tpy::neg_check<int32_t>((*std::get<const R*>(e)).n)));
 }
 
@@ -745,7 +745,7 @@ inline int32_t Slots::show_g2() const {
 //     else:
 //         e.n += 1
 inline void Slots::bumpu_g3() {
-    ::tpy::Union<P*, R*> e = ::tpy::to_ptr_variant(this->g3);
+    ::tpy::Union<P*, R*> e = ::tpy::union_convert<::tpy::Union<::tpyapp::main::P*, ::tpyapp::main::R*>, ::tpy::uc::ref_all>(this->g3);
     if (std::holds_alternative<P*>(e)) {
         auto& __e = *std::get<P*>(e);
         __e.v = ::tpy::add_check<int32_t>(__e.v, 1);
@@ -759,7 +759,7 @@ inline void Slots::bumpu_g3() {
 //     e = self.g3
 //     return e.v if isinstance(e, P) else -e.n
 inline int32_t Slots::showu_g3() const {
-    ::tpy::Union<const P*, const R*> e = ::tpy::to_const_ptr_variant(this->g3);
+    ::tpy::Union<const P*, const R*> e = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::P*, const ::tpyapp::main::R*>, ::tpy::uc::ref_all>(this->g3);
     return ((std::holds_alternative<const P*>(e)) ? ((*std::get<const P*>(e)).v) : (::tpy::neg_check<int32_t>((*std::get<const R*>(e)).n)));
 }
 

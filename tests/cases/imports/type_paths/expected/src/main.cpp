@@ -545,7 +545,7 @@ void generic_pattern(::tpy::Union<const ::tpyapp::m::Box<::tpyapp::m::A>*, const
 //         case m.Box(v=m.Outer.Inner() as i):
 //             print("same-name generic: m", i.v)
 void same_name_generic(Holds3& h) {
-    ::tpy::Union<::tpyapp::m::Box<::tpyapp::m::Outer::Inner>*, ::tpyapp::m::Box<::tpyapp::mx::Outer::Inner>*> b = ::tpy::to_ptr_variant(h.b);
+    ::tpy::Union<::tpyapp::m::Box<::tpyapp::m::Outer::Inner>*, ::tpyapp::m::Box<::tpyapp::mx::Outer::Inner>*> b = ::tpy::union_convert<::tpy::Union<::tpyapp::m::Box<::tpyapp::m::Outer::Inner>*, ::tpyapp::m::Box<::tpyapp::mx::Outer::Inner>*>, ::tpy::uc::ref_all>(h.b);
     auto& __match_subject_1 = b;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -561,7 +561,7 @@ void same_name_generic(Holds3& h) {
         break;
     }
     }
-    ::tpy::Union<::tpyapp::m::Box<::tpyapp::m::Outer::Inner>*, ::tpyapp::m::Box<::tpyapp::mx::Outer::Inner>*> c = ::tpy::to_ptr_variant(h.b);
+    ::tpy::Union<::tpyapp::m::Box<::tpyapp::m::Outer::Inner>*, ::tpyapp::m::Box<::tpyapp::mx::Outer::Inner>*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::m::Box<::tpyapp::m::Outer::Inner>*, ::tpyapp::m::Box<::tpyapp::mx::Outer::Inner>*>, ::tpy::uc::ref_all>(h.b);
     auto& __match_subject_2 = c;
     switch (__match_subject_2.index()) {
     case 1: {
@@ -587,7 +587,7 @@ void same_name_generic(Holds3& h) {
 //     elif isinstance(p, m.Outer.Inner):  # tpyc: ok
 //         print("same-name isinstance: m", p.v)
 void same_name_isinstance(const Holds2& h) {
-    ::tpy::Union<const ::tpyapp::m::Outer::Inner*, const ::tpyapp::mx::Outer::Inner*> p = ::tpy::to_const_ptr_variant(h.p);
+    ::tpy::Union<const ::tpyapp::m::Outer::Inner*, const ::tpyapp::mx::Outer::Inner*> p = ::tpy::union_convert<::tpy::Union<const ::tpyapp::m::Outer::Inner*, const ::tpyapp::mx::Outer::Inner*>, ::tpy::uc::ref_all>(h.p);
     if (std::holds_alternative<const ::tpyapp::mx::Outer::Inner*>(p)) {
         auto& __p = *std::get<const ::tpyapp::mx::Outer::Inner*>(p);
         std::cout << "same-name isinstance: mx" << " " << __p.v << "\n" << ::tpy::check_signals;
@@ -608,12 +608,12 @@ void same_name_isinstance(const Holds2& h) {
 //     if isinstance(c, m.Box):
 //         print("bare generic isinstance:", c.v)
 void bare_generic_isinstance(Holds4& h) {
-    ::tpy::Union<::tpyapp::m::Box<::tpy::BigInt>*, std::string*> b = ::tpy::to_ptr_variant(h.b);
+    ::tpy::Union<::tpyapp::m::Box<::tpy::BigInt>*, std::string*> b = ::tpy::union_convert<::tpy::Union<::tpyapp::m::Box<::tpy::BigInt>*, ::std::string*>, ::tpy::uc::ref_all>(h.b);
     if (std::holds_alternative<::tpyapp::m::Box<::tpy::BigInt>*>(b)) {
         auto& __b = *std::get<::tpyapp::m::Box<::tpy::BigInt>*>(b);
         __b.v = (__b.v) + (::tpy::BigInt(1));
     }
-    ::tpy::Union<::tpyapp::m::Box<::tpy::BigInt>*, std::string*> c = ::tpy::to_ptr_variant(h.b);
+    ::tpy::Union<::tpyapp::m::Box<::tpy::BigInt>*, std::string*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::m::Box<::tpy::BigInt>*, ::std::string*>, ::tpy::uc::ref_all>(h.b);
     if (std::holds_alternative<::tpyapp::m::Box<::tpy::BigInt>*>(c)) {
         auto& __c = *std::get<::tpyapp::m::Box<::tpy::BigInt>*>(c);
         std::cout << "bare generic isinstance:" << " " << __c.v << "\n" << ::tpy::check_signals;

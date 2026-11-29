@@ -102,10 +102,10 @@ void comprehension() {
 //         print("union copy", u.n, src.n)
 void union_copy(const P& src) {
     ::tpy::Union<P, Q> __slot_1 = P(1);
-    ::tpy::Union<P*, Q*> u = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<P*, Q*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::main::P*, ::tpyapp::main::Q*>, ::tpy::uc::ref_all>(__slot_1);
     std::optional<::tpy::Union<P, Q>> __slot_2;
     __slot_2.emplace(P(src));
-    u = ::tpy::to_ptr_variant(*__slot_2);
+    u = ::tpy::union_convert<::tpy::Union<::tpyapp::main::P*, ::tpyapp::main::Q*>, ::tpy::uc::ref_all>(*__slot_2);
     if (std::holds_alternative<P*>(u)) {
         auto& __u = *std::get<P*>(u);
         __u.n = ::tpy::add_check<int32_t>(__u.n, 10);

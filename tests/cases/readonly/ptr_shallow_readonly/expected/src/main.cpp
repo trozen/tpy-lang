@@ -608,7 +608,7 @@ void main() {
     UH uh = UH(up);
     uh.bump_match();
     uh.bump_local();
-    ::tpy::Union<A*, Leaf*> uu = ::tpy::to_ptr_variant(up.u);
+    ::tpy::Union<A*, Leaf*> uu = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::Leaf*>, ::tpy::uc::ref_all>(up.u);
     if (std::holds_alternative<A*>(uu)) {
         auto& __uu = *std::get<A*>(uu);
         std::cout << "union_through_ptr" << " " << __uu.n << "\n" << ::tpy::check_signals;

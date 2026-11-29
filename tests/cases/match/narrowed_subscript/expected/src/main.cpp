@@ -608,22 +608,22 @@ void record_read(::tpy::Union<const Indexed*, const int32_t*> x) {
 void main() {
     ::tpy::Union<int32_t, std::string> text = static_cast<std::string>("abc");
     ::tpy::Union<::tpy::ByteArray, int32_t> __slot_1 = ::tpyapp::main::make_buffer();
-    ::tpy::Union<::tpy::ByteArray*, int32_t*> buffer = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<::tpy::ByteArray*, int32_t*> buffer = ::tpy::union_convert<::tpy::Union<::tpy::ByteArray*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpy::BigInt index = ::tpy::BigInt::from_str("1");
     ::tpyapp::main::string_reads(text, index);
     ::tpyapp::main::bytes_reads(::tpy::Union<const Indexed*, const ::tpy::Bytes*>{&(::tpy::as_mut_lvalue(::tpy::bytes_literal_owned("abc", 3)))}, index);
-    ::tpyapp::main::bytearray_reads(buffer.as_const(), index);
+    ::tpyapp::main::bytearray_reads(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::int32_t*>, ::tpy::uc::pass_all>(buffer), index);
     ::tpyapp::main::capture_reads(text, true);
     ::tpyapp::main::capture_reads(text, false);
     int32_t marker = 7;
     ::tpyapp::main::generic_read<int32_t>(marker);
     ::tpyapp::main::monomorphic_read(marker);
-    ::tpyapp::main::tuple_reads(buffer.as_const());
+    ::tpyapp::main::tuple_reads(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::int32_t*>, ::tpy::uc::pass_all>(buffer));
     Reader reader = Reader(text);
     std::cout << "constructor" << " " << reader.value << "\n" << ::tpy::check_signals;
     std::cout << "method" << " " << reader.read(text) << "\n" << ::tpy::check_signals;
     {
-        auto __src_0 = ::tpyapp::main::generate(buffer.as_const());
+        auto __src_0 = ::tpyapp::main::generate(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::int32_t*>, ::tpy::uc::pass_all>(buffer));
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
@@ -632,12 +632,12 @@ void main() {
             std::cout << "generator" << " " << value << "\n" << ::tpy::check_signals;
         }
     }
-    std::cout << "async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::async_read(buffer.as_const()))) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::comprehension(buffer.as_const());
+    std::cout << "async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::async_read(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::int32_t*>, ::tpy::uc::pass_all>(buffer)))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::main::comprehension(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::int32_t*>, ::tpy::uc::pass_all>(buffer));
     ::tpyapp::main::closure(true);
     ::tpyapp::main::cleanup_reads(text);
     {
-        std::cout << "error-return" << " " << ({ auto __er_2 = ::tpyapp::main::error_read(buffer.as_const()); if (!__er_2.has_value()) goto __except_1; ::tpy::unwrap_ref_move(*__er_2); }) << "\n" << ::tpy::check_signals;
+        std::cout << "error-return" << " " << ({ auto __er_2 = ::tpyapp::main::error_read(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::int32_t*>, ::tpy::uc::pass_all>(buffer)); if (!__er_2.has_value()) goto __except_1; ::tpy::unwrap_ref_move(*__er_2); }) << "\n" << ::tpy::check_signals;
         goto __after_try_1;
         // except Err:
         __except_1:;
@@ -647,9 +647,9 @@ void main() {
     Counter counter = Counter();
     ::tpyapp::main::conditional_reads(text, counter);
     ::tpy::Union<int32_t, std::vector<int32_t>> __slot_2 = ::tpyapp::main::make_list();
-    ::tpy::Union<int32_t*, std::vector<int32_t>*> items = ::tpy::to_ptr_variant(__slot_2);
+    ::tpy::Union<int32_t*, std::vector<int32_t>*> items = ::tpy::union_convert<::tpy::Union<::std::int32_t*, ::std::vector<::std::int32_t>*>, ::tpy::uc::ref_all>(__slot_2);
     Indexed indexed = Indexed();
-    ::tpyapp::main::list_read(items.as_const());
+    ::tpyapp::main::list_read(::tpy::union_convert<::tpy::Union<const ::std::int32_t*, const ::std::vector<::std::int32_t>*>, ::tpy::uc::pass_all>(items));
     ::tpyapp::main::dict_read(::tpy::Union<const ::tpy::ordered_map<int32_t, int32_t>*, const int32_t*>{&(::tpy::as_mut_lvalue(::tpy::ordered_map<int32_t, int32_t>({{0, 30}})))});
     ::tpyapp::main::record_read(::tpy::Union<const Indexed*, const int32_t*>{&(indexed)});
 }

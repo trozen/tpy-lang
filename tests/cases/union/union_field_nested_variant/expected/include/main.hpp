@@ -116,7 +116,7 @@ inline Mouse::Mouse(std::string_view size) : size(size) {}
 //     self.toy = toy
 inline Cat::Cat(std::string_view name, ::tpy::Union<const Ball*, const Mouse*> toy)
     : name(name),
-      toy(::tpy::to_value_variant<::tpy::Union<Ball, Mouse>>(toy)) {}
+      toy(::tpy::union_convert<::tpy::Union<::tpyapp::main::Ball, ::tpyapp::main::Mouse>, ::tpy::uc::deref_all>(toy)) {}
 
 // def __init__(self, name: str) -> None:
 //     self.name = name
@@ -124,6 +124,6 @@ inline Dog::Dog(std::string_view name) : name(name) {}
 
 // def __init__(self, animal: Cat | Dog) -> None:
 //     self.animal = animal
-inline Zoo::Zoo(::tpy::Union<const Cat*, const Dog*> animal) : animal(::tpy::to_value_variant<::tpy::Union<Cat, Dog>>(animal)) {}
+inline Zoo::Zoo(::tpy::Union<const Cat*, const Dog*> animal) : animal(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(animal)) {}
 void __tpy_init();
 } // namespace tpyapp::main

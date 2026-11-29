@@ -774,7 +774,7 @@ void explicit_calls() {
 void union_store() {
     std::vector<::tpy::Union<P, Q>> us = {Q(1), Q(2)};
     ::tpy::__setitem__(us, 1, P(6));
-    ::tpy::Union<P*, Q*> b = ::tpy::to_ptr_variant(::tpy::__getitem__(us, 1));
+    ::tpy::Union<P*, Q*> b = ::tpy::union_convert<::tpy::Union<::tpyapp::main::P*, ::tpyapp::main::Q*>, ::tpy::uc::ref_all>(::tpy::__getitem__(us, 1));
     if (std::holds_alternative<P*>(b)) {
         auto& __b = *std::get<P*>(b);
         std::cout << "union store" << " " << __b.v << "\n" << ::tpy::check_signals;

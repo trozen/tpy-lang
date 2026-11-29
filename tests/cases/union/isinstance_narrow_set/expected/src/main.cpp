@@ -35,7 +35,7 @@ void main() {
     ::tpy::Union<::tpy::BigInt*, ::tpy::ordered_set<::tpy::BigInt>*> v{&(s)};
     ::tpyapp::main::f(v);
     ::tpy::Union<::tpy::BigInt, ::tpy::ordered_set<::tpy::BigInt>> __slot_1 = ::tpy::BigInt(7);
-    ::tpy::Union<::tpy::BigInt*, ::tpy::ordered_set<::tpy::BigInt>*> w = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<::tpy::BigInt*, ::tpy::ordered_set<::tpy::BigInt>*> w = ::tpy::union_convert<::tpy::Union<::tpy::BigInt*, ::tpy::ordered_set<::tpy::BigInt>*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpyapp::main::f(w);
 }
 

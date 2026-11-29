@@ -27,19 +27,19 @@ namespace tpyapp::main {
 void main() {
     Dog d = Dog("Rex");
     ::tpy::Union<Cat*, Dog*> pet{&(d)};
-    Pen p = Pen(pet.as_const());
+    Pen p = Pen(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pet));
     Cat c = Cat("Whiskers");
     ::tpy::Union<Cat*, Dog*> new_pet{&(c)};
-    p.set_pet(new_pet.as_const());
-    ::tpy::Union<Cat*, Dog*> r = ::tpy::to_ptr_variant(p.pet);
+    p.set_pet(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(new_pet));
+    ::tpy::Union<Cat*, Dog*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(p.pet);
     if (std::holds_alternative<Cat*>(r)) {
         auto& __r = *std::get<Cat*>(r);
         std::cout << __r.name << "\n" << ::tpy::check_signals;
     }
     Dog d2 = Dog("Buddy");
     ::tpy::Union<Cat*, Dog*> buddy{&(d2)};
-    p.set_pet(buddy.as_const());
-    ::tpy::Union<Cat*, Dog*> r2 = ::tpy::to_ptr_variant(p.pet);
+    p.set_pet(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(buddy));
+    ::tpy::Union<Cat*, Dog*> r2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(p.pet);
     if (std::holds_alternative<Dog*>(r2)) {
         auto& __r2 = *std::get<Dog*>(r2);
         std::cout << __r2.name << "\n" << ::tpy::check_signals;

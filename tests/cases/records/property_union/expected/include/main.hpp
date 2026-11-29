@@ -85,7 +85,7 @@ inline Square::Square(int32_t s) : side(s) {}
 
 // def __init__(self, s: Circle | Square) -> None:
 //     self._shape = s
-inline Canvas::Canvas(::tpy::Union<const Circle*, const Square*> s) : _shape(::tpy::to_value_variant<::tpy::Union<Circle, Square>>(s)) {}
+inline Canvas::Canvas(::tpy::Union<const Circle*, const Square*> s) : _shape(::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Square>, ::tpy::uc::deref_all>(s)) {}
 
 // @property
 // def shape(self) -> Circle | Square:

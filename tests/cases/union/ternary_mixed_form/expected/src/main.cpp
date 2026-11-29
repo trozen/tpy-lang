@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //     elif isinstance(t, B):
 //         t.y += 100
 void bump(::tpy::Union<A*, B*> p, Holder& h, bool c) {
-    ::tpy::Union<A*, B*> t = ((c) ? (p) : (::tpy::to_ptr_variant(h.pet)));
+    ::tpy::Union<A*, B*> t = ((c) ? (p) : (::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(h.pet)));
     if (std::holds_alternative<A*>(t)) {
         auto& __t = *std::get<A*>(t);
         __t.x = (__t.x) + (::tpy::BigInt(100));
@@ -38,7 +38,7 @@ void main() {
     ::tpyapp::main::bump(::tpy::Union<A*, B*>{&(param)}, h, true);
     std::cout << param.x << "\n" << ::tpy::check_signals;
     ::tpyapp::main::bump(::tpy::Union<A*, B*>{&(param)}, h, false);
-    ::tpy::Union<A*, B*> pet = ::tpy::to_ptr_variant(h.pet);
+    ::tpy::Union<A*, B*> pet = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(h.pet);
     if (std::holds_alternative<B*>(pet)) {
         auto& __pet = *std::get<B*>(pet);
         std::cout << __pet.y << "\n" << ::tpy::check_signals;

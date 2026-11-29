@@ -37,11 +37,11 @@ void describe(::tpy::Union<const Label*, const Point*> s) {
 //     describe(la)
 void main() {
     ::tpy::Union<Label, Point> __slot_1 = Point(1.0, 2.0, 3.0);
-    ::tpy::Union<Label*, Point*> p = ::tpy::to_ptr_variant(__slot_1);
-    ::tpyapp::main::describe(p.as_const());
+    ::tpy::Union<Label*, Point*> p = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Label*, ::tpyapp::main::Point*>, ::tpy::uc::ref_all>(__slot_1);
+    ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Label*, const ::tpyapp::main::Point*>, ::tpy::uc::pass_all>(p));
     ::tpy::Union<Label, Point> __slot_2 = Label("hello");
-    ::tpy::Union<Label*, Point*> la = ::tpy::to_ptr_variant(__slot_2);
-    ::tpyapp::main::describe(la.as_const());
+    ::tpy::Union<Label*, Point*> la = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Label*, ::tpyapp::main::Point*>, ::tpy::uc::ref_all>(__slot_2);
+    ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Label*, const ::tpyapp::main::Point*>, ::tpy::uc::pass_all>(la));
 }
 
 // # match/case mixing positional and keyword patterns

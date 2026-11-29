@@ -51,7 +51,7 @@ void shadow_call(::tpy::Union<const Pet*, const int32_t*> p, const std::vector<:
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
             const auto& p = *__beg_0;
-            __result.push_back(::tpyapp::main::show(::tpy::to_const_ptr_variant(p)));
+            __result.push_back(::tpyapp::main::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Pet*, const ::std::int32_t*>, ::tpy::uc::ref_all>(p)));
         }
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;

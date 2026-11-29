@@ -544,17 +544,17 @@ int32_t same_capture(::tpy::Union<const OptN*, const PlainN*> subject, bool flag
 //           same_capture(PlainN(-1), False))
 void main() {
     ::tpy::Union<Cat, Dog> __slot_1 = Dog("Rex");
-    ::tpy::Union<Cat*, Dog*> d1 = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<Cat*, Dog*> d1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpy::Union<Cat, Dog> __slot_2 = Dog("Buddy");
-    ::tpy::Union<Cat*, Dog*> d2 = ::tpy::to_ptr_variant(__slot_2);
+    ::tpy::Union<Cat*, Dog*> d2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
     ::tpy::Union<Cat, Dog> __slot_3 = Cat("Whiskers");
-    ::tpy::Union<Cat*, Dog*> c1 = ::tpy::to_ptr_variant(__slot_3);
+    ::tpy::Union<Cat*, Dog*> c1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_3);
     ::tpy::Union<Cat, Dog> __slot_4 = Cat("Luna");
-    ::tpy::Union<Cat*, Dog*> c2 = ::tpy::to_ptr_variant(__slot_4);
-    std::cout << ::tpyapp::main::describe(d1.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(d2.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(c1.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(c2.as_const()) << "\n" << ::tpy::check_signals;
+    ::tpy::Union<Cat*, Dog*> c2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_4);
+    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d1)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d2)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c1)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c2)) << "\n" << ::tpy::check_signals;
     {
         try {
             ::tpyapp::main::chain_raise(::tpy::BigInt(1), true);
@@ -571,29 +571,29 @@ void main() {
     r = ::tpyapp::main::chain_try_finally(::tpy::BigInt(1), true);
     std::cout << "chain_try_finally:" << " " << r << "\n" << ::tpy::check_signals;
     ::tpyapp::main::chain_break({1, 2, 3}, true);
-    r = ::tpyapp::main::union_nested_match(d1.as_const(), Color::BLUE);
+    r = ::tpyapp::main::union_nested_match(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d1), Color::BLUE);
     std::cout << "union_nested_match:" << " " << r << "\n" << ::tpy::check_signals;
-    r = ::tpyapp::main::union_nested_match(d2.as_const(), Color::RED);
+    r = ::tpyapp::main::union_nested_match(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d2), Color::RED);
     std::cout << "union_nested_match:" << " " << r << "\n" << ::tpy::check_signals;
-    ::tpy::BigInt k = ::tpyapp::main::union_while_true(d1.as_const());
+    ::tpy::BigInt k = ::tpyapp::main::union_while_true(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d1));
     std::cout << "union_while_true:" << " " << k << "\n" << ::tpy::check_signals;
     {
         try {
-            ::tpyapp::main::union_assert_false(d1.as_const());
+            ::tpyapp::main::union_assert_false(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d1));
         } catch (const ::tpy::AssertionError&) {
             std::cout << "union_assert_false: caught" << "\n" << ::tpy::check_signals;
         }
     }
-    r = ::tpyapp::main::union_assert_false(d2.as_const());
+    r = ::tpyapp::main::union_assert_false(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d2));
     std::cout << "union_assert_false:" << " " << r << "\n" << ::tpy::check_signals;
     ::tpyapp::main::union_break({Dog("Buddy"), Cat("Whiskers"), Cat("Luna"), Dog("Rex")});
-    k = ::tpyapp::main::switch_while_true(d1.as_const());
+    k = ::tpyapp::main::switch_while_true(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d1));
     std::cout << "switch_while_true:" << " " << k << "\n" << ::tpy::check_signals;
-    k = ::tpyapp::main::switch_while_true(c1.as_const());
+    k = ::tpyapp::main::switch_while_true(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c1));
     std::cout << "switch_while_true:" << " " << k << "\n" << ::tpy::check_signals;
-    r = ::tpyapp::main::switch_try_finally(d1.as_const());
+    r = ::tpyapp::main::switch_try_finally(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d1));
     std::cout << "switch_try_finally:" << " " << r << "\n" << ::tpy::check_signals;
-    r = ::tpyapp::main::switch_try_finally(c1.as_const());
+    r = ::tpyapp::main::switch_try_finally(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c1));
     std::cout << "switch_try_finally:" << " " << r << "\n" << ::tpy::check_signals;
     std::cout << "same_capture:" << " " << ::tpyapp::main::same_capture(::tpy::Union<const OptN*, const PlainN*>{&(::tpy::as_mut_lvalue(OptN(3)))}, true) << " " << ::tpyapp::main::same_capture(::tpy::Union<const OptN*, const PlainN*>{&(::tpy::as_mut_lvalue(OptN(std::nullopt)))}, false) << " " << ::tpyapp::main::same_capture(::tpy::Union<const OptN*, const PlainN*>{&(::tpy::as_mut_lvalue(PlainN(5)))}, false) << " " << ::tpyapp::main::same_capture(::tpy::Union<const OptN*, const PlainN*>{&(::tpy::as_mut_lvalue(PlainN(-1)))}, false) << "\n" << ::tpy::check_signals;
 }

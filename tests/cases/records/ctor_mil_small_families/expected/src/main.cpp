@@ -27,9 +27,9 @@ void main() {
     std::cout << ::tpy::print_bool((!h.items.has_value())) << " " << ::tpy::print_bool((!h.ox.has_value())) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::__str__(h.vu) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool((std::holds_alternative<std::monostate>(h.un))) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<A*, B*> pu = ::tpy::to_ptr_variant(h.pu);
+    ::tpy::Union<A*, B*> pu = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(h.pu);
     std::cout << ::tpy::print_bool(std::holds_alternative<A*>(pu)) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<A*, B*> pr = ::tpy::to_ptr_variant(h.pr);
+    ::tpy::Union<A*, B*> pr = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(h.pr);
     std::cout << ::tpy::print_bool(std::holds_alternative<A*>(pr)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool((std::holds_alternative<std::monostate>(h.pn))) << "\n" << ::tpy::check_signals;
     std::cout << std::get<1>(h.ft) << " " << std::get<0>(h.vt) << " " << std::get<1>(h.tl) << "\n" << ::tpy::check_signals;
@@ -57,7 +57,7 @@ H::H(::tpy::Union<const A*, const B*> pu, const std::tuple<const A*, int32_t>& f
       ox(std::nullopt),
       vu(5),
       un(std::monostate{}),
-      pu(::tpy::to_value_variant<::tpy::Union<A, B>>(pu)),
+      pu(::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::deref_all>(pu)),
       pr(A(3)),
       pn(std::monostate{}),
       ft(std::tuple<A, int32_t>{(*std::get<0>(ft)), std::get<1>(ft)}),

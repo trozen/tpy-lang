@@ -27,11 +27,11 @@ std::string describe(::tpy::Union<const ::tpyapp::shapes::Circle*, const ::tpyap
 //     print(describe(r))
 void main() {
     Shape __slot_1 = ::tpyapp::shapes::Circle(10);
-    ::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*> c = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*>, ::tpy::uc::ref_all>(__slot_1);
     Shape __slot_2 = ::tpyapp::shapes::Rect(3);
-    ::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*> r = ::tpy::to_ptr_variant(__slot_2);
-    std::cout << ::tpyapp::main::describe(c.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(r.as_const()) << "\n" << ::tpy::check_signals;
+    ::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*>, ::tpy::uc::ref_all>(__slot_2);
+    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::shapes::Circle*, const ::tpyapp::shapes::Rect*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::shapes::Circle*, const ::tpyapp::shapes::Rect*>, ::tpy::uc::pass_all>(r)) << "\n" << ::tpy::check_signals;
 }
 
 // from shapes import Circle, Rect, Shape

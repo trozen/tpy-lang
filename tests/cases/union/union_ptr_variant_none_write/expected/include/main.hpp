@@ -85,6 +85,6 @@ inline B::B(int32_t y) : y(y) {}
 
 // def __init__(self, u: A | B | None) -> None:
 //     self.u = u  # tpyc: warning(/copies/)
-inline Holder::Holder(::tpy::Union<std::monostate, const A*, const B*> u) : u(::tpy::to_value_variant<::tpy::Union<std::monostate, A, B>>(u)) {}
+inline Holder::Holder(::tpy::Union<std::monostate, const A*, const B*> u) : u(::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::deref<1>, ::tpy::uc::deref<2>>>(u)) {}
 void __tpy_init();
 } // namespace tpyapp::main

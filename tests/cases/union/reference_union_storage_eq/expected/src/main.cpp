@@ -175,7 +175,7 @@ bool nullable_eq(const std::vector<::tpy::Union<std::monostate, Cat, Dog>>& xs, 
 //         return p.n
 //     return -1
 int32_t crate_pet_n(const Crate& c) {
-    ::tpy::Union<const Cat*, const Dog*> p = ::tpy::to_const_ptr_variant(c.pet);
+    ::tpy::Union<const Cat*, const Dog*> p = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(c.pet);
     if (std::holds_alternative<const Dog*>(p)) {
         auto& __p = *std::get<const Dog*>(p);
         return __p.n;
@@ -192,7 +192,7 @@ int32_t crate_pet_n(const Crate& c) {
 //     if isinstance(e, Dog):
 //         e.n += 1
 void bump_first(std::vector<Pet>& xs) {
-    ::tpy::Union<Cat*, Dog*> e = ::tpy::to_ptr_variant(::tpy::__getitem__(xs, 0));
+    ::tpy::Union<Cat*, Dog*> e = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0));
     if (std::holds_alternative<Dog*>(e)) {
         auto& __e = *std::get<Dog*>(e);
         __e.n = ::tpy::add_check<int32_t>(__e.n, 1);
@@ -205,7 +205,7 @@ void bump_first(std::vector<Pet>& xs) {
 //         return e.n
 //     return -1
 int32_t first_n(const std::vector<Pet>& xs) {
-    ::tpy::Union<const Cat*, const Dog*> e = ::tpy::to_const_ptr_variant(::tpy::__getitem__(xs, 0));
+    ::tpy::Union<const Cat*, const Dog*> e = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0));
     if (std::holds_alternative<const Dog*>(e)) {
         auto& __e = *std::get<const Dog*>(e);
         return __e.n;

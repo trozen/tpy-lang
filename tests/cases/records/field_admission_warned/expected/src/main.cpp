@@ -194,7 +194,7 @@ int32_t showu(::tpy::Union<const P*, const R*> u) {
 //     else:
 //         e.n += 1
 void bumpu_at(std::vector<::tpy::Union<P, R>>& us, int32_t i) {
-    ::tpy::Union<P*, R*> e = ::tpy::to_ptr_variant(::tpy::__getitem__(us, i));
+    ::tpy::Union<P*, R*> e = ::tpy::union_convert<::tpy::Union<::tpyapp::main::P*, ::tpyapp::main::R*>, ::tpy::uc::ref_all>(::tpy::__getitem__(us, i));
     if (std::holds_alternative<P*>(e)) {
         auto& __e = *std::get<P*>(e);
         __e.v = ::tpy::add_check<int32_t>(__e.v, 1);
@@ -208,7 +208,7 @@ void bumpu_at(std::vector<::tpy::Union<P, R>>& us, int32_t i) {
 //     e = us[i]
 //     return e.v if isinstance(e, P) else -e.n
 int32_t showu_at(const std::vector<::tpy::Union<P, R>>& us, int32_t i) {
-    ::tpy::Union<const P*, const R*> e = ::tpy::to_const_ptr_variant(::tpy::__getitem__(us, i));
+    ::tpy::Union<const P*, const R*> e = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::P*, const ::tpyapp::main::R*>, ::tpy::uc::ref_all>(::tpy::__getitem__(us, i));
     return ((std::holds_alternative<const P*>(e)) ? ((*std::get<const P*>(e)).v) : (::tpy::neg_check<int32_t>((*std::get<const R*>(e)).n)));
 }
 
@@ -219,7 +219,7 @@ int32_t showu_at(const std::vector<::tpy::Union<P, R>>& us, int32_t i) {
 //     else:
 //         e.n += 1
 void bumpu_key(::tpy::ordered_map<std::string, ::tpy::Union<P, R>>& d, std::string_view k) {
-    ::tpy::Union<P*, R*> e = ::tpy::to_ptr_variant(::tpy::__getitem__(d, k));
+    ::tpy::Union<P*, R*> e = ::tpy::union_convert<::tpy::Union<::tpyapp::main::P*, ::tpyapp::main::R*>, ::tpy::uc::ref_all>(::tpy::__getitem__(d, k));
     if (std::holds_alternative<P*>(e)) {
         auto& __e = *std::get<P*>(e);
         __e.v = ::tpy::add_check<int32_t>(__e.v, 1);
@@ -233,7 +233,7 @@ void bumpu_key(::tpy::ordered_map<std::string, ::tpy::Union<P, R>>& d, std::stri
 //     e = d[k]
 //     return e.v if isinstance(e, P) else -e.n
 int32_t showu_key(const ::tpy::ordered_map<std::string, ::tpy::Union<P, R>>& d, std::string_view k) {
-    ::tpy::Union<const P*, const R*> e = ::tpy::to_const_ptr_variant(::tpy::__getitem__(d, k));
+    ::tpy::Union<const P*, const R*> e = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::P*, const ::tpyapp::main::R*>, ::tpy::uc::ref_all>(::tpy::__getitem__(d, k));
     return ((std::holds_alternative<const P*>(e)) ? ((*std::get<const P*>(e)).v) : (::tpy::neg_check<int32_t>((*std::get<const R*>(e)).n)));
 }
 
@@ -263,7 +263,7 @@ int32_t show_src(const OptSrc& o) {
 //     else:
 //         e.n += 1
 void bumpu_src(PqSrc& u) {
-    ::tpy::Union<P*, R*> e = ::tpy::to_ptr_variant(u.f);
+    ::tpy::Union<P*, R*> e = ::tpy::union_convert<::tpy::Union<::tpyapp::main::P*, ::tpyapp::main::R*>, ::tpy::uc::ref_all>(u.f);
     if (std::holds_alternative<P*>(e)) {
         auto& __e = *std::get<P*>(e);
         __e.v = ::tpy::add_check<int32_t>(__e.v, 1);
@@ -277,7 +277,7 @@ void bumpu_src(PqSrc& u) {
 //     e = u.f
 //     return e.v if isinstance(e, P) else -e.n
 int32_t showu_src(const PqSrc& u) {
-    ::tpy::Union<const P*, const R*> e = ::tpy::to_const_ptr_variant(u.f);
+    ::tpy::Union<const P*, const R*> e = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::P*, const ::tpyapp::main::R*>, ::tpy::uc::ref_all>(u.f);
     return ((std::holds_alternative<const P*>(e)) ? ((*std::get<const P*>(e)).v) : (::tpy::neg_check<int32_t>((*std::get<const R*>(e)).n)));
 }
 
@@ -458,7 +458,7 @@ void main() {
     s.v.v = 30;
     a.v = 60;
     built.a.v = 61;
-    ::tpy::Union<P*, Q*> u = ::tpy::to_ptr_variant(built.u);
+    ::tpy::Union<P*, Q*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::main::P*, ::tpyapp::main::Q*>, ::tpy::uc::ref_all>(built.u);
     if (std::holds_alternative<P*>(u)) {
         auto& __u = *std::get<P*>(u);
         std::cout << "ctor.copies" << " " << built.mine.v << " " << s.v.v << " " << __u.v << " " << built.a.v << " " << built.b.v << " " << a.v << "\n" << ::tpy::check_signals;

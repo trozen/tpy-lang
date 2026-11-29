@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //     return w.y
 int32_t consume(::tpy::Union<A, B>&& v) {
     Sink sink = Sink(std::move(v));
-    ::tpy::Union<A*, B*> w = ::tpy::to_ptr_variant(sink.u);
+    ::tpy::Union<A*, B*> w = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(sink.u);
     if (std::holds_alternative<A*>(w)) {
         auto& __w = *std::get<A*>(w);
         return __w.x;

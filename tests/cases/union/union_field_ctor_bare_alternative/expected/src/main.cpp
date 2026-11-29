@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //         print(s.a)
 void main() {
     Holder h = Holder();
-    ::tpy::Union<std::monostate, A*, B*> s = ::tpy::to_ptr_variant(h.slot);
+    ::tpy::Union<std::monostate, A*, B*> s = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(h.slot);
     if (std::holds_alternative<A*>(s)) {
         auto& __s = *std::get<A*>(s);
         std::cout << __s.a << "\n" << ::tpy::check_signals;

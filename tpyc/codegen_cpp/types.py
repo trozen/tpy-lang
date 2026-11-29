@@ -480,27 +480,3 @@ class TypeResolver:
             return self._resolve_pending_view(typ).to_cpp_stored()
         return typ.to_cpp_stored()
 
-    def type_to_cpp_ptr_variant(self, typ: 'UnionType') -> str:
-        """Return the borrow-form type with qualified member names.
-
-        For non-value unions: ::tpy::Union<Dog*, Cat*> with cross-module
-        qualification on member types. Monostate members pass through.
-        """
-        cpp_members = [
-            "std::monostate" if is_void_like_type(m)
-            else f"{self.type_to_cpp(m)}*" if typ.member_is_pointer(True, m)
-            else self.type_to_cpp(m)
-            for m in typ.members
-        ]
-        return f"::tpy::Union<{', '.join(cpp_members)}>"
-
-    def type_to_cpp_const_ptr_variant(self, typ: 'UnionType') -> str:
-        """Return the read-borrow form with qualified member names."""
-        cpp_members = [
-            "std::monostate" if is_void_like_type(m)
-            else f"const {self.type_to_cpp(m)}*" if typ.member_is_pointer(True, m)
-            else self.type_to_cpp(m)
-            for m in typ.members
-        ]
-        return f"::tpy::Union<{', '.join(cpp_members)}>"
-

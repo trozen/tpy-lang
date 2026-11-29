@@ -34,9 +34,9 @@ int32_t borrow(::tpy::Union<const A*, const B*> u) {
 //     print(n)
 void main() {
     auto __tup_1 = ::tpyapp::main::pair();
-    ::tpy::Union<A*, B*> p = ::tpy::to_ptr_variant(std::get<0>(__tup_1));
+    ::tpy::Union<A*, B*> p = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(std::get<0>(__tup_1));
     int32_t n = std::get<1>(__tup_1);
-    std::cout << ::tpyapp::main::borrow(p.as_const()) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::borrow(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(p)) << "\n" << ::tpy::check_signals;
     std::cout << n << "\n" << ::tpy::check_signals;
 }
 

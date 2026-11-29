@@ -939,7 +939,7 @@ def _union_member_ctor_slot(init, t: 'TpyType | None', analyzer,
     (`Pt | str`) admit too: a CTOR-rvalue element renders bare whatever
     the sibling members are (only LITERAL elements need the target-typed
     render, and those ride their own rows). A wrapper union has its own
-    row, and a union-TYPED name source is the `to_value_variant` lift,
+    row, and a union-TYPED name source is the `union_convert` (deref) lift,
     not this."""
     if t is None or not isinstance(init, TpyCall):
         return False
@@ -1202,29 +1202,6 @@ def _eligible_wrapper_union(t: TpyType | None,
     if not (isinstance(t, UnionType) and t.needs_wrapper()):
         return None
     return t
-
-def _union_storage_val_cpp(ptr_u: 'UnionType') -> str:
-    """The value-variant STORAGE spelling for a ptr-variant union slot
-    (`__slot_N`): a NAMED plain union alias (`type Shape = A | B`) spells its
-    C++ name, everything else the expanded `std::variant<...>`. The codegen
-    `union_alias_names` registry is not populated until header emission (after
-    lowering), so the sema-time `union_display_names` is the lowering-visible
-    source. The two agree for every slot lowering reaches: a module-LOCAL alias keys
-    the same short name in both, and a NON-renamed cross-module alias registers
-    that same short name under both the defining module's `setdefault` (display)
-    and the importing module's `register_union_alias` (alias). A RENAMED
-    cross-module alias (`from mod import Shape as MyShape`) is the only shape
-    where they DIVERGE -- display keeps "Shape", alias becomes "MyShape" -- but
-    that form is currently rejected at sema (the local-decl annotation cannot
-    resolve the renamed name; see BUGS.md + error_union_type_alias_cross_module
-    _renamed), so no such slot reaches this function. If that rejection is
-    lifted, this must read `union_alias_names` instead."""
-    compiler = get_current_compiler()
-    if compiler is not None:
-        alias = compiler.union_display_names.get(ptr_u.members)
-        if alias is not None:
-            return alias
-    return ptr_u.to_cpp()
 
 def _union_binding_divergent(e: 'TpyName', locals_: dict[str, TpyType],
                              analyzer) -> bool:
@@ -7366,7 +7343,7 @@ def _own_ptr_union_element(e: 'TpyType', analyzer) -> bool:
     """An `Own[A | B]` tuple element whose union is pointer-variant: the Own
     marker pushes the element to STORAGE form (`std::variant<A, B>`), so the
     whole tuple is a by-value `std::tuple<std::variant<A, B>, ...>` -- borrow
-    and storage differ only by the per-element `to_ptr_variant` an unpack
+    and storage differ only by the per-element `union_convert` (ref) an unpack
     applies."""
     u = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(e)))
     if not isinstance(u, OwnType):
@@ -8008,7 +7985,8 @@ def _ptr_union_borrow_const(name: str, declared: dict[str, TpyType],
     const B*>` against `::tpy::Union<A*, B*>`, with no conversion either
     way. Three sources give the const one: a `readonly[...]` annotation, a
     param the callable only discriminates (`const_borrow_params`), and a
-    local lifted out of a const source (`to_const_ptr_variant`, recorded at
+    local lifted out of a const source (`union_convert` into the read
+    borrow, recorded at
     the decl in `const_locals`).
 
     Those three are the same three `emit_prims.seed_param_locals` seeds
@@ -8783,7 +8761,7 @@ def _storage_call_ret(ret: TpyType | None, analyzer) -> TpyType | None:
     downstream receiver gates line up), a value tuple, or a value union.
     Each renders the bare `f(args)` into `T x = f(...);` / `return f(...);`.
     Optional (the `__slot_N` + optional_to_ptr hoist),
-    pointer-variant unions (the to_ptr_variant lift), and Array/Span results
+    pointer-variant unions (the union_convert (ref) lift), and Array/Span results
     keep their own reject tags."""
     if ret is None:
         return None
@@ -8924,7 +8902,7 @@ def _owned_tuple_call_ret(ret: TpyType | None, analyzer) -> 'TupleType | None':
                                        analyzer))
                     # The Own[A | B] element (`pair() -> tuple[Own[A|B],
                     # int32]`): the capture holds the VALUE variant, and
-                    # the target lifts it per element via to_ptr_variant.
+                    # the target lifts it per element via union_convert (ref).
                     or _eligible_ptr_union(ew, analyzer) is not None
                     # The Own[list/dict/set] element: the capture holds the
                     # container by value and the target moves it out, the

@@ -82,6 +82,19 @@ def owner_display_name(owner: TpyType) -> str:
     return record.display_name if record is not None else owner.name
 
 
+def _read_borrow_of_name(e: th.THIRExpr) -> bool:
+    """A union conversion into the read borrow of a binding that holds the
+    union itself: a pointer variant gaining const on its pointees, or a
+    name bound to the union's storage (a loop element, a frame slot)
+    borrowed whole -- not a read of stored storage (a field, an element),
+    whose borrow is a form conversion of its own."""
+    if not (isinstance(e, th.THIRUnionConvert) and e.form is th.Form.BORROW and e.is_const):
+        return False
+    src = e.value.source
+    return e.source_form is th.Form.BORROW or (src is not None
+                                               and src.variant is False)
+
+
 def _declared_const(stmt: th.THIRVarDecl | th.THIRPtrLocalDecl) -> bool:
     """A declaration's const verdict: its binding's, for a record and a
     container alike (a container's pointer-slot declaration spells none)."""
@@ -3060,7 +3073,12 @@ class _Lowering:
         hoisted constructor temporary has no placement THIR plans."""
         expr: th.THIRExpr | None = arg
         if isinstance(arg, th.THIRUnionArgLift):
-            _plain(arg, {"variant_cpp", "value", "deref", "const_wrap", "member"})
+            _plain(arg, {"variant_cpp", "value", "deref", "member"})
+            expr = arg.value
+        elif _read_borrow_of_name(arg):
+            # A union name lent to a read-only parameter: the parameter
+            # takes the union the name holds.
+            _plain(arg, {"value", "steps", "holder", "source_form", "is_const"})
             expr = arg.value
         elif isinstance(arg, th.THIRInlineTemp):
             # A union built from one member's value for the full expression:

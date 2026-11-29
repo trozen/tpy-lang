@@ -66,7 +66,7 @@ No known semantic gaps. Non-value unions use a two-layer representation:
 - **Storage** (fields, containers, rvalue slots): `::tpy::Union<Dog, Cat>` (value variant -- the type that owns Python's comparison rule, the same one a value union spells)
 - **Reference** (params, returns, locals): `::tpy::Union<Dog*, Cat*>` (borrow form -- the same type, whose pointer alternatives make it compare through the pointee)
 
-This enables zero-copy returns. Conversion between layers uses `::tpy::to_ptr_variant()`.
+This enables zero-copy returns. Conversion between layers uses `::tpy::union_convert<Target, Plan>()`, alternative by alternative at the source's index.
 A union whose members are all `Ptr[T]` has no second layer: its alternatives are already borrowed references, so the one spelling `::tpy::Union<A*, B*>` is both its storage and its borrow form, and it compares through the pointee like any other pointer pack. No carve-out in the renderer -- the alternatives carry the fact.
 Value-type unions (`int32 | str`) use `::tpy::Union<int32_t, std::string>` everywhere.
 

@@ -124,9 +124,9 @@ void main() {
     std::cout << "module_const" << " " << ::tpyapp::pets::code(::tpy::Union<const ::tpyapp::pets::Cat*, const ::tpyapp::pets::Dog*>{&(::tpy::as_mut_lvalue(::tpyapp::pets::Dog(::tpy::BigInt(4))))}) << "\n" << ::tpy::check_signals;
     ::tpyapp::pets::bump(::tpy::Union<::tpyapp::pets::Cat*, ::tpyapp::pets::Dog*>{&(::tpy::as_mut_lvalue(::tpyapp::pets::Dog(::tpy::BigInt(4))))});
     ::tpy::Union<::tpyapp::pets::Cat, ::tpyapp::pets::Dog> __slot_1 = ::tpyapp::pets::Dog(::tpy::BigInt(1));
-    ::tpy::Union<::tpyapp::pets::Cat*, ::tpyapp::pets::Dog*> pet = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<::tpyapp::pets::Cat*, ::tpyapp::pets::Dog*> pet = ::tpy::union_convert<::tpy::Union<::tpyapp::pets::Cat*, ::tpyapp::pets::Dog*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpyapp::pets::bump(pet);
-    std::cout << "module_mut" << " " << ::tpyapp::pets::code(pet.as_const()) << "\n" << ::tpy::check_signals;
+    std::cout << "module_mut" << " " << ::tpyapp::pets::code(::tpy::union_convert<::tpy::Union<const ::tpyapp::pets::Cat*, const ::tpyapp::pets::Dog*>, ::tpy::uc::pass_all>(pet)) << "\n" << ::tpy::check_signals;
     std::cout << "static" << " " << K::static_code(::tpy::Union<const ::tpyapp::pets::Cat*, const ::tpyapp::pets::Dog*>{&(::tpy::as_mut_lvalue(::tpyapp::pets::Dog(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
     std::cout << "classmethod" << " " << K::cls_code(::tpy::Union<const ::tpyapp::pets::Cat*, const ::tpyapp::pets::Dog*>{&(::tpy::as_mut_lvalue(::tpyapp::pets::Dog(::tpy::BigInt(3))))}) << "\n" << ::tpy::check_signals;
     std::cout << "super" << " " << Sub().code(::tpy::Union<const ::tpyapp::pets::Cat*, const ::tpyapp::pets::Dog*>{&(::tpy::as_mut_lvalue(::tpyapp::pets::Cat(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;

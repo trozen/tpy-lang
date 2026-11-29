@@ -280,7 +280,7 @@ void main() {
     std::cout << "generator:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(::tpyapp::main::gnames(::tpyapp::fixtures::V((::tpy::str_repeat("g", 20)))))) << "\n" << ::tpy::check_signals;
     std::cout << "lambda:" << " " << ::tpyapp::main::via_lambda(::tpyapp::fixtures::V((::tpy::str_repeat("l", 20)))) << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpyapp::fixtures::Sq, ::tpyapp::fixtures::V> __slot_1 = ::tpyapp::main::pick(::tpyapp::fixtures::V((::tpy::str_repeat("u", 20))));
-    ::tpy::Union<::tpyapp::fixtures::Sq*, ::tpyapp::fixtures::V*> u = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<::tpyapp::fixtures::Sq*, ::tpyapp::fixtures::V*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Sq*, ::tpyapp::fixtures::V*>, ::tpy::uc::ref_all>(__slot_1);
     if (std::holds_alternative<::tpyapp::fixtures::V*>(u)) {
         auto& __u = *std::get<::tpyapp::fixtures::V*>(u);
         std::cout << "union:" << " " << __u.name << "\n" << ::tpy::check_signals;

@@ -428,9 +428,9 @@ void union_reads() {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
             auto&& __for_tup_15 = ::tpy::unwrap_ref(*__r_1);
-            ::tpy::Union<UA*, UB*> a = ::tpy::to_ptr_variant(std::get<0>(__for_tup_15));
+            ::tpy::Union<UA*, UB*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::part_handover::UA*, ::tpyapp::part_handover::UB*>, ::tpy::uc::ref_all>(std::get<0>(__for_tup_15));
             ::tpy::BigInt i = std::get<1>(__for_tup_15);
-            std::cout << "ho_union" << " " << ::tpyapp::part_handover::value(a.as_const()) << " " << i << "\n" << ::tpy::check_signals;
+            std::cout << "ho_union" << " " << ::tpyapp::part_handover::value(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_handover::UA*, const ::tpyapp::part_handover::UB*>, ::tpy::uc::pass_all>(a)) << " " << i << "\n" << ::tpy::check_signals;
         }
     }
     {
@@ -440,7 +440,7 @@ void union_reads() {
             auto __r_3 = __itr_2.__next__();
             if (!__r_3.has_value()) break;
             auto&& __for_tup_16 = ::tpy::unwrap_ref(*__r_3);
-            ::tpy::Union<UA*, UB*> a = ::tpy::to_ptr_variant(std::get<0>(__for_tup_16));
+            ::tpy::Union<UA*, UB*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::part_handover::UA*, ::tpyapp::part_handover::UB*>, ::tpy::uc::ref_all>(std::get<0>(__for_tup_16));
             ::tpy::BigInt i = std::get<1>(__for_tup_16);
             std::cout << "ho_union_isinst" << " " << ::tpy::print_bool(std::holds_alternative<UA*>(a)) << " " << i << "\n" << ::tpy::check_signals;
         }

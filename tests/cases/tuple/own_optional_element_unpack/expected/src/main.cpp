@@ -513,7 +513,7 @@ void own_record() {
 //     print("pqnone", k, len(filler))
 void own_union() {
     auto __tup_1 = ::tpyapp::main::mkq(15);
-    ::tpy::Union<std::monostate, P*, Q*> u = ::tpy::to_ptr_variant(std::get<0>(__tup_1));
+    ::tpy::Union<std::monostate, P*, Q*> u = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::P*, ::tpyapp::main::Q*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(std::get<0>(__tup_1));
     int32_t k = std::get<1>(__tup_1);
     ::tpy::Union<std::monostate, P*, Q*> keep = u;
     std::array<P, 3> filler = {P(9), P(9), P(9)};

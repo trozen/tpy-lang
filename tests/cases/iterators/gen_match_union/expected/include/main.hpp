@@ -112,6 +112,6 @@ inline Cat::Cat(const ::tpy::BigInt& lives) : lives(lives) {}
 
 // def __init__(self, p: Dog | Cat) -> None:
 //     self.payload = p
-inline Box::Box(::tpy::Union<const Cat*, const Dog*> p) : payload(::tpy::to_value_variant<::tpy::Union<Cat, Dog>>(p)) {}
+inline Box::Box(::tpy::Union<const Cat*, const Dog*> p) : payload(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(p)) {}
 void __tpy_init();
 } // namespace tpyapp::main

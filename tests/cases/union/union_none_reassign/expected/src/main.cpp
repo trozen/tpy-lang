@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //     return "was none"
 std::string test_reassign_to_none() {
     ::tpy::Union<std::monostate, Dog, int32_t> __slot_1 = 5;
-    ::tpy::Union<std::monostate, Dog*, int32_t*> v = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<std::monostate, Dog*, int32_t*> v = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Dog*, ::std::int32_t*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_1);
     if ((!std::holds_alternative<std::monostate>(v))) {
         v = std::monostate{};
         if ((std::holds_alternative<std::monostate>(v))) {
@@ -34,7 +34,7 @@ std::string test_reassign_to_none() {
 std::string test_init_none_then_assign() {
     ::tpy::Union<std::monostate, Dog*, int32_t*> v = std::monostate{};
     ::tpy::Union<std::monostate, Dog, int32_t> __slot_1 = 42;
-    v = ::tpy::to_ptr_variant(__slot_1);
+    v = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Dog*, ::std::int32_t*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_1);
     if ((!std::holds_alternative<std::monostate>(v))) {
         if (std::holds_alternative<int32_t*>(v)) {
             auto& __v = *std::get<int32_t*>(v);

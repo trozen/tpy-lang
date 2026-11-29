@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     print(c.scaled(2))
 void main() {
     ::tpy::Union<Circle, Rect> __slot_1 = Circle(5.0);
-    ::tpy::Union<Circle*, Rect*> c = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<Circle*, Rect*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::ref_all>(__slot_1);
     std::cout << ::tpy::print_float((*std::get<Circle*>(c)).area()) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float((*std::get<Circle*>(c)).scaled(2)) << "\n" << ::tpy::check_signals;
 }

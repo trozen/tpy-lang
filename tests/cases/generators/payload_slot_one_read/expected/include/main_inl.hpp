@@ -858,7 +858,7 @@ inline std::expected<std::tuple<A, ::tpy::Union<const B*, const C*>>, ::tpy::Sto
         __state = S_DONE;  // until a yield sets where to resume
         t.emplace(::tpyapp::main::mk_abc());
         __state = S_RESUME_0;
-        return std::tuple<A, ::tpy::Union<const B*, const C*>>{std::move(std::get<0>((*t))), ::tpy::to_const_ptr_variant(std::get<1>((*t)))};
+        return std::tuple<A, ::tpy::Union<const B*, const C*>>{std::move(std::get<0>((*t))), ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::B*, const ::tpyapp::main::C*>, ::tpy::uc::ref_all>(std::get<1>((*t)))};
     }
     case S_RESUME_0: {  // after: yield t  # tpyc: ok
         __state = S_DONE;

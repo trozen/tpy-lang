@@ -33,11 +33,11 @@ void describe(::tpy::Union<const Circle*, const Rect*> s) {
 //     describe(r)
 void main() {
     ::tpy::Union<Circle, Rect> __slot_1 = Circle(5.0);
-    ::tpy::Union<Circle*, Rect*> c = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<Circle*, Rect*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpy::Union<Circle, Rect> __slot_2 = Rect(3.0, 4.0);
-    ::tpy::Union<Circle*, Rect*> r = ::tpy::to_ptr_variant(__slot_2);
-    ::tpyapp::main::describe(c.as_const());
-    ::tpyapp::main::describe(r.as_const());
+    ::tpy::Union<Circle*, Rect*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::ref_all>(__slot_2);
+    ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::pass_all>(c));
+    ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::pass_all>(r));
 }
 
 // main()

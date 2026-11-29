@@ -44,7 +44,7 @@ void copy_field(Holder& dst, const Holder& src) {
 //         return "a"
 //     return "b"
 std::string describe(const Holder& h) {
-    ::tpy::Union<std::monostate, const A*, const B*> u = ::tpy::to_const_ptr_variant(h.u);
+    ::tpy::Union<std::monostate, const A*, const B*> u = ::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(h.u);
     if ((std::holds_alternative<std::monostate>(u))) {
         return "none";
     }
@@ -85,15 +85,15 @@ void main() {
     A a = A(7);
     B b = B(9);
     ::tpy::Union<std::monostate, A*, B*> start{&(a)};
-    Holder src = Holder(start.as_const());
+    Holder src = Holder(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(start));
     ::tpy::Union<std::monostate, A*, B*> empty = std::monostate{};
-    Holder dst = Holder(empty.as_const());
+    Holder dst = Holder(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(empty));
     std::cout << ::tpyapp::main::describe(src) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::describe(dst) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::copy_field(dst, src);
     std::cout << ::tpyapp::main::describe(dst) << "\n" << ::tpy::check_signals;
     ::tpy::Union<std::monostate, A*, B*> alt{&(b)};
-    Holder src2 = Holder(alt.as_const());
+    Holder src2 = Holder(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(alt));
     ::tpyapp::main::copy_field(dst, src2);
     std::cout << ::tpyapp::main::describe(dst) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::clear(dst);

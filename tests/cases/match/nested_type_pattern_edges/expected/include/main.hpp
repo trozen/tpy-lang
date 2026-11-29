@@ -189,7 +189,7 @@ inline std::string Dog::__repr__() const {
 
 // def __init__(self, pet: Cat | Dog) -> None:
 //     self.pet = pet
-inline Wrapper::Wrapper(::tpy::Union<const Cat*, const Dog*> pet) : pet(::tpy::to_value_variant<::tpy::Union<Cat, Dog>>(pet)) {}
+inline Wrapper::Wrapper(::tpy::Union<const Cat*, const Dog*> pet) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet)) {}
 
 // def __init__(self, label: str) -> None:
 //     self.label = label

@@ -91,7 +91,7 @@ void loops() {
     std::cout << "targets-loop-unpack-zip-kept" << " " << ::tpy::__getitem__(ys, 0).s << "\n" << ::tpy::check_signals;
     std::vector<std::tuple<::tpyapp::part_values::RSub, int32_t>> rs = ::tpy::make_vector<std::tuple<::tpyapp::part_values::RSub, int32_t>>(std::tuple<::tpyapp::part_values::RSub, int32_t>{::tpyapp::part_values::RSub(), 1});
     ::tpy::Union<::tpyapp::part_values::RBase, int32_t> __slot_1 = ::tpyapp::part_targets::loop_unpack_ref(rs);
-    ::tpy::Union<::tpyapp::part_values::RBase*, int32_t*> u = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<::tpyapp::part_values::RBase*, int32_t*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_values::RBase*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     auto& __obj_0 = rs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -139,7 +139,7 @@ __gen_gen_union gen_union(VItSub v) {
 void main() {
     ::tpyapp::part_targets::loops();
     ::tpy::Union<EBase, int32_t> __slot_1 = ::tpyapp::part_targets::except_target();
-    ::tpy::Union<EBase*, int32_t*> u = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<EBase*, int32_t*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_targets::EBase*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     if (std::holds_alternative<EBase*>(u)) {
         auto& __u = *std::get<EBase*>(u);
         std::cout << "targets-except" << " " << __u.s << "\n" << ::tpy::check_signals;

@@ -37,12 +37,12 @@ from ..type_def_registry import (
     is_float32_type, is_list,
     is_set, is_str_type, is_string_type, view_to_owned_conv,
 )
-from ..typesys import (NoneType, pointer_trait_cpp, substitute_cpp_ret, OptionalType, TpyType, TupleType,
-                       TypeParamRef, UnionType, VoidType,
+from ..typesys import (NoneType, qualify_shadowed_nominals, pointer_trait_cpp, substitute_cpp_ret, OptionalType, TpyType, TupleType,
+                       TypeParamRef, UnionType, VoidType, is_void_like_type,
                        unwrap_qualifiers, view_family_for_type)
 from .source import TraitAbi
 from .frame import LeafRole
-from .nodes import (deref_hops_cpp, SlotFill, SlotLift, THIRRebindSlot, THIRStoragePlacement, Form, PrintForm,
+from .nodes import (deref_hops_cpp, SlotFill, SlotLift, UnionStep, THIRUnionSlotLift, THIRRebindSlot, THIRStoragePlacement, Form, PrintForm,
     PtrSlotKind, TruthinessMode, THIRArgTemp, THIRTempRead, THIRInlineTemp, BOUND_SOURCE_READ,
     THIRLent, THIRAssert, THIRAssign, THIRBinOp, THIRChainedCompareStmtExpr,
     THIRDynCast, THIREvalThen,
@@ -54,7 +54,7 @@ from .nodes import (deref_hops_cpp, SlotFill, SlotLift, THIRRebindSlot, THIRStor
     THIREnumWrap, THIRErrorReturnBind, THIRErrorReturnDiscard,
     THIRErrorReturnUnwrap, THIRExpr, THIRExprStmt, THIRFieldAccess,
     THIRConsumingIter, THIRCopy, THIRForEach, THIRNode, THIRForIterProto,
-    THIRForRange, THIRFormConvert, THIRFString, THIRFunction, THIRIf,
+    THIRForRange, THIRFormConvert, THIRUnionConvert, THIRFString, THIRFunction, THIRIf,
     THIRIdentity, THIRIfExpr, THIRIsNone, THIRSlotEmplace, THIRValueSelect,
     THIRRootSlot,
     THIRMembership, THIRStrMembership, THIRTupleMembership, THIRIsinstance,
@@ -807,20 +807,14 @@ def _emit_call(e: THIRCall, state: _EmitState) -> str:
 
 def _emit_union_arg_lift(e: THIRUnionArgLift, state: _EmitState) -> str:
     # The temp-free pointer-variant arms: the monostate member for a None
-    # literal, the address-of lift for a member-typed name (deref prepends the
-    # pointer-local/receiver `(*...)`), and the const conversion for an
-    # already-union name into a deep-const slot (const_wrap, whose spelling
-    # lowering picked from the source's binding). variant_cpp was fixed at
-    # lowering (const-pointee spelling for a deep-const slot).
+    # literal and the address-of lift for a member-typed name (deref prepends
+    # the pointer-local/receiver `(*...)`). variant_cpp was fixed at lowering
+    # (const-pointee spelling for a deep-const slot).
     if e.value is None:
         return f"{e.variant_cpp}{{std::monostate{{}}}}"
     inner = _emit_expr(e.value, state)
     if e.deref:
         inner = f"(*{inner})"
-    if e.const_wrap == "storage":
-        return f"::tpy::to_const_ptr_variant({inner})"
-    if e.const_wrap:
-        return f"{inner}.as_const()"
     return f"{e.variant_cpp}{{&({inner})}}"
 
 
@@ -1280,6 +1274,57 @@ def _emit_str_slice(e: THIRStrSlice, state: _EmitState) -> str:
     return expand_cpp_template(e.cpp_template, _emit_expr(e.receiver, state), slice_arg)
 
 
+def _union_plan_cpp(t: UnionType, steps: 'tuple[UnionStep, ...]') -> str:
+    """The `::tpy::uc` plan spelling of `steps` over union `t`'s members: a
+    uniform plan (`ref_all`, ...) where every alternative takes one op and
+    none is a monostate, else one step per alternative."""
+    ops = {st.value for st in steps}
+    if len(ops) == 1 and not any(is_void_like_type(m) for m in t.members):
+        return f"::tpy::uc::{ops.pop()}_all"
+    return ("::tpy::uc::steps<"
+            + ", ".join(f"::tpy::uc::{st.value}<{i}>"
+                        for i, st in enumerate(steps)) + ">")
+
+
+def _union_convert_target_cpp(t: UnionType, form: Form, is_const: bool) -> str:
+    """The holder a union conversion builds: the pointer variant (its
+    const-pointee spelling for a read borrow) or the storage union. Spelled
+    fully qualified: it is the one type a body spells at a conversion, and
+    a parameter or local of the body may carry a member's name."""
+    with qualify_shadowed_nominals(scalars=True):
+        if form is Form.BORROW:
+            return (t.to_cpp_const_ptr_variant() if is_const
+                    else t.to_cpp_ptr_variant())
+        return t.to_cpp()
+
+
+def _union_convert_cpp(t: UnionType, form: Form, is_const: bool,
+                       holder: UnionType, steps: 'tuple[UnionStep, ...]',
+                       operand: str) -> str:
+    """`::tpy::union_convert<Target, Plan>(operand)`: the one render of a
+    union conversion, its steps indexing the source's `holder`."""
+    target = _union_convert_target_cpp(t, form, is_const)
+    return (f"::tpy::union_convert<{target}, "
+            f"{_union_plan_cpp(holder, steps)}>({operand})")
+
+
+def _slot_lift_cpp(lift: 'THIRUnionSlotLift | None', slot: str) -> str:
+    """A pointer-variant local's borrow of its storage slot `slot`."""
+    if lift is None:
+        raise THIRCodeGenError("a union slot local carries no slot lift")
+    t = unwrap_qualifiers(lift.target)
+    return _union_convert_cpp(t, Form.BORROW, lift.is_const, t, lift.steps,
+                              slot)
+
+
+def _emit_union_convert(e: THIRUnionConvert, state: _EmitState) -> str:
+    # The steps index the source's holder, whose alternatives a narrowed
+    # read keeps beyond the target's.
+    return _union_convert_cpp(unwrap_qualifiers(e.result_type), e.form,
+                              e.is_const, e.holder, e.steps,
+                              _emit_expr(e.value, state))
+
+
 def _emit_form_convert(e: THIRFormConvert, state: _EmitState) -> str:
     # Form lifts in both directions. optional_to_ptr's const overload is
     # auto-selected by the optional's own const-ness, so is_const here is
@@ -1308,12 +1353,6 @@ def _emit_form_convert(e: THIRFormConvert, state: _EmitState) -> str:
         # F1 Optional[ref] read: `std::optional<T>` lvalue -> `T*`.
         if isinstance(t, OptionalType):
             return f"::tpy::optional_to_ptr({inner})"
-        # F4 U2: a storage `std::variant<A, B>` lvalue (a union field) lifts to
-        # the pointer variant; the const helper aliases const pointees (a
-        # readonly receiver).
-        if isinstance(t, UnionType):
-            helper = "to_const_ptr_variant" if e.is_const else "to_ptr_variant"
-            return f"::tpy::{helper}({inner})"
         # An owned str / bytes buffer -> its family's view (the parameter
         # form a concrete str / bytes parameter takes).
         if has_view_param_form(t):
@@ -1350,12 +1389,6 @@ def _emit_form_convert(e: THIRFormConvert, state: _EmitState) -> str:
                 return f"::tpy::{helper}<{t.to_cpp()}>({inner})"
             helper = "ptr_to_optional_move" if e.move else "ptr_to_optional"
             return f"::tpy::{helper}({inner})"
-        # F4 U2: a borrow pointer-variant into a storage `std::variant<A, B>`
-        # slot (a union field write) copies the active member out, or moves
-        # it out of pointees the source owns at its last use.
-        if isinstance(t, UnionType):
-            helper = "to_value_variant_move" if e.move else "to_value_variant"
-            return f"::tpy::{helper}<{t.to_cpp()}>({inner})"
         # S1/S6 str+bytes slices: a view-form source (string_view / span) into
         # an owned storage sink (decl init / return) copies via the family's
         # owned constructor -- `std::string(x)` / `::tpy::Bytes(x)` -- the
@@ -1638,12 +1671,12 @@ def _fresh_write_parts(stmt: 'THIRAssign', state: '_EmitState') -> list[str]:
         # Declared at the write, in the write's own block.
         n = state.assert_local_slot() or state.next_slot()
         return [f"{stmt.slot_cpp} __slot_{n} = {value_cpp}",
-                f"{name} = ::tpy::to_ptr_variant(__slot_{n})"]
+                f"{name} = {_slot_lift_cpp(stmt.slot_lift, f'__slot_{n}')}"]
     slot = _own_slot(state, stmt.own_slot)
     if stmt.fill is SlotFill.EMPLACE:
         assert stmt.relift is SlotLift.VARIANT
         return [f"{slot}.emplace({value_cpp})",
-                f"{name} = ::tpy::to_ptr_variant(*{slot})"]
+                f"{name} = {_slot_lift_cpp(stmt.slot_lift, f'*{slot}')}"]
     if stmt.relift is SlotLift.OPTIONAL:
         assert stmt.fill is SlotFill.ASSIGN
         return [f"{name} = ::tpy::optional_to_ptr({slot} = {value_cpp})"]
@@ -1888,6 +1921,8 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
         return _emit_str_slice(e, state)
     if isinstance(e, THIRFormConvert):
         return _emit_form_convert(e, state)
+    if isinstance(e, THIRUnionConvert):
+        return _emit_union_convert(e, state)
     if isinstance(e, THIRBinOp):
         return _emit_binop(e, state)
     if isinstance(e, THIRChainedCompareStmtExpr):
@@ -4488,7 +4523,7 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
             slot = (state.assert_local_slot() or state.next_slot())
             out.write(f"{indent}{stmt.val_cpp} __slot_{slot} = {init_cpp};\n")
             out.write(f"{indent}{stmt.cpp_type} {name} = "
-                      f"::tpy::to_ptr_variant(__slot_{slot});\n")
+                      f"{_slot_lift_cpp(stmt.slot_lift, f'__slot_{slot}')};\n")
         elif (stmt.kind is PtrSlotKind.DYN_PROTOCOL
               and stmt.branch_scope):
             # A block-local @dynamic local: the rebind's function-top slot,

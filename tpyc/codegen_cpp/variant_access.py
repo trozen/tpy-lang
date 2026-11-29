@@ -114,11 +114,8 @@ class VariantAccess:
             return inner if lvalue else f"({inner})"
         return f"std::get<{type_arg}>({self.variant_expr})"
 
-    # Boundary conversions (`::tpy::to_ptr_variant` / `to_const_ptr_variant`
-    # / `to_value_variant`) are not exposed here because every call site
-    # has different surrounding context (template arg for value form,
-    # mutability for ptr form). Keeping them open-coded at the call site
-    # has proven clearer than a partial-uniformity API.
+    # Boundary conversions between the forms are not exposed here: each is
+    # a `THIRUnionConvert` the lowering plans (`convert._union_plan`).
 
     # --- Internal ------------------------------------------------------
 

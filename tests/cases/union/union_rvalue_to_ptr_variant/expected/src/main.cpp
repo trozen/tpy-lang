@@ -41,13 +41,13 @@ void main() {
     ::tpyapp::main::greet(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog("Rex")))});
     ::tpyapp::main::greet(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat("Whiskers")))});
     Pen p = Pen(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog("Buddy")))});
-    ::tpy::Union<Cat*, Dog*> r = ::tpy::to_ptr_variant(p.pet);
+    ::tpy::Union<Cat*, Dog*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(p.pet);
     if (std::holds_alternative<Dog*>(r)) {
         auto& __r = *std::get<Dog*>(r);
         std::cout << __r.name << "\n" << ::tpy::check_signals;
     }
     p.set_pet(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat("Mittens")))});
-    ::tpy::Union<Cat*, Dog*> r2 = ::tpy::to_ptr_variant(p.pet);
+    ::tpy::Union<Cat*, Dog*> r2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(p.pet);
     if (std::holds_alternative<Cat*>(r2)) {
         auto& __r2 = *std::get<Cat*>(r2);
         std::cout << __r2.name << "\n" << ::tpy::check_signals;

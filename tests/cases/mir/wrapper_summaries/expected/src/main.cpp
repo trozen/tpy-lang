@@ -72,7 +72,7 @@ void mixed(const std::tuple<const Cell*, Cell*>& t) {
 int32_t pass_uni(::tpy::Union<P*, Q*> u, P& p) {
     ::tpyapp::main::write_uni(u);
     ::tpyapp::main::write_uni(::tpy::Union<P*, Q*>{&(p)});
-    return (::tpy::add_check<int32_t>(::tpyapp::main::read_uni(u.as_const()), ::tpyapp::main::read_uni(::tpy::Union<const P*, const Q*>{&(p)})));
+    return (::tpy::add_check<int32_t>(::tpyapp::main::read_uni(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::P*, const ::tpyapp::main::Q*>, ::tpy::uc::pass_all>(u)), ::tpyapp::main::read_uni(::tpy::Union<const P*, const Q*>{&(p)})));
 }
 
 // # caller: tuple literals lent in place, a record name in each record member
@@ -245,7 +245,7 @@ int32_t same_scalar(H& h) {
 // def same_union(u: H | P) -> int32:  # tpyc: mir(conflict /argument_alias/)
 //     return heldunion(u, u)  # tpyc: warning(/^argument 'u' contains 'u\.q', which 'heldunion' modifies through parameter 'b' while it still uses 'a'; pass a copy bound to a local \('v = copy\(u\)'\) or restructure so the call does not hand over both$/)
 int32_t same_union(::tpy::Union<H*, P*> u) {
-    return ::tpyapp::main::heldunion(u.as_const(), u);
+    return ::tpyapp::main::heldunion(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::H*, const ::tpyapp::main::P*>, ::tpy::uc::pass_all>(u), u);
 }
 
 // # aliasing caller: a named tuple passed twice; the written place is spelled through the member
@@ -341,8 +341,8 @@ int32_t fixed_uni(H& h) {
 //     v = copy(u)
 //     return heldunion(u, v)  # tpyc: ok
 int32_t fixed_union(::tpy::Union<const H*, const P*> u) {
-    ::tpy::Union<H, P> __slot_1 = ::tpy::to_value_variant<::tpy::Union<H, P>>(u);
-    ::tpy::Union<H*, P*> v = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<H, P> __slot_1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::H, ::tpyapp::main::P>, ::tpy::uc::deref_all>(u);
+    ::tpy::Union<H*, P*> v = ::tpy::union_convert<::tpy::Union<::tpyapp::main::H*, ::tpyapp::main::P*>, ::tpy::uc::ref_all>(__slot_1);
     return ::tpyapp::main::heldunion(u, v);
 }
 

@@ -174,7 +174,7 @@ from ...prescan import (
     match_is_none,
     scope_bound_names,
 )
-from ...typesys import (NONE, union_borrow_form, type_arg_cpp, contains_type_param, open_type_param,
+from ...typesys import (NONE, union_borrow_form, union_storage_cpp, type_arg_cpp, contains_type_param, open_type_param,
                         protocol_param_alternatives, type_alternatives)
 from ...typesys import (is_polymorphic_subclass_fact,
                         polymorphic_source_inner,
@@ -205,7 +205,7 @@ from ..reject import (
     stmt_reject_reason,
 )
 from ..scalar_leaves import record_owner, storage_leaf
-from ..nodes import (HoistDecl, SeatLifetime, declares_temporaries, THIRCall, THIRStubCallee, THIRStoragePlacement, THIRHoistedBinding,
+from ..nodes import (FORM_CONVERSIONS, HoistDecl, SeatLifetime, declares_temporaries, THIRCall, THIRStubCallee, THIRStoragePlacement, THIRHoistedBinding,
     builds_assigned_record,
     THIRCtorCall, THIRBorrowTupleLiteral, Form, OpenTSink, PrintForm,
     PtrSlotKind, SlotFill, SlotLift,
@@ -244,7 +244,7 @@ from .predicates import (for_consuming_shape, resolved_loop_elem_type,
     _container_enum_spell, _container_scalar_read, _dict_view_iterable_ok,
     _elif_link, _eligible_char, _dyn_proto_ptr,
     _eligible_enum, _eligible_ptr_union, _eligible_ptr_union_wide,
-    _eligible_wrapper_union, _ru_elem_ok, _union_storage_val_cpp,
+    _eligible_wrapper_union, _ru_elem_ok,
     _eligible_ptr_value, _eligible_scalar, _eligible_value_union,
     _wrapper_member_ctor_slot, _wrapper_member_literal_slot, _rvalue_ref_init,
     _select_node, _native_iter_value_slot, _own_record_tuple,
@@ -366,7 +366,7 @@ from .bindings import rebind_ptr_frame_field, rebind_ptr_frame_value
 from .convert import (as_member_object, land_paths, land_value,
     ElemRead, Plan, Refuse, borrowed_path_element_message, convert,
     converted, layout_tuple, local_slot, open_param_convert, spelled,
-    store_slot)
+    store_slot, union_slot_lift)
 from .expressions import (
     landed_value_at,
     _lower_into_dyn, forwarded, as_base_of_read,
@@ -3182,7 +3182,7 @@ def _error_return_value_bind(stmt, name: str, init: TpyExpr, er_fi, vtype,
     # the unwrap as the rvalue. Emit reads the slot off `rebind_slots`, so
     # the name must already be declared (its decl allocated the slot); the
     # ptr-variant union locals are excluded because their reseat goes
-    # through `to_ptr_variant`, not the bare slot address.
+    # through `union_convert` (ref), not the bare slot address.
     ptr_rebind = (lc.prior_binding(name).pointer and lc.prior_binding(name).rebind_slot
                   and name in declared
                   and union_borrow_form(
@@ -3759,7 +3759,7 @@ def _root_elem_read_is_pointer(src: THIRExpr, root: str) -> bool:
             return n.reads_raw_pointer
         if isinstance(n, (THIRSubscript, THIRFieldAccess)):
             n = n.receiver
-        elif isinstance(n, (THIRFormConvert, THIRNoneCheck)):
+        elif isinstance(n, (*FORM_CONVERSIONS, THIRNoneCheck)):
             n = n.value
         elif isinstance(n, THIRCoerce):
             n = n.expr
@@ -3850,7 +3850,7 @@ def _ptr_union_slot_kind(init: TpyExpr, ptr_u: 'UnionType',
                          ) -> 'PtrSlotKind | None':
     """Classify a ptr-variant union init/reseat source outside the bare-copy /
     field-lift slice: a concrete-MEMBER F1-record rvalue (UNION_RVALUE -- the
-    value-variant `__slot_N` + `to_ptr_variant` lift) or a concrete-member
+    value-variant `__slot_N` + `union_convert` (ref) lift) or a concrete-member
     lvalue NAME (UNION_ADDR -- `v{&(name)}`; a record NAME of a subclass of
     the base `member` sema landed it in counts, bound as that base). None
     for everything else (const-rooted sources, pointer-form names,
@@ -3920,7 +3920,7 @@ def _ptr_union_slot_kind(init: TpyExpr, ptr_u: 'UnionType',
                 return None
     if whole_union:
         # `copy(pet)` of a ptr-variant union NAME: the slot init is the
-        # to_value_variant deep copy (the copy-special ptr-variant arm),
+        # union_convert (deref) deep copy (the copy-special ptr-variant arm),
         # feeding the same value-variant `__slot_N` + lift as any rvalue.
         csrc = copy_call_arg(init, analyzer)
         if (isinstance(csrc, TpyName)
@@ -9318,7 +9318,10 @@ def _decl_ptr_variant_slot(stmt, vtype, rec, scope, loc):
         init=u_slot_init,
         cpp_type=(ptr_u.to_cpp_const_ptr_variant() if rec.const
                   else ptr_u.to_cpp_ptr_variant()),
-        val_cpp=_union_storage_val_cpp(ptr_u), loc=loc)
+        val_cpp=union_storage_cpp(ptr_u),
+        slot_lift=(union_slot_lift(ptr_u, loc, const=rec.const)
+                   if slot_kind is PtrSlotKind.UNION_RVALUE else None),
+        loc=loc)
 
 
 def _decl_storage_call_tuple(stmt, vtype, rec, scope, loc):
@@ -9798,7 +9801,7 @@ def _fresh_pointer_write(stmt: 'TpyVarDecl | BindingSource',
     fill = slot_fill(held_t, _rebind_storage(stmt, stmt.name, lc))
     _witness("reseat.fresh")
     if isinstance(held_t, UnionType):
-        relift, slot_cpp = SlotLift.VARIANT, _union_storage_val_cpp(held_t)
+        relift, slot_cpp = SlotLift.VARIANT, union_storage_cpp(held_t)
         value = plan.expr
     else:
         relift = (SlotLift.OPTIONAL if isinstance(held_t, OptionalType)
@@ -9814,6 +9817,8 @@ def _fresh_pointer_write(stmt: 'TpyVarDecl | BindingSource',
                         else RebindStorage.OWN),
         slot_cpp=slot_cpp, fill=fill, relift=relift,
         inline_slot=relift is SlotLift.VARIANT and not rec.rebind_slot,
+        slot_lift=(union_slot_lift(held_t, loc, const=rec.const)
+                   if relift is SlotLift.VARIANT else None),
         loc=loc)
 
 
@@ -11771,7 +11776,7 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                 _witness("setitem.value_tuple_literal")
             elif _eligible_ptr_union(eu, analyzer) is not None:
                 # Value-variant union element: a same-union borrow NAME lifts
-                # via `::tpy::to_value_variant<...>` (copy); a NARROWED member
+                # via `::tpy::union_convert<..., deref_all>` (copy); a NARROWED member
                 # name is already the concrete alternative and constructs the
                 # element directly (bare -- the lift would be ill-formed).
                 v = stmt.value
@@ -11792,8 +11797,8 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                     if bt != eu:
                         note_detail("setitem.union_value_shape")
                         raise ThirUnsupported(stmt_reject_reason(stmt))
-                    value = THIRFormConvert(result_type=eu, value=lowered,
-                                            form=Form.STORAGE, loc=loc)
+                    value = converted(lowered, store_slot(eu, analyzer),
+                                      analyzer).expr
                 _witness("setitem.borrow_lift")
             elif record_like(eu, analyzer):
                 # F1-record element/value slot, the checked `__setitem__`

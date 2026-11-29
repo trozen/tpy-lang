@@ -22,7 +22,7 @@ namespace tpyapp::main {
 //         print(w[-1])      # -1 -> last element (20), proves negative-index normalization
 void main() {
     ::tpy::Union<::tpy::BigInt, std::vector<::tpy::BigInt>> __slot_1 = ::tpyapp::main::get_list();
-    ::tpy::Union<::tpy::BigInt*, std::vector<::tpy::BigInt>*> w = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<::tpy::BigInt*, std::vector<::tpy::BigInt>*> w = ::tpy::union_convert<::tpy::Union<::tpy::BigInt*, ::std::vector<::tpy::BigInt>*>, ::tpy::uc::ref_all>(__slot_1);
     if (std::holds_alternative<std::vector<::tpy::BigInt>*>(w)) {
         auto& __w = *std::get<std::vector<::tpy::BigInt>*>(w);
         {

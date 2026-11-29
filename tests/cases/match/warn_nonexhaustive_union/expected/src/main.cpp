@@ -31,8 +31,8 @@ std::string describe(::tpy::Union<const Bird*, const Cat*, const Dog*> a) {
 //     print(describe(d))
 void main() {
     ::tpy::Union<Bird, Cat, Dog> __slot_1 = Dog("Rex");
-    ::tpy::Union<Bird*, Cat*, Dog*> d = ::tpy::to_ptr_variant(__slot_1);
-    std::cout << ::tpyapp::main::describe(d.as_const()) << "\n" << ::tpy::check_signals;
+    ::tpy::Union<Bird*, Cat*, Dog*> d = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Bird*, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
+    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d)) << "\n" << ::tpy::check_signals;
 }
 
 // # warning: non-exhaustive match on union (missing member)

@@ -58,13 +58,13 @@ void process(::tpy::Union<std::monostate, const Dog*, const int32_t*> v) {
 //     process(None)
 void main() {
     ::tpy::Union<std::monostate, Dog, int32_t> __slot_1 = 42;
-    ::tpy::Union<std::monostate, Dog*, int32_t*> a = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<std::monostate, Dog*, int32_t*> a = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Dog*, ::std::int32_t*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_1);
     ::tpy::Union<std::monostate, Dog, int32_t> __slot_2 = Dog("Rex");
-    ::tpy::Union<std::monostate, Dog*, int32_t*> b = ::tpy::to_ptr_variant(__slot_2);
+    ::tpy::Union<std::monostate, Dog*, int32_t*> b = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Dog*, ::std::int32_t*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_2);
     ::tpy::Union<std::monostate, Dog*, int32_t*> c = std::monostate{};
-    std::cout << ::tpyapp::main::describe(a.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(b.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(c.as_const()) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::Dog*, const ::std::int32_t*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(a)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::Dog*, const ::std::int32_t*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(b)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::Dog*, const ::std::int32_t*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(c)) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::process(::tpy::Union<std::monostate, const Dog*, const int32_t*>{&(::tpy::as_mut_lvalue(1))});
     ::tpyapp::main::process(::tpy::Union<std::monostate, const Dog*, const int32_t*>{&(::tpy::as_mut_lvalue(Dog("Buddy")))});
     ::tpyapp::main::process(::tpy::Union<std::monostate, const Dog*, const int32_t*>{std::monostate{}});

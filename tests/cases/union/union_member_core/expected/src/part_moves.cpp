@@ -83,7 +83,7 @@ void captured_narrowed(int32_t k) {
 //         print("moves-captured-rec", len(u.xs))
 void captured_narrowed_rec(int32_t k) {
     ::tpy::Union<A, int32_t> __slot_1 = A(k);
-    ::tpy::Union<A*, int32_t*> u = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<A*, int32_t*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_moves::A*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     auto inner = [&u]() -> ::tpy::Union<A, int32_t> {
         if (std::holds_alternative<A*>(u)) {
             auto& __u = *std::get<A*>(u);
@@ -93,7 +93,7 @@ void captured_narrowed_rec(int32_t k) {
         return 0;
     };
     ::tpy::Union<A, int32_t> __slot_2 = inner();
-    ::tpy::Union<A*, int32_t*> r = ::tpy::to_ptr_variant(__slot_2);
+    ::tpy::Union<A*, int32_t*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::part_moves::A*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_2);
     if (std::holds_alternative<A*>(r)) {
         auto& __r = *std::get<A*>(r);
         std::cout << "moves-captured-rec" << " " << ::tpy::__len__(__r.xs) << "\n" << ::tpy::check_signals;
@@ -149,7 +149,7 @@ void captured_narrowed_rec(int32_t k) {
 //     return 0
 ::tpy::Union<A, int32_t> narrowed_finally_rec(int32_t k) {
     ::tpy::Union<A, std::string> __slot_1 = A(k);
-    ::tpy::Union<A*, std::string*> u = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<A*, std::string*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_moves::A*, ::std::string*>, ::tpy::uc::ref_all>(__slot_1);
     if (true) {
         auto& __u = *std::get<A*>(u);
         {
@@ -391,7 +391,7 @@ void main() {
     }
     ::tpyapp::part_moves::captured_narrowed_rec(2);
     ::tpy::Union<A, int32_t> __slot_1 = ::tpyapp::part_moves::narrowed_finally_rec(5);
-    ::tpy::Union<A*, int32_t*> nfr = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<A*, int32_t*> nfr = ::tpy::union_convert<::tpy::Union<::tpyapp::part_moves::A*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     if (std::holds_alternative<A*>(nfr)) {
         auto& __nfr = *std::get<A*>(nfr);
         std::cout << "moves-narrowed-finally-rec" << " " << ::tpy::__getitem__(__nfr.xs, 0) << "\n" << ::tpy::check_signals;
@@ -413,9 +413,9 @@ void main() {
     ab.n = 7;
     std::cout << "moves-mixed-rec" << " " << ::tpy::__len__(a.xs) << " " << b.n << "\n" << ::tpy::check_signals;
     auto __tup_3 = ::tpyapp::part_moves::rec_closure(3);
-    ::tpy::Union<A*, int32_t*> c = ::tpy::to_ptr_variant(std::get<0>(__tup_3));
+    ::tpy::Union<A*, int32_t*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::part_moves::A*, ::std::int32_t*>, ::tpy::uc::ref_all>(std::get<0>(__tup_3));
     int32_t n = std::get<1>(__tup_3);
-    ::tpyapp::part_moves::show("moves-closure", c.as_const(), n);
+    ::tpyapp::part_moves::show("moves-closure", ::tpy::union_convert<::tpy::Union<const ::tpyapp::part_moves::A*, const ::std::int32_t*>, ::tpy::uc::pass_all>(c), n);
     auto __tup_4 = ::tpyapp::part_moves::rec_closure_twin(3);
     auto&& c2 = std::move(std::get<0>(__tup_4));
     int32_t n2 = std::get<1>(__tup_4);
@@ -425,9 +425,9 @@ void main() {
     int32_t fk2 = std::get<1>(__tup_5);
     std::cout << "moves-finally" << " " << f2 << " " << fk2 << "\n" << ::tpy::check_signals;
     auto __tup_6 = ::tpyapp::part_moves::rec_copied(8);
-    ::tpy::Union<A*, int32_t*> p = ::tpy::to_ptr_variant(std::get<0>(__tup_6));
+    ::tpy::Union<A*, int32_t*> p = ::tpy::union_convert<::tpy::Union<::tpyapp::part_moves::A*, ::std::int32_t*>, ::tpy::uc::ref_all>(std::get<0>(__tup_6));
     int32_t pk = std::get<1>(__tup_6);
-    ::tpyapp::part_moves::show("moves-copy", p.as_const(), pk);
+    ::tpyapp::part_moves::show("moves-copy", ::tpy::union_convert<::tpy::Union<const ::tpyapp::part_moves::A*, const ::std::int32_t*>, ::tpy::uc::pass_all>(p), pk);
     auto __tup_7 = ::tpyapp::part_moves::rec_copied_twin(8);
     auto&& p2 = std::move(std::get<0>(__tup_7));
     int32_t pk2 = std::get<1>(__tup_7);

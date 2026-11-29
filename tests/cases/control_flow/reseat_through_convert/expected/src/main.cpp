@@ -507,9 +507,9 @@ void main() {
         __after_try_2:;
     }
     U u = U();
-    ::tpyapp::main::union_member(u, ::tpy::to_ptr_variant(::tpy::__getitem__(u.xs, 0)), 0);
-    ::tpyapp::main::union_member(u, ::tpy::to_ptr_variant(::tpy::__getitem__(u.xs, 0)), 1);
-    ::tpyapp::main::union_member(u, ::tpy::to_ptr_variant(::tpy::__getitem__(u.xs, 0)), 2);
+    ::tpyapp::main::union_member(u, ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(::tpy::__getitem__(u.xs, 0)), 0);
+    ::tpyapp::main::union_member(u, ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(::tpy::__getitem__(u.xs, 0)), 1);
+    ::tpyapp::main::union_member(u, ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(::tpy::__getitem__(u.xs, 0)), 2);
     ::tpyapp::main::der_call(::tpy::as_mut_lvalue(H()));
     ::tpyapp::main::dunder_self(::tpy::as_mut_lvalue(S(1)), 0);
     ::tpyapp::main::dunder_self(::tpy::as_mut_lvalue(S(2)), 1);

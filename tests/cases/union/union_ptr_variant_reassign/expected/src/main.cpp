@@ -26,27 +26,27 @@ namespace tpyapp::main {
 //         print(pet.name)
 void main() {
     ::tpy::Union<Cat, Dog> __slot_1 = Dog("Rex");
-    ::tpy::Union<Cat*, Dog*> pet = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<Cat*, Dog*> pet = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
     if (true) {
         auto& __pet = *std::get<Dog*>(pet);
         std::cout << __pet.name << "\n" << ::tpy::check_signals;
     }
     std::optional<::tpy::Union<Cat, Dog>> __slot_2;
     __slot_2.emplace(Cat("Whiskers"));
-    pet = ::tpy::to_ptr_variant(*__slot_2);
+    pet = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(*__slot_2);
     if (std::holds_alternative<Cat*>(pet)) {
         auto& __pet = *std::get<Cat*>(pet);
         std::cout << __pet.name << "\n" << ::tpy::check_signals;
     }
     std::optional<::tpy::Union<Cat, Dog>> __slot_3;
     __slot_3.emplace(Dog("Buddy"));
-    pet = ::tpy::to_ptr_variant(*__slot_3);
+    pet = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(*__slot_3);
     if (std::holds_alternative<Dog*>(pet)) {
         auto& __pet = *std::get<Dog*>(pet);
         std::cout << __pet.name << "\n" << ::tpy::check_signals;
     }
     ::tpy::Union<Cat, Dog> __slot_4 = Cat("Luna");
-    ::tpy::Union<Cat*, Dog*> other = ::tpy::to_ptr_variant(__slot_4);
+    ::tpy::Union<Cat*, Dog*> other = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_4);
     pet = other;
     if (std::holds_alternative<Cat*>(pet)) {
         auto& __pet = *std::get<Cat*>(pet);

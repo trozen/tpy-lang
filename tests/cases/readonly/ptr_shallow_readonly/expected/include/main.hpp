@@ -1395,7 +1395,7 @@ inline void UH::bump_match() const {
 //     if isinstance(u, A):
 //         u.n += 100  # tpyc: ok
 inline void UH::bump_local() const {
-    ::tpy::Union<A*, Leaf*> u = ::tpy::to_ptr_variant(::tpy::none_attr(this->p, "u").u);
+    ::tpy::Union<A*, Leaf*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::Leaf*>, ::tpy::uc::ref_all>(::tpy::none_attr(this->p, "u").u);
     if (std::holds_alternative<A*>(u)) {
         auto& __u = *std::get<A*>(u);
         __u.n = ::tpy::add_check<int32_t>(__u.n, 100);

@@ -52,13 +52,13 @@ std::string read_name(::tpy::Union<const Cat*, const Dog*> pet) {
 //     print(read_name(d))
 void test() {
     ::tpy::Union<Cat, Dog> __slot_1 = Cat("Whiskers");
-    ::tpy::Union<Cat*, Dog*> c = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<Cat*, Dog*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpy::Union<Cat, Dog> __slot_2 = Dog("Rex");
-    ::tpy::Union<Cat*, Dog*> d = ::tpy::to_ptr_variant(__slot_2);
+    ::tpy::Union<Cat*, Dog*> d = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
     ::tpyapp::main::rename(c, "Fluffy");
     ::tpyapp::main::rename(d, "Buddy");
-    std::cout << ::tpyapp::main::read_name(c.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::read_name(d.as_const()) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::read_name(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::read_name(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d)) << "\n" << ::tpy::check_signals;
 }
 
 // test()

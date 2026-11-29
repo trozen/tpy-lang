@@ -266,6 +266,6 @@ inline Dog::Dog(int32_t lives) : lives(lives) {}
 
 // def __init__(self, pet: Cat | Dog) -> None:
 //     self.pet = pet  # tpyc: warning(/copies Cat \| Dog into field/)
-inline Holder::Holder(::tpy::Union<const Cat*, const Dog*> pet) : pet(::tpy::to_value_variant<::tpy::Union<Cat, Dog>>(pet)) {}
+inline Holder::Holder(::tpy::Union<const Cat*, const Dog*> pet) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet)) {}
 void __tpy_init();
 } // namespace tpyapp::main

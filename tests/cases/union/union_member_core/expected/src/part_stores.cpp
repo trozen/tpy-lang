@@ -71,10 +71,10 @@ RBase with_twin() {
 //         print("with", len(r.items), len(t.items))
 void main() {
     Holder h = Holder(Sub(1), 2, "a");
-    ::tpy::Union<Base*, int32_t*> u0 = ::tpy::to_ptr_variant(h.u);
+    ::tpy::Union<Base*, int32_t*> u0 = ::tpy::union_convert<::tpy::Union<::tpyapp::part_stores::Base*, ::std::int32_t*>, ::tpy::uc::ref_all>(h.u);
     std::cout << "init" << " " << ::tpy::print_bool(std::holds_alternative<Base*>(u0)) << "\n" << ::tpy::check_signals;
     h.set(Sub(3), 5, "bb");
-    ::tpy::Union<Base*, int32_t*> u = ::tpy::to_ptr_variant(h.u);
+    ::tpy::Union<Base*, int32_t*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_stores::Base*, ::std::int32_t*>, ::tpy::uc::ref_all>(h.u);
     if (std::holds_alternative<Base*>(u)) {
         auto& __u = *std::get<Base*>(u);
         std::cout << "set" << " " << __u.n << "\n" << ::tpy::check_signals;
@@ -83,7 +83,7 @@ void main() {
     ht.set(Sub(3), 5, "bb");
     std::cout << "set-twin" << " " << ht.u.n << " " << ht.w << " " << ht.s << "\n" << ::tpy::check_signals;
     ::tpy::Union<RBase, int32_t> __slot_1 = ::tpyapp::part_stores::with_union();
-    ::tpy::Union<RBase*, int32_t*> r = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<RBase*, int32_t*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::part_stores::RBase*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     RBase t = ::tpyapp::part_stores::with_twin();
     if (std::holds_alternative<RBase*>(r)) {
         auto& __r = *std::get<RBase*>(r);

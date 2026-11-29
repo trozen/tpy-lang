@@ -171,7 +171,7 @@ void main() {
     ::tpy::ordered_map<std::string, std::optional<::tpy::BigInt>> d2 = ::tpy::ordered_map<std::string, std::optional<::tpy::BigInt>>({{"x", 42}, {"y", std::nullopt}});
     std::vector<::tpy::Union<::tpy::BigInt, std::string>> lst = {::tpy::BigInt(1), static_cast<std::string>("hello"), ::tpy::BigInt(2), static_cast<std::string>("world")};
     ::tpy::ordered_map<std::string, ::tpy::Union<Cat, Dog>> pets = ::tpy::ordered_map<std::string, ::tpy::Union<Cat, Dog>>({{"rex", Dog("Rex")}, {"whiskers", Cat("Whiskers")}});
-    ::tpy::Union<Cat*, Dog*> pet = ::tpy::to_ptr_variant(::tpy::__getitem__(pets, "rex"));
+    ::tpy::Union<Cat*, Dog*> pet = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(::tpy::__getitem__(pets, "rex"));
     if (std::holds_alternative<Dog*>(pet)) {
         auto& __pet = *std::get<Dog*>(pet);
         std::cout << __pet.name << "\n" << ::tpy::check_signals;
@@ -218,13 +218,13 @@ void main() {
         }
     }
     ::tpy::ordered_map<std::string, ::tpy::Union<std::vector<::tpy::BigInt>, std::string>> d5 = ::tpy::ordered_map<std::string, ::tpy::Union<std::vector<::tpy::BigInt>, std::string>>({{"nums", std::vector<::tpy::BigInt>{1, 2, 3}}, {"label", static_cast<std::string>("test")}});
-    ::tpy::Union<std::vector<::tpy::BigInt>*, std::string*> v3 = ::tpy::to_ptr_variant(::tpy::__getitem__(d5, "label"));
+    ::tpy::Union<std::vector<::tpy::BigInt>*, std::string*> v3 = ::tpy::union_convert<::tpy::Union<::std::vector<::tpy::BigInt>*, ::std::string*>, ::tpy::uc::ref_all>(::tpy::__getitem__(d5, "label"));
     if (std::holds_alternative<std::string*>(v3)) {
         auto& __v3 = *std::get<std::string*>(v3);
         std::cout << ::tpy::__str__(__v3) << "\n" << ::tpy::check_signals;
     }
     std::vector<::tpy::Union<std::vector<int32_t>, std::string>> mixed = {std::vector<int32_t>{10, 20}, static_cast<std::string>("hi")};
-    ::tpy::Union<std::vector<int32_t>*, std::string*> v4 = ::tpy::to_ptr_variant(::tpy::__getitem__(mixed, 1));
+    ::tpy::Union<std::vector<int32_t>*, std::string*> v4 = ::tpy::union_convert<::tpy::Union<::std::vector<::std::int32_t>*, ::std::string*>, ::tpy::uc::ref_all>(::tpy::__getitem__(mixed, 1));
     if (std::holds_alternative<std::string*>(v4)) {
         auto& __v4 = *std::get<std::string*>(v4);
         std::cout << ::tpy::__str__(__v4) << "\n" << ::tpy::check_signals;

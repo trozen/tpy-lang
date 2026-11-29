@@ -554,7 +554,7 @@ class _ViewTemplateFormatter:
         elem = template_type_arg_cpp(args[0], identity=False, storage=True,
                                      const_readonly=True,
                                      render=lambda a: a.to_cpp())
-        return f"{self.cpp_name}<{elem}>"
+        return _spell_std(f"{self.cpp_name}<{elem}>")
 
 
 def _latch_declared_native_flags(td: TypeDef, record: object) -> None:
@@ -1438,6 +1438,11 @@ def is_value_text_enum_type(t: "TpyType") -> bool:
     return info is not None and info.str_is_value
 
 
+def _spell_std(cpp: str) -> str:
+    from tpyc.typesys import spell_std
+    return spell_std(cpp)
+
+
 # --- Population -----------------------------------------------------------
 
 def _populate() -> None:
@@ -1451,7 +1456,14 @@ def _populate() -> None:
     # renders as int{bits}_t / uint{bits}_t derived from int_traits.
     def _int_cpp(bits: int, signed: bool):
         name = f"int{bits}_t" if signed else f"uint{bits}_t"
-        return lambda args: name
+
+        def fmt(args) -> str:
+            # A spelling that must survive any name in scope: a C++
+            # parameter or local may be named `int32_t` too.
+            from tpyc.typesys import qualifying_std_scalars
+            return (_spell_std(f"std::{name}") if qualifying_std_scalars()
+                    else name)
+        return fmt
 
     for bits in (8, 16, 32, 64):
         for signed in (True, False):
@@ -1520,8 +1532,8 @@ def _populate() -> None:
 
     register(TypeDef(
         "builtins.str", TC.STR, cpp_default_init=_INERT, is_value_type=True, boundary_marshal=True,
-        cpp_formatter=lambda args: "std::string",
-        param_cpp_formatter=lambda args: "std::string_view",
+        cpp_formatter=lambda args: _spell_std("std::string"),
+        param_cpp_formatter=lambda args: _spell_std("std::string_view"),
         param_passing=ParamPassing.VIEW,
         is_expensive_copy=True, param_needs_copy_for_reassign=True,
         owned_leaf=True, primitive_ops=True, copy_may_raise=True, zero_value="",
@@ -1539,8 +1551,8 @@ def _populate() -> None:
     register(TypeDef(
         "tpy.StrView", TC.STR, cpp_default_init=_INERT, is_value_type=True,
         is_send=False, is_sync=True,
-        cpp_formatter=lambda args: "std::string_view",
-        param_cpp_formatter=lambda args: "std::string_view",
+        cpp_formatter=lambda args: _spell_std("std::string_view"),
+        param_cpp_formatter=lambda args: _spell_std("std::string_view"),
         element_of=_char_elem,
     ))
 
@@ -1610,7 +1622,7 @@ def _populate() -> None:
         subscript_borrows=True,
         is_send=lambda args: args[0].is_send(),
         is_sync=False,
-        cpp_formatter=lambda args: f"std::vector<{args[0].to_cpp()}>",
+        cpp_formatter=lambda args: _spell_std(f"std::vector<{args[0].to_cpp()}>"),
     ))
 
     # dict[K, V]: send requires BOTH key and value Send; sync always False
@@ -1657,7 +1669,7 @@ def _populate() -> None:
         from tpyc.typesys import template_args_cpp
         args_cpp = template_args_cpp("Array", get_type_def("tpy.Array"), args,
                                      lambda a: a.to_cpp())
-        return f"std::array<{args_cpp}>"
+        return _spell_std(f"std::array<{args_cpp}>")
 
     register(TypeDef(
         "tpy.Array", TC.ARRAY,

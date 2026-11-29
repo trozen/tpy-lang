@@ -381,15 +381,15 @@ void pointers() {
     orr = ::tpy::optional_to_ptr(__slot_2 = ::tpyapp::main::maybe_r(5));
     ::tpyapp::main::show("optional record", g2);
     ::tpy::Union<R, int32_t> __slot_3 = ::tpyapp::main::pick(2);
-    ::tpy::Union<R*, int32_t*> u = ::tpy::to_ptr_variant(__slot_3);
-    auto g3 = ::tpyapp::main::gen_text(u.as_const());
+    ::tpy::Union<R*, int32_t*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::main::R*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_3);
+    auto g3 = ::tpyapp::main::gen_text(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::R*, const ::std::int32_t*>, ::tpy::uc::pass_all>(u));
     if (std::holds_alternative<R*>(u)) {
         auto& __u = *std::get<R*>(u);
         __u.n = 8;
     }
     std::optional<::tpy::Union<R, int32_t>> __slot_4;
     __slot_4.emplace(::tpyapp::main::pick(-3));
-    u = ::tpy::to_ptr_variant(*__slot_4);
+    u = ::tpy::union_convert<::tpy::Union<::tpyapp::main::R*, ::std::int32_t*>, ::tpy::uc::ref_all>(*__slot_4);
     ::tpyapp::main::show("union", g3);
 }
 
@@ -695,7 +695,7 @@ __gen_relay relay() {
         __sub_7 = nullptr;
         std::cout << "async optional record" << " " << __await_lift_7 << "\n" << ::tpy::check_signals;
         u.emplace(::tpyapp::main::pick(2));
-        c7 = ::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::main::coro_text(::tpy::to_const_ptr_variant((*u))));
+        c7 = ::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::main::coro_text(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::R*, const ::std::int32_t*>, ::tpy::uc::ref_all>((*u))));
         if (std::holds_alternative<R>((*u))) {
             auto& __u = std::get<R>((*u));
             __u.n = 8;

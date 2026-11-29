@@ -78,12 +78,12 @@ inline Cat::Cat(std::string_view name) : name(name) {}
 
 // def __init__(self, pet: Dog | Cat) -> None:
 //     self.pet = pet  # tpyc: warning(/copies/)
-inline Pen::Pen(::tpy::Union<const Cat*, const Dog*> pet) : pet(::tpy::to_value_variant<::tpy::Union<Cat, Dog>>(pet)) {}
+inline Pen::Pen(::tpy::Union<const Cat*, const Dog*> pet) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet)) {}
 
 // def set_pet(self, pet: Dog | Cat) -> None:
 //     self.pet = pet  # tpyc: warning(/copies/)
 inline void Pen::set_pet(::tpy::Union<const Cat*, const Dog*> pet) {
-    this->pet = ::tpy::to_value_variant<::tpy::Union<Cat, Dog>>(pet);
+    this->pet = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet);
 }
 void __tpy_init();
 } // namespace tpyapp::main

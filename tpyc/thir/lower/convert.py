@@ -19,7 +19,7 @@ Copy warnings are sema's; the conversion emits none. A refusal is a
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import Callable, Iterable
+from typing import Callable, Iterable, NoReturn
 from enum import Enum, auto
 
 from ...sema.alias_rebind import (bare_tuple, is_reference_leaf, leaves_at,
@@ -28,7 +28,8 @@ from ...sema.context import ElemPath, paths_overlap
 from ...sema.dyn_erasure import dyn_forward_ok
 from ...sema.landings import landing_exempt, renders_as, union_members
 from ...codegen_cpp.int_literals import render_int_literal_value
-from ...type_def_registry import is_big_int_type, is_fixed_int_type
+from ...type_def_registry import (is_big_int_type, is_fixed_int_type,
+                                  record_info_of)
 from ...sema.own_copy import contains_reference_type
 from ...type_def_registry import has_view_param_form, owned_from_view_explicit
 from ...typesys import (union_borrow_form,
@@ -59,6 +60,8 @@ from ...typesys import (union_borrow_form,
     TupleType,
     TypeParamRef,
     UnionType,
+    is_void_like_type,
+    unwrap_qualifiers,
     unwrap_own,
     unwrap_readonly,
     unwrap_ref_type,
@@ -80,6 +83,9 @@ from ..nodes import (
     THIROptionalPtrArg,
     THIROptViewArg,
     THIRUnionArgLift,
+    THIRUnionConvert,
+    THIRUnionSlotLift,
+    UnionStep,
     THIRSubscript,
     THIRTempRead,
     BOUND_SOURCE_READ,
@@ -180,6 +186,12 @@ class Refuse:
     message: 'str | None' = None
     by_slot: bool = False
 
+    def reject(self, loc, family: str = "tuple.") -> NoReturn:
+        """The refusal rejected under `family` + its key (the tuple
+        family where the sink names none)."""
+        raise ThirUnsupported(family + self.key, loc=loc,
+                              message=self.message)
+
 
 # What a reference slot may bind once the source is known not to die with
 # its statement: existing storage or a borrow of it (a call that returns
@@ -278,14 +290,12 @@ def _same_type(x: 'TpyType | None', y: 'TpyType | None', types) -> bool:
 
 def _slot_members(slot_t: TpyType) -> tuple[TpyType, ...]:
     """The parts a value of an Optional or union slot may be: its inner, or
-    its members (a recursive alias's alternatives); none for any other
-    slot."""
+    its members (a recursive alias's alternatives), each bare; none for any
+    other slot."""
     if isinstance(slot_t, OptionalType):
         return (unwrap_readonly(slot_t.inner),)
-    if isinstance(slot_t, UnionType):
-        return tuple(unwrap_readonly(m) for m in slot_t.members)
-    if isinstance(slot_t, RecursiveAliasInstanceType):
-        return tuple(unwrap_readonly(m) for m in slot_t.alternatives())
+    if isinstance(slot_t, (UnionType, RecursiveAliasInstanceType)):
+        return tuple(unwrap_readonly(m) for m in union_members(slot_t))
     return ()
 
 
@@ -504,32 +514,19 @@ def _to_pointer_variant(expr: THIRExpr, s: Source, st: UnionType,
             # then lent, as an Optional's is.
             return Plan(expr, Effect.MATERIALIZE,
                         storage_request=StorageRequest(rt))
-        # A pointer variant's binding is the variant, whatever its
-        # assignment-narrowed read holds.
-        if (s.held is Held.STORAGE and not s.pointer_held
-                and not (call and s.variant)):
+        if s.union_borrowed is False:
+            # The union's own storage: lent through the pointer variant,
+            # the const one at a const slot.
             if not _lendable(s):
                 # The pointer variant into a union that dies with the
                 # statement would dangle.
                 return Refuse("borrow_source")
-            # A const slot holds the const pointer variant.
-            return Plan(THIRFormConvert(result_type=st, value=expr,
-                                        form=Form.BORROW,
-                                        is_const=s.const or const,
-                                        loc=expr.loc), Effect.LIFT)
-        if call and const and s.variant is False:
-            # A name's binding says which form it holds: only the pointer
-            # variant's is one (a loop element, a frame slot hold the
-            # union's storage).
-            return Plan(THIRUnionArgLift(
-                result_type=st, variant_cpp=st.to_cpp_const_ptr_variant(),
-                value=expr, const_wrap="storage", form=Form.BORROW,
-                loc=expr.loc), Effect.LIFT)
+            return _lift_plan(_union_plan(expr, st, source_form=Form.STORAGE,
+                                          form=Form.BORROW,
+                                          const=s.const or const))
         if const and not _pointees_const(s):
-            return Plan(THIRUnionArgLift(
-                result_type=st, variant_cpp=st.to_cpp_const_ptr_variant(),
-                value=expr, const_wrap="as_const", form=Form.BORROW,
-                loc=expr.loc), Effect.LIFT)
+            return _lift_plan(_union_plan(expr, st, source_form=Form.BORROW,
+                                          form=Form.BORROW, const=True))
         return Plan(expr, Effect.PASS)
     if member is None:
         check_unlanded(st, rt, expr.loc, "lent to")
@@ -563,6 +560,122 @@ def _to_pointer_variant(expr: THIRExpr, s: Source, st: UnionType,
         result_type=st, form=Form.BORROW,
         value=as_member_object(expr, member, rt, const, types),
         addr_of=True, loc=expr.loc), Effect.LIFT)
+
+
+def _native_nomove(m: TpyType) -> bool:
+    """A `@nomove` native type: its C++ move constructor may be deleted. A
+    `@nomove` TPy class always has one, which a union conversion takes.
+    Read off the stub because no TypeDef fact says whether a type's C++
+    move constructor exists (BUGS.md#native-deleted-move-without-nomove)."""
+    rec = record_info_of(unwrap_qualifiers(m))
+    return rec is not None and rec.is_native and rec.move_override is False
+
+
+def _union_steps(holder: UnionType, st: UnionType, *, source_borrow: bool,
+                 target_borrow: bool, move: bool
+                 ) -> 'tuple[UnionStep, ...] | Refuse':
+    """Per alternative of `holder`, the step its value takes from the
+    source holder's form to the target's: the pair of its member's forms
+    (`member_is_pointer`). A pointer stays a pointer (`PASS`), stored
+    storage is borrowed (`REF`), a pointee is copied into storage (`DEREF`)
+    or, where the whole-union verdict moves (`move`), moved out (`TAKE`)
+    -- except a `@nomove` native member, whose C++ move constructor the
+    stub declares absent, copied; a monostate passes. A member held alike
+    at both holders has no step: the pair is no form conversion."""
+    steps: list[UnionStep] = []
+    for m in holder.members:
+        allowed = UnionStep.for_member(m, holder, st,
+                                       source_borrow=source_borrow,
+                                       target_borrow=target_borrow)
+        if not allowed:
+            return Refuse("union_no_form_change")
+        steps.append(UnionStep.TAKE if (move and not _native_nomove(m)
+                                        and UnionStep.TAKE in allowed)
+                     else allowed[0])
+    return tuple(steps)
+
+
+def _union_plan(expr: THIRExpr, target: TpyType, *, source_form: Form,
+                form: Form, const: bool = False,
+                move: bool = False) -> 'THIRUnionConvert | Refuse':
+    """Union `expr`, held in `source_form` (BORROW: the pointer variant;
+    STORAGE: the union's own), converted to `target` at `form` -- THE
+    union-to-union conversion (storage <-> borrow, mutable -> read
+    borrow), alternative by alternative (`_union_steps`); `const`: the
+    target is the read borrow. The copy or move and its permission are the
+    caller's whole-union verdict. The steps run over the source's DECLARED
+    holder, the one its C++ spells: a narrowed read keeps its storage's
+    alternatives. Such a plan, over more alternatives than the target has,
+    builds no valid C++ -- `union_convert` maps no alternative by index
+    onto a narrower target, so it stays a C++ build error
+    (BUGS.md#none-narrowed-ptr-union-arg-ill-formed). The node records the
+    holder and the source form it was planned over, so no reader
+    re-derives them."""
+    st = unwrap_qualifiers(target)
+    held = expr.uncoerced.source
+    named = (unwrap_qualifiers(held.named_type)
+             if held is not None and held.named_type is not None else None)
+    holder = (named if isinstance(named, UnionType)
+              and set(st.members) < set(named.members) else st)
+    steps = _union_steps(holder, st,
+                         source_borrow=source_form is Form.BORROW,
+                         target_borrow=form is Form.BORROW, move=move)
+    if isinstance(steps, Refuse):
+        return steps
+    return THIRUnionConvert(result_type=target, value=expr, steps=steps,
+                            holder=holder, source_form=source_form,
+                            is_const=const, form=form, loc=expr.loc)
+
+
+def _copies_object(lift: THIRUnionConvert) -> bool:
+    """Whether a union conversion copies an alternative that is an object
+    (`is_reference_leaf`); a copied value hands no object on."""
+    return any(step is UnionStep.DEREF and is_reference_leaf(m)
+               for step, m in zip(lift.steps, lift.holder.members))
+
+
+def _lift_plan(lift: 'THIRUnionConvert | Refuse') -> 'Plan | Refuse':
+    return lift if isinstance(lift, Refuse) else Plan(lift, Effect.LIFT)
+
+
+def _planned(lift: 'THIRUnionConvert | Refuse', loc) -> THIRUnionConvert:
+    """A union conversion a sink outside `convert` asked for, or its
+    refusal as a reject (`ptr_union.<key>`, as the pointer-variant local
+    sinks' `converted` raises)."""
+    if isinstance(lift, Refuse):
+        lift.reject(loc, "ptr_union.")
+    return lift
+
+
+def lend_held_union(held: THIRExpr, slot: Slot) -> THIRUnionConvert:
+    """The borrow a pointer-variant slot takes of the union storage held
+    for it -- what the same-union arm's MATERIALIZE asks for, once the
+    union built for the call is held (`_to_pointer_variant`)."""
+    return _planned(_union_plan(held, slot.type, source_form=Form.STORAGE,
+                                form=Form.BORROW, const=slot.const), held.loc)
+
+
+def copied_union(read: THIRExpr, t: UnionType) -> THIRUnionConvert:
+    """`copy()` of a union name bound to its borrow form: the union's
+    storage, each pointee copied. The spelled copy is the whole-union
+    verdict, so no copy permission is asked; the binding admitted both
+    forms, so no slot class is either."""
+    return _planned(_union_plan(read, t, source_form=Form.BORROW,
+                                form=Form.STORAGE), read.loc)
+
+
+def union_slot_lift(union_t: UnionType, loc, *,
+                    const: bool = False) -> THIRUnionSlotLift:
+    """The borrow a pointer-variant local takes of the storage slot backing
+    it (`__slot_N`): the same plan as any storage -> borrow conversion,
+    carried on the statement, since the slot has no THIR expression.
+    `const`: the local is the read borrow."""
+    st = unwrap_qualifiers(union_t)
+    steps = _union_steps(st, st, source_borrow=False, target_borrow=True,
+                         move=False)
+    if isinstance(steps, Refuse):
+        steps.reject(loc, "ptr_union.")
+    return THIRUnionSlotLift(target=st, steps=steps, is_const=const)
 
 
 def member_lift(expr: THIRExpr, st: UnionType, member: TpyType,
@@ -1303,7 +1416,13 @@ def check_unlanded(union: TpyType, src: 'TpyType | None', loc,
             f"at its boundary", loc)
 
 
-def _storage_union(t: 'TpyType | None') -> 'TpyType | None':
+# --- the whole-union classifier ------------------------------------------------
+# Whether a value reaching a union slot is the whole union or a value of one
+# of its members, asked once: before lowering over the source's declared and
+# analyzed types (`landing`), after it over the rendered value
+# (`_whole_union_source`).
+
+def _slot_union(t: 'TpyType | None') -> 'TpyType | None':
     """The union a storage slot of type `t` builds a non-union value into:
     the slot's own, or an Optional's payload union. A recursive alias's
     wrapper builds its variant from the alternative it is handed, so the
@@ -1315,10 +1434,49 @@ def _storage_union(t: 'TpyType | None') -> 'TpyType | None':
 
 
 def _union_like(t: 'TpyType | None') -> bool:
+    """A type whose values are a union's (a recursive alias's placeholder
+    names its union; absence and an Optional are one)."""
     t = unwrap_readonly(t) if t is not None else None
-    # A recursive alias's placeholder names its union.
     return isinstance(t, (UnionType, OptionalType, NoneType,
                           RecursiveAliasInstanceType, AliasRef))
+
+
+def whole_union(t: 'TpyType | None', union: 'TpyType | None', *,
+                spells_literal: bool = False,
+                named: 'TpyType | None' = None) -> bool:
+    """A value of type `t` reaching a slot of union `union` is a whole
+    union, not a value of one of its members: absence, a union value (a
+    fresh union a call hands back) that is no alternative of the slot's
+    union -- an alternative that is a union of its own (`Tree[int32 |
+    str]`'s `int32 | str`) is a member value -- or a narrowed read of
+    storage declared (`named`) as the whole union, which is copied as it
+    is, holding the member it holds. A literal is the value it spells,
+    whatever slot type it was lowered against; a narrowed Optional's
+    payload is a member value like any other."""
+    bare = _bare(t)
+    if bare is None:
+        return True
+    if not spells_literal and _union_like(bare) and (
+            isinstance(unwrap_readonly(bare), NoneType) or union is None
+            or unwrap_readonly(bare) not in _slot_members(union)):
+        return True
+    return _names_whole(named, union)
+
+
+def _names_whole(named: 'TpyType | None', slot_t: 'TpyType | None') -> bool:
+    """The storage a source names is declared (`named`) as the whole of
+    the union or Optional slot type `slot_t`: its read is that whole value,
+    whatever member it holds."""
+    return named is not None and slot_t is not None and _bare(named) == slot_t
+
+
+def _whole_union_source(expr: THIRExpr, union: TpyType) -> bool:
+    """`whole_union` over a lowered source: its value under any
+    passthrough coercion, with what it renders and the storage it names."""
+    under = expr.uncoerced
+    return whole_union(
+        under.result_type, union, spells_literal=under.spells_literal,
+        named=under.source.named_type if under.source is not None else None)
 
 
 def _bare(t: 'TpyType | None') -> 'TpyType | None':
@@ -1375,7 +1533,7 @@ def _builds_in_place(t: 'TpyType | None') -> bool:
     t = unwrap_readonly(t) if t is not None else None
     if t is None or isinstance(t, OptionalType):
         return False
-    union = _storage_union(t)
+    union = _slot_union(t)
     return union is not None and not union.needs_wrapper()
 
 
@@ -1476,7 +1634,7 @@ def _coerced_into_member(expr: THIRExpr, union: TpyType) -> bool:
     slot type it was lowered against) into `union`: what `land_value`
     lands in the member recorded at its boundary."""
     under = expr.uncoerced
-    return under is not expr and not whole_union_value(
+    return under is not expr and not whole_union(
         under.result_type, union, spells_literal=under.spells_literal)
 
 
@@ -1497,44 +1655,12 @@ def land_paths(expr: THIRExpr, target: 'TpyType | None',
     return land_value(expr, st, members.get(path), types)
 
 
-def whole_union_value(t: 'TpyType | None', union: 'TpyType | None', *,
-                      spells_literal: bool = False) -> bool:
-    """A value of type `t` reaching a slot of union `union` is a whole
-    union, not a value of one of its members: absence, or a union value
-    (a fresh union a call hands back) that is no alternative of the slot's
-    union -- an alternative that is a union of its own (`Tree[int32 |
-    str]`'s `int32 | str`) is a member value. A literal is the value it
-    spells, whatever slot type it was lowered against."""
-    t = _bare(t)
-    if t is None:
-        return True
-    if spells_literal or not _union_like(t):
-        return False
-    return (isinstance(unwrap_readonly(t), NoneType) or union is None
-            or unwrap_readonly(t) not in _slot_members(union))
-
-
-def _whole_union_source(expr: THIRExpr, union: TpyType) -> bool:
-    """A source that is a whole union rather than a member value: a union
-    value itself (a fresh union a call hands back, absence), or a narrowed
-    read of storage declared as the whole union, which is copied as it is,
-    holding the member it holds. A literal is the value it spells, whatever
-    slot type it was lowered against; a narrowed Optional's payload is a
-    member value like any other."""
-    under = expr.uncoerced
-    if whole_union_value(under.result_type, union,
-                         spells_literal=under.spells_literal):
-        return True
-    named = under.source.named_type if under.source is not None else None
-    return named is not None and _bare(named) == union
-
-
 def land_value(expr: THIRExpr, target: TpyType,
                member: 'TpyType | None', types) -> THIRExpr:
     """A non-union value at a union `target` reached outside `convert`, in
     the member recorded for the value's boundary (the union step,
     `_member_value`; `check_unlanded` where none is)."""
-    union = _storage_union(target)
+    union = _slot_union(target)
     if union is None:
         return expr
     held = expr.with_held(lambda v: land_value(v, target, member, types))
@@ -1586,9 +1712,8 @@ def landing(binding: BindingRepr | None, named_t: 'TpyType | None',
     if unwrapped:
         named_t = None
     member = absorbed_member(slot_t, storage_type(analyzed_t), types)
-    whole = (named_t is not None
-             and storage_type(named_t) == slot_t
-             and isinstance(slot_t, (OptionalType, UnionType)))
+    whole = (isinstance(slot_t, (OptionalType, UnionType))
+             and _names_whole(named_t, slot_t))
     if whole:
         member = slot_t
     elif (binding is not None and binding.type is not None
@@ -1598,8 +1723,8 @@ def landing(binding: BindingRepr | None, named_t: 'TpyType | None',
         member = slot_t
     own = storage_type(analyzed_t)
     # A literal is lowered at the member it lands in.
-    read_as = (own if not whole and _storage_union(slot_t) is not None
-               and not whole_union_value(own, _storage_union(slot_t))
+    read_as = (own if not whole and _slot_union(slot_t) is not None
+               and not whole_union(own, _slot_union(slot_t))
                and not isinstance(own, (IntLiteralType, FloatLiteralType,
                                         LiteralType))
                else member)
@@ -1753,8 +1878,7 @@ def converted(expr: THIRExpr, slot: Slot, types, *,
     plan = convert(expr, slot, types, explicit_copy=explicit_copy)
     if isinstance(plan, Refuse):
         if reason is None:
-            raise ThirUnsupported(family + plan.key, loc=expr.loc,
-                                  message=plan.message)
+            plan.reject(expr.loc, family)
         note_detail(family + plan.key)
         raise ThirUnsupported(reason(), loc=loc, message=plan.message)
     if render is None:
@@ -1766,8 +1890,9 @@ def _storage_lift(value: THIRExpr, member: TpyType, *, move: bool = False,
                   materialize: 'bool | None' = None,
                   loc=None) -> THIRFormConvert:
     """The source lifted into the storage form of `member` (`ptr_to_optional`
-    for an Optional, `to_value_variant` for a union, ...), moved or copied;
-    never a tuple, which converts element by element."""
+    for an Optional, ...), moved or copied; never a union, which converts
+    alternative by alternative (`_union_plan`), nor a tuple, which converts
+    element by element."""
     return THIRFormConvert(result_type=member, value=value, form=Form.STORAGE,
                            move=move, materialize=materialize, loc=loc)
 
@@ -1916,7 +2041,7 @@ def _landed_member(expr: THIRExpr, slot: Slot, st: TpyType, land: Landing,
     is no member's (a whole union, a narrowed read of whole-union storage,
     absence, a union decided per instantiation) and for a slot that is no
     union."""
-    union = _storage_union(st)
+    union = _slot_union(st)
     if (union is None or slot.holds not in _MEMBER_FIRST
             or land.whole_binding or _whole_union_source(expr, union)):
         return None
@@ -2609,9 +2734,34 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
     if based is not None:
         return Plan(based, Effect.MOVE if moves else Effect.COPY,
                     copied=() if moves else tuple(leaves_at(member, ())))
-    return Plan(_storage_lift(value, member, move=moves,
-                              materialize=False if obj else None,
-                              loc=expr.loc),
+    if isinstance(unwrap_qualifiers(member), UnionType):
+        if s.union_borrowed is False:
+            # A read of the union's own storage (a loop element, a field)
+            # has no borrow form to convert: its storage would copy-assign
+            # whole, which no row here renders yet
+            # (BUGS.md#storage-union-element-at-mutable-borrow-slot).
+            return _refuse_lift(s.held)
+        planned = _union_plan(value, member, source_form=Form.BORROW,
+                              form=Form.STORAGE, move=moves)
+        if isinstance(planned, Refuse):
+            return planned
+        lift: THIRExpr = planned
+        if value is expr:
+            # Under a moving verdict, member fallbacks (an alternative whose
+            # C++ move may be deleted) are not copies of the moved value,
+            # even when every member fell back
+            # (BUGS.md#union-nonmovable-member-silent-copy); a copy verdict
+            # copies the union's objects.
+            if moves:
+                return Plan(planned, Effect.MOVE)
+            return Plan(planned, Effect.COPY,
+                        copied=(tuple(leaves_at(member, ()))
+                                if _copies_object(planned) else ()))
+    else:
+        lift = _storage_lift(value, member, move=moves,
+                             materialize=False if obj else None,
+                             loc=expr.loc)
+    return Plan(lift,
                 Effect.MOVE if moves or value is not expr else Effect.COPY,
                 copied=(_owned_by_pointer(s, rt_lowered, slot)
                         if value is not expr

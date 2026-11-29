@@ -840,7 +840,7 @@ inline Holder::Holder(const ::tpy::BigInt& v) : i(::tpyapp::m::Outer::Inner(v)) 
 // def __init__(self, p: m.Outer.Inner | mx.Outer.Inner) -> None:
 //     # the pattern reads the field only, so a copy is as good
 //     self.p = copy(p)
-inline Holds2::Holds2(::tpy::Union<const ::tpyapp::m::Outer::Inner*, const ::tpyapp::mx::Outer::Inner*> p) : p(::tpy::to_value_variant<::tpy::Union<::tpyapp::m::Outer::Inner, ::tpyapp::mx::Outer::Inner>>(p)) {}
+inline Holds2::Holds2(::tpy::Union<const ::tpyapp::m::Outer::Inner*, const ::tpyapp::mx::Outer::Inner*> p) : p(::tpy::union_convert<::tpy::Union<::tpyapp::m::Outer::Inner, ::tpyapp::mx::Outer::Inner>, ::tpy::uc::deref_all>(p)) {}
 
 // def __init__(self, use_mx: bool) -> None:
 //     self.b = m.Box(m.Outer.Inner(1))

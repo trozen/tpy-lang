@@ -29,6 +29,7 @@
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -85,19 +86,6 @@ concept vc_char_vs_number =
 
 template<typename T>
 concept vc_none = std::same_as<std::remove_cv_t<T>, std::monostate>;
-
-// Whether a union's alternative pack is the BORROW form: every alternative
-// a pointer, plus a monostate for a nullable union's None. One type spells
-// both forms, so this is the fact that separates them -- the read-borrow
-// conversion is offered for this pack only, and a consumer asking "is this
-// the borrow form" asks the PACK rather than guessing at a type name.
-// Per-PAIR leaf selection uses `vc_ptr_alt` below instead: the leaf sees two
-// alternatives, not the pack.
-template<class... Ts>
-inline constexpr bool vc_borrow_pack =
-    sizeof...(Ts) > 0
-    && ((std::is_pointer_v<Ts> || std::same_as<Ts, std::monostate>) && ...)
-    && (std::is_pointer_v<Ts> || ...);
 
 // The visit reached the SAME alternative on both sides. Used by `py_eq`
 // only, to withhold its "values of unrelated types are never equal" answer:
@@ -515,7 +503,8 @@ inline bool union_dispatch_rhs(const std::variant<Ts...>& a,
         vc_valueless();
     } else {
         if (b.index() == J) {
-            return union_leaf<Op>(*std::get_if<I>(&a), *std::get_if<J>(&b));
+            return union_leaf<Op>(*std::get_if<I>(std::addressof(a)),
+                                  *std::get_if<J>(std::addressof(b)));
         }
         return union_dispatch_rhs<Op, I, J + 1>(a, b);
     }

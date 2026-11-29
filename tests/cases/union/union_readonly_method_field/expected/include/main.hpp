@@ -102,7 +102,7 @@ inline Cat::Cat(std::string_view name) : name(name) {}
 
 // def __init__(self, pet: Dog | Cat) -> None:
 //     self.pet = pet  # tpyc: warning(/copies/)
-inline Inner::Inner(::tpy::Union<const Cat*, const Dog*> pet) : pet(::tpy::to_value_variant<::tpy::Union<Cat, Dog>>(pet)) {}
+inline Inner::Inner(::tpy::Union<const Cat*, const Dog*> pet) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet)) {}
 
 // def __init__(self, inner: Inner) -> None:
 //     self.inner = inner
@@ -117,7 +117,7 @@ inline Zoo::Zoo(const Inner& inner) : inner(inner) {}
 //         return p.name
 //     return ""
 inline std::string Zoo::get_pet_name() const {
-    ::tpy::Union<const Cat*, const Dog*> p = ::tpy::to_const_ptr_variant(this->inner.pet);
+    ::tpy::Union<const Cat*, const Dog*> p = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(this->inner.pet);
     if (std::holds_alternative<const Dog*>(p)) {
         auto& __p = *std::get<const Dog*>(p);
         return __p.name;
@@ -138,7 +138,7 @@ inline std::string Zoo::get_pet_name() const {
 //         return p.name
 //     return ""
 inline std::string Zoo::get_pet_name_auto() const {
-    ::tpy::Union<const Cat*, const Dog*> p = ::tpy::to_const_ptr_variant(this->inner.pet);
+    ::tpy::Union<const Cat*, const Dog*> p = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(this->inner.pet);
     if (std::holds_alternative<const Dog*>(p)) {
         auto& __p = *std::get<const Dog*>(p);
         return __p.name;
@@ -157,7 +157,7 @@ inline std::string Zoo::get_pet_name_auto() const {
 //     if isinstance(p, Dog):
 //         p.name = new_name
 inline void Zoo::rename_pet(std::string_view new_name) {
-    ::tpy::Union<Cat*, Dog*> p = ::tpy::to_ptr_variant(this->inner.pet);
+    ::tpy::Union<Cat*, Dog*> p = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(this->inner.pet);
     if (std::holds_alternative<Dog*>(p)) {
         auto& __p = *std::get<Dog*>(p);
         __p.name = new_name;

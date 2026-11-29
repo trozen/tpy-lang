@@ -122,7 +122,7 @@ std::tuple<std::optional<A>, int32_t> opt_ret(const std::tuple<const A*, int32_t
 //     # never called: BUGS.md#union-leaf-tuple-lend-unlowered)
 //     return t  # tpyc: warning(/copies A \| B into owned storage \(tuple element 0\)/)
 std::tuple<::tpy::Union<A, B>, int32_t> uni_ret(const std::tuple<::tpy::Union<const A*, const B*>, int32_t>& t) {
-    return std::tuple<::tpy::Union<A, B>, int32_t>{::tpy::to_value_variant<::tpy::Union<A, B>>(std::get<0>(t)), std::get<1>(t)};
+    return std::tuple<::tpy::Union<A, B>, int32_t>{::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::deref_all>(std::get<0>(t)), std::get<1>(t)};
 }
 
 // def first_str() -> tuple[str, int32]:
@@ -1298,7 +1298,7 @@ void main() {
     HL hl = HL();
     std::cout << "arg.ctor" << " " << std::get<0>(hl.p).v << " " << std::get<1>(hl.p) << "\n" << ::tpy::check_signals;
     std::cout << "arg.optional" << " " << ::tpyapp::main::read_opt([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<int32_t, A>{1, A(3)})) << "\n" << ::tpy::check_signals;
-    std::cout << "arg.union" << " " << ::tpyapp::main::read_uni([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, ::tpy::Union<const A*, const B*>>{std::get<0>(__t), ::tpy::to_const_ptr_variant(std::get<1>(__t))}; }(std::tuple<int32_t, ::tpy::Union<A, B>>{1, A(4)})) << "\n" << ::tpy::check_signals;
+    std::cout << "arg.union" << " " << ::tpyapp::main::read_uni([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, ::tpy::Union<const A*, const B*>>{std::get<0>(__t), ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(std::get<1>(__t))}; }(std::tuple<int32_t, ::tpy::Union<A, B>>{1, A(4)})) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::keyed(K(1));
     std::cout << "own_param.mixed" << " " << ::tpyapp::main::mixed_last(::tpy::as_mut_lvalue(A(10))) << "\n" << ::tpy::check_signals;
     std::vector<std::tuple<B, A>> mx = std::vector<std::tuple<B, A>>{};
@@ -1324,7 +1324,7 @@ void main() {
     HV hv = HV(::tpy::as_mut_lvalue(Loud(3)));
     std::cout << "held.ctor.value" << " " << hv.r.v << "\n" << ::tpy::check_signals;
     std::cout << "held.bounds" << " " << ::tpyapp::main::held_bounds({std::tuple<int32_t, A>{1, A(2)}, std::tuple<int32_t, A>{3, A(4)}}, 1) << "\n" << ::tpy::check_signals;
-    std::cout << "match.lent" << " " << ::tpyapp::main::match_lent_type([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::tpy::Union<const A*, const B*>, int32_t>{::tpy::to_const_ptr_variant(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<::tpy::Union<A, B>, int32_t>{A(5), 1})) << " " << ::tpyapp::main::match_lent_type([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::tpy::Union<const A*, const B*>, int32_t>{::tpy::to_const_ptr_variant(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<::tpy::Union<A, B>, int32_t>{B(7), 1})) << "\n" << ::tpy::check_signals;
+    std::cout << "match.lent" << " " << ::tpyapp::main::match_lent_type([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::tpy::Union<const A*, const B*>, int32_t>{::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<::tpy::Union<A, B>, int32_t>{A(5), 1})) << " " << ::tpyapp::main::match_lent_type([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::tpy::Union<const A*, const B*>, int32_t>{::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<::tpy::Union<A, B>, int32_t>{B(7), 1})) << "\n" << ::tpy::check_signals;
     {
         auto __src_12 = ::tpyapp::main::frame_select(1);
         auto&& __itr_12 = ::tpy::__iter__(__src_12);

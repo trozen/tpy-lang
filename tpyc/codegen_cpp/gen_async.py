@@ -480,9 +480,9 @@ class AsyncCoroCodegen:
                     # it (matches the call site + body, addr-escape aware).
                     is_readonly_param = (actual is not ptype_inner) or const
                     field_type = ctor_type = (
-                        self.types.type_to_cpp_const_ptr_variant(actual)
+                        actual.to_cpp_const_ptr_variant(self.types.type_to_cpp)
                         if is_readonly_param
-                        else self.types.type_to_cpp_ptr_variant(actual))
+                        else actual.to_cpp_ptr_variant(self.types.type_to_cpp))
             else:  # OWNED_VALUE / REF -- both spell the plain C++ type
                 field_type = ctor_type = self.types.type_to_cpp(ptype_inner)
                 # A reference capture is const when the param is explicitly

@@ -37,6 +37,7 @@ from ..typesys import (
     certified_primitive_comparison, certified_primitive_conversion, certified_primitive_op,
     certified_primitive_promotion, certified_primitive_subscript, is_inert_leaf, is_owned_leaf,
     return_representation, unwrap_own, unwrap_readonly, unwrap_ref_type, view_family_of,
+    is_void_like_type,
 )
 from .scalar_leaves import view_compatible
 from .source import BindingRepr, SelectResult, Source, TraitAbi
@@ -1426,11 +1427,8 @@ class THIRUnionArgLift(THIRExpr):
     member (`std::variant<...>{std::monostate{}}`, `value=None`), a
     member-typed record name the address-of lift (`std::variant<...>{&(name)}`;
     `deref` prepends the pointer-local/receiver indirect-name deref --
-    `&((*p))` / `&((*this))`), and an
-    already-union name into a deep-const slot one of the const conversions
-    (`const_wrap`, chosen at lowering from how the SOURCE is bound: `as_const`
-    -> `name.as_const()` for a mutable borrow, `storage` ->
-    `::tpy::to_const_ptr_variant(name)` for a storage-form binding).
+    `&((*p))` / `&((*this))`). An already-union value converts through
+    `THIRUnionConvert`, never here.
 
     `variant_cpp` is the slot's pointer-variant spelling, fixed at lowering:
     const-pointee (`::tpy::Union<const A*, ...>`) for a deep-const slot (a
@@ -1445,7 +1443,6 @@ class THIRUnionArgLift(THIRExpr):
     variant_cpp: str
     value: THIRExpr | None = None  # None -> the monostate member
     deref: bool = False
-    const_wrap: 'str | None' = None
     # The member a record object is lent as, sema's landing (None for the
     # monostate and for a union value passed on).
     member: 'TpyType | None' = None
@@ -2896,6 +2893,99 @@ class THIRFormConvert(THIRExpr):
                              "through a form conversion")
 
 
+class UnionStep(Enum):
+    """What one alternative of a union becomes at the target holder of a
+    `THIRUnionConvert`, decided by the pair of member forms at the two
+    holders (`member_is_pointer`)."""
+    # A monostate, or a pointer handed on (gaining const on its pointee).
+    PASS = "pass"
+    # The address of the stored alternative (storage -> borrow).
+    REF = "ref"
+    # A copy of the pointee (borrow -> storage).
+    DEREF = "deref"
+    # The pointee moved out (borrow -> storage of pointees the source owns
+    # and gives up).
+    TAKE = "take"
+
+    @staticmethod
+    def between(from_ptr: bool, to_ptr: bool) -> 'tuple[UnionStep, ...]':
+        """The steps an alternative held by pointer (`from_ptr`) or by
+        value at the source may take to its form at the target (`to_ptr`):
+        the copying one first; none where the form does not change."""
+        return _UNION_STEPS_BETWEEN[from_ptr, to_ptr]
+
+    @staticmethod
+    def for_member(m: TpyType, source: UnionType, target: UnionType, *,
+                   source_borrow: bool, target_borrow: bool
+                   ) -> 'tuple[UnionStep, ...]':
+        """The steps member `m` may take from its form at the `source`
+        holder to its form at `target` (`between`); a monostate passes,
+        whatever the forms."""
+        if is_void_like_type(m):
+            return (UnionStep.PASS,)
+        return UnionStep.between(source.member_is_pointer(source_borrow, m),
+                                 target.member_is_pointer(target_borrow, m))
+
+
+_UNION_STEPS_BETWEEN: dict[tuple[bool, bool], tuple[UnionStep, ...]] = {
+    (True, True): (UnionStep.PASS,),
+    (False, True): (UnionStep.REF,),
+    (True, False): (UnionStep.DEREF, UnionStep.TAKE),
+    (False, False): (),
+}
+
+
+@dataclass(frozen=True)
+class THIRUnionSlotLift:
+    """The borrow a pointer-variant local takes of its `__slot_N` storage:
+    `THIRUnionConvert`'s target and steps, carried on the statement that
+    declares or reseats the slot, whose operand has no THIR expression.
+    `is_const`: the local is the read borrow."""
+    target: TpyType
+    steps: tuple[UnionStep, ...]
+    is_const: bool = False
+
+
+@dataclass(frozen=True)
+class THIRUnionConvert(THIRExpr):
+    """A union converted to another form of itself -- storage <-> borrow,
+    mutable -> const borrow -- alternative by alternative, by INDEX: one
+    `UnionStep` per member of `holder`, the source's declared union (the
+    one its C++ spells: a narrowed read keeps its storage's alternatives),
+    in its `union_members` order. `source_form` is the form the source
+    holds the union in (BORROW: the pointer variant; STORAGE: the union's
+    own). The target is `result_type` at `form` (BORROW spells the pointer
+    variant, `is_const` its const-pointee spelling; STORAGE the union's
+    own). Built only by `convert._union_plan`, which decides all three;
+    renders `::tpy::union_convert<Target, Plan>(value)`."""
+    value: THIRExpr
+    steps: tuple[UnionStep, ...]
+    holder: UnionType
+    source_form: Form
+    is_const: bool = False
+
+    @property
+    def borrows(self) -> bool:
+        """The result points into the source's own storage (a `REF`
+        step): the source must outlive it."""
+        return UnionStep.REF in self.steps
+
+    @property
+    def move(self) -> bool:
+        """The conversion moves the source's pointees out (a `TAKE`)."""
+        return UnionStep.TAKE in self.steps
+
+    @property
+    def copies(self) -> bool:
+        """The conversion copies the source's pointees (a `DEREF`)."""
+        return UnionStep.DEREF in self.steps
+
+
+# A form conversion wraps one value (`.value`) and carries `move` / `form`:
+# the nodes a reader peeling "the value a conversion converts" lists.
+FORM_CONVERSIONS = (THIRFormConvert, THIRUnionConvert)
+
+
 # --- Statements ---
 
 
@@ -2999,7 +3089,7 @@ class PtrSlotKind(Enum):
                           slot + `T* x = &__slot_N;`. Rvalue reseats ride
                           THIRAssign's storage verdict (`rebind_storage`).
       * `UNION_RVALUE` -- `v: A | B = A(...)` -> value-variant `__slot_N` +
-                          `to_ptr_variant(__slot_N)`.
+                          `union_convert<.., ref_all>(__slot_N)`.
       * `UNION_ADDR`   -- `v: A | B = name` (concrete-member lvalue) ->
                           `variant<A*, B*> v{&(name)};`.
       * `DYN_PROTOCOL` -- `p: P = Concrete(...)` for a @dynamic protocol P ->
@@ -3150,6 +3240,8 @@ class THIRPtrLocalDecl(THIRStmt):
     # (`::tpy::init_result<T>` over a slot of its own -- a reference
     # re-pointed at, a value snapshotted into the slot). None otherwise.
     open_t: str | None = None
+    # UNION_RVALUE: the borrow the local takes of its `__slot_N`.
+    slot_lift: THIRUnionSlotLift | None = field(default=None, kw_only=True)
 
     @property
     def bound_name(self) -> str:
@@ -3253,7 +3345,8 @@ class SlotLift(Enum):
     # A whole Optional, which may be empty:
     # `p = ::tpy::optional_to_ptr(slot = v)`.
     OPTIONAL = auto()
-    # A whole union value: `u = ::tpy::to_ptr_variant(*slot)`.
+    # A whole union value:
+    # `u = ::tpy::union_convert<::tpy::Union<A*, B*>, ::tpy::uc::ref_all>(*slot)`.
     VARIANT = auto()
 
 
@@ -3316,6 +3409,9 @@ class THIRAssign(THIRStmt):
     fill: 'SlotFill | None' = None
     relift: SlotLift = SlotLift.ADDRESS
     inline_slot: bool = False
+    # SlotLift.VARIANT: the borrow the local takes of the storage the
+    # value was written into.
+    slot_lift: 'THIRUnionSlotLift | None' = field(default=None, kw_only=True)
     # The slot this write fills (`own_slot_cpp`, or the borrow-tuple slot
     # an owning-call reseat refills), stamped by the lowering
     # (`StorageSlots`).

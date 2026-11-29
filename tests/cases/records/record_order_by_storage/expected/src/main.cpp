@@ -211,12 +211,12 @@ void main() {
     std::get<0>(tup.t).n = ::tpy::add_check<int32_t>(std::get<0>(tup.t).n, 1);
     std::cout << "tuple" << " " << std::get<0>(tup.t).n << " " << std::get<1>(tup.t) << "\n" << ::tpy::check_signals;
     UniHolder uni = UniHolder();
-    ::tpy::Union<UniB*, UniC*> u = ::tpy::to_ptr_variant(uni.u);
+    ::tpy::Union<UniB*, UniC*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::main::UniB*, ::tpyapp::main::UniC*>, ::tpy::uc::ref_all>(uni.u);
     if (std::holds_alternative<UniB*>(u)) {
         auto& __u = *std::get<UniB*>(u);
         __u.n = ::tpy::add_check<int32_t>(__u.n, 1);
     }
-    ::tpy::Union<UniB*, UniC*> v = ::tpy::to_ptr_variant(uni.u);
+    ::tpy::Union<UniB*, UniC*> v = ::tpy::union_convert<::tpy::Union<::tpyapp::main::UniB*, ::tpyapp::main::UniC*>, ::tpy::uc::ref_all>(uni.u);
     if (std::holds_alternative<UniB*>(v)) {
         auto& __v = *std::get<UniB*>(v);
         std::cout << "union" << " " << __v.n << "\n" << ::tpy::check_signals;

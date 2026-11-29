@@ -78,7 +78,7 @@ inline B::B(std::string_view y) : y(y) {}
 
 // def __init__(self, f: A | B) -> None:
 //     self.f = f
-inline W::W(::tpy::Union<const A*, const B*> f) : f(::tpy::to_value_variant<::tpy::Union<A, B>>(f)) {}
+inline W::W(::tpy::Union<const A*, const B*> f) : f(::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::deref_all>(f)) {}
 
 // def get_label(self) -> str:
 //     match self.f:

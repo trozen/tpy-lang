@@ -77,6 +77,6 @@ inline B::B(const ::tpy::BigInt& y) : y(y) {}
 
 // def __init__(self, p: A | B) -> None:
 //     self.pet = p
-inline Holder::Holder(::tpy::Union<const A*, const B*> p) : pet(::tpy::to_value_variant<::tpy::Union<A, B>>(p)) {}
+inline Holder::Holder(::tpy::Union<const A*, const B*> p) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::deref_all>(p)) {}
 void __tpy_init();
 } // namespace tpyapp::main

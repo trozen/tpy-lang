@@ -15,7 +15,7 @@ std::optional<A> neg(const H& h) {
 // def pos(h: H) -> Own[A | B]:
 //     return +h  # tpyc: warning(/copies A \| B into owned storage/)
 ::tpy::Union<A, B> pos(const H& h) {
-    return ::tpy::to_value_variant<::tpy::Union<A, B>>(+(h));
+    return ::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::deref_all>(+(h));
 }
 
 // # reference: the plain-reference twin
@@ -42,7 +42,7 @@ void main() {
         std::cout << "optional" << " " << x->v << "\n" << ::tpy::check_signals;
     }
     ::tpy::Union<A, B> __slot_2 = ::tpyapp::main::pos(h);
-    ::tpy::Union<A*, B*> y = ::tpy::to_ptr_variant(__slot_2);
+    ::tpy::Union<A*, B*> y = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_2);
     if (std::holds_alternative<A*>(y)) {
         auto& __y = *std::get<A*>(y);
         std::cout << "union" << " " << __y.v << "\n" << ::tpy::check_signals;

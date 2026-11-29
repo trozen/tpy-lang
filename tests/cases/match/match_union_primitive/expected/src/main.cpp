@@ -126,17 +126,17 @@ std::string unbox(::tpy::Union<const Box<std::string>*, const int32_t*> x) {
 //     print(unbox(f))
 void main() {
     ::tpy::Union<Cat, Dog, int32_t, std::string> __slot_1 = 42;
-    ::tpy::Union<Cat*, Dog*, int32_t*, std::string*> a = ::tpy::to_ptr_variant(__slot_1);
+    ::tpy::Union<Cat*, Dog*, int32_t*, std::string*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*, ::std::int32_t*, ::std::string*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpy::Union<Cat, Dog, int32_t, std::string> __slot_2 = static_cast<std::string>("hello");
-    ::tpy::Union<Cat*, Dog*, int32_t*, std::string*> b = ::tpy::to_ptr_variant(__slot_2);
+    ::tpy::Union<Cat*, Dog*, int32_t*, std::string*> b = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*, ::std::int32_t*, ::std::string*>, ::tpy::uc::ref_all>(__slot_2);
     ::tpy::Union<Cat, Dog, int32_t, std::string> __slot_3 = Cat("Whiskers");
-    ::tpy::Union<Cat*, Dog*, int32_t*, std::string*> c = ::tpy::to_ptr_variant(__slot_3);
+    ::tpy::Union<Cat*, Dog*, int32_t*, std::string*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*, ::std::int32_t*, ::std::string*>, ::tpy::uc::ref_all>(__slot_3);
     ::tpy::Union<Cat, Dog, int32_t, std::string> __slot_4 = Dog("Rex");
-    ::tpy::Union<Cat*, Dog*, int32_t*, std::string*> d = ::tpy::to_ptr_variant(__slot_4);
-    std::cout << ::tpyapp::main::describe(a.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(b.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(c.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(d.as_const()) << "\n" << ::tpy::check_signals;
+    ::tpy::Union<Cat*, Dog*, int32_t*, std::string*> d = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*, ::std::int32_t*, ::std::string*>, ::tpy::uc::ref_all>(__slot_4);
+    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*, const ::std::int32_t*, const ::std::string*>, ::tpy::uc::pass_all>(a)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*, const ::std::int32_t*, const ::std::string*>, ::tpy::uc::pass_all>(b)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*, const ::std::int32_t*, const ::std::string*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*, const ::std::int32_t*, const ::std::string*>, ::tpy::uc::pass_all>(d)) << "\n" << ::tpy::check_signals;
     Tree leaf = 5;
     Tree branch = std::vector<Tree>{1, 2, 3};
     Tree nested = std::vector<Tree>{1, std::vector<Tree>{2, std::vector<Tree>{3, 4}}};
@@ -144,11 +144,11 @@ void main() {
     std::cout << ::tpyapp::main::depth(branch) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::depth(nested) << "\n" << ::tpy::check_signals;
     ::tpy::Union<Box<std::string>, int32_t> __slot_5 = 99;
-    ::tpy::Union<Box<std::string>*, int32_t*> e = ::tpy::to_ptr_variant(__slot_5);
+    ::tpy::Union<Box<std::string>*, int32_t*> e = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Box<::std::string>*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_5);
     ::tpy::Union<Box<std::string>, int32_t> __slot_6 = Box<std::string>("hello");
-    ::tpy::Union<Box<std::string>*, int32_t*> f = ::tpy::to_ptr_variant(__slot_6);
-    std::cout << ::tpyapp::main::unbox(e.as_const()) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::unbox(f.as_const()) << "\n" << ::tpy::check_signals;
+    ::tpy::Union<Box<std::string>*, int32_t*> f = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Box<::std::string>*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_6);
+    std::cout << ::tpyapp::main::unbox(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Box<::std::string>*, const ::std::int32_t*>, ::tpy::uc::pass_all>(e)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::unbox(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Box<::std::string>*, const ::std::int32_t*>, ::tpy::uc::pass_all>(f)) << "\n" << ::tpy::check_signals;
 }
 
 // main()
