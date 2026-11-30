@@ -9044,6 +9044,14 @@ class RecordInfo:
     fields_rebound_outside_init: set[str] = field(default_factory=set)
 
     @property
+    def copy_deleted(self) -> bool:
+        """Whether the struct TPy generates for this class has its copy
+        constructor deleted: `@nocopy` or its own `__del__` (the copy would
+        run the destructor twice), unless it defines `__copy__`. It is the
+        copy rule for a class as declared, a `@native` stub included."""
+        return (self.is_nocopy or self.has_del) and not self.has_copy
+
+    @property
     def is_keyword_stub(self) -> bool:
         """True for @builtin_type stubs with no methods or fields.
 

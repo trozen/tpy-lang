@@ -525,7 +525,16 @@ and any of these sinks fed by a select, still reject after the warning
 owned local used twice (`return (b, b)`, or a consuming method's
 `(self.a, self.a)`) warns at
 each copy, since CPython returns one object twice. A type that cannot be
-copied at all (`@nocopy`, or a record with `__del__`) is an error instead. A
+copied at all (`@nocopy`, or a record with `__del__` and no `__copy__`) is an
+error instead. `copy()` of such a class itself (its own `__del__`, no
+`__copy__` of its own) is a compile error; defining `__copy__` on the class
+makes it copyable, unless the class, a base or a field type is `@nomove`
+(`BUGS.md#nomove-del-copy-class-ill-formed`). A class that inherits
+`__copy__` but defines its own `__del__` is refused too
+(`BUGS.md#inherited-copy-hook-deleted-in-subclass`). The rule applies to a
+`@native` stub as declared. `copy()` of a subclass, of a
+class holding it in a field, of a generic record over it, and of a container, tuple or union
+of it is not diagnosed yet (`BUGS.md#copy-call-of-noncopyable-undiagnosed`). A
 fresh member, an owned local at its last use, and `copy()` stay quiet. A
 tuple PARAMETER passed whole to an `Own`-element argument warns once for the
 whole tuple (`copies tuple[C, int32] into owned storage`) rather than per
@@ -2635,6 +2644,16 @@ main.py:11: error: cannot copy non-copyable type 'Pinned' into owned storage (us
 ```
 
 which replaces what used to be forty lines of libstdc++ template spew.
+An explicit `copy()` of a class with its own `__del__` and no `__copy__` of
+its own is a compile error; defining `__copy__` on the class makes it
+copyable, unless the class, a base or a field type is `@nomove`
+(`BUGS.md#nomove-del-copy-class-ill-formed`). A class that inherits
+`__copy__` but defines its own `__del__` is refused too
+(`BUGS.md#inherited-copy-hook-deleted-in-subclass`). The rule applies to a
+`@native` stub as declared. `copy()` of a
+subclass, of a class holding it in a field, of a generic record over it, of a
+container, tuple or union of it, and at an open `T` is not diagnosed yet
+(`BUGS.md#copy-call-of-noncopyable-undiagnosed`).
 `@nomove` alone is not such a type: it forbids the implicit *move*, and a
 `@nomove` payload with a usable copy constructor still takes the ordinary
 `copies X into <sink>` warning and is copied.

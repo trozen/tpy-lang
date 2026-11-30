@@ -655,7 +655,7 @@ class RecordGenerator:
                     out.write(
                         f"{INDENT}explicit {cpp_rec_name}({parent_cpp} __base)"
                         f" : {parent_cpp}(std::move(__base)) {{}}\n")
-            if record_info and (record_info.is_nocopy or record_info.has_del
+            if record_info and (record_info.copy_deleted
                                 or record_info.has_copy):
                 if emits_default_ctor(record_info):
                     out.write(f"{INDENT}{cpp_rec_name}() = default;\n")
@@ -664,7 +664,7 @@ class RecordGenerator:
         # here, defined at namespace scope like the constructor.
         if record_info and record_info.has_copy:
             self._gen_copy_ops(out, record, mode="decl")
-        elif record_info and (record_info.is_nocopy or record_info.has_del):
+        elif record_info and record_info.copy_deleted:
             if record_info.is_nocopy:
                 out.write(f"{INDENT}// non-copyable")
                 nocopy_field = self._find_nocopy_field(record_info)

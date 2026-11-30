@@ -4380,7 +4380,7 @@ class SemanticContext:
             return False
         if record.has_copy:
             return False
-        if record.is_nocopy or record.has_del:
+        if record.copy_deleted:
             return True
         # Re-entry guard for self-/mutually-referential records: a field or type
         # arg whose type cycles back here (e.g. a tree node `children: list[Node]`)

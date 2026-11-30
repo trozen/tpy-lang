@@ -1,0 +1,1 @@
+main.py:16: error: Cannot copy 'Pinned': it defines __del__ and no __copy__ of its own

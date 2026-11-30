@@ -38,7 +38,7 @@ from ..typesys import (
     PendingContainerType,
     unwrap_send_sync,
     param_has_mutable_borrow_surface, contains_type_param,
-    del_suppresses_default_ctor, owned_tuple_storage_type,
+    del_suppresses_default_ctor, owned_tuple_storage_type, peel_slot,
     is_bodyless_binding, recorded_return_borrow_sources)
 from ..parse import (
     ResultForm,
@@ -2576,6 +2576,15 @@ class CallAnalyzer:
             raise self.ctx.error(
                 f"Cannot copy {reason}. "
                 f"Non-copyable values can only be moved (pass directly at last use).",
+                expr,
+            )
+        source = peel_slot(arg_type)
+        source_record = self.ctx.registry.get_record_for_type(source)
+        if (source_record is not None and source_record.copy_deleted
+                and source_record.has_del):
+            raise self.ctx.error(
+                f"Cannot copy '{source}': it defines __del__ and no __copy__ "
+                f"of its own",
                 expr,
             )
         # A readonly source is a valid source: copy() reads it and never
