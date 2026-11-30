@@ -1,0 +1,2 @@
+main.py:14: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+main.py:14: error: in function 'branch': this construct is not yet supported by C++ code generation (stmt.var_decl:decl.opt_slot_source)

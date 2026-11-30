@@ -906,7 +906,7 @@ void block_unpack_own(bool c) {
 //     VIEW_DROPS.clear()
 //     return out
 std::vector<std::string> view_drops() {
-    std::vector<std::string> out = ::tpy::builtin_sorted<std::string>((*VIEW_DROPS));
+    std::vector<std::string> out = ::tpy::builtin_sorted<::tpy::storage_t<std::string>>((*VIEW_DROPS));
     VIEW_DROPS->clear();
     return out;
 }

@@ -194,7 +194,7 @@ struct GDer : Base {
     GDer& operator=(GDer&&) = default;
 
     // def __copy__(self) -> Own["GDer[T]"]:
-    GDer<T> __copy__() const;
+    GDer<::tpy::class_arg_t<T>> __copy__() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.GDer";
 };
 
@@ -319,9 +319,9 @@ inline GDer<T>& GDer<T>::operator=(const GDer& other) {
 //     print("generic copy hook")
 //     return GDer(self.n + 100, copy(self.extra))
 template<typename T>
-inline GDer<T> GDer<T>::__copy__() const {
+inline GDer<::tpy::class_arg_t<T>> GDer<T>::__copy__() const {
     std::cout << "generic copy hook" << "\n" << ::tpy::check_signals;
-    return GDer<T>((::tpy::add_check<int32_t>(this->n, 100)), ::tpy::param_pass<T>(::tpy::storage_t<T>(this->extra)));
+    return GDer<::tpy::class_arg_t<T>>((::tpy::add_check<int32_t>(this->n, 100)), ::tpy::param_pass<T>(::tpy::storage_t<T>(this->extra)));
 }
 
 void __tpy_init();

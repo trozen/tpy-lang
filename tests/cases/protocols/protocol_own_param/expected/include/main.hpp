@@ -30,7 +30,7 @@ template<typename T, ::tpystd::typing::Iterable<T> T_items>
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        auto&& x = ::tpy::unwrap_ref(*__r_1);
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
         return x;
     }
     ::tpy::raise_assertion_error("empty");
@@ -48,7 +48,7 @@ std::vector<::tpy::storage_t<T>> to_list(T_items&& items) {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        auto&& x = ::tpy::unwrap_ref(*__r_1);
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
         result.push_back(x);
     }
     return result;

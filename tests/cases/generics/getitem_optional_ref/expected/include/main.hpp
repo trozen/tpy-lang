@@ -74,14 +74,14 @@ struct GenBox {
     explicit GenBox(::tpy::param_val_or_cref_t<K> k, ::tpy::param_val_or_cref_t<V> v);
 
     // def __getitem__(self, want: int32) -> V | None:
-    ::tpy::storage_t<V>* __getitem__(int32_t want);
+    ::tpy::opt_val_or_ptr_t<V> __getitem__(int32_t want);
 
     // def __getitem__(self, want: int32) -> V | None:
-    const ::tpy::storage_t<V>* __getitem__(int32_t want) const;
+    ::tpy::opt_val_or_cptr_t<V> __getitem__(int32_t want) const;
 
-    const ::tpy::storage_t<V>* operator[](int32_t want) const;
+    ::tpy::opt_val_or_cptr_t<V> operator[](int32_t want) const;
 
-    ::tpy::storage_t<V>* operator[](int32_t want);
+    ::tpy::opt_val_or_ptr_t<V> operator[](int32_t want);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GenBox";
 };
 
@@ -155,11 +155,11 @@ inline GenBox<K, V>::GenBox(::tpy::param_val_or_cref_t<K> k, ::tpy::param_val_or
 //         return self._v
 //     return None
 template<typename K, typename V>
-inline ::tpy::storage_t<V>* GenBox<K, V>::__getitem__(int32_t want) {
+inline ::tpy::opt_val_or_ptr_t<V> GenBox<K, V>::__getitem__(int32_t want) {
     if ((want > 0)) {
-        return &(this->_v);
+        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<V>>(this->_v);
     }
-    return nullptr;
+    return ::tpy::opt_val_or_ptr_t<V>{};
 }
 
 // def __getitem__(self, want: int32) -> V | None:
@@ -167,20 +167,20 @@ inline ::tpy::storage_t<V>* GenBox<K, V>::__getitem__(int32_t want) {
 //         return self._v
 //     return None
 template<typename K, typename V>
-inline const ::tpy::storage_t<V>* GenBox<K, V>::__getitem__(int32_t want) const {
+inline ::tpy::opt_val_or_cptr_t<V> GenBox<K, V>::__getitem__(int32_t want) const {
     if ((want > 0)) {
-        return &(this->_v);
+        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_cptr_t<V>>(this->_v);
     }
-    return nullptr;
+    return ::tpy::opt_val_or_cptr_t<V>{};
 }
 
 template<typename K, typename V>
-inline const ::tpy::storage_t<V>* GenBox<K, V>::operator[](int32_t want) const {
+inline ::tpy::opt_val_or_cptr_t<V> GenBox<K, V>::operator[](int32_t want) const {
     return __getitem__(want);
 }
 
 template<typename K, typename V>
-inline ::tpy::storage_t<V>* GenBox<K, V>::operator[](int32_t want) {
+inline ::tpy::opt_val_or_ptr_t<V> GenBox<K, V>::operator[](int32_t want) {
     return __getitem__(want);
 }
 

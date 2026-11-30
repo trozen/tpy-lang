@@ -75,6 +75,12 @@ async_send_ro 1
 async_ro_bar 1
 async_ro_bar s
 async_ro True True True True True True True True
+frame_walrus P(15)
+frame_walrus 3
+frame_walrus [False, True, True] [False, True, True]
+async_walrus P(15)
+async_walrus s
+async_walrus False False
 ctor True True True True False
 send_store 1
 send_store_narrowed 1
@@ -133,4 +139,14 @@ opt_ro_method True True
 send_ro_method t
 send_ro_method P(8)
 send_ro_method True True
+copy_class C(1) C(1) C(1) C(1) C(9)
+copy_int 5 5 [5, 5]
+copy_false False False [False, False]
+fresh_arg concrete C(5) None C(5)
+fresh_arg method C(5)
+fresh_arg generic C(5) None 7 None s None
+fresh_arg generic method C(5) 8
+fresh_arg readonly C(5) 9 C(5)
+fresh_arg bool False None False None
+fresh_arg nocopy N(4) None
 module True True

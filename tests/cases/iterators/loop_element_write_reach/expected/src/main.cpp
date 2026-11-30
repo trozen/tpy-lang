@@ -1649,7 +1649,7 @@ void main() {
     std::cout << "dict_comp:" << " " << ::tpy::DictPrinter(::tpyapp::main::dict_comp((*ps))) << " " << ::tpy::ListPrinter(::tpyapp::main::ns((*ps))) << "\n" << ::tpy::check_signals;
     std::optional<std::vector<P>> __slot_17;
     ps = &*(__slot_17 = std::vector<P>{P(1), P(2)});
-    std::cout << "set_comp:" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(::tpyapp::main::set_comp((*ps)))) << " " << ::tpy::ListPrinter(::tpyapp::main::ns((*ps))) << "\n" << ::tpy::check_signals;
+    std::cout << "set_comp:" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpyapp::main::set_comp((*ps)))) << " " << ::tpy::ListPrinter(::tpyapp::main::ns((*ps))) << "\n" << ::tpy::check_signals;
     std::vector<std::vector<P>> __slot_18 = {{P(1)}, {P(2), P(3)}};
     std::vector<std::vector<P>>* rows = &__slot_18;
     std::cout << "two_clause:" << " " << ::tpy::ListPrinter(::tpyapp::main::two_clause((*rows))) << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::__getitem__((*rows), 0))) << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::__getitem__((*rows), 1))) << "\n" << ::tpy::check_signals;

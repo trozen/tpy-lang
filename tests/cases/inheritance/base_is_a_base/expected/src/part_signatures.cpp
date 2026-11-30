@@ -94,8 +94,8 @@ void inherited_signatures() {
     ::tpyapp::part_init::LBare ll = ::tpyapp::part_init::LBare();
     ll.push_back(3);
     ll.push_back(1);
-    std::vector<std::string> ks = ::tpy::builtin_sorted<std::string>(dd);
-    std::vector<int32_t> es = ::tpy::builtin_sorted<int32_t>(ll);
+    std::vector<std::string> ks = ::tpy::builtin_sorted<::tpy::storage_t<std::string>>(dd);
+    std::vector<int32_t> es = ::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(ll);
     ::tpy::__setitem__(dd, "c", 3);
     ll.push_back(0);
     std::cout << "inherited-sorted" << " " << ::tpy::ListPrinter(ks) << " " << ::tpy::ListPrinter(es) << "\n" << ::tpy::check_signals;

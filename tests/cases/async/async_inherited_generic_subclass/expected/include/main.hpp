@@ -128,7 +128,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ticks& obj) {
 
 // class Child[U](Box[U]):
 template<typename U>
-struct Child : Box<U> {
+struct Child : Box<::tpy::class_arg_t<U>> {
 
     // def __init__(self, v: U) -> None:
     Child() = default;
@@ -166,7 +166,7 @@ inline std::ostream& operator<<(std::ostream& os, const Inherits& obj) {
 
 // class GuardSub[U](Guard[U]):
 template<typename U>
-struct GuardSub : Guard<U> {
+struct GuardSub : Guard<::tpy::class_arg_t<U>> {
 
     // def __init__(self, v: U) -> None:
     GuardSub() = default;
@@ -534,12 +534,12 @@ inline Guard<T>::Guard(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume
 // def __init__(self, v: U) -> None:
 //     super().__init__(v)
 template<typename U>
-inline Child<U>::Child(::tpy::param_val_or_ref_t<U> v) : Box<U>(::tpy::param_pass_last<U>(v)) {}
+inline Child<U>::Child(::tpy::param_val_or_ref_t<U> v) : Box<::tpy::class_arg_t<U>>(::tpy::param_pass_last<U>(v)) {}
 
 // def __init__(self, v: U) -> None:
 //     super().__init__(v)
 template<typename U>
-inline GuardSub<U>::GuardSub(::tpy::param_val_or_ref_t<U> v) : Guard<U>(::tpy::param_pass_last<U>(v)) {}
+inline GuardSub<U>::GuardSub(::tpy::param_val_or_ref_t<U> v) : Guard<::tpy::class_arg_t<U>>(::tpy::param_pass_last<U>(v)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

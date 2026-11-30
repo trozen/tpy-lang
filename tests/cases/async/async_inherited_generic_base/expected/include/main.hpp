@@ -98,7 +98,7 @@ struct Counter {
     explicit Counter(int32_t limit, ::tpy::param_val_or_cref_t<T> seed);
 
     // def __aiter__(self) -> "Counter[T]":
-    Counter<T>& __aiter__();
+    Counter<::tpy::class_arg_t<T>>& __aiter__();
 
     __coro_Counter___anext__<T> __anext__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
@@ -126,7 +126,7 @@ inline std::ostream& operator<<(std::ostream& os, const IntBox& obj) {
 
 // class Mid[U](Box[U]):
 template<typename U>
-struct Mid : Box<U> {
+struct Mid : Box<::tpy::class_arg_t<U>> {
 
     // def __init__(self, v: U) -> None:
     Mid() = default;
@@ -536,14 +536,14 @@ inline Counter<T>::Counter(int32_t limit, ::tpy::param_val_or_cref_t<T> seed)
 // def __aiter__(self) -> "Counter[T]":
 //     return self
 template<typename T>
-inline Counter<T>& Counter<T>::__aiter__() {
+inline Counter<::tpy::class_arg_t<T>>& Counter<T>::__aiter__() {
     return (*this);
 }
 
 // def __init__(self, v: U) -> None:
 //     super().__init__(v)
 template<typename U>
-inline Mid<U>::Mid(::tpy::param_val_or_ref_t<U> v) : Box<U>(::tpy::param_pass_last<U>(v)) {}
+inline Mid<U>::Mid(::tpy::param_val_or_ref_t<U> v) : Box<::tpy::class_arg_t<U>>(::tpy::param_pass_last<U>(v)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

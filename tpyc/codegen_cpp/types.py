@@ -469,14 +469,3 @@ class TypeResolver:
             return init_expr
         unwrapped = unwrap_readonly(unwrap_ref_type(target_type))
         return f"{self.type_to_cpp(unwrapped)}{init_expr}"
-
-    def type_to_cpp_stored(self, typ: TpyType) -> str:
-        """Convert a type to its stored C++ representation.
-
-        Like type_to_cpp but uses to_cpp_stored() (val_or_ref<T> for Ref types).
-        Resolves PendingViewType before conversion.
-        """
-        if isinstance(typ, PendingViewType):
-            return self._resolve_pending_view(typ).to_cpp_stored()
-        return typ.to_cpp_stored()
-

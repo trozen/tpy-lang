@@ -1,0 +1,2 @@
+main.py:13: warning: may copy T into field if not a value type; use copy() to make this explicit
+main.py:21: error: Cannot return local or temporary as 'C | None'. The returned pointer would dangle. Return a reference to parameter data, or use Own[C | None] to return by value.

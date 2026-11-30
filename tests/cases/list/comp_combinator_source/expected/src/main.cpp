@@ -156,7 +156,7 @@ void main() {
         }
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(({
+    std::cout << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(({
         ::tpy::ordered_set<int32_t> __result;
         auto __obj_7 = ::tpy::builtin_zip(xs, ys);
         auto __beg_7 = __obj_7.begin();

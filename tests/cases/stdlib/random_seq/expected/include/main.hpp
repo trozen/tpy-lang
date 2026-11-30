@@ -8,10 +8,34 @@
 
 namespace tpyapp::main {
 
+struct C;
+
 inline constexpr std::string_view __name__ = "__main__";
 
+// def pick_ro(cs: list[readonly[C]]) -> int32:
+int32_t pick_ro(std::vector<C>& cs);
 // def main() -> None:
 void main();
 
+// class C:
+struct C {
+    // self.n = n
+    int32_t n;
+
+    // def __init__(self, n: int32) -> None:
+    C() = default;
+    explicit C(int32_t n);
+    static constexpr std::string_view __tpy_class_name__ = "__main__.C";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const C& obj) {
+    ::tpy::print_object_default(os, C::__tpy_class_name__, obj);
+    return os;
+}
+
+
+// def __init__(self, n: int32) -> None:
+//     self.n = n
+inline C::C(int32_t n) : n(n) {}
 void __tpy_init();
 } // namespace tpyapp::main

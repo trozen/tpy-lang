@@ -171,11 +171,11 @@ inline std::ostream& operator<<(std::ostream& os, const Tin<T>& obj) {
 template<typename T>
 struct Hold {
     // f: Callable[[], Own[Cup[T]]]
-    std::function<Cup<T>()> f;
+    std::function<Cup<::tpy::class_arg_t<T>>()> f;
 
     // def __init__(self, f: Callable[[], Own[Cup[T]]]) -> None:
     Hold() = default;
-    explicit Hold(std::function<Cup<T>()> f);
+    explicit Hold(std::function<Cup<::tpy::class_arg_t<T>>()> f);
     static constexpr std::string_view __tpy_class_name__ = "part_implicit.Hold";
 };
 
@@ -402,7 +402,7 @@ inline size_t Tin<T>::size() const {
 // def __init__(self, f: Callable[[], Own[Cup[T]]]) -> None:
 //     self.f = f
 template<typename T>
-inline Hold<T>::Hold(std::function<Cup<T>()> f) : f(f) {}
+inline Hold<T>::Hold(std::function<Cup<::tpy::class_arg_t<T>>()> f) : f(f) {}
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v

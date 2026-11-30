@@ -1,4 +1,13 @@
 main::__tpy_init: uncovered (module initialization)
-main::show@18:0: uncovered (unsupported parameter type)
-main::main@22:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
-main::IntBox.get@14:4: covered (storage: no_proof_required)
+main::show@19:0: uncovered (unsupported parameter type)
+main::main@23:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+main::IntBox.get@15:4: covered (storage: no_proof_required)
+part_own::__tpy_init: uncovered (module initialization)
+part_own::use@40:0: uncovered (unsupported parameter type)
+part_own::use_shape@44:0: uncovered (unsupported parameter type)
+part_own::main@48:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_own::Sq.area@21:4: covered (storage: no_proof_required), summary: known
+part_own::Wrap.make@29:4: uncovered (generic body)
+part_own::SM.make@36:4: uncovered (unsupported return type)
+part_own::Sq.__init__@18:4: covered (storage: no_proof_required), summary: known
+part_own::Wrap.__init__@26:4: uncovered (generic constructor)

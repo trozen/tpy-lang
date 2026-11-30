@@ -15,67 +15,67 @@ inline constexpr std::string_view __name__ = "part_qualified";
 
 // def plain[T](x: T | None) -> None:
 template<typename T>
-void plain(::tpy::opt_cparam_t<T> x);
+void plain(::tpy::opt_val_or_cptr_t<T> x);
 // def send[T](x: Send[T] | None) -> None:
 template<typename T>
-void send(::tpy::opt_cparam_t<T> x);
+void send(::tpy::opt_val_or_cptr_t<T> x);
 // def sync[T](x: Sync[T] | None) -> None:
 template<typename T>
-void sync(::tpy::opt_cparam_t<T> x);
+void sync(::tpy::opt_val_or_cptr_t<T> x);
 // def ro[T](x: readonly[T] | None) -> None:
 template<typename T>
-void ro(::tpy::opt_cparam_t<T> x);
+void ro(::tpy::opt_val_or_cptr_t<T> x);
 // def opt_ro[T](x: Optional[readonly[T]]) -> None:
 template<typename T>
-void opt_ro(::tpy::opt_cparam_t<T> x);
+void opt_ro(::tpy::opt_val_or_cptr_t<T> x);
 // def send_ro[T](x: Send[readonly[T]] | None) -> None:
 template<typename T>
-void send_ro(::tpy::opt_cparam_t<T> x);
+void send_ro(::tpy::opt_val_or_cptr_t<T> x);
 // def send_closure[T](x: Send[T] | None) -> bool:
 template<typename T>
-bool send_closure(::tpy::opt_cparam_t<T> x);
+bool send_closure(::tpy::opt_val_or_cptr_t<T> x);
 // def bound[T: Named](x: T | None) -> None:
 template<::tpyapp::fixtures::Named T>
-void bound(::tpy::opt_cparam_t<T> x);
+void bound(::tpy::opt_val_or_cptr_t<T> x);
 // def main() -> None:
 void main();
 
 // def plain[T](x: T | None) -> None:
 //     print("plain", x is not None, x)  # tpyc: ok
 template<typename T>
-void plain(::tpy::opt_cparam_t<T> x) {
+void plain(::tpy::opt_val_or_cptr_t<T> x) {
     std::cout << "plain" << " " << ::tpy::print_bool((::tpy::opt_has_value(x))) << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(x) << "\n" << ::tpy::check_signals;
 }
 // def send[T](x: Send[T] | None) -> None:
 //     # The Send marker on `T` does not hide the open parameter.
 //     print("send", x is not None, x)  # tpyc: ok
 template<typename T>
-void send(::tpy::opt_cparam_t<T> x) {
+void send(::tpy::opt_val_or_cptr_t<T> x) {
     std::cout << "send" << " " << ::tpy::print_bool((::tpy::opt_has_value(x))) << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(x) << "\n" << ::tpy::check_signals;
 }
 // def sync[T](x: Sync[T] | None) -> None:
 //     # Nor does the Sync marker.
 //     print("sync", x is not None, x)  # tpyc: ok
 template<typename T>
-void sync(::tpy::opt_cparam_t<T> x) {
+void sync(::tpy::opt_val_or_cptr_t<T> x) {
     std::cout << "sync" << " " << ::tpy::print_bool((::tpy::opt_has_value(x))) << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(x) << "\n" << ::tpy::check_signals;
 }
 // def ro[T](x: readonly[T] | None) -> None:
 //     print("ro", x is not None, x)  # tpyc: ok
 template<typename T>
-void ro(::tpy::opt_cparam_t<T> x) {
+void ro(::tpy::opt_val_or_cptr_t<T> x) {
     std::cout << "ro" << " " << ::tpy::print_bool((::tpy::opt_has_value(x))) << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(x) << "\n" << ::tpy::check_signals;
 }
 // def opt_ro[T](x: Optional[readonly[T]]) -> None:
 //     print("opt_ro", x is not None, x)  # tpyc: ok
 template<typename T>
-void opt_ro(::tpy::opt_cparam_t<T> x) {
+void opt_ro(::tpy::opt_val_or_cptr_t<T> x) {
     std::cout << "opt_ro" << " " << ::tpy::print_bool((::tpy::opt_has_value(x))) << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(x) << "\n" << ::tpy::check_signals;
 }
 // def send_ro[T](x: Send[readonly[T]] | None) -> None:
 //     print("send_ro", x is not None, x)  # tpyc: ok
 template<typename T>
-void send_ro(::tpy::opt_cparam_t<T> x) {
+void send_ro(::tpy::opt_val_or_cptr_t<T> x) {
     std::cout << "send_ro" << " " << ::tpy::print_bool((::tpy::opt_has_value(x))) << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(x) << "\n" << ::tpy::check_signals;
 }
 // def send_closure[T](x: Send[T] | None) -> bool:
@@ -85,7 +85,7 @@ void send_ro(::tpy::opt_cparam_t<T> x) {
 //
 //     return inner()
 template<typename T>
-bool send_closure(::tpy::opt_cparam_t<T> x) {
+bool send_closure(::tpy::opt_val_or_cptr_t<T> x) {
     auto inner = [&x]() -> bool {
         return (::tpy::opt_has_value(x));
     };
@@ -94,7 +94,7 @@ bool send_closure(::tpy::opt_cparam_t<T> x) {
 // def bound[T: Named](x: T | None) -> None:
 //     print("bound", x is not None, x)  # tpyc: ok
 template<::tpyapp::fixtures::Named T>
-void bound(::tpy::opt_cparam_t<T> x) {
+void bound(::tpy::opt_val_or_cptr_t<T> x) {
     std::cout << "bound" << " " << ::tpy::print_bool((::tpy::opt_has_value(x))) << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(x) << "\n" << ::tpy::check_signals;
 }
 

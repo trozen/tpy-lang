@@ -32,9 +32,11 @@ from ...type_def_registry import (is_big_int_type, is_fixed_int_type,
                                   record_info_of)
 from ...sema.own_copy import contains_reference_type
 from ...type_def_registry import has_view_param_form, owned_from_view_explicit
-from ...typesys import (union_borrow_form,
+from ...typesys import (union_borrow_form, readonly_access,
     AliasRef,
     open_type_param,
+    generic_opt_trait_type,
+    generic_opt_trait_cpp,
     by_value_optional_payload,
     contains_type_param,
     UnownedParam,
@@ -54,6 +56,7 @@ from ...typesys import (union_borrow_form,
     RefType,
     pointer_repr_optional,
     PtrType,
+    ReadonlyType,
     RecursiveAliasInstanceType,
     Representation,
     TpyType,
@@ -74,6 +77,7 @@ from ..nodes import (
     Form,
     THIRCopy,
     THIRDecayCopy,
+    THIRDefaultConstruct,
     THIRInlineTemp,
     THIRExpr,
     THIRFormConvert, OpenTSink,
@@ -213,6 +217,17 @@ def _lendable(s: Source) -> bool:
     return s.temporary is False and s.held in _DURABLE_HELD
 
 
+def _open_val_or_ref_result(slot: 'Slot', st: TpyType
+                            ) -> 'TypeParamRef | None':
+    """The open `T` of a mutable `-> T` result slot (`val_or_ref_t<T>`,
+    through `Send` / `Sync`), else None."""
+    if not (slot.construct is SlotConstruct.RETURN
+            and slot.trait is TraitAbi.VAL_OR_REF and not slot.const):
+        return None
+    t = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(st)))
+    return t if type(t) is TypeParamRef else None
+
+
 def _name_move_takes(expr: THIRExpr, value_t: 'TpyType | None') -> bool:
     """Whether moving the name `expr` reads hands its storage over: the
     name itself, not a conversion of it (which builds a fresh value no move
@@ -299,6 +314,12 @@ def _slot_members(slot_t: TpyType) -> tuple[TpyType, ...]:
     return ()
 
 
+def _bare_open_t(t: TpyType) -> TpyType:
+    """`t` itself, or the open `T` it names under Send / Sync / readonly
+    qualifiers, which change no conversion."""
+    return open_type_param(t) or t
+
+
 def absorbed_member(slot_t: TpyType, src_t: 'TpyType | None',
                     types) -> TpyType:
     """The part of a slot a source of type `src_t` lands in: the slot
@@ -312,9 +333,14 @@ def absorbed_member(slot_t: TpyType, src_t: 'TpyType | None',
     if not isinstance(slot_t, OptionalType):
         return slot_t
     members = _slot_members(slot_t)
+    src_open = open_type_param(src_t)
     for m in members:
         if _same_type(src_t, m, types):
             return m
+        m_open = open_type_param(m)
+        if (src_open is not None and m_open is not None
+                and src_open.name == m_open.name):
+            return m_open
     for m in members:
         if _same_viewfam(src_t, m, types) or _record_upcast(src_t, m, types):
             return m
@@ -1317,7 +1343,7 @@ def open_trait_lift(expr: THIRExpr, t: TpyType, trait: TraitAbi, *,
                     is_const: bool = False) -> THIRFormConvert:
     """An open `T` lent into a slot that spells it through its trait (a
     tuple element's `val_or_ptr_t<T>`, a `T | None` parameter's
-    `opt_param_t<T>`), carrying the read's last use: where the slot holds
+    `opt_val_or_ptr_t<T>`), carrying the read's last use: where the slot holds
     the value (`T = Own[X]`, a value storage type) that read hands it
     over, as the twin's `std::move(x)` does."""
     s = expr.source
@@ -1379,7 +1405,8 @@ def open_param_result(expr: THIRExpr, slot: Slot,
     open-`T` param (not `Own[T]`) is that read."""
     if (expr.source is not None and expr.source.open_result
             and expr.source.id_read
-            and slot.construct is SlotConstruct.RETURN):
+            and slot.construct is SlotConstruct.RETURN
+            and slot.trait is not TraitAbi.OPT_VAL_OR_PTR):
         # A `val_or_ref_t<T>` local is the result's own form: the
         # id-expression returns it (moved where it owns).
         return None
@@ -1387,6 +1414,17 @@ def open_param_result(expr: THIRExpr, slot: Slot,
         if (slot.trait in (TraitAbi.YIELD_SLOT, TraitAbi.VAL_OR_PTR)
                 or slot.construct is SlotConstruct.PASS):
             return None
+        if slot.trait is TraitAbi.OPT_VAL_OR_PTR:
+            # A `T | None` result or local holds the value at a value `T`
+            # and the address at a reference one; a direct `return x;`
+            # hands a by-value parameter over, as the twin's does.
+            if expr.source is None or not _open_param_read(expr.source):
+                return None
+            node = _direct_return_handoff(
+                open_trait_lift(expr, slot.type, TraitAbi.OPT_VAL_OR_PTR,
+                                is_const=slot.const),
+                expr, slot)
+            return Plan(node, Effect.LIFT, row="open_tparam_param")
         node = _direct_return_handoff(
             open_param_convert(expr, slot.type, OpenTSink.RETURN), expr, slot)
         return (Plan(node, Effect.LIFT, row="open_tparam_param")
@@ -1397,6 +1435,52 @@ def open_param_result(expr: THIRExpr, slot: Slot,
         return (Plan(node, Effect.COPY, copied=tuple(leaves_at(member, ())))
                 if node is not None else None)
     return None
+
+
+def _trait_form_read(s: Source, expr: THIRExpr) -> bool:
+    """A read already held in the generic `T | None` trait form: a
+    parameter or a trait local named whole (a local holding a storage
+    Optional is STORAGE), or a call handing one back."""
+    if s.prvalue:
+        return generic_opt_trait_type(expr.result_type) is not None
+    return (s.id_read and not expr.reads_unwrapped
+            and s.held is not Held.STORAGE
+            and generic_opt_trait_type(s.named_type) is not None)
+
+
+def _trait_const_read(s: Source, expr: THIRExpr) -> bool:
+    """Whether trait-form read `expr` (`_trait_form_read`) is the const
+    form (`opt_val_or_cptr_t<T>`): a const binding, or a `readonly[T] |
+    None` -- a call handing one back, or a binding of that type."""
+    b = s.binding
+    # A resumable frame's member is mutable unless the frame holds it const.
+    if (b.frame_const if b is not None and b.frame_class is not None
+            else s.const):
+        return True
+    opt = generic_opt_trait_type(expr.result_type if s.prvalue
+                                 else s.named_type)
+    return opt is not None and readonly_access(opt.inner)
+
+
+def trait_none(slot_t: 'TpyType | None', *, const: bool = False,
+               targ_cpp: 'str | None' = None,
+               result_type: 'TpyType | None' = None,
+               loc=None) -> 'THIRDefaultConstruct | None':
+    """None at a slot holding a generic `T | None` in its trait form
+    (`opt_val_or_ptr_t<T>`): the empty value of whichever form the
+    instantiation picks, `Dest{}` -- neither `nullptr` nor `std::nullopt`
+    is well-formed on both sides. `slot_t` is the slot's declared generic
+    `T | None`; at a call's parameter `targ_cpp` is the template argument
+    that call emits for `T`, which the trait is spelled at, and
+    `result_type` the parameter as that call instantiates it. None for any
+    other slot type."""
+    cpp = generic_opt_trait_cpp(slot_t, const, targ_cpp)
+    if cpp is None:
+        return None
+    return THIRDefaultConstruct(result_type=(result_type
+                                             or generic_opt_trait_type(slot_t)),
+                                cpp_type=cpp,
+                                form=Form.VALUE, loc=loc)
 
 
 # --- the union member a value lands in ----------------------------------------
@@ -2241,7 +2325,7 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
         if owned is not None:
             return owned
         st_u = unwrap_readonly(st)
-        open_t = by_value_optional_payload(st_u) or st_u
+        open_t = _bare_open_t(by_value_optional_payload(st_u) or st_u)
         if isinstance(open_t, TypeParamRef):
             # A value-form open `T` slot (or its by-value Optional) takes a
             # param-form read as the storage it builds
@@ -2324,12 +2408,28 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
             and _opt_view_arg_shim(param_t, st, types)):
         # A borrowed `optional<view>` PARAM into an owned `optional<str>`
         # slot -- a storage slot, or a `T | None` trait instantiated at the
-        # owner (`opt_param_t<str>`): the view->owned shim.
+        # owner (`opt_val_or_ptr_t<str>`): the view->owned shim.
         return Plan(THIROptViewArg(result_type=st, name=b.name,
                                    form=Form.VALUE, loc=expr.loc),
                     Effect.COPY, row="optview_shim")
 
     if holds is SlotHolds.TRAIT:
+        slot_opts = [generic_opt_trait_type(t)
+                     for t in (slot.declared, slot.type)]
+        if (slot.trait is TraitAbi.OPT_VAL_OR_PTR and not slot.const
+                and not any(o is not None and readonly_access(o.inner)
+                            for o in slot_opts)
+                and _trait_form_read(s, expr) and _trait_const_read(s, expr)):
+            # `opt_val_or_cptr_t<T>` is a `const T*` at a reference `T`,
+            # which the mutable form does not take.
+            return Refuse("const_source")
+        if (slot.lifetime is SlotLifetime.REBIND_STORAGE
+                and slot.trait is TraitAbi.OPT_VAL_OR_PTR):
+            # A fresh value a generic `T | None` local's write holds whole:
+            # at a pointer instantiation in storage of the write's own, at
+            # a value one in the local itself.
+            return Plan(expr, Effect.MATERIALIZE,
+                        storage_request=StorageRequest(st))
         lifted = open_param_result(expr, slot)
         if lifted is not None:
             return lifted
@@ -2351,39 +2451,86 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
                 and s.held is Held.BORROWED
                 and has_view_param_form(unwrap_readonly(st.inner))):
             # A view at a `T | None` parameter instantiated at its owner:
-            # `opt_param_t<str>` is `std::optional<std::string>`, which a
+            # `opt_val_or_ptr_t<str>` is `std::optional<std::string>`, which a
             # view does not convert to without an allocation.
             return Refuse("generic_arg_shape", by_slot=True)
         # A `T | None` parameter still open at this call (its
-        # `opt_param_t<T>` trait), or instantiated at a reference type
+        # `opt_val_or_ptr_t<T>` trait), or instantiated at a reference type
         # (whose Optional is a pointer).
         open_opt = (slot.lifetime is SlotLifetime.FULL_EXPRESSION
                     and isinstance(declared_t, OptionalType)
-                    and (slot.trait is TraitAbi.OPT_PARAM or _ptr_opt(st))
+                    and (slot.trait is TraitAbi.OPT_VAL_OR_PTR or _ptr_opt(st))
                     and not isinstance(s.analyzed_type, NoneType))
+        if (slot.trait is TraitAbi.OPT_VAL_OR_PTR
+                and slot.construct is not SlotConstruct.PASS
+                and isinstance(unwrap_readonly(rt_whole), PtrType)):
+            # A `Ptr[T]` is a nullable source too: its pointer at a reference
+            # `T`, a copy of its pointee at a value one, as from a pointer
+            # into a storage Optional; the pointee stays the caller's.
+            return Plan(THIRFormConvert(
+                result_type=st, value=expr, form=Form.STORAGE,
+                trait=TraitAbi.OPT_VAL_OR_PTR, is_const=slot.const,
+                move=False, loc=expr.loc), Effect.LIFT)
+        if (slot.trait is TraitAbi.OPT_VAL_OR_PTR
+                and slot.construct is not SlotConstruct.PASS
+                and isinstance(unwrap_readonly(rt_whole), OptionalType)
+                and not isinstance(s.analyzed_type, NoneType)):
+            if _trait_form_read(s, expr):
+                # The slot's own form: an id-expression moves where the
+                # result's `return` takes it, any other read is copied.
+                return Plan(expr, Effect.PASS)
+            if not _lendable(s) and (
+                    s.held is Held.STORAGE
+                    or generic_opt_trait_type(expr.result_type) is None):
+                # A storage Optional dying with its statement: at a
+                # reference `T` the slot would point into it. A local's `T`
+                # carries no bound to tell a `ValueType` one, so every `T`
+                # refuses. A value already in the trait form (a ternary of
+                # trait arms) converts as itself.
+                return Refuse("borrow_source")
+            # A storage Optional (a field, an element) or a pointer into
+            # one: the copy at a value `T`, the payload's address at a
+            # reference one.
+            return Plan(THIRFormConvert(
+                result_type=st, value=expr, form=Form.STORAGE,
+                trait=TraitAbi.OPT_VAL_OR_PTR, is_const=slot.const,
+                move=(not explicit_copy and under.movable
+                      and s.held is not Held.FRESH),
+                loc=expr.loc), Effect.LIFT)
         # The instantiation decides whether the slot points into the source
         # or holds its value: a tuple element's `val_or_ptr_t<T>` over an
         # open `T` the source holds inline, and a still-open `T | None`
-        # parameter's `opt_param_t<T>` given an open `T`. The source must
+        # parameter's `opt_val_or_ptr_t<T>` given an open `T`. The source must
         # outlive the slot.
         lift_trait = (
             TraitAbi.VAL_OR_PTR
             if slot.trait is TraitAbi.VAL_OR_PTR and s.trait is None else
-            TraitAbi.OPT_PARAM
-            if (slot.trait is TraitAbi.OPT_PARAM
+            TraitAbi.OPT_VAL_OR_PTR
+            if (slot.trait is TraitAbi.OPT_VAL_OR_PTR
                 and not isinstance(s.analyzed_type, NoneType)
                 and not isinstance(rt_whole, OptionalType)) else None)
         if lift_trait is not None:
-            if not _lendable(s):
+            # A `T | None` result or local over a `ValueType`-bounded `T`
+            # is a value Optional at every instantiation: it copies its
+            # source, so the source need not outlive it.
+            trait_holds_value = (lift_trait is TraitAbi.OPT_VAL_OR_PTR
+                                 and slot.construct is not SlotConstruct.PASS
+                                 and unwrap_readonly(st.inner).is_value_type())
+            if not _lendable(s) and not trait_holds_value:
                 return Refuse("borrow_source")
-            if lift_trait is TraitAbi.OPT_PARAM and _open_param_read(s):
-                # `opt_param_t<T>` is `std::optional<T>` at a value `T`,
+            if lift_trait is TraitAbi.OPT_VAL_OR_PTR and _open_param_read(s):
+                # `opt_val_or_ptr_t<T>` is `std::optional<T>` at a value `T`,
                 # which a view-family instantiation's parameter (a view)
                 # does not convert to; no template-level form serves both.
                 return Refuse("generic_arg_slot", by_slot=True)
-            return Plan(open_trait_lift(expr, st, lift_trait,
+            # The body's own object at the result's `return` moves in, as
+            # the twin's `return x;` moves into its `std::optional`.
+            moves = (lift_trait is TraitAbi.OPT_VAL_OR_PTR and implicit
+                     and not explicit_copy and under.movable)
+            return Plan(open_trait_lift(expr.moved() if moves else expr, st,
+                                        lift_trait,
                                         is_const=slot.const or s.const),
-                        Effect.LIFT)
+                        Effect.MOVE if moves else Effect.LIFT)
         if open_opt:
             # An open Optional's trait at a reference-typed (or still open)
             # `T` is its borrow form: a pointer at the caller's object.
@@ -2404,6 +2551,9 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
             return Plan(expr, Effect.MATERIALIZE,
                         storage_request=StorageRequest(
                             held_object_type(expr, st, types)))
+        # An open `-> T` result (`val_or_ref_t<T>`, `Send[T]` / `Sync[T]`
+        # included): a reference at a reference `T`.
+        open_result_t = _open_val_or_ref_result(slot, st)
         if (not explicit_copy and not implicit
                 and slot.construct is SlotConstruct.RETURN
                 and (under.movable
@@ -2419,9 +2569,14 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
                                             loc=expr.loc), Effect.MOVE)
             # The frame's own value at its last use, read through a deref:
             # a result moves it out (an id-expression moves implicitly).
-            return Plan(THIRMove(value=expr, result_type=st,
-                                 form=Form.STORAGE, loc=expr.loc),
-                        Effect.MOVE)
+            moved = THIRMove(value=expr, result_type=st, form=Form.STORAGE,
+                             loc=expr.loc)
+            if open_result_t is not None:
+                # Moved out of storage the call owns: as fresh as `copy()`.
+                return Plan(open_t_convert(moved, open_result_t,
+                                           OpenTSink.FRESH_RETURN),
+                            Effect.MOVE, row="open_tparam_fresh")
+            return Plan(moved, Effect.MOVE)
         if (slot.trait is TraitAbi.YIELD_SLOT and s.slot_last
                 and not explicit_copy):
             # An open-result local at its last use: at a value storage
@@ -2432,6 +2587,23 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
                                         trait=TraitAbi.YIELD_SLOT,
                                         open_slot_last=True,
                                         loc=expr.loc), Effect.PASS)
+        if (open_result_t is not None
+                and (not _lendable(s)
+                     or (s.owns_object and not s.captured
+                         and s.param_type is None
+                         and not s.open_t_binding
+                         and s.named_type is not None
+                         and type(unwrap_readonly(unwrap_ref_type(
+                             s.named_type))) is TypeParamRef))):
+            # A value no storage outlives the call (the twin's
+            # `-> readonly[C]` refuses it as `borrow_source`) -- a
+            # temporary, or a local holding its own `T` (`storage_t<T>`):
+            # at a reference `T` the result's reference would bind it. A
+            # parameter, an open-result local and a `T | None` local's
+            # payload borrow there.
+            return Plan(open_t_convert(expr, open_result_t,
+                                       OpenTSink.FRESH_RETURN),
+                        Effect.PASS, row="open_tparam_fresh")
         return Plan(expr, Effect.PASS)
 
     if holds is SlotHolds.BORROWS:
@@ -2534,6 +2706,7 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
         # A source whose analyzed type is still pending (a literal-seeded
         # local) lands in the part its LOWERED type names.
         member = absorbed_member(st, rt_lowered, types)
+    member = _bare_open_t(member)
     # A value the conversion of the source built is an rvalue already.
     mv = (tuple_moves(expr, explicit_copy=explicit_copy,
                       movable=under.movable)

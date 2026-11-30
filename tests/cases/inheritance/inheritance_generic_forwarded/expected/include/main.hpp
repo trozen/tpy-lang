@@ -36,7 +36,7 @@ inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
 
 // class Wrapper[T](Container[T]):
 template<typename T>
-struct Wrapper : Container<T> {
+struct Wrapper : Container<::tpy::class_arg_t<T>> {
     // extra: int32
     int32_t extra;
 
@@ -73,7 +73,7 @@ inline ::tpy::val_or_ref_t<T> Container<T>::get_value() {
 //     self.extra = extra
 template<typename T>
 inline Wrapper<T>::Wrapper(::tpy::param_val_or_ref_t<T> value, int32_t extra)
-    : Container<T>(::tpy::param_pass_last<T>(value)),
+    : Container<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(value)),
       extra(extra) {}
 
 // def get_extra(self) -> int32:

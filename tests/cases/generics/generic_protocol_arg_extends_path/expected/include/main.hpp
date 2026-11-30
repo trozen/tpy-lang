@@ -17,7 +17,7 @@ template<typename T, ::tpystd::typing::Iterable<T> T_xs>
 int32_t length(T_xs&& xs);
 // def total_of[T](xs: MyList[T]) -> int32:
 template<typename T>
-int32_t total_of(const MyList<T>& xs);
+int32_t total_of(const MyList<::tpy::class_arg_t<T>>& xs);
 // def main() -> None:
 void main();
 
@@ -36,7 +36,7 @@ struct MyIter {
     auto& __iter__() { return *this; }
 
     // def __next__(self) -> T:
-    std::expected<::tpy::val_or_ref<::tpy::storage_t<T>>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, ::tpy::StopIteration> __next__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.MyIter";
 };
 
@@ -59,7 +59,7 @@ struct MyList {
     void add(::tpy::param_val_or_ref_t<T> x);
 
     // def __iter__(self) -> Own[MyIter[T]]:
-    MyIter<T> __iter__() const;
+    MyIter<::tpy::class_arg_t<T>> __iter__() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.MyList";
 };
 
@@ -85,11 +85,11 @@ inline MyIter<T>::MyIter(const std::vector<::tpy::storage_t<T>>& items)
 //     self.pos += 1
 //     return v
 template<typename T>
-inline std::expected<::tpy::val_or_ref<::tpy::storage_t<T>>, ::tpy::StopIteration> MyIter<T>::__next__() {
+inline std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, ::tpy::StopIteration> MyIter<T>::__next__() {
     if ((this->pos >= ::tpy::__len__(this->items))) {
         return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
-    ::tpy::storage_t<T>& v = ::tpy::__getitem__(this->items, this->pos);
+    ::tpy::unowned_t<T>& v = ::tpy::__getitem__(this->items, this->pos);
     this->pos = ::tpy::add_check<int32_t>(this->pos, 1);
     return v;
 }
@@ -109,8 +109,8 @@ inline void MyList<T>::add(::tpy::param_val_or_ref_t<T> x) {
 // def __iter__(self) -> Own[MyIter[T]]:
 //     return MyIter[T](self.items)
 template<typename T>
-inline MyIter<T> MyList<T>::__iter__() const {
-    return MyIter<T>(this->items);
+inline MyIter<::tpy::class_arg_t<T>> MyList<T>::__iter__() const {
+    return MyIter<::tpy::class_arg_t<T>>(this->items);
 }
 
 // def length[T](xs: Iterable[T]) -> int32:
@@ -138,8 +138,8 @@ int32_t length(T_xs&& xs) {
 //     # `get_extends_protocol_type_arg` with a Ref-wrapped arg.
 //     return length(xs)
 template<typename T>
-int32_t total_of(const MyList<T>& xs) {
-    return ::tpyapp::main::length<::tpy::storage_t<T>>(xs);
+int32_t total_of(const MyList<::tpy::class_arg_t<T>>& xs) {
+    return ::tpyapp::main::length<::tpy::unowned_t<T>>(xs);
 }
 
 void __tpy_init();

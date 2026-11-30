@@ -166,7 +166,7 @@ struct __gen_each : public ::tpy::next_iter_mixin<__gen_each<T>, ::tpy::yield_sl
     ::tpy::frame_state __state;
     std::vector<::tpy::storage_t<T>>& xs;
     using __for_src_0_t = decltype((xs));
-    ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -240,7 +240,7 @@ template<typename T, typename __F0>
   }
 inline ::tpy::val_or_ref_t<T> Ops::via(__F0&& f, ::tpy::param_val_or_ref_t<T> x) const {
     std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::storage_t<T>* y = ::tpy::init_result<T>(__slot_1, f(::tpy::param_pass_last<T>(x)));
+    ::tpy::unowned_t<T>* y = ::tpy::init_result<T>(__slot_1, f(::tpy::param_pass_last<T>(x)));
     std::optional<::tpy::storage_t<T>> __slot_2;
     ::tpy::reseat_result<T>(y, __slot_2, f(::tpy::param_pass<T>((*y))));
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(::tpy::open_local_handoff<T>((*y))));
@@ -260,7 +260,7 @@ template<typename T, typename __F0>
 ::tpy::val_or_ref_t<T> branch(__F0&& f, ::tpy::param_val_or_ref_t<T> x, bool c) {
     std::optional<::tpy::storage_t<T>> __slot_1;
     std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::storage_t<T>* y;
+    ::tpy::unowned_t<T>* y;
     if (c) {
         ::tpy::reseat_result<T>(y, __slot_1, f(::tpy::param_pass_last<T>(x)));
     } else {
@@ -282,7 +282,7 @@ template<typename T, typename __F0>
 void branch_store(__F0&& f, ::tpy::param_val_or_ref_t<T> x, bool c, std::vector<::tpy::storage_t<T>>& out) {
     std::optional<::tpy::storage_t<T>> __slot_1;
     std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::storage_t<T>* y;
+    ::tpy::unowned_t<T>* y;
     if (c) {
         ::tpy::reseat_result<T>(y, __slot_1, f(::tpy::param_pass_last<T>(x)));
     } else {
@@ -304,7 +304,7 @@ template<typename T, typename __F0>
 ::tpy::val_or_ref_t<T> tried(__F0&& f, ::tpy::param_val_or_ref_t<T> x) {
     std::optional<::tpy::storage_t<T>> __slot_1;
     std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::storage_t<T>* y;
+    ::tpy::unowned_t<T>* y;
     {
         try {
             ::tpy::reseat_result<T>(y, __slot_1, f(::tpy::param_pass<T>(x)));
@@ -333,7 +333,7 @@ template<typename T, typename __F0>
   }
 ::tpy::val_or_ref_t<T> red(__F0&& func, std::vector<::tpy::storage_t<T>>& xs) {
     std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::storage_t<T>* acc = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
+    ::tpy::unowned_t<T>* acc = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
     std::optional<::tpy::storage_t<T>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(xs);
     for (int32_t i = 1; i < __stop_0; ++i) {
@@ -352,7 +352,7 @@ int32_t count(::tpy::param_val_or_cref_t<T> x) {
 //     return count(x)  # tpyc: ok
 template<typename T>
 int32_t fwd(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpyapp::part_bind::count<::tpy::storage_t<T>>(x);
+    return ::tpyapp::part_bind::count<::tpy::unowned_t<T>>(x);
 }
 
 void __tpy_init();

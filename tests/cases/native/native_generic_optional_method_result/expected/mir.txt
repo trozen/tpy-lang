@@ -1,0 +1,7 @@
+main::__tpy_init: uncovered (module initialization)
+main::observe@21:0: uncovered (generic body)
+main::main@25:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::NativeHolder.get@17:4: uncovered (no body to lower)
+main::NativeHolder.clear@18:4: uncovered (no body to lower)
+main::C.__init__@10:4: covered (storage: no_proof_required), summary: known
+main::NativeHolder.__init__@16:4: uncovered (no body to lower)

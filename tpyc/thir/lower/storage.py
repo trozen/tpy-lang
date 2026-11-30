@@ -224,7 +224,7 @@ def optional_layout(typ: TpyType, analyzer: 'SemanticAnalyzer', *,
                     borrow: bool, readonly: bool = False) -> THIROptionalLayout | None:
     outer_readonly = isinstance(unwrap_ref_type(typ), ReadonlyType)
     typ = unwrap_readonly(unwrap_ref_type(typ))
-    if not isinstance(typ, OptionalType) or typ.force_pointer_repr:
+    if not isinstance(typ, OptionalType):
         return None
     inner = unwrap_readonly(typ.inner)
     if storage_leaf(inner):

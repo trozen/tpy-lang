@@ -47,8 +47,8 @@ inline std::ostream& operator<<(std::ostream& os, const HeapVal& obj) {
 //     unsafe_init(self._ptr, value)
 inline HeapVal::HeapVal(int32_t value) {
     std::cout << "init" << " " << value << "\n" << ::tpy::check_signals;
-    this->_ptr = static_cast<int32_t*>(::operator new(sizeof(int32_t), std::align_val_t(alignof(int32_t))));
-    ::new(static_cast<void*>(this->_ptr)) int32_t(value);
+    this->_ptr = static_cast<::tpy::storage_t<int32_t>*>(::operator new(sizeof(::tpy::storage_t<int32_t>), std::align_val_t(alignof(::tpy::storage_t<int32_t>))));
+    ::new(static_cast<void*>(this->_ptr)) ::tpy::storage_t<int32_t>(value);
 }
 
 inline HeapVal::HeapVal(HeapVal&& other) noexcept : _ptr(std::move(other._ptr)) {
@@ -71,7 +71,7 @@ inline HeapVal::~HeapVal() {
     ::tpy::DeferSignals __tpy_defer_signals;
     std::cout << "del" << "\n" << ::tpy::check_signals;
     ::tpy::destroy_at(this->_ptr);
-    ::operator delete(this->_ptr, std::align_val_t(alignof(int32_t)));
+    ::operator delete(this->_ptr, std::align_val_t(alignof(::tpy::storage_t<int32_t>)));
 }
 
 // def take(self: Own[Self]) -> int32:
@@ -83,7 +83,7 @@ inline int32_t HeapVal::take() && {
     this->__tpy_owned_ = false;
     std::cout << "take" << "\n" << ::tpy::check_signals;
     int32_t val = std::move(*this->_ptr);
-    ::operator delete(this->_ptr, std::align_val_t(alignof(int32_t)));
+    ::operator delete(this->_ptr, std::align_val_t(alignof(::tpy::storage_t<int32_t>)));
     return val;
 }
 void __tpy_init();

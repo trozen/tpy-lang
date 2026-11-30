@@ -119,7 +119,7 @@ class _ConstPositionSink:
 
 def lower_constant(expr, target_type: 'TpyType | None', analyzer, *,
                    const_scope: 'dict[str, TpyType]',
-                   render_type=None, render_type_stored=None,
+                   render_type=None,
                    render_resolve=None) -> 'str | None':
     """Render one compile-time-constant initializer through THIR, or None
     when it does not lower -- the caller turns that into a reject.
@@ -133,7 +133,6 @@ def lower_constant(expr, target_type: 'TpyType | None', analyzer, *,
     carrier = TpyFunction(name="__tpy_const", params=[],
                           return_type=VoidType(), body=[])
     lc = _LowerCtx(carrier, analyzer, render_type,
-                   render_type_stored=render_type_stored,
                    render_resolve=render_resolve)
     declared = dict(const_scope)
     lc.prescan.global_readonly = frozenset(const_scope)

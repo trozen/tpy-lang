@@ -110,7 +110,7 @@ struct __gen_take : public ::tpy::next_iter_mixin<__gen_take<T, T_it>, ::tpy::yi
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::next_elem_t<__for_itr_0_t>> x;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -224,7 +224,7 @@ struct __gen_take_iter : public ::tpy::next_iter_mixin<__gen_take_iter<T, T_it>,
     int32_t n;
     int32_t c;
     using __for_src_0_t = decltype((it));
-    ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
 
     enum : int32_t {

@@ -36,7 +36,7 @@ struct __coro_co_er_ref;
 // @error_return(E)
 // def er_relay[T](x: T, fail: bool) -> T:
 template<typename T>
-std::expected<::tpy::val_or_ref<::tpy::storage_t<T>>, E> er_relay(::tpy::param_val_or_ref_t<T> x, bool fail);
+std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, E> er_relay(::tpy::param_val_or_ref_t<T> x, bool fail);
 // def gen_er[T](a: T, b: T, fail: bool) -> Iterator[T]:
 template <typename T>
 __gen_gen_er<T> gen_er(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, bool fail);
@@ -75,7 +75,7 @@ struct __coro_co_er {
     bool __cancel_pending;
     ::tpy::val_or_ref_t<T> a;
     ::tpy::val_or_ref_t<T> b;
-    ::tpy::storage_t<T>* y = nullptr;
+    ::tpy::unowned_t<T>* y = nullptr;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
@@ -116,7 +116,7 @@ template <typename T>
         ::tpy::reseat_result<T>(y, __ptr_slot_f0, a);
         {
             {
-                auto __try_tmp_2 = ::tpyapp::part_frames_er::er_relay<::tpy::storage_t<T>>(b, false);
+                auto __try_tmp_2 = ::tpyapp::part_frames_er::er_relay<::tpy::unowned_t<T>>(b, false);
                 if (!__try_tmp_2.has_value()) goto __except_1;
                 ::tpy::reseat_result<T>(y, __ptr_slot_f1, ::tpy::unwrap_ref_move(*__try_tmp_2));
             }
@@ -186,7 +186,7 @@ struct __gen_gen_er : public ::tpy::next_iter_mixin<__gen_gen_er<T>, ::tpy::yiel
     ::tpy::val_or_ref_t<T> a;
     ::tpy::val_or_ref_t<T> b;
     bool fail;
-    ::tpy::storage_t<T>* y = nullptr;
+    ::tpy::unowned_t<T>* y = nullptr;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f2;
@@ -232,7 +232,7 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_er<T>::__n
         ::tpy::reseat_result<T>(y, __ptr_slot_f0, a);
         {
             {
-                auto __try_tmp_4 = ::tpyapp::part_frames_er::er_relay<::tpy::storage_t<T>>(a, fail);
+                auto __try_tmp_4 = ::tpyapp::part_frames_er::er_relay<::tpy::unowned_t<T>>(a, fail);
                 if (!__try_tmp_4.has_value()) goto __except_3;
                 ::tpy::reseat_result<T>(y, __ptr_slot_f1, ::tpy::unwrap_ref_move(*__try_tmp_4));
             }
@@ -247,7 +247,7 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_er<T>::__n
     case S_RESUME_0: {  // after: yield y
         {
             {
-                auto __try_tmp_6 = ::tpyapp::part_frames_er::er_relay<::tpy::storage_t<T>>(b, false);
+                auto __try_tmp_6 = ::tpyapp::part_frames_er::er_relay<::tpy::unowned_t<T>>(b, false);
                 if (!__try_tmp_6.has_value()) goto __except_5;
                 ::tpy::reseat_result<T>(y, __ptr_slot_f2, ::tpy::unwrap_ref_move(*__try_tmp_6));
             }
@@ -282,7 +282,7 @@ struct __gen_gen_tried : public ::tpy::next_iter_mixin<__gen_gen_tried<T, F_f>, 
     F_f f;
     ::tpy::val_or_ref_t<T> a;
     bool c;
-    ::tpy::storage_t<T>* y = nullptr;
+    ::tpy::unowned_t<T>* y = nullptr;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
 
@@ -354,7 +354,7 @@ struct __gen_gen_walrus : public ::tpy::next_iter_mixin<__gen_gen_walrus<T, F_f>
     ::tpy::frame_state __state;
     F_f f;
     ::tpy::val_or_ref_t<T> a;
-    ::tpy::storage_t<T>* y = nullptr;
+    ::tpy::unowned_t<T>* y = nullptr;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
 
@@ -419,7 +419,7 @@ struct __gen_gen_walrus_once : public ::tpy::next_iter_mixin<__gen_gen_walrus_on
     ::tpy::frame_state __state;
     F_f f;
     ::tpy::val_or_ref_t<T> a;
-    ::tpy::storage_t<T>* y = nullptr;
+    ::tpy::unowned_t<T>* y = nullptr;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
 
     enum : int32_t {
@@ -475,7 +475,7 @@ __gen_gen_walrus_once<T, F_f> gen_walrus_once(F_f&& f, ::tpy::param_val_or_ref_t
 //         raise E()
 //     return x
 template<typename T>
-std::expected<::tpy::val_or_ref<::tpy::storage_t<T>>, E> er_relay(::tpy::param_val_or_ref_t<T> x, bool fail) {
+std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, E> er_relay(::tpy::param_val_or_ref_t<T> x, bool fail) {
     if (fail) {
         return ::tpy::make_unexpected(E{});
     }

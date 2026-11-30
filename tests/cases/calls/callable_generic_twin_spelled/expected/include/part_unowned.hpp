@@ -110,15 +110,15 @@ void store1(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& ou
 //         out.append(y)  # tpyc: warning(/may copy T into owned storage/)
 template<typename T>
 void both(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out) {
-    ::tpyapp::part_unowned::store1<::tpy::storage_t<T>>(x, out);
+    ::tpyapp::part_unowned::store1<::tpy::unowned_t<T>>(x, out);
     ::tpyapp::part_unowned::store1<T>(::tpy::param_pass<T>(x), out);
     {
-        auto __src_0 = ::tpyapp::part_unowned::gen<::tpy::storage_t<T>>(x);
+        auto __src_0 = ::tpyapp::part_unowned::gen<::tpy::unowned_t<T>>(x);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            auto&& y = ::tpy::unwrap_ref(*__r_1);
+            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> y = ::tpy::unwrap_ref(*__r_1);
             out.push_back(y);
         }
     }
@@ -128,7 +128,7 @@ void both(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out)
         for (;;) {
             auto __r_3 = __itr_2.__next__();
             if (!__r_3.has_value()) break;
-            auto&& y = ::tpy::unwrap_ref(*__r_3);
+            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_3)))&&> y = ::tpy::unwrap_ref(*__r_3);
             out.push_back(y);
         }
     }

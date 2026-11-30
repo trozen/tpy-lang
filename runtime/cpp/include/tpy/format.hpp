@@ -743,7 +743,7 @@ template<typename Formatter, typename T>
 struct print_optional {
     const T* ptr;
     explicit print_optional(const T* p) : ptr(p) {}
-    // A generic `T | None` parameter (`opt_cparam_t<T>`) is a value
+    // A generic `T | None` parameter (`opt_val_or_cptr_t<T>`) is a value
     // optional at a value-type instantiation and a pointer otherwise; the
     // print renders both alike.
     explicit print_optional(const std::optional<T>& o)
@@ -841,10 +841,6 @@ TPY_ALWAYS_INLINE constexpr T& assert_lent(T&& r) noexcept {
 
 namespace detail {
 
-template<typename T> struct is_optional : std::false_type {};
-template<typename T> struct is_optional<std::optional<T>> : std::true_type {};
-template<typename T> inline constexpr bool is_optional_v = is_optional<T>::value;
-
 // Value-level equality of two tuple slots that may be in any form: bare
 // borrow pointer (`T*`, non-null except for a nullable PTR_OPTIONAL slot),
 // storage optional (`std::optional<T>`), or plain value. CPython semantics:
@@ -854,10 +850,10 @@ inline bool tuple_elem_eq(const A& a, const B& b) {
     if constexpr (std::is_pointer_v<A> && std::is_pointer_v<B>) {
         if (a == nullptr || b == nullptr) return a == nullptr && b == nullptr;
         return *a == *b;
-    } else if constexpr (std::is_pointer_v<A> && is_optional_v<B>) {
+    } else if constexpr (std::is_pointer_v<A> && ::tpy::is_std_optional_v<B>) {
         if (a == nullptr || !b.has_value()) return a == nullptr && !b.has_value();
         return *a == *b;
-    } else if constexpr (is_optional_v<A> && std::is_pointer_v<B>) {
+    } else if constexpr (::tpy::is_std_optional_v<A> && std::is_pointer_v<B>) {
         return tuple_elem_eq(b, a);
     } else if constexpr (std::is_pointer_v<A>) {
         return a != nullptr && *a == b;

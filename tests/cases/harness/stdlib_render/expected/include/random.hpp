@@ -38,7 +38,7 @@ void seed__int32(int32_t n);
 int32_t randint(int32_t a, int32_t b);
 // def choice[T](seq: list[T]) -> T:
 template<typename T>
-::tpy::val_or_ref_t<T> choice(const std::vector<::tpy::storage_t<T>>& seq);
+::tpy::val_or_ref_t<T> choice(std::vector<::tpy::storage_t<T>>& seq);
 // def shuffle[T](seq: list[T]) -> None:
 template<typename T>
 void shuffle(std::vector<::tpy::storage_t<T>>& seq);
@@ -137,7 +137,7 @@ struct Random {
 
     // def choice[T](self, seq: list[T]) -> T:
     template<typename T>
-    ::tpy::val_or_ref_t<T> choice(const std::vector<::tpy::storage_t<T>>& seq);
+    ::tpy::val_or_ref_t<T> choice(std::vector<::tpy::storage_t<T>>& seq);
 
     // def shuffle[T](self, seq: list[T]) -> None:
     template<typename T>
@@ -375,14 +375,14 @@ inline double Random::betavariate(double alpha, double beta) {
 //     n: int32 = int32(len(seq))
 //     if n == 0:
 //         raise IndexError("Cannot choose from an empty sequence")
-//     return copy(seq[int32(self._randbelow(uint32(n)))])
+//     return seq[int32(self._randbelow(uint32(n)))]
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Random::choice(const std::vector<::tpy::storage_t<T>>& seq) {
+inline ::tpy::val_or_ref_t<T> Random::choice(std::vector<::tpy::storage_t<T>>& seq) {
     int32_t n = ::tpy::__len__(seq);
     if ((n == 0)) {
         throw ::tpy::IndexError("Cannot choose from an empty sequence");
     }
-    return ::tpy::storage_t<T>(::tpy::__getitem__(seq, ::tpy::int_cast_check<int32_t>(this->_randbelow(::tpy::int_cast_check<uint32_t>(n)))));
+    return ::tpy::__getitem__(seq, ::tpy::int_cast_check<int32_t>(this->_randbelow(::tpy::int_cast_check<uint32_t>(n))));
 }
 
 // def shuffle[T](self, seq: list[T]) -> None:
@@ -411,14 +411,14 @@ inline void Random::shuffle(std::vector<::tpy::storage_t<T>>& seq) {
 // def choice[T](seq: list[T]) -> T:
 //     return _inst.choice(seq)
 template<typename T>
-::tpy::val_or_ref_t<T> choice(const std::vector<::tpy::storage_t<T>>& seq) {
-    return _inst->choice<::tpy::storage_t<T>>(seq);
+::tpy::val_or_ref_t<T> choice(std::vector<::tpy::storage_t<T>>& seq) {
+    return _inst->choice<::tpy::unowned_t<T>>(seq);
 }
 // def shuffle[T](seq: list[T]) -> None:
 //     _inst.shuffle(seq)
 template<typename T>
 void shuffle(std::vector<::tpy::storage_t<T>>& seq) {
-    _inst->shuffle<::tpy::storage_t<T>>(seq);
+    _inst->shuffle<::tpy::unowned_t<T>>(seq);
 }
 
 void __tpy_init();

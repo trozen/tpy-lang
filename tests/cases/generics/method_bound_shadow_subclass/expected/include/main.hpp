@@ -60,9 +60,9 @@ inline std::ostream& operator<<(std::ostream& os, const IntBag& obj) {
 
 // class WideBag[U](Bag[U, 8]):
 template<typename U>
-struct WideBag : Bag<U, 8> {
+struct WideBag : Bag<::tpy::class_arg_t<U>, 8> {
 
-    using Bag<U, 8>::Bag;
+    using Bag<::tpy::class_arg_t<U>, 8>::Bag;
     static constexpr std::string_view __tpy_class_name__ = "__main__.WideBag";
 };
 

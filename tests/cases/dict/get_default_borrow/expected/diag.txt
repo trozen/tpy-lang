@@ -1,34 +1,54 @@
+part_frames.py:59: warning: copies W into container; use copy() to make this explicit
+part_frames.py:67: warning: copies P into owned storage; use copy() to make this explicit
+part_fresh_positions.py:21: warning: copies dict[str, V | None] into field; use copy() to make this explicit
+part_fresh_positions.py:27: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_fresh_positions.py:37: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_fresh_positions.py:51: warning: 'prev' will not keep the object it was given -- 'm' is rebound here and both names share its storage; bind 'prev' with copy(m), or bind the new value to a name of its own
+part_fresh_positions.py:51: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_fresh_positions.py:65: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_fresh_positions.py:76: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_fresh_positions.py:87: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_fresh_scope.py:19: warning: may copy V | None into field if not a value type; use copy() to make this explicit
+part_fresh_scope.py:70: warning: may copy readonly[V] | None into local 'm' if not a value type; use copy() to make this explicit
+part_generic.py:11: warning: may copy V into owned storage if not a value type; use copy() to make this explicit
+part_generic.py:27: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_generic.py:29: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_generic.py:31: warning: may copy V | None into local 'w' if not a value type; use copy() to make this explicit
 part_generic_branch.py:18: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
 part_generic_branch.py:20: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
-main.py:135: warning: copies P into field; use copy() to make this explicit
-main.py:39: warning: copies P into local 'm'; use copy() to make this explicit
-main.py:140: warning: copies P into field; use copy() to make this explicit
-main.py:157: warning: may copy V into owned storage if not a value type; use copy() to make this explicit
-main.py:173: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
-main.py:175: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
-main.py:177: warning: may copy V | None into local 'w' if not a value type; use copy() to make this explicit
-main.py:304: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit
-main.py:307: warning: copies P into owned storage; use copy() to make this explicit
-main.py:310: warning: copies P into owned storage; use copy() to make this explicit
-main.py:313: warning: copies P into owned storage; use copy() to make this explicit
-main.py:318: warning: copies P into owned storage; use copy() to make this explicit
-main.py:322: warning: copies P into container; use copy() to make this explicit
-main.py:326: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit
-main.py:327: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit
-main.py:343: warning: copies list[int32] into owned storage; use copy() to make this explicit
-main.py:346: warning: copies list[int32] into owned storage; use copy() to make this explicit
-main.py:349: warning: copies list[int32] into owned storage; use copy() to make this explicit
-main.py:353: warning: copies list[int32] into container; use copy() to make this explicit
-main.py:359: warning: copies P into owned storage; use copy() to make this explicit
-main.py:382: warning: copies K into owned storage; use copy() to make this explicit
-main.py:382: warning: copies K into owned storage; use copy() to make this explicit
-main.py:402: warning: copies W into container; use copy() to make this explicit
-main.py:411: warning: copies P into container; use copy() to make this explicit
-main.py:415: warning: copies P into owned storage; use copy() to make this explicit
-main.py:420: warning: copies K into owned storage; use copy() to make this explicit
-main.py:428: warning: copies P into local 'a'; use copy() to make this explicit
-main.py:431: warning: copies P into local 'b'; use copy() to make this explicit
-main.py:441: warning: copies W into container; use copy() to make this explicit
-main.py:449: warning: copies P into owned storage; use copy() to make this explicit
-main.py:458: warning: copies P into owned storage; use copy() to make this explicit
-main.py:460: warning: copies P into owned storage; use copy() to make this explicit
+part_generic_fresh.py:16: warning: may copy V | None into field if not a value type; use copy() to make this explicit
+part_generic_fresh.py:26: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_generic_fresh.py:49: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_generic_fresh.py:77: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_generic_fresh.py:89: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_generic_fresh.py:92: warning: lambda at line 92 may keep its own copy of 'm'; changes made after it is created may not be seen
+part_generic_fresh.py:99: warning: may copy V into local 'm' if not a value type; use copy() to make this explicit
+part_generic_fresh.py:107: warning: may copy V into local 'm' if not a value type; use copy() to make this explicit
+part_generic_fresh.py:110: warning: may copy V into local 'm' if not a value type; use copy() to make this explicit
+part_generic_fresh.py:111: warning: may copy V into owned storage if not a value type; use copy() to make this explicit
+part_owned.py:11: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit
+part_owned.py:14: warning: copies P into owned storage; use copy() to make this explicit
+part_owned.py:17: warning: copies P into owned storage; use copy() to make this explicit
+part_owned.py:20: warning: copies P into owned storage; use copy() to make this explicit
+part_owned.py:25: warning: copies P into owned storage; use copy() to make this explicit
+part_owned.py:29: warning: copies P into container; use copy() to make this explicit
+part_owned.py:33: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit
+part_owned.py:34: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit
+part_owned.py:50: warning: copies list[int32] into owned storage; use copy() to make this explicit
+part_owned.py:53: warning: copies list[int32] into owned storage; use copy() to make this explicit
+part_owned.py:56: warning: copies list[int32] into owned storage; use copy() to make this explicit
+part_owned.py:60: warning: copies list[int32] into container; use copy() to make this explicit
+part_owned.py:66: warning: copies P into owned storage; use copy() to make this explicit
+part_owned.py:89: warning: copies K into owned storage; use copy() to make this explicit
+part_owned.py:89: warning: copies K into owned storage; use copy() to make this explicit
+part_owned.py:100: warning: copies W into container; use copy() to make this explicit
+part_owned.py:109: warning: copies P into container; use copy() to make this explicit
+part_owned.py:113: warning: copies P into owned storage; use copy() to make this explicit
+part_owned.py:118: warning: copies K into owned storage; use copy() to make this explicit
+part_owned.py:126: warning: copies P into local 'a'; use copy() to make this explicit
+part_owned.py:129: warning: copies P into local 'b'; use copy() to make this explicit
+part_owned.py:139: warning: copies P into owned storage; use copy() to make this explicit
+part_owned.py:141: warning: copies P into owned storage; use copy() to make this explicit
+main.py:107: warning: copies P into field; use copy() to make this explicit
+main.py:42: warning: copies P into local 'm'; use copy() to make this explicit
+main.py:112: warning: copies P into field; use copy() to make this explicit

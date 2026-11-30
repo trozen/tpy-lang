@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def wrap_with_tag[A, B](inner: Own[A], tag: Own[B]) -> Own[Wrapper[A, B]]:
 template<typename A, typename B>
-Wrapper<A, B> wrap_with_tag(::tpy::own_param_t<A> inner, ::tpy::own_param_t<B> tag);
+Wrapper<::tpy::class_arg_t<A>, ::tpy::class_arg_t<B>> wrap_with_tag(::tpy::own_param_t<A> inner, ::tpy::own_param_t<B> tag);
 // def main() -> None:
 void main();
 
@@ -73,8 +73,8 @@ inline Wrapper<A, B>::Wrapper(::tpy::own_param_t<A> inner, ::tpy::own_param_t<B>
 // def wrap_with_tag[A, B](inner: Own[A], tag: Own[B]) -> Own[Wrapper[A, B]]:
 //     return Wrapper[A, B](inner, tag)
 template<typename A, typename B>
-Wrapper<A, B> wrap_with_tag(::tpy::own_param_t<A> inner, ::tpy::own_param_t<B> tag) {
-    return Wrapper<A, B>(std::move(inner), std::move(tag));
+Wrapper<::tpy::class_arg_t<A>, ::tpy::class_arg_t<B>> wrap_with_tag(::tpy::own_param_t<A> inner, ::tpy::own_param_t<B> tag) {
+    return Wrapper<::tpy::class_arg_t<A>, ::tpy::class_arg_t<B>>(std::move(inner), std::move(tag));
 }
 
 void __tpy_init();

@@ -577,7 +577,6 @@ class CodeGenerator:
             with _shadow_ctx(self_type):
                 tf = _thir_lower(f, self.analyzer, self.types.type_to_cpp,
                                  self_type=self_type, native_globals=_ng,
-                                 render_type_stored=self.types.type_to_cpp_stored,
                                  render_resolve=self.types.resolve_type,
                                  render_concept=_render_concept)
             if tf is None:
@@ -598,7 +597,6 @@ class CodeGenerator:
                                       self.types.type_to_cpp,
                                       self_type=self_type,
                                       native_globals=_ng,
-                                      render_type_stored=self.types.type_to_cpp_stored,
                                       render_resolve=self.types.resolve_type,
                                       render_concept=_render_concept)
             if tc is None:
@@ -842,7 +840,6 @@ class CodeGenerator:
             final_types={k: v for k, v in seen_globals.items()
                          if k in self.ctx.final_globals},
             render_type=self.types.type_to_cpp,
-            render_type_stored=self.types.type_to_cpp_stored,
             render_resolve=self.types.resolve_type,
             render_concept=self.protocols.concept_test_cpp,
             import_init_calls=self._init_info.init_calls)

@@ -79,6 +79,7 @@ from ...parse.nodes import (
     TpyVarDecl,
 )
 from ...typesys import generic_opt_trait_type, open_type_param, repr_shape, union_borrow_form
+from ...typesys import unit_opt_instantiation
 from ...typesys import (
     AnyType, unwrap_value_own,
     CallableType,
@@ -105,8 +106,11 @@ from ...typesys import (
     unwrap_send_sync,
 )
 from ...type_def_registry import is_borrowing_view_type
-from ...value_category import property_access_returns_cpp_ref, slot_declared_type
+from ...value_category import (AsyncReturnForm, async_return_form,
+                               property_access_returns_cpp_ref,
+                               slot_declared_type)
 from ...sema.call_lends import Retention
+from ...sema.own_copy import OptTraitKey
 from ...codegen_cpp import emit_prims
 from ...codegen_cpp.context import escape_cpp_name
 from ...codegen_cpp.forms import is_plain_nonvalue
@@ -114,6 +118,7 @@ from ..frame import (
     AwaitKind,
     AwaitMode,
     FrameLocalKind,
+    POINTER_LOCAL_KINDS,
     THIRAsyncWithSetup,
     THIRAwaitSuspension,
     THIRBlock,
@@ -213,7 +218,6 @@ from .predicates import (
     _value_tuple,
     _value_tuple_return,
     _generic_value_tuple_return,
-    unit_opt_instantiation,
 )
 from .statements import (
     stmt_bound,
@@ -386,7 +390,7 @@ def _res_param_ok(t: 'TpyType | None', analyzer, gen_frame: bool) -> bool:
     if _optional_ptr_borrow(t, analyzer) is not None:
         return True
     # A generic `T | None` param: the frame field is the same
-    # `opt_param_t<T>` slot the sync signature spells, and every leaf read is
+    # `opt_val_or_ptr_t<T>` slot the sync signature spells, and every leaf read is
     # already form-neutral -- `*o` and `o->x` read the optional and the
     # pointer form alike, and the None test takes the runtime reader -- so no
     # coro-specific form is needed.
@@ -1281,6 +1285,49 @@ def _return_await_changes_form(func: TpyFunction,
             is not ResultRepresentation.RESULT_TUPLE)
 
 
+def _awaited_result_form(payload: 'THIRAwaitSuspension', analyzer
+                         ) -> 'AsyncReturnForm':
+    """The Poll-payload form of the awaited coroutine's declared result; an
+    erased awaitable (a `Task[T]`, a `Future[T]`) holds an owned result."""
+    call = payload.operand_expr
+    fi = (call.resolved_function_info
+          if isinstance(call, (TpyCall, TpyMethodCall)) else None)
+    if fi is None or not fi.is_async:
+        t = analyzer.get_expr_type(call)
+        handle = (unwrap_readonly(unwrap_own(unwrap_ref_type(t)))
+                  if t is not None else None)
+        fi = (handle.frame_fi if isinstance(handle, ConcreteCoroType)
+              else None)
+    if fi is None:
+        return AsyncReturnForm.STORAGE
+    return async_return_form(fi.async_inner_return)
+
+
+def _owned_await_into_pointer_field(cfg: 'THIRResumableFrame',
+                                    payload: 'THIRAwaitSuspension',
+                                    analyzer) -> bool:
+    """An await whose result is OWNED bound to a frame local held as a
+    pointer -- a pointer-form local, or a generic `T | None` local, whose
+    trait form is a pointer at a class `T`. The resume binds the result
+    whole, and the value has no storage behind the pointer field to live in
+    (BUGS.md#await-bind-pointer-local-seam). A borrowed result, and an open
+    `T` result (`val_or_ptr_t<T>`, the trait slot's own form at every
+    instantiation), bind as they are."""
+    if (payload.kind is not AwaitKind.ASSIGN
+            and payload.kind is not AwaitKind.VARDECL):
+        return False
+    if payload.async_for_uid is not None or payload.async_with_kind is not None:
+        return False
+    if (payload.await_node.await_result_is_borrow
+            or _awaited_result_form(payload, analyzer)
+            is AsyncReturnForm.TRAIT):
+        return False
+    loc = cfg.local(payload.bind_target)
+    return loc is not None and (
+        loc.placement.kind in POINTER_LOCAL_KINDS
+        or loc.placement.kind is FrameLocalKind.OPT_TRAIT)
+
+
 def _payload_reject(payload: 'THIRSuspensionPayload', analyzer) -> str | None:
     """Await-payload gate (async bodies). INLINE (statically-known async def,
     incl. bound methods -- R5b) is admitted; the receiver/args are lowered in
@@ -1463,6 +1510,10 @@ def frame_local_class(lname: str, ltype, kind, analyzer,
     K, C = FrameLocalKind, FrameLocalClass
     lt = (unwrap_readonly(unwrap_ref_type(unwrap_send_sync(ltype)))
           if isinstance(ltype, TpyType) else None)
+    if kind is K.OPT_TRAIT:
+        # The plain local's trait-form field, written through the conversion
+        # and read form-neutrally.
+        return C.PLAIN
     if kind in (K.VALUE, K.OWNED_STR):
         # Bare value field (value scalars / str / bytes / value-opt
         # scalars / value records). An OWNED_STR field is `std::string`,
@@ -1637,14 +1688,12 @@ def frame_local_class(lname: str, ltype, kind, analyzer,
 
 
 def lower_resumable(frame: THIRResumableFrame, analyzer, render_type,
-                    render_type_stored=None,
                     native_globals: 'Mapping[str, str] | None' = None,
                     ) -> 'THIRResumableLeaves | None':
     """Lower a published frame's leaves, or None on a lowering reject."""
     try:
         return _lower_resumable(
             frame.func, analyzer, render_type, frame,
-            render_type_stored=render_type_stored,
             native_globals=native_globals,
         )
     except ThirUnsupported as ex:
@@ -1680,7 +1729,6 @@ def _bb_cursor_key(x) -> object:
 
 def _lower_resumable(func: TpyFunction, analyzer, render_type,
                      cfg: 'THIRResumableFrame',
-                     render_type_stored=None,
                      native_globals: 'Mapping[str, str] | None' = None,
                      ) -> 'THIRResumableLeaves | None':
     """Lower one resumable body's leaves, or None if outside the slice.
@@ -1878,6 +1926,9 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
                         and _return_await_changes_form(func, payload)):
                     return _reject("res.return_await_form",
                                    payload.source_loc)
+                if _owned_await_into_pointer_field(cfg, payload, analyzer):
+                    return _reject("res.await_bind_pointer_field",
+                                   payload.source_loc)
                 if payload.async_for_uid is not None:
                     saw_async_loop = True
                     if payload.bind_target is not None:
@@ -1901,7 +1952,6 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
     # -- Leaf lowering ----------------------------------------------------
     has_self = self_type is not None
     lc = _LowerCtx(func, analyzer, render_type,
-                   render_type_stored=render_type_stored,
                    self_receiver="self" if has_self else None,
                    record_name=record_name if has_self else None,
                    self_cpp="__self", self_is_pointer=False)
@@ -1995,7 +2045,10 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
         # recursive walk is equivalent to the old top-level scan.
         top_level = IdentitySet(bb_stmts)
         for stmt in _iter_nested_stmts(bb_stmts):
-            if isinstance(stmt, TpyVarDecl) and stmt.init is not None:
+            if isinstance(stmt, TpyVarDecl):
+                # An annotation-only declaration too: else the first
+                # write's value type (`T` for `p: T | None; p = x`) stands
+                # for the field's.
                 _register_first_decls([stmt])
             _register_first_decls(_walrus_decls(_own_exprs(stmt)))
             if (isinstance(stmt, TpyTupleUnpack)
@@ -2747,8 +2800,8 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
     # THIRFrameNestedDef marker; a member body outside the slice rejects the
     # WHOLE frame (all-or-nothing at the frame's granularity).
     for nd_slot in cfg.nested_defs:
-        leaves[nd_slot] = _lower_member_nested_def(nd_slot.source, lc,
-                                                   declared)
+        leaves[nd_slot] = _lower_member_nested_def(
+            nd_slot.source, lc, declared, cfg.opt_trait_slots)
 
     if saw_try_region:
         _witness("res.try_region")
@@ -2784,7 +2837,10 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
     return res_leaves
 
 
-def _lower_member_nested_def(nd, lc, declared) -> 'tuple':
+def _lower_member_nested_def(
+        nd, lc, declared,
+        opt_trait_slots: 'frozenset[OptTraitKey] | None'
+        ) -> 'tuple':
     """Lower one frame nested def's MEMBER body, which
     `gen_coro_finally_top_def` emits.
 
@@ -2838,9 +2894,11 @@ def _lower_member_nested_def(nd, lc, declared) -> 'tuple':
     # The member's OWN return slot -- an unresolved annotation reaches the
     # walk as None, which makes the borrow-return rule vacuous rather than
     # feeding a non-type to the type predicates.
+    func_loc = getattr(func, "loc", None)
     validate_stmts(func.name, out,
                    func.return_type if isinstance(func.return_type, TpyType)
-                   else None, lowered=True)
+                   else None, lowered=True, opt_trait_slots=opt_trait_slots,
+                   def_line=func_loc.line if func_loc is not None else None)
     return out
 
 

@@ -674,7 +674,7 @@ void heads(const std::vector<std::tuple<std::string, int32_t>>& pairs, ::tpy::or
 //     ps = [(1, 2), (3, 4)]
 //     print("array_unpack", [v + w for v, w in ps], v)  # tpyc: ok
 void forms(int32_t v, const std::vector<int32_t>& xs) {
-    std::cout << "set" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(({
+    std::cout << "set" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(({
         ::tpy::ordered_set<int32_t> __result;
         auto& __obj_0 = xs;
         auto __beg_0 = __obj_0.begin();

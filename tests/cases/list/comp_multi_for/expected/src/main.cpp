@@ -1748,7 +1748,7 @@ void lc_free(const std::vector<std::vector<::tpy::BigInt>>& grid, const std::vec
         }
         std::move(__result);
     });
-    std::cout << "lc set" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::BigInt>(std::move(rems))) << "\n" << ::tpy::check_signals;
+    std::cout << "lc set" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<::tpy::BigInt>>(std::move(rems))) << "\n" << ::tpy::check_signals;
     std::cout << "lc dict unpack" << " " << ::tpy::DictPrinter(({
         ::tpy::ordered_map<std::string, ::tpy::BigInt> __result;
         for (int32_t k = 1; k < 3; ++k) {
@@ -3013,7 +3013,7 @@ void lc_owned_outer() {
         }
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
-    std::cout << "lc own outer set" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::BigInt>(({
+    std::cout << "lc own outer set" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<::tpy::BigInt>>(({
         ::tpy::ordered_set<::tpy::BigInt> __result;
         auto __obj_12 = ::tpyapp::main::batches(::tpy::BigInt(3));
         auto __beg_12 = __obj_12.begin();

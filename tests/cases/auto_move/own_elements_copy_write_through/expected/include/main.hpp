@@ -164,10 +164,10 @@ struct It {
     explicit It(const std::vector<::tpy::storage_t<U>>& xs);
 
     // def __iter__(self) -> It[U]:
-    It<U>& __iter__();
+    It<::tpy::class_arg_t<U>>& __iter__();
 
     // def __next__(self) -> U:
-    std::expected<::tpy::val_or_ref<::tpy::storage_t<U>>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::val_or_ref<::tpy::unowned_t<U>>, ::tpy::StopIteration> __next__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.It";
 };
 
@@ -184,7 +184,7 @@ struct G {
 
     // @staticmethod
     // def wrap(xs: list[U]) -> Own[It[U]]:
-    static It<U> wrap(const std::vector<::tpy::storage_t<U>>& xs);
+    static It<::tpy::class_arg_t<U>> wrap(const std::vector<::tpy::storage_t<U>>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
 };
 
@@ -241,7 +241,7 @@ struct __gen_each : public ::tpy::next_iter_mixin<__gen_each<T>, ::tpy::yield_sl
     ::tpy::frame_state __state;
     std::vector<::tpy::storage_t<T>>& xs;
     using __for_src_0_t = decltype((xs));
-    ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -306,7 +306,7 @@ struct __gen_Each_each : public ::tpy::next_iter_mixin<__gen_Each_each<T>, ::tpy
     const Each& __self;
     std::vector<::tpy::storage_t<T>>& xs;
     using __for_src_0_t = decltype((xs));
-    ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -372,7 +372,7 @@ struct __gen_GEach_each : public ::tpy::next_iter_mixin<__gen_GEach_each<U, T>, 
     const GEach<U>& __self;
     std::vector<::tpy::storage_t<T>>& xs;
     using __for_src_0_t = decltype((xs));
-    ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -493,7 +493,7 @@ inline It<U>::It(const std::vector<::tpy::storage_t<U>>& xs)
 // def __iter__(self) -> It[U]:
 //     return self
 template<typename U>
-inline It<U>& It<U>::__iter__() {
+inline It<::tpy::class_arg_t<U>>& It<U>::__iter__() {
     return (*this);
 }
 
@@ -503,7 +503,7 @@ inline It<U>& It<U>::__iter__() {
 //     self.i += 1
 //     return self.xs[self.i - 1]
 template<typename U>
-inline std::expected<::tpy::val_or_ref<::tpy::storage_t<U>>, ::tpy::StopIteration> It<U>::__next__() {
+inline std::expected<::tpy::val_or_ref<::tpy::unowned_t<U>>, ::tpy::StopIteration> It<U>::__next__() {
     if ((this->i >= ::tpy::__len__(this->xs))) {
         return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
@@ -515,8 +515,8 @@ inline std::expected<::tpy::val_or_ref<::tpy::storage_t<U>>, ::tpy::StopIteratio
 // def wrap(xs: list[U]) -> Own[It[U]]:
 //     return It(xs)
 template<typename U>
-inline It<U> G<U>::wrap(const std::vector<::tpy::storage_t<U>>& xs) {
-    return It<U>(xs);
+inline It<::tpy::class_arg_t<U>> G<U>::wrap(const std::vector<::tpy::storage_t<U>>& xs) {
+    return It<::tpy::class_arg_t<U>>(xs);
 }
 
 // def bump_all(source: Iterable[Own[Item]]) -> Own[list[Item]]:

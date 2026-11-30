@@ -76,6 +76,7 @@ inline Holder<T>::Holder(::tpy::param_val_or_cref_t<T> value) : value(::tpy::par
 //     return copy(self.value)  # tpyc: ok
 template<typename T>
 inline ::tpy::val_or_ref_t<T> Holder<T>::dup() const {
+    ::tpy::fresh_return<T>();
     return ::tpy::storage_t<T>(this->value);
 }
 
@@ -83,6 +84,7 @@ inline ::tpy::val_or_ref_t<T> Holder<T>::dup() const {
 //     return t.copy(self.value)  # tpyc: ok
 template<typename T>
 inline ::tpy::val_or_ref_t<T> Holder<T>::dup_via_module() const {
+    ::tpy::fresh_return<T>();
     return ::tpy::storage_t<T>(this->value);
 }
 

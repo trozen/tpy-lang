@@ -1085,7 +1085,7 @@ writing one.
    nullable; the wrapper would be redundant (would lower to
    `std::optional<T*>`) and split one C++ shape into two distinct
    TPy types. Callers that act on the returned object must
-   `isinstance`-check before reading `.inner` / `.force_pointer_repr`
+   `isinstance`-check before reading `.inner`
    / `.uses_pointer_repr()`. The parser emits a warning at the
    user's spelling site (`Ptr[T] | None`, `Optional[Ptr[T]]`, etc.)
    so the redundant form doesn't drift back in.

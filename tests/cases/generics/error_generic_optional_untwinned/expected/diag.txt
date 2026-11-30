@@ -1,0 +1,37 @@
+part_slots.py:27: warning: lambda at line 27 may keep its own copy of 'x'; changes made after it is created may not be seen
+part_slots.py:27: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
+part_slots.py:36: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
+part_slots.py:49: error: 'opt' does not yet support `T = Cancellable[int32]` for its `T | None` result
+part_slots.py:55: error: 'vt_yield' does not yet support `T = Callable[[], int32]` for its `T | None` yielded value
+part_slots.py:58: error: 'via_cb' does not yet support `T = None` for its `T | None` local 'f' result
+part_slots.py:60: error: 'apply_opt' does not yet support `T = int32 | None` for its `T | None` parameter 'fn' result
+part_slots.py:64: error: 'dict.get' does not yet support `V = None | A | C` for its `V | None` result
+part_storage.py:17: warning: may copy T into field if not a value type; use copy() to make this explicit
+part_storage.py:33: warning: lambda at line 33 may keep its own copy of 'x'; changes made after it is created may not be seen
+part_storage.py:33: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
+part_storage.py:38: warning: lambda at line 38 may keep its own copy of 'x'; changes made after it is created may not be seen
+part_storage.py:38: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
+part_storage.py:44: warning: lambda at line 44 may keep its own copy of 'x'; changes made after it is created may not be seen
+part_storage.py:44: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
+part_storage.py:52: error: 'cb_result' does not yet support `T = readonly[C]` for its `T | None` local 'g' bound to a callable's result
+part_storage.py:54: error: 'cb_unpacked' does not yet support `T = readonly[C]` for its `T | None` local 'g' bound to a callable's result
+part_storage.py:59: error: 'Opt' does not yet support `T = None` for its `T | None` field 'v'
+part_storage.py:60: error: 'CbBox.empty' does not yet support `T = None` for its `T | None` field 'f' result
+main.py:91: error: 'H.__init__' does not yet support `T = None` for its `T | None` local 'p'
+main.py:33: error: 'opt' does not yet support `T = None` for its `T | None` result
+main.py:34: error: 'opt' does not yet support `T = None` for its `T | None` result
+main.py:36: error: 'opt' does not yet support `T = Any` for its `T | None` result
+main.py:39: error: 'opt' does not yet support `T = Ptr[int32]` for its `T | None` result
+main.py:41: error: 'opt' does not yet support `T = Callable[[], int32]` for its `T | None` result
+main.py:43: error: 'first' does not yet support `T = int32 | None` for its `T | None` result
+main.py:45: error: 'opt' does not yet support `T = PTree[int32]` for its `T | None` result
+main.py:92: error: 'outer' does not yet support `T = None` for its `T | None` local 'p' of nested def 'inner'
+main.py:94: error: 'held' does not yet support `T = int32 | str` for its `T | None` local 'p'
+main.py:95: error: 'gen_walrus' does not yet support `T = None` for its `T | None` local 'p'
+main.py:96: error: 'unpacked' does not yet support `T = None` for its `T | None` local 'p'
+main.py:98: error: 'captured' does not yet support `T = int32 | None` for its `T | None` local 'p'
+main.py:108: error: 'dict.get' does not yet support `V = int32 | None` for its `V | None` result
+main.py:109: error: 'dict.get' does not yet support `V = int32 | None` for its `V | None` result
+main.py:111: error: 'via_get' does not yet support `V = int32 | None` for its `V | None` result
+main.py:113: error: 'dict.get' does not yet support `V = C | None` for its `V | None` result
+main.py:115: error: 'dict.get' does not yet support `V = tuple[C, int32]` for its `V | None` result

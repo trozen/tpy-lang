@@ -1,0 +1,273 @@
+globals i 3
+globals b False
+globals bn none
+free i some 3
+free in none
+free b some False
+free bn none
+free s some s
+free t (False,)
+free tn None
+free po some 4
+free pn none
+free pb some False
+free pbn none
+free f some 6
+free fb some False
+free v v
+free c 5
+default i None 3
+default b None False
+default c 4 True
+holder i 3
+holder i7 7
+holder b False
+holder bn None
+holder s s
+holder c 2
+holder cn True
+method_u 5 False None
+method_u c 3
+prop i 3
+prop b False None None False
+prop c 6
+prop is False True False True
+override 99 2
+override b False
+override bn None
+field i 3
+field b False None
+field c 7
+temp i 8 None
+temp b False None
+local i some 5
+local in none
+local b some False
+local bn none
+local s some s
+local t (False,)
+local tn None
+local ni some 7
+local nn none
+local nb some False
+local nbn none
+local v v
+local vb some False
+local vbn none
+local br 3 None False None
+local ci some 8
+local cb some False
+local c 9
+local cn True
+local lent select 11 True 3 False
+local get select 22 True 5
+bound m
+ro i some 3
+ro b some False
+ro bn none
+ro v v
+send i some 4
+send b some False
+send bn none
+sync i some 5
+sync b some False
+bounded i some 6
+bounded b some False
+bounded box some 7
+bounded boxb some False
+bounded q 3 False 4 False 5 False
+bounded boxn none
+reads is False False True
+reads b False False None
+reads show some 4
+reads showb some False
+reads shown none
+reads rebind None
+reads rebind2 6
+reads attr 7 7
+reads first 1
+reads empty None
+reads firstc 8
+reads outer 9 False None
+reads cap True True True
+reads body False False True narrowed True | False False True narrowed True | False False True narrowed True
+dict i 1 None
+dict b some False
+dict bn none
+dict cb some False
+dict cbn none
+dict s s
+dict sn none
+dict c 5
+truth b
+truth a empty
+truth show some b'x'
+truth scalar f t f
+truth bytes f t
+truth param f t f
+frame g [False, True] [False, True] [True, True] [True, True]
+frame ann [False, True] [False, True] [False, True] [False, True]
+frame ann cls [False, True] 7
+async i 3 None
+async b False None
+async c 4
+async ann 3 False
+async ann c 8
+frame async True False True False
+await bind False False False
+await bind c False 6
+try finally
+try finally
+try finally
+try finally
+try 3 None False None
+try local finally
+try local finally
+try local finally
+try local finally
+try local 4 None False None
+with exit
+with exit
+with exit
+with exit
+try with 6 None False None
+const sync True True True
+const branch True False True True
+const gen [True, True] [True, True] [True, True] [True, False]
+const async True True True
+none arg True True True
+none concrete True True True
+none explicit True True False True False
+none empty none
+none emptyb none
+none default True True False True True False
+none rebind none
+none rebindb some False
+none rebindbn none
+payload gen [3, 3] [False, False]
+payload async 3 False
+payload arg 3 False
+open local 3 False 4
+open acc 5 False 100000000000000000000
+method 3 False None 3 None 3 None
+method c 7
+callers clear 1 False 3 True
+callers set 1 False 3 False
+callers bound 4 None True False True
+callers arm 2 None False None 3
+lend fresh True True
+lend temp True True
+lend dict 1 None 6 True
+lend proto True True
+none open True True True True [True] [True]
+none open markers True True True
+none open static True True True
+none open True True True True [True] [True]
+none open markers True True True
+none open static True True True
+none open async True True
+none open bound True True
+none open async True True
+none open bound True True
+none ro True True [True]
+none ro True True [True]
+none emit 3
+none semit 3
+none ro static True True True
+none emit False
+none semit False
+none ro static True True True
+none ro await True
+none ro await True
+none open True True True True [True] [True]
+none open markers True True True
+none open static True True True
+none open async True True
+none open bound True True
+none ro True True [True]
+none ro value True True True True
+none ro value True True True True
+none ro value True True True True
+none ro value conc True True True True
+none ro some False False False
+none ro some False False False
+none ro kept False True
+none ro some False False False
+none ro kept False True
+none ro some conc True 9
+none ro value True True True True
+none ro some False False False
+none ro value True True True True
+none ro some False False False
+none ro kept False True
+none nested True True [True]
+none nested True True [True]
+none valbox True
+none valbox True
+none conc async True True True
+none ro member True True True
+none ro await True
+none ro coro local True True
+none conc True True True True True [True]
+none conc ro True True [True] True True
+none conc static True True True True
+none conc ctor True True
+none conc ro value True True False
+none conc two True True True True
+ro frame gen [True] [True]
+ro frame gen [True] [True]
+ro frame coro True
+ro frame coro True
+tern i some 3
+tern in none
+tern b some False
+tern bn none
+tern s some s
+tern nf some 4
+tern nfn none
+tern tuple False
+tern class 9 True
+tern either some 1
+tern eithern none
+tern either s some q
+tern vt some 5
+tern vtn none
+tern vt s some w
+tern async 3 None 4 None
+tern async class 30 True
+tern nest some 6
+tern nest in none
+tern nest out none
+tern ret o some 7
+tern ret o s some o
+tern ret on none
+tern ret o class 40 True
+tern local False True False
+tern alias 21
+tern conc 10 10 10
+tern conc None None 7
+tern ret 10 None
+tern ret s 3 None None
+tern gen int 10
+tern gen int None
+tern ctor False True False
+tern method 11 None False
+tern gen [False, False] [True, True] [False, False]
+tern vt yield [2, None] [None, 's']
+tern vt local False True False
+tern nest local False True True
+tern reread a some a1
+tern reread some a1
+tern reread a some a1
+tern reread b some b2
+tern gen nested [False, True] [True, False] [False, True]
+tern field i 1 None 1 None None
+tern field s aa None bb aa
+tern field class 63 True
+tern field const False True
+src ptr 7 3 True
+src ro cb True False
+src ro walrus [True, True] [True, True]
+src arm 9 3 None False
+src none first False False False False
+src truthy f t f t

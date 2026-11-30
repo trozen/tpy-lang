@@ -137,7 +137,7 @@ void main() {
     std::array<std::string, 2> words = {"hello", "world"};
     std::cout << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(::tpy::__iter__(words))) << "\n" << ::tpy::check_signals;
     std::array<int32_t, 5> nums = {5, 3, 1, 4, 2};
-    std::cout << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::__genexpr_main_2(nums)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::__genexpr_main_2(nums)))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::builtin_sum<int32_t>(::tpy::construct<std::vector<int32_t>>(::tpy::Range<int32_t>(5))) << "\n" << ::tpy::check_signals;
     std::array<bool, 3> bools = {true, true, false};
     std::cout << ::tpy::print_bool(::tpy::builtin_all(::tpy::construct<std::vector<bool>>(::tpy::__iter__(bools)))) << "\n" << ::tpy::check_signals;

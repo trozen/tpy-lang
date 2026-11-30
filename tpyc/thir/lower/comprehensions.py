@@ -993,6 +993,9 @@ def _lower_array_source_comprehension(
         var=gen.var,
         elem_type=route.et,
         binding=binding,
+        deduced_borrow=(None if binding is None
+                        else _statements.loop_deduced_borrow(binding,
+                                                             route.et)),
         array_elem_cpp=lc.render_type(elem_t),
         array_size_cpp=str(result_type.type_args[1]),
         iterable=iterable,

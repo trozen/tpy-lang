@@ -1,0 +1,1 @@
+@native binding: the C++ holder it binds (native_types.hpp) has no CPython counterpart.

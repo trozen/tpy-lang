@@ -339,7 +339,7 @@ inline std::ostream& operator<<(std::ostream& os, const SInit2& obj) {
 
 // class GLInit[U](GL[U]):
 template<typename U>
-struct GLInit : GL<U> {
+struct GLInit : GL<::tpy::class_arg_t<U>> {
 
     // def __init__(self, xs: list[U]) -> None:
     GLInit() = default;
@@ -403,7 +403,7 @@ inline SInit2::SInit2(const ::tpy::ordered_set<int32_t>& s) : SBare(::tpy::set_c
 // def __init__(self, xs: list[U]) -> None:
 //     super().__init__(xs)  # tpyc: warning(/may copy U elements/)
 template<typename U>
-inline GLInit<U>::GLInit(const std::vector<::tpy::storage_t<U>>& xs) : GL<U>(::tpy::construct<std::vector<::tpy::storage_t<U>>>(xs)) {}
+inline GLInit<U>::GLInit(const std::vector<::tpy::storage_t<U>>& xs) : GL<::tpy::class_arg_t<U>>(::tpy::construct<std::vector<::tpy::class_arg_t<U>>>(xs)) {}
 
 void __tpy_init();
 } // namespace tpyapp::part_init

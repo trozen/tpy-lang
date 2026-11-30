@@ -57,6 +57,7 @@ inline void Stack<T>::push(::tpy::param_val_or_ref_t<T> value) {
 //     return self.items.pop()
 template<typename T>
 inline ::tpy::val_or_ref_t<T> Stack<T>::pop() {
+    ::tpy::fresh_return<T>();
     return ::tpy::pop_back(this->items);
 }
 

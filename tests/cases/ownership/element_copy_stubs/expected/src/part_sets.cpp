@@ -18,7 +18,7 @@ std::string tags(const ::tpy::ordered_set<H>& s) {
         const auto& h = *__beg_0;
         out.push_back(h.tag);
     }
-    return ::tpy::str_join("", ::tpy::builtin_sorted<std::string>(std::move(out)));
+    return ::tpy::str_join("", ::tpy::builtin_sorted<::tpy::storage_t<std::string>>(std::move(out)));
 }
 
 // def main() -> None:

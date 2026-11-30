@@ -238,9 +238,9 @@ struct __gen_cycle : public ::tpy::next_iter_mixin<__gen_cycle<T, T_it>, ::tpy::
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::next_elem_t<__for_itr_0_t>> x;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
     using __for_src_1_t = decltype(((*saved)));
-    ::tpy::begin_elem_t<__for_src_1_t>* y = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_1_t>>* y = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_1_t>> __for_it_1;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_1_t>> __for_end_1;
 
@@ -340,7 +340,7 @@ struct __gen_islice : public ::tpy::next_iter_mixin<__gen_islice<T, T_it>, ::tpy
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::next_elem_t<__for_itr_0_t>> x;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -427,7 +427,7 @@ struct __gen_takewhile : public ::tpy::next_iter_mixin<__gen_takewhile<T, T_it, 
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::next_elem_t<__for_itr_0_t>> x;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -506,7 +506,7 @@ struct __gen_dropwhile : public ::tpy::next_iter_mixin<__gen_dropwhile<T, T_it, 
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::next_elem_t<__for_itr_0_t>> x;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -594,7 +594,7 @@ struct __gen_filterfalse : public ::tpy::next_iter_mixin<__gen_filterfalse<T, T_
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::next_elem_t<__for_itr_0_t>> x;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
 
     enum : int32_t {
         S_INITIAL = 0,

@@ -168,8 +168,8 @@ inline std::string Cat::name() {
 //     self._tag = tag
 //     self._owned = True
 template<typename T, typename N>
-inline Tagged<T, N>::Tagged(::tpy::own_param_t<T> val, ::tpy::param_val_or_cref_t<N> tag) : _ptr(static_cast<T*>(::operator new(sizeof(T), std::align_val_t(alignof(T))))) {
-    ::new(static_cast<void*>(this->_ptr)) ::tpy::storage_t<T>(std::move(val));
+inline Tagged<T, N>::Tagged(::tpy::own_param_t<T> val, ::tpy::param_val_or_cref_t<N> tag) : _ptr(static_cast<::tpy::storage_t<T>*>(::operator new(sizeof(::tpy::storage_t<T>), std::align_val_t(alignof(::tpy::storage_t<T>))))) {
+    ::new(static_cast<void*>(this->_ptr)) ::tpy::storage_t<::tpy::unowned_t<T>>(std::move(val));
     this->_tag = ::tpy::param_consume<N>(tag);
     this->_owned = true;
 }
@@ -199,7 +199,7 @@ inline Tagged<T, N>::~Tagged() {
     if (!this->__tpy_owned_) return;
     if (this->_owned) {
         ::tpy::destroy_at(this->_ptr);
-        ::operator delete(this->_ptr, std::align_val_t(alignof(::tpy::storage_t<T>)));
+        ::operator delete(this->_ptr, std::align_val_t(alignof(::tpy::storage_t<::tpy::unowned_t<T>>)));
     }
 }
 

@@ -1,0 +1,4 @@
+A generic function called with an explicit type argument (`empty[int32]()`)
+is a TPy spelling CPython rejects: a function object is not subscriptable.
+The CPython-valid forms of these shapes (a class's type argument) are in
+generics/generic_optional_result_twin_form.

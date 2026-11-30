@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def make_box[T]() -> Own[Container[T]]:
 template<typename T>
-Container<T> make_box();
+Container<::tpy::class_arg_t<T>> make_box();
 // def identity[T](x: T) -> T:
 template<typename T>
 ::tpy::val_or_ref_t<T> identity(::tpy::param_val_or_ref_t<T> x);
@@ -87,8 +87,8 @@ inline std::string Pair<A, B>::__repr__() const {
 // def make_box[T]() -> Own[Container[T]]:
 //     return Container[T]()
 template<typename T>
-Container<T> make_box() {
-    return Container<T>();
+Container<::tpy::class_arg_t<T>> make_box() {
+    return Container<::tpy::class_arg_t<T>>();
 }
 // def identity[T](x: T) -> T:
 //     return x

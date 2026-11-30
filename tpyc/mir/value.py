@@ -1038,7 +1038,7 @@ def _members_problem(shape: MIRShape, declared: TpyType, position: MIRPosition, 
         case MIRClass.OPTIONAL:
             # A slot points at its payload record or, as owned storage of its own, stores it inline.
             holding = (MIRHolding.POINTER, MIRHolding.VALUE)
-            if (shape.type.force_pointer_repr or len(shape.members) != 2 or shape.members[0] is not None
+            if (len(shape.members) != 2 or shape.members[0] is not None
                     or shape.payload is None):
                 return "unsupported optional layout"
             if shape.payload.cls is MIRClass.CONTAINER and shape.payload.is_storage:

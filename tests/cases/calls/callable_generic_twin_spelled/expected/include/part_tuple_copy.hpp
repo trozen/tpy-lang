@@ -139,7 +139,7 @@ int32_t grow_all(std::vector<::tpy::storage_t<T>>& xs) {
             if (!__r_1.has_value()) break;
             auto&& __for_tup_0 = ::tpy::unwrap_ref(*__r_1);
             int32_t i = std::get<0>(__for_tup_0);
-            auto& v = std::get<1>(__for_tup_0);
+            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((std::get<1>(__for_tup_0)))&&> v = std::get<1>(__for_tup_0);
             c = ::tpy::add_check<int32_t>(c, v.grow(i));
         }
     }

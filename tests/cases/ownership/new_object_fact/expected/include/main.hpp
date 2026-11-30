@@ -206,11 +206,11 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 template<typename T>
 struct Shelf {
     // box: Box[T]
-    ::tpystd::tplib::box::Box<T> box;
+    ::tpystd::tplib::box::Box<::tpy::class_arg_t<T>> box;
 
     // def __init__(self, box: Own[Box[T]]) -> None:
     Shelf() = default;
-    explicit Shelf(::tpystd::tplib::box::Box<T>&& box);
+    explicit Shelf(::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>&& box);
     // non-copyable (field 'box')
     Shelf(const Shelf&) = delete;
     Shelf& operator=(const Shelf&) = delete;
@@ -886,7 +886,7 @@ struct V {
 // def __init__(self, box: Own[Box[T]]) -> None:
 //     self.box = box
 template<typename T>
-inline Shelf<T>::Shelf(::tpystd::tplib::box::Box<T>&& box) : box(std::move(box)) {}
+inline Shelf<T>::Shelf(::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>&& box) : box(std::move(box)) {}
 
 // def get(self) -> T:
 //     return self.box.get()

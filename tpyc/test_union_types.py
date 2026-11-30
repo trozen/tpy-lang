@@ -3,7 +3,7 @@
 from .typesys import (
     UnionType, make_union, OptionalType, VoidType, NoneType,
     INT32, STR, BOOL, VOID,
-    ReadonlyType, TypeParamRef, NominalType, strip_template_repr,
+    ReadonlyType, TypeParamRef, NominalType, ReturnPassing,
     is_void_like_type,
 )
 
@@ -140,58 +140,19 @@ class TestMakeUnion:
         assert isinstance(result, UnionType)
 
 
-class TestOptionalForcePointerRepr:
-    """Regression guards for the force_pointer_repr flag (Phase E bug class).
+class TestOptionalOpenTypeParamResult:
+    """A `T | None` over an open type parameter takes the runtime trait at
+    the result as at the parameter: the instantiation picks the twin's
+    value Optional or its pointer."""
 
-    The flag must survive every structural transform of an OptionalType.
-    A silent drop miscompiles generic Optional returns with value-typed
-    concrete T (tests/cases/none_safety/generic_optional is the integration
-    proof).
-    """
+    def test_open_result_is_trait(self):
+        t = OptionalType(TypeParamRef("T"))
+        assert t.return_passing() is ReturnPassing.TRAIT
+        assert t.to_cpp_return() == "::tpy::opt_val_or_ptr_t<T>"
+        assert t.to_cpp_return_const() == "::tpy::opt_val_or_cptr_t<T>"
 
-    def test_with_inner_preserves_flag(self):
-        t = OptionalType(TypeParamRef("T"), force_pointer_repr=True)
-        out = t.with_inner(INT32)
+    def test_substituted_inner_takes_its_own_form(self):
+        out = OptionalType(TypeParamRef("T")).with_inner(INT32)
         assert isinstance(out, OptionalType)
-        assert out.inner == INT32
-        assert out.force_pointer_repr is True
-
-    def test_with_inner_default_has_no_flag(self):
-        t = OptionalType(NominalType("Foo"))
-        out = t.with_inner(INT32)
-        assert out.force_pointer_repr is False
-
-    def test_with_inner_types_preserves_flag(self):
-        t = OptionalType(TypeParamRef("T"), force_pointer_repr=True)
-        out = t.with_inner_types((INT32,))
-        assert isinstance(out, OptionalType)
-        assert out.force_pointer_repr is True
-
-    def test_uses_pointer_repr_forced_for_value_inner(self):
-        t = OptionalType(INT32, force_pointer_repr=True)
-        assert t.uses_pointer_repr() is True
-
-    def test_uses_pointer_repr_natural_for_value_inner(self):
-        t = OptionalType(INT32)
-        assert t.uses_pointer_repr() is False
-
-    def test_strip_template_repr_drops_flag(self):
-        t = OptionalType(INT32, force_pointer_repr=True)
-        out = strip_template_repr(t)
-        assert isinstance(out, OptionalType)
-        assert out.inner == INT32
-        assert out.force_pointer_repr is False
-
-    def test_strip_template_repr_passthrough_without_flag(self):
-        t = OptionalType(INT32)
-        assert strip_template_repr(t) is t
-
-    def test_strip_template_repr_passthrough_non_optional(self):
-        assert strip_template_repr(INT32) is INT32
-
-    def test_flag_excluded_from_equality(self):
-        a = OptionalType(INT32, force_pointer_repr=True)
-        b = OptionalType(INT32)
-        # compare=False on the flag is load-bearing: sema treats the two as
-        # the same TPy type; codegen reads the flag separately for ABI.
-        assert a == b
+        assert out.uses_pointer_repr() is False
+        assert out.to_cpp_return() == "std::optional<int32_t>"

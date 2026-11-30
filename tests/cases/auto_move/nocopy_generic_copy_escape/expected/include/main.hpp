@@ -53,7 +53,7 @@ struct TaggedValue {
     TaggedValue& operator=(TaggedValue&&) = default;
 
     // def __copy__(self) -> Own[TaggedValue[T]]:
-    TaggedValue<T> __copy__() const;
+    TaggedValue<::tpy::class_arg_t<T>> __copy__() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.TaggedValue";
 };
 
@@ -84,8 +84,8 @@ inline TaggedValue<T>& TaggedValue<T>::operator=(const TaggedValue& other) {
 // def __copy__(self) -> Own[TaggedValue[T]]:
 //     return TaggedValue[T](self.data)
 template<typename T>
-inline TaggedValue<T> TaggedValue<T>::__copy__() const {
-    return TaggedValue<T>(this->data);
+inline TaggedValue<::tpy::class_arg_t<T>> TaggedValue<T>::__copy__() const {
+    return TaggedValue<::tpy::class_arg_t<T>>(this->data);
 }
 
 void __tpy_init();

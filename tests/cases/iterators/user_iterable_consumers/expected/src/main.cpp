@@ -241,13 +241,13 @@ __coro_async_body async_body(const Bag& b) {
 //     print("stepped_slice", xs)
 void main() {
     Bag b = Bag();
-    std::cout << "builtins" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<std::string>(b)) << " " << ::tpy::print_bool(::tpy::builtin_any(b)) << " " << ::tpy::print_bool(::tpy::builtin_all(b)) << "\n" << ::tpy::check_signals;
-    std::cout << "sorted_key" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted_key<std::string>(b, [](std::string_view s) -> int32_t { return (((s == "b")) ? (0) : (1)); })) << "\n" << ::tpy::check_signals;
+    std::cout << "builtins" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::string>>(b)) << " " << ::tpy::print_bool(::tpy::builtin_any(b)) << " " << ::tpy::print_bool(::tpy::builtin_all(b)) << "\n" << ::tpy::check_signals;
+    std::cout << "sorted_key" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted_key<::tpy::storage_t<std::string>>(b, [](std::string_view s) -> int32_t { return (((s == "b")) ? (0) : (1)); })) << "\n" << ::tpy::check_signals;
     GBag g = GBag();
-    std::cout << "generator_iter" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(g)) << " " << ::tpy::builtin_sum<int32_t>(g) << "\n" << ::tpy::check_signals;
+    std::cout << "generator_iter" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(g)) << " " << ::tpy::builtin_sum<int32_t>(g) << "\n" << ::tpy::check_signals;
     Cnt c = Cnt(3);
-    std::cout << "self_iter" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(c)) << " " << c.n << " " << ::tpy::builtin_sum<int32_t>(Cnt(4)) << "\n" << ::tpy::check_signals;
-    std::cout << "construct" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(b)) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<std::string>(::tpy::set_construct<std::string>(b))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(::tpyapp::main::mk())) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(Cnt(2))) << "\n" << ::tpy::check_signals;
+    std::cout << "self_iter" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(c)) << " " << c.n << " " << ::tpy::builtin_sum<int32_t>(Cnt(4)) << "\n" << ::tpy::check_signals;
+    std::cout << "construct" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(b)) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::string>>(::tpy::set_construct<std::string>(b))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(::tpyapp::main::mk())) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(Cnt(2))) << "\n" << ::tpy::check_signals;
     std::cout << "dict" << " " << ::tpy::DictPrinter(::tpy::dict_construct<std::string, int32_t>(PBag())) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::show(b);
     std::cout << "comp_local" << " " << ::tpy::ListPrinter(({
@@ -261,7 +261,7 @@ void main() {
             __result.push_back(::tpy::str_upper(s));
         }
         std::move(__result);
-    })) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<std::string>(({
+    })) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::string>>(({
         ::tpy::ordered_set<std::string> __result;
         auto& __src_2 = b;
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
@@ -300,7 +300,7 @@ void main() {
             __result.push_back(s);
         }
         std::move(__result);
-    })) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<std::string>(({
+    })) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::string>>(({
         ::tpy::ordered_set<std::string> __result;
         auto& __src_8 = (*again);
         auto&& __itr_8 = ::tpy::__iter__(__src_8);
@@ -375,7 +375,7 @@ void main() {
             }
         }
         std::move(__result);
-    })) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<std::string>(({
+    })) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::string>>(({
         ::tpy::ordered_set<std::string> __result;
         {
             auto __src_20 = ::tpyapp::main::mk();
@@ -492,7 +492,7 @@ void main() {
             __result.push_back(x);
         }
         std::move(__result);
-    })) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(bx)) << "\n" << ::tpy::check_signals;
+    })) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(bx)) << "\n" << ::tpy::check_signals;
     auto __tmp_2 = ::tpyapp::main::words();
     std::cout << "protocol" << " " << ::tpy::ListPrinter(::tpyapp::main::ups(::tpy::as_mut_lvalue(std::array<std::string, 2>{"b", "a"}))) << " " << ::tpy::ListPrinter(::tpyapp::main::ups(::tpy::as_mut_lvalue(Bag()))) << " " << ::tpy::ListPrinter(::tpyapp::main::ups(__tmp_2)) << "\n" << ::tpy::check_signals;
     auto __tmp_3 = ::tpyapp::main::words();
@@ -540,7 +540,7 @@ void main() {
             __result.push_back(x);
         }
         std::move(__result);
-    })) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(::tpy::set_construct<int32_t>(Cnt(1)))) << " " << ::tpy::builtin_sum<int32_t>(({
+    })) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpy::set_construct<int32_t>(Cnt(1)))) << " " << ::tpy::builtin_sum<int32_t>(({
         std::vector<int32_t> __result;
         auto& __src_44 = (*c2);
         auto&& __itr_44 = ::tpy::__iter__(__src_44);
@@ -554,7 +554,7 @@ void main() {
     })) << "\n" << ::tpy::check_signals;
     std::optional<Cnt> __slot_5;
     c2 = &*(__slot_5 = Cnt(2));
-    std::cout << "reassigned_set" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(::tpy::set_construct<int32_t>((*c2)))) << " " << c2->n << "\n" << ::tpy::check_signals;
+    std::cout << "reassigned_set" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpy::set_construct<int32_t>((*c2)))) << " " << c2->n << "\n" << ::tpy::check_signals;
     Tx t = Tx();
     t.begin();
     std::cout << "begin_end_methods" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(t)) << " " << ::tpy::str_join(",", t) << " " << t.started << "\n" << ::tpy::check_signals;

@@ -135,6 +135,14 @@ void accessor_constness() {
     static_assert(std::is_same_v<decltype(tpy::unwrap_ref_move(ref_slot)),
                                  Point&>,
                   "reference payload stays an lvalue");
+    // A readonly value wrapper owns its mutable copy: it moves out too,
+    // unless the wrapper itself is const.
+    static_assert(std::is_same_v<decltype(tpy::unwrap_ref_move(cslot)),
+                                 std::string&&>,
+                  "readonly value payload moves out");
+    static_assert(std::is_same_v<decltype(tpy::unwrap_ref_move(std::as_const(cslot))),
+                                 const std::string&&>,
+                  "a const wrapper's payload copies");
 }
 
 void collect_allocations() {
@@ -192,14 +200,34 @@ static_assert(std::is_same_v<::tpy::val_or_ptr_t<own_arg<std::string>>,
                              std::string>);
 static_assert(std::is_same_v<::tpy::val_or_cptr_t<own_arg<std::string>>,
                              std::string>);
-static_assert(std::is_same_v<::tpy::opt_param_t<own_arg<Point>>,
+static_assert(std::is_same_v<::tpy::opt_val_or_ptr_t<own_arg<Point>>,
                              std::optional<Point>>);
-static_assert(std::is_same_v<::tpy::opt_cparam_t<own_arg<Point>>,
+static_assert(std::is_same_v<::tpy::opt_val_or_cptr_t<own_arg<Point>>,
                              std::optional<Point>>);
-static_assert(std::is_same_v<::tpy::opt_param_t<own_arg<std::string>>,
+static_assert(std::is_same_v<::tpy::opt_val_or_ptr_t<own_arg<std::string>>,
                              std::optional<std::string>>);
-static_assert(std::is_same_v<::tpy::opt_cparam_t<own_arg<std::string>>,
+static_assert(std::is_same_v<::tpy::opt_val_or_cptr_t<own_arg<std::string>>,
                              std::optional<std::string>>);
+// At `T := readonly[X]` (`const X`) the twin's `readonly[X] | None`.
+static_assert(std::is_same_v<::tpy::opt_val_or_ptr_t<const Point>,
+                             const Point*>);
+static_assert(std::is_same_v<::tpy::opt_val_or_cptr_t<const Point>,
+                             const Point*>);
+// No pointer or `nullptr` converts into the value arm of the `T | None`
+// trait: `std::optional<bool>` would take it as its null test.
+template<class D, class S>
+concept lifts_value = requires(S s) { ::tpy::to_val_or_ptr<D>(s); };
+template<class D, class S>
+concept lifts_nullable = requires(S s) { ::tpy::to_opt_form<D>(s); };
+template<class D, class S>
+concept lifts_nullable_move = requires(S s) { ::tpy::to_opt_form_move<D>(s); };
+static_assert(!lifts_value<std::optional<bool>, bool*>);
+static_assert(!lifts_value<std::optional<bool>, std::nullptr_t>);
+static_assert(!lifts_nullable<std::optional<bool>, std::nullptr_t>);
+static_assert(!lifts_nullable_move<std::optional<bool>, std::nullptr_t>);
+static_assert(lifts_value<std::optional<bool>, bool&>);
+static_assert(lifts_value<std::optional<std::string>, std::string_view>);
+static_assert(lifts_nullable<std::optional<bool>, bool*>);
 // The value arm: a generic `T` parameter takes the hand-written twin's form
 // -- by value at a scalar, a view at `str` / `bytes`, a const reference where
 // the twin's is one (`int`, `String`, a tuple) -- and a reference type's `T&`.
@@ -291,6 +319,103 @@ void return_last_copies() {
     check(Counted::copies == 1 && Counted::moves == 1 && m.v == 7,
           "the direct return moves a value T");
 }
+
+// The generic `T | None` lifts: a False payload stays engaged and False, a
+// null pointer becomes empty, and a reference payload is lent by address.
+void optional_lifts() {
+    bool f = false;
+    std::optional<bool> a = ::tpy::to_val_or_ptr<std::optional<bool>>(f);
+    check(a.has_value() && !*a, "a False payload lifts engaged");
+    bool* none = nullptr;
+    std::optional<bool> b = ::tpy::to_opt_form<std::optional<bool>>(none);
+    check(!b.has_value(), "a null pointer lifts empty");
+    std::optional<bool> c = ::tpy::to_opt_form<std::optional<bool>>(&f);
+    check(c.has_value() && !*c, "a pointer to False lifts its copy");
+    std::optional<Point> stored{Point{}};
+    Point* p = ::tpy::to_opt_form<Point*>(stored);
+    check(p == &*stored, "an optional lvalue lends its payload");
+    std::optional<Point> empty;
+    check(::tpy::to_opt_form<Point*>(empty) == nullptr,
+          "an empty optional lends nothing");
+    // A `readonly[X]` wrapper lifts to its referent, never its own address.
+    Point pt{3};
+    ::tpy::val_or_ref<const Point> w(pt);
+    check(::tpy::to_val_or_ptr<const Point*>(w) == &pt,
+          "a readonly wrapper lends its referent");
+    ::tpy::val_or_ref<const bool> wb(false);
+    std::optional<bool> d = ::tpy::to_val_or_ptr<std::optional<bool>>(wb);
+    check(d.has_value() && !*d, "a readonly False wrapper lifts engaged");
+    // A `T | None` field at that instantiation stores the wrapper; it reads
+    // back in the twin's form.
+    std::optional<::tpy::val_or_ref<const Point>> fw(w);
+    check(::tpy::to_opt_form<const Point*>(fw) == &pt,
+          "a stored readonly wrapper lends its referent");
+    std::optional<::tpy::val_or_ref<const bool>> fb(wb);
+    std::optional<bool> e = ::tpy::to_opt_form_move<std::optional<bool>>(fb);
+    check(e.has_value() && !*e, "a stored readonly False reads back engaged");
+    check(::tpy::to_opt_form_move<const Point*>(fw) == &pt,
+          "a stored readonly wrapper moved into a pointer slot lends");
+    std::optional<::tpy::val_or_ref<const bool>> fe;
+    check(!::tpy::to_opt_form<std::optional<bool>>(fe).has_value(),
+          "an empty stored wrapper reads back empty");
+    check(!::tpy::to_opt_form_move<std::optional<bool>>(fe).has_value(),
+          "an empty stored wrapper moves out empty");
+    // A value payload's wrapper owns its copy: an owned source relocates it,
+    // as the twin's `std::optional<X>` does, and a kept one copies.
+    using owned_tag::Counted;
+    using CW = ::tpy::val_or_ref<const Counted>;
+    auto counted = [](int v) { Counted c; c.v = v; return std::optional<CW>(CW(std::move(c))); };
+    auto moved_only = [](const std::optional<Counted>& r, int v) {
+        return r.has_value() && r->v == v && Counted::copies == 0;
+    };
+    std::optional<CW> kept_w = counted(4);
+    Counted::copies = 0;
+    std::optional<Counted> g = ::tpy::to_opt_form<std::optional<Counted>>(kept_w);
+    check(g.has_value() && g->v == 4 && Counted::copies == 1 && kept_w->get().v == 4,
+          "a kept stored wrapper copies its payload");
+    std::optional<CW> tmp_w = counted(5);
+    Counted::copies = 0;
+    check(moved_only(::tpy::to_opt_form<std::optional<Counted>>(std::move(tmp_w)), 5),
+          "a temporary stored wrapper relocates its payload");
+    std::optional<CW> own_w = counted(6);
+    Counted::copies = 0;
+    check(moved_only(::tpy::to_opt_form_move<std::optional<Counted>>(own_w), 6),
+          "a given-up stored wrapper relocates its payload");
+    const std::optional<CW> const_w = counted(7);
+    Counted::copies = 0;
+    std::optional<Counted> h = ::tpy::to_opt_form_move<std::optional<Counted>>(const_w);
+    check(h.has_value() && h->v == 7 && Counted::copies == 1 && const_w->get().v == 7,
+          "a const stored wrapper copies its payload");
+    // A nested wrapper lends the innermost referent, or relocates its payload.
+    ::tpy::val_or_ref<const ::tpy::val_or_ref<const Point>> nw(w);
+    check(::tpy::to_val_or_ptr<const Point*>(nw) == &pt,
+          "a nested readonly wrapper lends its referent");
+    check(::tpy::to_val_or_ptr<const Point*>(std::move(nw)) == &pt,
+          "an rvalue nested readonly wrapper lends its referent");
+    ::tpy::val_or_ref<const CW> nc(CW(Counted{}));
+    Counted::copies = 0;
+    check(moved_only(::tpy::to_val_or_ptr<std::optional<Counted>>(std::move(nc)), 0),
+          "an rvalue nested readonly wrapper relocates its payload");
+    std::optional<::tpy::val_or_ref<const ::tpy::val_or_ref<const Point>>> fnw(nw);
+    check(::tpy::to_opt_form<const Point*>(fnw) == &pt,
+          "a stored nested readonly wrapper lends its referent");
+    check(::tpy::to_opt_form_move<const Point*>(fnw) == &pt,
+          "a given-up stored nested readonly wrapper lends its referent");
+    int pointee = 0;
+    std::optional<int*> op(&pointee);
+    check(::tpy::to_opt_form<int**>(op) == &*op,
+          "an optional pointer payload lends the pointer's address");
+    // A generator's last-use local over an owned readonly value moves it.
+    CW frame_w(Counted{});
+    Counted::copies = 0;
+    auto step = ::tpy::yield_from_local<CW>(frame_w);
+    check(step.get().v == 0 && Counted::copies == 0,
+          "a readonly value frame local moves into the yield slot");
+    CW arg_w(Counted{});
+    Counted::copies = 0;
+    check(moved_only(::tpy::to_val_or_ptr<std::optional<Counted>>(std::move(arg_w)), 0),
+          "an rvalue readonly wrapper relocates its payload");
+}
 }  // namespace
 
 int main() {
@@ -298,6 +423,7 @@ int main() {
     accessor_constness();
     collect_allocations();
     return_last_copies();
+    optional_lifts();
     if (failures != 0) {
         std::printf("%d yield-slot form check(s) failed\n", failures);
         return 1;

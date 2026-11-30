@@ -90,7 +90,7 @@ template<typename T, typename __F0>
   }
 void keep(__F0&& f, ::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, std::vector<::tpy::storage_t<T>>& out) {
     std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::storage_t<T>* y = ::tpy::init_result<T>(__slot_1, f(::tpy::param_pass_last<T>(a)));
+    ::tpy::unowned_t<T>* y = ::tpy::init_result<T>(__slot_1, f(::tpy::param_pass_last<T>(a)));
     std::optional<::tpy::storage_t<T>> __slot_2;
     ::tpy::reseat_result<T>(y, __slot_2, f(::tpy::param_pass_last<T>(b)));
     out.push_back(::tpy::param_consume<T>(::tpy::open_local_last<T>((*y))));
@@ -106,7 +106,7 @@ template<typename T, typename __F0>
   }
 ::tpy::val_or_ref_t<T> red(__F0&& func, std::vector<::tpy::storage_t<T>>& xs) {
     std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::storage_t<T>* acc = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
+    ::tpy::unowned_t<T>* acc = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
     std::optional<::tpy::storage_t<T>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(xs);
     for (int32_t i = 1; i < __stop_0; ++i) {
@@ -152,7 +152,7 @@ void each(__F0&& f, std::vector<::tpy::storage_t<T>>& xs, std::vector<::tpy::sto
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        auto&& x = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
         out.push_back(f(::tpy::param_pass<T>(x)));
     }
 }

@@ -180,7 +180,7 @@ struct __gen_later_t : public ::tpy::next_iter_mixin<__gen_later_t<T>, ::tpy::yi
     ::tpy::frame_state __state;
     std::vector<::tpy::storage_t<T>>& xs;
     using __for_src_0_t = decltype((xs));
-    ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -299,7 +299,7 @@ std::vector<::tpy::storage_t<T>> generic_reversed(const std::vector<::tpy::stora
 //     return list(later_t(xs))  # tpyc: warning(/may copy T elements if not a value type/)
 template<typename T>
 std::vector<::tpy::storage_t<T>> generic_pending(std::vector<::tpy::storage_t<T>>& xs) {
-    return ::tpy::construct<std::vector<::tpy::storage_t<T>>>(::tpyapp::main::later_t<::tpy::storage_t<T>>(xs));
+    return ::tpy::construct<std::vector<::tpy::storage_t<T>>>(::tpyapp::main::later_t<::tpy::unowned_t<T>>(xs));
 }
 // def generic_value_bound[T: ValueType](xs: list[T]) -> Own[list[T]]:
 //     # a value-bound payload copies nothing observable

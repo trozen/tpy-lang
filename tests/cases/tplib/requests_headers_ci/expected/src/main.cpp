@@ -115,9 +115,9 @@ void main() {
         std::string_view k = ::tpy::unwrap_ref(*__r_1);
         names.push_back(std::string(k));
     }
-    std::cout << ::tpy::ListPrinter(::tpy::builtin_sorted<std::string>(std::move(names))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::ListPrinter(::tpy::builtin_sorted<std::string>(r.headers.keys())) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::ListPrinter(::tpy::builtin_sorted<std::string>(r.headers.values())) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::string>>(std::move(names))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::string>>(r.headers.keys())) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::string>>(r.headers.values())) << "\n" << ::tpy::check_signals;
     ::tpystd::tplib::requests::CaseInsensitiveDict other = ::tpystd::tplib::requests::CaseInsensitiveDict();
     other.__setitem__("CONTENT-TYPE", "application/json");
     other.__setitem__("x-custom-header", "Yes");
@@ -131,7 +131,7 @@ void main() {
     ::tpystd::tplib::requests::CaseInsensitiveDict cid = ::tpystd::tplib::requests::CaseInsensitiveDict();
     cid.__setitem__("Accept", "text/html");
     cid.__setitem__("ACCEPT", "application/json");
-    std::cout << ::tpy::__len__(cid) << " " << cid["accept"] << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<std::string>(cid.keys())) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::__len__(cid) << " " << cid["accept"] << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::string>>(cid.keys())) << "\n" << ::tpy::check_signals;
     ::tpystd::tplib::requests::CaseInsensitiveDict lhs = ::tpystd::tplib::requests::CaseInsensitiveDict();
     lhs.__setitem__("A", "1");
     ::tpystd::tplib::requests::CaseInsensitiveDict rhs = ::tpystd::tplib::requests::CaseInsensitiveDict();
@@ -147,7 +147,7 @@ void main() {
     dup.__setitem__("X-O", "9");
     std::cout << ::tpy::__len__(m) << " " << ::tpy::__len__(dup) << "\n" << ::tpy::check_signals;
     m.update(dup);
-    std::cout << ::tpy::ListPrinter(::tpy::builtin_sorted<std::string>(m.keys())) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::string>>(m.keys())) << "\n" << ::tpy::check_signals;
     std::tuple<std::string, std::string> kv = m.popitem();
     std::cout << ::tpy::print_bool((std::get<0>(kv) != "")) << " " << ::tpy::__len__(m) << "\n" << ::tpy::check_signals;
     m.clear();

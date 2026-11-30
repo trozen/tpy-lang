@@ -39,7 +39,7 @@ inline std::ostream& operator<<(std::ostream& os, const Base<T>& obj) {
 
 // class Child[T](Base[T]):
 template<typename T>
-struct Child : Base<T> {
+struct Child : Base<::tpy::class_arg_t<T>> {
 
     // def __init__(self, val: T):
     Child() = default;
@@ -70,7 +70,7 @@ inline ::tpy::val_or_ref_t<U> Base<T>::transform(::tpy::param_val_or_ref_t<U> ot
 // def __init__(self, val: T):
 //     super().__init__(val)
 template<typename T>
-inline Child<T>::Child(::tpy::param_val_or_ref_t<T> val) : Base<T>(::tpy::param_pass_last<T>(val)) {}
+inline Child<T>::Child(::tpy::param_val_or_ref_t<T> val) : Base<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(val)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

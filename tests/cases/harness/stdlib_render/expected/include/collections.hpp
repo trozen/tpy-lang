@@ -44,10 +44,10 @@ struct Counter {
     std::vector<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>> most_common(int32_t n) const;
 
     // def update(self, other: Counter[T]) -> None:
-    void update(const Counter<T>& other);
+    void update(const Counter<::tpy::class_arg_t<T>>& other);
 
     // def subtract(self, other: Counter[T]) -> None:
-    void subtract(const Counter<T>& other);
+    void subtract(const Counter<::tpy::class_arg_t<T>>& other);
 
     ::tpy::BigInt operator[](::tpy::param_val_or_cref_t<T> key) const;
 
@@ -157,7 +157,7 @@ inline std::vector<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>> Counter<T>::m
         const auto& k = *__beg_0;
         pairs.push_back(std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>{::tpy::storage_t<T>(k), ::tpy::__getitem__(this->_data, k)});
     }
-    std::vector<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>> out = ::tpy::builtin_sorted_key<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>>(::tpy::own_iter(std::move(pairs)), [](const std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::BigInt>& kv) -> ::tpy::BigInt { return std::get<1>(kv); }, true);
+    std::vector<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>> out = ::tpy::builtin_sorted_key<::tpy::storage_t<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>>>(::tpy::own_iter(std::move(pairs)), [](const std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::BigInt>& kv) -> ::tpy::BigInt { return std::get<1>(kv); }, true);
     while (((::tpy::__len__(out) > 0) && (::tpy::__len__(out) > n))) {
         ::tpy::__delitem__(out, (::tpy::sub_check<int32_t>(::tpy::__len__(out), 1)));
     }
@@ -168,7 +168,7 @@ inline std::vector<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>> Counter<T>::m
 //     for k in other._data:
 //         self._data[copy(k)] = self._data.get(k, 0) + other._data[k]
 template<::tpystd::tpy::Hashable T>
-inline void Counter<T>::update(const Counter<T>& other) {
+inline void Counter<T>::update(const Counter<::tpy::class_arg_t<T>>& other) {
     auto& __obj_0 = other._data;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -182,7 +182,7 @@ inline void Counter<T>::update(const Counter<T>& other) {
 //     for k in other._data:
 //         self._data[copy(k)] = self._data.get(k, 0) - other._data[k]
 template<::tpystd::tpy::Hashable T>
-inline void Counter<T>::subtract(const Counter<T>& other) {
+inline void Counter<T>::subtract(const Counter<::tpy::class_arg_t<T>>& other) {
     auto& __obj_0 = other._data;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

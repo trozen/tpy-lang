@@ -186,7 +186,7 @@ void main() {
     std::vector<int32_t> ys = {4, 5};
     int32_t* lp = ys.data();
     std::cout << "uptr-list" << " " << ::tpy::print_optional(lp) << " " << std::string(::tpy::repr_of(lp)) << "\n" << ::tpy::check_signals;
-    char* cp = const_cast<char*>(up);
+    char* cp = const_cast<::tpy::storage_t<char>*>(up);
     std::cout << "uptr-cast" << " " << ::tpy::print_optional(cp) << " " << std::string(::tpy::repr_of(cp)) << " " << cp[1] << "\n" << ::tpy::check_signals;
     ::tpyapp::main::ternaries(true, false, ::tpy::Union<const Box*, const Holder*>{&(::tpy::as_mut_lvalue(Box(1)))});
     ::tpyapp::main::ternaries(false, true, ::tpy::Union<const Box*, const Holder*>{&(::tpy::as_mut_lvalue(Holder("h")))});

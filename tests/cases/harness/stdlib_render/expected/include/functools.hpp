@@ -50,7 +50,7 @@ template<typename T, ::tpy::ReferenceType U, typename __F0>
   }
 ::tpy::val_or_ref_t<U> reduce__Fn_U_T_U__list_T__U(__F0&& func, std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<U> initial) {
     std::optional<::tpy::storage_t<U>> __slot_1;
-    ::tpy::storage_t<U>* acc = ::tpy::init_result<U>(__slot_1, initial);
+    ::tpy::unowned_t<U>* acc = ::tpy::init_result<U>(__slot_1, initial);
     std::optional<::tpy::storage_t<U>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(a);
     for (int32_t i = 0; i < __stop_0; ++i) {
@@ -77,7 +77,7 @@ template<typename T, typename U, ::tpystd::typing::Iterable<T> T_a, typename __F
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        auto&& x = ::tpy::unwrap_ref(*__r_1);
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
         acc = &*(__slot_2 = func(::tpy::param_pass<U>((*acc)), ::tpy::param_pass<T>(x)));
     }
     return std::move((*acc));
@@ -99,7 +99,7 @@ template<::tpy::ReferenceType T, typename __F0>
         throw ::tpy::TypeError("reduce() of empty iterable with no initial value");
     }
     std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::storage_t<T>* acc = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(a, 0));
+    ::tpy::unowned_t<T>* acc = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(a, 0));
     std::optional<::tpy::storage_t<T>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(a);
     for (int32_t i = 1; i < __stop_0; ++i) {

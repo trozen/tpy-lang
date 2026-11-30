@@ -641,7 +641,7 @@ void main() {
     ::tpy::__setitem__((*recording), 0, true);
     ::tpyapp::main::joined_swapped(h, a, true);
     ::tpy::__setitem__((*recording), 0, false);
-    std::cout << "joined_swapped copies" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>((*recorded))) << "\n" << ::tpy::check_signals;
+    std::cout << "joined_swapped copies" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>((*recorded))) << "\n" << ::tpy::check_signals;
     a.items.push_back(9);
     A& t0 = std::get<0>(h.t);
     A& t1 = std::get<1>(h.t);

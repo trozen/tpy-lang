@@ -23,7 +23,7 @@ void main() {
     ::tpy::ordered_map<std::string, std::string> u = ::tpy::ordered_map<std::string, std::string>();
     ::tpy::__setitem__(u, "a", "x");
     std::string w = ::tpy::dict_setdefault(u, "b", "y");
-    std::cout << "setdefault:" << " " << w << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<std::string>(::tpy::dict_keys(u))) << "\n" << ::tpy::check_signals;
+    std::cout << "setdefault:" << " " << w << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::string>>(::tpy::dict_keys(u))) << "\n" << ::tpy::check_signals;
     ::tpy::dict_update(u, ::tpy::ordered_map<std::string, std::string>({{"c", "z"}}));
     std::cout << "pop:" << " " << ::tpy::dict_pop(u, "a") << " " << ::tpy::__len__(u) << "\n" << ::tpy::check_signals;
     auto __obj_0 = ::tpy::dict_items(u);
@@ -37,7 +37,7 @@ void main() {
     }
     ::tpy::ordered_set<std::string> s = ::tpy::ordered_set<std::string>();
     s.insert("p");
-    std::cout << "set:" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<std::string>(s)) << " " << ::tpy::print_bool((s.contains("p"))) << "\n" << ::tpy::check_signals;
+    std::cout << "set:" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::string>>(s)) << " " << ::tpy::print_bool((s.contains("p"))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

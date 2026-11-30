@@ -34,7 +34,7 @@ void run() {
 //     print("done")
 void main() {
     ::tpyapp::main::run();
-    std::cout << "dropped" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>((*DROPPED))) << "\n" << ::tpy::check_signals;
+    std::cout << "dropped" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>((*DROPPED))) << "\n" << ::tpy::check_signals;
     std::cout << "done" << "\n" << ::tpy::check_signals;
 }
 

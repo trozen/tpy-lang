@@ -7,32 +7,56 @@
 
 namespace tpyapp::main {
 
+struct P;
+
 inline constexpr std::string_view __name__ = "__main__";
 
 // def first[T](xs: list[T]) -> T | None:
 template<typename T>
-::tpy::storage_t<T>* first(std::vector<::tpy::storage_t<T>>& xs);
-// def via_ternary(xs: list[int32], c: bool) -> int32:
-int32_t via_ternary(std::vector<int32_t>& xs, bool c);
+::tpy::opt_val_or_ptr_t<T> first(std::vector<::tpy::storage_t<T>>& xs);
+// def via_ternary(xs: list[P], c: bool) -> int32:
+int32_t via_ternary(std::vector<P>& xs, bool c);
+// def via_ternary_int(xs: list[int32], c: bool) -> int32:
+int32_t via_ternary_int(std::vector<int32_t>& xs, bool c);
 // def via_branches(xs: list[int32], c: bool) -> int32:
 int32_t via_branches(std::vector<int32_t>& xs, bool c);
 // def main() -> None:
 void main();
 
+// class P:
+struct P {
+    // self.n = n
+    int32_t n;
+
+    // def __init__(self, n: int32) -> None:
+    P() = default;
+    explicit P(int32_t n);
+    static constexpr std::string_view __tpy_class_name__ = "__main__.P";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const P& obj) {
+    ::tpy::print_object_default(os, P::__tpy_class_name__, obj);
+    return os;
+}
+
+
+// def __init__(self, n: int32) -> None:
+//     self.n = n
+inline P::P(int32_t n) : n(n) {}
 // def first[T](xs: list[T]) -> T | None:
 //     for x in xs:
 //         return x
 //     return None
 template<typename T>
-::tpy::storage_t<T>* first(std::vector<::tpy::storage_t<T>>& xs) {
+::tpy::opt_val_or_ptr_t<T> first(std::vector<::tpy::storage_t<T>>& xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        auto&& x = *__beg_0;
-        return &(x);
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
+        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(x);
     }
-    return nullptr;
+    return ::tpy::opt_val_or_ptr_t<T>{};
 }
 
 void __tpy_init();

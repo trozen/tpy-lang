@@ -41,7 +41,7 @@ if TYPE_CHECKING:
 
 from ..typesys import (
     body_open_type_params, is_value_type_bound, LiteralValue, contains_type_kind_param,
-    nests_pending_view,
+    nests_pending_view, generic_opt_trait_type, open_type_param, NoneType, CallableType,
     global_tuple_binding_type, disambiguated_pair,
     TpyType, TypeRegistry, ContainerLiteralInfo, ListLiteralInfo, ViewTypeFamily, ViewVarInfo, TypeParamKind, IntLiteralType,
     INT32, BIGINT, NominalType, ReadonlyType, OwnType, OptionalType, TupleType,
@@ -57,7 +57,7 @@ from ..typesys import (
     FunctionInfo, MutationCallEdge, ParamInfo, RecordInfo,
     is_dyn_protocol, contains_pending_leaf, TypeParamRef,
     is_indirection_type, record_owner, is_protocol_type, contains_type_param,
-    inner_type_param_names,
+    inner_type_param_names, opt_payload_collapses, slot_optional,
 )
 from ..modules.type_resolution import traversed_once
 from ..compilation_context import get_current_compiler
@@ -2491,6 +2491,16 @@ class FunctionTrackingState:
 
     # --- Variable declaration tracking (per-function) ---
     var_decl_by_name: dict[str, 'TpyVarDecl'] = field(default_factory=dict)
+    # Every binding that starts a local -- a walrus, an unpack target --
+    # and every declaration, which a later block may repeat
+    # (`var_decl_by_name` keeps one per name), with the type it bound: what
+    # `note_opt_trait_slots` asks once the body's types settle.
+    fresh_bindings: list[tuple[str, 'TpyStmt | TpyExpr', 'TpyType | None']] = (
+        field(default_factory=list))
+    # Whether the generator yields a `T | None` ternary straight into its
+    # yield slot: there its arms take the trait form, which
+    # `note_opt_trait_slots` then records as the body's yielded value.
+    yields_ternary: bool = False
 
     # --- Integer value range tracking ---
     value_ranges: dict[str, 'ValueRange'] = field(default_factory=dict)
@@ -2990,6 +3000,17 @@ class HandleConsumer:
         if not readonly:
             for apply in pending:
                 apply()
+
+
+def _callee_label(expr: 'TpyExpr', label: str) -> str:
+    """A callable value's call as a diagnostic names it: its name, or the
+    call that made it (`'mk(...)'`)."""
+    if label != "<expr>":
+        return f"'{label}'"
+    callee = getattr(expr, "func", None) or getattr(expr, "obj", None)
+    if isinstance(callee, TpyCall) and isinstance(callee.func, TpyName):
+        return f"the result of '{callee.func_name}(...)'"
+    return "a callable value"
 
 
 @dataclass
@@ -4102,6 +4123,24 @@ class SemanticContext:
             pass
         self.own_copy_roots.append(edge)
 
+    def note_pending_type_args(self, expr: 'TpyExpr') -> None:
+        """A call whose inferred type arguments nest a pending view (`T |
+        None` at `T` inferred from a `str` local) has them settled with the
+        body's other snapshots (`pending_elem_type_fields`); a bare pending
+        view is rebound by its own resolution."""
+        targs = getattr(expr, "inferred_type_args", None) or ()
+        if any(isinstance(t, TpyType) and nests_pending_view(t)
+               for t in targs):
+            self.func.pending_elem_type_fields.append(
+                (expr, "inferred_type_args"))
+
+    def note_pending_type_fields(self, node: object, *attrs: str) -> None:
+        """`note_pending_type_args` for type fields of `node`."""
+        for attr in attrs:
+            t = getattr(node, attr, None)
+            if isinstance(t, TpyType) and nests_pending_view(t):
+                self.func.pending_elem_type_fields.append((node, attr))
+
     def note_composite_leaves(self, typ: 'TpyType | None') -> None:
         """Record each type parameter the enclosing generic declares itself
         that `typ` holds as a tuple or Optional / union leaf
@@ -4135,6 +4174,133 @@ class SemanticContext:
             self.add_own_copy_obligation(
                 own_copy.OwnCompositeLeaf(param, display, owner,
                                           of_class=of_class))
+
+    def note_opt_trait_slots(self, func: 'TpyFunction') -> None:
+        """Record an `own_copy.OptTraitSlot` obligation for each binding
+        of body `func` held in a generic `T | None` trait form
+        (`generic_opt_trait_type`): its result, every local a binding
+        started (`fresh_bindings`), at the storage type each settled to, and
+        a generator's yielded value where a ternary lands in it. Called
+        once the body's deductions resolve, before its obligations drain; a
+        nested def's land in its enclosing body's."""
+        root = self.func.body_root
+        owner = self._opt_slot_owner(func)
+        inside = (f" of nested def '{func.name}'"
+                  if func is not root and func.is_nested_def else "")
+        loc = getattr(func, "loc", None)
+        # A generator expression's frame is validated as a body of its own.
+        scope = (loc.line if func is not root and loc is not None
+                 and not func.is_genexpr else None)
+        slots: list[tuple[TpyType | None, str, 'own_copy.OptTraitKey']] = [
+            (func.return_type, f"result{inside}", (None, None, scope))]
+        for name, node, bound in self.func.fresh_bindings:
+            # A declaration's settled type -- a deduction's included -- is
+            # stamped on it after the fact; else it is the type it bound.
+            t = None
+            shown = name
+            if isinstance(node, TpyVarDecl):
+                t = self.var_types.get(node)
+                if t is None and isinstance(node.type, TpyType):
+                    t = node.type
+                # A parser temporary is named as the target it holds.
+                shown = node.stands_for or name
+            line = getattr(getattr(node, "loc", None), "line", None)
+            t = t if t is not None else bound
+            if t is None or isinstance(t, NoneType):
+                # A local started as None takes its type from a later
+                # binding: the type the body's scope settled it to.
+                t = self.func.current_scope.bindings.get(name)
+            slots.append((t, f"local '{shown}'{inside}", (name, line, scope)))
+        if self.func.yields_ternary:
+            # No local can be named `yield`: the key is the yield slot's own.
+            slots.append((func.generator_yield_type,
+                          f"yielded value{inside}", ("yield", None, scope)))
+        seen: set = set()
+        for t, binding, key in slots:
+            opt = generic_opt_trait_type(t if isinstance(t, TpyType) else None)
+            param = open_type_param(opt.inner) if opt is not None else None
+            if param is None or key in seen:
+                continue
+            seen.add(key)
+            self.add_own_copy_obligation(
+                own_copy.OptTraitSlot(param.name, binding, owner, key=key))
+
+    def _opt_slot_owner(self, func: 'TpyFunction') -> str:
+        """The body an `own_copy.OptTraitSlot` refusal names: `f`, or `C.m`
+        for a method."""
+        root = self.func.body_root
+        root_name = root.name if isinstance(root, TpyFunction) else func.name
+        rec = self.record_ctx.record
+        return f"{rec.name}.{root_name}" if rec is not None else root_name
+
+    def _open_opt_slot(self, slot_type: 'TpyType | None'
+                       ) -> 'tuple[str, str] | None':
+        """The open parameter `T` of a generic `T | None` slot of the body
+        under analysis and the body its refusal names
+        (`_opt_slot_owner`), or None where the slot holds no open `T`."""
+        func = self.func.current_function
+        if not isinstance(func, TpyFunction):
+            return None
+        opt = generic_opt_trait_type(slot_type)
+        param = open_type_param(opt.inner) if opt is not None else None
+        if param is None or param.name not in self.body_open_type_params():
+            return None
+        return param.name, self._opt_slot_owner(func)
+
+    def note_callable_result(self, expr: 'TpyExpr', label: str,
+                             result: 'TpyType | None') -> None:
+        """A call of a callable value whose result is a generic `T | None`:
+        the callable's storage, read as the trait form would be read, is no
+        Optional of `T` where `T` is None or an Optional
+        (`own_copy.OptSlotRule.COLLAPSE`); in a concrete body, the
+        substituted one over such a `T` (`None | None`, `(X | None) |
+        None`) is refused at once."""
+        if not self.slot_step_commits():
+            return
+        func = self.func.current_function
+        if not isinstance(func, TpyFunction):
+            return
+        bare = slot_optional(result)
+        if bare is not None and opt_payload_collapses(bare.inner):
+            shown = resolve_int_literals(own_copy.shown_type(bare.inner),
+                                         self.default_int_for_literal)
+            raise self.error(
+                f"calling {_callee_label(expr, label)} is not supported yet: "
+                f"its `T | None` result has `T = {shown}`", expr)
+        slot = self._open_opt_slot(result)
+        if slot is None:
+            return
+        if isinstance(getattr(expr, "func", None), TpyName):
+            params = {pname for pname, _ in func.params}
+            kind = "parameter" if label in params else "local"
+            binding = f"{kind} '{label}' result"
+        elif getattr(expr, "method", "__call__") != "__call__":
+            binding = f"field '{label}' result"
+        else:
+            binding = "callable's result"
+        param, owner = slot
+        self.add_own_copy_obligation(own_copy.OptTraitSlot(
+            param, binding, owner, rule=own_copy.OptSlotRule.COLLAPSE))
+
+    def note_callable_result_bound(self, value: 'TpyExpr | None', name: str,
+                                   slot_type: 'TpyType | None') -> None:
+        """A generic `T | None` local `name` bound to a call of a callable
+        value declared to return `T | None`: the call returns the
+        callable's Optional, which the trait form cannot hold where it is a
+        pointer (`own_copy.OptSlotRule.CALLABLE_READ`). A callable
+        returning `T` hands over a `T` the local's trait form takes."""
+        fi = getattr(value, "resolved_function_info", None)
+        if (fi is None or fi.callable_type is None
+                or not self.slot_step_commits()):
+            return
+        slot = self._open_opt_slot(slot_type)
+        if slot is None or generic_opt_trait_type(
+                unwrap_ref_type(fi.callable_type.return_type)) is None:
+            return
+        param, owner = slot
+        self.add_own_copy_obligation(own_copy.OptTraitSlot(
+            param, f"local '{name}' bound to a callable's result", owner,
+            rule=own_copy.OptSlotRule.CALLABLE_READ))
 
     def class_owns(self, names: 'set[str]') -> bool:
         """Whether a per-instantiation verdict over `names` is decided by

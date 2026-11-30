@@ -118,7 +118,7 @@ template<::tpy::ReferenceType T>
 //     return touch(x)  # tpyc: ok
 template<::tpy::ReferenceType T>
 ::tpy::val_or_ref_t<T> relay(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpyapp::main::touch<::tpy::storage_t<T>>(x);
+    return ::tpyapp::main::touch<::tpy::unowned_t<T>>(x);
 }
 // def lesser[T: ComparableRef](a: T, b: T) -> T:
 //     if b < a:

@@ -1,6 +1,8 @@
 # T: ValueType bound should use std::optional<T> (not T*) for Optional[T].
 from tpy import int32, ValueType
 
+import part_locals
+
 class Box[T: ValueType]:
     _value: T
     _has: bool
@@ -29,5 +31,7 @@ def main() -> None:
     v3 = b2.get()
     if v3 is not None:
         print("bool:", v3)
+
+    part_locals.main()
 
 main()

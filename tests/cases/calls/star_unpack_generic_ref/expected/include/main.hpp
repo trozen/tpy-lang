@@ -13,7 +13,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def take_all[T](*boxes: Box[T]) -> int32:
 template<typename T>
-int32_t take_all(::tpy::varargs<const Box<T>> boxes);
+int32_t take_all(::tpy::varargs<const Box<::tpy::class_arg_t<T>>> boxes);
 // def main() -> None:
 void main();
 
@@ -53,7 +53,7 @@ inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v) : val(::tpy::param_consume<T
 //         n += 1
 //     return n
 template<typename T>
-int32_t take_all(::tpy::varargs<const Box<T>> boxes) {
+int32_t take_all(::tpy::varargs<const Box<::tpy::class_arg_t<T>>> boxes) {
     int32_t n = 0;
     auto& __obj_0 = boxes;
     auto __beg_0 = __obj_0.begin();

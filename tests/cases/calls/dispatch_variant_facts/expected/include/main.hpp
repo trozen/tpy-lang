@@ -196,7 +196,7 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_first_of<T>::_
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpyapp::main::pick__list_T<::tpy::storage_t<T>>(xs);
+        return ::tpyapp::main::pick__list_T<::tpy::unowned_t<T>>(xs);
     }
     case S_RESUME_0: {  // after: yield pick(xs)
         __state = S_DONE;
@@ -245,7 +245,7 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_at_of<T>::__ne
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpyapp::main::pick__list_T__int32<::tpy::storage_t<T>>(xs, 0);
+        return ::tpyapp::main::pick__list_T__int32<::tpy::unowned_t<T>>(xs, 0);
     }
     case S_RESUME_0: {  // after: yield pick(xs, 0)
         __state = S_DONE;

@@ -1,0 +1,89 @@
+tuple 3 1
+tuple local True
+dynamic 4
+dynamic local True
+class 5
+int32 4 True
+str s True
+dict.get class 7
+dict.get int32 3 None
+ctor local True True
+nested def False False
+walrus [False, True] [False, True]
+dict formed True 2
+union False True False True
+tree False True True
+nested copy True False True False
+none first False False
+frame for [False, True]
+frame loop decl [False, True, False]
+frame decl [False] [False]
+capture False False
+held alias 40
+none first alias 7
+frame decl alias [False] 8
+ro concrete 4 4
+ro empty 0
+ro gen 4
+ro rc 5
+none unused 7
+ro walrus False True False True
+ro field ORIGINAL
+ro field explicit ORIGINAL
+ro opt field ORIGINAL
+ro opt field explicit ORIGINAL
+ro list local ORIGINAL
+ro forwarded ORIGINAL
+ro forwarded value ORIGINAL
+ro temp list ORIGINAL
+ro capture ORIGINAL
+ro class returned ORIGINAL
+ro sibling ORIGINAL
+ro create_task ORIGINAL
+lifted dict local ORIGINAL
+lifted list arg ORIGINAL
+lifted tuple local CHANGED 2
+lifted frame local CHANGED
+form error_return CHANGED
+form error_return ok
+form error_return err
+form error_return int32 4
+form template DEFAULT
+form template class DEFAULT
+form template alloc 1
+form template alloc ro 2 2 2
+form span 2 CHANGED
+form span readonly 2
+form span int32 3
+form span readonly int32 3
+form reseat CHANGED
+form reseat int32 2
+form alias 1
+form nested free 1
+form nested method 1
+form callable direct False
+form callable bound int32 False
+form callable escaped int32 False
+form callable ident class False
+form bound 1
+form map ro ORIGINAL
+form map ro B
+form map ro after B!
+form map class ORIGINAL!
+form map open 3
+form template alloc_n ro ORIGINAL 3 CHANGED
+borrows 1 1 1 3 5 7 3 1
+borrows 10 10 10 12 14 34 12 10
+borrows alias 110 210 310 412 614 134 812 1010 1110
+borrows results 1002 1002 5 s
+borrows results local 2002 6 t
+borrows results staged finally
+borrows results staged finally
+borrows results staged 7 u
+borrows results moved 8 v 9 w 10
+loops 2201 606 505
+loops gen [701, 4] [2, 1001] [2202, 4] [1301, 2] [0, 1401]
+loops async 3601 1701002
+loops iter 1901002
+loops async with 2001
+loops send 2201002 [2401, 2]

@@ -30,7 +30,7 @@ struct __coro_amain;
 
 // def fopt[T: ValueType](x: T | None) -> T | None:
 template<::tpy::ValueType T>
-std::optional<::tpy::storage_t<T>> fopt(::tpy::opt_param_t<T> x);
+::tpy::opt_val_or_ptr_t<T> fopt(::tpy::opt_val_or_ptr_t<T> x);
 // def read_cell(c: Cell[str]) -> str:
 std::string read_cell(const Cell<std::string>& c);
 // def gen[T: ValueType](x: T) -> Iterator[T]:
@@ -59,7 +59,7 @@ template<typename T>
 ::tpy::own_return_t<T> ret_own(::tpy::param_val_or_ref_t<T> v);
 // def opt_back[T: ValueType](x: Own[T]) -> T | None:
 template<::tpy::ValueType T>
-std::optional<::tpy::storage_t<T>> opt_back(::tpy::storage_t<T> x);
+::tpy::opt_val_or_ptr_t<T> opt_back(::tpy::storage_t<T> x);
 // async def amain() -> None:
 __coro_amain amain();
 // def main() -> None:
@@ -77,7 +77,7 @@ struct Holder {
 
     // def tag[T: ValueType](self, x: T) -> T | None:
     template<::tpy::ValueType T>
-    std::optional<::tpy::storage_t<T>> tag(::tpy::param_val_or_cref_t<T> x) const;
+    ::tpy::opt_val_or_ptr_t<T> tag(::tpy::param_val_or_cref_t<T> x) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -95,7 +95,7 @@ struct C {
     C();
 
     // def opt(self, x: T) -> T | None:
-    std::optional<::tpy::storage_t<T>> opt(::tpy::param_val_or_cref_t<T> x) const;
+    ::tpy::opt_val_or_ptr_t<T> opt(::tpy::param_val_or_cref_t<T> x) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -197,7 +197,7 @@ struct __coro_adrain {
     using __for_itr_0_t = ::tpy::handover_iter_type_t<decltype(xs), __for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::next_elem_t<__for_itr_0_t>> x;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -370,7 +370,7 @@ struct __gen_drain : public ::tpy::next_iter_mixin<__gen_drain<T, T_xs>, ::tpy::
     using __for_itr_0_t = ::tpy::handover_iter_type_t<decltype(xs), __for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::next_elem_t<__for_itr_0_t>> x;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -437,7 +437,7 @@ inline Holder<U>::Holder(::tpy::param_val_or_cref_t<U> u) : u(::tpy::param_consu
 //     return x  # tpyc: ok
 template<typename U>
 template<::tpy::ValueType T>
-inline std::optional<::tpy::storage_t<T>> Holder<U>::tag(::tpy::param_val_or_cref_t<T> x) const {
+inline ::tpy::opt_val_or_ptr_t<T> Holder<U>::tag(::tpy::param_val_or_cref_t<T> x) const {
     return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
 }
 
@@ -450,7 +450,7 @@ inline C<T>::C() {
 // def opt(self, x: T) -> T | None:
 //     return x  # tpyc: ok
 template<::tpy::ValueType T>
-inline std::optional<::tpy::storage_t<T>> C<T>::opt(::tpy::param_val_or_cref_t<T> x) const {
+inline ::tpy::opt_val_or_ptr_t<T> C<T>::opt(::tpy::param_val_or_cref_t<T> x) const {
     return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
 }
 
@@ -463,6 +463,7 @@ inline Cell<T>::Cell(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T
 //     return self.v
 template<::tpy::ValueType T>
 inline ::tpy::storage_t<T> Cell<T>::get() const {
+    ::tpy::fresh_return<T>();
     return this->v;
 }
 
@@ -470,7 +471,7 @@ inline ::tpy::storage_t<T> Cell<T>::get() const {
 // def fopt[T: ValueType](x: T | None) -> T | None:
 //     return x  # tpyc: ok
 template<::tpy::ValueType T>
-std::optional<::tpy::storage_t<T>> fopt(::tpy::opt_param_t<T> x) {
+::tpy::opt_val_or_ptr_t<T> fopt(::tpy::opt_val_or_ptr_t<T> x) {
     return x;
 }
 // # closure capture of a bounded parameter
@@ -509,7 +510,7 @@ template<typename T>
 // def opt_back[T: ValueType](x: Own[T]) -> T | None:
 //     return x  # tpyc: ok
 template<::tpy::ValueType T>
-std::optional<::tpy::storage_t<T>> opt_back(::tpy::storage_t<T> x) {
+::tpy::opt_val_or_ptr_t<T> opt_back(::tpy::storage_t<T> x) {
     return x;
 }
 

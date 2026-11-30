@@ -111,7 +111,7 @@ void moved_out() {
         }
         std::move(__result);
     });
-    std::cout << "comp_consuming dict" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(::tpy::dict_keys(by_v))) << "\n" << ::tpy::check_signals;
+    std::cout << "comp_consuming dict" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpy::dict_keys(by_v))) << "\n" << ::tpy::check_signals;
     Bag bag4 = Bag();
     std::vector<R> out = std::vector<R>{};
     auto __obj_5 = ::tpy::own_iter(std::move(bag4));

@@ -210,7 +210,7 @@ void main() {
     b.add(1.5);
     std::cout << "pending_instance:" << " " << ::tpy::print_float(::tpy::__getitem__(b.items, 0)) << "\n" << ::tpy::check_signals;
     std::cout << "builtins:" << " " << ::tpy::print_float(::tpy::builtin_sum_float(std::array<double, 2>{1.5, 2.5})) << "\n" << ::tpy::check_signals;
-    std::cout << "builtins:" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<double>(std::array<double, 2>{2.5, 1.5})) << "\n" << ::tpy::check_signals;
+    std::cout << "builtins:" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<double>>(std::array<double, 2>{2.5, 1.5})) << "\n" << ::tpy::check_signals;
     std::cout << "builtins:" << " " << ::tpy::SetPrinter(::tpy::ordered_set<double>({1.5})) << "\n" << ::tpy::check_signals;
     std::cout << "builtins:" << " " << ::tpy::ListPrinter(std::vector<double>({0.5})) << "\n" << ::tpy::check_signals;
     std::array<double, 2> ws = {1.5, 2.5};

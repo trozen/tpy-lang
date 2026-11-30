@@ -51,7 +51,7 @@ from ...parse.nodes import (
     TpyUnaryOp,
     TpyVarDecl,
 )
-from ...typesys import (owned_payload, peel_binding, pointer_repr_optional,
+from ...typesys import (generic_opt_trait_type, owned_payload, peel_binding, pointer_repr_optional,
                        union_borrow_form, repr_shape)
 from ...typesys import (
     param_may_be_written,
@@ -369,7 +369,7 @@ from .predicates import (
     _str_concat_operand,
     _subscript_container_recv_type,
     _ptr_opt_binding_inner,
-    _tparam_value,
+    _tparam_value, _opt_trait_result,
     _tuple_subscript_container_elem_read,
     _tuple_subscript_value_read,
     _type_family_tag,
@@ -879,7 +879,7 @@ def _container_lit_elem_ok(e: TpyExpr, slot: 'TpyType | None',
             # uses_pointer_repr() describes -- so a record ctor lands via the
             # implicit `P -> std::optional<P>` and a bare None renders
             # std::nullopt, same as a value-inner Optional. Record NAMES /
-            # container inners / force_pointer_repr value inners defer (a name
+            # container inners defer (a name
             # would need the pointer-local deref + move threaded through
             # the Optional inner).
             inner = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(su.inner)))
@@ -3981,7 +3981,7 @@ def _free_callee_kind(e: TpyCall, analyzer, *,
                                    variant_name)
     if fi.type_params or has_targs:
         # A plain TPy generic callee spells explicit template args
-        # (`f<int32_t>(args)`, type_to_cpp_stored per arg) over the plain /
+        # (`f<int32_t>(args)`, `type_arg_cpp` per arg) over the plain /
         # imported spelling; the args resolve against the selected stub's
         # params with the inferred substitution (the TypeParamRef ref-slot
         # temp rule). An OVERLOAD GROUP resolves to the sema-selected stub --
@@ -8900,8 +8900,8 @@ def _marker_call_kind(e: TpyMethodCall, analyzer, *,
     if e.inferred_type_args or fi.type_params:
         # A module-qualified generic call spells explicit template args
         # over the SAME qualified callee (`::tpyapp::m::gf<int32_t>(args)`,
-        # targs = type_to_cpp(unwrap_ref_type) per inferred arg -- NOT the
-        # free-call arm's to_cpp_stored); the args are the same qualified
+        # targs = `type_arg_cpp` per inferred arg, as the free call's); the
+        # args are the same qualified
         # first-pass loop over the RESOLVED (substituted) fi params.
         if (not e.inferred_type_args
                 or getattr(e, "representational_subst_params", None)):
@@ -10085,6 +10085,13 @@ def _container_method_call_supported(
                 and isinstance(ret, OptionalType)
                 and _opt_pointee_wide(unwrap_readonly(ret.inner), analyzer)
                 and _witness("method.container_opt_ptr_ret"))
+            # A stub declaring a generic `T | None` result (`d.get(k)`):
+            # the instantiation's form -- the value Optional at a value
+            # `V`, the pointer at a reference one -- is the substituted
+            # result's own, landing bare as the twin's call does.
+            or (generic_opt_trait_type(fi.root.return_type) is not None
+                and isinstance(ret, OptionalType)
+                and _witness("method.container_opt_trait_ret"))
             # A UNION-element rvalue popped into a STORAGE sink
             # (`t = work.pop()` at a union frame slot -- the by-value
             # `std::variant<...>` lands bare in the emplace/decl slot).
@@ -12149,6 +12156,10 @@ def _record_method_call_supported(e: TpyMethodCall, fi, locals_: dict[str, TpyTy
                 ret, analyzer, stmt_position=False, storage_ret_ok=False,
                 enum_ok=True, ptr_ok=True, callable_ok=True,
                 span_storage_ok=False, stmt_storage_ok=False)
+            # A generic `T | None` result in its trait form: the
+            # instantiation's own Optional, landing bare as an open-`T`
+            # result does; what it lends is the call policy's question.
+            or _opt_trait_result(ret)
             # An `Any`-returning method call (`b.peek()` under a cast
             # wrap): `tpy::Any` is a value type returned by value, landing
             # bare in a value / storage slot -- the free-call twin's

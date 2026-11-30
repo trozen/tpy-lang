@@ -98,9 +98,9 @@ inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
 
 // class Sub[U](Holder[U]):
 template<typename U>
-struct Sub : Holder<U> {
+struct Sub : Holder<::tpy::class_arg_t<U>> {
 
-    using Holder<U>::Holder;
+    using Holder<::tpy::class_arg_t<U>>::Holder;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sub";
 };
 

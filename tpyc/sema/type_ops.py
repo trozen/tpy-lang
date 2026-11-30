@@ -29,7 +29,7 @@ from ..typesys import (
     is_void_like_type,
     is_open_type_param_return, contains_type_param, coro_struct_owner,
     type_param_names,
-    strip_template_repr, resolve_int_literals, INT_TYPE_ARG_MAX, unowned,
+    resolve_int_literals, INT_TYPE_ARG_MAX, unowned,
 )
 from ..coercions import resolve_coercion, CoercionContext, callable_value_fits
 from .dyn_erasure import inherits_in_cpp
@@ -1297,26 +1297,6 @@ class TypeOperations:
             if kind == TypeParamKind.TYPE:
                 _recurse(arg)
 
-    def substitute_param_type(self, typ: TpyType, subst: dict[str, TpyType | int]) -> TpyType:
-        """Substitute a PARAMETER slot's type.
-
-        A generic `T | None` parameter is not committed to the template's `T*`:
-        it is spelled as a runtime trait, so each instantiation takes the form
-        the monomorphic twin would take -- the value form at a value T, the
-        pointer form at a reference one. Returns are still committed, so they
-        go through `substitute_type_params` and keep its pointer stamp.
-        """
-        resolved = self.substitute_type_params(typ, subst)
-        # Readonly is the only wrapper an Optional param carries: make_ref is a
-        # no-op over an OptionalType, so there is no Ref layer to peel.
-        declared = unwrap_readonly(typ)
-        if not (isinstance(declared, OptionalType)
-                and declared.uses_generic_param_trait()):
-            return resolved
-        if isinstance(resolved, ReadonlyType):
-            return ReadonlyType(strip_template_repr(resolved.wrapped))
-        return strip_template_repr(resolved)
-
     def substitute_call_result(self, typ: TpyType,
                                subst: dict[str, TpyType | int]) -> TpyType:
         """A callee's declared return substituted at a call. What a call
@@ -1374,15 +1354,6 @@ class TypeOperations:
                     return typ
                 return typ.substituted(replacement)
             raise SemanticError(f"Unknown type parameter '{typ.name}'")
-        # Special handling for OptionalType: preserve T* repr from the template.
-        # When the template used T* (unbounded TypeParamRef -> not a value type),
-        # but the concrete type after substitution is a value type, force pointer
-        # repr so the caller matches the template's representation.
-        if isinstance(typ, OptionalType) and typ.uses_pointer_repr():
-            new_inner = self._substitute(typ.inner, subst)
-            if new_inner.is_value_type():
-                return OptionalType(new_inner, force_pointer_repr=True)
-            return OptionalType(new_inner)
         # Special handling for Array: substitute size if it's a TypeParamRef
         if is_array(typ):
             elem, size = typ.type_args[0], typ.type_args[1]
@@ -1587,7 +1558,11 @@ class TypeOperations:
 
         # ReadonlyType wrapper: unwrap for matching (readonly[T] accepts T and readonly[T])
         if isinstance(param_type, ReadonlyType):
-            arg_unwrapped = unwrap_readonly(arg_type)
+            # An owned readonly value (`Own[readonly[V] | None]`) is matched
+            # by what it holds, its ownership kept.
+            arg_unwrapped = (OwnType(unwrap_readonly(arg_type.wrapped))
+                             if isinstance(arg_type, OwnType)
+                             else unwrap_readonly(arg_type))
             return self.match_type_with_inference(param_type.wrapped, arg_unwrapped, inferred, exact)
 
         # Own[T] wrapper on argument -- unwrap before matching.
@@ -3028,7 +3003,7 @@ class TypeOperations:
             elif tp not in effective_subst:
                 effective_subst[tp] = TypeParamRef(tp)
         substituted_params = [
-            dc_replace(p, type=self.substitute_param_type(p.type, effective_subst))
+            dc_replace(p, type=self.substitute_type_params(p.type, effective_subst))
             for p in method.params
         ]
         substituted_return = self.substitute_call_result(method.return_type,

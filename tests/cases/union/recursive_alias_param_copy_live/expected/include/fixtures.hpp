@@ -22,7 +22,7 @@ int32_t gbump(GTree<A>& t);
 
 template<typename T>
 struct GTree {
-    using variant_type = ::tpy::Union<C<T>, std::vector<GTree<T>>>;
+    using variant_type = ::tpy::Union<C<::tpy::class_arg_t<T>>, std::vector<GTree<::tpy::class_arg_t<T>>>>;
     variant_type value;
 
     GTree() requires std::default_initializable<variant_type> = default;

@@ -21,7 +21,7 @@ void __tpy_init() {
 
     s = "hello";
     cp = s.data();
-    p = const_cast<char*>(cp);
+    p = const_cast<::tpy::storage_t<char>*>(cp);
     std::cout << p[0] << "\n" << ::tpy::check_signals;
     std::cout << p[4] << "\n" << ::tpy::check_signals;
 }

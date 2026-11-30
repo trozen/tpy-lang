@@ -759,7 +759,7 @@ template <typename T>
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        tk.emplace(::tpystd::asyncio::create_task<std::tuple<::tpy::storage_t<T>, int32_t>>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::tuple<::tpy::storage_t<T>, int32_t>>>(::tpyapp::main::solo<::tpy::storage_t<T>>(x))));
+        tk.emplace(::tpystd::asyncio::create_task<std::tuple<::tpy::storage_t<T>, int32_t>>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::tuple<::tpy::storage_t<T>, int32_t>>>(::tpyapp::main::solo<::tpy::unowned_t<T>>(x))));
         __sub_0 = &((*tk));
         __state = S_RESUME_0;
         continue;
@@ -818,7 +818,7 @@ template <typename T>
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __sub_0.emplace(::tpy::make_adapter<::tpystd::coro::Cancellable<std::tuple<::tpy::storage_t<T>, int32_t>>>(::tpyapp::main::solo<::tpy::storage_t<T>>(x)), 1.0);
+        __sub_0.emplace(::tpy::make_adapter<::tpystd::coro::Cancellable<std::tuple<::tpy::storage_t<T>, int32_t>>>(::tpyapp::main::solo<::tpy::unowned_t<T>>(x)), 1.0);
         __state = S_RESUME_0;
         continue;
     }

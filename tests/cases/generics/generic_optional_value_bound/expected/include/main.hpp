@@ -4,6 +4,8 @@
 #include <tpy/tpy.hpp>
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
+#include "tpystd/coro.hpp"
+#include "part_locals.hpp"
 
 namespace tpyapp::main {
 
@@ -27,7 +29,7 @@ struct Box {
     explicit Box(::tpy::param_val_or_cref_t<T> value);
 
     // def get(self) -> T | None:
-    std::optional<::tpy::storage_t<T>> get() const;
+    ::tpy::opt_val_or_ptr_t<T> get() const;
 
     // def clear(self) -> None:
     void clear();
@@ -54,7 +56,7 @@ inline Box<T>::Box(::tpy::param_val_or_cref_t<T> value)
 //         return self._value
 //     return None
 template<::tpy::ValueType T>
-inline std::optional<::tpy::storage_t<T>> Box<T>::get() const {
+inline ::tpy::opt_val_or_ptr_t<T> Box<T>::get() const {
     if (this->_has) {
         return this->_value;
     }

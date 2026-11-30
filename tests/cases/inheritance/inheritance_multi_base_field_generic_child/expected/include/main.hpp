@@ -46,7 +46,7 @@ inline std::ostream& operator<<(std::ostream& os, const Label& obj) {
 
 // class Container[U](Box[U], Label):
 template<typename U>
-struct Container : Box<U>, Label {
+struct Container : Box<::tpy::class_arg_t<U>>, Label {
 
     // def __init__(self, v: U, label: str) -> None:
     Container() = default;
@@ -69,9 +69,9 @@ inline std::ostream& operator<<(std::ostream& os, const Container<U>& obj) {
 //     Label.value = label
 template<typename U>
 inline Container<U>::Container(::tpy::param_val_or_cref_t<U> v, std::string_view label)
-    : Box<U>(),
+    : Box<::tpy::class_arg_t<U>>(),
       Label() {
-    this->Box<U>::value = ::tpy::param_consume<U>(v);
+    this->Box<::tpy::class_arg_t<U>>::value = ::tpy::param_consume<U>(v);
     this->Label::value = label;
 }
 
@@ -79,7 +79,7 @@ inline Container<U>::Container(::tpy::param_val_or_cref_t<U> v, std::string_view
 //     return Label.value + "=" + str(Box.value)
 template<typename U>
 inline std::string Container<U>::tagged() const {
-    return (::tpy::str_concat((::tpy::str_concat(this->Label::value, "=")), std::string(::tpy::__str__(this->Box<U>::value))));
+    return (::tpy::str_concat((::tpy::str_concat(this->Label::value, "=")), std::string(::tpy::__str__(this->Box<::tpy::class_arg_t<U>>::value))));
 }
 
 void __tpy_init();

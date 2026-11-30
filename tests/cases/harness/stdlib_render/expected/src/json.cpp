@@ -278,7 +278,7 @@ void _write_value(const JsonValue& v, ::tpystd::tplib::json::writer::JsonWriter&
         auto& __case_6 = std::get<2>(__match_subject_1.value);
         auto& d = __case_6;
         w.object_start();
-        std::vector<std::string> keys = ((sort_keys) ? (::tpy::builtin_sorted<std::string>(::tpy::dict_keys(d))) : (::tpy::construct<std::vector<std::string>>(::tpy::dict_keys(d))));
+        std::vector<std::string> keys = ((sort_keys) ? (::tpy::builtin_sorted<::tpy::storage_t<std::string>>(::tpy::dict_keys(d))) : (::tpy::construct<std::vector<std::string>>(::tpy::dict_keys(d))));
         auto& __obj_1 = keys;
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();

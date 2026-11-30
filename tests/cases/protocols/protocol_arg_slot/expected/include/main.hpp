@@ -921,7 +921,7 @@ template<::tpy::AnyFixedInt T, ::tpystd::tpy::Spannable<T> T_xs>
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        auto&& q = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> q = *__beg_0;
         return q;
     }
     throw ::tpy::ValueError("empty");

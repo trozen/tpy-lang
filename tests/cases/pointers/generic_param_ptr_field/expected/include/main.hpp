@@ -20,7 +20,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def make_adder[W: Adds](sink: W) -> Own[Adder[W]]:
 template<Adds W>
-Adder<W> make_adder(::tpy::param_val_or_ref_t<W> sink);
+Adder<::tpy::class_arg_t<W>> make_adder(::tpy::param_val_or_ref_t<W> sink);
 // def main() -> None:
 void main();
 
@@ -91,10 +91,10 @@ inline void Adder<W>::push(int32_t n) const {
 //     p.add(0)
 //     return Adder(sink)
 template<Adds W>
-Adder<W> make_adder(::tpy::param_val_or_ref_t<W> sink) {
+Adder<::tpy::class_arg_t<W>> make_adder(::tpy::param_val_or_ref_t<W> sink) {
     ::tpy::storage_t<W>* p = &sink;
     p->add(0);
-    return Adder<W>(::tpy::param_pass_last<W>(sink));
+    return Adder<::tpy::class_arg_t<W>>(::tpy::param_pass_last<W>(sink));
 }
 
 void __tpy_init();

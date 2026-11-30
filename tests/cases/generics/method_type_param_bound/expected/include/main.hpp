@@ -69,7 +69,8 @@ inline ::tpy::val_or_ref_t<T> Pair<T>::min_val()
 template<typename T>
 inline ::tpy::val_or_ref_t<T> Pair<T>::with_default() const
   requires ::tpy::Default<T> {
-    return ::tpy::storage_t<T>{};
+    ::tpy::fresh_return<T>();
+    return ::tpy::storage_t<::tpy::unowned_t<T>>{};
 }
 
 void __tpy_init();

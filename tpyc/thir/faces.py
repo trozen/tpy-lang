@@ -1630,6 +1630,17 @@ THIR_FACES: frozenset[str] = frozenset({
     # Open-T local from a T-returning call in a generic body (lowering;
     # the `::tpy::val_or_ref_t<T> item = box.get();` form-neutral bind).
     "decl.tparam_call",
+    # A generic `T | None` local in its trait form (lowering;
+    # `::tpy::opt_val_or_ptr_t<T> p = <converted init>;`).
+    "decl.opt_trait",
+    # ... declared empty ahead of a fresh value's one write
+    # (`::tpy::opt_write_fresh(p, __slot_N, v);`).
+    "decl.opt_trait_fresh",
+    "call.opt_trait_ret",           # a generic `T | None` call result, bare
+    "method.container_opt_trait_ret",  # a stub's generic `T | None` result
+                                    # at its instantiation (`d.get(k)`), bare
+    "reseat.opt_trait",             # `p = v` of that local, converted the same
+    "res.frame_opt_trait",          # ... and a resumable frame's field of it
     # `copy(x)` of an open-T source (lowering; the special-builtin arm's
     # general tail, `T(this->value)`).
     "call.copy_tparam",
@@ -1919,6 +1930,11 @@ THIR_FACES: frozenset[str] = frozenset({
     "ifexpr.value_opt",             # value-repr Optional ternary: both
                                     # arms wrapped in the spelled optional
     "ifexpr.value_opt_scalar_name",  # ... one of those arms a scalar name
+    "ifexpr.value_opt_whole_arm",   # ... one of those arms already of the
+                                    # result's Optional, read whole
+    "ifexpr.trait_opt",             # generic `T | None` ternary at a result
+                                    # or a trait-form local: each arm
+                                    # converted into the trait form
     "ifexpr.storage_opt_elem",      # container-ELEMENT Optional ternary: the
                                     # storage wrap even at pointer repr
     "ifexpr.storage_opt_dict_arm",  # ... a dict-literal arm
@@ -2056,7 +2072,12 @@ THIR_FACES: frozenset[str] = frozenset({
                                     # `::tpy::param_to_storage<T>(v)`
     "return.open_tparam_param",     # `return v` of a `T` PARAM at a
                                     # `val_or_ref_t<T>` return ->
-                                    # `::tpy::param_to_return<T>(v)`
+                                    # `::tpy::param_to_return<T>(v)`; at a
+                                    # `T | None` one (`opt_val_or_ptr_t<T>`)
+                                    # -> `::tpy::to_val_or_ptr<...>(v)`
+    "return.open_tparam_fresh",     # a fresh value (`copy(x)`) at a
+                                    # `val_or_ref_t<T>` return ->
+                                    # `::tpy::fresh_return<T>(); return v;`
     "return.optview_shim",          # `return s` of a `str | None` PARAM at
                                     # an owned `str | None` return: the
                                     # view->owned shim
@@ -2772,6 +2793,8 @@ THIR_FACES: frozenset[str] = frozenset({
                                     # the site's field:
                                     # `(xs = &*(__ptr_slot_f0 = v), *xs)`
     "expr.walrus_frame_field",      # plain field: `(n = v)`
+    "expr.walrus_frame_opt_trait",  # generic `T | None` field: `(m = v)`,
+                                    # v converted into the trait form
     "ifexpr.isin_narrow_str",       # isinstance-narrowed select at a str
                                     # result: the shared view/owned verdict
     "ifexpr.value_opt_scalar_expr",  # value-opt ternary arm: a scalar-valued

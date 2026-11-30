@@ -892,7 +892,7 @@ std::tuple<::tpy::val_or_ptr_t<T>, int32_t> gen_pair(::tpy::param_val_or_ref_t<T
 //     return gen_pair(a)  # tpyc: warning(/may copy T into owned storage \(tuple element 0\)/)
 template<typename T>
 std::tuple<::tpy::storage_t<T>, int32_t> gen_tuple_call(::tpy::param_val_or_ref_t<T> a) {
-    return [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::tpy::storage_t<T>, int32_t>{::tpy::param_to_storage<T>(std::move(std::get<0>(__t))), std::get<1>(__t)}; }(::tpyapp::main::gen_pair<::tpy::storage_t<T>>(a));
+    return [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::tpy::storage_t<T>, int32_t>{::tpy::param_to_storage<T>(std::move(std::get<0>(__t))), std::get<1>(__t)}; }(::tpyapp::main::gen_pair<::tpy::unowned_t<T>>(a));
 }
 // # gen_tuple_pair: a two-T tuple parameter copies both elements in (warned per
 // # element).
@@ -945,7 +945,7 @@ std::tuple<::tpy::storage_t<T>, int32_t> gen_own_pair(::tpy::param_val_or_ref_t<
 //     return gen_own_pair(a)  # tpyc: ok
 template<typename T>
 std::tuple<::tpy::storage_t<T>, int32_t> gen_own_call(::tpy::param_val_or_ref_t<T> a) {
-    return ::tpyapp::main::gen_own_pair<::tpy::storage_t<T>>(a);
+    return ::tpyapp::main::gen_own_pair<::tpy::unowned_t<T>>(a);
 }
 
 void __tpy_init();

@@ -45,7 +45,7 @@ struct Pile {
 
     // def total[T](self, *boxes: Box[T]) -> int32:
     template<typename T>
-    int32_t total(::tpy::varargs<const Box<T>> boxes) const;
+    int32_t total(::tpy::varargs<const Box<::tpy::class_arg_t<T>>> boxes) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pile";
 };
 
@@ -66,7 +66,7 @@ inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v) : val(::tpy::param_consume<T
 //         n += 1
 //     return n
 template<typename T>
-inline int32_t Pile::total(::tpy::varargs<const Box<T>> boxes) const {
+inline int32_t Pile::total(::tpy::varargs<const Box<::tpy::class_arg_t<T>>> boxes) const {
     int32_t n = 0;
     auto& __obj_0 = boxes;
     auto __beg_0 = __obj_0.begin();

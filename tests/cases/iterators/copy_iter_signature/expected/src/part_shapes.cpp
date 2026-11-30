@@ -78,7 +78,7 @@ std::vector<::tpyapp::fixtures::Cell> ro_copies(const std::vector<::tpyapp::fixt
 void main() {
     std::array<int32_t, 3> ns = {3, 1, 2};
     auto __tmp_1 = ::tpy::copy_iter(ns);
-    std::cout << "value" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(::tpy::copy_iter(ns))) << " " << ::tpyapp::part_shapes::total(__tmp_1) << "\n" << ::tpy::check_signals;
+    std::cout << "value" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpy::copy_iter(ns))) << " " << ::tpyapp::part_shapes::total(__tmp_1) << "\n" << ::tpy::check_signals;
     std::array<std::string, 2> words = {"b", "a"};
     std::cout << "str" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(::tpy::copy_iter(words))) << "\n" << ::tpy::check_signals;
     std::array<std::tuple<::tpyapp::fixtures::Cell, int32_t>, 1> pairs = {std::tuple<::tpyapp::fixtures::Cell, int32_t>{::tpyapp::fixtures::Cell(1), 2}};

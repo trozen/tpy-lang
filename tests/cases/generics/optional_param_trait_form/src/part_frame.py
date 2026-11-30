@@ -50,6 +50,33 @@ async def async_send_ro[T](x: Send[readonly[T]] | None) -> bool:  # tpyc: frame_
     return x is not None
 
 
+def is_none[T](x: T | None) -> bool:
+    return x is None
+
+
+# A generator's `T | None` local first bound by a walrus to the parameter,
+# then rebound by a walrus to None: both convert into the field's form.
+def gen_walrus[T](x: T | None) -> Iterator[bool]:
+    yield is_none(w := x)  # the first-binding frame walrus  # tpyc: ok
+    print("frame_walrus", w)
+    yield is_none(w := None)  # the rebinding frame walrus  # tpyc: ok
+    yield w is None
+
+
+async def tick() -> int32:
+    return 1
+
+
+# The coroutine twin: the local is live across each suspension.
+async def async_walrus[T](x: T | None) -> bool:
+    r = is_none(w := x)  # the first-binding frame walrus  # tpyc: ok
+    await tick()
+    print("async_walrus", w)
+    s = is_none(w := None)  # the rebinding frame walrus  # tpyc: ok
+    await tick()
+    return r or not s or w is not None
+
+
 async def amain(p: P) -> None:
     # Both coroutines hold `p` from creation to the await: the mutation shows.
     co = async_ro(p)
@@ -92,3 +119,12 @@ def main() -> None:
     s = list(gen_ro_bar(p))
     print("frame_ro", e, f, h, k, m, q, s)
     asyncio.run(amain(p))
+    # The walrus local holds `p` itself: the mutation after creation shows.
+    gw = gen_walrus(p)
+    p.n = 15
+    wp = list(gw)
+    wi = list(gen_walrus(3))
+    print("frame_walrus", wp, wi)
+    ap = asyncio.run(async_walrus(p))
+    as_ = asyncio.run(async_walrus("s"))
+    print("async_walrus", ap, as_)

@@ -85,7 +85,7 @@ void subclass() {
 //     print("consuming own_iter rows", [take(r) for r in own_iter(mk_rows())])  # tpyc: ok
 void explicit_() {
     ::tpy::ordered_set<R> s = ::tpy::ordered_set<R>({R(1), R(2)});
-    std::cout << "consuming own_iter set" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(({
+    std::cout << "consuming own_iter set" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(({
         std::vector<int32_t> __result;
         auto __obj_0 = ::tpy::own_iter(std::move(s));
         ::tpy::reserve_if_sized(__result, __obj_0);

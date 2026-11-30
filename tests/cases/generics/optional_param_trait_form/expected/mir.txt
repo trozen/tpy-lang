@@ -8,31 +8,37 @@ fixtures::V.__init__@14:4: uncovered (missing record layout)
 fixtures::P.__init__@30:4: covered (storage: no_proof_required), summary: known
 fixtures::C.__init__@44:4: covered (storage: no_proof_required), summary: known
 main::__tpy_init: uncovered (module initialization)
-main::probe_gen@47:0: uncovered (generic body)
-main::probe_twin@52:0: covered (storage: no_proof_required), summary: known
-main::first_or@56:0: uncovered (generic body)
-main::first_or_twin@64:0: uncovered (unsupported metadata: optional_read), summary: opaque (unsupported metadata: optional_read)
-main::mk@70:0: covered (storage: no_proof_required), summary: known
-main::gen_body@113:0: uncovered (unsupported metadata: template_args_cpp)
-main::er_gen@119:0: uncovered (error-return body)
-main::er_twin@124:0: uncovered (error-return body)
-main::probe_async@128:0: uncovered (async body)
-main::probe_async_twin@133:0: uncovered (async body)
-main::probe_pinned_twin@137:0: uncovered (async body)
-main::amain@141:0: uncovered (async body)
-main::main@164:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
-main::Guard.__enter__@40:4: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
-main::Guard.__exit__@43:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-main::Container.probe@82:4: uncovered (generic body)
-main::Container.held@86:4: uncovered (generic body)
-main::ContainerTwin.probe@96:4: covered (storage: no_proof_required), summary: known
-main::ContainerTwin.held@99:4: covered (storage: no_proof_required), summary: known
-main::CellBox.held@109:4: covered (storage: no_proof_required), summary: known
-main::Cell.__init__@22:4: covered (storage: no_proof_required), summary: known
-main::Pinned.__init__@35:4: covered (storage: no_proof_required), summary: known
-main::Container.__init__@77:4: uncovered (generic constructor)
-main::ContainerTwin.__init__@93:4: covered (storage: no_proof_required), summary: known
-main::CellBox.__init__@106:4: covered (storage: no_proof_required), summary: known
+main::probe_gen@49:0: uncovered (generic body)
+main::probe_twin@54:0: covered (storage: no_proof_required), summary: known
+main::first_or@58:0: uncovered (generic body)
+main::first_or_twin@66:0: uncovered (unsupported metadata: optional_read), summary: opaque (unsupported metadata: optional_read)
+main::mk@72:0: covered (storage: no_proof_required), summary: known
+main::gen_body@115:0: uncovered (unsupported metadata: template_args_cpp)
+main::er_gen@121:0: uncovered (error-return body)
+main::er_twin@126:0: uncovered (error-return body)
+main::probe_async@130:0: uncovered (async body)
+main::probe_async_twin@135:0: uncovered (async body)
+main::probe_pinned_twin@139:0: uncovered (async body)
+main::amain@143:0: uncovered (async body)
+main::main@166:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+main::Guard.__enter__@42:4: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+main::Guard.__exit__@45:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::Container.probe@84:4: uncovered (generic body)
+main::Container.held@88:4: uncovered (generic body)
+main::ContainerTwin.probe@98:4: covered (storage: no_proof_required), summary: known
+main::ContainerTwin.held@101:4: covered (storage: no_proof_required), summary: known
+main::CellBox.held@111:4: covered (storage: no_proof_required), summary: known
+main::Cell.__init__@24:4: covered (storage: no_proof_required), summary: known
+main::Pinned.__init__@37:4: covered (storage: no_proof_required), summary: known
+main::Container.__init__@79:4: uncovered (generic constructor)
+main::ContainerTwin.__init__@95:4: covered (storage: no_proof_required), summary: known
+main::CellBox.__init__@108:4: covered (storage: no_proof_required), summary: known
+part_copy::__tpy_init: uncovered (module initialization)
+part_copy::own_opt@11:0: uncovered (generic body)
+part_copy::own_plain@18:0: uncovered (generic body)
+part_copy::local_copy@25:0: uncovered (generic body)
+part_copy::append_copy@32:0: uncovered (generic body)
+part_copy::main@37:0: uncovered (optional backing storage), summary: opaque (optional backing storage)
 part_frame::__tpy_init: uncovered (module initialization)
 part_frame::gen@12:0: uncovered (generic body)
 part_frame::gen_send@18:0: uncovered (generic body)
@@ -42,8 +48,29 @@ part_frame::gen_send_ro@32:0: uncovered (generic body)
 part_frame::async_ro@37:0: uncovered (async body)
 part_frame::async_ro_bar@43:0: uncovered (async body)
 part_frame::async_send_ro@48:0: uncovered (async body)
-part_frame::amain@53:0: uncovered (async body)
-part_frame::main@64:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
+part_frame::is_none@53:0: uncovered (generic body)
+part_frame::gen_walrus@59:0: uncovered (generic body)
+part_frame::tick@66:0: uncovered (async body)
+part_frame::async_walrus@71:0: uncovered (async body)
+part_frame::amain@80:0: uncovered (async body)
+part_frame::main@91:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
+part_fresh_arg::__tpy_init: uncovered (module initialization)
+part_fresh_arg::show@21:0: uncovered (generic body)
+part_fresh_arg::show_ro@27:0: uncovered (generic body)
+part_fresh_arg::show_c@33:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_fresh_arg::mk_c@44:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_fresh_arg::mk@50:0: uncovered (generic body)
+part_fresh_arg::mk_b@56:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_fresh_arg::mk_n@62:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_fresh_arg::mk_ro@68:0: uncovered (generic body)
+part_fresh_arg::mk_ro_c@72:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_fresh_arg::from_generic@78:0: uncovered (generic body)
+part_fresh_arg::from_generic_method@83:0: uncovered (generic body)
+part_fresh_arg::from_generic_ro@88:0: uncovered (generic body)
+part_fresh_arg::main@92:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+part_fresh_arg::N.__str__@17:4: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_fresh_arg::Shower.show@38:4: uncovered (generic body)
+part_fresh_arg::N.__init__@14:4: covered (storage: no_proof_required), summary: known
 part_qualified::__tpy_init: uncovered (module initialization)
 part_qualified::plain@10:0: uncovered (generic body)
 part_qualified::send@14:0: uncovered (generic body)

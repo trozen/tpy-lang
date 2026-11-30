@@ -80,6 +80,7 @@ from ...typesys import (ConcreteGenType, FloatLiteralType, IntLiteralType,
                         RecursiveAliasInstanceType, TypeParamRef, UnionType,
                         collapse_tuple_own_elements,
                         contains_pending_leaf, is_dyn_protocol,
+                        generic_opt_trait_type, trait_form_local,
                         is_own_pointer_repr_optional, open_type_param,
                         param_holds_callee_copy,
                         pointer_repr_optional, resolve_int_literals,
@@ -97,7 +98,7 @@ from ..source import BindingRefinement as R
 from ..source import MoveRow as M
 from . import checks as _checks
 from . import predicates as _p
-from ..frame import frame_ptr_slot_name
+from ..frame import FrameLocalKind, frame_ptr_slot_name
 from .frame_cfg import collect_frame_nested_defs
 from ...sema.call_lends import MayLend
 from .frame_seat import (IterStep, iter_step,
@@ -441,6 +442,10 @@ def project_held(rec: BindingRepr | None, rtype: TpyType | None,
     if rec is not None and rec.ptr_tuple is not None:
         # Every element a pointer, whatever `Own` the declared type carries.
         return Held.BORROWED
+    if rec is not None and rec.construct is BC.OPT_TRAIT and not deref:
+        # A generic `T | None` local is its own trait-form value, a pointer
+        # only where the instantiation makes it one.
+        return Held.VALUE
     if rec is not None and rec.owned_slot_object:
         return Held.STORAGE
     if kind is ValueOptKind.SCALAR:
@@ -897,7 +902,27 @@ def _owns_object(site: _Site, name: str, typ: TpyType | None,
     if row is not None and not row.record_moves:
         return False
     return (_value_local(site, rec)
-            or _by_value_param_copy(site, name, typ, inp))
+            or _by_value_param_copy(site, name, typ, inp)
+            or _trait_opt_param(site, name, typ, inp))
+
+
+def _own_param(site: _Site, name: str, inp: PlanInputs) -> bool:
+    """Whether `site` binds a parameter of its own function (a nested
+    def's or a lambda's included), not a capture of the enclosing one."""
+    if site.kind not in ("param", "nested_param", "lambda"):
+        return False
+    func = inp.func if site.kind == "param" else site.func
+    return func is None or not func.is_capture(name)
+
+
+def _trait_opt_param(site: _Site, name: str, typ: TpyType | None,
+                     inp: PlanInputs) -> bool:
+    """A generic `T | None` parameter, never a capture: passed by value in
+    its trait form (`opt_val_or_ptr_t<T>`), so the parameter is the callee's
+    own optional or pointer at every instantiation, which its `return`
+    hands over."""
+    return (_own_param(site, name, inp)
+            and generic_opt_trait_type(typ) is not None)
 
 
 def _value_local(site: _Site, rec: BindingRepr) -> bool:
@@ -920,11 +945,8 @@ def _by_value_param_copy(site: _Site, name: str, typ: TpyType | None,
     """A parameter (a nested def's or a lambda's included) the callee
     receives as a copy of its own (`param_holds_callee_copy`: `VSub v`,
     not a `str` view or a reference), never a capture."""
-    if site.kind not in ("param", "nested_param", "lambda") or not isinstance(
-            typ, TpyType) or isinstance(typ, ReadonlyType):
-        return False
-    func = inp.func if site.kind == "param" else site.func
-    return ((func is None or not func.is_capture(name))
+    return (isinstance(typ, TpyType) and not isinstance(typ, ReadonlyType)
+            and _own_param(site, name, inp)
             and typ.is_value_type() and param_holds_callee_copy(typ))
 
 
@@ -1235,7 +1257,11 @@ def _frame_row(site, name, typ, inp: PlanInputs, visible):
     # An open-result local's field is the plain body's pointer over a slot
     # of each binding site's own (`BC.OPEN_RESULT`), as the layout placed it.
     construct = (BC.OPEN_RESULT if lay is not None
-                 and getattr(lay, "open_result", False) else None)
+                 and getattr(lay, "open_result", False)
+                 # The plain body's trait-form local, as a frame field.
+                 else BC.OPT_TRAIT if (getattr(lay, "kind", None)
+                                       is FrameLocalKind.OPT_TRAIT)
+                 else None)
     return BindingRepr(name=name, site=None, type=typ, form=_frame_form(cls),
                        construct=construct, site_kind=site.kind, **f)
 
@@ -1521,6 +1547,19 @@ def _decl_ladder(site, name, typ, inp: 'PlanInputs', visible, bind):
     init = site.init
     fn = site.func or inp.func
     vtype = typ
+    if (trait_form_local(vtype) is not None
+            and not (fn.is_generator or fn.is_async)):
+        # A generic `T | None` local holds the instantiation's form
+        # (`opt_val_or_ptr_t<T>`): the twin's value Optional at a value
+        # `T`, its pointer at a reference one. A fresh value constructs
+        # storage of its own by the pointer local's rows; every other value
+        # converts into the form.
+        fresh = _st.opt_trait_fresh_write(site.node, init, vtype, an)
+        return _mk(site, name, typ, F.VALUE, BC.OPT_TRAIT, fresh_decl=fresh,
+                   fresh_decl_row=(_opt_fresh_decl_row(site, vtype, an)
+                                   if fresh else None),
+                   fresh_decl_mutable_only=(
+                       fresh and _p.open_owned_optional_call(init)))
     if init is None:
         # An annotation-only decl: a default-constructed value slot of the
         # try-hoist family (`_try_hoist_type_ok`), else the null pointer of
@@ -2101,13 +2140,25 @@ def _opt_ptr_slot_decl(site, name, typ, inp: 'PlanInputs', ctx
         # The lent `T*` is a borrow, never a move source.
         return _mk(site, name, typ, F.POINTER, BC.OPT_CALL_PASSTHROUGH,
                    pointer=True, move_exception=M.ALIAS)
-    if (not site.in_branch and isinstance(init, calls)
-            and _p._call_storage_optional_return(init, an) is not None
-            and _optional_ptr_borrow_wide(vtype, an) is not None):
+    row = _opt_fresh_decl_row(site, vtype, an)
+    if row is _p.OptSlotRow.CALL:
         return _mk(site, name, typ, F.POINTER, BC.OPT_STORAGE_CALL,
                    pointer=True)
     return _mk(site, name, typ, F.POINTER, BC.OPT_PTR, pointer=True,
-               rebind_slot=site.storage.pointer)
+               rebind_slot=site.storage.pointer, fresh_decl_row=row)
+
+
+def _opt_fresh_decl_row(site: '_Site', vtype: TpyType | None, an
+                        ) -> '_p.OptSlotRow | None':
+    """The row a pointer-form Optional local's first declaration from a
+    fresh value constructs storage of its own by (`opt_slot_row`): the call
+    row outside a branch, whose slot the branch would scope, over a pointee
+    the pointer local spells; else the field row."""
+    if (_p.opt_slot_row(site.init, vtype, an, call_row=not site.in_branch)
+            is _p.OptSlotRow.CALL
+            and _optional_ptr_borrow_wide(vtype, an) is not None):
+        return _p.OptSlotRow.CALL
+    return _p.opt_slot_row(site.init, vtype, an, call_row=False)
 
 
 # --- the form fact ------------------------------------------------------------
@@ -2397,6 +2448,9 @@ def _hoist_row(site, name, typ, inp: 'PlanInputs', visible):
         return None
     if _open_result_pointer(site, name, typ, inp):
         return _open_result_row(site, name, typ)
+    if trait_form_local(typ) is not None:
+        # The trait-form local (`BC.OPT_TRAIT`), predeclared empty.
+        return _mk(site, name, typ, F.VALUE, BC.OPT_TRAIT)
     ctx = _PlanCtx(inp, visible, site.func or inp.func)
     vt = _p.resolve_pending_container(typ, an) or typ
     if _try_hoist_type_ok(vt, an):
@@ -3879,8 +3933,10 @@ _BORROW_TUPLE_FORMS = frozenset({F.BORROW_TUPLE, F.OPT_BORROW_TUPLE})
 def _is_slot(rec: BindingRepr) -> bool:
     # A pointer-variant union (`::tpy::Union<A*, B*>`) is a pointer slot
     # too, and so is a borrow tuple: its element pointers are one const.
+    # A generic `T | None` local is a pointer at a reference `T`.
     return ((rec.reads_as_pointer or rec.union_borrow
-             or rec.ptr_tuple is not None or rec.form in _BORROW_TUPLE_FORMS)
+             or rec.ptr_tuple is not None or rec.form in _BORROW_TUPLE_FORMS
+             or rec.construct is BC.OPT_TRAIT)
             and _slot_family(rec))
 
 
@@ -3924,21 +3980,33 @@ def _plan_const(inp: PlanInputs, table: BindingTable) -> _ConstFix:
     func = inp.func
     binds = []
     loop_var_captures = []
-    for tgt, src, stmt, _w, _b in binding_source_sites(func.body,
-                                                         all_binders=True):
-        # A with target's record is its item's.
-        at = src if isinstance(src, TpyWithItem) else stmt
-        rec = table.declared_by(at, tgt) or table.visible(at, tgt)
-        if rec is not None and not isinstance(src, TpyNoneLiteral):
-            binds.append((slot_key(rec), _slot_family(rec), src, stmt))
-            if (isinstance(stmt, TpyMatch) and src is stmt.subject
-                    and _is_slot(rec)):
-                loop_var_captures.append(stmt)
+    # A nested def's bindings are records of this table too: their sources
+    # (an enclosing const parameter among them) are judged here alike.
+    bodies: list[tuple[TpyFunction, list[TpyStmt]]] = [(func, func.body)]
+
+    def nested(s: TpyStmt) -> None:
+        if isinstance(s, TpyNestedDef):
+            bodies.append((s.func, s.func.body))
+            walk_body_stmts(s.func.body, lambda e: None, nested)
+    walk_body_stmts(func.body, lambda e: None, nested)
+    scope_func: IdentityMap = IdentityMap()
+    for fn, body in bodies:
+        for tgt, src, stmt, _w, _b in binding_source_sites(body,
+                                                             all_binders=True):
+            # A with target's record is its item's.
+            at = src if isinstance(src, TpyWithItem) else stmt
+            rec = table.declared_by(at, tgt) or table.visible(at, tgt)
+            if rec is not None and not isinstance(src, TpyNoneLiteral):
+                binds.append((slot_key(rec), _slot_family(rec), src, stmt))
+                scope_func[stmt] = fn
+                if (isinstance(stmt, TpyMatch) and src is stmt.subject
+                        and _is_slot(rec)):
+                    loop_var_captures.append(stmt)
     slots: set[SlotKey] = set()
 
     def ctx_at(stmt) -> _PlanCtx:
         node = table.scope_at.get(stmt) or table.root
-        ctx = _PlanCtx(inp, node.lookup, func)
+        ctx = _PlanCtx(inp, node.lookup, scope_func.get(stmt, func))
         ctx.const_slots = slots
         return ctx
 

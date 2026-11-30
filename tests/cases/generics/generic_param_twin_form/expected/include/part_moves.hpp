@@ -50,7 +50,7 @@ template<typename T>
 ::tpy::val_or_ref_t<T> ret(::tpy::param_val_or_ref_t<T> x);
 // def keep[T](x: T) -> Own[Hold[T]]:
 template<typename T>
-Hold<T> keep(::tpy::param_val_or_ref_t<T> x);
+Hold<::tpy::class_arg_t<T>> keep(::tpy::param_val_or_ref_t<T> x);
 // def gen[T](x: T) -> Iterator[T]:
 template <typename T>
 __gen_gen<T> gen(::tpy::param_val_or_ref_t<T> x);
@@ -279,8 +279,8 @@ template<typename T>
 //     # the last use passes the value to the constructor (a copy, as the twin's)
 //     return Hold(x)
 template<typename T>
-Hold<T> keep(::tpy::param_val_or_ref_t<T> x) {
-    return Hold<T>(::tpy::param_pass_last<T>(x));
+Hold<::tpy::class_arg_t<T>> keep(::tpy::param_val_or_ref_t<T> x) {
+    return Hold<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(x));
 }
 // def rebind[T: ValueType](x: T, y: T) -> T:
 //     # reassigned parameter: the prologue copy takes the parameter over

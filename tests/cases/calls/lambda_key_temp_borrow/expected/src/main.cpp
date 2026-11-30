@@ -17,7 +17,7 @@ Rec mk(const Rec& r) {
 //     print(len(ys), [y.n for y in ys])
 void main() {
     std::array<Rec, 3> rs = {Rec(2), Rec(1), Rec(3)};
-    std::vector<Rec> ys = ::tpy::builtin_sorted_key<Rec>(std::move(rs), [](const Rec& r) -> Inner { return Inner(::tpyapp::main::mk(r).get_inner()); });
+    std::vector<Rec> ys = ::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(std::move(rs), [](const Rec& r) -> Inner { return Inner(::tpyapp::main::mk(r).get_inner()); });
     std::cout << ::tpy::__len__(ys) << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto& __obj_0 = ys;

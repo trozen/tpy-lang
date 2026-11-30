@@ -254,7 +254,7 @@ def _certificate(ctor: th.THIRConstructor, definitions: Definitions
     `definitions`), and parameters of published passing. Its layout and
     its fields by identity."""
     plain(ctor, {"record_name", "params", "mil_inits", "base_inits", "body", "record_layout", "temp_plan",
-                 "storage_facts"})
+                 "storage_facts", "opt_trait_slots"})
     layout = ctor.record_layout
     _record_identity(ctor, layout)
     require(ctor, layout.unique_constructor, "constructor must be unique")

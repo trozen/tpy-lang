@@ -1,0 +1,1 @@
+main.py:17: error: 'is_empty' does not yet support `T = None` for its `T | None` parameter 'f' result

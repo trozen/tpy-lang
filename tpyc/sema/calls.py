@@ -15,11 +15,11 @@ from ..compilation_context import require_current_compiler
 from ..typesys import (
     contains_reference_type, lands_in_indirection, make_readonly,
     substitute_type_params_structural,
-    substitute_cpp_ret, bound_as_spelled,
+    substitute_cpp_ret, expand_type_placeholders, ArgPos, bound_as_spelled,
     declares_no_writes, param_may_be_written, readonly_elements,
     is_dyn_protocol,
     default_emittable_at,
-    TpyType, NominalType, AliasRef, OwnType, OptionalType, TupleType, param_takes_ownership, strip_template_repr, make_list, PendingListType, PendingViewType, PendingNumType,
+    TpyType, NominalType, AliasRef, OwnType, OptionalType, TupleType, param_takes_ownership, make_list, PendingListType, PendingViewType, PendingNumType,
     is_polymorphic_class_type, is_dynamic_dispatch_inner, polymorphic_source_inner,
     IntLiteralType, resolve_int_literals,
     ListLiteralInfo, FunctionInfo, RecordInfo, TypeParamRef,
@@ -470,10 +470,8 @@ def resolve_cpp_template_type_params(
         if result_type is not None:
             template = substitute_cpp_ret(template, result_type)
         if type_params:
-            for name, typ in type_params.items():
-                placeholder = f"{{{name}}}"
-                if placeholder in template:
-                    template = template.replace(placeholder, typ.to_cpp_stored())
+            template = expand_type_placeholders(
+                template, type_params, ArgPos.CLASS)
     if template == fi.cpp_template:
         return fi
     return dc_replace(fi, cpp_template=template, canonical_fi=fi.root)
@@ -4146,7 +4144,7 @@ class CallAnalyzer:
         argument is checked as the live part its slot holds (`live_part`)."""
         for i, at in _ctor_placement(ctor, written, expr.func_name) or ():
             param = ctor.params[i]
-            param_type = self.type_ops.substitute_param_type(
+            param_type = self.type_ops.substitute_type_params(
                 operand_param_type(param), inferred)
             if owning_slots_only and not owning_element_slot(
                     param_type, self.ctx.registry):
@@ -6876,6 +6874,7 @@ class CallAnalyzer:
                 expr.inferred_type_args = tuple(
                     self._resolve_inferred_type_arg(type_subst[p])
                     for p in overload.type_params)
+                self.ctx.note_pending_type_args(expr)
                 subst = dict(zip(overload.type_params,
                                  expr.inferred_type_args))
             self.commit_winner(expr, cand, expr.func_name, stamp=matched,
@@ -6905,8 +6904,6 @@ class CallAnalyzer:
                             f"members with these type arguments (resolves to '{ret}')",
                             expr,
                         )
-                if overload.is_builtin_function and overload.type_params:
-                    ret = strip_template_repr(ret)
                 return ret
             return matched.return_type
 
@@ -7669,6 +7666,7 @@ class CallAnalyzer:
         expr.inferred_type_args = tuple(
             self._resolve_inferred_type_arg(type_subst[p]) for p in func.type_params
         )
+        self.ctx.note_pending_type_args(expr)
         final_subst = dict(zip(func.type_params, expr.inferred_type_args))
         expr.representational_subst_params = (
             self.type_ops.compute_representational_subst_params(
@@ -7688,7 +7686,7 @@ class CallAnalyzer:
         # parameters, which are slots and never literals, so it takes the
         # finalized bindings; every other parameter keeps the markers its
         # literal argument coerces against.
-        fn_slots = {i: (p.name, self.type_ops.substitute_param_type(
+        fn_slots = {i: (p.name, self.type_ops.substitute_type_params(
                         p.type, final_subst))
                     for i, p in enumerate(func.params)
                     if _is_fn_slot_param(p.type)}
@@ -7700,11 +7698,6 @@ class CallAnalyzer:
         # Resolve return type
         resolved_return = self.type_ops.substitute_call_result(
             func.return_type, final_subst)
-
-        # Builtin generics (e.g. iter) delegate to concrete C++ that returns
-        # std::optional<T>, not T*, despite the template-committed signature.
-        if func.is_builtin_function and func.type_params:
-            resolved_return = strip_template_repr(resolved_return)
 
         # Detect duplicate union members after generic substitution:
         # e.g. T | U | str with T=U=int32 would emit std::variant<int, int, str> (ill-formed)
@@ -8485,6 +8478,7 @@ class CallAnalyzer:
             declared_readonly=False,
             callable_type=callable_type,
         )
+        self.ctx.note_callable_result(expr, label, return_type)
         self._check_borrow_arg_conflicts(expr)
         for i, ptype in enumerate(param_types):
             if i >= len(expr.args):

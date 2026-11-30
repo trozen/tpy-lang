@@ -60,7 +60,7 @@ struct __gen_gen_rebind : public ::tpy::next_iter_mixin<__gen_gen_rebind<T, F_f>
     ::tpy::frame_state __state;
     F_f f;
     ::tpy::val_or_ref_t<T> a;
-    ::tpy::storage_t<T>* y = nullptr;
+    ::tpy::unowned_t<T>* y = nullptr;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
 
@@ -124,7 +124,7 @@ struct __gen_gen_walrus : public ::tpy::next_iter_mixin<__gen_gen_walrus<T, F_f>
     ::tpy::frame_state __state;
     F_f f;
     ::tpy::val_or_ref_t<T> a;
-    ::tpy::storage_t<T>* y = nullptr;
+    ::tpy::unowned_t<T>* y = nullptr;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
 
@@ -188,7 +188,7 @@ struct __gen_gen_walrus_once : public ::tpy::next_iter_mixin<__gen_gen_walrus_on
     ::tpy::frame_state __state;
     F_f f;
     ::tpy::val_or_ref_t<T> a;
-    ::tpy::storage_t<T>* y = nullptr;
+    ::tpy::unowned_t<T>* y = nullptr;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
 
     enum : int32_t {
@@ -250,7 +250,7 @@ template<typename T, typename __F0>
   }
 ::tpy::val_or_ref_t<T> walrus_once(__F0&& f, ::tpy::param_val_or_ref_t<T> a) {
     std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::storage_t<T>* y = nullptr;
+    ::tpy::unowned_t<T>* y = nullptr;
     (void)((::tpy::reseat_result<T>(y, __slot_1, f(::tpy::param_pass_last<T>(a))), *y));
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(::tpy::open_local_handoff<T>((*y))));
 }

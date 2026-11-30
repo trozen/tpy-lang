@@ -334,7 +334,7 @@ void written_positions() {
         i = ::tpy::add_check<int32_t>(i, 1);
     }
     std::cout << "written while" << " " << i << "\n" << ::tpy::check_signals;
-    std::cout << "written lambda" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted_key<int32_t>(std::array<int32_t, 3>{3, 1, 2}, [](int32_t x) -> int32_t { return ::tpyapp::main::rebind(auto(V(x))); })) << "\n" << ::tpy::check_signals;
+    std::cout << "written lambda" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted_key<::tpy::storage_t<int32_t>>(std::array<int32_t, 3>{3, 1, 2}, [](int32_t x) -> int32_t { return ::tpyapp::main::rebind(auto(V(x))); })) << "\n" << ::tpy::check_signals;
     auto& __match_subject_1 = i;
     switch (__match_subject_1) {
     case 2: {

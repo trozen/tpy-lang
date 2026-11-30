@@ -43,7 +43,7 @@ struct SendHolder {
 
     // def __init__(self, v: Send[T] | None) -> None:
     SendHolder() = default;
-    explicit SendHolder(::tpy::opt_cparam_t<T> v);
+    explicit SendHolder(::tpy::opt_val_or_cptr_t<T> v);
 
     // def show(self) -> None:
     void show() const;
@@ -100,7 +100,7 @@ inline void CBox::show() const {
 //     # The subject: the field holds a copy at a class `T`.
 //     self._v = v  # tpyc: warning(/may copy Send\[T\] \| None into field/)
 template<typename T>
-inline SendHolder<T>::SendHolder(::tpy::opt_cparam_t<T> v) : _v(::tpy::to_opt_storage<std::optional<::tpy::storage_t<T>>>(v)) {}
+inline SendHolder<T>::SendHolder(::tpy::opt_val_or_cptr_t<T> v) : _v(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(v)) {}
 
 // def show(self) -> None:
 //     print("send_store", self._v)

@@ -55,12 +55,12 @@ void folds() {
     H* p = &h;
     std::array<bool, 2> t = {true, true};
     bool c = (::tpy::__len__(::tpy::__getitem__(ll, 0)) > 1);
-    std::cout << "element" << " " << ::tpy::builtin_sum<int32_t>(::tpy::__getitem__(ll, 0)) << " " << ::tpy::builtin_max<int32_t>(::tpy::__getitem__(ll, 1)) << " " << ::tpy::builtin_min<int32_t>(::tpy::__getitem__(ll, 1)) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(::tpy::__getitem__(ll, 0))) << " " << ::tpy::print_bool(::tpy::builtin_any(::tpy::__getitem__(bl, 0))) << " " << ::tpy::print_bool(::tpy::builtin_all(::tpy::__getitem__(bl, 0))) << " " << ::tpy::__len__(::tpy::__getitem__(ll, 0)) << "\n" << ::tpy::check_signals;
-    std::cout << "dict" << " " << ::tpy::builtin_sum<int32_t>(::tpy::__getitem__(d, "k")) << " " << ::tpy::builtin_max<int32_t>(::tpy::__getitem__(d, "k")) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(::tpy::__getitem__(d, "k"))) << " " << ::tpy::__len__(::tpy::__getitem__(d, "k")) << "\n" << ::tpy::check_signals;
-    std::cout << "field" << " " << ::tpy::builtin_sum<int32_t>(h.xs) << " " << ::tpy::builtin_min<int32_t>(h.xs) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(h.xs)) << " " << ::tpy::print_bool(::tpy::builtin_any(h.flags)) << " " << ::tpy::print_bool(::tpy::builtin_all(h.flags)) << " " << ::tpy::__len__(h.xs) << "\n" << ::tpy::check_signals;
-    std::cout << "property" << " " << ::tpy::builtin_sum<int32_t>(h.p()) << " " << ::tpy::builtin_max<int32_t>(h.p()) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(h.p())) << " " << ::tpy::__len__(h.p()) << "\n" << ::tpy::check_signals;
-    std::cout << "ternary" << " " << ::tpy::builtin_sum<int32_t>(((c) ? (::tpy::__getitem__(ll, 0)) : (::tpy::__getitem__(ll, 1)))) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(((c) ? (::tpy::__getitem__(ll, 1)) : (::tpy::__getitem__(ll, 0))))) << " " << ::tpy::__len__(((c) ? (::tpy::__getitem__(ll, 0)) : (::tpy::__getitem__(ll, 1)))) << "\n" << ::tpy::check_signals;
-    std::cout << "ptr" << " " << ::tpy::builtin_sum<int32_t>(p->xs) << " " << ::tpy::builtin_max<int32_t>(p->xs) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(p->xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(p->flags)) << " " << ::tpy::__len__(p->xs) << "\n" << ::tpy::check_signals;
+    std::cout << "element" << " " << ::tpy::builtin_sum<int32_t>(::tpy::__getitem__(ll, 0)) << " " << ::tpy::builtin_max<int32_t>(::tpy::__getitem__(ll, 1)) << " " << ::tpy::builtin_min<int32_t>(::tpy::__getitem__(ll, 1)) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpy::__getitem__(ll, 0))) << " " << ::tpy::print_bool(::tpy::builtin_any(::tpy::__getitem__(bl, 0))) << " " << ::tpy::print_bool(::tpy::builtin_all(::tpy::__getitem__(bl, 0))) << " " << ::tpy::__len__(::tpy::__getitem__(ll, 0)) << "\n" << ::tpy::check_signals;
+    std::cout << "dict" << " " << ::tpy::builtin_sum<int32_t>(::tpy::__getitem__(d, "k")) << " " << ::tpy::builtin_max<int32_t>(::tpy::__getitem__(d, "k")) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpy::__getitem__(d, "k"))) << " " << ::tpy::__len__(::tpy::__getitem__(d, "k")) << "\n" << ::tpy::check_signals;
+    std::cout << "field" << " " << ::tpy::builtin_sum<int32_t>(h.xs) << " " << ::tpy::builtin_min<int32_t>(h.xs) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(h.xs)) << " " << ::tpy::print_bool(::tpy::builtin_any(h.flags)) << " " << ::tpy::print_bool(::tpy::builtin_all(h.flags)) << " " << ::tpy::__len__(h.xs) << "\n" << ::tpy::check_signals;
+    std::cout << "property" << " " << ::tpy::builtin_sum<int32_t>(h.p()) << " " << ::tpy::builtin_max<int32_t>(h.p()) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(h.p())) << " " << ::tpy::__len__(h.p()) << "\n" << ::tpy::check_signals;
+    std::cout << "ternary" << " " << ::tpy::builtin_sum<int32_t>(((c) ? (::tpy::__getitem__(ll, 0)) : (::tpy::__getitem__(ll, 1)))) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(((c) ? (::tpy::__getitem__(ll, 1)) : (::tpy::__getitem__(ll, 0))))) << " " << ::tpy::__len__(((c) ? (::tpy::__getitem__(ll, 0)) : (::tpy::__getitem__(ll, 1)))) << "\n" << ::tpy::check_signals;
+    std::cout << "ptr" << " " << ::tpy::builtin_sum<int32_t>(p->xs) << " " << ::tpy::builtin_max<int32_t>(p->xs) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(p->xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(p->flags)) << " " << ::tpy::__len__(p->xs) << "\n" << ::tpy::check_signals;
     std::cout << "literal" << " " << ::tpy::print_bool(::tpy::builtin_all(t)) << " " << ::tpy::print_bool(::tpy::builtin_any(t)) << " " << ::tpy::__len__(t) << "\n" << ::tpy::check_signals;
 }
 
@@ -195,7 +195,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
         __for_r_1.emplace((*__for_src_1).__next__());
         if (!(*__for_r_1).has_value()) {
             __state = S_RESUME_2;
-            return (::tpy::add_check<int32_t>(::tpy::builtin_sum<int32_t>(::tpy::__getitem__(ll, 1)), ::tpy::__len__(::tpy::builtin_sorted<int32_t>(::tpy::__getitem__(ll, 0)))));
+            return (::tpy::add_check<int32_t>(::tpy::builtin_sum<int32_t>(::tpy::__getitem__(ll, 1)), ::tpy::__len__(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpy::__getitem__(ll, 0)))));
         }
         __for_tup_2 = ::tpy::unwrap_ref(*(*__for_r_1));
         a = std::get<0>(__for_tup_2);
@@ -269,7 +269,7 @@ __gen_gen gen(const std::vector<std::vector<int32_t>>& ll) {
         __for_r_1.emplace((*__for_src_1).__next__());
         if (!(*__for_r_1).has_value()) {
             __state = S_DONE;
-            int32_t __tpy_async_ret = (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(n, ::tpy::builtin_sum<int32_t>(::tpy::__getitem__(ll, 1)))), ::tpy::builtin_max<int32_t>(::tpy::__getitem__(ll, 0)))), ::tpy::__len__(::tpy::builtin_sorted<int32_t>(::tpy::__getitem__(ll, 1)))));
+            int32_t __tpy_async_ret = (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(n, ::tpy::builtin_sum<int32_t>(::tpy::__getitem__(ll, 1)))), ::tpy::builtin_max<int32_t>(::tpy::__getitem__(ll, 0)))), ::tpy::__len__(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpy::__getitem__(ll, 1)))));
             return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
         }
         __for_tup_4 = ::tpy::unwrap_ref(*(*__for_r_1));
@@ -546,10 +546,10 @@ void warn_two_hop() {
 void sets_and_keys() {
     std::vector<::tpy::ordered_set<int32_t>> ss = {::tpy::ordered_set<int32_t>({2, 1})};
     SH sh = SH();
-    std::cout << "set" << " " << ::tpy::builtin_sum<int32_t>(::tpy::__getitem__(ss, 0)) << " " << ::tpy::builtin_max<int32_t>(::tpy::__getitem__(ss, 0)) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(::tpy::__getitem__(ss, 0))) << " " << ::tpy::__len__(::tpy::__getitem__(ss, 0)) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(sh.s)) << " " << ::tpy::builtin_sum<int32_t>(sh.s) << " " << ::tpy::builtin_min<int32_t>(sh.s) << "\n" << ::tpy::check_signals;
+    std::cout << "set" << " " << ::tpy::builtin_sum<int32_t>(::tpy::__getitem__(ss, 0)) << " " << ::tpy::builtin_max<int32_t>(::tpy::__getitem__(ss, 0)) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpy::__getitem__(ss, 0))) << " " << ::tpy::__len__(::tpy::__getitem__(ss, 0)) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(sh.s)) << " " << ::tpy::builtin_sum<int32_t>(sh.s) << " " << ::tpy::builtin_min<int32_t>(sh.s) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, int32_t> dk = ::tpy::ordered_map<std::string, int32_t>({{"y", 1}, {"x", 2}});
     ::tpy::ordered_map<std::string, ::tpy::ordered_map<std::string, int32_t>> dd = ::tpy::ordered_map<std::string, ::tpy::ordered_map<std::string, int32_t>>({{"k", ::tpy::ordered_map<std::string, int32_t>({{"b", 1}, {"a", 2}})}});
-    std::cout << "dict-keys" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<std::string>(std::move(dk))) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<std::string>(::tpy::__getitem__(dd, "k"))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::tuple<int32_t, std::string>>>(::tpy::builtin_enumerate(::tpy::__getitem__(dd, "k")))) << " " << ::tpy::builtin_max<std::string>(::tpy::__getitem__(dd, "k")) << "\n" << ::tpy::check_signals;
+    std::cout << "dict-keys" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::string>>(std::move(dk))) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::string>>(::tpy::__getitem__(dd, "k"))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::tuple<int32_t, std::string>>>(::tpy::builtin_enumerate(::tpy::__getitem__(dd, "k")))) << " " << ::tpy::builtin_max<std::string>(::tpy::__getitem__(dd, "k")) << "\n" << ::tpy::check_signals;
 }
 
 // def user_iterable() -> None:
@@ -565,7 +565,7 @@ void sets_and_keys() {
 //         print("user-iterable-views", i, v)
 void user_iterable() {
     std::array<Bag, 1> bags = {Bag()};
-    std::cout << "user-iterable" << " " << ::tpy::builtin_sum<int32_t>(::tpy::__getitem__(bags, 0)) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(::tpy::__getitem__(bags, 0))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::tuple<int32_t, int32_t>>>(::tpy::builtin_enumerate(::tpy::__getitem__(bags, 0)))) << "\n" << ::tpy::check_signals;
+    std::cout << "user-iterable" << " " << ::tpy::builtin_sum<int32_t>(::tpy::__getitem__(bags, 0)) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpy::__getitem__(bags, 0))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::tuple<int32_t, int32_t>>>(::tpy::builtin_enumerate(::tpy::__getitem__(bags, 0)))) << "\n" << ::tpy::check_signals;
     auto e = ::tpy::builtin_enumerate(::tpy::__getitem__(bags, 0));
     ::tpy::__setitem__(::tpy::__getitem__(bags, 0).xs, 0, 10);
     std::cout << "user-iterable-write" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::tuple<int32_t, int32_t>>>(e)) << "\n" << ::tpy::check_signals;
@@ -786,7 +786,7 @@ void __tpy_init() {
     ::tpyapp::main::main();
     static std::vector<std::vector<int32_t>> __global_slot_1 = {{5, 6}, {7}};
     LG = &__global_slot_1;
-    std::cout << "module" << " " << ::tpy::builtin_sum<int32_t>(::tpy::__getitem__((*LG), 0)) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(::tpy::__getitem__((*LG), 0))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::tuple<int32_t, int32_t>>>(::tpy::builtin_enumerate(::tpy::__getitem__((*LG), 1)))) << " " << ::tpy::__len__(::tpy::__getitem__((*LG), 1)) << "\n" << ::tpy::check_signals;
+    std::cout << "module" << " " << ::tpy::builtin_sum<int32_t>(::tpy::__getitem__((*LG), 0)) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpy::__getitem__((*LG), 0))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::tuple<int32_t, int32_t>>>(::tpy::builtin_enumerate(::tpy::__getitem__((*LG), 1)))) << " " << ::tpy::__len__(::tpy::__getitem__((*LG), 1)) << "\n" << ::tpy::check_signals;
 }
 
 } // namespace tpyapp::main

@@ -93,9 +93,9 @@ inline std::ostream& operator<<(std::ostream& os, const StaticPlain& obj) {
 
 // class FutSub[U](Future[U]):
 template<typename U>
-struct FutSub : ::tpystd::asyncio::Future<U> {
+struct FutSub : ::tpystd::asyncio::Future<::tpy::class_arg_t<U>> {
 
-    using ::tpystd::asyncio::Future<U>::Future;
+    using ::tpystd::asyncio::Future<::tpy::class_arg_t<U>>::Future;
     FutSub() = default;
     // non-copyable
     FutSub(const FutSub&) = delete;
@@ -167,7 +167,7 @@ inline std::ostream& operator<<(std::ostream& os, const StaticSub& obj) {
 
 // class StaticGS[U](StaticG[U]):
 template<typename U>
-struct StaticGS : StaticG<U> {
+struct StaticGS : StaticG<::tpy::class_arg_t<U>> {
 
     static constexpr std::string_view __tpy_class_name__ = "part_signatures.StaticGS";
 };

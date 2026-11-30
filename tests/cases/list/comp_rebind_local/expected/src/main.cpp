@@ -252,7 +252,7 @@ void set_comp() {
         }
         std::move(__result);
     }));
-    std::cout << "set_comp:" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(std::move((*s)))) << "\n" << ::tpy::check_signals;
+    std::cout << "set_comp:" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(std::move((*s)))) << "\n" << ::tpy::check_signals;
 }
 
 // def str_elems() -> None:
@@ -589,7 +589,7 @@ void call_rebinds() {
     std::vector<int32_t> __slot_1 = {3, 1, 2};
     std::vector<int32_t>* xs = &__slot_1;
     std::optional<std::vector<int32_t>> __slot_2;
-    xs = &*(__slot_2 = ::tpy::builtin_sorted<int32_t>((*xs)));
+    xs = &*(__slot_2 = ::tpy::builtin_sorted<::tpy::storage_t<int32_t>>((*xs)));
     std::cout << "call_rebinds sorted:" << " " << ::tpy::ListPrinter((*xs)) << "\n" << ::tpy::check_signals;
     std::optional<std::vector<int32_t>> __slot_3;
     xs = &*(__slot_3 = ::tpy::construct<std::vector<int32_t>>(::tpyapp::main::__genexpr_call_rebinds_1((*xs))));

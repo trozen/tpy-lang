@@ -296,7 +296,7 @@ __gen_adapted adapted() {
 void main() {
     std::cout << "frames lambda" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_frames::lambda_apart())) << "\n" << ::tpy::check_signals;
     std::cout << "frames list head" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_frames::list_head())) << "\n" << ::tpy::check_signals;
-    std::cout << "frames comps" << " " << ::tpyapp::part_plan_reads_frames::comps() << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(::tpyapp::part_plan_reads_frames::gen_set_head())) << "\n" << ::tpy::check_signals;
+    std::cout << "frames comps" << " " << ::tpyapp::part_plan_reads_frames::comps() << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpyapp::part_plan_reads_frames::gen_set_head())) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> __tmp_1 = {1, 2, 3};
     std::cout << "frames genexpr co" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_frames::genexpr_co_head(__tmp_1))) << "\n" << ::tpy::check_signals;
     std::cout << "frames adapted" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_plan_reads_frames::adapted())) << "\n" << ::tpy::check_signals;

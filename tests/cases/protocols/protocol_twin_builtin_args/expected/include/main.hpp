@@ -523,7 +523,7 @@ inline const std::vector<int32_t>& H::p() const {
 //     print("method", sum(self.xs), sorted(self.xs), ",".join(self.names),  # tpyc: ok
 //           len(self.p), list(enumerate(self.xs)))  # tpyc: ok
 inline void H::m() const {
-    std::cout << "method" << " " << ::tpy::builtin_sum<int32_t>(this->xs) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(this->xs)) << " " << ::tpy::str_join(",", this->names) << " " << ::tpy::__len__(this->p()) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::tuple<int32_t, int32_t>>>(::tpy::builtin_enumerate(this->xs))) << "\n" << ::tpy::check_signals;
+    std::cout << "method" << " " << ::tpy::builtin_sum<int32_t>(this->xs) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(this->xs)) << " " << ::tpy::str_join(",", this->names) << " " << ::tpy::__len__(this->p()) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::tuple<int32_t, int32_t>>>(::tpy::builtin_enumerate(this->xs))) << "\n" << ::tpy::check_signals;
 }
 
 // # ctor: element reads of a parameter

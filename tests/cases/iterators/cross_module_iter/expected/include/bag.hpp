@@ -16,7 +16,7 @@ struct __gen_Bag___iter__;
 
 // def make_bag[T](items: Own[list[T]]) -> Own[Bag[T]]:
 template<typename T>
-Bag<T> make_bag(std::vector<::tpy::storage_t<T>>&& items);
+Bag<::tpy::class_arg_t<T>> make_bag(std::vector<::tpy::storage_t<T>>&& items);
 
 // @nocopy
 // class Bag[T]:
@@ -50,7 +50,7 @@ struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__<T>,
     ::tpy::frame_state __state;
     Bag<T>& __self;
     using __for_src_0_t = decltype((__self._items));
-    ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -117,8 +117,8 @@ inline Bag<T>::Bag(std::vector<::tpy::storage_t<T>>&& items) : _items(std::move(
 // def make_bag[T](items: Own[list[T]]) -> Own[Bag[T]]:
 //     return Bag[T](items)
 template<typename T>
-Bag<T> make_bag(std::vector<::tpy::storage_t<T>>&& items) {
-    return Bag<T>(std::move(items));
+Bag<::tpy::class_arg_t<T>> make_bag(std::vector<::tpy::storage_t<T>>&& items) {
+    return Bag<::tpy::class_arg_t<T>>(std::move(items));
 }
 
 void __tpy_init();

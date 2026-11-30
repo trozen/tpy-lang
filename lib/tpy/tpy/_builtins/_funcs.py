@@ -593,26 +593,26 @@ def sum(iterable: Iterable[float], /, start: float) -> float: ...
 @pure
 @readonly
 @type_param_default(T=DefaultInt)
-@cpp_template("::tpy::builtin_sorted<{T}>({0})")
+@cpp_template("::tpy::builtin_sorted<::tpy::storage_t<{T}>>({0})")
 def sorted[T: Comparable](iterable: Iterable[Own[T]], /) -> Own[list[T]]: ...
 
 @dispatch
 @pure
 @readonly
-@cpp_template("::tpy::builtin_sorted_key<{T}>({0}, {1})")
+@cpp_template("::tpy::builtin_sorted_key<::tpy::storage_t<{T}>>({0}, {1})")
 def sorted[T, K: Comparable](iterable: Iterable[Own[T]], /, *, key: Fn[[T], K]) -> Own[list[T]]: ...
 
 @dispatch
 @pure
 @readonly
 @type_param_default(T=DefaultInt)
-@cpp_template("::tpy::builtin_sorted<{T}>({0}, {1})")
+@cpp_template("::tpy::builtin_sorted<::tpy::storage_t<{T}>>({0}, {1})")
 def sorted[T: Comparable](iterable: Iterable[Own[T]], /, *, reverse: bool) -> Own[list[T]]: ...
 
 @dispatch
 @pure
 @readonly
-@cpp_template("::tpy::builtin_sorted_key<{T}>({0}, {1}, {2})")
+@cpp_template("::tpy::builtin_sorted_key<::tpy::storage_t<{T}>>({0}, {1}, {2})")
 def sorted[T, K: Comparable](iterable: Iterable[Own[T]], /, *, key: Fn[[T], K], reverse: bool) -> Own[list[T]]: ...
 
 

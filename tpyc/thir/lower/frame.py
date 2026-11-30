@@ -32,7 +32,7 @@ from ...parse.nodes import (
     TpyNoneLiteral, TpyCoerce,
     TpyMatch, is_stable_address_lvalue, iter_capture_bindings,
     walrus_bindings, TpyGeneratorExpression,
-    walk_expr_tree,
+    walk_expr_tree, TpyNamedExpr,
 )
 from ...typesys import (
     IntLiteralType, NominalType, TpyType, OptionalType, OwnType,
@@ -63,14 +63,15 @@ from ...type_def_registry import (
     is_bytes_category, is_str_view_type,
     is_bytes_view_type, is_free_copy_scalar, iter_yields_ref_tuple_proxies, ParamPassing,
 )
-from ...typesys import (polymorphic_subclass_into_optional,
+from ...typesys import (trait_form_local, polymorphic_subclass_into_optional,
                         returns_cpp_reference_shape)
 from ...codegen_cpp.context import (CodeGenError, FrameSourceUnnameable, escape_cpp_name,
                                     ternary_iterable_lends_storage)
 from ...codegen_cpp.emit_prims import placeholder_init
 from ...codegen_cpp.forms import (is_plain_nonvalue,
                                   reads_storage_form_optional)
-from ...typesys import union_borrow_form, vararg_pack_is_const
+from ...typesys import (union_borrow_form, vararg_pack_is_const,
+                       deduced_borrow_arg, borrow_like_cpp)
 from ...codegen_cpp.frame_names import (recursive_delegation_error,
                                         sub_struct_qualname)
 from ..frame import (
@@ -196,6 +197,8 @@ class FrameBuildState:
     lift_reads: IdentityMap = field(default_factory=IdentityMap)
     # Names of the await lifts bound exactly once from an awaited result.
     one_shot_lift_names: 'set[str]' = field(default_factory=set)
+    # Names of every await lift temporary the frame synthesized.
+    lift_names: 'set[str]' = field(default_factory=set)
     for_prescanned: bool = False
     for_uid_map: IdentityMap = field(default_factory=IdentityMap)
     for_fields: 'tuple[THIRFrameHolder, ...]' = ()
@@ -318,6 +321,25 @@ class _FrameFormInputs:
     # call (`val_or_ref_frame_locals`): the plain body's pointer over a
     # slot of each binding site's own.
     open_result_names: 'frozenset[str]' = frozenset()
+    # The locals bound only by a declaration, an assignment or a walrus:
+    # the forms whose writes convert into a trait-form field (OPT_TRAIT).
+    decl_bound_names: 'frozenset[str]' = frozenset()
+
+
+def _decl_bound_names(func: TpyFunction, lifts: 'frozenset[str]'
+                      ) -> 'frozenset[str]':
+    """The frame locals of `func` no statement binds but a declaration,
+    an assignment or a walrus (`_FrameFormInputs.decl_bound_names`). An
+    await lift temporary (`lifts`) is no user binding: sema keeps no
+    record of it, so it never takes the trait form."""
+    other = {site.target
+             for site in binding_source_sites(func.body, all_binders=True,
+                                              unpack_targets=True,
+                                              every_binder_kind=True)
+             if not isinstance(site.binder,
+                               (TpyVarDecl, TpyAssign, TpyNamedExpr))}
+    return frozenset(n for n, _ in (func.generator_locals or [])
+                     if n not in other and n not in lifts)
 
 
 def _cannot_hold_a_borrow(t: 'TpyType') -> bool:
@@ -401,6 +423,16 @@ def elem_wants_borrow_form(elem_type: 'TpyType | None') -> bool:
     elem = unwrap_ref_type(elem_type) if elem_type is not None else None
     return (elem is not None
             and not unwrap_readonly(elem).is_value_type())
+
+
+def borrow_payload(elem: 'TpyType | None', deduced: str) -> str:
+    """A frame field's deduced pointee `deduced` (`begin_elem_t`,
+    `step_elem_t`, `next_elem_t`, `with_enter_t`) over an `elem` borrow:
+    the source holds an open `T` element in its storage form, so the
+    pointee takes `T`'s const (`deduced_borrow_arg`)."""
+    b = (deduced_borrow_arg(unwrap_ref_type(elem))
+         if elem is not None else None)
+    return deduced if b is None else borrow_like_cpp(b, deduced)
 
 
 def whole_tuple_loop_var_aliases(elem_type: 'TpyType | None') -> bool:
@@ -818,6 +850,10 @@ class FrameBuilder:
             finally_helpers_return=any(
                 _stmts_have_any_return([s.source for s in body])
                 for _, body in cfg.finally_helpers),
+            opt_trait_slots=(fi.opt_trait_slots if (
+                fi := frame_function_info(self.analyzer, func,
+                                          self.record_name)) is not None
+                else None),
         )
 
 
@@ -944,6 +980,7 @@ class FrameBuilder:
         for await_node in lifts:
             name = f"__await_lift_{self._next_lift_id(func)}"
             self._bump_lift_id(func)
+            self.state.lift_names.add(name)
             # One-shot by construction: created here, consumed by `stmt` (the
             # single replacement below). Records it as a movable source so a
             # tuple-unpack reading it moves elements out instead of copying.
@@ -1070,6 +1107,8 @@ class FrameBuilder:
             # field kept live across suspensions.
             pointer_form_names=set(self._classify_pointer_alias_locals(func)),
             open_result_names=self._open_result_names(func),
+            decl_bound_names=_decl_bound_names(
+                func, frozenset(self.state.lift_names)),
         )
 
     def _open_result_names(self, func: TpyFunction) -> 'frozenset[str]':
@@ -1248,6 +1287,11 @@ class FrameBuilder:
             # default-constructs empty and takes the value by assignment, so
             # a slot around it would just double-wrap.
             kind = FrameLocalKind.FRAME_SLOT
+        elif (trait_form_local(ltype_inner) is not None
+                and lname in inp.decl_bound_names):
+            # A loop, `with`, unpack, match or except target has no
+            # conversion into the trait form: it keeps the frame form below.
+            kind = FrameLocalKind.OPT_TRAIT
         elif ltype_inner.is_value_type():
             kind = FrameLocalKind.VALUE
         elif pointer_repr_optional(ltype_inner) is not None:
@@ -1326,6 +1370,7 @@ class FrameBuilder:
                 # it inside its element pointers).
                 const=(kind in (FrameLocalKind.PTR_ALIAS,
                                 FrameLocalKind.OPT_PTR,
+                                FrameLocalKind.OPT_TRAIT,
                                 FrameLocalKind.REBIND_PTR,
                                 FrameLocalKind.BORROW_TUPLE)
                        and lname in state.const_frame_bindings),
@@ -1871,8 +1916,16 @@ class FrameBuilder:
                     ltype = frame_local_types.get(ne.target)
                     if ltype is None:
                         continue
-                    if not aliases_live_storage(unwrap_ref_type(ltype),
-                                                ne.value):
+                    ltype_bare = unwrap_ref_type(ltype)
+                    if not aliases_live_storage(ltype_bare, ne.value):
+                        if pointer_repr_optional(ltype_bare) is not None:
+                            # As the declaration's pointer-repr Optional.
+                            if not self.ptr_write_fills_slot(ne.value):
+                                borrows_from(ne.target, ne.value)
+                            if (env.is_const_indirect(ltype_bare, ne.value,
+                                                      ne)
+                                    or env.is_const_storage_source(ne.value)):
+                                mark_frame_const(state, ne.target)
                         continue
                     aliases.add(ne.target)
                     borrows_from(ne.target, ne.value)
@@ -1935,8 +1988,8 @@ class FrameBuilder:
             if ctx_t is None:
                 continue
             ctx_cpp = self.deps.type_to_cpp(unwrap_ref_type(ctx_t))
-            state.with_target_payloads[item.target] = (
-                f"::tpy::with_enter_t<{ctx_cpp}>")
+            state.with_target_payloads[item.target] = borrow_payload(
+                enter_t, f"::tpy::with_enter_t<{ctx_cpp}>")
             if isinstance(resolved_enter, TypeParamRef):
                 state.with_generic_targets.add(item.target)
             elif (item.target in self._rebound_ref_names(func)
@@ -2623,7 +2676,8 @@ class FrameBuilder:
                 else None
             )
             if pointer_form_var is not None:
-                pointer_payloads[pointer_form_var] = step_elem
+                pointer_payloads[pointer_form_var] = borrow_payload(
+                    elem_type, step_elem)
             elif pointer_payloads:
                 pointer_form_var = stmt.var
             return GeneratorForInfo(
@@ -2670,6 +2724,7 @@ class FrameBuilder:
             yields_proxy = iter_yields_ref_tuple_proxies(iterable_type)
             pointer_form_targets: frozenset[str] = frozenset()
             target_payloads: dict[str, str] = {}
+
             opt_ptr_var: str | None = None
             if (stmt.is_tuple_unpack and isinstance(elem_for_form, TupleType)
                     and stmt.body and isinstance(stmt.body[0], TpyTupleUnpack)):
@@ -2685,8 +2740,10 @@ class FrameBuilder:
                 pointer_form_targets = frozenset(aliased.values())
                 if pointer_form_var is not None:
                     target_payloads = {
-                        tname: f"std::tuple_element_t<{i}, "
-                               f"::tpy::begin_elem_t<{alias}>>"
+                        tname: borrow_payload(
+                            elem_for_form.element_types[i],
+                            f"std::tuple_element_t<{i}, "
+                            f"::tpy::begin_elem_t<{alias}>>")
                         for i, tname in aliased.items()}
             else:
                 # A pointer-repr `Optional[T]` element is NOT a `T*` to the
@@ -2712,8 +2769,8 @@ class FrameBuilder:
                 else None)
             pointer_payloads = dict(target_payloads)
             if pointer_form_var is not None:
-                pointer_payloads[pointer_form_var] = (
-                    f"::tpy::begin_elem_t<{alias}>")
+                pointer_payloads[pointer_form_var] = borrow_payload(
+                    elem_for_form, f"::tpy::begin_elem_t<{alias}>")
             return GeneratorForInfo(
                 uid=uid, strategy="begin_end", fields=fields, src_alias=alias,
                 source_is_const=src_is_const,
@@ -2804,7 +2861,8 @@ class FrameBuilder:
         loop_var_field = (
             None if (stmt.is_tuple_unpack or opt_ptr_var is not None
                      or elem_is_known_value(elem_type))
-            else (stmt.var, f"::tpy::next_elem_t<{itr_type}>"))
+            else (stmt.var, borrow_payload(
+                elem_type, f"::tpy::next_elem_t<{itr_type}>")))
         return GeneratorForInfo(uid=uid, strategy="iter_next", fields=fields,
                                 src_alias=alias, itr_alias=itr_alias,
                                 owning_param=owning_param,
@@ -2857,7 +2915,9 @@ class FrameBuilder:
         no value form to copy into."""
         elem_bare = unwrap_ref_type(elem_type) if elem_type is not None else None
         payloads = {
-            tname: f"::tpy::step_elem_member_t<{i}, {step_elem}>"
+            tname: borrow_payload(
+                elem_bare.element_types[i],
+                f"::tpy::step_elem_member_t<{i}, {step_elem}>")
             for i, tname in self._unpack_alias_members(stmt, elem_bare).items()}
         if payloads:
             payloads[stmt.var] = step_elem

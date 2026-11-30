@@ -341,7 +341,7 @@ inline std::ostream& operator<<(std::ostream& os, const PBox<T>& obj) {
 template<typename T>
 struct PHold {
     // b: PBox[T]
-    PBox<T> b;
+    PBox<::tpy::class_arg_t<T>> b;
 
     // def __init__(self, p: Ptr[T]) -> None:
     PHold() = default;
@@ -1452,7 +1452,7 @@ inline ::tpy::val_or_cref_t<T> PBox<T>::ga() const {
 // def __init__(self, p: Ptr[T]) -> None:
 //     self.b = PBox[T](p)
 template<typename T>
-inline PHold<T>::PHold(::tpy::storage_t<T>* p) : b(PBox<T>(p)) {}
+inline PHold<T>::PHold(::tpy::storage_t<T>* p) : b(PBox<::tpy::class_arg_t<T>>(p)) {}
 
 // def touch(self) -> int32:
 //     x = self.b.ga()  # tpyc: ok

@@ -64,7 +64,7 @@ def unsafe_copy_n[T](dest: Ptr[T], src: Ptr[T], count: uint32) -> None: ...
 def unsafe_copy_n[T](dest: Ptr[T], src: Ptr[readonly[T]], count: uint32) -> None: ...
 
 # unsafe_const_cast: remove const from a pointer
-@cpp_template("const_cast<{T}*>({0})")
+@cpp_template("const_cast<::tpy::storage_t<{T}>*>({0})")
 def unsafe_const_cast[T](p: Ptr[readonly[T]]) -> Ptr[T]: ...
 
 # unsafe_ptr_add: advance a pointer by a signed element offset
@@ -86,19 +86,19 @@ def unsafe_ptr_diff[T](p1: Ptr[T], p2: Ptr[T]) -> int64: ...
 def unsafe_ptr_diff[T](p1: Ptr[readonly[T]], p2: Ptr[readonly[T]]) -> int64: ...
 
 # unsafe_alloc: allocate raw memory for a single element
-@cpp_template("static_cast<{T}*>(::operator new(sizeof({T}), std::align_val_t(alignof({T}))))")
+@cpp_template("static_cast<::tpy::storage_t<{T}>*>(::operator new(sizeof(::tpy::storage_t<{T}>), std::align_val_t(alignof(::tpy::storage_t<{T}>))))")
 def unsafe_alloc[T]() -> Ptr[T]: ...
 
 # unsafe_alloc_n: allocate raw memory for N elements
-@cpp_template("static_cast<{T}*>(::operator new(sizeof({T}) * {0}, std::align_val_t(alignof({T}))))")
+@cpp_template("static_cast<::tpy::storage_t<{T}>*>(::operator new(sizeof(::tpy::storage_t<{T}>) * {0}, std::align_val_t(alignof(::tpy::storage_t<{T}>))))")
 def unsafe_alloc_n[T](count: uint32) -> Ptr[T]: ...
 
 # unsafe_free: free raw memory
-@cpp_template("::operator delete({0}, std::align_val_t(alignof({T})))")
+@cpp_template("::operator delete({0}, std::align_val_t(alignof(::tpy::storage_t<{T}>)))")
 def unsafe_free[T](p: Ptr[T]) -> None: ...
 
 # unsafe_init: placement-new construct an object
-@cpp_template("::new(static_cast<void*>({0})) {T}({1})")
+@cpp_template("::new(static_cast<void*>({0})) ::tpy::storage_t<{T}>({1})")
 def unsafe_init[T](p: Ptr[T], value: Own[T]) -> None: ...
 
 # unsafe_drop: call destructor

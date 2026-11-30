@@ -68,8 +68,8 @@ struct Wrapper {
 
     // @dispatch
     // def wrap(self, x: Own[Box[T]]) -> Own[Rc[Box[T]]]:
-    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<T>> wrap__Own_Box_T(::tpystd::tplib::box::Box<T>&& x) const;
-    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<T>> wrap(::tpystd::tplib::box::Box<T>&& x) const;
+    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>> wrap__Own_Box_T(::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>&& x) const;
+    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>> wrap(::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>&& x) const;
 
     // @dispatch
     // def wrap(self, x: str) -> Own[Rc[Box[str]]]:
@@ -124,12 +124,12 @@ inline Wrapper<T>::Wrapper() {
 // def wrap(self, x: Own[Box[T]]) -> Own[Rc[Box[T]]]:
 //     return Rc.new(x)
 template<typename T>
-inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<T>> Wrapper<T>::wrap__Own_Box_T(::tpystd::tplib::box::Box<T>&& x) const {
-    return Rc<::tpystd::tplib::box::Box<T>>::template new_<::tpystd::tplib::box::Box<T>>(std::move(x));
+inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>> Wrapper<T>::wrap__Own_Box_T(::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>&& x) const {
+    return Rc<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>>::template new_<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>>(std::move(x));
 }
 
 template<typename T>
-inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<T>> Wrapper<T>::wrap(::tpystd::tplib::box::Box<T>&& x) const {
+inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>> Wrapper<T>::wrap(::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>&& x) const {
     return this->wrap__Own_Box_T(std::move(x));
 }
 

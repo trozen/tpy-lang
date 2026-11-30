@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def wrap[T](v: T) -> Own[Box[T]]:
 template<typename T>
-Box<T> wrap(::tpy::param_val_or_ref_t<T> v);
+Box<::tpy::class_arg_t<T>> wrap(::tpy::param_val_or_ref_t<T> v);
 // def main() -> None:
 void main();
 
@@ -65,8 +65,8 @@ inline Box<T>::Box(::tpy::own_param_t<T> val) : val(std::move(val)) {}
 // def wrap[T](v: T) -> Own[Box[T]]:
 //     return Box[T](v)
 template<typename T>
-Box<T> wrap(::tpy::param_val_or_ref_t<T> v) {
-    return Box<T>(::tpy::param_consume<T>(v));
+Box<::tpy::class_arg_t<T>> wrap(::tpy::param_val_or_ref_t<T> v) {
+    return Box<::tpy::class_arg_t<T>>(::tpy::param_consume<T>(v));
 }
 
 void __tpy_init();

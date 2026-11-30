@@ -265,7 +265,7 @@ struct __gen_each : public ::tpy::next_iter_mixin<__gen_each<T, T_items>, ::tpy:
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::next_elem_t<__for_itr_0_t>> it;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> it;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -330,7 +330,7 @@ struct __gen_each_ro : public ::tpy::next_iter_mixin<__gen_each_ro<T, T_items>, 
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::next_elem_t<__for_itr_0_t>> it;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> it;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -513,9 +513,9 @@ template <typename T>
 struct __gen_first_then_rest : public ::tpy::next_iter_mixin<__gen_first_then_rest<T>, ::tpy::yield_slot_t<T>> {
     ::tpy::frame_state __state;
     std::vector<::tpy::storage_t<T>>& items;
-    ::tpy::storage_t<T>* head = nullptr;
+    ::tpy::unowned_t<T>* head = nullptr;
     using __for_src_0_t = decltype((items));
-    ::tpy::begin_elem_t<__for_src_0_t>* it = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* it = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -588,7 +588,7 @@ struct __gen_in_with : public ::tpy::next_iter_mixin<__gen_in_with<T>, ::tpy::yi
     ::tpy::frame_state __state;
     std::vector<::tpy::storage_t<T>>& items;
     using __for_src_0_t = decltype((items));
-    ::tpy::begin_elem_t<__for_src_0_t>* it = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* it = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
     ::tpy::frame_slot<Gate> __with_ctx_0;
@@ -710,7 +710,7 @@ struct __gen_in_try : public ::tpy::next_iter_mixin<__gen_in_try<T>, ::tpy::yiel
     ::tpy::frame_state __state;
     std::vector<::tpy::storage_t<T>>& items;
     using __for_src_0_t = decltype((items));
-    ::tpy::begin_elem_t<__for_src_0_t>* it = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* it = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -900,9 +900,9 @@ struct __gen_via_local : public ::tpy::next_iter_mixin<__gen_via_local<T>, ::tpy
     ::tpy::frame_slot<std::vector<::tpy::storage_t<T>>> box;
     ::tpy::frame_slot<::tpy::storage_t<T>> src;
     using __for_src_0_t = decltype(((*box)));
-    ::tpy::begin_elem_t<__for_src_0_t>* first = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* first = nullptr;
     using __for_src_1_t = decltype(((*box)));
-    ::tpy::begin_elem_t<__for_src_1_t>* again = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_1_t>>* again = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_1_t>> __for_it_1;
@@ -952,7 +952,7 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_via_local<T>::
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            auto&& src = *__beg_0;
+            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> src = *__beg_0;
             (*box).push_back(src);
         }
         auto& __for_obj_0 = (*box);
@@ -1003,7 +1003,7 @@ struct __gen_trial_then_local : public ::tpy::next_iter_mixin<__gen_trial_then_l
     std::vector<::tpy::storage_t<T>>& items;
     int32_t n;
     int32_t r;
-    ::tpy::storage_t<T>* head = nullptr;
+    ::tpy::unowned_t<T>* head = nullptr;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -1071,7 +1071,7 @@ struct __gen_with_nested : public ::tpy::next_iter_mixin<__gen_with_nested<T>, :
     ::tpy::frame_state __state;
     std::vector<::tpy::storage_t<T>>& items;
     using __for_src_0_t = decltype((items));
-    ::tpy::begin_elem_t<__for_src_0_t>* it = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* it = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -1173,7 +1173,7 @@ template <typename T>
 struct __gen_via_shadowing_local : public ::tpy::next_iter_mixin<__gen_via_shadowing_local<T>, ::tpy::yield_slot_t<T>> {
     ::tpy::frame_state __state;
     std::vector<::tpy::storage_t<T>>& xs;
-    ::tpy::storage_t<T>* shadowed_src = nullptr;
+    ::tpy::unowned_t<T>* shadowed_src = nullptr;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -1238,7 +1238,7 @@ struct __gen_mapped : public ::tpy::next_iter_mixin<__gen_mapped<T, U, T_it, F_f
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::next_elem_t<__for_itr_0_t>> x;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
     ::tpy::frame_slot<::tpy::val_or_ref_t<U>> y;
 
     enum : int32_t {
@@ -1307,9 +1307,9 @@ struct __gen_mixed : public ::tpy::next_iter_mixin<__gen_mixed<T, T_extra>, ::tp
     std::vector<::tpy::storage_t<T>>& items;
     T_extra extra;
     using __for_src_0_t = decltype((items));
-    ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     using __for_src_1_t = decltype((extra));
-    ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_1_t>>* y = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_1_t>>>* y = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_1_t>> __for_r_1;
@@ -1391,7 +1391,7 @@ struct __gen_relay : public ::tpy::next_iter_mixin<__gen_relay<T, T_it>, ::tpy::
     ::tpy::frame_state __state;
     T_it it;
     using __for_src_0_t = decltype((it));
-    ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
 
     enum : int32_t {
@@ -1452,7 +1452,7 @@ struct __gen_Holder_walk : public ::tpy::next_iter_mixin<__gen_Holder_walk<T>, :
     ::tpy::frame_state __state;
     Holder<T>& __self;
     using __for_src_0_t = decltype((__self.items));
-    ::tpy::begin_elem_t<__for_src_0_t>* it = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* it = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 

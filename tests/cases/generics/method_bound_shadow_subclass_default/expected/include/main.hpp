@@ -79,7 +79,7 @@ inline void Bag<T, N>::resize(int32_t n)
         ::tpy::pop_back(this->items);
     }
     while ((::tpy::__len__(this->items) < n)) {
-        this->items.push_back(::tpy::storage_t<T>{});
+        this->items.push_back(::tpy::storage_t<::tpy::unowned_t<T>>{});
     }
 }
 

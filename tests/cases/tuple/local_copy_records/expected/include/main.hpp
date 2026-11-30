@@ -73,7 +73,7 @@ template<::tpy::ValueType T>
 ::tpy::storage_t<T> take(::tpy::param_val_or_ref_t<T> x);
 // def bounded_paths[T: ValueType](b: VBox[T], x: T) -> None:
 template<::tpy::ValueType T>
-void bounded_paths(VBox<T>& b, ::tpy::param_val_or_ref_t<T> x);
+void bounded_paths(VBox<::tpy::class_arg_t<T>>& b, ::tpy::param_val_or_ref_t<T> x);
 // def f_mix[T: ValueType](p: tuple[Own[T], A]) -> tuple[Own[T], A]:
 template<::tpy::ValueType T>
 std::tuple<::tpy::own_return_t<T>, A*> f_mix(std::tuple<::tpy::own_return_t<T>, A*>&& p);
@@ -242,7 +242,7 @@ struct Shadow {
     explicit Shadow(::tpy::param_val_or_cref_t<T> v);
 
     // def opt[T: ValueType](self, x: T) -> T | None:
-    std::optional<::tpy::storage_t<T>> opt(::tpy::param_val_or_cref_t<T> x) const
+    ::tpy::opt_val_or_ptr_t<T> opt(::tpy::param_val_or_cref_t<T> x) const
       requires ::tpy::ValueType<T>;
 
     // def set_local(self, x: T) -> None:
@@ -443,7 +443,7 @@ inline Shadow<T>::Shadow(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consu
 // def opt[T: ValueType](self, x: T) -> T | None:
 //     return x  # tpyc: ok
 template<::tpy::ValueType T>
-inline std::optional<::tpy::storage_t<T>> Shadow<T>::opt(::tpy::param_val_or_cref_t<T> x) const
+inline ::tpy::opt_val_or_ptr_t<T> Shadow<T>::opt(::tpy::param_val_or_cref_t<T> x) const
   requires ::tpy::ValueType<T> {
     return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
 }
@@ -548,6 +548,7 @@ inline void VHolder<T>::push(::tpy::storage_t<T> x) {
 template<::tpy::ValueType T>
 ::tpy::storage_t<T> clone(::tpy::param_val_or_ref_t<T> x) {
     ::tpy::storage_t<T> y = ::tpy::storage_t<T>(x);
+    ::tpy::fresh_return<T>();
     return y;
 }
 // # bounded generic: a lambda returning copy() of T
@@ -593,9 +594,9 @@ template<::tpy::ValueType T>
 //     y = take(x)
 //     print("bounded_paths", y)
 template<::tpy::ValueType T>
-void bounded_paths(VBox<T>& b, ::tpy::param_val_or_ref_t<T> x) {
+void bounded_paths(VBox<::tpy::class_arg_t<T>>& b, ::tpy::param_val_or_ref_t<T> x) {
     b.v = ::tpy::param_to_storage<T>(x);
-    ::tpy::storage_t<T> y = ::tpyapp::main::take<::tpy::storage_t<T>>(x);
+    ::tpy::storage_t<T> y = ::tpyapp::main::take<::tpy::unowned_t<T>>(x);
     std::cout << "bounded_paths" << " " << ::tpy::ValuePrinter(y) << "\n" << ::tpy::check_signals;
 }
 // # bounded generic: a mixed tuple parameter returned whole (its definition

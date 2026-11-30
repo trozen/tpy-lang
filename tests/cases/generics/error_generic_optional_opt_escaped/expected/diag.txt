@@ -1,0 +1,3 @@
+main.py:9: warning: lambda at line 9 may keep its own copy of 'x'; changes made after it is created may not be seen
+main.py:9: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
+main.py:14: error: calling the result of 'make(...)' is not supported yet: its `T | None` result has `T = int32 | None`

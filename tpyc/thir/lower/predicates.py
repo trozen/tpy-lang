@@ -9,6 +9,7 @@ body and do not construct THIR; lowering arms consume their results locally.
 
 from __future__ import annotations
 import math
+from enum import Enum, auto
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from ...parse.nodes import (
@@ -116,6 +117,7 @@ from ...typesys import (
     unwrap_readonly,
     unwrap_ref_type,
     unwrap_send_sync,
+    varargs_is_readonly,
     property_getter_returns_storage_ref,
     view_family_for_type,
 )
@@ -156,7 +158,7 @@ from ...coercions import (BIGINT_NARROW, OPTIONAL_STR_TO_STRVIEW,
                            OPTIONAL_STRVIEW_TO_STR, Coercion, CoercionContext,
                           IDENTITY_STR_COERCIONS,
                           context_free_wrap_template)
-from ...value_category import (
+from ...value_category import (storage_ref_getter, storage_ref_getter_read, 
     CONTAINER_LITERAL_NODES, open_type_param_call_result,
     call_hands_back_value, call_value_optional,
     call_result_is_reference, call_result_holdable,
@@ -4011,7 +4013,7 @@ def _call_ret_union_ok(ret: 'TpyType | None', analyzer) -> bool:
 def _opt_pointee_wide(inner: 'TpyType | None', analyzer) -> bool:
     """The WIDENED Optional-pointee class for the RETURN/DECL/COND-scoped
     rows: F1 records (the base slice), wrapper-union-likes, open type
-    params (the force_pointer_repr `T | None` slots), @dynamic protocols,
+    params (the open `T | None` slots), @dynamic protocols,
     containers, and concrete scalars/Chars.
 
     The class exists because the renders that key on it are typically
@@ -4071,17 +4073,7 @@ def _optional_ptr_borrow_wide(t: TpyType | None,
     inner = open_type_param(t.inner) or unwrap_readonly(t.inner)
     if isinstance(inner, OwnType):
         return None
-    # A VALUE-scalar pointee is reachable only through force_pointer_repr
-    # (`T | None` instantiated at int32) -- the uses_pointer_repr guard
-    # above keeps a normal value-repr `int32 | None` out, so the scalar
-    # class is safe HERE and only here (the storage flavor must leave
-    # scalars to the value-opt facts). That admission now rides
-    # `_opt_pointee_wide`'s own scalar row, over the same unwrapped inner:
-    # the trailing `or` below is REDUNDANT, not a second class. Left in
-    # place rather than removed as a drive-by; do not read it as a widening
-    # this function performs on top of the accessor.
-    return t if (_opt_pointee_wide(inner, analyzer)
-                 or _eligible_scalar(inner)) else None
+    return t if _opt_pointee_wide(inner, analyzer) else None
 
 
 def _optional_ptr_borrow_wide_name(e: TpyExpr,
@@ -4156,25 +4148,18 @@ def _optional_ptr_borrow_name(e: TpyExpr, declared: dict[str, TpyType],
         return None
     return _optional_ptr_borrow(declared[e.name], analyzer)
 
-def generic_opt_trait_name(e: TpyExpr, declared: dict[str, TpyType]) -> bool:
-    """`e` is a bare name DECLARED as a generic `T | None` slot."""
-    return (isinstance(e, TpyName) and e.name in declared
-            and generic_opt_trait_type(declared[e.name]) is not None)
-
-
-def unit_opt_instantiation(t: 'TpyType | None') -> 'OptionalType | None':
-    """`None | None` -- a generic `T | None` slot instantiated at `T = None`,
-    or None. It cannot be written by hand (`None | None` IS `None`), so it
-    reaches a slot only through that substitution. `std::optional<
-    std::monostate>`: a value-repr Optional over the unit type, so its
-    capture and its reads are the value form's, exactly like the fixed-int
-    instantiation beside it."""
-    if not isinstance(t, TpyType):
-        return None
-    t = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
-    if isinstance(t, OptionalType) and isinstance(t.inner, NoneType):
-        return t
-    return None
+def generic_opt_trait_operand(e: TpyExpr, lc: '_LowerCtx') -> bool:
+    """`e` reads a generic `T | None` in its trait form: a name or a walrus
+    by its binding (`BindingRepr.trait_form`; a narrowed read keeps its
+    binding's), a call by its own result. A field or element read is
+    storage, never the trait form."""
+    if isinstance(e, TpyName):
+        return lc.binding(e.name).trait_form
+    if isinstance(e, TpyNamedExpr):
+        return lc.binding(e.target).trait_form
+    return (isinstance(e, (TpyCall, TpyMethodCall))
+            and generic_opt_trait_type(lc.analyzer.get_expr_type(e))
+            is not None)
 
 
 def _ptr_value_none_name(e: TpyExpr, declared: dict[str, TpyType],
@@ -4201,7 +4186,7 @@ def _value_opt_scalar(t: 'TpyType | None', analyzer) -> 'OptionalType | None':
     (the `optional<string_view>` vs `optional<string>` ARG split needs the
     `_maybe_convert_opt_view_param` shim). Own-optional (`Own[X] | None`) rides
     the Own axis in `_unrouted_binding_read`. A ValueType-bounded open `T`
-    payload (`opt_param_t<T>`) also answers here: it is `std::optional<T>`
+    payload (`opt_val_or_ptr_t<T>`) also answers here: it is `std::optional<T>`
     at every instantiation, `str` / `bytes` / a tuple / a `ValueType` record
     included, so its reads copy exactly where the concrete twin's do."""
     if not isinstance(t, TpyType):
@@ -4210,7 +4195,7 @@ def _value_opt_scalar(t: 'TpyType | None', analyzer) -> 'OptionalType | None':
     if not (isinstance(t, OptionalType) and not t.uses_pointer_repr()):
         return None
     if t.uses_generic_param_trait():
-        # A ValueType-bounded open `T`: `opt_param_t<T>` is
+        # A ValueType-bounded open `T`: `opt_val_or_ptr_t<T>` is
         # `std::optional<T>` at every value instantiation, read as a scalar's.
         return t
     inner = unwrap_readonly(t.inner)
@@ -8421,7 +8406,7 @@ def _is_none_compare_operand(e: TpyBinOp, locals_: dict[str, TpyType],
                 or _value_opt_view(wt, analyzer) is not None):
             return given
         return None
-    if is_property_getter_read(operand):
+    if storage_ref_getter_read(operand):
         # A @property read subject (`w.node is None`): the getter hands back
         # the FIELD's storage optional by reference whatever the repr, where
         # a plain method returns the `T*` borrow form -- so the render is
@@ -9091,10 +9076,80 @@ def _call_storage_optional_return(call: 'TpyCall | TpyMethodCall',
     fi = getattr(call, "resolved_function_info", None)
     if fi is None:
         return None
-    own = _storage_optional_return_wide(fi.return_type, analyzer)
+    own = (_storage_optional_return_wide(fi.return_type, analyzer)
+           or _owned_open_optional_return(fi.return_type))
     if own is not None or not call.result_form.by_value:
         return own
     return call_value_optional(call)
+
+
+class OptSlotRow(Enum):
+    """How a pointer-form Optional local takes a fresh Optional value into
+    storage of its own (`opt_slot_row`). The two rows do not meet: a call
+    row's value is handed back whole, a field row's storage is held by
+    reference off a temporary."""
+    CALL = auto()   # an Optional-returning call the caller owns
+    FIELD = auto()  # an Optional field read off a temporary receiver
+
+
+def opt_slot_row(init: 'TpyExpr | None', vtype: 'TpyType | None', analyzer,
+                 *, call_row: bool) -> 'OptSlotRow | None':
+    """The row a fresh Optional `init` written to a pointer-form Optional
+    local of type `vtype` takes storage of its own by, None for none. The
+    call row applies where `call_row` says: not to a first declaration in
+    a branch, whose slot the branch would scope (the field row's is scoped
+    so at any position, BUGS.md#optional-branch-field-slot-block-scoped).
+    The field row needs the local's Optional `vtype`."""
+    if init is None:
+        return None
+    if (call_row and isinstance(init, (TpyCall, TpyMethodCall))
+            and _call_storage_optional_return(init, analyzer) is not None):
+        return OptSlotRow.CALL
+    if vtype is not None and _opt_storage_field_rvalue(init, vtype, analyzer):
+        return OptSlotRow.FIELD
+    return None
+
+
+def open_owned_optional_call(init: 'TpyExpr | None') -> bool:
+    """`init` is a call handing back an `Own[T | None]` over an open `T`
+    (`_owned_open_optional_return`), which the call row takes only into a
+    mutable local: the generic local has no const storage of it."""
+    fi = getattr(init, "resolved_function_info", None)
+    return (isinstance(init, (TpyCall, TpyMethodCall)) and fi is not None
+            and _owned_open_optional_return(fi.return_type) is not None)
+
+
+def _opt_storage_field_rvalue(init: TpyExpr, vtype: TpyType,
+                              analyzer) -> bool:
+    """A storage-form Optional read whose RECEIVER is an rvalue (`v =
+    make_holder(p).value`, `q = mk().pp` off a getter):
+    `is_storage_form_optional_source` is true but `is_rvalue_source` is too,
+    so the lvalue lift does not apply and the whole `std::optional<T>`
+    materializes in a slot first -- otherwise the pointer would outlive the
+    receiver temporary. The two predicates ARE the shape: a field read and a
+    getter call both reach here, and both spell the field's storage. The
+    field type must match the local's declared Optional exactly."""
+    if not reads_storage_form_optional(analyzer, init):
+        return False
+    if not is_rvalue_source(analyzer, init):
+        return False
+    it = analyzer.get_expr_type(init)
+    return unwrap_readonly(unwrap_ref_type(unwrap_send_sync(it))) == \
+        unwrap_readonly(unwrap_ref_type(unwrap_send_sync(vtype)))
+
+
+def _owned_open_optional_return(t: TpyType | None) -> 'OptionalType | None':
+    """An `Own[T | None]` result over an open `T`: the storage
+    `std::optional<storage_t<T>>` at every instantiation, the caller's own."""
+    u = (unwrap_readonly(unwrap_send_sync(t)) if isinstance(t, TpyType)
+         else None)
+    if not isinstance(u, OwnType):
+        return None
+    ow = unwrap_readonly(u.wrapped)
+    if (isinstance(ow, OptionalType)
+            and open_type_param(_unwrap_own(ow.inner)) is not None):
+        return ow
+    return None
 
 
 def _ptr_opt_borrow_call_ret(e: 'TpyCall | TpyMethodCall',
@@ -10824,6 +10879,15 @@ def _span_ctor_call_fi(e: TpyCall, rtype: 'TpyType | None') -> 'FunctionInfo | N
         return None
     return _template_ctor_call_fi(e)
 
+def _opt_trait_result(t: 'TpyType | None') -> bool:
+    """A generic `T | None` result in its trait form (`opt_val_or_ptr_t<T>`):
+    the instantiation's own Optional form, which a free call and a method
+    hand back bare, as `_tparam_value`'s open `T` is. A protocol method's
+    stays refused: nothing records what it lends."""
+    return (generic_opt_trait_type(t) is not None
+            and bool(_witness("call.opt_trait_ret")))
+
+
 def _tparam_value(t: 'TpyType | None') -> bool:
     """A bare type-param value (`T` after the ro/ref/send unwraps): renders
     by name (the `_f1_record_type_arg_ok` rule), so T-typed
@@ -11039,7 +11103,7 @@ def _plain_method_fi_ok(fi, *, generator_ok: bool = False,
                     and not whole_optional_ok
                     and isinstance(unwrap_ref_type(fi.return_type),
                                    OptionalType)
-                    and property_getter_returns_storage_ref(fi.return_type))
+                    and storage_ref_getter(fi))
                 or (fi.is_property_setter and not property_setter_ok))
 
 def _dict_view_iterable_ok(e: TpyMethodCall, locals_: dict[str, TpyType],

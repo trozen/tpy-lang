@@ -21,7 +21,7 @@ inline constexpr std::string_view __name__ = "achan";
 
 // def make_producer[T: Send]() -> Own[Producer[T]]:
 template<typename T>
-Producer<T> make_producer();
+Producer<::tpy::class_arg_t<T>> make_producer();
 
 // @nocopy
 // class Cell[T: Send]:
@@ -54,7 +54,7 @@ inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
 template<typename T>
 struct Chan {
     // m: Mutex[Cell[T]]
-    ::tpystd::tpy::sync::Mutex<Cell<T>> m;
+    ::tpystd::tpy::sync::Mutex<Cell<::tpy::class_arg_t<T>>> m;
     // cv: Condvar
     ::tpystd::tpy::sync::Condvar cv;
 
@@ -79,11 +79,11 @@ inline std::ostream& operator<<(std::ostream& os, const Chan<T>& obj) {
 template<typename T>
 struct Producer {
     // c: Arc[Chan[T]]
-    ::tpystd::tplib::arc::Arc<Chan<T>> c;
+    ::tpystd::tplib::arc::Arc<Chan<::tpy::class_arg_t<T>>> c;
 
     // def __init__(self, c: Own[Arc[Chan[T]]]) -> None:
     Producer() = default;
-    explicit Producer(::tpystd::tplib::arc::Arc<Chan<T>>&& c);
+    explicit Producer(::tpystd::tplib::arc::Arc<Chan<::tpy::class_arg_t<T>>>&& c);
     // non-copyable (@nocopy)
     Producer(const Producer&) = delete;
     Producer& operator=(const Producer&) = delete;
@@ -115,13 +115,13 @@ inline Cell<T>::Cell(uint32_t cap)
 //     self.cv = Condvar()
 template<typename T>
 inline Chan<T>::Chan()
-    : m(::tpystd::tpy::sync::Mutex<Cell<T>>::new_(Cell<T>(4))),
+    : m(::tpystd::tpy::sync::Mutex<Cell<::tpy::class_arg_t<T>>>::new_(Cell<::tpy::class_arg_t<T>>(4))),
       cv(::tpystd::tpy::sync::Condvar()) {}
 
 // def __init__(self, c: Own[Arc[Chan[T]]]) -> None:
 //     self.c = c
 template<typename T>
-inline Producer<T>::Producer(::tpystd::tplib::arc::Arc<Chan<T>>&& c) : c(std::move(c)) {}
+inline Producer<T>::Producer(::tpystd::tplib::arc::Arc<Chan<::tpy::class_arg_t<T>>>&& c) : c(std::move(c)) {}
 
 // def capacity(self) -> uint32:
 //     chan = self.c.get()
@@ -129,7 +129,7 @@ inline Producer<T>::Producer(::tpystd::tplib::arc::Arc<Chan<T>>&& c) : c(std::mo
 //         return g.get()._cap
 template<typename T>
 inline uint32_t Producer<T>::capacity() const {
-    const Chan<T>& chan = this->c.get();
+    const Chan<::tpy::class_arg_t<T>>& chan = this->c.get();
     auto __ctx_1 = chan.m.lock();
     auto& g = __ctx_1.__enter__();
     bool __fin_ran_1 = false;
@@ -152,8 +152,8 @@ inline uint32_t Producer<T>::capacity() const {
 // def make_producer[T: Send]() -> Own[Producer[T]]:
 //     return Producer[T](Arc.new(Chan[T]()))
 template<typename T>
-Producer<T> make_producer() {
-    return Producer<T>(Arc<Chan<T>>::template new_<Chan<T>>(Chan<T>()));
+Producer<::tpy::class_arg_t<T>> make_producer() {
+    return Producer<::tpy::class_arg_t<T>>(Arc<Chan<::tpy::class_arg_t<T>>>::template new_<Chan<::tpy::class_arg_t<T>>>(Chan<::tpy::class_arg_t<T>>()));
 }
 
 void __tpy_init();

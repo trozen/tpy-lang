@@ -358,7 +358,7 @@ class Random:
         n: int32 = int32(len(seq))
         if n == 0:
             raise IndexError("Cannot choose from an empty sequence")
-        return copy(seq[int32(self._randbelow(uint32(n)))])
+        return seq[int32(self._randbelow(uint32(n)))]
 
     def shuffle[T](self, seq: list[T]) -> None:
         # Fisher-Yates / Durstenfeld in place. Matches CPython's

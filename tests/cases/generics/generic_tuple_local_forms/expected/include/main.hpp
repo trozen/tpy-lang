@@ -412,7 +412,7 @@ template<typename T, typename __F0>
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
 void s_call(::tpy::param_val_or_ref_t<T> a, __F0&& f) {
-    auto c = ::tpyapp::main::mk<::tpy::storage_t<T>>(a);
+    auto c = ::tpyapp::main::mk<::tpy::unowned_t<T>>(a);
     f(::tpy::tuple_elem_ref(std::get<0>(c)));
     std::cout << "call" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(c)), a)) << " " << std::get<1>(c) << "\n" << ::tpy::check_signals;
 }
@@ -492,8 +492,8 @@ template<typename T, typename __F0>
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
 std::function<void()> s_escape(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> b, bool flag, __F0&& f) {
-    ::tpy::storage_t<T> o = ::tpyapp::main::mko<::tpy::storage_t<T>>(std::move(b));
-    auto p = ::tpyapp::main::mk<::tpy::storage_t<T>>(o);
+    ::tpy::storage_t<T> o = ::tpyapp::main::mko<::tpy::unowned_t<T>>(std::move(b));
+    auto p = ::tpyapp::main::mk<::tpy::unowned_t<T>>(o);
     std::tuple<::tpy::storage_t<T>, int32_t> y = ((flag) ? (p) : (x));
     std::tuple<::tpy::storage_t<T>, int32_t> u = p;
     auto h = [f, u, y]() {
@@ -515,8 +515,8 @@ template<typename T, typename __F0>
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
 std::function<int32_t()> s_escape_lam(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> b, bool flag, __F0&& f) {
-    ::tpy::storage_t<T> o = ::tpyapp::main::mko<::tpy::storage_t<T>>(std::move(b));
-    auto p = ::tpyapp::main::mk<::tpy::storage_t<T>>(o);
+    ::tpy::storage_t<T> o = ::tpyapp::main::mko<::tpy::unowned_t<T>>(std::move(b));
+    auto p = ::tpyapp::main::mk<::tpy::unowned_t<T>>(o);
     std::tuple<::tpy::storage_t<T>, int32_t> y = ((flag) ? (p) : (x));
     return [f, y]() -> int32_t { return f(::tpy::tuple_elem_ref(std::get<0>(y))); };
 }
@@ -533,8 +533,8 @@ template<typename T, typename __F0>
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
 void s_escape_lam_store(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> b, bool flag, __F0&& f, std::vector<std::function<int32_t()>>& out) {
-    ::tpy::storage_t<T> o = ::tpyapp::main::mko<::tpy::storage_t<T>>(std::move(b));
-    auto p = ::tpyapp::main::mk<::tpy::storage_t<T>>(o);
+    ::tpy::storage_t<T> o = ::tpyapp::main::mko<::tpy::unowned_t<T>>(std::move(b));
+    auto p = ::tpyapp::main::mk<::tpy::unowned_t<T>>(o);
     std::tuple<::tpy::storage_t<T>, int32_t> y = ((flag) ? (p) : (x));
     out.push_back([f, y]() -> int32_t { return f(::tpy::tuple_elem_ref(std::get<0>(y))); });
 }
@@ -668,10 +668,10 @@ void s_hoist(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tu
 //     return n + u[1] + v[1]
 template<typename T>
 int32_t s_residue(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::param_val_or_ref_t<T> a, ::tpy::own_param_t<T> b, const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, bool flag) {
-    std::tuple<::tpy::storage_t<T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::storage_t<T>>(std::move(b));
+    std::tuple<::tpy::storage_t<T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(b));
     std::tuple<::tpy::storage_t<T>, int32_t> y = x;
     int32_t n = std::get<1>(y);
-    y = ::tpyapp::main::mk<::tpy::storage_t<T>>(a);
+    y = ::tpyapp::main::mk<::tpy::unowned_t<T>>(a);
     n = ::tpy::add_check<int32_t>(n, std::get<1>(y));
     y = w;
     n = ::tpy::add_check<int32_t>(n, std::get<1>(y));
@@ -701,7 +701,7 @@ template<typename T, typename __F0>
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
 void s_move_last(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> c, __F0&& f) {
-    std::tuple<::tpy::storage_t<T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::storage_t<T>>(std::move(c));
+    std::tuple<::tpy::storage_t<T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(c));
     std::tuple<::tpy::storage_t<T>, int32_t> y = x;
     y = std::move(w);
     f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
@@ -717,7 +717,7 @@ template<typename T, typename __F0>
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
 void s_move_loop(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> c, __F0&& f) {
-    std::tuple<::tpy::storage_t<T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::storage_t<T>>(std::move(c));
+    std::tuple<::tpy::storage_t<T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(c));
     std::tuple<::tpy::storage_t<T>, int32_t> y = x;
     for (int32_t i = 0; i < 2; ++i) {
         y = w;
@@ -737,7 +737,7 @@ template<typename T, typename __F0>
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
 void s_move_continue(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> c, __F0&& f) {
-    std::tuple<::tpy::storage_t<T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::storage_t<T>>(std::move(c));
+    std::tuple<::tpy::storage_t<T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(c));
     std::tuple<::tpy::storage_t<T>, int32_t> y = x;
     for (int32_t i = 0; i < 2; ++i) {
         y = w;
@@ -758,7 +758,7 @@ template<typename T, typename __F0>
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
 void s_move_branch(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> c, bool flag, __F0&& f) {
-    std::tuple<::tpy::storage_t<T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::storage_t<T>>(std::move(c));
+    std::tuple<::tpy::storage_t<T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(c));
     std::tuple<::tpy::storage_t<T>, int32_t> y = x;
     if (flag) {
         y = w;
@@ -787,7 +787,7 @@ template<typename T, typename __F0>
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
 void s_store(::tpy::own_param_t<T> a, __F0&& f) {
-    std::tuple<::tpy::storage_t<T>, int32_t> c = ::tpyapp::main::mk_own<::tpy::storage_t<T>>(std::move(a));
+    std::tuple<::tpy::storage_t<T>, int32_t> c = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(a));
     auto&& d = c;
     f(::tpy::tuple_elem_ref(std::get<0>(d)));
     std::cout << "store" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(c)), ::tpy::tuple_elem_ref(std::get<0>(d)))) << " " << std::get<1>(d) << "\n" << ::tpy::check_signals;
@@ -840,8 +840,8 @@ void s_sel(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tupl
 //     return m[1] + s[1] + n[1]
 template<typename T>
 int32_t s_sel_storage(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& z, ::tpy::own_param_t<T> b, ::tpy::own_param_t<T> c, bool flag, bool other) {
-    std::tuple<::tpy::storage_t<T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::storage_t<T>>(std::move(b));
-    std::tuple<::tpy::storage_t<T>, int32_t> w2 = ::tpyapp::main::mk_own<::tpy::storage_t<T>>(std::move(c));
+    std::tuple<::tpy::storage_t<T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(b));
+    std::tuple<::tpy::storage_t<T>, int32_t> w2 = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(c));
     std::tuple<::tpy::storage_t<T>, int32_t> m = ((flag) ? (x) : (w));
     std::tuple<::tpy::storage_t<T>, int32_t> s = ((flag) ? (w) : (w2));
     std::tuple<::tpy::storage_t<T>, int32_t> n = ((flag) ? (x) : (((other) ? (z) : (x))));
@@ -900,7 +900,7 @@ void s_try(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tupl
 //     return d[1]
 template<typename T>
 int32_t s_nocopy(::tpy::own_param_t<T> a) {
-    std::tuple<::tpy::storage_t<T>, int32_t> c = ::tpyapp::main::mk_own<::tpy::storage_t<T>>(std::move(a));
+    std::tuple<::tpy::storage_t<T>, int32_t> c = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(a));
     auto&& d = c;
     return std::get<1>(d);
 }
@@ -932,7 +932,7 @@ std::tuple<::tpy::val_or_ptr_t<T>, int32_t> r_sel(const std::tuple<::tpy::val_or
 //     return c  # tpyc: ok
 template<typename T>
 std::tuple<::tpy::val_or_ptr_t<T>, int32_t> r_call_local(::tpy::param_val_or_ref_t<T> a) {
-    auto c = ::tpyapp::main::mk<::tpy::storage_t<T>>(a);
+    auto c = ::tpyapp::main::mk<::tpy::unowned_t<T>>(a);
     return c;
 }
 

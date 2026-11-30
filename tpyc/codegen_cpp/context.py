@@ -13,7 +13,7 @@ from enum import Enum, auto
 from typing import Callable, Iterator, Mapping, TextIO, TYPE_CHECKING
 
 from ..cpp_template import scan_template_placeholders
-from ..typesys import pointer_repr_optional, element_access
+from ..typesys import pointer_repr_optional, element_access, borrow_like_cpp
 from ..typesys import (
     TpyType, PtrType, OwnType, ReadonlyType, OptionalType, SelfType,
     IntLiteralType, TypeParamRef, TupleType, FunctionInfo, ModuleInfo,
@@ -751,6 +751,7 @@ def loop_var_binding(
     kind: LoopBinding, elem_type: TpyType, cpp_var: str, deref_expr: str,
     owned_step_expr: str | None = None,
     owned_slot: str | None = None,
+    deduced_borrow: str | None = None,
 ) -> list[str]:
     """Return the C++ loop variable binding lines of
     the binding `kind` the loop variable's record decided
@@ -768,6 +769,9 @@ def loop_var_binding(
     step, named so (`auto&& __own_N = <owned step>; T* x = &__own_N;`):
     a rebind re-points it and an alias keeps the step's object. A
     REFERENCE one points at the element (`auto* x = &(*it);`).
+
+    deduced_borrow: a REFERENCE binding's `deduced_borrow_arg`, decided at
+    lowering: the deduced type takes its const.
     """
     if kind in (LoopBinding.OWNED, LoopBinding.OWNED_STORAGE):
         assert owned_step_expr is not None, "an Own loop variable needs the owned step"
@@ -780,14 +784,22 @@ def loop_var_binding(
         return [owned_storage_binding(elem_type, cpp_var, owned_step_expr)]
     if isinstance(elem_type, OwnType):
         elem_type = elem_type.wrapped
+    borrow = deduced_borrow if kind is LoopBinding.REFERENCE else None
     if owned_slot is not None and kind in (LoopBinding.REFERENCE,
                                            LoopBinding.CONST_REFERENCE):
         # `auto*` deduces a const source's const, as `auto&&` does.
+        if borrow is not None:
+            return [f"{borrow_like_cpp(borrow, f'decltype(&({deref_expr}))')}"
+                    f" {cpp_var} = &({deref_expr});"]
         const = "const " if kind is LoopBinding.CONST_REFERENCE else ""
         return [f"{const}auto* {cpp_var} = &({deref_expr});"]
     match kind:
         case LoopBinding.ASSIGN:
             return [f"{cpp_var} = {deref_expr};"]
+        case LoopBinding.REFERENCE if borrow is not None:
+            # `decltype((e))&&` is what `auto&&` deduces.
+            return [f"{borrow_like_cpp(borrow, f'decltype(({deref_expr}))&&')}"
+                    f" {cpp_var} = {deref_expr};"]
         case LoopBinding.REFERENCE:
             return [f"auto&& {cpp_var} = {deref_expr};"]
         case LoopBinding.CONST_REFERENCE:

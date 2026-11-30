@@ -49,7 +49,7 @@ void literal();
 void generic_class();
 // def via[T](g: G[T], n8: int8) -> bool:
 template<typename T>
-bool via(const G<T>& g, int8_t n8);
+bool via(const G<::tpy::class_arg_t<T>>& g, int8_t n8);
 // def generic_function() -> None:
 void generic_function();
 // def strings() -> None:
@@ -90,7 +90,7 @@ __coro_temp_async temp_async();
 void tuple_needle();
 // def via_t[T](g: OneT[T], x: T) -> bool:
 template<typename T>
-bool via_t(const OneT<T>& g, ::tpy::param_val_or_ref_t<T> x);
+bool via_t(const OneT<::tpy::class_arg_t<T>>& g, ::tpy::param_val_or_ref_t<T> x);
 // def generic_needle() -> None:
 void generic_needle();
 // def main() -> None:
@@ -745,14 +745,14 @@ inline bool OneT<T>::__contains__(::tpy::param_val_or_cref_t<T> x) const {
 //     # A generic function's receiver: the same conversion.
 //     return n8 in g  # tpyc: ok
 template<typename T>
-bool via(const G<T>& g, int8_t n8) {
+bool via(const G<::tpy::class_arg_t<T>>& g, int8_t n8) {
     return g.__contains____int16(static_cast<int16_t>(n8));
 }
 // def via_t[T](g: OneT[T], x: T) -> bool:
 //     # A needle typed by the generic function's own T.
 //     return x in g  # tpyc: ok
 template<typename T>
-bool via_t(const OneT<T>& g, ::tpy::param_val_or_ref_t<T> x) {
+bool via_t(const OneT<::tpy::class_arg_t<T>>& g, ::tpy::param_val_or_ref_t<T> x) {
     return g.__contains__(::tpy::param_pass_last<T>(x));
 }
 

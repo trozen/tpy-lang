@@ -502,7 +502,7 @@ std::string forward_l(std::vector<::tpy::storage_t<T>>& x) {
         return b.name();
     };
     std::function<std::string(Base&, std::vector<::tpy::storage_t<T>>&)> hl = fl;
-    return (::tpy::str_concat(::tpyapp::main::apply_l<::tpy::storage_t<T>>(fl, x), ::tpyapp::main::apply_l<::tpy::storage_t<T>>(hl, x)));
+    return (::tpy::str_concat(::tpyapp::main::apply_l<::tpy::unowned_t<T>>(fl, x), ::tpyapp::main::apply_l<::tpy::unowned_t<T>>(hl, x)));
 }
 
 void __tpy_init();

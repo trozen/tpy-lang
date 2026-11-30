@@ -11,17 +11,17 @@ from enum import Enum, auto
 from typing import TYPE_CHECKING, NamedTuple
 from ..frame import (FrameCaptureKind, THIRFrameHolder, THIRResumableFrame,
                      classify_param_kind)
-from ...parse.nodes import (TpyAssign, TpyExpr, TpyMatch,
-                            TpyFunction, TpyGlobal, TpyName,
-                            TpyNamedExpr, TpyStmt, TpyTupleUnpack,
-                            TpyVarDecl,
+from ...parse.nodes import (TpyAssign, TpyExpr, TpyForEach, TpyMatch,
+                            TpyFunction, TpyGlobal, TpyName, TpyTry,
+                            TpyNamedExpr, TpyNestedDef, TpyStmt,
+                            TpyTupleUnpack, TpyVarDecl,
                             TpyWith,
                             iter_capture_bindings)
 from ...identity_map import IdentityMap
 from ...sema.landings import Boundary, lookup as lookup_landing
 from ...value_category import ElemPath
 from ...prescan import scan_reassigned_vars
-from ...typesys import (contains_type_param, pointer_repr_optional, union_borrow_form,
+from ...typesys import (contains_type_param, generic_opt_trait_type, trait_form_local, pointer_repr_optional, union_borrow_form,
                         yield_uses_borrow_slot)
 from ...type_def_registry import ParamPassing, has_view_param_form
 from ...typesys import (
@@ -696,6 +696,13 @@ class SlotPosition(Enum):
     LOCAL = auto()
 
 
+class TraitArg(NamedTuple):
+    """The callee's declared generic `T | None` and the C++ template
+    argument a call emits for its `T` (`Slot.trait_arg`)."""
+    declared: TpyType
+    targ_cpp: str
+
+
 @dataclass(frozen=True, slots=True)
 class Slot:
     """The place a value lands in -- everything `convert` may know about
@@ -754,6 +761,14 @@ class Slot:
     # (`SemanticContext.open_same_t_args`), the body's own open `T` the
     # callee parameter is at: borrowed at `T = P`, owned at `T = Own[P]`.
     open_same_t: 'TpyType | None' = None
+    # A call's parameter its callee declares a generic `T | None`, where
+    # the template argument this call emits for `T` makes the parameter
+    # differ from the twin's `X | None`: the declaration and that argument,
+    # which the parameter's None is spelled at (`trait_none`). Independent
+    # of `trait`, which says how the slot HOLDS a value (a substituted
+    # pointer-repr payload holds a pointer, `trait` None); `trait_arg` only
+    # names the callee's parameter type for the None the call passes.
+    trait_arg: 'TraitArg | None' = None
     # The slot is a union's member, whose storage the union holds: a borrow
     # converts into it, as into any part of a union or Optional.
     union_part: bool = False
@@ -1153,7 +1168,8 @@ def _built_slot(declared: TpyType, st: TpyType,
     if holds is not SlotHolds.TRAIT:
         trait = None
     elif trait is None:
-        trait = TraitAbi.VAL_OR_PTR if element else TraitAbi.VAL_OR_REF
+        trait = (TraitAbi.OPT_VAL_OR_PTR if generic_opt_trait_type(st) is not None
+                 else TraitAbi.VAL_OR_PTR if element else TraitAbi.VAL_OR_REF)
     if (construct is SlotConstruct.RETURN and not element
             and _lends_result(holds, elems)):
         placement = SlotPlacement.NO_FLUSH_POINT
@@ -1231,6 +1247,10 @@ def slot_for(t: 'TpyType | None', position: SlotPosition, analyzer, *,
         assert form is not None and construct is not None, (
             "a local slot names its binding form and its construction")
         rep = (return_representation(t) if form in _BORROW_TUPLE_FORMS
+               # A generic `T | None` local holds the instantiation's form.
+               else Representation.TRAIT
+               if (form is BindingForm.VALUE
+                   and trait_form_local(t) is not None)
                else _LOCAL_REPRESENTATION[form])
         return _built_slot(t, storage_type(t), rep, position, construct,
                            analyzer, placement=placement,
@@ -1305,14 +1325,18 @@ def param_slot_class(t: TpyType, contract: 'ParamContract'
 def param_slot(t: TpyType, contract: 'ParamContract', analyzer, *,
                placement: SlotPlacement = SlotPlacement.STATEMENT,
                instantiated: 'TpyType | None' = None,
-               retained: bool = False) -> Slot:
+               retained: bool = False,
+               trait_arg: 'TraitArg | None' = None) -> Slot:
     """The slot of a call's parameter of declared type `t`, held as the
     callee's published contract passes it -- a `str` view as the view, an
     open `T` through its trait, a reference const where the callee's
     verdict says so -- and bound for the call (`FULL_EXPRESSION`). A
     generic callee's parameter holds the type its call `instantiated` it
     at; `retained`: the argument's compound statement keeps it
-    (`Slot.retained`)."""
+    (`Slot.retained`). `trait_arg`: the callee's generic `T | None` declaration
+    and the template argument this call emits for its `T`, where that makes
+    the parameter differ from the twin's (`Slot.trait_arg`); the slot is
+    then the callee's trait (`TraitAbi.OPT_VAL_OR_PTR`)."""
     passing = contract.passing or t.param_passing(contract.const)
     if passing is ParamPassing.POINTER:
         rep = (Representation.STORAGE
@@ -1326,14 +1350,17 @@ def param_slot(t: TpyType, contract: 'ParamContract', analyzer, *,
         const = (passing is ParamPassing.CONST_REF
                  if rep is Representation.REFERENCE else contract.const)
     st = storage_type(instantiated or t)
-    # A still-open `T | None` parameter is `opt_param_t<T>`: a value
+    # A still-open `T | None` parameter is `opt_val_or_ptr_t<T>`: a value
     # Optional or a pointer, as the instantiation decides.
     open_opt = (passing is ParamPassing.TRAIT and isinstance(st, OptionalType)
                 and st.uses_generic_param_trait())
     slot = _built_slot(t, st, rep,
                        SlotPosition.PARAM, SlotConstruct.PASS, analyzer,
                        placement=placement, const=const,
-                       trait=TraitAbi.OPT_PARAM if open_opt else None)
+                       trait=(TraitAbi.OPT_VAL_OR_PTR
+                              if open_opt or trait_arg is not None else None))
+    if trait_arg is not None:
+        slot = replace(slot, trait_arg=trait_arg)
     return replace(slot, lifetime=SlotLifetime.FULL_EXPRESSION,
                    materializer=contract.materializes, retained=retained)
 
@@ -1402,7 +1429,9 @@ def _result_layout(result: 'ResultRepresentation', t: TpyType
         # reference does: the borrow is its pointer.
         return Representation.REFERENCE, False, None, BindingForm.POINTER
     if result is ResultRepresentation.ASYNC_TRAIT:
-        return Representation.TRAIT, False, TraitAbi.VAL_OR_PTR, None
+        return (Representation.TRAIT, False,
+                (TraitAbi.OPT_VAL_OR_PTR if generic_opt_trait_type(t) is not None
+                 else TraitAbi.VAL_OR_PTR), None)
     assert result is ResultRepresentation.STORAGE, result
     # A declared view is held by value but points into storage elsewhere.
     view = return_representation(t) is Representation.VIEW
@@ -2014,7 +2043,7 @@ _LC_NOT_NAME_KEYED = (
     "head_holder_count", "head_holders",
     "bound_roots", "compound_decls",
     "root_place", "root_slot_count",
-    "analyzer", "func", "frame", "prescan", "render_type", "render_type_stored",
+    "analyzer", "func", "frame", "prescan", "render_type",
     "render_resolve", "render_concept", "record_name", "self_cpp",
     "self_is_pointer", "error_return_cpp",
     "resumable_leaf_mode", "placement",
@@ -2139,15 +2168,9 @@ class _LowerCtx:
     the live module, which `TpyType.to_cpp()` does not, so it -- not `to_cpp()` --
     is the correct source for an F1 borrow local's cpp_type. The default
     (`to_cpp`) is for analyzer-only callers (dump / standalone lowering) that
-    never hit a non-value local.
-
-    `render_type_stored` is the STORED-form sibling (`TypeResolver.
-    type_to_cpp_stored`): explicit template args on generic free-fn calls
-    spell through it (val_or_ref<T> for Ref types, PendingView resolution),
-    so any arm rendering that spelling must use this -- not `render_type` --
-    for those slots."""
+    never hit a non-value local."""
     __slots__ = ("analyzer", "func", "frame", "prescan", "render_type",
-                 "render_type_stored", "render_resolve", "tparam_bounds",
+                 "render_resolve", "tparam_bounds",
                  "forwarded_map",
                  "params", "in_nested_def", "capture_sites",
                  "self_receiver", "self_cpp", "self_is_pointer",
@@ -2175,7 +2198,6 @@ class _LowerCtx:
     def __init__(self, func: TpyFunction, analyzer, render_type,
                  self_receiver: str | None = None,
                  record_name: str | None = None,
-                 render_type_stored=None,
                  self_cpp: str = "this",
                  self_is_pointer: bool = True,
                  render_resolve=None,
@@ -2244,8 +2266,6 @@ class _LowerCtx:
         self.pre_decl_import_cpp: dict[str, tuple[int, str]] = {}
         self.top_level_line: int = 0
         self.render_type = render_type or (lambda t: t.to_cpp())
-        self.render_type_stored = (render_type_stored
-                                   or (lambda t: t.to_cpp_stored()))
         # `TypeResolver.resolve_type` (Pending view/container resolution) --
         # the nested-def lambda header spells params/returns through it
         # (`resolve_type(t).to_cpp_param(name)`).
@@ -2810,7 +2830,8 @@ class BindingSourceSite(NamedTuple):
 
 
 def binding_source_sites(body, *, all_binders: bool = False,
-                         unpack_targets: bool = False
+                         unpack_targets: bool = False,
+                         every_binder_kind: bool = False
                          ) -> 'Iterator[BindingSourceSite]':
     """Every binding source in a body, in source order: each initialized
     VarDecl, each assignment to a bare name and each walrus inside a
@@ -2818,7 +2839,9 @@ def binding_source_sites(body, *, all_binders: bool = False,
     too, its source the subject, and each `with ... as` target, its source
     the with item (the bound value is its `__enter__` result); with
     `unpack_targets`, each tuple-unpack target, its source the whole
-    tuple."""
+    tuple; with `every_binder_kind`, each `for` variable, its source the
+    iterable, each `except ... as` name, its source the handler, and each
+    nested def's name, its source the def."""
     for stmt in body:
         if isinstance(stmt, TpyVarDecl) and stmt.init is not None:
             yield BindingSourceSite(stmt.name, stmt.init, stmt, False, stmt)
@@ -2848,9 +2871,19 @@ def binding_source_sites(body, *, all_binders: bool = False,
                 if item.target is not None:
                     yield BindingSourceSite(item.target, item, stmt, False,
                                             item)
+        if every_binder_kind and isinstance(stmt, TpyForEach):
+            yield BindingSourceSite(stmt.var, stmt.iterable, stmt, False,
+                                    stmt)
+        if every_binder_kind and isinstance(stmt, TpyNestedDef):
+            yield BindingSourceSite(stmt.func.name, stmt, stmt, False, stmt)
+        if every_binder_kind and isinstance(stmt, TpyTry):
+            for h in stmt.handlers:
+                if h.binding is not None:
+                    yield BindingSourceSite(h.binding, h, stmt, False, stmt)
         for sub in stmt.sub_bodies():
             yield from binding_source_sites(sub, all_binders=all_binders,
-                                            unpack_targets=unpack_targets)
+                                            unpack_targets=unpack_targets,
+                                            every_binder_kind=every_binder_kind)
 
 
 @dataclass

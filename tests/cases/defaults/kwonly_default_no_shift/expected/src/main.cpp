@@ -140,9 +140,9 @@ int64_t neg(int64_t v) {
 //     print("builtin-min-key", m)
 void builtin_keywords() {
     std::vector<int64_t> xs = {3, 1, 2};
-    int64_t r = ::tpyapp::main::outer_seq__list_int64(::tpy::builtin_sorted<int64_t>(xs, true));
+    int64_t r = ::tpyapp::main::outer_seq__list_int64(::tpy::builtin_sorted<::tpy::storage_t<int64_t>>(xs, true));
     std::cout << "builtin-reverse" << " " << r << "\n" << ::tpy::check_signals;
-    int64_t k = ::tpyapp::main::outer_seq__list_int64(::tpy::builtin_sorted_key<int64_t>(std::move(xs), neg));
+    int64_t k = ::tpyapp::main::outer_seq__list_int64(::tpy::builtin_sorted_key<::tpy::storage_t<int64_t>>(std::move(xs), neg));
     std::cout << "builtin-key" << " " << k << "\n" << ::tpy::check_signals;
     int64_t m = ::tpyapp::main::outer__int64(::tpy::min_key(4, 7, neg));
     std::cout << "builtin-min-key" << " " << m << "\n" << ::tpy::check_signals;

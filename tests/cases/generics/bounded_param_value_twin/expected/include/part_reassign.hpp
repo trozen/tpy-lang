@@ -26,15 +26,15 @@ template <typename T>
 __gen_gen_reassign<T> gen_reassign(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y);
 // def or_default[T: ValueType](x: T | None, d: T) -> T:
 template<::tpy::ValueType T>
-::tpy::storage_t<T> or_default(::tpy::opt_param_t<T> x, ::tpy::param_val_or_ref_t<T> d);
+::tpy::storage_t<T> or_default(::tpy::opt_val_or_ptr_t<T> x, ::tpy::param_val_or_ref_t<T> d);
 // def take[T: ValueType](x: T | None, y: T | None) -> T | None:
 template<::tpy::ValueType T>
-std::optional<::tpy::storage_t<T>> take(::tpy::opt_param_t<T> x, ::tpy::opt_param_t<T> y);
+::tpy::opt_val_or_ptr_t<T> take(::tpy::opt_val_or_ptr_t<T> x, ::tpy::opt_val_or_ptr_t<T> y);
 // def or_default_bytes(x: bytes | None, d: bytes) -> bytes:
 ::tpy::Bytes or_default_bytes(std::optional<::tpy::BytesView> __param_x, ::tpy::BytesView d);
 // def clear[T: ValueType](x: T | None, flag: bool) -> T | None:
 template<::tpy::ValueType T>
-std::optional<::tpy::storage_t<T>> clear(::tpy::opt_param_t<T> x, bool flag);
+::tpy::opt_val_or_ptr_t<T> clear(::tpy::opt_val_or_ptr_t<T> x, bool flag);
 // def take_other(x: bytes | None, y: bytes | None) -> bytes | None:
 std::optional<::tpy::Bytes> take_other(std::optional<::tpy::BytesView> __param_x, std::optional<::tpy::BytesView> __param_y);
 // def main() -> None:
@@ -66,7 +66,7 @@ struct Clr {
     Clr();
 
     // def clear(self, x: T | None) -> T | None:
-    std::optional<::tpy::storage_t<T>> clear(::tpy::opt_cparam_t<T> x) const;
+    ::tpy::opt_val_or_ptr_t<T> clear(::tpy::opt_val_or_cptr_t<T> x) const;
     static constexpr std::string_view __tpy_class_name__ = "part_reassign.Clr";
 };
 
@@ -163,7 +163,7 @@ inline Clr<T>::Clr() {
 //     x = None  # tpyc: ok
 //     return x
 template<::tpy::ValueType T>
-inline std::optional<::tpy::storage_t<T>> Clr<T>::clear(::tpy::opt_cparam_t<T> x) const {
+inline ::tpy::opt_val_or_ptr_t<T> Clr<T>::clear(::tpy::opt_val_or_cptr_t<T> x) const {
     x = std::nullopt;
     return x;
 }
@@ -200,10 +200,11 @@ template<::tpy::ValueType T>
 //         x = d  # tpyc: ok
 //     return x
 template<::tpy::ValueType T>
-::tpy::storage_t<T> or_default(::tpy::opt_param_t<T> x, ::tpy::param_val_or_ref_t<T> d) {
+::tpy::storage_t<T> or_default(::tpy::opt_val_or_ptr_t<T> x, ::tpy::param_val_or_ref_t<T> d) {
     if ((!::tpy::opt_has_value(x))) {
         x = ::tpy::param_consume<T>(d);
     }
+    ::tpy::fresh_return<T>();
     return (*x);
 }
 // # one bounded `T | None` parameter into another, whole
@@ -212,7 +213,7 @@ template<::tpy::ValueType T>
 //         x = y  # tpyc: ok
 //     return x
 template<::tpy::ValueType T>
-std::optional<::tpy::storage_t<T>> take(::tpy::opt_param_t<T> x, ::tpy::opt_param_t<T> y) {
+::tpy::opt_val_or_ptr_t<T> take(::tpy::opt_val_or_ptr_t<T> x, ::tpy::opt_val_or_ptr_t<T> y) {
     if ((::tpy::opt_has_value(y))) {
         x = y;
     }
@@ -224,7 +225,7 @@ std::optional<::tpy::storage_t<T>> take(::tpy::opt_param_t<T> x, ::tpy::opt_para
 //         x = None  # tpyc: ok
 //     return x
 template<::tpy::ValueType T>
-std::optional<::tpy::storage_t<T>> clear(::tpy::opt_param_t<T> x, bool flag) {
+::tpy::opt_val_or_ptr_t<T> clear(::tpy::opt_val_or_ptr_t<T> x, bool flag) {
     if (flag) {
         x = std::nullopt;
     }

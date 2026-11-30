@@ -582,7 +582,7 @@ struct __genexpr_count_5_frame : public ::tpy::next_iter_mixin<__genexpr_count_5
     ::tpy::frame_state __state;
     const std::vector<::tpy::storage_t<T>>& __src;
     using __for_src_0_t = decltype((__src));
-    ::tpy::begin_elem_t<__for_src_0_t>* v = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* v = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -629,7 +629,7 @@ struct __genexpr_first_big_12_frame : public ::tpy::next_iter_mixin<__genexpr_fi
     const std::vector<::tpy::storage_t<T>>& __src;
     F_lim lim;
     using __for_src_0_t = decltype((__src));
-    ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 

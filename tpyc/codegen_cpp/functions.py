@@ -1549,10 +1549,8 @@ class FunctionGenerator:
             return
         var_type = self._resolve_global_type(stmt)
         cpp_type = self._global_cpp_type(var_type, stmt)
-        # Global-slot storage is a value-vs-pointer-storage question: a
-        # force_pointer_repr Optional is T* at a boundary but a value-stored
-        # std::optional<T> in a global, so this asks the storage predicate, not
-        # a boundary-form one.
+        # Global-slot storage is a value-vs-pointer-storage question, so this
+        # asks the storage predicate, not a boundary-form one.
         is_value = var_type.is_value_type() or var_type.needs_wrapper()
         if global_tuple_layout(var_type) is TupleGlobalLayout.PTR_SLOTS:
             # A tuple of pointer slots, null until module init binds it; a
@@ -1602,7 +1600,6 @@ class FunctionGenerator:
         init = lower_constant(
             stmt.init, var_type, self.ctx.analyzer, const_scope=scope,
             render_type=self.types.type_to_cpp,
-            render_type_stored=self.types.type_to_cpp_stored,
             render_resolve=self.types.resolve_type)
         if init is None:
             reject_attempt("final_global",

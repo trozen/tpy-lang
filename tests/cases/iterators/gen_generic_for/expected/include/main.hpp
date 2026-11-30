@@ -24,7 +24,7 @@ struct __gen_doubled : public ::tpy::next_iter_mixin<__gen_doubled<T>, ::tpy::yi
     ::tpy::frame_state __state;
     std::vector<::tpy::storage_t<T>>& xs;
     using __for_src_0_t = decltype((xs));
-    ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 

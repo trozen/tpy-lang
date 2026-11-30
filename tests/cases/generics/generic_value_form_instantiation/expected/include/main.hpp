@@ -83,7 +83,7 @@ struct Cell {
     ::tpy::val_or_ref_t<T> get();
 
     // def find(self, v: T) -> T | None:
-    ::tpy::storage_t<T>* find(::tpy::param_val_or_ref_t<T> v);
+    ::tpy::opt_val_or_ptr_t<T> find(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
@@ -259,11 +259,11 @@ inline ::tpy::val_or_ref_t<T> Cell<T>::get() {
 //         return self.v
 //     return None
 template<typename T>
-inline ::tpy::storage_t<T>* Cell<T>::find(::tpy::param_val_or_ref_t<T> v) {
+inline ::tpy::opt_val_or_ptr_t<T> Cell<T>::find(::tpy::param_val_or_ref_t<T> v) {
     if (::tpy::eq(this->v, v)) {
-        return &(this->v);
+        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(this->v);
     }
-    return nullptr;
+    return ::tpy::opt_val_or_ptr_t<T>{};
 }
 
 // def echo[T](v: T) -> T:

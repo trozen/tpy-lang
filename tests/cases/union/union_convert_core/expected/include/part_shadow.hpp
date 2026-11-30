@@ -70,7 +70,7 @@ void main();
 
 template<typename T>
 struct GTree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<GTree<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<GTree<::tpy::class_arg_t<T>>>>;
     variant_type value;
 
     GTree() requires std::default_initializable<variant_type> = default;

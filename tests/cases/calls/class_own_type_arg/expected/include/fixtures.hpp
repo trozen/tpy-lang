@@ -140,7 +140,7 @@ struct __gen_Box___iter__ : public ::tpy::next_iter_mixin<__gen_Box___iter__<T>,
     ::tpy::frame_state __state;
     Box<T>& __self;
     using __for_src_0_t = decltype((__self.items));
-    ::tpy::begin_elem_t<__for_src_0_t>* it = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* it = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 

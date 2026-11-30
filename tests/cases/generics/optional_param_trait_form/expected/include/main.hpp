@@ -6,7 +6,9 @@
 #include "tpystd/typing/_typing.hpp"
 #include "tpystd/coro.hpp"
 #include "tpystd/asyncio.hpp"
+#include "part_copy.hpp"
 #include "part_frame.hpp"
+#include "part_fresh_arg.hpp"
 #include "part_qualified.hpp"
 #include "part_ro_positions.hpp"
 #include "part_send_positions.hpp"
@@ -33,12 +35,12 @@ struct __coro_amain;
 
 // def probe_gen[T](val: T | None) -> bool:
 template<typename T>
-bool probe_gen(::tpy::opt_cparam_t<T> val);
+bool probe_gen(::tpy::opt_val_or_cptr_t<T> val);
 // def probe_twin(val: int32 | None) -> bool:
 bool probe_twin(std::optional<int32_t> val);
 // def first_or[T](val: T | None, fallback: T) -> T:
 template<typename T>
-::tpy::val_or_ref_t<T> first_or(::tpy::opt_param_t<T> val, ::tpy::param_val_or_ref_t<T> fallback);
+::tpy::val_or_ref_t<T> first_or(::tpy::opt_val_or_ptr_t<T> val, ::tpy::param_val_or_ref_t<T> fallback);
 // def first_or_twin(val: Cell | None, fallback: Cell) -> Cell:
 Cell& first_or_twin(Cell* val, Cell& fallback);
 // def mk() -> int32:
@@ -53,7 +55,7 @@ std::expected<bool, Stop> er_gen(int32_t n);
 std::expected<bool, Stop> er_twin(int32_t n);
 // async def probe_async[T](val: T | None) -> bool:  # tpyc: frame_send(no)
 template <typename T>
-__coro_probe_async<T> probe_async(::tpy::opt_param_t<T> val);
+__coro_probe_async<T> probe_async(::tpy::opt_val_or_ptr_t<T> val);
 // async def probe_async_twin(val: int32 | None) -> bool:
 __coro_probe_async_twin probe_async_twin(std::optional<int32_t> val);
 // async def probe_pinned_twin(val: Pinned | None) -> bool:
@@ -137,10 +139,10 @@ struct Container {
 
     // def __init__(self, val: T | None) -> None:
     Container() = default;
-    explicit Container(::tpy::opt_cparam_t<T> val);
+    explicit Container(::tpy::opt_val_or_cptr_t<T> val);
 
     // def probe(self, val: T | None) -> bool:
-    bool probe(::tpy::opt_cparam_t<T> val) const;
+    bool probe(::tpy::opt_val_or_cptr_t<T> val) const;
 
     // def held(self) -> bool:
     bool held() const;
@@ -199,14 +201,14 @@ template <typename T>
 struct __coro_probe_async {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::opt_param_t<T> val;
+    ::tpy::opt_val_or_ptr_t<T> val;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_probe_async(::tpy::opt_param_t<T> val_)
+    __coro_probe_async(::tpy::opt_val_or_ptr_t<T> val_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           val(val_) {}
@@ -239,7 +241,7 @@ template <typename T>
 
 // async def probe_async[T](val: T | None) -> bool:  # tpyc: frame_send(no)
 template <typename T>
-__coro_probe_async<T> probe_async(::tpy::opt_param_t<T> val) {
+__coro_probe_async<T> probe_async(::tpy::opt_val_or_ptr_t<T> val) {
     return __coro_probe_async<T>(val);
 }
 
@@ -425,13 +427,13 @@ inline bool CellBox::held() const {
 //     # copy at a reference T -- warned, and identically for the twin below.
 //     self._val = val  # tpyc: warning(/may copy T \| None into field/)
 template<typename T>
-inline Container<T>::Container(::tpy::opt_cparam_t<T> val) : _val(::tpy::to_opt_storage<std::optional<::tpy::storage_t<T>>>(val)) {}
+inline Container<T>::Container(::tpy::opt_val_or_cptr_t<T> val) : _val(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(val)) {}
 
 // def probe(self, val: T | None) -> bool:
 //     # method position: the method mutates nothing, so the const spelling.
 //     return val is not None  # tpyc: ok
 template<typename T>
-inline bool Container<T>::probe(::tpy::opt_cparam_t<T> val) const {
+inline bool Container<T>::probe(::tpy::opt_val_or_cptr_t<T> val) const {
     return (::tpy::opt_has_value(val));
 }
 
@@ -446,7 +448,7 @@ inline bool Container<T>::held() const {
 //     # free function, the subject slot: the None test reads either form.
 //     return val is not None  # tpyc: ok
 template<typename T>
-bool probe_gen(::tpy::opt_cparam_t<T> val) {
+bool probe_gen(::tpy::opt_val_or_cptr_t<T> val) {
     return (::tpy::opt_has_value(val));
 }
 // def first_or[T](val: T | None, fallback: T) -> T:
@@ -456,7 +458,7 @@ bool probe_gen(::tpy::opt_cparam_t<T> val) {
 //         return fallback
 //     return val  # tpyc: ok
 template<typename T>
-::tpy::val_or_ref_t<T> first_or(::tpy::opt_param_t<T> val, ::tpy::param_val_or_ref_t<T> fallback) {
+::tpy::val_or_ref_t<T> first_or(::tpy::opt_val_or_ptr_t<T> val, ::tpy::param_val_or_ref_t<T> fallback) {
     if ((!::tpy::opt_has_value(val))) {
         return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(fallback));
     }

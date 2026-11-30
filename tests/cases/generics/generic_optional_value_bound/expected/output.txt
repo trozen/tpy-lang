@@ -1,3 +1,9 @@
 got: 42
 cleared: ok
 bool: True
+walrus_param True False True
+walrus_fresh True True
+sync_local (False, True) (False, True)
+frame_local [False, True] [False, False]
+decl_only False True False
+across_await False True False True False True

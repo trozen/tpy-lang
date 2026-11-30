@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def make[T, U: T, V: U](value: Own[V]) -> Own[Holder[T]]:
 template<typename T, typename U, typename V>
-Holder<T> make(::tpy::own_param_t<V> value);
+Holder<::tpy::class_arg_t<T>> make(::tpy::own_param_t<V> value);
 // def main() -> None:
 void main();
 
@@ -112,8 +112,8 @@ inline ::tpy::val_or_ref_t<T> Holder<T>::get() const {
 // def make[T, U: T, V: U](value: Own[V]) -> Own[Holder[T]]:
 //     return Holder[T](unsafe_take(value))
 template<typename T, typename U, typename V>
-Holder<T> make(::tpy::own_param_t<V> value) {
-    return Holder<T>(::tpy::heap_take(std::move(value)));
+Holder<::tpy::class_arg_t<T>> make(::tpy::own_param_t<V> value) {
+    return Holder<::tpy::class_arg_t<T>>(::tpy::heap_take(std::move(value)));
 }
 
 void __tpy_init();

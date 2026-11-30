@@ -56,10 +56,10 @@ def gen_send[T](x: Send[T]) -> Iterator[T]:  # tpyc: frame_send(no)
 
 
 def opt[T](x: T) -> T | None:
-    # the pointer-form result aliases the caller's object at a class; at a
-    # by-value instantiation it would point at the callee's copy, a filed
-    # dangle (BUGS.md#generic-optional-return-committed-to-pointer), so only
-    # the class is instantiated here
+    # the result aliases the caller's object at a class; a by-value
+    # instantiation takes the value Optional, a copy, as the twin does
+    # (generics/generic_optional_result_twin_form), so the class is the
+    # instantiation this section aliases through
     return x
 
 

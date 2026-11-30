@@ -23,10 +23,10 @@ template<typename T>
 std::tuple<::tpy::val_or_ptr_t<T>, int32_t> pair(::tpy::param_val_or_ref_t<T> n);
 // def base_of[T](h: Holder[T]) -> Base:
 template<typename T>
-::tpyapp::fixtures::Base& base_of(Holder<T>& h);
+::tpyapp::fixtures::Base& base_of(Holder<::tpy::class_arg_t<T>>& h);
 // def opt_first[T](a: T, b: T) -> T | None:
 template<typename T>
-::tpy::storage_t<T>* opt_first(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+::tpy::opt_val_or_ptr_t<T> opt_first(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
 // def keep_pair(b: Base) -> tuple[Base, int32]:
 std::tuple<::tpyapp::fixtures::Base*, int32_t> keep_pair(::tpyapp::fixtures::Base& b);
 // def main() -> None:
@@ -171,14 +171,14 @@ std::tuple<::tpy::val_or_ptr_t<T>, int32_t> pair(::tpy::param_val_or_ref_t<T> n)
 // def base_of[T](h: Holder[T]) -> Base:
 //     return h.c  # tpyc: warning(/upcast narrows 'Child' to 'Base'/)
 template<typename T>
-::tpyapp::fixtures::Base& base_of(Holder<T>& h) {
+::tpyapp::fixtures::Base& base_of(Holder<::tpy::class_arg_t<T>>& h) {
     return h.c;
 }
 // def opt_first[T](a: T, b: T) -> T | None:
 //     return a
 template<typename T>
-::tpy::storage_t<T>* opt_first(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return &(a);
+::tpy::opt_val_or_ptr_t<T> opt_first(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
+    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_handoff<T>(a));
 }
 
 void __tpy_init();

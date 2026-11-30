@@ -51,7 +51,7 @@ void main() {
             __ctx_1.__exit__({}, nullptr, {});
         }
     }
-    std::vector<std::string> names = ::tpy::builtin_sorted<std::string>(({
+    std::vector<std::string> names = ::tpy::builtin_sorted<::tpy::storage_t<std::string>>(({
         std::vector<std::string> __result;
         auto __obj_1 = ::tpystd::os::listdir(tmp);
         __result.reserve(static_cast<std::size_t>(__obj_1.size()));

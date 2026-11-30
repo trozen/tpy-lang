@@ -10,6 +10,8 @@ from enum import Enum, auto
 from typing import TextIO, TYPE_CHECKING
 
 from ..typesys import (
+    generic_opt_trait_cpp, readonly_access, type_arg_cpp, ArgPos,
+    template_args_cpp,
     TpyType, NominalType, OwnType, TypeParamRef, TypeParamKind, ReadonlyType, VoidType, SelfType,
     MethodSignature, is_protocol_type,
     unwrap_readonly, unwrap_ref_type, shadowed_local_cpp_name,
@@ -23,7 +25,8 @@ from .context import (
     INDENT, DUNDER_TO_BINARY_OP, DUNDER_TO_REVERSE_BINARY_OP, CodeGenError,
     escape_cpp_name, qualified_cpp_name, expand_cpp_template, forward_param,
 )
-from ..type_def_registry import is_str_type, protocol_info_of, is_subtype
+from ..type_def_registry import (
+    is_str_type, protocol_info_of, is_subtype, type_def_of)
 from ..sema.protocols import Vtable, protocol_is_const
 from ..emitted_members import (
     EmittedMember, MemberKind, MemberSignature, ProtocolParamInfo,
@@ -121,6 +124,15 @@ def _qualify_protocol_via_qname(protocol: NominalType, analyzer) -> str | None:
     return qualified_cpp_name(source_module, original_name)
 
 
+def _protocol_args_cpp(protocol: NominalType) -> str:
+    """A `@dynamic` protocol's type arguments, by its TypeDef's facts: an
+    `Own[X]` is not part of a protocol's identity (`own_arg_is_identity`),
+    so `Bag[Own[R]]` is `Bag<R>` and `Maker[Own[Shape]]` holds the owned
+    `std::unique_ptr<Shape>`."""
+    return template_args_cpp(protocol.name, type_def_of(protocol),
+                             protocol.type_args, lambda a: a.to_cpp_tag())
+
+
 def dynamic_base_name(protocol: NominalType, analyzer) -> str:
     """The (possibly qualified) C++ base class name for a @dynamic protocol.
 
@@ -139,7 +151,7 @@ def dynamic_base_name(protocol: NominalType, analyzer) -> str:
     if protocol_info and protocol_info.cpp_concept:
         base = protocol_info.cpp_concept
         if protocol.type_args:
-            args_cpp = ", ".join(t.to_cpp_tag() for t in protocol.type_args)
+            args_cpp = _protocol_args_cpp(protocol)
             return f"{base}<{args_cpp}>"
         return base
     name = protocol.name
@@ -156,7 +168,7 @@ def dynamic_base_name(protocol: NominalType, analyzer) -> str:
                 or shadowed_local_cpp_name(protocol._module_qname)
                 or name)
     if protocol.type_args:
-        args_cpp = ", ".join(t.to_cpp_tag() for t in protocol.type_args)
+        args_cpp = _protocol_args_cpp(protocol)
         return f"{base}<{args_cpp}>"
     return base
 
@@ -287,8 +299,10 @@ def signature_return_cpp(return_type: TpyType, analyzer, *,
     # -- use val_or_ref<T> which stores by pointer. A const / readonly
     # return keeps the const through the stored pointer
     # (val_or_ref<const T>), mirroring the @dynamic-protocol branch above.
-    inner = unwrap_ref_type(unwrap_readonly(return_type)).to_cpp()
+    inner_type = unwrap_ref_type(unwrap_readonly(return_type))
+    inner = inner_type.to_cpp()
     if slot is ReturnSlot.EXPECTED_BORROW:
+        inner = type_arg_cpp(inner_type, ArgPos.BORROW, lambda t: t.to_cpp())
         if const or isinstance(unwrap_ref_type(return_type), ReadonlyType):
             inner = f"::tpy::val_or_ref<const {inner}>"
         else:
@@ -853,7 +867,13 @@ class ProtocolGenerator:
             # Generate requirement for each method.
             # SelfType.to_cpp() spells the checked type, so Self needs no substitution.
             # Protocol type params (e.g., T in Container[T]) are mapped to _T0, _T1, etc.
-            ret_cpp = concept_type_cpp(method_sig.return_type)
+            # A generic `T | None` method result is the trait form its
+            # method returns, const where the result is readonly; a field
+            # keeps its storage form.
+            resolved_ret = subst_type(method_sig.return_type)
+            ret_cpp = (generic_opt_trait_cpp(resolved_ret,
+                                             readonly_access(resolved_ret))
+                       or concept_type_cpp(method_sig.return_type))
             # Skip return type check when the C++ return doesn't match the
             # protocol signature: protocol returns (Iterator[T] -- can't
             # convertible_to a concept), __next__ (C++ returns

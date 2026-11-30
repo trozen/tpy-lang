@@ -1,7 +1,7 @@
-# Generic Optional codegen: a `T | None` PARAMETER takes its form per
-# instantiation (the runtime's opt_param_t trait), while a `T | None` RETURN is
-# still committed to T* so it can alias the stored field. The concrete twin
-# (int32 | None) is std::optional either way.
+# Generic Optional codegen: a `T | None` parameter and result take their form
+# per instantiation (the runtime's opt_val_or_ptr_t trait): std::optional at a
+# value T, as the concrete twin (int32 | None) is, and a pointer at a
+# reference T.
 from typing import Optional
 from tpy import int32
 

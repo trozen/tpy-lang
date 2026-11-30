@@ -5,7 +5,9 @@ from typing import Iterator
 
 from tpy import int32, ReturnException, error_return, nocopy
 
+import part_copy
 import part_frame
+import part_fresh_arg
 import part_qualified
 import part_ro_positions
 import part_send_positions
@@ -232,6 +234,8 @@ def main() -> None:
     part_store.main()
     part_send_positions.main()
     part_ro_positions.main()
+    part_copy.main()
+    part_fresh_arg.main()
 
 
 main()

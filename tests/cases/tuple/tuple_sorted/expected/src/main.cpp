@@ -24,7 +24,7 @@ namespace tpyapp::main {
 //         print(p, s)
 void main() {
     std::vector<std::tuple<int32_t, std::string>> pairs = {std::tuple<int32_t, std::string>{3, "c"}, std::tuple<int32_t, std::string>{1, "a"}, std::tuple<int32_t, std::string>{2, "b"}, std::tuple<int32_t, std::string>{1, "b"}};
-    auto __obj_0 = ::tpy::builtin_sorted<std::tuple<int32_t, std::string>>(pairs);
+    auto __obj_0 = ::tpy::builtin_sorted<::tpy::storage_t<std::tuple<int32_t, std::string>>>(pairs);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {

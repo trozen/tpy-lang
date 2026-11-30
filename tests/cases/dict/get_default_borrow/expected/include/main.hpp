@@ -6,111 +6,76 @@
 #include "tpystd/typing/_typing.hpp"
 #include "tpystd/coro.hpp"
 #include "tpystd/asyncio.hpp"
-#include "tpystd/asyncio/_executor/_executor.hpp"
+#include "fixtures.hpp"
+#include "part_frames.hpp"
+#include "part_fresh_positions.hpp"
+#include "part_fresh_scope.hpp"
+#include "part_generic.hpp"
 #include "part_generic_branch.hpp"
+#include "part_generic_fresh.hpp"
+#include "part_owned.hpp"
 
 namespace tpyapp::main {
 
-struct P;
+using ::tpyapp::part_owned::bound_then_stored;
+using ::tpyapp::part_frames::co;
+using ::tpyapp::part_frames::gen;
+using ::tpyapp::part_generic::generic_opt_use;
+using ::tpyapp::part_generic::generic_use;
+using ::tpyapp::part_owned::owned_elements;
+using ::tpyapp::part_owned::owned_empty;
+using ::tpyapp::part_frames::owned_empty_gen;
+using ::tpyapp::part_frames::owned_gen;
+using ::tpyapp::part_owned::owned_list_values;
+using ::tpyapp::part_owned::owned_optional;
+using ::tpyapp::part_owned::owned_set;
+using ::tpyapp::part_owned::reseated_tuple;
+using ::tpyapp::part_frames::ro_co;
+using ::tpyapp::part_owned::ro_copy;
+using ::tpyapp::part_frames::ro_gen;
+
+using ::tpyapp::fixtures::P;
+using ::tpyapp::fixtures::Q;
+using ::tpyapp::fixtures::W;
+
 struct H;
-struct Q;
 struct Holder;
 struct C;
 struct R;
-struct K;
-struct W;
 struct N;
 
-} // namespace tpyapp::main
-
-template<> struct std::hash<::tpyapp::main::K> {
-    size_t operator()(const ::tpyapp::main::K& val) const noexcept;
-};
-
-namespace tpyapp::main {
-
 inline constexpr std::string_view __name__ = "__main__";
-
-struct __gen_gen;
-struct __coro_co;
-struct __gen_ro_gen;
-struct __coro_ro_co;
-struct __gen_owned_empty_gen;
-struct __gen_owned_gen;
 
 // def hit_miss() -> None:
 void hit_miss();
 // def ro(d: readonly[dict[str, P]], fb: P) -> int32:
-int32_t ro(const ::tpy::ordered_map<std::string, P>& d, const P& fb);
+int32_t ro(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, const ::tpyapp::fixtures::P& fb);
 // def temp_default() -> None:
 void temp_default();
-// def gen(d: dict[str, P], fb: P) -> Iterator[int32]:
-__gen_gen gen(::tpy::ordered_map<std::string, P>& d, P& fb);
-// async def co(d: dict[str, P], fb: P) -> int32:
-__coro_co co(::tpy::ordered_map<std::string, P>& d, P& fb);
 // def comp(d: dict[str, P], fb: P) -> None:
-void comp(::tpy::ordered_map<std::string, P>& d, P& fb);
+void comp(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb);
 // def branches(d: dict[str, P], fb: P, c: bool) -> None:
-void branches(::tpy::ordered_map<std::string, P>& d, P& fb, bool c);
+void branches(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb, bool c);
 // def explicit_copy(d: dict[str, P], fb: P) -> None:
-void explicit_copy(::tpy::ordered_map<std::string, P>& d, P& fb);
+void explicit_copy(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb);
 // def derived_default(d: dict[str, P]) -> None:
-void derived_default(::tpy::ordered_map<std::string, P>& d);
+void derived_default(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d);
 // def ret(d: dict[str, P], k: str, dflt: P) -> P:
-P& ret(::tpy::ordered_map<std::string, P>& d, std::string_view k, P& dflt);
+::tpyapp::fixtures::P& ret(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, std::string_view k, ::tpyapp::fixtures::P& dflt);
 // def field_store(d: dict[str, P], fb: P) -> None:
-void field_store(::tpy::ordered_map<std::string, P>& d, P& fb);
+void field_store(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb);
 // def list_values() -> None:
 void list_values();
-// def generic[K, V](d: dict[K, V], k: K, dflt: V) -> Own[V]:
-template<typename K, typename V>
-::tpy::own_return_t<V> generic(const ::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>& d, ::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> dflt);
-// def generic_use(d: dict[str, P], fb: P) -> None:
-void generic_use(const ::tpy::ordered_map<std::string, P>& d, P& fb);
-// def generic_opt[V](d: dict[str, V | None], k: str, fk: str,
-//                    read: Callable[[V], int32]) -> int32:
-template<typename V>
-int32_t generic_opt(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read);
-// def read_int(v: int32) -> int32:
-int32_t read_int(int32_t v);
-// def read_p(p: P) -> int32:
-int32_t read_p(const P& p);
-// def generic_opt_use() -> None:
-void generic_opt_use();
 // def values() -> None:
 void values();
 // def walrus(d: dict[str, P], fb: P) -> None:
-void walrus(::tpy::ordered_map<std::string, P>& d, P& fb);
+void walrus(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb);
 // def try_hit(d: dict[str, P], fb: P) -> None:
-void try_hit(::tpy::ordered_map<std::string, P>& d, P& fb);
+void try_hit(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb);
 // def ro_branches(d: readonly[dict[str, P]], fb: P, c: bool) -> int32:
-int32_t ro_branches(const ::tpy::ordered_map<std::string, P>& d, const P& fb, bool c);
-// def ro_gen(d: readonly[dict[str, P]], fb: P) -> Iterator[int32]:
-__gen_ro_gen ro_gen(const ::tpy::ordered_map<std::string, P>& d, const P& fb);
-// async def ro_co(d: readonly[dict[str, P]], fb: P) -> int32:
-__coro_ro_co ro_co(const ::tpy::ordered_map<std::string, P>& d, const P& fb);
+int32_t ro_branches(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, const ::tpyapp::fixtures::P& fb, bool c);
 // def field_hop(d: dict[str, R], fb: R) -> None:
 void field_hop(::tpy::ordered_map<std::string, R>& d, R& fb);
-// def owned_elements(d: dict[str, P], fb: P) -> None:
-void owned_elements(::tpy::ordered_map<std::string, P>& d, P& fb);
-// def owned_list_values() -> None:
-void owned_list_values();
-// def owned_optional(d: dict[str, P], fb: P) -> None:
-void owned_optional(::tpy::ordered_map<std::string, P>& d, P& fb);
-// def reseated_tuple(d: dict[str, P], fb: P) -> None:
-void reseated_tuple(::tpy::ordered_map<std::string, P>& d, P& fb);
-// def owned_set() -> None:
-void owned_set();
-// def owned_empty(d: dict[str, P], fb: P, wd: dict[str, W]) -> None:
-void owned_empty(::tpy::ordered_map<std::string, P>& d, P& fb, ::tpy::ordered_map<std::string, W>& wd);
-// def bound_then_stored(d: dict[str, P]) -> None:
-void bound_then_stored(::tpy::ordered_map<std::string, P>& d);
-// def owned_empty_gen(wd: dict[str, W]) -> Iterator[int32]:
-__gen_owned_empty_gen owned_empty_gen(::tpy::ordered_map<std::string, W>& wd);
-// def owned_gen(d: dict[str, P], fb: P) -> Iterator[int32]:
-__gen_owned_gen owned_gen(::tpy::ordered_map<std::string, P>& d, P& fb);
-// def ro_copy(d: readonly[dict[str, P]], a: readonly[P]) -> None:
-void ro_copy(const ::tpy::ordered_map<std::string, P>& d, const P& a);
 // def main() -> None:
 void main();
 // def logged(log: list[str]) -> int32:
@@ -118,28 +83,12 @@ int32_t logged(std::vector<std::string>& log);
 // def default_in_place() -> None:
 void default_in_place();
 
-// class P:
-struct P {
-    // self.n = n
-    int32_t n;
-
-    // def __init__(self, n: int32) -> None:
-    P() = default;
-    explicit P(int32_t n);
-    static constexpr std::string_view __tpy_class_name__ = "__main__.P";
-};
-
-inline std::ostream& operator<<(std::ostream& os, const P& obj) {
-    ::tpy::print_object_default(os, P::__tpy_class_name__, obj);
-    return os;
-}
-
 // class H:
 struct H {
     // d: dict[str, P]
-    ::tpy::ordered_map<std::string, P> d;
+    ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P> d;
     // fb: P
-    P fb;
+    ::tpyapp::fixtures::P fb;
 
     // def __init__(self) -> None:
     H();
@@ -157,11 +106,11 @@ inline std::ostream& operator<<(std::ostream& os, const H& obj) {
 // class Holder:
 struct Holder {
     // self.p = p  # tpyc: warning(/copies P into field/)
-    P p;
+    ::tpyapp::fixtures::P p;
 
     // def __init__(self, p: P) -> None:
     Holder() = default;
-    explicit Holder(const P& p);
+    explicit Holder(const ::tpyapp::fixtures::P& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -202,58 +151,6 @@ inline std::ostream& operator<<(std::ostream& os, const R& obj) {
     return os;
 }
 
-// class K:
-struct K {
-    // self.n = n
-    int32_t n;
-
-    // def __init__(self, n: int32) -> None:
-    K() = default;
-    explicit K(int32_t n);
-
-    // def __hash__(self) -> int:
-    ::tpy::BigInt __hash__() const;
-
-    // def __eq__(self, o: "K") -> bool:
-    bool __eq__(const K& o) const;
-
-    friend bool operator==(const K& lhs, const K& o) {
-        return lhs.__eq__(o);
-    }
-    static constexpr std::string_view __tpy_class_name__ = "__main__.K";
-};
-
-inline std::ostream& operator<<(std::ostream& os, const K& obj) {
-    ::tpy::print_object_default(os, K::__tpy_class_name__, obj);
-    return os;
-}
-} // namespace tpyapp::main
-
-inline size_t std::hash<::tpyapp::main::K>::operator()(const ::tpyapp::main::K& val) const noexcept {
-    return static_cast<size_t>(::tpy::__hash__(val));
-}
-
-namespace tpyapp::main {
-
-
-// class W:
-struct W {
-    // n: int32
-    int32_t n;
-    // pad: list[int32]
-    std::vector<int32_t> pad;
-
-    // def __init__(self, n: int32) -> None:
-    W() = default;
-    explicit W(int32_t n);
-    static constexpr std::string_view __tpy_class_name__ = "__main__.W";
-};
-
-inline std::ostream& operator<<(std::ostream& os, const W& obj) {
-    ::tpy::print_object_default(os, W::__tpy_class_name__, obj);
-    return os;
-}
-
 // @nocopy
 // class N:
 struct N {
@@ -276,219 +173,26 @@ inline std::ostream& operator<<(std::ostream& os, const N& obj) {
     return os;
 }
 
-// class Q(P):
-struct Q : P {
-
-    using P::P;
-    static constexpr std::string_view __tpy_class_name__ = "__main__.Q";
-};
-
-inline std::ostream& operator<<(std::ostream& os, const Q& obj) {
-    ::tpy::print_object_default(os, Q::__tpy_class_name__, obj);
-    return os;
-}
-
-// async def co(d: dict[str, P], fb: P) -> int32:
-struct __coro_co {
-    ::tpy::frame_state __state;
-    bool __cancel_pending;
-    ::tpy::ordered_map<std::string, P>& d;
-    P& fb;
-    P* v = nullptr;
-    P* w = nullptr;
-    P* u = nullptr;
-    std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
-    std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_1;
-
-    enum : int32_t {
-        S_INITIAL = 0,
-        S_RESUME_0 = 1,
-        S_RESUME_1 = 2,
-        S_JOIN_0 = 3,
-        S_JOIN_1 = 4,
-        S_DONE = 5,
-    };
-
-    __coro_co(::tpy::ordered_map<std::string, P>& d, P& fb)
-        : __state(S_INITIAL),
-          __cancel_pending(false),
-          d(d),
-          fb(fb) {}
-
-    ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
-    void cancel() { __cancel_pending = true; }
-
-    friend std::ostream& operator<<(std::ostream& os, const __coro_co&) {
-        return os << "<coroutine co>";
-    }
-};
-
-// async def ro_co(d: readonly[dict[str, P]], fb: P) -> int32:
-struct __coro_ro_co {
-    ::tpy::frame_state __state;
-    bool __cancel_pending;
-    const ::tpy::ordered_map<std::string, P>& d;
-    const P& fb;
-    const P* v = nullptr;
-    std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
-
-    enum : int32_t {
-        S_INITIAL = 0,
-        S_RESUME_0 = 1,
-        S_DONE = 2,
-    };
-
-    __coro_ro_co(const ::tpy::ordered_map<std::string, P>& d, const P& fb)
-        : __state(S_INITIAL),
-          __cancel_pending(false),
-          d(d),
-          fb(fb) {}
-
-    ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
-    void cancel() { __cancel_pending = true; }
-
-    friend std::ostream& operator<<(std::ostream& os, const __coro_ro_co&) {
-        return os << "<coroutine ro_co>";
-    }
-};
-
-// def gen(d: dict[str, P], fb: P) -> Iterator[int32]:
-struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
-    ::tpy::frame_state __state;
-    ::tpy::ordered_map<std::string, P>& d;
-    P& fb;
-    P* v = nullptr;
-    P* w = nullptr;
-    P* u = nullptr;
-
-    enum : int32_t {
-        S_INITIAL = 0,
-        S_RESUME_0 = 1,
-        S_RESUME_1 = 2,
-        S_DONE = 3,
-    };
-
-    __gen_gen(::tpy::ordered_map<std::string, P>& d, P& fb)
-        : __state(S_INITIAL),
-          d(d),
-          fb(fb) {}
-
-    std::expected<int32_t, ::tpy::StopIteration> __next__();
-    __gen_gen& __iter__() { return *this; }
-
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen&) {
-        return os << "<generator gen>";
-    }
-};
-
-// def ro_gen(d: readonly[dict[str, P]], fb: P) -> Iterator[int32]:
-struct __gen_ro_gen : public ::tpy::next_iter_mixin<__gen_ro_gen, int32_t> {
-    ::tpy::frame_state __state;
-    const ::tpy::ordered_map<std::string, P>& d;
-    const P& fb;
-    const P* v = nullptr;
-    const P* w = nullptr;
-    const P* r = nullptr;
-
-    enum : int32_t {
-        S_INITIAL = 0,
-        S_RESUME_0 = 1,
-        S_RESUME_1 = 2,
-        S_RESUME_2 = 3,
-        S_JOIN_0 = 4,
-        S_DONE = 5,
-    };
-
-    __gen_ro_gen(const ::tpy::ordered_map<std::string, P>& d, const P& fb)
-        : __state(S_INITIAL),
-          d(d),
-          fb(fb) {}
-
-    std::expected<int32_t, ::tpy::StopIteration> __next__();
-    __gen_ro_gen& __iter__() { return *this; }
-
-    friend std::ostream& operator<<(std::ostream& os, const __gen_ro_gen&) {
-        return os << "<generator ro_gen>";
-    }
-};
-
-// def owned_empty_gen(wd: dict[str, W]) -> Iterator[int32]:
-struct __gen_owned_empty_gen : public ::tpy::next_iter_mixin<__gen_owned_empty_gen, int32_t> {
-    ::tpy::frame_state __state;
-    ::tpy::ordered_map<std::string, W>& wd;
-    ::tpy::frame_slot<::tpy::ordered_map<std::string, W>> e;
-    ::tpy::frame_slot<std::array<W, 2>> junk;
-
-    enum : int32_t {
-        S_INITIAL = 0,
-        S_RESUME_0 = 1,
-        S_RESUME_1 = 2,
-        S_DONE = 3,
-    };
-
-    __gen_owned_empty_gen(::tpy::ordered_map<std::string, W>& wd)
-        : __state(S_INITIAL),
-          wd(wd) {}
-
-    std::expected<int32_t, ::tpy::StopIteration> __next__();
-    __gen_owned_empty_gen& __iter__() { return *this; }
-
-    friend std::ostream& operator<<(std::ostream& os, const __gen_owned_empty_gen&) {
-        return os << "<generator owned_empty_gen>";
-    }
-};
-
-// def owned_gen(d: dict[str, P], fb: P) -> Iterator[int32]:
-struct __gen_owned_gen : public ::tpy::next_iter_mixin<__gen_owned_gen, int32_t> {
-    ::tpy::frame_state __state;
-    ::tpy::ordered_map<std::string, P>& d;
-    P& fb;
-    ::tpy::frame_slot<std::vector<P>> xs;
-
-    enum : int32_t {
-        S_INITIAL = 0,
-        S_RESUME_0 = 1,
-        S_RESUME_1 = 2,
-        S_DONE = 3,
-    };
-
-    __gen_owned_gen(::tpy::ordered_map<std::string, P>& d, P& fb)
-        : __state(S_INITIAL),
-          d(d),
-          fb(fb) {}
-
-    std::expected<int32_t, ::tpy::StopIteration> __next__();
-    __gen_owned_gen& __iter__() { return *this; }
-
-    friend std::ostream& operator<<(std::ostream& os, const __gen_owned_gen&) {
-        return os << "<generator owned_gen>";
-    }
-};
-
-
-// def __init__(self, n: int32) -> None:
-//     self.n = n
-inline P::P(int32_t n) : n(n) {}
 
 // def __init__(self) -> None:
 //     self.d = {"k": P(3)}
 //     self.fb = P(7)
 inline H::H()
-    : d(::tpy::ordered_map<std::string, P>({{"k", P(3)}})),
-      fb(P(7)) {}
+    : d(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>({{"k", ::tpyapp::fixtures::P(3)}})),
+      fb(::tpyapp::fixtures::P(7)) {}
 
 // # method: the receiver's field lends
 // def bump(self) -> None:
 //     v = self.d.get("k", self.fb)  # tpyc: ok
 //     v.n += 1
 inline void H::bump() {
-    P& v = ::tpy::assert_lent(::tpy::dict_get_default(this->d, "k", this->fb));
+    ::tpyapp::fixtures::P& v = ::tpy::assert_lent(::tpy::dict_get_default(this->d, "k", this->fb));
     v.n = ::tpy::add_check<int32_t>(v.n, 1);
 }
 
 // def __init__(self, p: P) -> None:
 //     self.p = p  # tpyc: warning(/copies P into field/)
-inline Holder::Holder(const P& p) : p(p) {}
+inline Holder::Holder(const ::tpyapp::fixtures::P& p) : p(p) {}
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n
@@ -498,29 +202,6 @@ inline C::C(int32_t n) : n(n) {}
 //     self.c = C(n)
 inline R::R(int32_t n) : c(C(n)) {}
 
-// def __init__(self, n: int32) -> None:
-//     self.n = n
-inline K::K(int32_t n) : n(n) {}
-
-// def __hash__(self) -> int:
-//     return hash(self.n)
-inline ::tpy::BigInt K::__hash__() const {
-    return ::tpy::BigInt(::tpy::__hash__(this->n));
-}
-
-// def __eq__(self, o: "K") -> bool:
-//     return self.n == o.n
-inline bool K::__eq__(const K& o) const {
-    return (this->n == o.n);
-}
-
-// def __init__(self, n: int32) -> None:
-//     self.n = n
-//     self.pad = [n, n, n, n]
-inline W::W(int32_t n)
-    : n(n),
-      pad(std::vector<int32_t>{n, n, n, n}) {}
-
 // def __init__(self, n: int32, log: list[str]) -> None:
 //     log.append("mk " + str(n))
 //     self.n = n
@@ -528,49 +209,5 @@ inline N::N(int32_t n, std::vector<std::string>& log) {
     log.push_back((::tpy::str_concat("mk ", std::string(::tpy::__str__(n)))));
     this->n = n;
 }
-// # generic body: the result is a copy at every V (a value V as before; a
-// # class V copied, warned), so it returns as Own[V]; read only, since CPython
-// # would alias the stored value
-// def generic[K, V](d: dict[K, V], k: K, dflt: V) -> Own[V]:
-//     return d.get(k, dflt)  # tpyc: warning(/may copy V into owned storage/)
-template<typename K, typename V>
-::tpy::own_return_t<V> generic(const ::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>& d, ::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> dflt) {
-    return ::tpy::dict_get_default(d, ::tpy::param_pass_last<K>(k), ::tpy::param_pass_last<V>(dflt));
-}
-// # generic body over `V | None` values: the result is the by-value optional,
-// # a copy at every V (warned); read only, since CPython would alias it. The
-// # default is the stored entry under `fk`, which the call names by its
-// # `str` key rather than passing it as a `V | None` value.
-// def generic_opt[V](d: dict[str, V | None], k: str, fk: str,
-//                    read: Callable[[V], int32]) -> int32:
-//     dflt = d[fk]
-//     m = d.get("q", dflt)  # tpyc: warning(/may copy V \| None into local 'm'/)
-//     # reseated: the second by-value optional replaces the first
-//     m = d.get(k, dflt)  # tpyc: warning(/may copy V \| None into local 'm'/)
-//     # a `None` literal default is the empty optional
-//     w = d.get("zz", None)  # tpyc: warning(/may copy V \| None into local 'w'/)
-//     if w is not None:
-//         return -2
-//     if m is None:
-//         return -1
-//     return read(m)
-template<typename V>
-int32_t generic_opt(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read) {
-    const ::tpy::storage_t<V>* dflt = ::tpy::optional_to_ptr(::tpy::__getitem__(d, fk));
-    std::optional<::tpy::storage_t<V>> __slot_1 = ::tpy::dict_get_default(d, "q", dflt);
-    ::tpy::storage_t<V>* m = ::tpy::optional_to_ptr(__slot_1);
-    std::optional<::tpy::storage_t<V>> __slot_2;
-    m = ::tpy::optional_to_ptr(__slot_2 = ::tpy::dict_get_default(d, k, dflt));
-    std::optional<::tpy::storage_t<V>> __slot_3 = ::tpy::dict_get_default(d, "zz", nullptr);
-    ::tpy::storage_t<V>* w = ::tpy::optional_to_ptr(__slot_3);
-    if ((::tpy::opt_has_value(w))) {
-        return -2;
-    }
-    if ((!::tpy::opt_has_value(m))) {
-        return -1;
-    }
-    return read(::tpy::param_pass_last<V>((*m)));
-}
-
 void __tpy_init();
 } // namespace tpyapp::main

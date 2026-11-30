@@ -265,12 +265,6 @@ def test_union_alternatives_keep_their_canonical_index(program: _Program) -> Non
     assert storage_shape(make_union(b, NONE, a)).members == (None, owned_shape(a), owned_shape(b))
 
 
-def test_a_pointer_pinned_optional_still_stores_its_payload_inline(program: _Program) -> None:
-    pinned = OptionalType(INT32, force_pointer_repr=True)
-    assert stored_members(pinned, no_fields) == StoredMembers(((MemberSelector(ALT, 1), INT32),), 2)
-    assert storage_shape(pinned).payload == leaf_shape(INT32)
-
-
 def test_a_recursive_alias_union_is_unexpanded(program: _Program) -> None:
     assert program.tree.needs_wrapper()
     assert stored_members(program.tree, no_fields) is UNEXPANDED
@@ -500,8 +494,7 @@ def test_a_loan_holding_record_under_a_tuple_field_keys_its_loans(program: _Prog
 def test_may_hold_looks_through_wrapper_fields(program: _Program) -> None:
     p, p_layout = _owner("Held", x=INT32)
     target = p_layout.fields[0].id
-    wrappers = {"tuple": TupleType((p, INT32)), "union": make_union(p, INT32), "optional": OptionalType(p),
-                "pinned": OptionalType(p, force_pointer_repr=True)}
+    wrappers = {"tuple": TupleType((p, INT32)), "union": make_union(p, INT32), "optional": OptionalType(p)}
     for name, field_type in wrappers.items():
         holder, holder_layout = _owner(f"Via{name}", w=field_type)
         fields = MappingProxyType({holder: frozenset(holder_layout.fields), p: frozenset(p_layout.fields)})

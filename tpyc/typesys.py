@@ -14,7 +14,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace as dc_replace
 from enum import Enum
-from typing import Any, Callable, Collection, Iterable, Iterator, NamedTuple, Optional, Sequence, TYPE_CHECKING, TypeVar
+from typing import Any, Callable, Collection, Iterable, Iterator, Mapping, NamedTuple, Optional, Sequence, TYPE_CHECKING, TypeVar
 
 from .module_names import public_module_name
 from .compilation_context import get_current_compiler, require_current_compiler
@@ -23,6 +23,7 @@ from .symbol_binding import SymbolKind, is_kind, walk_attribute_chain
 
 if TYPE_CHECKING:
     from .sema.storage_walk import StorageKey
+    from .sema.own_copy import OptTraitKey
     from .type_def_registry import TypeDef
     from .parse.nodes import TpyArrayLiteral, TpyListRepeat, TpyListComprehension, TpyCall, TpyDictLiteral, TpyExpr, TpyFunction, TpyImport, TpyMethodCall, TypeRefNode, TpyExceptHandler
 
@@ -840,6 +841,12 @@ class TpyType:
         """
         return self.to_cpp()
 
+    def stored_form_differs(self) -> bool:
+        """Whether `to_cpp_stored` spells this type otherwise than its plain
+        form -- a `val_or_ref<...>` somewhere in it. Overridden beside each
+        `to_cpp_stored` that can differ."""
+        return False
+
     def is_ref_param(self) -> bool:
         """Return True if this type is passed by mutable reference as a parameter."""
         return not self.is_value_type()
@@ -1286,7 +1293,9 @@ class UnownedParam(TypeParamRef):
     only through `unowned`, which collapses once `T` is substituted."""
 
     def to_cpp_tag(self) -> str:
-        return self.to_cpp()
+        # As a type argument: `X` at `own_arg<X>`, but `const C` (`T :=
+        # readonly[C]`) stays const, where storage (`to_cpp`) owns a `C`.
+        return f"::tpy::unowned_t<{self.name}>"
 
     def substituted(self, replacement: 'TpyType') -> 'TpyType':
         return unowned(replacement)
@@ -1311,22 +1320,85 @@ def unowned(t: 'TpyType') -> 'TpyType':
     return t
 
 
-def type_arg_cpp(arg: 'TpyType', render: 'Callable[[TpyType], str]') -> str:
-    """A generic's type argument as its C++ template argument: `Own[X]` is
-    the owned tag `::tpy::own_arg<X>` unless it is plain `X`; the tag over
-    an open parameter peels a tag the parameter already carries
-    (`Own[Own[P]]` is `Own[P]`)."""
-    if isinstance(arg, OwnType) and not arg.is_plain():
-        inner = unwrap_readonly(arg.wrapped)
-        if isinstance(inner, TypeParamRef):
-            # The open parameter's storage form (`to_cpp`).
-            return f"::tpy::own_arg<{inner.to_cpp()}>"
-        return f"::tpy::own_arg<{render(arg.wrapped)}>"
+class ArgPos(Enum):
+    """Where a type argument is spelled (`type_arg_cpp`)."""
+    # A function template's argument or a form trait's (`f<T>`,
+    # `param_val_or_ref_t<T>`): the twin's spelling, `const C` at
+    # `T := readonly[C]`.
+    FUNCTION = "function"
+    # An argument of a class, recursive alias or `@dynamic` protocol TPy
+    # emits, or a type a `@cpp_template` names: the twin's
+    # `Hold[readonly[C]]` is `Hold<C>`, `Own[X]` keeps its tag.
+    CLASS = "class"
+    # A value constructed or held: the owned `C`.
+    STORAGE = "storage"
+    # A reference, pointer, view or expected payload: keeps the const.
+    BORROW = "borrow"
+
+
+def type_arg_cpp(arg: 'TpyType', pos: ArgPos,
+                 render: 'Callable[[TpyType], str]') -> str:
+    """THE C++ spelling of a type argument at position `pos`. An `Own[X]`
+    function or class argument is the owned tag `::tpy::own_arg<X>` unless
+    it is plain `X` (the tag over an open parameter peels a tag the
+    parameter already carries, `Own[Own[P]]` is `Own[P]`); a held or
+    borrowed one is `X`. An open `T` (`T := readonly[C]` is `const C`) and
+    a `readonly[C]` take the form of the position."""
     if isinstance(arg, OwnType):
-        return render(arg.wrapped)
+        if pos in (ArgPos.FUNCTION, ArgPos.CLASS) and not arg.is_plain():
+            inner = unwrap_readonly(arg.wrapped)
+            if isinstance(inner, TypeParamRef):
+                # The open parameter's storage form (`to_cpp`).
+                return f"::tpy::own_arg<{inner.to_cpp()}>"
+            return f"::tpy::own_arg<{render(arg.wrapped)}>"
+        if pos is ArgPos.FUNCTION or pos is ArgPos.CLASS:
+            return render(arg.wrapped)
+        return type_arg_cpp(arg.wrapped, pos, render)
     if isinstance(arg, TypeParamRef):
-        return arg.to_cpp_tag()
+        if arg.kind is not TypeParamKind.TYPE:
+            return arg.to_cpp_tag()
+        if pos is ArgPos.FUNCTION:
+            return arg.to_cpp_tag()
+        if pos is ArgPos.BORROW:
+            return f"::tpy::unowned_t<{arg.name}>"
+        if pos is ArgPos.CLASS and not isinstance(arg, UnownedParam):
+            # `own_arg<X>` stays part of the class's identity.
+            return f"::tpy::class_arg_t<{arg.name}>"
+        return arg.to_cpp()
+    if isinstance(arg, ReadonlyType) and (
+            pos is ArgPos.BORROW or arg.stored_form_differs()):
+        # A borrow keeps the const of a value type too (`span<const int>`).
+        inner = unwrap_readonly(arg.wrapped)
+        if pos is ArgPos.CLASS:
+            # The const goes, at an open `readonly[T]` as at `readonly[C]`.
+            return (type_arg_cpp(inner, pos, render)
+                    if isinstance(inner, TypeParamRef) else render(inner))
+        if pos is ArgPos.STORAGE:
+            return type_arg_cpp(inner, pos, render)
+        if isinstance(inner, TypeParamRef):
+            if pos is ArgPos.FUNCTION:
+                return f"::tpy::readonly_arg_t<{inner.to_cpp_tag()}>"
+            return f"const {type_arg_cpp(inner, pos, render)}"
+        return f"const {render(inner)}"
     return render(arg)
+
+
+def deduced_borrow_arg(arg: 'TpyType') -> Optional[str]:
+    """The borrow form a DEDUCED borrow of an `arg` element (`auto&&`,
+    `auto&`, `auto*`, a `begin_elem_t` pointee) takes its const from
+    (`borrow_like_cpp`), or None where the deduction already has it. The
+    source holds the storage form, so only an open `T` or `Unowned(T)`
+    (`C` stored, `const C` borrowed at `T := readonly[C]`) needs it."""
+    inner = unwrap_own(unwrap_readonly(unwrap_send_sync(unwrap_own(arg))))
+    if isinstance(inner, TypeParamRef) and inner.kind is TypeParamKind.TYPE:
+        return type_arg_cpp(inner, ArgPos.BORROW, lambda t: t.to_cpp())
+    return None
+
+
+def borrow_like_cpp(borrow: str, deduced: str) -> str:
+    """The deduced type `deduced` with the const of `borrow`
+    (`deduced_borrow_arg`)."""
+    return f"::tpy::borrow_like_t<{borrow}, {deduced}>"
 
 
 def is_native_template(td: Optional["TypeDef"]) -> bool:
@@ -1360,6 +1432,15 @@ def own_arg_is_identity(td: Optional["TypeDef"]) -> bool:
     return (td is not None and td.record is not None
             and not td.record.is_native
             and td.record.builtin_type_key is None)
+
+
+def forms_class_arg(td: Optional["TypeDef"]) -> bool:
+    """Whether this template is a class or `@dynamic` protocol TPy emits,
+    whose open `T` argument takes the CLASS form (`type_arg_cpp`)."""
+    if own_arg_is_identity(td):
+        return True
+    return (td is not None and td.protocol is not None
+            and td.protocol.is_dynamic)
 
 
 def spells_readonly_arg_const(td: Optional["TypeDef"]) -> bool:
@@ -1400,6 +1481,7 @@ def template_args_cpp(owner: str, td: Optional["TypeDef"], args: Sequence[object
         if isinstance(arg, int) and not isinstance(arg, bool)
         else template_type_arg_cpp(
             arg, identity=own_arg_is_identity(td),
+            class_arg=forms_class_arg(td),
             storage=holds_arg_storage_form(td),
             const_readonly=spells_readonly_arg_const(td), render=render)
         for i, arg in enumerate(args))
@@ -1407,29 +1489,29 @@ def template_args_cpp(owner: str, td: Optional["TypeDef"], args: Sequence[object
 
 def template_type_arg_cpp(arg: object, *, identity: bool, storage: bool,
                           const_readonly: bool,
-                          render: Callable[['TpyType'], str]) -> str:
+                          render: Callable[['TpyType'], str],
+                          class_arg: bool = False) -> str:
     """One type argument of a template whose TypeDef facts are given: an
-    `Own[X]` the identity of a class TPy emits (`type_arg_cpp`), an open
-    `T` the storage form where the template holds that
-    (`holds_arg_storage_form`), else `template_arg_cpp`."""
-    if identity and isinstance(arg, TpyType):
-        return type_arg_cpp(arg, render)
-    if storage and isinstance(arg, TypeParamRef):
-        return render(arg)
-    return template_arg_cpp(arg, const_readonly, render)
-
-
-def template_arg_cpp(arg: object, const_readonly: bool,
-                     render: Callable[['TpyType'], str]) -> str:
-    """One C++ template argument that is not an integer
-    (`template_args_cpp` spells those); `const_readonly` is
-    `spells_readonly_arg_const` of the template."""
+    open `T` or an `Own[X]` of a class TPy emits (`forms_class_arg`,
+    `own_arg_is_identity`) its CLASS form, an open `T` of a template
+    holding that (`holds_arg_storage_form`) its STORAGE form, or its BORROW
+    form at a declared borrowing view (`spells_readonly_arg_const`); any
+    other open `T` its FUNCTION form, a `readonly[X]` at a borrowing view
+    its BORROW form."""
+    if ((class_arg and isinstance(arg, TypeParamRef))
+            or (identity and isinstance(arg, OwnType))):
+        return type_arg_cpp(arg, ArgPos.CLASS, render)
+    # `Send[T]` / `Sync[T]` hold `T`'s own C++: a marker, no form of its own.
+    held = unwrap_send_sync(arg) if isinstance(arg, TpyType) else arg
+    if storage and isinstance(held, TypeParamRef):
+        return type_arg_cpp(
+            held, ArgPos.BORROW if const_readonly else ArgPos.STORAGE, render)
     if not isinstance(arg, TpyType):
         return str(arg)
-    if const_readonly and isinstance(arg, ReadonlyType):
-        return f"const {render(arg.wrapped)}"
     if isinstance(arg, TypeParamRef):
-        return arg.to_cpp_tag()
+        return type_arg_cpp(arg, ArgPos.FUNCTION, render)
+    if const_readonly and isinstance(arg, ReadonlyType):
+        return type_arg_cpp(arg, ArgPos.BORROW, render)
     return render(arg)
 
 
@@ -1438,8 +1520,10 @@ def varargs_elem_cpp(elem: 'TpyType', render: Callable[['TpyType'], str]) -> str
     and the call-site pack both spell it here: a const mismatch between the two
     is a C++ conversion error."""
     from tpyc.type_def_registry import get_type_def
-    return template_arg_cpp(
-        elem, spells_readonly_arg_const(get_type_def("tpy.varargs")), render)
+    return template_type_arg_cpp(
+        elem, identity=False, storage=False,
+        const_readonly=spells_readonly_arg_const(get_type_def("tpy.varargs")),
+        render=render)
 
 
 @dataclass(frozen=True)
@@ -1918,10 +2002,39 @@ def _substitute_simple(typ: TpyType, subst: dict[str, TpyType]) -> TpyType:
     return typ.map_inner_types(lambda t: _substitute_simple(t, subst))
 
 
+def _function_arg_const_qualified(typ: TpyType, pos: ArgPos) -> bool:
+    """Whether `type_arg_cpp` spells `typ` at `pos` as a const-qualified
+    type (`const C`): a `readonly` reference type at FUNCTION position. An
+    open `readonly[T]` spells `readonly_arg_t<T>`, already one type-id."""
+    return (pos is ArgPos.FUNCTION and isinstance(typ, ReadonlyType)
+            and typ.stored_form_differs()
+            and not isinstance(unwrap_readonly(typ.wrapped), TypeParamRef))
+
+
+def expand_type_placeholders(template: str,
+                             subst: 'Mapping[str, object]',
+                             pos: ArgPos) -> str:
+    """A `cpp_template`'s `{T}` placeholders replaced, each by its type's
+    form at `pos` (`type_arg_cpp`): a function's own type parameter takes
+    the FUNCTION form its TPy twin receives (`const C` at
+    `T := readonly[C]`, `own_arg<X>` kept), a class's the CLASS form
+    (`list[readonly[C]]` holds `C`). The spelling is one type-id
+    (`std::type_identity_t<const C>`), so a binding that constructs it
+    (`{T}({0})`, `{T}{}`) stays well-formed."""
+    for name, typ in subst.items():
+        placeholder = f"{{{name}}}"
+        if placeholder in template and isinstance(typ, TpyType):
+            cpp = type_arg_cpp(typ, pos, lambda t: t.to_cpp_stored())
+            if _function_arg_const_qualified(typ, pos):
+                cpp = f"std::type_identity_t<{cpp}>"
+            template = template.replace(placeholder, cpp)
+    return template
+
+
 def expand_fi_template(fi: 'FunctionInfo',
                        type_args: 'tuple[TpyType, ...] | None') -> str:
     """A `cpp_template`'s named-placeholder substitution -- the `{T}` slots
-    (each `to_cpp_stored()`) and the `{cpp}` return-type spelling
+    (`expand_type_placeholders`) and the `{cpp}` return-type spelling
     (substituted, `to_cpp()`) -- WITHOUT the positional expansion: the
     caller expands `{0}, {1}, ...` over the args (`expand_cpp_template` /
     THIR's cpp_template emit arm). The ONE substitution rule shared by
@@ -1931,11 +2044,8 @@ def expand_fi_template(fi: 'FunctionInfo',
     effective_subst = None
     if type_args and fi.type_params:
         effective_subst = dict(zip(fi.type_params, type_args))
-        for name, typ in effective_subst.items():
-            placeholder = f"{{{name}}}"
-            if placeholder in template and hasattr(typ, "to_cpp"):
-                template = template.replace(
-                    placeholder, type_arg_cpp(typ, lambda t: t.to_cpp_stored()))
+        template = expand_type_placeholders(
+            template, effective_subst, ArgPos.FUNCTION)
     if fi.return_type is not None:
         ret_type = fi.return_type
         if effective_subst and "{cpp}" in template:
@@ -2454,9 +2564,12 @@ class ReadonlyType(TpyType):
     def to_cpp_stored(self) -> str:
         """Readonly non-value types need val_or_ref<const T> for storage
         in containers that cannot hold references."""
-        if not self.wrapped.is_value_type():
+        if self.stored_form_differs():
             return f"::tpy::val_or_ref<const {self.wrapped.to_cpp_tag()}>"
         return self.to_cpp()
+
+    def stored_form_differs(self) -> bool:
+        return not self.wrapped.is_value_type()
 
     def is_ref_param(self) -> bool:
         return False
@@ -3032,6 +3145,9 @@ class _MarkerType(TpyType):
     def to_cpp_stored(self) -> str:
         return self.wrapped.to_cpp_stored()
 
+    def stored_form_differs(self) -> bool:
+        return self.wrapped.stored_form_differs()
+
     def is_ref_param(self) -> bool:
         return self.wrapped.is_ref_param()
 
@@ -3288,6 +3404,9 @@ class RefType(TpyType):
         (std::expected, std::optional)."""
         return f"::tpy::val_or_ref<{self.wrapped.to_cpp_tag()}>"
 
+    def stored_form_differs(self) -> bool:
+        return True
+
     def is_value_type(self) -> bool:
         return False
 
@@ -3357,16 +3476,134 @@ def make_ref(t: 'TpyType') -> 'TpyType':
 
 
 def generic_opt_trait_type(t: 'TpyType | None') -> 'OptionalType | None':
-    """The generic `T | None` slot type (`::tpy::opt_param_t<T>` in C++), or
+    """The generic `T | None` slot type (`::tpy::opt_val_or_ptr_t<T>` in C++), or
     None. Its form is decided per instantiation, so neither the pointer
     compare nor `has_value()` is spellable in the template -- reads of such a
-    binding go through the runtime's form-neutral helpers."""
+    binding go through the runtime's form-neutral helpers.
+
+    The SPELLING question of a parameter or a result: it is spelled through
+    the trait, a `ValueType`-bounded `T` included. A local or frame field
+    is a trait-form local only where the form varies (`trait_form_local`);
+    a `ValueType`-bounded `T`'s is `std::optional<T>` at every
+    instantiation, so its local is the plain value Optional, bound by the
+    concrete twin's rows."""
     if not isinstance(t, TpyType):
         return None
     t = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
     if isinstance(t, OptionalType) and t.uses_generic_param_trait():
         return t
     return None
+
+
+def trait_form_local(t: 'TpyType | None') -> 'OptionalType | None':
+    """The generic `T | None` a local or frame field of type `t` holds in
+    its trait form (`opt_val_or_ptr_t<T>`), or None: only where the form
+    varies (`OptionalType.trait_form_varies`). The one question every
+    binding row, slot and frame layout of a local asks."""
+    opt = generic_opt_trait_type(t)
+    return opt if opt is not None and opt.trait_form_varies() else None
+
+
+def opt_trait_form_differs(arg: 'TpyType') -> bool:
+    """Whether, at type argument `arg`, a generic `T | None` slot's trait form
+    (`generic_opt_trait_type`) differs from its concrete twin's `arg | None`.
+
+    A temporary, safe-not-precise guard (BUGS.md#runtime-value-type-disagrees).
+    The trait is `std::optional<X>` where the runtime's `is_value_type<X>`
+    holds and `X*` elsewhere; the twin is the compiler's Optional of `arg`.
+    They part where the two value-nesses disagree -- a callable, `Any`,
+    `Ptr`, a union of values and a recursive alias of values (`type PTree[T]
+    = T | Ptr[PTree[T]]`) are values here and reference types there (the
+    runtime's `::tpy::Union` and alias wrapper are never values) -- and where
+    the twin is neither form: `None | None` is None (the trait's an engaged
+    optional), an Optional flattens (`(X | None) | None`, a union holding
+    None as `A | B | None`), and a tuple
+    holding a reference (an Optional or union of one included) returns its
+    borrow tuple (`std::tuple<C*, int32_t>`) where the trait copies the
+    storage tuple. A union or recursive alias holding a reference (`C | D`,
+    `type Tree = int32 | list[Tree]`), a class, a container, a `@dynamic`
+    protocol and a tuple of values agree: both sides take the pointer. It
+    mirrors those rows until the two value-nesses are one."""
+    while True:
+        bare = unwrap_qualifiers(arg)
+        if bare is arg:
+            break
+        arg = bare
+    if isinstance(arg, (CallableType, AnyType, NoneType, PtrType,
+                        OptionalType)):
+        return True
+    if isinstance(arg, ConcreteFrameType):
+        # A generator or coroutine object has no spelling a template
+        # argument takes (BUGS.md#generator-at-protocol-bounded-type-param-ice).
+        return True
+    if opt_payload_collapses(arg):
+        return True
+    if isinstance(arg, (UnionType, RecursiveAliasInstanceType)):
+        return arg.is_value_type()
+    return isinstance(arg, TupleType) and contains_reference_type(arg)
+
+
+def slot_optional(t: 'TpyType | None') -> 'OptionalType | None':
+    """The Optional a slot of type `t` holds, through its qualifiers and
+    borrow marker, or None."""
+    if not isinstance(t, TpyType):
+        return None
+    t = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
+    return t if isinstance(t, OptionalType) else None
+
+
+def unit_opt_instantiation(t: 'TpyType | None') -> 'OptionalType | None':
+    """`None | None` -- a generic `T | None` slot instantiated at `T = None`,
+    or None. It cannot be written by hand (`None | None` IS `None`), so it
+    reaches a slot only through that substitution. `std::optional<
+    std::monostate>`: a value-repr Optional over the unit type, so its
+    capture and its reads are the value form's, exactly like the fixed-int
+    instantiation beside it."""
+    opt = slot_optional(t)
+    return opt if opt is not None and isinstance(opt.inner, NoneType) else None
+
+
+def opt_payload_collapses(arg: 'TpyType') -> bool:
+    """Whether `arg | None` is not an Optional of `arg`: `None | None` is
+    None and an Optional flattens (`(X | None) | None`, `A | B | None`), so
+    a storage `T | None` at `T = arg` cannot tell its None from the
+    payload's."""
+    arg = unwrap_qualifiers(arg)
+    if isinstance(arg, (NoneType, OptionalType)):
+        return True
+    return isinstance(arg, UnionType) and any(
+        isinstance(unwrap_qualifiers(m), NoneType) for m in arg.members)
+
+
+def generic_opt_trait_cpp(t: 'TpyType | None', const: bool,
+                          targ_cpp: 'str | None' = None) -> 'str | None':
+    """The C++ spelling of a slot holding generic `T | None` `t` in its
+    trait form, const where the slot is (`opt_val_or_cptr_t<T>`); None for
+    any other type. The one spelling every declaration, field and
+    conversion of a trait-form slot takes."""
+    opt = generic_opt_trait_type(t)
+    if opt is None:
+        return None
+    if targ_cpp is not None:
+        # At a call's emitted template argument for the payload's `T`.
+        return opt._generic_param_trait_cpp(const, targ_cpp)
+    return opt.to_cpp_return_const() if const else opt.to_cpp_return()
+
+
+def generic_opt_fresh_slot_cpp(t: 'TpyType | None', *,
+                               constructed: bool) -> 'str | None':
+    """The payload spelling of the storage a fresh value written to a slot
+    of generic `T | None` `t` lands in (`std::optional<payload>`), None for
+    any other type: the payload's own storage where the slot is
+    constructed from the value, else the form that holds it only at a
+    reference instantiation (`opt_fresh_slot_t`). A readonly payload's
+    storage holds a mutable object, as `storage_t` does."""
+    opt = generic_opt_trait_type(t)
+    if opt is None:
+        return None
+    tag = unwrap_readonly(unwrap_ref_type(opt.inner)).to_cpp_tag()
+    return (f"::tpy::storage_t<{tag}>" if constructed
+            else f"::tpy::opt_fresh_slot_t<{tag}>")
 
 
 def open_type_param(t: 'TpyType | None', *, through_readonly: bool = True,
@@ -3624,6 +3861,8 @@ def classify_result_representation(
         if isinstance(rt, TupleType) and rt.holds_result_form_payload():
             return ResultRepresentation.RESULT_TUPLE
         if isinstance(rt, OptionalType):
+            if rt.trait_form_varies():
+                return ResultRepresentation.ASYNC_TRAIT
             return (ResultRepresentation.ASYNC_POINTER if rt.uses_pointer_repr()
                     else ResultRepresentation.STORAGE)
         if (isinstance(rt, UnionType) or rt.is_value_type()
@@ -4267,6 +4506,8 @@ def return_representation(t: TpyType) -> Representation:
         return Representation.STORAGE
     if isinstance(t, RefType):
         return Representation.REFERENCE
+    if isinstance(t, OptionalType) and t.trait_form_varies():
+        return Representation.TRAIT
     if ((isinstance(t, OptionalType) and t.uses_pointer_repr())
             or union_borrow_form(t) is not None):
         return Representation.REFERENCE
@@ -5262,12 +5503,12 @@ def attach_type_param_bounds(t: TpyType, bounds: dict[str, 'NominalType']) -> Tp
 
 # The const-pointee twin of each trait an open `T` lifts through where its
 # instantiation decides between the value and a pointer.
-_POINTER_TRAITS = {"opt_param_t": "opt_cparam_t", "val_or_ptr_t": "val_or_cptr_t"}
+_POINTER_TRAITS = {"opt_val_or_ptr_t": "opt_val_or_cptr_t", "val_or_ptr_t": "val_or_cptr_t"}
 
 
 def pointer_trait_cpp(trait: str, const: bool) -> Optional[str]:
     """`::tpy::<trait>`, or its const-pointee twin, for a trait an open `T`
-    lifts through (`opt_param_t`, `val_or_ptr_t`); None for any other."""
+    lifts through (`opt_val_or_ptr_t`, `val_or_ptr_t`); None for any other."""
     twin = _POINTER_TRAITS.get(trait)
     if twin is None:
         return None
@@ -5294,58 +5535,21 @@ class OptionalType(TpyType):
     C++ shape.
 
     Consequence: `OptionalType(...)` may return a `PtrType` instead of an
-    `OptionalType`. Any post-construction code that dot-accesses `.inner`,
-    `.force_pointer_repr`, or calls `.uses_pointer_repr()` on the result
+    `OptionalType`. Any post-construction code that dot-accesses `.inner`
+    or calls `.uses_pointer_repr()` on the result
     without an `isinstance(t, OptionalType)` guard will crash or misbehave
     when the collapse fires. This includes callers in sema substitution,
     codegen helpers, and tests.
 
-    force_pointer_repr invariants
-    -----------------------------
-    The flag locks codegen to T* even when the concrete inner is a value type.
-    It is set by `sema/type_ops.py::substitute_type_params` when a generic
-    template committed to T* ABI (unbounded TypeParamRef param/return) is
-    instantiated with a value-typed concrete T (e.g. Container[int32].get()
-    must return int32_t*, not std::optional<int32_t>, to match the emitted
-    C++ template's signature).
-
-    The flag is load-bearing beyond the call site: once set on a resolved
-    return type, it flows through sema into the receiver variable's type,
-    and the var-decl lowering reads uses_pointer_repr() to pick T* storage
-    and register the name in pointer_locals. Silently
-    dropping the flag during any structural transform miscompiles any
-    `v = container.get()` pattern.
-
-    When the inner is already pointer-shaped (PtrType or ReadonlyType(PtrType)),
-    the collapse rule takes precedence: the returned PtrType is intrinsically
-    T*-shaped, so `force_pointer_repr` is redundant and silently dropped
-    (calling `OptionalType(PtrType(T), force_pointer_repr=True)` returns
-    `PtrType(T)` with no record of the flag).
-
-    Three rules for constructing OptionalType (when the inner is not pointer-
-    shaped, otherwise see the collapse rule above):
-
-    1. Fresh construction (no pre-existing Optional on the input side):
-       plain `OptionalType(inner)`. Flag defaults to False.
-    2. Transforming an existing Optional (resolve, substitute, rewrap inner):
-       use `self.with_inner(new_inner)` -- preserves the flag automatically.
-    3. Deliberately crossing an ABI boundary (builtin generic whose hand-written
-       C++ returns std::optional despite a T*-committed template signature):
-       call the module-level `strip_template_repr(t)`. The name flags intent.
-
-    Removing the flag outright is not a small refactor: it would require a
-    structural replacement for the provenance it tracks (e.g. two classes,
-    TPy-level monomorphization, or conditional-ABI templates). Deferred to
-    the THIR/MIR migration.
+    Over an open type parameter the form is the runtime trait
+    (`opt_val_or_ptr_t<T>`) at every position a value is created or held --
+    parameter, result, local: `std::optional<X>` at a value instantiation and
+    `X*` at a reference one, the hand-written twin's form at each. Storage
+    (fields, container elements) keeps `std::optional<T>`.
     """
     inner: TpyType
-    # Excluded from eq/hash: representation context, not semantic identity --
-    # it pins uses_pointer_repr() to True over a value inner without splitting
-    # one C++ shape into two distinct TPy types. See the class docstring's
-    # force_pointer_repr invariants.
-    force_pointer_repr: bool = field(default=False, compare=False, hash=False)
 
-    def __new__(cls, inner: 'TpyType | None' = None, force_pointer_repr: bool = False):
+    def __new__(cls, inner: 'TpyType | None' = None):
         # Collapse: Ptr[T] is already T* and nullable, so an extra Optional
         # wrapper would yield std::optional<T*> (redundant) and split one C++
         # shape into two distinct TPy types. See class docstring for context.
@@ -5382,17 +5586,15 @@ class OptionalType(TpyType):
 
         True when inner is not a value type: records, unbounded TypeParamRef.
         False for value types (int32, bool) and ValueType-bounded TypeParamRef.
-        force_pointer_repr overrides: set during generic substitution when the
-        template used T* but the concrete inner is a value type (e.g. Container[int32]
-        where the template committed to T* for all instantiations).
+        Over an open TypeParamRef the C++ spelling is the runtime trait
+        (`uses_generic_param_trait`), which this answer does not change.
         """
-        if self.force_pointer_repr:
-            return True
         return not self.inner.is_value_type()
 
     def uses_generic_param_trait(self) -> bool:
-        """Whether the PARAMETER form of this Optional is left to the runtime
-        trait (`opt_param_t<T>`) instead of being spelled here.
+        """Whether the form of this Optional -- at a parameter, a result and
+        a local -- is left to the runtime trait (`opt_val_or_ptr_t<T>`)
+        instead of being spelled here.
 
         True only over an OPEN type param: the template is emitted once, so the
         form has to be decided at instantiation -- `std::optional<T>` for a
@@ -5402,11 +5604,22 @@ class OptionalType(TpyType):
 
         The payload is read through `open_type_param`, so a Send / Sync or
         readonly qualifier on `T` does not hide it.
-
-        Parameters only. The return position stays committed to `T*` (see
-        force_pointer_repr): an optional return cannot alias a field.
         """
         return open_type_param(self.inner) is not None
+
+    def trait_form_varies(self) -> bool:
+        """Whether the trait form (`uses_generic_param_trait`) is a value at
+        some instantiations and a pointer at others: an unbounded or
+        protocol-bounded `T`. A `ValueType`-bounded `T`'s is `std::optional<T>`
+        at every instantiation -- a value, spelled through the same trait.
+
+        The PASSING question, beside `generic_opt_trait_type`'s spelling: a
+        result that is a value at every instantiation is passed and
+        represented as one (`ReturnPassing.VALUE`, `Representation.STORAGE`),
+        so a method returning its field stays const and an owned parameter
+        moves into it; its local is the plain value Optional, as the
+        concrete twin's is."""
+        return self.uses_generic_param_trait() and not self.is_value_type()
 
     def wraps_pointer_repr_tuple(self) -> bool:
         """True when this Optional wraps a tuple that has a pointer-repr element.
@@ -5421,9 +5634,7 @@ class OptionalType(TpyType):
         return isinstance(self.inner, TupleType) and self.inner.has_pointer_repr_element()
 
     def value_form(self) -> 'ValueForm':
-        # Keyed on the C++ shape (uses_pointer_repr), NOT is_value_type: a
-        # force_pointer_repr Optional over a value inner is value-semantics but
-        # lowers to T* / std::optional<T>, so it is PTR_OPTIONAL. A non-pointer
+        # Keyed on the C++ shape (uses_pointer_repr): a non-pointer
         # (value-inner) Optional is a plain value. `Own[T] | None` owns its
         # payload exactly as `Own[T]` does, so it shares that form.
         if unwrap_optional_own(self) is not None:
@@ -5431,6 +5642,8 @@ class OptionalType(TpyType):
         return ValueForm.PTR_OPTIONAL if self.uses_pointer_repr() else ValueForm.VALUE
 
     def to_cpp_return(self) -> str:
+        if self.uses_generic_param_trait():
+            return self._generic_param_trait_cpp()
         passing = self.return_passing()
         if passing is ReturnPassing.POINTER:
             if isinstance(self.inner, ReadonlyType):
@@ -5444,6 +5657,8 @@ class OptionalType(TpyType):
         return self.to_cpp()
 
     def to_cpp_return_const(self) -> str:
+        if self.uses_generic_param_trait():
+            return self._generic_param_trait_cpp(const=True)
         passing = self.return_passing()
         if passing is ReturnPassing.POINTER:
             return f"const {self.inner.to_cpp()}*"
@@ -5452,6 +5667,8 @@ class OptionalType(TpyType):
         return self.to_cpp()
 
     def return_passing(self) -> ReturnPassing:
+        if self.trait_form_varies():
+            return ReturnPassing.TRAIT
         if self.uses_pointer_repr():
             return ReturnPassing.POINTER
         if self._returned_tuple() is not None:
@@ -5469,11 +5686,19 @@ class OptionalType(TpyType):
             return inner
         return None
 
-    def _generic_param_trait_cpp(self, const: bool = False) -> str:
-        # A readonly payload (`Optional[readonly[T]]`) is the const trait
-        # wherever the slot is spelled, a frame field included.
+    def _generic_param_trait_cpp(self, const: bool = False,
+                                 targ_cpp: 'str | None' = None) -> str:
+        """This Optional through the `opt_val_or_ptr_t` trait, at its
+        payload's tag or at `targ_cpp`, the template argument a call emits
+        for the payload's `T`. A readonly payload (`Optional[readonly[T]]`)
+        is the const trait wherever the slot is spelled, a frame field
+        included."""
         const = const or readonly_access(self.inner)
-        return f"{pointer_trait_cpp('opt_param_t', const)}<{self.inner.to_cpp_tag()}>"
+        # A borrow marker on the payload is no part of the trait's argument
+        # (a pointer to `T&` is ill-formed).
+        targ = (targ_cpp if targ_cpp is not None
+                else unwrap_ref_type(self.inner).to_cpp_tag())
+        return f"{pointer_trait_cpp('opt_val_or_ptr_t', const)}<{targ}>"
 
     def to_cpp_param_type(self) -> str:
         if self.uses_generic_param_trait():
@@ -5536,33 +5761,17 @@ class OptionalType(TpyType):
         return (self.inner,)
 
     def with_inner(self, new_inner: 'TpyType') -> 'TpyType':
-        """Return a new OptionalType with the same repr commitment and a different inner.
-
-        Use this for any structural transform (resolve, substitute, rewrap) of an
-        existing Optional. Preserves force_pointer_repr mechanically so callers
-        cannot accidentally drop it.
+        """Return a new OptionalType over a different inner.
 
         Returns `TpyType` (not `OptionalType`) because the pointer-inner collapse
         in `OptionalType.__new__` may return a `PtrType` when `new_inner` is
         pointer-shaped. Callers that need to act on `OptionalType` specifically
         must isinstance-check.
         """
-        return OptionalType(new_inner, force_pointer_repr=self.force_pointer_repr)
+        return OptionalType(new_inner)
 
     def with_inner_types(self, types: tuple['TpyType', ...]) -> 'TpyType':
         return self.with_inner(types[0])
-
-
-def strip_template_repr(t: TpyType) -> TpyType:
-    """Drop force_pointer_repr -- callee's C++ actually uses value repr despite
-    the template's T*-committed signature.
-
-    Used only at known ABI boundaries (builtin generic functions like `iter()`
-    whose hand-written C++ returns std::optional<T> rather than T*).
-    """
-    if isinstance(t, OptionalType) and t.force_pointer_repr:
-        return OptionalType(t.inner)
-    return t
 
 
 @dataclass(frozen=True)
@@ -5761,10 +5970,10 @@ class RecursiveAliasInstanceType(TpyType):
         base = (_recursive_alias_cpp_names_view().get(self.qname)
                 or shadowed_local_cpp_name(self.qname) or self._short())
         if self.type_args:
-            # The alias is a template TPy emits: an `Own[X]` argument is
-            # part of what it instantiates, as a class's (`type_arg_cpp`).
+            # The alias is a template TPy emits: its arguments take the
+            # CLASS form, `Own[X]` part of what it instantiates.
             rendered = ", ".join(
-                type_arg_cpp(a, lambda t: t.to_cpp())
+                type_arg_cpp(a, ArgPos.CLASS, lambda t: t.to_cpp())
                 if isinstance(a, TpyType) else str(a)
                 for a in self.type_args
             )
@@ -6129,6 +6338,9 @@ class TupleType(TpyType):
     def to_cpp_stored(self) -> str:
         args = ", ".join(t.to_cpp_stored() for t in self.element_types)
         return spell_std(f"std::tuple<{args}>")
+
+    def stored_form_differs(self) -> bool:
+        return any(t.stored_form_differs() for t in self.element_types)
 
     def is_value_type(self) -> bool:
         return True
@@ -6552,11 +6764,6 @@ def make_union(*types: TpyType) -> TpyType:
     # Flatten nested unions and optionals
     flat: list[TpyType] = []
     has_none = False
-    # Inners flattened out of a force_pointer_repr Optional: if such an inner
-    # survives as the sole member, the rebuilt Optional must re-commit to T*
-    # repr. Dropping it re-types a T*-ABI generic Optional (or a branch/None
-    # join over one) as std::optional<T> with no bridge -- uncompilable.
-    force_ptr_inners: set[TpyType] = set()
     for t in types:
         if isinstance(t, UnionType):
             for m in t.members:
@@ -6567,8 +6774,6 @@ def make_union(*types: TpyType) -> TpyType:
         elif isinstance(t, OptionalType):
             has_none = True
             flat.append(t.inner)
-            if t.force_pointer_repr:
-                force_ptr_inners.add(t.inner)
         elif is_void_like_type(t):
             has_none = True
         else:
@@ -6598,8 +6803,7 @@ def make_union(*types: TpyType) -> TpyType:
     elif len(deduped) == 1 and not has_none:
         return deduped[0]
     elif len(deduped) == 1 and has_none:
-        return OptionalType(deduped[0],
-                            force_pointer_repr=deduped[0] in force_ptr_inners)
+        return OptionalType(deduped[0])
     else:
         members = ((NoneType(),) if has_none else ()) + tuple(deduped)
         return UnionType(members)
@@ -8174,9 +8378,11 @@ def property_getter_returns_storage_ref(rt: 'TpyType | None') -> bool:
     The emitter that spells the return type and the value-category rule that
     calls such a getter an lvalue must agree on WHICH shapes those are, or a
     reference return reads as a temporary (or the reverse) at every hop off a
-    property.
+    property. A generic `T | None` getter returns its trait form, as any
+    method does.
     """
-    return (pointer_repr_optional(rt) is not None
+    return ((pointer_repr_optional(rt) is not None
+             and generic_opt_trait_type(rt) is None)
             or union_borrow_form(rt) is not None)
 
 
@@ -8321,6 +8527,11 @@ def none_default_cpp_spelling(ptype: TpyType) -> str:
     repr, and a None-including union keeps `std::monostate` first in BOTH reprs,
     so `{}` default-constructs to None either way.
     """
+    if (not isinstance(ptype, OwnType)
+            and generic_opt_trait_type(ptype) is not None):
+        # The trait form's empty value, whichever form it takes; a
+        # readonly qualifier on either side of the Optional changes no form.
+        return "{}"
     inner = ptype.wrapped if isinstance(ptype, OwnType) else ptype
     if isinstance(inner, OptionalType):
         if isinstance(ptype, OwnType) or not inner.uses_pointer_repr():
@@ -8586,7 +8797,11 @@ def placeholder_value_inits(typ: TpyType) -> bool:
     array or a union's first alternative. Value-init zeroes the fields a
     defaulted constructor would leave indeterminate; an `__init__` callable
     without arguments is the default constructor and runs (LANGUAGE_FEATURES
-    "Placeholders run the default constructor")."""
+    "Placeholders run the default constructor"). A generic `T | None` in
+    its trait form is a pointer at a reference instantiation, so it is
+    value-initialized too: its empty value at either form."""
+    if trait_form_local(typ) is not None:
+        return True
     shape = _storage_shape(typ)
     if shape.parts:
         return any(placeholder_value_inits(part) for _c, part in shape.parts)
@@ -9555,6 +9770,11 @@ class FunctionInfo:
     # (sema/own_copy.py).
     own_copy_obligations: tuple = ()
     own_copy_forwards: tuple = ()
+    # This body's generic `T | None` results and locals, each refused per
+    # instantiation where its trait form is not the twin's, by its
+    # identity (`own_copy.OptTraitSlot.key`): the THIR validator finds
+    # every trait-form slot the lowering builds in this set.
+    opt_trait_slots: frozenset[OptTraitKey] = frozenset()
     # Self-mutation inference (Phase 1 + Phase 2, methods only)
     # None = not yet analyzed; True/False = Phase 1 direct fact; finalized by Phase 2.
     direct_self_mutated: Optional[bool] = None

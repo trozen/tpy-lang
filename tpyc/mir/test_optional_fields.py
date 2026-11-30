@@ -254,12 +254,6 @@ def test_other_optional_fields_stay_unmodeled(program: _Program, name: str) -> N
     assert not modeled_field(program.fields[name])
 
 
-def test_a_pointer_represented_optional_field_stays_unmodeled(program: _Program) -> None:
-    # A pointer Optional stores no payload inline: the field's members are not its storage.
-    for payload in (INT32, STR, program.types["P"]):
-        assert not modeled_field(OptionalType(payload, force_pointer_repr=True)), payload
-
-
 def test_a_readonly_optional_field_keeps_its_payload(program: _Program) -> None:
     typ = program.fields["Shapes.r"]
     assert isinstance(typ, ReadonlyType)

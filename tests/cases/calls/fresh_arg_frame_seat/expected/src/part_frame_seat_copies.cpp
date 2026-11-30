@@ -372,7 +372,7 @@ __coro_in_pass in_pass() {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         w = std::move(__r0).value();
         __sub_0.reset();
-        keyed.emplace(::tpy::builtin_sorted_key<std::string>(std::array<std::string, 3>{"bb", "a", "ccc"}, [&w = w](std::string_view x) -> int32_t { return (::tpy::mul_check<int32_t>(::tpy::__len__(x), ::tpy::__len__(w))); }));
+        keyed.emplace(::tpy::builtin_sorted_key<::tpy::storage_t<std::string>>(std::array<std::string, 3>{"bb", "a", "ccc"}, [&w = w](std::string_view x) -> int32_t { return (::tpy::mul_check<int32_t>(::tpy::__len__(x), ::tpy::__len__(w))); }));
         std::cout << "copies key" << " " << ::tpy::ListPrinter((*keyed)) << "\n" << ::tpy::check_signals;
         ::tpy::list_extend((*fns), ({
             std::vector<std::function<std::function<int32_t()>()>> __result;

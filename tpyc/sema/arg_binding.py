@@ -222,6 +222,7 @@ def adopt_temp_call(ctx: 'SemanticContext', outer, temp, *,
         outer.inferred_type_args = temp.inferred_type_args
         outer.representational_subst_params = (
             temp.representational_subst_params)
+        ctx.note_pending_type_args(outer)
 
 
 class SlotKind(Enum):

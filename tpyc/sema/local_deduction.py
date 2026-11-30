@@ -19,7 +19,7 @@ from ..typesys import (
     PendingGenericInstanceInfo, RecordInfo, pending_view_of,
     contains_pending_num, nests_pending_view,
 
-    collapse_tuple_own_elements,
+    collapse_tuple_own_elements, RefType,
     DictLiteralInfo,
     make_dict,
     FloatLiteralType,
@@ -377,7 +377,9 @@ class LocalTypeDeduction:
         """Normalize expression type to variable base type for inference."""
         if isinstance(typ, OwnType):
             return typ.wrapped
-        return typ
+        # A borrowed reference parameter's `Ref` is its passing, not the
+        # local's payload: `p = None; p = x` holds `x`'s type.
+        return typ.wrapped if isinstance(typ, RefType) else typ
 
     def record_write(self, name: str, rhs_expr: TpyExpr, rhs_type: TpyType,
                      stmt: TpyStmt) -> None:
@@ -2536,12 +2538,20 @@ class LocalTypeDeduction:
         codegen sees the concrete type."""
         for node, attr in self.ctx.func.pending_elem_type_fields:
             current = getattr(node, attr)
+            if isinstance(current, tuple):
+                # A call's inferred type arguments (`note_pending_type_args`).
+                setattr(node, attr, tuple(
+                    self._deep_resolve_pending(
+                        t, settle_views=nests_pending_view(t))
+                    if isinstance(t, TpyType) else t for t in current))
+                continue
             if isinstance(current, list):
                 # One type per target (an unpack's).
                 current[:] = [t if t is None else self._deep_resolve_pending(t)
                               for t in current]
                 continue
-            resolved = self._deep_resolve_pending(current)
+            resolved = self._deep_resolve_pending(
+                current, settle_views=nests_pending_view(current))
             if resolved is not current:
                 setattr(node, attr, resolved)
 
@@ -2567,6 +2577,13 @@ class LocalTypeDeduction:
                         binding.type, settle_views=(
                             binding.module_slot
                             or nests_pending_view(binding.type)))
+        # A declaration's slot type (`local_decl_type`) is what a frame
+        # field is spelled from, so a view nested in it settles with it.
+        for decl in self.ctx.func.var_decl_by_name.values():
+            typ = self.ctx.var_types.get(decl)
+            if isinstance(typ, TpyType) and nests_pending_view(typ):
+                self.ctx.var_types[decl] = self._deep_resolve_pending(
+                    typ, settle_views=True)
         # A pending number is bound in the function's own scope too (its
         # parents are the enclosing function's, settled on their own).
         scope = self.ctx.func.current_scope

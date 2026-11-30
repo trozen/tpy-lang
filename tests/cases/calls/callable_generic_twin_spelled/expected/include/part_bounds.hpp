@@ -201,7 +201,7 @@ template<::tpy::ReferenceType T, typename __F0>
 ::tpy::val_or_ref_t<T> fold__Fn_T_T_T__list_T(__F0&& func, std::vector<::tpy::storage_t<T>>& a) {
     std::cout << "fold-lend" << "\n" << ::tpy::check_signals;
     std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::storage_t<T>* acc = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(a, 0));
+    ::tpy::unowned_t<T>* acc = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(a, 0));
     std::optional<::tpy::storage_t<T>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(a);
     for (int32_t i = 1; i < __stop_0; ++i) {

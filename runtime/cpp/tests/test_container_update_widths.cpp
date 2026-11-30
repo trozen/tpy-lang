@@ -113,7 +113,7 @@ int main() {
     narrow_t.insert_or_assign(std::tuple<int32_t, int32_t>{1, 2}, int32_t{3});
     ::tpy::dict_update(t, narrow_t);
     check(t.size() == 1, "dict_update: a narrower tuple key converts");
-    check(::tpy::dict_get(t, std::tuple<int64_t, int32_t>{1, 2}) != nullptr
+    check(::tpy::dict_get(t, std::tuple<int64_t, int32_t>{1, 2}).has_value()
               && *::tpy::dict_get(t, std::tuple<int64_t, int32_t>{1, 2}) == 3,
           "dict_update: a converted tuple key is found by its new type");
 

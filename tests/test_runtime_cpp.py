@@ -75,6 +75,8 @@ _SELFCHECKS = [
      "str of a temporary str/String moves its buffer; a list[bool] element renders True/False"),
     ("test_bool_builtin_forms.cpp",
      "bool of each builtin is its Python truth value; no conversion makes a pointer, optional or char Truthy"),
+    ("test_type_arg_forms.cpp",
+     "a `const C` type argument's storage, borrow, class and Own forms are the readonly twin's; every other argument's are unchanged"),
     ("test_union_convert_forms.cpp",
      "union_convert's plan admission, each op's copies and moves by index, a field write, and a valueless source"),
     ("test_none_access_host.cpp",

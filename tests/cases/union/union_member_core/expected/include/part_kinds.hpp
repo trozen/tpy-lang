@@ -70,7 +70,7 @@ void main();
 
 template<typename T>
 struct Branch {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Branch<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Branch<::tpy::class_arg_t<T>>>>;
     variant_type value;
 
     Branch() requires std::default_initializable<variant_type> = default;

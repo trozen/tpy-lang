@@ -111,7 +111,7 @@ struct Popper {
     explicit Popper(std::vector<::tpy::storage_t<T>>&& items);
 
     // def __iter__(self) -> Self:
-    Popper<T>& __iter__();
+    Popper<::tpy::class_arg_t<T>>& __iter__();
 
     // def __next__(self) -> Own[T]:
     std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __next__();
@@ -151,10 +151,10 @@ struct Holder {
     explicit Holder(::tpy::own_param_t<T> item);
 
     // def __iter__(self) -> Self:
-    Holder<T>& __iter__();
+    Holder<::tpy::class_arg_t<T>>& __iter__();
 
     // def __next__(self) -> T:
-    std::expected<::tpy::val_or_ref<::tpy::storage_t<T>>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, ::tpy::StopIteration> __next__();
     static constexpr std::string_view __tpy_class_name__ = "part_source_shapes.Holder";
 };
 
@@ -272,7 +272,7 @@ inline Popper<T>::Popper(std::vector<::tpy::storage_t<T>>&& items) : items(std::
 // def __iter__(self) -> Self:
 //     return self
 template<typename T>
-inline Popper<T>& Popper<T>::__iter__() {
+inline Popper<::tpy::class_arg_t<T>>& Popper<T>::__iter__() {
     return (*this);
 }
 
@@ -299,7 +299,7 @@ inline Holder<T>::Holder(::tpy::own_param_t<T> item)
 // def __iter__(self) -> Self:
 //     return self
 template<typename T>
-inline Holder<T>& Holder<T>::__iter__() {
+inline Holder<::tpy::class_arg_t<T>>& Holder<T>::__iter__() {
     return (*this);
 }
 
@@ -309,7 +309,7 @@ inline Holder<T>& Holder<T>::__iter__() {
 //     self.done = True
 //     return self.item
 template<typename T>
-inline std::expected<::tpy::val_or_ref<::tpy::storage_t<T>>, ::tpy::StopIteration> Holder<T>::__next__() {
+inline std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, ::tpy::StopIteration> Holder<T>::__next__() {
     if (this->done) {
         return ::tpy::make_unexpected(::tpy::StopIteration{});
     }

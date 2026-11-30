@@ -30,11 +30,11 @@ struct Vec {
 
     // @auto_readonly
     // def data(self) -> Span[auto_readonly[T]]:
-    std::span<::tpy::storage_t<T>> data();
+    std::span<::tpy::unowned_t<T>> data();
 
     // @auto_readonly
     // def data(self) -> Span[auto_readonly[T]]:
-    std::span<const ::tpy::storage_t<T>> data() const;
+    std::span<const ::tpy::unowned_t<T>> data() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Vec";
 };
 
@@ -61,7 +61,7 @@ inline void Vec<T>::push(::tpy::param_val_or_ref_t<T> v) {
 // def data(self) -> Span[auto_readonly[T]]:
 //     return self._data
 template<typename T>
-inline std::span<::tpy::storage_t<T>> Vec<T>::data() {
+inline std::span<::tpy::unowned_t<T>> Vec<T>::data() {
     return ::tpy::as_mut_span(this->_data);
 }
 
@@ -69,7 +69,7 @@ inline std::span<::tpy::storage_t<T>> Vec<T>::data() {
 // def data(self) -> Span[auto_readonly[T]]:
 //     return self._data
 template<typename T>
-inline std::span<const ::tpy::storage_t<T>> Vec<T>::data() const {
+inline std::span<const ::tpy::unowned_t<T>> Vec<T>::data() const {
     return ::tpy::as_span(this->_data);
 }
 

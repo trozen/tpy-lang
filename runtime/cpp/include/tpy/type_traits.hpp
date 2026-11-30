@@ -108,6 +108,9 @@ template<typename X> struct own_arg;
 
 namespace detail {
     template<typename T> struct own_arg_peel { using type = T; };
+    // `T := readonly[C]` (`const C`): storage owns a mutable `C`, as the
+    // twin's `readonly[C]` field / element does.
+    template<typename T> struct own_arg_peel<const T> { using type = T; };
     template<typename X> struct own_arg_peel<own_arg<X>> { using type = X; };
     template<typename X> struct own_arg_peel<const own_arg<X>> { using type = const X; };
     template<typename T> inline constexpr bool is_own_arg = false;
@@ -119,6 +122,43 @@ namespace detail {
 // The storage form of a generic `T`: what a container element, a field or
 // a concept test holds -- `X` at `own_arg<X>`, `T` otherwise.
 template<typename T> using storage_t = typename detail::own_arg_peel<T>::type;
+
+// `Unowned(T)` as a type argument handed on: `X` at `own_arg<X>`, but
+// `const C` (`T := readonly[C]`) stays const -- the callee's parameter
+// borrows it const, as the twin's does.
+namespace detail {
+    template<typename T> struct unowned_peel { using type = T; };
+    template<typename X> struct unowned_peel<own_arg<X>> { using type = X; };
+    template<typename X> struct unowned_peel<const own_arg<X>> { using type = const X; };
+}
+template<typename T> using unowned_t = typename detail::unowned_peel<T>::type;
+
+// A deduced borrow of an open `T`'s element (a loop variable `auto&&`, a
+// tuple-unpack head, a frame pointer over `begin_elem_t`): `R` is what the
+// deduction gives -- `X&`, `X&&`, `X*` or a pointee `X` -- made const where
+// the borrow form `B` (`unowned_t<T>`) is. `list[T]` stores `C` at
+// `T := readonly[C]`, so the deduction alone would drop the const; at every
+// other `T` it is `R` itself.
+namespace detail {
+    template<bool Const, typename R> struct borrow_like { using type = R; };
+    template<typename R> struct borrow_like<true, R> { using type = const R; };
+    template<typename X> struct borrow_like<true, X&> { using type = const X&; };
+    template<typename X> struct borrow_like<true, X&&> { using type = const X&&; };
+    template<typename X> struct borrow_like<true, X*> { using type = const X*; };
+}
+template<typename B, typename R>
+using borrow_like_t = typename detail::borrow_like<std::is_const_v<B>, R>::type;
+
+// `readonly[T]` handed on as a type argument: the twin's `readonly[X]` --
+// `const X` at a reference X, plain `X` at a value one.
+template<typename T> using readonly_arg_t = std::conditional_t<
+    is_value_type<std::remove_const_t<unowned_t<T>>>::value,
+    std::remove_const_t<unowned_t<T>>, const unowned_t<T>>;
+
+// An open `T` as a generic class's type argument: the class at
+// `T := readonly[C]` is the twin's `Hold[readonly[C]]`, `Hold<C>`, while
+// `own_arg<X>` stays part of the class's identity (`Hold[Own[P]]`).
+template<typename T> using class_arg_t = std::remove_const_t<T>;
 
 template<typename T>
 inline constexpr bool is_own_arg_v = detail::is_own_arg<T>;
@@ -399,24 +439,27 @@ namespace detail {
 template<typename T> using val_or_ptr_t  = typename detail::val_or_ptr_impl<T>::type;
 template<typename T> using val_or_cptr_t = typename detail::val_or_cptr_impl<T>::type;
 
-// The `T | None` PARAMETER form for a generic T -- the nullable sibling of
-// param_val_or_ref_t. A value T takes std::optional<T> by value, which is what
-// the monomorphic twin (`def f(v: int32 | None)`) already takes, so a caller
-// passes the value straight through instead of materializing a temp to point
-// at. A reference T stays a pointer, so a mutation inside the body is visible
-// to the caller (std::optional<T> would copy it). Return position is NOT this
-// form: a `T*` return can alias a field, an optional cannot.
+// The `T | None` form for a generic T -- the nullable sibling of
+// val_or_ptr_t, at a parameter, a result and a local alike. A value T takes
+// std::optional<T> by value, which is what the monomorphic twin
+// (`int32 | None`) takes and returns, so a caller passes and binds the value
+// exactly as it would with the twin. A reference T stays a pointer, so a
+// mutation through the slot is visible to the caller (std::optional<T> would
+// copy it).
 // At `T = Own[X]` the slot owns its payload, as the twin's `Own[X] | None`
-// parameter (`std::optional<X>`): a borrow there would let the body write
-// through to an object the caller handed over.
+// (`std::optional<X>`): a borrow there would let the body write through to an
+// object the caller handed over.
 namespace detail {
-    template<typename T> struct opt_param_impl  { using type = std::conditional_t<is_value_type<T>::value, std::optional<T>, T*>; };
-    template<typename T> struct opt_cparam_impl { using type = std::conditional_t<is_value_type<T>::value, std::optional<T>, const T*>; };
-    template<typename X> struct opt_param_impl<own_arg<X>>  { using type = std::optional<X>; };
-    template<typename X> struct opt_cparam_impl<own_arg<X>> { using type = std::optional<X>; };
+    template<typename T> struct opt_val_or_ptr_impl  { using type = std::conditional_t<is_value_type<T>::value, std::optional<T>, T*>; };
+    template<typename T> struct opt_val_or_cptr_impl { using type = std::conditional_t<is_value_type<T>::value, std::optional<T>, const T*>; };
+    template<typename X> struct opt_val_or_ptr_impl<own_arg<X>>  { using type = std::optional<X>; };
+    template<typename X> struct opt_val_or_cptr_impl<own_arg<X>> { using type = std::optional<X>; };
 }
-template<typename T> using opt_param_t  = typename detail::opt_param_impl<T>::type;
-template<typename T> using opt_cparam_t = typename detail::opt_cparam_impl<T>::type;
+template<typename T> using opt_val_or_ptr_t  = typename detail::opt_val_or_ptr_impl<T>::type;
+template<typename T> using opt_val_or_cptr_t = typename detail::opt_val_or_cptr_impl<T>::type;
+
+template<typename T> inline constexpr bool is_std_optional_v = false;
+template<typename X> inline constexpr bool is_std_optional_v<std::optional<X>> = true;
 
 // Read a generic `T | None` slot: `x is not None` is has_value() on the
 // optional form and a null test on the pointer form. Spelled once here so a
@@ -431,33 +474,112 @@ constexpr bool opt_has_value(const T& x) {
     }
 }
 
-// Lift a generic `T | None` slot into its storage form (std::optional<T>, the
-// field/container shape): the optional form already IS the storage form; the
-// pointer form copies the pointee, nullptr becoming an empty optional. Dest is
-// explicit for the same reason to_val_or_ptr's is -- the source alone does not
-// name the slot.
-template<typename Dest, typename Src>
-Dest to_opt_storage(const Src& s) {
-    if constexpr (std::is_pointer_v<Src>) {
-        if (s != nullptr) return Dest(*s);
-        return Dest{};
+// Unwrap val_or_ref<T> via .get(), pass through plain T unchanged.
+template<typename T>
+decltype(auto) unwrap_ref(T& v) {
+    if constexpr (requires { typename T::is_val_or_ref_tag; }) {
+        return v.get();
     } else {
-        return s;
+        return (v);
     }
 }
 
-// to_opt_storage's move sibling: the caller has given up the pointee (or the
-// optional), so the payload relocates instead of being copied. No program
-// reaches it yet -- every owning-move source into a generic `T | None` field
-// rejects further up (an `Own[T]` parameter at `assign.field_write_shape`, a
-// rebound local at `method.arg_shape`) -- but the emit picks between the two
-// on the move flag, so a copy here would be silent the day one lands.
+// Move-aware unwrap: moves plain values out (for expression-level unwrap
+// where the source is temporary), returns reference for val_or_ref.
+//
+// A val_or_ref over a VALUE payload owns its copy -- the step result is
+// consumed here and the wrapper dies with it -- so move that copy out: the
+// bare slot spelling hands back a `T&&`, and a slot that only lent an lvalue
+// would make every collect/list()/extend copy where the monomorphic twin
+// moved. The payload is read through `data_`, not `get()`: a
+// `val_or_ref<const X>` stores a mutable `X` but `get()` lends it const,
+// which would turn the move into a copy. A const wrapper still copies. A
+// REFERENCE payload points at storage someone else owns, so it stays an
+// lvalue.
+template<typename T>
+decltype(auto) unwrap_ref_move(T& v) {
+    if constexpr (requires { typename T::is_val_or_ref_tag; }) {
+        if constexpr (T::is_val) return std::move(v.data_);
+        else return v.get();
+    } else {
+        return std::move(v);
+    }
+}
+
+namespace detail {
+    template<typename Dest, typename S>
+    inline constexpr bool opt_wraps_slot_v = false;
+    template<typename Dest, typename X>
+    inline constexpr bool opt_wraps_slot_v<Dest, std::optional<val_or_ref<X>>> =
+        !std::is_same_v<Dest, std::optional<val_or_ref<X>>>;
+}
+
+// Convert a nullable source (a `T | None` field, parameter, local or result,
+// in either form) into the nullable slot `Dest` names: a value optional, or a
+// pointer for a reference payload. Optional to optional forwards, except a
+// stored `readonly[X]` wrapper, which reads as its referent (or payload); a
+// pointer into an optional copies the pointee, null becoming empty; an
+// optional into a pointer lends the payload's address, so only an lvalue
+// optional (one that outlives the read) is accepted there. Dest is explicit
+// for the same reason to_val_or_ptr's is -- the source alone does not name the
+// slot. A bare `nullptr` is not a nullable source: a None at the slot is
+// `Dest{}`, and `std::optional<bool>` would otherwise take the null pointer as
+// `false`.
+
+template<typename Dest, typename T>
+    requires (!is_std_optional_v<Dest>
+              || (!std::is_pointer_v<std::remove_cvref_t<T>>
+                  && !std::is_null_pointer_v<std::remove_cvref_t<T>>))
+Dest to_val_or_ptr(T&& x);
+
 template<typename Dest, typename Src>
-Dest to_opt_storage_move(Src&& s) {
-    using SrcD = std::remove_cvref_t<Src>;
-    if constexpr (std::is_pointer_v<SrcD>) {
+    requires (!std::is_null_pointer_v<std::remove_cvref_t<Src>>)
+Dest to_opt_form(Src&& s) {
+    using S = std::remove_cvref_t<Src>;
+    if constexpr (std::is_pointer_v<Dest>) {
+        if constexpr (std::is_pointer_v<S>) {
+            return s;
+        } else {
+            static_assert(std::is_lvalue_reference_v<Src&&>,
+                          "a borrow slot cannot point into a temporary optional");
+            if constexpr (requires { typename S::value_type::is_val_or_ref_tag; }) {
+                return s.has_value() ? to_val_or_ptr<Dest>(*s) : nullptr;
+            } else {
+                return s.has_value() ? &*s : nullptr;
+            }
+        }
+    } else if constexpr (detail::opt_wraps_slot_v<Dest, S>) {
+        // A temporary optional's wrapper owns its payload, as the twin's
+        // temporary `std::optional<X>` does: it relocates.
+        if (s.has_value()) return to_val_or_ptr<Dest>(*std::forward<Src>(s));
+        return Dest{};
+    } else if constexpr (std::is_pointer_v<S>) {
+        if (s != nullptr) return Dest(*s);
+        return Dest{};
+    } else {
+        return Dest(std::forward<Src>(s));
+    }
+}
+
+// to_opt_form's move sibling: the caller has given up the pointee (or the
+// optional), so the payload relocates instead of being copied -- a stored
+// `readonly[X]` wrapper's own payload included. Into a pointer slot nothing
+// relocates, so it is to_opt_form.
+template<typename Dest, typename Src>
+    requires (!std::is_null_pointer_v<std::remove_cvref_t<Src>>)
+Dest to_opt_form_move(Src&& s) {
+    using S = std::remove_cvref_t<Src>;
+    if constexpr (std::is_pointer_v<Dest>) {
+        return to_opt_form<Dest>(std::forward<Src>(s));
+    } else if constexpr (detail::opt_wraps_slot_v<Dest, S>) {
+        if (s.has_value()) return to_val_or_ptr<Dest>(std::move(*s));
+        return Dest{};
+    } else if constexpr (std::is_pointer_v<S>) {
         if (s != nullptr) return Dest(std::move(*s));
         return Dest{};
+    } else if constexpr (std::is_lvalue_reference_v<Src&&>
+                         && !std::is_const_v<std::remove_reference_t<Src>>) {
+        return Dest(std::move(s));
     } else {
         return Dest(std::forward<Src>(s));
     }
@@ -483,7 +605,8 @@ decltype(auto) tuple_elem_ref(T&& x) {
 // Build a generic slot value (tuple element or async return payload), with
 // the slot type given explicitly (Dest = val_or_ptr_t<T>): borrow into a
 // pointer slot by address (pass already-pointer sources through), construct/
-// copy/move into a value slot. Dest must be explicit -- the source alone
+// copy/move into a value slot; a `val_or_ref` source whose slot is not the
+// wrapper itself passes its referent (or payload). Dest must be explicit -- the source alone
 // can't distinguish a `T = val_or_ref<U>` instantiation (value slot
 // constructed from U&) from a plain non-value `T = U` (pointer slot taking
 // &x). Forwarding reference: a source whose render is an lvalue at an
@@ -492,8 +615,30 @@ decltype(auto) tuple_elem_ref(T&& x) {
 // makes a temporary at a pointer slot unreachable -- the static_assert
 // documents that invariant.
 template<typename Dest, typename T>
+    requires (!is_std_optional_v<Dest>
+              || (!std::is_pointer_v<std::remove_cvref_t<T>>
+                  && !std::is_null_pointer_v<std::remove_cvref_t<T>>))
 Dest to_val_or_ptr(T&& x) {
-    if constexpr (std::is_pointer_v<Dest>) {
+    using Src = std::remove_cvref_t<T>;
+    if constexpr (requires { typename Src::is_val_or_ref_tag; }
+                  && !std::is_same_v<Dest, Src>) {
+        // A `readonly[X]` argument's wrapper into the twin's `readonly[X] |
+        // None` slot: borrow the referent (or the payload) it carries, never
+        // the wrapper itself, which may be the callee's by-value parameter. A
+        // nested wrapper peels one level per step.
+        using In = std::remove_cvref_t<decltype(x.get())>;
+        if constexpr (std::is_pointer_v<Dest>
+                      && !requires { typename In::is_val_or_ref_tag; }) {
+            static_assert(!Src::is_val || std::is_lvalue_reference_v<T>,
+                          "borrow slot cannot take a temporary");
+            return &x.get();
+        } else if constexpr (Src::is_val && !std::is_lvalue_reference_v<T>) {
+            // An rvalue wrapper owns its payload: relocate it.
+            return to_val_or_ptr<Dest>(unwrap_ref_move(x));
+        } else {
+            return to_val_or_ptr<Dest>(x.get());
+        }
+    } else if constexpr (std::is_pointer_v<Dest>) {
         if constexpr (std::is_pointer_v<std::remove_cvref_t<T>>) {
             return x;
         } else {
@@ -501,6 +646,11 @@ Dest to_val_or_ptr(T&& x) {
                           "borrow slot cannot take a temporary");
             return &x;
         }
+    } else if constexpr (is_std_optional_v<Dest>) {
+        // Direct-init: a view materializes its owner. A nullable source is
+        // to_opt_form's (the constraint above): here a pointer would convert
+        // silently into `std::optional<bool>` as its null test.
+        return Dest(std::forward<T>(x));
     } else {
         return std::forward<T>(x);
     }
@@ -576,6 +726,23 @@ param_return_t<T, Src> param_to_return(Src&& s) {
     } else {
         return param_to_storage<T>(std::forward<Src>(s));
     }
+}
+
+// A generic `-> T` result built fresh (a `copy()`, a construction): at a
+// reference `T` the result form `val_or_ref_t<T>` would bind the temporary.
+// A statement of its own ahead of the `return`, so the returned expression
+// keeps its value category (a prvalue is built in place, a local moves).
+template <class T>
+inline constexpr bool fresh_return_ok_v = !std::is_reference_v<val_or_ref_t<T>>;
+
+template <class T>
+constexpr void fresh_return() {
+    static_assert(fresh_return_ok_v<T>,
+                  "a generic function returning a new value at `-> T` "
+                  "cannot be called with T = a class, readonly[...] of one, "
+                  "or a list / dict / set: its result would refer to the new "
+                  "value, which no longer exists after the return; declare "
+                  "`-> Own[T]`, or return the element itself");
 }
 
 // A read of a generic `T` parameter at its LAST use into an owning sink: at
@@ -698,10 +865,70 @@ void reseat_result(Ptr& p, Slot& slot, Src&& s) {
 }
 
 template <class T, class Slot, class Src>
-storage_t<T>* init_result(Slot& slot, Src&& s) {
-    storage_t<T>* p = nullptr;
+unowned_t<T>* init_result(Slot& slot, Src&& s) {
+    unowned_t<T>* p = nullptr;
     reseat_result<T>(p, slot, std::forward<Src>(s));
     return p;
+}
+
+// What a write of a fresh value into a generic `T | None` local
+// (`opt_val_or_ptr_t<T>`) holds it in, as `std::optional<opt_fresh_slot_t<T>>`:
+// at a reference `T` the local is a pointer, and the value lives in this
+// storage of the write's own, as in the twin's `P*` local; at a value `T` the
+// local holds the value itself, and the storage holds nothing.
+template <class T>
+using opt_fresh_slot_t = std::conditional_t<
+    std::is_pointer_v<opt_val_or_ptr_t<T>>, storage_t<T>, std::monostate>;
+
+// The write of a fresh value -- a `T | None` result or a `T` -- into a generic
+// `T | None` local: at the pointer form the value lands in the write's storage
+// and the local points at it, at the value form the local takes the value. The
+// storage is assigned, so a source aliasing its payload (`m = d.get(k, m)`)
+// stays valid; a payload without assignment is rebuilt in place instead, at
+// either form (BUGS.md#opt-write-fresh-emplace-self-alias). An empty result
+// leaves the pointer form's storage alone, since an alias may still point into
+// what an earlier pass put there. A pointer is no fresh value: at the value form it would convert into
+// `std::optional<bool>` as its null test.
+template <class Dest, class Slot, class Src>
+    requires (std::is_pointer_v<Dest>
+              || (!std::is_pointer_v<std::remove_cvref_t<Src>>
+                  && !std::is_null_pointer_v<std::remove_cvref_t<Src>>))
+Dest& opt_write_fresh(Dest& dest, std::optional<Slot>& slot, Src&& s) {
+    if constexpr (std::is_pointer_v<Dest>) {
+        if constexpr (is_std_optional_v<std::remove_cvref_t<Src>>) {
+            if (!s.has_value()) return dest = nullptr;
+            return ::tpy::opt_write_fresh(dest, slot, *std::forward<Src>(s));
+        } else if constexpr (std::is_assignable_v<Slot&, Src&&>) {
+            return dest = &*(slot = std::forward<Src>(s));
+        } else {
+            return dest = &slot.emplace(std::forward<Src>(s));
+        }
+    } else if constexpr (std::is_assignable_v<Dest&, Src&&>) {
+        return dest = std::forward<Src>(s);
+    } else if constexpr (is_std_optional_v<std::remove_cvref_t<Src>>) {
+        if (!s.has_value()) {
+            dest.reset();
+            return dest;
+        }
+        dest.emplace(*std::forward<Src>(s));
+        return dest;
+    } else {
+        dest.emplace(std::forward<Src>(s));
+        return dest;
+    }
+}
+
+// The first binding of a generic `T | None` local from a fresh value its
+// declaration put in `slot` (`std::optional<storage_t<T>>`): at the pointer
+// form the local points into it (null for an empty one), at the value form
+// the value moves out into the local.
+template <class Dest, class X>
+Dest opt_from_fresh(std::optional<X>& slot) {
+    if constexpr (std::is_pointer_v<Dest>) {
+        return slot.has_value() ? &*slot : nullptr;
+    } else {
+        return Dest(std::move(slot));
+    }
 }
 
 // Equality between two spellings of the same generic `T`: `==` where the two
@@ -740,8 +967,10 @@ namespace detail {
             std::unique_ptr<T>,
             std::conditional_t<is_value_type<T>::value, T, T&&>>;
     };
-    // `Own[Own[X]]` is `Own[X]`.
+    // `Own[Own[X]]` is `Own[X]`; `Own[T]` at `T := readonly[C]` owns a `C`,
+    // as the twin's `Own[readonly[C]]` does.
     template<typename X> struct own_param_impl<own_arg<X>> : own_param_impl<X> {};
+    template<typename T> struct own_param_impl<const T> : own_param_impl<T> {};
 }
 template<typename T>
 using own_param_t = typename detail::own_param_impl<T>::type;
@@ -761,6 +990,7 @@ namespace detail {
             is_dyn_protocol_base_v<T>, std::unique_ptr<T>, T>;
     };
     template<typename X> struct own_return_impl<own_arg<X>> : own_return_impl<X> {};
+    template<typename T> struct own_return_impl<const T> : own_return_impl<T> {};
 
     // The owned arms of the generic slot forms, completed here because they
     // read `own_param_t` / `own_return_t`: a parameter `x: T` at
@@ -871,7 +1101,7 @@ yield_slot_t<T> yield_from_local(Src& y) {
         return yield_slot_t<T>(std::move(y));
     } else if constexpr (requires { typename std::remove_const_t<Src>::is_val_or_ref_tag; }) {
         if constexpr (yield_slot_t<T>::is_val) {
-            return yield_slot_t<T>(std::move(y.get()));
+            return yield_slot_t<T>(unwrap_ref_move(y));
         } else {
             return yield_slot_t<T>(y.get());
         }

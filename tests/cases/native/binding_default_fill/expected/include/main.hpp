@@ -110,9 +110,9 @@ inline std::ostream& operator<<(std::ostream& os, const User& obj) {
 
 // class GBox2[V](GBox1[V]):
 template<typename V>
-struct GBox2 : GBox1<V> {
+struct GBox2 : GBox1<::tpy::class_arg_t<V>> {
 
-    using GBox1<V>::GBox1;
+    using GBox1<::tpy::class_arg_t<V>>::GBox1;
     static constexpr std::string_view __tpy_class_name__ = "__main__.GBox2";
 };
 

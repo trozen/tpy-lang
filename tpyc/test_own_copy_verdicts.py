@@ -7,6 +7,7 @@ import pytest
 from . import get_lib_dir
 from .compiler import Compiler
 from .diagnostics import DiagnosticLevel
+from .sema.own_copy import OptTraitSlot
 
 _STDLIB_DIRS = [get_lib_dir() / "tpy"]
 
@@ -54,6 +55,13 @@ _COPYABLE_MAIN = (
 )
 
 
+def _copy_obligations(ctx) -> list:
+    """The body's copy obligations; its `OptTraitSlot` storage records,
+    answered only at a `readonly` reference argument, are not copies."""
+    return [o for o in ctx.own_copy_obligations
+            if not isinstance(o, OptTraitSlot)]
+
+
 def _compile(tmp_path, main_source):
     lib = tmp_path / "lib"
     lib.mkdir(exist_ok=True)
@@ -65,7 +73,7 @@ def _compile(tmp_path, main_source):
 
 def test_verdict_is_recorded_beside_the_body_not_on_it(tmp_path):
     compiler, slots = _compile(tmp_path, _NONCOPYABLE_MAIN)
-    (obligation,) = slots.ctx.own_copy_obligations
+    (obligation,) = _copy_obligations(slots.ctx)
 
     # The hedge the body recorded is what it always was.
     assert obligation.diag.level == DiagnosticLevel.WARNING
@@ -88,7 +96,7 @@ def test_verdict_is_recorded_beside_the_body_not_on_it(tmp_path):
 
 def test_copyable_instantiation_leaves_no_verdict(tmp_path):
     compiler, slots = _compile(tmp_path, _COPYABLE_MAIN)
-    (obligation,) = slots.ctx.own_copy_obligations
+    (obligation,) = _copy_obligations(slots.ctx)
     assert len(compiler.own_copy_verdicts) == 0
     assert compiler.own_copy_verdicts.promoted(obligation) == []
     assert [d.message for d in slots.diagnostics
@@ -120,7 +128,7 @@ def test_two_types_report_twice_in_order_and_a_repeat_once(tmp_path):
         "    print(insert_slot(Pinned(1)))\n"
         "    print(insert_slot(Locked(2)))\n")
     compiler, slots = _compile(tmp_path, main)
-    (obligation,) = slots.ctx.own_copy_obligations
+    (obligation,) = _copy_obligations(slots.ctx)
     verdicts = compiler.own_copy_verdicts.promoted(obligation)
     assert ["'Pinned'" in v.message for v in verdicts] == [True, False]
     assert "'Locked'" in verdicts[1].message
@@ -149,7 +157,7 @@ def test_clones_of_one_body_collapse_to_one_report(tmp_path):
     compiler = Compiler.from_source(_NONCOPYABLE_MAIN,
                                     lib_dirs=[lib] + _STDLIB_DIRS)
     slots = {m.name: m for m in compiler.compile()}["slots"].analyzer
-    obligations = slots.ctx.own_copy_obligations
+    obligations = _copy_obligations(slots.ctx)
     assert len(obligations) >= 2
     (line,) = {o.diag.loc.line for o in obligations}
     assert len(_errors_at(slots, line)) == 1
@@ -176,6 +184,6 @@ def test_withdrawn_hedge_takes_no_verdict(tmp_path):
         "    print(drain([Pinned(3)]))\n")
     compiler = Compiler.from_source(main, lib_dirs=[lib] + _STDLIB_DIRS)
     slots = {m.name: m for m in compiler.compile()}["slots"].analyzer
-    assert not slots.ctx.own_copy_obligations
+    assert not _copy_obligations(slots.ctx)
     assert not [d for d in slots.diagnostics
                 if d.level == DiagnosticLevel.ERROR]

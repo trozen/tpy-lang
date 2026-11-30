@@ -1,5 +1,7 @@
 main::__tpy_init: uncovered (module initialization)
-main::first@10:0: uncovered (generic body)
-main::via_ternary@16:0: uncovered (unsupported metadata: cpp_local_representation), summary: opaque (unsupported metadata: cpp_local_representation)
-main::via_branches@23:0: uncovered (missing or inconsistent hoisted binding facts), summary: opaque (missing or inconsistent hoisted binding facts)
-main::main@33:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::first@14:0: uncovered (generic body)
+main::via_ternary@20:0: uncovered (optional capture needs local name), summary: opaque (optional capture needs local name)
+main::via_ternary_int@29:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+main::via_branches@37:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+main::main@48:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::P.__init__@10:4: covered (storage: no_proof_required), summary: known

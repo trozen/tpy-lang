@@ -38,7 +38,7 @@ void main() {
     std::array<Key, 3> ks = {Key(3), Key(1), Key(2)};
     std::cout << "sorted:" << " " << ::tpy::ListPrinter(({
         std::vector<std::string> __result;
-        auto __obj_0 = ::tpy::builtin_sorted<Key>(ks);
+        auto __obj_0 = ::tpy::builtin_sorted<::tpy::storage_t<Key>>(ks);
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();

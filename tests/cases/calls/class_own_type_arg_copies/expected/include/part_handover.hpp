@@ -19,7 +19,7 @@ inline constexpr std::string_view __name__ = "part_handover";
 
 // def take_lid[T](c: Lid[T]) -> int32:
 template<typename T>
-int32_t take_lid(const Lid<T>& c);
+int32_t take_lid(const Lid<::tpy::class_arg_t<T>>& c);
 // def lid_arg[T](v: Own[T]) -> int32:  # tpyc: warning(/never consumed/)
 template<typename T>
 int32_t lid_arg(::tpy::own_param_t<T> v);
@@ -50,7 +50,7 @@ inline std::ostream& operator<<(std::ostream& os, const Inner<T>& obj) {
 template<typename T>
 struct Outer {
     // _in: Inner[T]
-    Inner<T> _in;
+    Inner<::tpy::class_arg_t<T>> _in;
 
     // def __init__(self) -> None:
     Outer();
@@ -124,7 +124,7 @@ inline void Inner<T>::put(::tpy::param_val_or_ref_t<T> value) {
 // def __init__(self) -> None:
 //     self._in = Inner[T]()
 template<typename T>
-inline Outer<T>::Outer() : _in(Inner<T>()) {}
+inline Outer<T>::Outer() : _in(Inner<::tpy::class_arg_t<T>>()) {}
 
 // def put_own(self, value: Own[T]) -> None:
 //     # the last use moves on at `Own[P]`: no copy reported for this line
@@ -190,7 +190,7 @@ inline Lid<T>::Lid(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(
 // def take_lid[T](c: Lid[T]) -> int32:
 //     return 1
 template<typename T>
-int32_t take_lid(const Lid<T>& c) {
+int32_t take_lid(const Lid<::tpy::class_arg_t<T>>& c) {
     return 1;
 }
 // # never consumed: BUGS.md#own-t-never-consumed-per-body
@@ -200,7 +200,7 @@ int32_t take_lid(const Lid<T>& c) {
 //     return take_lid(Lid[T](v))  # tpyc: ok
 template<typename T>
 int32_t lid_arg(::tpy::own_param_t<T> v) {
-    return ::tpyapp::part_handover::take_lid<T>(Lid<T>(::tpy::param_pass_last<T>(v)));
+    return ::tpyapp::part_handover::take_lid<T>(Lid<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(v)));
 }
 
 void __tpy_init();

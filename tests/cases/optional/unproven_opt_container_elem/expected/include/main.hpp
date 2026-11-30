@@ -88,7 +88,7 @@ int32_t trial__Fn_T_U__list_T(__F0&& f, const std::vector<::tpy::storage_t<T>>& 
 // @dispatch
 // def trial[T, U](f: Fn[[Optional[T]], U], xs: list[T]) -> int32:
 template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::opt_param_t<T> __a0) {
+  requires requires(__F0& __fn, ::tpy::opt_val_or_ptr_t<T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
   }
 int32_t trial__Fn_T_None_U__list_T(__F0&& f, const std::vector<::tpy::storage_t<T>>& xs);
@@ -361,7 +361,7 @@ int32_t trial__Fn_T_U__list_T(__F0&& f, const std::vector<::tpy::storage_t<T>>& 
 // def trial[T, U](f: Fn[[Optional[T]], U], xs: list[T]) -> int32:
 //     return 1
 template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::opt_param_t<T> __a0) {
+  requires requires(__F0& __fn, ::tpy::opt_val_or_ptr_t<T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
   }
 int32_t trial__Fn_T_None_U__list_T(__F0&& f, const std::vector<::tpy::storage_t<T>>& xs) {

@@ -31,7 +31,7 @@ void main();
 //     return sorted(pairs, key=lambda p: -p[1])
 template<typename T>
 std::vector<std::tuple<::tpy::storage_t<T>, int32_t>> ranked(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& pairs) {
-    return ::tpy::builtin_sorted_key<std::tuple<::tpy::storage_t<T>, int32_t>>(pairs, [](const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& p) -> int32_t { return ::tpy::neg_check<int32_t>(std::get<1>(p)); });
+    return ::tpy::builtin_sorted_key<::tpy::storage_t<std::tuple<::tpy::storage_t<T>, int32_t>>>(pairs, [](const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& p) -> int32_t { return ::tpy::neg_check<int32_t>(std::get<1>(p)); });
 }
 // def by_name[T](pairs: list[tuple[T, str]]) -> Own[list[tuple[T, str]]]:
 //     # Key returns a non-int Comparable (str): K must infer from the body, not
@@ -39,7 +39,7 @@ std::vector<std::tuple<::tpy::storage_t<T>, int32_t>> ranked(const std::vector<s
 //     return sorted(pairs, key=lambda p: p[1])
 template<typename T>
 std::vector<std::tuple<::tpy::storage_t<T>, std::string>> by_name(const std::vector<std::tuple<::tpy::storage_t<T>, std::string>>& pairs) {
-    return ::tpy::builtin_sorted_key<std::tuple<::tpy::storage_t<T>, std::string>>(pairs, [](const std::tuple<::tpy::val_or_ptr_t<T>, std::string>& p) -> std::string { return std::get<1>(p); });
+    return ::tpy::builtin_sorted_key<::tpy::storage_t<std::tuple<::tpy::storage_t<T>, std::string>>>(pairs, [](const std::tuple<::tpy::val_or_ptr_t<T>, std::string>& p) -> std::string { return std::get<1>(p); });
 }
 // # the owned return copies the winning tuple's T element, a class T that
 // # CPython would hand back itself: hedged per element, as a scalar T is

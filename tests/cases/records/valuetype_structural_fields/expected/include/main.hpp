@@ -22,7 +22,7 @@ void show(std::string_view tag, OptPair v);
 void free_fn();
 // def show_slot[T: ValueType](tag: str, s: Slot[T]) -> None:
 template<::tpy::ValueType T>
-void show_slot(std::string_view tag, Slot<T> s);
+void show_slot(std::string_view tag, Slot<::tpy::class_arg_t<T>> s);
 // def bounded() -> None:
 void bounded();
 // def main() -> None:
@@ -76,7 +76,7 @@ struct Slot {
 
     // def __init__(self, x: T | None) -> None:
     Slot() = default;
-    explicit Slot(::tpy::opt_cparam_t<T> x);
+    explicit Slot(::tpy::opt_val_or_cptr_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Slot";
 };
 
@@ -152,7 +152,7 @@ inline std::string P::__str__() const {
 // def __init__(self, x: T | None) -> None:
 //     self.x = x
 template<::tpy::ValueType T>
-inline Slot<T>::Slot(::tpy::opt_cparam_t<T> x) : x(::tpy::to_opt_storage<std::optional<::tpy::storage_t<T>>>(x)) {}
+inline Slot<T>::Slot(::tpy::opt_val_or_cptr_t<T> x) : x(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(x)) {}
 
 // def show_slot[T: ValueType](tag: str, s: Slot[T]) -> None:
 //     if s.x is None:
@@ -160,7 +160,7 @@ inline Slot<T>::Slot(::tpy::opt_cparam_t<T> x) : x(::tpy::to_opt_storage<std::op
 //     else:
 //         print(tag, s.x)
 template<::tpy::ValueType T>
-void show_slot(std::string_view tag, Slot<T> s) {
+void show_slot(std::string_view tag, Slot<::tpy::class_arg_t<T>> s) {
     if ((!s.x.has_value())) {
         std::cout << tag << " " << "none" << "\n" << ::tpy::check_signals;
     } else {

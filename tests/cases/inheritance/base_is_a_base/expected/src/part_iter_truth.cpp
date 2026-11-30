@@ -37,7 +37,7 @@ void iter_override() {
             __result.push_back(y);
         }
         std::move(__result);
-    })) << " " << ::tpy::builtin_sum<int32_t>(xs) << " " << ::tpy::SetPrinter(::tpy::set_construct<int32_t>(xs)) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(xs)) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(xs)) << " " << ::tpy::builtin_max<int32_t>(xs) << "\n" << ::tpy::check_signals;
+    })) << " " << ::tpy::builtin_sum<int32_t>(xs) << " " << ::tpy::SetPrinter(::tpy::set_construct<int32_t>(xs)) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(xs)) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(xs)) << " " << ::tpy::builtin_max<int32_t>(xs) << "\n" << ::tpy::check_signals;
 }
 
 // # truthiness runs the nearest `__bool__` / `__len__`, record and builtin bases alike
@@ -127,7 +127,7 @@ void iter_override_consumers() {
     s.insert(1);
     SevDict d = SevDict();
     ::tpy::__setitem__(d, "a", 1);
-    std::cout << "iter-consumers" << " " << ::tpy::ListPrinter(w) << " " << ::tpy::str_join("-", ss) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(s)) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(d)) << " " << ::tpy::print_bool((s.contains(1))) << " " << ::tpy::print_bool((d.contains("a"))) << "\n" << ::tpy::check_signals;
+    std::cout << "iter-consumers" << " " << ::tpy::ListPrinter(w) << " " << ::tpy::str_join("-", ss) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(s)) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(d)) << " " << ::tpy::print_bool((s.contains(1))) << " " << ::tpy::print_bool((d.contains("a"))) << "\n" << ::tpy::check_signals;
 }
 
 // # an Optional subclass is truthy by the dunder its MRO resolves

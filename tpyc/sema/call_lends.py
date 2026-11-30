@@ -12,8 +12,11 @@ The policies are the one place that question is answered:
   write access or a loan; a callee whose body is not analyzed yet answers
   its CONTRACT, every source flagged `assumed`; a body-less stub with no
   fact, its return convention; a callable value, nothing. A getter
-  read is a method call whose instantiation decides whether it hands back a
-  reference at all (`property_access_returns_cpp_ref`).
+  read is a method call that lends only where its result can point into
+  storage at the read's instantiation: a C++ reference
+  (`property_access_returns_cpp_ref`), a pointer-repr Optional or
+  pointer-variant union (`getter_lends_storage`), a view or borrow tuple
+  (`_points_by_value`), or an open `T` (`is_open_type_param_return`).
 - MUST (`MustLend`): what the result's FORM proves outlives the statement
   (`proven_lend_roots`): a declared borrow stamped `ResultForm.BORROW`, or a
   known fact with a reference / borrowing-view / borrow-tuple result, every
@@ -89,6 +92,7 @@ from ..value_category import (
     lent_operand_binds_open_param, iterator_source_callee,
     is_iterator_protocol,
     lent_operands, method_owner_type, property_access_returns_cpp_ref,
+    getter_lends_storage,
     holds_no_pointer, is_lvalue_iterable, is_rvalue_source,
     materializing_temp_source, may_hold_pointer, peel_coerce,
     origin, OriginKind, OwningArg, carries_borrow, element_borrow_form,
@@ -1453,6 +1457,7 @@ class MayLend(CallPolicy):
         rt = call.resolved_function_info.return_type if getter else None
         if getter and not (
                 property_access_returns_cpp_ref(ctx, call)
+                or getter_lends_storage(rt)
                 or _points_by_value(rt) or is_open_type_param_return(rt)):
             # Whether a getter read hands back a reference at all is decided
             # per INSTANTIATION (a bare type-param return) and per storage-ref

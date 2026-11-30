@@ -65,7 +65,7 @@ struct Stack {
     explicit Stack(std::string_view label);
 
     // def push(self, item: T) -> Self:
-    Stack<T>& push(::tpy::param_val_or_ref_t<T> item);
+    Stack<::tpy::class_arg_t<T>>& push(::tpy::param_val_or_ref_t<T> item);
 
     // @readonly
     // def describe(self) -> str:
@@ -145,7 +145,7 @@ inline Stack<T>::Stack(std::string_view label)
 //     self.items.append(item)
 //     return self
 template<typename T>
-inline Stack<T>& Stack<T>::push(::tpy::param_val_or_ref_t<T> item) {
+inline Stack<::tpy::class_arg_t<T>>& Stack<T>::push(::tpy::param_val_or_ref_t<T> item) {
     this->items.push_back(::tpy::param_consume<T>(item));
     return (*this);
 }

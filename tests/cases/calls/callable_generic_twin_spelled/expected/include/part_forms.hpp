@@ -24,7 +24,7 @@ template<::tpyapp::part_forms::Grow T>
 int32_t grow_it(::tpy::param_val_or_ref_t<T> x);
 // def opt_mut[T: Grow](x: T | None) -> int32:  # tpyc: ok
 template<::tpyapp::part_forms::Grow T>
-int32_t opt_mut(::tpy::opt_param_t<T> x);
+int32_t opt_mut(::tpy::opt_val_or_ptr_t<T> x);
 // def pick_a[T](xs: list[T], n: int32) -> T:
 template<typename T>
 ::tpy::val_or_ref_t<T> pick_a(std::vector<::tpy::storage_t<T>>& xs, int32_t n);
@@ -101,9 +101,9 @@ int32_t grow_it(::tpy::param_val_or_ref_t<T> x) {
 //         return grow_it(x)
 //     return 0
 template<::tpyapp::part_forms::Grow T>
-int32_t opt_mut(::tpy::opt_param_t<T> x) {
+int32_t opt_mut(::tpy::opt_val_or_ptr_t<T> x) {
     if ((::tpy::opt_has_value(x))) {
-        return ::tpyapp::part_forms::grow_it<::tpy::storage_t<T>>((*x));
+        return ::tpyapp::part_forms::grow_it<::tpy::unowned_t<T>>((*x));
     }
     return 0;
 }

@@ -149,7 +149,7 @@ inline std::ostream& operator<<(std::ostream& os, const GDict<K, V>& obj) {
 
 // class GSub[K: Hashable, V](Base[K, V]):
 template<::tpystd::tpy::Hashable K, typename V>
-struct GSub : Base<K, V> {
+struct GSub : Base<::tpy::class_arg_t<K>, ::tpy::class_arg_t<V>> {
 
     // def __init__(self) -> None:
     GSub();
@@ -197,7 +197,7 @@ struct __gen_Base___iter__ : public ::tpy::next_iter_mixin<__gen_Base___iter__<K
     ::tpy::frame_state __state;
     Base<K, V>& __self;
     using __for_src_0_t = decltype((__self._d));
-    ::tpy::begin_elem_t<__for_src_0_t>* k = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<K>, ::tpy::begin_elem_t<__for_src_0_t>>* k = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -332,7 +332,7 @@ inline bool GDict<K, V>::put(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or
 // def __init__(self) -> None:
 //     super().__init__()
 template<::tpystd::tpy::Hashable K, typename V>
-inline GSub<K, V>::GSub() : Base<K, V>() {}
+inline GSub<K, V>::GSub() : Base<::tpy::class_arg_t<K>, ::tpy::class_arg_t<V>>() {}
 
 // def put(self, k: K, v: V) -> None:
 //     self[k] = v  # tpyc: warning(/may copy V/)

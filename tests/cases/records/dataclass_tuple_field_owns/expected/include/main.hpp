@@ -248,12 +248,12 @@ struct G {
     explicit G(std::tuple<::tpy::storage_t<T>, int32_t> pair);
 
     // def __eq__(self, other: "G[T]") -> bool:
-    bool __eq__(const G<T>& other) const;
+    bool __eq__(const G<::tpy::class_arg_t<T>>& other) const;
 
     // def __repr__(self) -> str:
     std::string __repr__() const;
 
-    friend decltype(auto) operator==(const G& lhs, const G<T>& other) {
+    friend decltype(auto) operator==(const G& lhs, const G<::tpy::class_arg_t<T>>& other) {
         return lhs.__eq__(other);
     }
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
@@ -449,7 +449,7 @@ inline G<T>::G(std::tuple<::tpy::storage_t<T>, int32_t> pair) : pair(std::move(p
 // def __eq__(self, other: "G[T]") -> bool:
 //     return True
 template<typename T>
-inline bool G<T>::__eq__(const G<T>& other) const {
+inline bool G<T>::__eq__(const G<::tpy::class_arg_t<T>>& other) const {
     return true;
 }
 

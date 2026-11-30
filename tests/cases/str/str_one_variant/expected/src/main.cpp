@@ -184,7 +184,7 @@ void literals() {
 void callables() {
     std::array<int32_t, 3> xs = {3, 1, 20};
     std::cout << "map" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(::tpy::builtin_map<std::string>([](int32_t __tpy_fa0) -> std::string { return std::string(::tpy::__str__(__tpy_fa0)); }, xs))) << "\n" << ::tpy::check_signals;
-    std::cout << "sorted" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted_key<int32_t>(std::move(xs), [](int32_t __tpy_fa0) -> std::string { return std::string(::tpy::__str__(__tpy_fa0)); })) << "\n" << ::tpy::check_signals;
+    std::cout << "sorted" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted_key<::tpy::storage_t<int32_t>>(std::move(xs), [](int32_t __tpy_fa0) -> std::string { return std::string(::tpy::__str__(__tpy_fa0)); })) << "\n" << ::tpy::check_signals;
     std::array<double, 2> fs = {1.5, 2.0};
     std::cout << "mapf" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(::tpy::builtin_map<std::string>([](double __tpy_fa0) -> std::string { return std::string(::tpy::__str__(__tpy_fa0)); }, fs))) << "\n" << ::tpy::check_signals;
     std::cout << "apply" << " " << ::tpyapp::main::apply([](int32_t __tpy_fa0) -> std::string { return std::string(::tpy::__str__(__tpy_fa0)); }, 5) << "\n" << ::tpy::check_signals;

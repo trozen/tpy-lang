@@ -132,7 +132,7 @@ concept __OwnPeek_Concept__ = requires(::tpy::storage_t<T>& t) {
 };
 
 template<typename U>
-struct OwnPeek : Peek<U> {
+struct OwnPeek : Peek<::tpy::class_arg_t<U>> {
     virtual ~OwnPeek() = default;
 };
 
@@ -146,7 +146,7 @@ concept __Taker_Concept__ = requires(::tpy::storage_t<T>& t) {
 
 template<typename T>
 struct Taker {
-    virtual int32_t take(::tpy::opt_param_t<T> x) = 0;
+    virtual int32_t take(::tpy::opt_val_or_ptr_t<T> x) = 0;
     virtual ~Taker() = default;
 };
 
@@ -219,17 +219,17 @@ Box<int32_t> at_return(int32_t n);
 void positions();
 // def forward[U: ValueType](p: Sized[U], b: Box[U]) -> int32:  # tpyc: ok
 template<::tpy::ValueType U, Sized<U> T_p>
-int32_t forward(T_p&& p, const Box<U>& b);
+int32_t forward(T_p&& p, const Box<::tpy::class_arg_t<U>>& b);
 // def sibling[U: ValueType, V: Sized[U]](v: V) -> int32:  # tpyc: ok
 template<::tpy::ValueType U, Sized<U> V>
 int32_t sibling(::tpy::param_val_or_ref_t<V> v);
 // def chain[T: ValueType, U: T](x: T, b: Box[U]) -> int32:  # tpyc: ok
 template<::tpy::ValueType T, typename U>
-int32_t chain(::tpy::param_val_or_ref_t<T> x, const Box<U>& b);
+int32_t chain(::tpy::param_val_or_ref_t<T> x, const Box<::tpy::class_arg_t<U>>& b);
 // @overload
 // def first[T: ValueType](b: Box[T]) -> int32: ...
 template<::tpy::ValueType T>
-int32_t first__Box_T(const Box<T>& b);
+int32_t first__Box_T(const Box<::tpy::class_arg_t<T>>& b);
 // @overload
 // def first(b: str) -> int32: ...
 int32_t first__str(std::string_view b);
@@ -258,7 +258,7 @@ int32_t take_none(Taker<int32_t>& p);
 void optional_t();
 // def show_slot[T: ValueType](s: Slot[T]) -> None:
 template<::tpy::ValueType T>
-void show_slot(Slot<T> s);
+void show_slot(Slot<::tpy::class_arg_t<T>> s);
 // def slots() -> None:
 void slots();
 // def forward_ref() -> None:
@@ -344,11 +344,11 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 template<::tpy::ValueType U>
 struct Keeps {
     // b: Box[U]  # tpyc: ok
-    Box<U> b;
+    Box<::tpy::class_arg_t<U>> b;
 
     // def __init__(self, b: Own[Box[U]]) -> None:
     Keeps() = default;
-    explicit Keeps(Box<U>&& b);
+    explicit Keeps(Box<::tpy::class_arg_t<U>>&& b);
 
     // def measure[V: ValueType](self, p: Sized[V]) -> int32:  # tpyc: ok
     template<::tpy::ValueType V, Sized<V> T_p>
@@ -468,10 +468,10 @@ struct Slot {
 
     // def __init__(self, x: T | None) -> None:
     Slot() = default;
-    explicit Slot(::tpy::opt_cparam_t<T> x);
+    explicit Slot(::tpy::opt_val_or_cptr_t<T> x);
 
     // def show_other(self, s: 'Slot[T]') -> None:
-    void show_other(Slot<T> s) const;
+    void show_other(Slot<::tpy::class_arg_t<T>> s) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Slot";
 };
 
@@ -554,10 +554,10 @@ struct Shadow {
     explicit Shadow(::tpy::param_val_or_cref_t<T> v);
 
     // def take[T](self, b: Box[T]) -> T:  # tpyc: ok
-    ::tpy::val_or_ref_t<T> take(Box<T>& b) const;
+    ::tpy::val_or_ref_t<T> take(Box<::tpy::class_arg_t<T>>& b) const;
 
     // def same[T: Equatable](self, b: Box[T], e: EqBox[T]) -> bool:  # tpyc: ok
-    bool same(const Box<T>& b, const EqBox<T>& e) const
+    bool same(const Box<::tpy::class_arg_t<T>>& b, const EqBox<::tpy::class_arg_t<T>>& e) const
       requires ::tpystd::tpy::Equatable<T>;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shadow";
 };
@@ -570,9 +570,9 @@ inline std::ostream& operator<<(std::ostream& os, const Shadow<T>& obj) {
 
 // class SubBox[U: ValueType](Box[U]):  # tpyc: ok
 template<::tpy::ValueType U>
-struct SubBox : Box<U> {
+struct SubBox : Box<::tpy::class_arg_t<U>> {
 
-    using Box<U>::Box;
+    using Box<::tpy::class_arg_t<U>>::Box;
     static constexpr std::string_view __tpy_class_name__ = "__main__.SubBox";
 };
 
@@ -684,14 +684,14 @@ struct tpy::Adapter<tpyapp::main::Taker<T>, __tpy_Impl> : tpyapp::main::Taker<T>
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    int32_t take(::tpy::opt_param_t<T> x) override { return inner.take(x); }
+    int32_t take(::tpy::opt_val_or_ptr_t<T> x) override { return inner.take(x); }
 };
 
 template<typename T, typename __tpy_Impl> requires tpyapp::main::__Taker_Concept__<std::remove_const_t<__tpy_Impl>, T>
 struct tpy::RefAdapter<tpyapp::main::Taker<T>, __tpy_Impl> : tpyapp::main::Taker<T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    int32_t take(::tpy::opt_param_t<T> x) override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.take(x); }
+    int32_t take(::tpy::opt_val_or_ptr_t<T> x) override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.take(x); }
 };
 
 namespace tpyapp::main {
@@ -997,7 +997,7 @@ inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(
 // def __init__(self, b: Own[Box[U]]) -> None:
 //     self.b = b
 template<::tpy::ValueType U>
-inline Keeps<U>::Keeps(Box<U>&& b) : b(std::move(b)) {}
+inline Keeps<U>::Keeps(Box<::tpy::class_arg_t<U>>&& b) : b(std::move(b)) {}
 
 // def measure[V: ValueType](self, p: Sized[V]) -> int32:  # tpyc: ok
 //     return p.size()
@@ -1018,13 +1018,13 @@ inline int32_t Outer<T>::use(::tpy::param_val_or_ref_t<U> x) const {
 // def __init__(self, x: T | None) -> None:
 //     self.x = x
 template<::tpy::ValueType T>
-inline Slot<T>::Slot(::tpy::opt_cparam_t<T> x) : x(::tpy::to_opt_storage<std::optional<::tpy::storage_t<T>>>(x)) {}
+inline Slot<T>::Slot(::tpy::opt_val_or_cptr_t<T> x) : x(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(x)) {}
 
 // def show_other(self, s: 'Slot[T]') -> None:
 //     if s.x is not None:
 //         print("slot method", s.x)  # the narrowed field prints
 template<::tpy::ValueType T>
-inline void Slot<T>::show_other(Slot<T> s) const {
+inline void Slot<T>::show_other(Slot<::tpy::class_arg_t<T>> s) const {
     if ((s.x.has_value())) {
         std::cout << "slot method" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(s.x) << "\n" << ::tpy::check_signals;
     }
@@ -1053,14 +1053,14 @@ inline Shadow<T>::Shadow(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consu
 // def take[T](self, b: Box[T]) -> T:  # tpyc: ok
 //     return b.v
 template<::tpy::ValueType T>
-inline ::tpy::val_or_ref_t<T> Shadow<T>::take(Box<T>& b) const {
+inline ::tpy::val_or_ref_t<T> Shadow<T>::take(Box<::tpy::class_arg_t<T>>& b) const {
     return b.v;
 }
 
 // def same[T: Equatable](self, b: Box[T], e: EqBox[T]) -> bool:  # tpyc: ok
 //     return self.v == b.v and b.v == e.v
 template<::tpy::ValueType T>
-inline bool Shadow<T>::same(const Box<T>& b, const EqBox<T>& e) const
+inline bool Shadow<T>::same(const Box<::tpy::class_arg_t<T>>& b, const EqBox<::tpy::class_arg_t<T>>& e) const
   requires ::tpystd::tpy::Equatable<T> {
     return (::tpy::eq(this->v, b.v) && ::tpy::eq(b.v, e.v));
 }
@@ -1085,7 +1085,7 @@ int32_t at_optional(const T_p* p) {
 // def forward[U: ValueType](p: Sized[U], b: Box[U]) -> int32:  # tpyc: ok
 //     return p.size()
 template<::tpy::ValueType U, Sized<U> T_p>
-int32_t forward(T_p&& p, const Box<U>& b) {
+int32_t forward(T_p&& p, const Box<::tpy::class_arg_t<U>>& b) {
     return p.size();
 }
 // def sibling[U: ValueType, V: Sized[U]](v: V) -> int32:  # tpyc: ok
@@ -1098,14 +1098,14 @@ int32_t sibling(::tpy::param_val_or_ref_t<V> v) {
 // def chain[T: ValueType, U: T](x: T, b: Box[U]) -> int32:  # tpyc: ok
 //     return 7
 template<::tpy::ValueType T, typename U>
-int32_t chain(::tpy::param_val_or_ref_t<T> x, const Box<U>& b) {
+int32_t chain(::tpy::param_val_or_ref_t<T> x, const Box<::tpy::class_arg_t<U>>& b) {
     return 7;
 }
 // # an overload implementation passing its bounded T into Box[T]
 // @overload
 // def first[T: ValueType](b: Box[T]) -> int32: ...
 template<::tpy::ValueType T>
-int32_t first__Box_T(const Box<T>& b) {
+int32_t first__Box_T(const Box<::tpy::class_arg_t<T>>& b) {
     if (false) {
     }
     return 1;
@@ -1132,7 +1132,7 @@ int32_t sub_top(T_r&& r) {
 //     if s.x is not None:
 //         print("slot function", s.x)  # the narrowed field prints
 template<::tpy::ValueType T>
-void show_slot(Slot<T> s) {
+void show_slot(Slot<::tpy::class_arg_t<T>> s) {
     if ((s.x.has_value())) {
         std::cout << "slot function" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(s.x) << "\n" << ::tpy::check_signals;
     }

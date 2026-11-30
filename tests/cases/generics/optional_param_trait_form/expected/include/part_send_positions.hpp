@@ -28,30 +28,30 @@ struct __coro_amain;
 
 // async def asend[T](x: Send[T] | None) -> bool:  # tpyc: frame_send(no)
 template <typename T>
-__coro_asend<T> asend(::tpy::opt_param_t<T> x);
+__coro_asend<T> asend(::tpy::opt_val_or_ptr_t<T> x);
 // async def async_sync[T](x: Sync[T] | None) -> bool:  # tpyc: frame_send(no)
 template <typename T>
-__coro_async_sync<T> async_sync(::tpy::opt_param_t<T> x);
+__coro_async_sync<T> async_sync(::tpy::opt_val_or_ptr_t<T> x);
 // def gen_sync[T](x: Sync[T] | None) -> Iterator[bool]:  # tpyc: frame_send(no)
 template <typename T>
-__gen_gen_sync<T> gen_sync(::tpy::opt_param_t<T> x);
+__gen_gen_sync<T> gen_sync(::tpy::opt_val_or_ptr_t<T> x);
 // def target_send[T](x: Send[T] | None) -> bool:
 template<typename T>
-bool target_send(::tpy::opt_cparam_t<T> x);
+bool target_send(::tpy::opt_val_or_cptr_t<T> x);
 // def target_sync[T](x: Sync[T] | None) -> bool:
 template<typename T>
-bool target_sync(::tpy::opt_cparam_t<T> x);
+bool target_sync(::tpy::opt_val_or_cptr_t<T> x);
 // def target_send_ro[T](x: Send[readonly[T]] | None) -> bool:
 template<typename T>
-bool target_send_ro(::tpy::opt_cparam_t<T> x);
+bool target_send_ro(::tpy::opt_val_or_cptr_t<T> x);
 // def fwd[T](x: Send[T] | None, y: Sync[T] | None,
 //            z: Send[readonly[T]] | None) -> bool:
 template<typename T>
-bool fwd(::tpy::opt_cparam_t<T> x, ::tpy::opt_cparam_t<T> y, ::tpy::opt_cparam_t<T> z);
+bool fwd(::tpy::opt_val_or_cptr_t<T> x, ::tpy::opt_val_or_cptr_t<T> y, ::tpy::opt_val_or_cptr_t<T> z);
 // def fwd_bounded[T: ValueType](x: Send[T] | None, y: Sync[T] | None,
 //                               z: Send[readonly[T]] | None) -> bool:
 template<::tpy::ValueType T>
-bool fwd_bounded(::tpy::opt_param_t<T> x, ::tpy::opt_param_t<T> y, ::tpy::opt_cparam_t<T> z);
+bool fwd_bounded(::tpy::opt_val_or_ptr_t<T> x, ::tpy::opt_val_or_ptr_t<T> y, ::tpy::opt_val_or_cptr_t<T> z);
 // async def amain() -> None:
 __coro_amain amain();
 // def main() -> None:
@@ -65,10 +65,10 @@ struct Probe {
 
     // def __init__(self, x: Send[T] | None) -> None:
     Probe() = default;
-    explicit Probe(::tpy::opt_cparam_t<T> x);
+    explicit Probe(::tpy::opt_val_or_cptr_t<T> x);
 
     // def probe(self, x: Send[T] | None) -> bool:
-    bool probe(::tpy::opt_cparam_t<T> x) const;
+    bool probe(::tpy::opt_val_or_cptr_t<T> x) const;
     static constexpr std::string_view __tpy_class_name__ = "part_send_positions.Probe";
 };
 
@@ -86,10 +86,10 @@ struct SyncProbe {
 
     // def __init__(self, x: Sync[T] | None) -> None:
     SyncProbe() = default;
-    explicit SyncProbe(::tpy::opt_cparam_t<T> x);
+    explicit SyncProbe(::tpy::opt_val_or_cptr_t<T> x);
 
     // def probe(self, x: Sync[T] | None) -> bool:
-    bool probe(::tpy::opt_cparam_t<T> x) const;
+    bool probe(::tpy::opt_val_or_cptr_t<T> x) const;
     static constexpr std::string_view __tpy_class_name__ = "part_send_positions.SyncProbe";
 };
 
@@ -104,14 +104,14 @@ template <typename T>
 struct __coro_asend {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::opt_param_t<T> x;
+    ::tpy::opt_val_or_ptr_t<T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_asend(::tpy::opt_param_t<T> x_)
+    __coro_asend(::tpy::opt_val_or_ptr_t<T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           x(x_) {}
@@ -143,7 +143,7 @@ template <typename T>
 
 // async def asend[T](x: Send[T] | None) -> bool:  # tpyc: frame_send(no)
 template <typename T>
-__coro_asend<T> asend(::tpy::opt_param_t<T> x) {
+__coro_asend<T> asend(::tpy::opt_val_or_ptr_t<T> x) {
     return __coro_asend<T>(x);
 }
 
@@ -152,14 +152,14 @@ template <typename T>
 struct __coro_async_sync {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::opt_param_t<T> x;
+    ::tpy::opt_val_or_ptr_t<T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_async_sync(::tpy::opt_param_t<T> x_)
+    __coro_async_sync(::tpy::opt_val_or_ptr_t<T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           x(x_) {}
@@ -191,7 +191,7 @@ template <typename T>
 
 // async def async_sync[T](x: Sync[T] | None) -> bool:  # tpyc: frame_send(no)
 template <typename T>
-__coro_async_sync<T> async_sync(::tpy::opt_param_t<T> x) {
+__coro_async_sync<T> async_sync(::tpy::opt_val_or_ptr_t<T> x) {
     return __coro_async_sync<T>(x);
 }
 
@@ -240,7 +240,7 @@ struct __coro_amain {
 template <typename T>
 struct __gen_gen_sync : public ::tpy::next_iter_mixin<__gen_gen_sync<T>, bool> {
     ::tpy::frame_state __state;
-    ::tpy::opt_param_t<T> x;
+    ::tpy::opt_val_or_ptr_t<T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -248,7 +248,7 @@ struct __gen_gen_sync : public ::tpy::next_iter_mixin<__gen_gen_sync<T>, bool> {
         S_DONE = 2,
     };
 
-    __gen_gen_sync(::tpy::opt_param_t<T> x_)
+    __gen_gen_sync(::tpy::opt_val_or_ptr_t<T> x_)
         : __state(S_INITIAL),
           x(x_) {}
 
@@ -281,7 +281,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen_sync<T>::__next__() {
 
 // def gen_sync[T](x: Sync[T] | None) -> Iterator[bool]:  # tpyc: frame_send(no)
 template <typename T>
-__gen_gen_sync<T> gen_sync(::tpy::opt_param_t<T> x) {
+__gen_gen_sync<T> gen_sync(::tpy::opt_val_or_ptr_t<T> x) {
     return __gen_gen_sync<T>(x);
 }
 
@@ -289,43 +289,43 @@ __gen_gen_sync<T> gen_sync(::tpy::opt_param_t<T> x) {
 // def __init__(self, x: Send[T] | None) -> None:
 //     self.has = x is not None  # tpyc: ok
 template<typename T>
-inline Probe<T>::Probe(::tpy::opt_cparam_t<T> x) : has((::tpy::opt_has_value(x))) {}
+inline Probe<T>::Probe(::tpy::opt_val_or_cptr_t<T> x) : has((::tpy::opt_has_value(x))) {}
 
 // def probe(self, x: Send[T] | None) -> bool:
 //     return x is not None  # tpyc: ok
 template<typename T>
-inline bool Probe<T>::probe(::tpy::opt_cparam_t<T> x) const {
+inline bool Probe<T>::probe(::tpy::opt_val_or_cptr_t<T> x) const {
     return (::tpy::opt_has_value(x));
 }
 
 // def __init__(self, x: Sync[T] | None) -> None:
 //     self.has = x is not None  # tpyc: ok
 template<typename T>
-inline SyncProbe<T>::SyncProbe(::tpy::opt_cparam_t<T> x) : has((::tpy::opt_has_value(x))) {}
+inline SyncProbe<T>::SyncProbe(::tpy::opt_val_or_cptr_t<T> x) : has((::tpy::opt_has_value(x))) {}
 
 // def probe(self, x: Sync[T] | None) -> bool:
 //     return x is not None  # tpyc: ok
 template<typename T>
-inline bool SyncProbe<T>::probe(::tpy::opt_cparam_t<T> x) const {
+inline bool SyncProbe<T>::probe(::tpy::opt_val_or_cptr_t<T> x) const {
     return (::tpy::opt_has_value(x));
 }
 
 // def target_send[T](x: Send[T] | None) -> bool:
 //     return x is not None
 template<typename T>
-bool target_send(::tpy::opt_cparam_t<T> x) {
+bool target_send(::tpy::opt_val_or_cptr_t<T> x) {
     return (::tpy::opt_has_value(x));
 }
 // def target_sync[T](x: Sync[T] | None) -> bool:
 //     return x is not None
 template<typename T>
-bool target_sync(::tpy::opt_cparam_t<T> x) {
+bool target_sync(::tpy::opt_val_or_cptr_t<T> x) {
     return (::tpy::opt_has_value(x));
 }
 // def target_send_ro[T](x: Send[readonly[T]] | None) -> bool:
 //     return x is not None
 template<typename T>
-bool target_send_ro(::tpy::opt_cparam_t<T> x) {
+bool target_send_ro(::tpy::opt_val_or_cptr_t<T> x) {
     return (::tpy::opt_has_value(x));
 }
 // def fwd[T](x: Send[T] | None, y: Sync[T] | None,
@@ -333,16 +333,16 @@ bool target_send_ro(::tpy::opt_cparam_t<T> x) {
 //     # A generic body forwards each qualified parameter to the same slot.
 //     return target_send(x) and target_sync(y) and target_send_ro(z)  # tpyc: ok
 template<typename T>
-bool fwd(::tpy::opt_cparam_t<T> x, ::tpy::opt_cparam_t<T> y, ::tpy::opt_cparam_t<T> z) {
-    return ((::tpyapp::part_send_positions::target_send<::tpy::storage_t<T>>(x) && ::tpyapp::part_send_positions::target_sync<::tpy::storage_t<T>>(y)) && ::tpyapp::part_send_positions::target_send_ro<::tpy::storage_t<T>>(z));
+bool fwd(::tpy::opt_val_or_cptr_t<T> x, ::tpy::opt_val_or_cptr_t<T> y, ::tpy::opt_val_or_cptr_t<T> z) {
+    return ((::tpyapp::part_send_positions::target_send<::tpy::unowned_t<T>>(x) && ::tpyapp::part_send_positions::target_sync<::tpy::unowned_t<T>>(y)) && ::tpyapp::part_send_positions::target_send_ro<::tpy::unowned_t<T>>(z));
 }
 // def fwd_bounded[T: ValueType](x: Send[T] | None, y: Sync[T] | None,
 //                               z: Send[readonly[T]] | None) -> bool:
 //     # The ValueType-bounded twin of the forward.
 //     return target_send(x) and target_sync(y) and target_send_ro(z)  # tpyc: ok
 template<::tpy::ValueType T>
-bool fwd_bounded(::tpy::opt_param_t<T> x, ::tpy::opt_param_t<T> y, ::tpy::opt_cparam_t<T> z) {
-    return ((::tpyapp::part_send_positions::target_send<::tpy::storage_t<T>>(x) && ::tpyapp::part_send_positions::target_sync<::tpy::storage_t<T>>(y)) && ::tpyapp::part_send_positions::target_send_ro<::tpy::storage_t<T>>(z));
+bool fwd_bounded(::tpy::opt_val_or_ptr_t<T> x, ::tpy::opt_val_or_ptr_t<T> y, ::tpy::opt_val_or_cptr_t<T> z) {
+    return ((::tpyapp::part_send_positions::target_send<::tpy::unowned_t<T>>(x) && ::tpyapp::part_send_positions::target_sync<::tpy::unowned_t<T>>(y)) && ::tpyapp::part_send_positions::target_send_ro<::tpy::unowned_t<T>>(z));
 }
 
 void __tpy_init();

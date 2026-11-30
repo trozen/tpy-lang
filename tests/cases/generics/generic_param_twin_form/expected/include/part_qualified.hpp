@@ -52,7 +52,7 @@ template <typename T>
 __gen_gen_send<T> gen_send(::tpy::param_val_or_ref_t<T> x);
 // def opt[T](x: T) -> T | None:
 template<typename T>
-::tpy::storage_t<T>* opt(::tpy::param_val_or_ref_t<T> x);
+::tpy::opt_val_or_ptr_t<T> opt(::tpy::param_val_or_ref_t<T> x);
 // def own_ret[T](x: T) -> Own[T]:
 template<typename T>
 ::tpy::own_return_t<T> own_ret(::tpy::param_val_or_ref_t<T> x);
@@ -343,14 +343,14 @@ template<typename T>
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
 }
 // def opt[T](x: T) -> T | None:
-//     # the pointer-form result aliases the caller's object at a class; at a
-//     # by-value instantiation it would point at the callee's copy, a filed
-//     # dangle (BUGS.md#generic-optional-return-committed-to-pointer), so only
-//     # the class is instantiated here
+//     # the result aliases the caller's object at a class; a by-value
+//     # instantiation takes the value Optional, a copy, as the twin does
+//     # (generics/generic_optional_result_twin_form), so the class is the
+//     # instantiation this section aliases through
 //     return x
 template<typename T>
-::tpy::storage_t<T>* opt(::tpy::param_val_or_ref_t<T> x) {
-    return &(x);
+::tpy::opt_val_or_ptr_t<T> opt(::tpy::param_val_or_ref_t<T> x) {
+    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_handoff<T>(x));
 }
 // def own_ret[T](x: T) -> Own[T]:
 //     # the direct return moves at a value `T`, as the twin's `return x;`; at a

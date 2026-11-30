@@ -102,7 +102,7 @@ void main() {
             __ctx_1.__exit__({}, nullptr, {});
         }
     }
-    std::cout << "listdir:" << " " << ::tpy::str_join(",", ::tpy::builtin_sorted<std::string>(::tpystd::os::listdir(base))) << "\n" << ::tpy::check_signals;
+    std::cout << "listdir:" << " " << ::tpy::str_join(",", ::tpy::builtin_sorted<::tpy::storage_t<std::string>>(::tpystd::os::listdir(base))) << "\n" << ::tpy::check_signals;
     ::tpy::stdlib::os::symlink("one.txt", (::tpy::str_concat(base, "/lnk")));
     std::cout << "symlink:" << " " << ::tpy::print_bool(::tpy::stdlib::os::path_islink((::tpy::str_concat(base, "/lnk")))) << " " << ::tpy::print_bool(::tpy::stdlib::os::path_lexists((::tpy::str_concat(base, "/lnk")))) << " " << ::tpy::print_bool(::tpy::stdlib::os::path_isfile((::tpy::str_concat(base, "/lnk")))) << "\n" << ::tpy::check_signals;
     std::cout << "readlink:" << " " << ::tpy::stdlib::os::readlink((::tpy::str_concat(base, "/lnk"))) << "\n" << ::tpy::check_signals;

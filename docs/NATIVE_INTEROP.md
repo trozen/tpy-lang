@@ -913,6 +913,15 @@ view the binding never keeps -- but it may arrive in C++ as a
 `std::string_view`, so a binding that keeps a `T` value must not keep it
 when `T` is `str` (copy it into owned storage instead).
 
+A binding declaring `-> T | None` over an open `T` returns
+`::tpy::opt_val_or_ptr_t<T>` (`opt_val_or_cptr_t<T>` for a `readonly[T]`
+payload or a const overload), the form a TPy function with that signature
+returns: `std::optional<X>` holding a copy at a value `X`, `X*` at a
+reference one, as `tpy::dict_get` does for `dict.get(k)`. A binding that
+returns a bare `T*` fails the C++ build at a value instantiation; build the
+value with `::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(x)` and the
+empty one with `::tpy::opt_val_or_ptr_t<T>{}`.
+
 ### Declaring a check point: `checks_signals=True`
 
 A binding whose C++ may raise a pending Ctrl-C -- it calls
@@ -964,7 +973,7 @@ For more involved transformations (computed expressions, multi-step conversions)
 - `{self}` -- the receiver (instance methods and property accessors; an error in a free function, a `@staticmethod`, a `@classmethod` and `__init__`)
 - `{0}`, `{1}`, ... -- the runtime parameters in declaration order: the positional ones (defaulted ones included), then the `*args` pack, the keyword-only ones and the `**kwargs` object
 - `{cpp}` -- the C++ spelling of the (substituted) return type
-- `{T}` / type-param names -- substituted with the inferred type argument
+- `{T}` / type-param names -- substituted with the inferred type argument, as the function's template argument (`const C` at `T := readonly[C]`); a binding that constructs or stores a `T` spells `::tpy::storage_t<{T}>`
 
 ```python
 @cpp_template("std::rotl<uint32_t>({0}, {1})")

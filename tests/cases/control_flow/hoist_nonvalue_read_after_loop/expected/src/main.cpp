@@ -140,7 +140,7 @@ void free_dict() {
         }
     }
     ::tpy::__setitem__((*d), 7, 7);
-    std::cout << "free_dict" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<std::tuple<int32_t, int32_t>>(::tpy::dict_items((*d)))) << "\n" << ::tpy::check_signals;
+    std::cout << "free_dict" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::tuple<int32_t, int32_t>>>(::tpy::dict_items((*d)))) << "\n" << ::tpy::check_signals;
 }
 
 // # Pointer-repr Optional bound in the body (None on one path), read after the

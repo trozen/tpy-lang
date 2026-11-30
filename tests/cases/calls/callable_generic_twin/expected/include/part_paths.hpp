@@ -113,7 +113,7 @@ template<typename T, typename __F0>
   }
 ::tpy::val_or_ref_t<T> mixed(__F0&& f, ::tpy::param_val_or_ref_t<T> a) {
     std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::storage_t<T>* y = ::tpy::init_result<T>(__slot_1, a);
+    ::tpy::unowned_t<T>* y = ::tpy::init_result<T>(__slot_1, a);
     std::optional<::tpy::storage_t<T>> __slot_2;
     ::tpy::reseat_result<T>(y, __slot_2, f(::tpy::param_pass<T>((*y))));
     return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*y)));
@@ -132,7 +132,7 @@ template<typename T, typename __F0>
 ::tpy::val_or_ref_t<T> branch(__F0&& f, ::tpy::param_val_or_ref_t<T> a, bool c) {
     std::optional<::tpy::storage_t<T>> __slot_1;
     std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::storage_t<T>* y;
+    ::tpy::unowned_t<T>* y;
     if (c) {
         ::tpy::reseat_result<T>(y, __slot_1, f(::tpy::param_pass_last<T>(a)));
     } else {
@@ -156,7 +156,7 @@ template<typename T, typename __F0>
 ::tpy::val_or_ref_t<T> tried(__F0&& f, ::tpy::param_val_or_ref_t<T> a, bool c) {
     std::optional<::tpy::storage_t<T>> __slot_1;
     std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::storage_t<T>* y;
+    ::tpy::unowned_t<T>* y;
     {
         try {
             if (c) {
@@ -180,7 +180,7 @@ template<typename T, typename __F0>
   }
 ::tpy::val_or_ref_t<T> walrus(__F0&& f, ::tpy::param_val_or_ref_t<T> a) {
     std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::storage_t<T>* y = nullptr;
+    ::tpy::unowned_t<T>* y = nullptr;
     (void)((::tpy::reseat_result<T>(y, __slot_1, f(::tpy::param_pass_last<T>(a))), *y));
     std::optional<::tpy::storage_t<T>> __slot_2;
     ::tpy::reseat_result<T>(y, __slot_2, f(::tpy::param_pass<T>((*y))));
@@ -196,7 +196,7 @@ template<typename T, typename __F0>
   }
 ::tpy::val_or_ref_t<T> walrus_once(__F0&& f, ::tpy::param_val_or_ref_t<T> a) {
     std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::storage_t<T>* y = nullptr;
+    ::tpy::unowned_t<T>* y = nullptr;
     (void)((::tpy::reseat_result<T>(y, __slot_1, f(::tpy::param_pass_last<T>(a))), *y));
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(::tpy::open_local_handoff<T>((*y))));
 }
@@ -213,7 +213,7 @@ template<typename T, typename __F0>
     ::tpy::val_or_ref_t<T> __unpack_0_0 = f(::tpy::param_pass_last<T>(a));
     int32_t __unpack_0_1 = 1;
     std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::storage_t<T>* y = ::tpy::init_result<T>(__slot_1, __unpack_0_0);
+    ::tpy::unowned_t<T>* y = ::tpy::init_result<T>(__slot_1, __unpack_0_0);
     int32_t k = __unpack_0_1;
     std::optional<::tpy::storage_t<T>> __slot_2;
     ::tpy::reseat_result<T>(y, __slot_2, f(::tpy::param_pass<T>((*y))));

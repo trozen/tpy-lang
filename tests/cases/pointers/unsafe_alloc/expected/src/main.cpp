@@ -13,12 +13,12 @@ namespace tpyapp::main {
 //     unsafe_drop(p)
 //     unsafe_free(p)
 void test_single() {
-    Point* p = static_cast<Point*>(::operator new(sizeof(Point), std::align_val_t(alignof(Point))));
-    ::new(static_cast<void*>(p)) Point(Point(10, 20));
+    Point* p = static_cast<::tpy::storage_t<Point>*>(::operator new(sizeof(::tpy::storage_t<Point>), std::align_val_t(alignof(::tpy::storage_t<Point>))));
+    ::new(static_cast<void*>(p)) ::tpy::storage_t<Point>(Point(10, 20));
     std::cout << ::tpy::none_attr(p, "x").x << "\n" << ::tpy::check_signals;
     std::cout << p->y << "\n" << ::tpy::check_signals;
     ::tpy::destroy_at(p);
-    ::operator delete(p, std::align_val_t(alignof(Point)));
+    ::operator delete(p, std::align_val_t(alignof(::tpy::storage_t<Point>)));
 }
 
 // def test_mutate() -> None:
@@ -31,13 +31,13 @@ void test_single() {
 //     unsafe_drop(p)
 //     unsafe_free(p)
 void test_mutate() {
-    Point* p = static_cast<Point*>(::operator new(sizeof(Point), std::align_val_t(alignof(Point))));
-    ::new(static_cast<void*>(p)) Point(Point(1, 2));
+    Point* p = static_cast<::tpy::storage_t<Point>*>(::operator new(sizeof(::tpy::storage_t<Point>), std::align_val_t(alignof(::tpy::storage_t<Point>))));
+    ::new(static_cast<void*>(p)) ::tpy::storage_t<Point>(Point(1, 2));
     ::tpy::none_attr(p, "x").x = 100;
     p->y = 200;
     std::cout << p->x << " " << p->y << "\n" << ::tpy::check_signals;
     ::tpy::destroy_at(p);
-    ::operator delete(p, std::align_val_t(alignof(Point)));
+    ::operator delete(p, std::align_val_t(alignof(::tpy::storage_t<Point>)));
 }
 
 // def test_alloc_n() -> None:
@@ -56,19 +56,19 @@ void test_mutate() {
 //     unsafe_drop(p2)
 //     unsafe_free(p)
 void test_alloc_n() {
-    Point* p = static_cast<Point*>(::operator new(sizeof(Point) * 3, std::align_val_t(alignof(Point))));
+    Point* p = static_cast<::tpy::storage_t<Point>*>(::operator new(sizeof(::tpy::storage_t<Point>) * 3, std::align_val_t(alignof(::tpy::storage_t<Point>))));
     Point* p1 = (p + 1);
     Point* p2 = (p + 2);
-    ::new(static_cast<void*>(p)) Point(Point(1, 2));
-    ::new(static_cast<void*>(p1)) Point(Point(3, 4));
-    ::new(static_cast<void*>(p2)) Point(Point(5, 6));
+    ::new(static_cast<void*>(p)) ::tpy::storage_t<Point>(Point(1, 2));
+    ::new(static_cast<void*>(p1)) ::tpy::storage_t<Point>(Point(3, 4));
+    ::new(static_cast<void*>(p2)) ::tpy::storage_t<Point>(Point(5, 6));
     std::cout << p[0].x << " " << p[0].y << "\n" << ::tpy::check_signals;
     std::cout << p[1].x << " " << p[1].y << "\n" << ::tpy::check_signals;
     std::cout << p[2].x << " " << p[2].y << "\n" << ::tpy::check_signals;
     ::tpy::destroy_at(p);
     ::tpy::destroy_at(p1);
     ::tpy::destroy_at(p2);
-    ::operator delete(p, std::align_val_t(alignof(Point)));
+    ::operator delete(p, std::align_val_t(alignof(::tpy::storage_t<Point>)));
 }
 
 // def test_explicit_type_arg() -> None:
@@ -79,11 +79,11 @@ void test_alloc_n() {
 //     unsafe_drop(p)
 //     unsafe_free(p)
 void test_explicit_type_arg() {
-    int32_t* p = static_cast<int32_t*>(::operator new(sizeof(int32_t), std::align_val_t(alignof(int32_t))));
-    ::new(static_cast<void*>(p)) int32_t(99);
+    int32_t* p = static_cast<::tpy::storage_t<int32_t>*>(::operator new(sizeof(::tpy::storage_t<int32_t>), std::align_val_t(alignof(::tpy::storage_t<int32_t>))));
+    ::new(static_cast<void*>(p)) ::tpy::storage_t<int32_t>(99);
     std::cout << p[0] << "\n" << ::tpy::check_signals;
     ::tpy::destroy_at(p);
-    ::operator delete(p, std::align_val_t(alignof(int32_t)));
+    ::operator delete(p, std::align_val_t(alignof(::tpy::storage_t<int32_t>)));
 }
 
 // def test_alloc_n_value_type() -> None:
@@ -100,17 +100,17 @@ void test_explicit_type_arg() {
 //     unsafe_drop(unsafe_ptr_add(p, 2))
 //     unsafe_free(p)
 void test_alloc_n_value_type() {
-    int32_t* p = static_cast<int32_t*>(::operator new(sizeof(int32_t) * 3, std::align_val_t(alignof(int32_t))));
-    ::new(static_cast<void*>(p)) int32_t(10);
-    ::new(static_cast<void*>((p + 1))) int32_t(20);
-    ::new(static_cast<void*>((p + 2))) int32_t(30);
+    int32_t* p = static_cast<::tpy::storage_t<int32_t>*>(::operator new(sizeof(::tpy::storage_t<int32_t>) * 3, std::align_val_t(alignof(::tpy::storage_t<int32_t>))));
+    ::new(static_cast<void*>(p)) ::tpy::storage_t<int32_t>(10);
+    ::new(static_cast<void*>((p + 1))) ::tpy::storage_t<int32_t>(20);
+    ::new(static_cast<void*>((p + 2))) ::tpy::storage_t<int32_t>(30);
     std::cout << p[0] << "\n" << ::tpy::check_signals;
     std::cout << p[1] << "\n" << ::tpy::check_signals;
     std::cout << p[2] << "\n" << ::tpy::check_signals;
     ::tpy::destroy_at(p);
     ::tpy::destroy_at((p + 1));
     ::tpy::destroy_at((p + 2));
-    ::operator delete(p, std::align_val_t(alignof(int32_t)));
+    ::operator delete(p, std::align_val_t(alignof(::tpy::storage_t<int32_t>)));
 }
 
 // from tpy.unsafe import (

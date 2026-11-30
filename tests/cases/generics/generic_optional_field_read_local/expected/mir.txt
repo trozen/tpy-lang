@@ -1,0 +1,5 @@
+main::__tpy_init: uncovered (module initialization)
+main::local_field@19:0: uncovered (generic body)
+main::main@24:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+main::P.__init__@8:4: covered (storage: no_proof_required), summary: known
+main::Keep.__init__@15:4: uncovered (generic constructor)

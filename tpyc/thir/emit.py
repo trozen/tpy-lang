@@ -37,7 +37,7 @@ from ..type_def_registry import (
     is_float32_type, is_list,
     is_set, is_str_type, is_string_type, view_to_owned_conv,
 )
-from ..typesys import (NoneType, qualify_shadowed_nominals, pointer_trait_cpp, substitute_cpp_ret, OptionalType, TpyType, TupleType,
+from ..typesys import (NoneType, borrow_like_cpp, generic_opt_trait_cpp, qualify_shadowed_nominals, pointer_trait_cpp, substitute_cpp_ret, OptionalType, TpyType, TupleType,
                        TypeParamRef, UnionType, VoidType, is_void_like_type,
                        unwrap_qualifiers, view_family_for_type)
 from .source import TraitAbi
@@ -956,7 +956,7 @@ def _emit_array_comprehension(e: 'THIRArrayComprehension',
             lines = [owned_storage_binding(e.elem_type, cpp_var, elem)]
         else:
             lines = loop_var_binding(loop_binding, e.elem_type, cpp_var,
-                                     elem)
+                                     elem, deduced_borrow=e.deduced_borrow)
         for line in lines:
             buf.write(f"{ind2}{line}\n")
     _emit_index_return(buf, e.element, state, ind2)
@@ -1332,6 +1332,12 @@ def _emit_form_convert(e: THIRFormConvert, state: _EmitState) -> str:
     # below covers is a THIRCodeGenError, not a silent passthrough.
     inner = _emit_expr(e.value, state)
     t = unwrap_qualifiers(e.result_type)
+    if e.from_fresh:
+        # A fresh optional held for a generic `T | None` parameter: the
+        # trait form points into it or takes its value, as a fresh trait
+        # local's first binding does.
+        return (f"::tpy::opt_from_fresh<{generic_opt_trait_cpp(t, e.is_const)}>"
+                f"({inner})")
     if e.form is Form.BORROW:
         # An open `T` into an open `T | None` parameter or a tuple element's
         # `val_or_ptr_t<T>`: the instantiation decides the value or the
@@ -1339,11 +1345,16 @@ def _emit_form_convert(e: THIRFormConvert, state: _EmitState) -> str:
         spelled = (pointer_trait_cpp(e.trait.value, e.is_const)
                    if e.trait is not None else None)
         arg_t = (unwrap_qualifiers(t.inner)
-                 if e.trait is TraitAbi.OPT_PARAM and isinstance(t, OptionalType)
+                 if e.trait is TraitAbi.OPT_VAL_OR_PTR and isinstance(t, OptionalType)
                  else t if e.trait is TraitAbi.VAL_OR_PTR and isinstance(t, TypeParamRef)
                  else None)
         if spelled is not None and arg_t is not None:
-            if e.open_t_last:
+            if e.open_t_handoff:
+                inner = OpenTSink.PASS.render(arg_t.to_cpp_tag(), inner,
+                                              last=e.open_t_last,
+                                              slot_last=e.open_slot_last,
+                                              handoff=True)
+            elif e.open_t_last:
                 inner = OpenTSink.PASS.render(arg_t.to_cpp_tag(), inner,
                                               last=True,
                                               slot_last=e.open_slot_last)
@@ -1381,12 +1392,15 @@ def _emit_form_convert(e: THIRFormConvert, state: _EmitState) -> str:
         # by lowering from the `movable_locals` + last-use facts.
         if isinstance(t, OptionalType):
             if t.uses_generic_param_trait():
-                # A generic `T | None` storage slot: the source may be either
-                # form (a `T*` read or an `opt_param_t<T>` slot), so the lift
-                # is the runtime helper that absorbs both.
-                helper = ("to_opt_storage_move" if e.move
-                          else "to_opt_storage")
-                return f"::tpy::{helper}<{t.to_cpp()}>({inner})"
+                # A generic `T | None` slot -- the storage Optional, or the
+                # trait form a result or local holds (`trait`): the source
+                # may be either form, so the lift is the runtime helper that
+                # converts both.
+                helper = ("to_opt_form_move" if e.move
+                          else "to_opt_form")
+                dest = (generic_opt_trait_cpp(t, e.is_const)
+                        if e.trait is TraitAbi.OPT_VAL_OR_PTR else t.to_cpp())
+                return f"::tpy::{helper}<{dest}>({inner})"
             helper = "ptr_to_optional_move" if e.move else "ptr_to_optional"
             return f"::tpy::{helper}({inner})"
         # S1/S6 str+bytes slices: a view-form source (string_view / span) into
@@ -1680,6 +1694,9 @@ def _fresh_write_parts(stmt: 'THIRAssign', state: '_EmitState') -> list[str]:
     if stmt.relift is SlotLift.OPTIONAL:
         assert stmt.fill is SlotFill.ASSIGN
         return [f"{name} = ::tpy::optional_to_ptr({slot} = {value_cpp})"]
+    if stmt.relift is SlotLift.OPT_TRAIT:
+        assert stmt.fill is SlotFill.ASSIGN
+        return [f"::tpy::opt_write_fresh({name}, {slot}, {value_cpp})"]
     return [f"{name} = "
             f"{own_slot_fill(slot, value_cpp, stmt.fill is SlotFill.REBUILD)}"]
 
@@ -1748,7 +1765,7 @@ def own_slot_fill(slot: str, val_cpp: str, rebuild: bool) -> str:
 def _emit_hoist_decls(out: TextIO, indent: str, stmt: THIRStmt,
                       state: '_EmitState') -> None:
     """A compound statement's hoisted predeclarations."""
-    for name, cpp_type, init in stmt.hoist_decls:
+    for name, cpp_type, init, _ in stmt.hoist_decls:
         out.write(f"{indent}{cpp_type} {name}{init};\n")
 
 
@@ -2807,7 +2824,8 @@ def _emit_for_each(out: TextIO, stmt: THIRForEach, indent_level: int,
     binding = loop_var_binding(stmt.binding.loop_binding, stmt.elem_type,
                               escape_cpp_name(stmt.var), step,
                               owned_step_expr=f"::tpy::take_elem({beg})",
-                              owned_slot=_loop_owned_slot(stmt, n))
+                              owned_slot=_loop_owned_slot(stmt, n),
+                              deduced_borrow=stmt.deduced_borrow)
     _write_lines(out, inner, binding)
     state.loop_depth += 1
     _emit_stmts(out, stmt.body, indent_level + 1, state, scope_owner=stmt, scope_role="loop")
@@ -2872,7 +2890,8 @@ def _emit_for_iter_proto(out: TextIO, stmt: THIRForIterProto,
                                escape_cpp_name(stmt.var),
                                f"::tpy::unwrap_ref(*{r})",
                                owned_step_expr=f"::tpy::own_bind(*{r})",
-                               owned_slot=_loop_owned_slot(stmt, r_n))
+                               owned_slot=_loop_owned_slot(stmt, r_n),
+                               deduced_borrow=stmt.deduced_borrow)
     _write_lines(out, inner, binding)
     state.loop_depth += 1
     _emit_stmts(out, stmt.body, lvl + 1, state, scope_owner=stmt, scope_role="loop")
@@ -4424,8 +4443,17 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
             # the alias decl (the statement's temp flush point).
             init_cpp = _emit_expr(stmt.init, state)
             state.temps.flush(out, indent)
-            out.write(f"{indent}{const_pfx}{stmt.cpp_type}{sigil} {name} = "
-                      f"{init_cpp};\n")
+            if stmt.deduced_borrow is not None:
+                # The type the `auto&` / `auto*` deduces, const as the
+                # borrow form is.
+                deduced = (f"decltype(({init_cpp}))&&" if sigil == "&"
+                           else f"decltype({init_cpp})")
+                out.write(f"{indent}"
+                          f"{borrow_like_cpp(stmt.deduced_borrow, deduced)} "
+                          f"{name} = {init_cpp};\n")
+            else:
+                out.write(f"{indent}{const_pfx}{stmt.cpp_type}{sigil} {name} = "
+                          f"{init_cpp};\n")
         elif stmt.init is None:
             cpp = stmt.cpp_type if stmt.cpp_type is not None \
                 else stmt.resolved_type.to_cpp()
@@ -4557,10 +4585,19 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
             # a slot of its own (the pointer write's REBIND_STORAGE row).
             init_slot = (state.assert_local_slot() or state.next_slot())
             init_cpp = _emit_expr(stmt.init, state)
+            if stmt.opt_trait_cpp is not None:
+                state.temps.flush(out, indent)
             out.write(f"{indent}std::optional<{stmt.cpp_type}> "
                       f"__slot_{init_slot} = {init_cpp};\n")
-            out.write(f"{indent}{cpfx}{stmt.cpp_type}* {name} = "
-                      f"::tpy::optional_to_ptr(__slot_{init_slot});\n")
+            if stmt.opt_trait_cpp is not None:
+                # The trait spelling carries its own const (`opt_val_or_cptr_t`).
+                assert not stmt.is_const, stmt
+                out.write(f"{indent}{stmt.opt_trait_cpp} {name} = "
+                          f"::tpy::opt_from_fresh<{stmt.opt_trait_cpp}>"
+                          f"(__slot_{init_slot});\n")
+            else:
+                out.write(f"{indent}{cpfx}{stmt.cpp_type}* {name} = "
+                          f"::tpy::optional_to_ptr(__slot_{init_slot});\n")
         elif stmt.kind is PtrSlotKind.PTR_ADDR and stmt.open_t is not None:
             # A local holding an open `T` result: the instantiation decides
             # between pointing at the source and holding it in the slot.
@@ -4569,7 +4606,7 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
             init_slot = (state.assert_local_slot() or state.next_slot())
             out.write(f"{indent}std::optional<{stmt.cpp_type}> "
                       f"__slot_{init_slot};\n")
-            out.write(f"{indent}{cpfx}{stmt.cpp_type}* {name} = "
+            out.write(f"{indent}{cpfx}{stmt.ptr_cpp or stmt.cpp_type}* {name} = "
                       f"::tpy::init_result<{stmt.open_t}>("
                       f"__slot_{init_slot}, {init_cpp});\n")
         elif stmt.kind is PtrSlotKind.PTR_ADDR:
@@ -4701,7 +4738,17 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
             if value_cpp is not None:
                 _witness("er.bare_return")
         else:
-            value_cpp = _emit_expr(stmt.value, state)
+            value = stmt.value
+            if (isinstance(value, THIRFormConvert)
+                    and value.open_t_sink is OpenTSink.FRESH_RETURN):
+                # The check as a statement of its own: the operand stays the
+                # `return`'s own expression, so a named local still moves
+                # (or is elided) as `return y;` does.
+                check = OpenTSink.fresh_return_check(
+                    value.result_type.to_cpp_tag())
+                out.write(f"{indent}{check};\n")
+                value = value.value
+            value_cpp = _emit_expr(value, state)
             state.temps.flush(out, indent)
         if _staged_exit(stmt.staged, state):
             _emit_finally_return(out, value_cpp, indent, state)

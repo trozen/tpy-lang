@@ -57,3 +57,42 @@ in_place 5 6
 in_place 0 2 ['mk 1', 'mk 5', 'mk 6', 'f', 'mk 2']
 generic_both int 1 7 -1
 generic_both P 4 6 -1
+fresh_after_none int 1 7 -1
+fresh_after_none bool 0 -1 1
+fresh_after_none P 4 6 -1
+fresh_copy int 5 -1
+fresh_copy bool 0 -1
+fresh_copy P 13 3 -1
+fresh_own_call int 5
+fresh_own_call P 13 3
+fresh_walrus int 1 7 -1
+fresh_walrus P 4 6 -1
+fresh_field int 1 -1 -1 1 -1
+fresh_field P 4 -1 -1 4 -1
+fresh_mix int -1 7 7
+fresh_mix P -1 16 16
+fresh_lambda int False True
+fresh_lambda bool False True
+fresh_lambda P False True
+fresh_lent int 2 5
+fresh_lent bool 0 1
+fresh_lent P 4 1
+fresh_self str four beyond the small string buffer | one beyond the small string buffer | one beyond the small string buffer
+fresh_self Holder four beyond the small string buffer | one beyond the small string buffer | one beyond the small string buffer
+fresh_method False True False
+fresh_loop 2 1
+fresh_loop_alias a long string beyond the small buffer
+fresh_closure False True
+fresh_match False True
+fresh_try finally
+fresh_try finally
+fresh_try False True
+fresh_scalar False True False True
+fresh_readonly False True
+scope_ret int 5 None
+scope_branch int False True 2 0
+scope_branch P False 2
+scope_vt int False True True False
+scope_vt bool False True False
+scope_ro False True False True True True
+scope_walrus False False True True

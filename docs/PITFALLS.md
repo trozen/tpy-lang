@@ -173,10 +173,11 @@ carry the form beside `T`. The three slots that render CONST (a `readonly[T]` pa
 `@readonly` method's `T`, a constructor's) went with it: they spell `param_val_or_cref_t<T>`, the same
 parameter form const-qualified only where it is a mutable reference, because `const T&` binds
 neither a view NOR anything a generic BODY could materialize -- there `T` is not fixed yet.
-Same class, still open: a `T | None` RETURN is committed to `T*` for every instantiation, so
-returning the body's own `T | None` parameter does not compile at a value `T` where the twin's
-does; an open-`T` ORDERING compare has no form-neutral render, so it fails to compile at
-`T = bytes`.
+The `T | None` RESULT was the same class: committed to `T*` for every instantiation, it dangled
+at a value `T` and did not compile returning the body's own `T | None` parameter; it now takes
+the parameter's trait (`opt_val_or_ptr_t<T>`), the twin's value Optional or pointer per
+instantiation. Same class, still open: an open-`T` ORDERING compare has no form-neutral render,
+so it fails to compile at `T = bytes`.
 
 **One ACCEPTED divergence, decided deliberately** -- the owning-slot copy contract
 (`tpyc/sema/own_copy.py`). The twin names the type it copies, once per concrete type; the generic
@@ -190,7 +191,6 @@ the twin -- see `docs/LANGUAGE_FEATURES.md`, "the copy contract of a generic bod
 contract covers `max` / `min` / `next` over a protocol-typed source in a generic body (`xs:
 Iterable[T]` holds a hedged copy; `xs: list[T]` is the container spelling).
 (open: `BUGS.md#generic-own-slot-borrow-call-unwarned`,
-`BUGS.md#generic-optional-return-committed-to-pointer`,
 `BUGS.md#generic-dispatch-fallback-frozen-at-open-t`,
 `BUGS.md#generic-open-t-eq-ill-formed`,
 `BUGS.md#generic-tuple-yield-slot-borrow-form`,

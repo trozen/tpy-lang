@@ -236,7 +236,7 @@ void main() {
     std::array<N, 2> s = {N(2), N(1)};
     std::cout << "nocopy sorted" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
-        auto __obj_3 = ::tpy::builtin_sorted_key<N>(std::move(s), nkey);
+        auto __obj_3 = ::tpy::builtin_sorted_key<::tpy::storage_t<N>>(std::move(s), nkey);
         __result.reserve(static_cast<std::size_t>(__obj_3.size()));
         auto __beg_3 = __obj_3.begin();
         auto __end_3 = __obj_3.end();

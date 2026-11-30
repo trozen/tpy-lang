@@ -105,7 +105,7 @@ void main() {
         std::move(__result);
     });
     ::tpy::__getitem__(cells, 0).v = 50;
-    std::cout << "comp" << " " << ::tpy::__getitem__(lc, 0).v << " " << ::tpy::__getitem__(cells, 0).v << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(std::move(sc))) << "\n" << ::tpy::check_signals;
+    std::cout << "comp" << " " << ::tpy::__getitem__(lc, 0).v << " " << ::tpy::__getitem__(cells, 0).v << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(std::move(sc))) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> seen = std::vector<int32_t>{};
     {
         auto __src_4 = ::tpy::copy_iter(cells);

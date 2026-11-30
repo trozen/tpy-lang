@@ -40,7 +40,7 @@ void capture_union(Shelf& s);
 void capture_then_clear(::tpy::ordered_map<std::string, Item>& d, Item& fallback);
 // def pair_count[T](p: Pair[T]) -> int32:
 template<typename T>
-int32_t pair_count(Pair<T>& p);
+int32_t pair_count(Pair<::tpy::class_arg_t<T>>& p);
 // def gen(c: Bag) -> Iterator[int32]:
 __gen_gen gen(Bag& c);
 // async def agen(c: Bag) -> int32:
@@ -663,7 +663,7 @@ inline std::tuple<::tpy::val_or_ptr_t<T>, int32_t> Pair<T>::pair() {
 //     t = p.pair()  # tpyc: ok
 //     return t[1]
 template<typename T>
-int32_t pair_count(Pair<T>& p) {
+int32_t pair_count(Pair<::tpy::class_arg_t<T>>& p) {
     auto t = p.pair();
     return std::get<1>(t);
 }

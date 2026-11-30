@@ -40,7 +40,7 @@ inline std::ostream& operator<<(std::ostream& os, const Inner<T>& obj) {
 template<typename T>
 struct Outer {
     // _in: Inner[T]
-    Inner<T> _in;
+    Inner<::tpy::class_arg_t<T>> _in;
 
     // def __init__(self, v: T) -> None:
     Outer() = default;
@@ -73,7 +73,7 @@ inline void Inner<T>::put(::tpy::param_val_or_ref_t<T> value) {
 // def __init__(self, v: T) -> None:
 //     self._in = Inner[T](v)
 template<typename T>
-inline Outer<T>::Outer(::tpy::param_val_or_ref_t<T> v) : _in(Inner<T>(::tpy::param_pass_last<T>(v))) {}
+inline Outer<T>::Outer(::tpy::param_val_or_ref_t<T> v) : _in(Inner<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(v))) {}
 
 // def put(self, value: T) -> None:
 //     self._in.put(value)  # tpyc: ok -- both sides spell the same open T

@@ -79,20 +79,22 @@ ordered_map<K, V> dict_construct(Arg&& arg) {
 
 // -- Methods ----------------------------------------------------------------
 
-// d.get(key) -> V* (nullptr if missing, pointer into the map)
+// d.get(key) -> V | None in the stub's generic form: a copy of the value at
+// a value V (empty if missing), a pointer into the map at a reference one
+// (nullptr if missing).
 template<typename K, typename V, typename KeyArg>
-V* dict_get(ordered_map<K, V>& m, const KeyArg& key) {
+opt_val_or_ptr_t<V> dict_get(ordered_map<K, V>& m, const KeyArg& key) {
     auto it = m.find(key);
-    if (it == m.items_end()) return nullptr;
-    return &((*it).second);
+    if (it == m.items_end()) return opt_val_or_ptr_t<V>{};
+    return to_val_or_ptr<opt_val_or_ptr_t<V>>((*it).second);
 }
 
 // const overload for readonly dict access
 template<typename K, typename V, typename KeyArg>
-const V* dict_get(const ordered_map<K, V>& m, const KeyArg& key) {
+opt_val_or_cptr_t<V> dict_get(const ordered_map<K, V>& m, const KeyArg& key) {
     auto it = m.find(key);
-    if (it == m.items_end()) return nullptr;
-    return &((*it).second);
+    if (it == m.items_end()) return opt_val_or_cptr_t<V>{};
+    return to_val_or_ptr<opt_val_or_cptr_t<V>>((*it).second);
 }
 
 // d.pop(key) -> V (throws KeyError on missing)

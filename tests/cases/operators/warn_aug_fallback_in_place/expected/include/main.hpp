@@ -120,7 +120,7 @@ struct G {
     explicit G(int32_t n);
 
     // def __add__(self, k: int32) -> "Own[G[T]]":
-    G<T> __add__(int32_t k) const;
+    G<::tpy::class_arg_t<T>> __add__(int32_t k) const;
 
     friend decltype(auto) operator+(const G& lhs, int32_t k) {
         return lhs.__add__(k);
@@ -309,8 +309,8 @@ inline G<T>::G(int32_t n) : n(n) {}
 // def __add__(self, k: int32) -> "Own[G[T]]":
 //     return G[T](self.n + k)
 template<typename T>
-inline G<T> G<T>::__add__(int32_t k) const {
-    return G<T>((::tpy::add_check<int32_t>(this->n, k)));
+inline G<::tpy::class_arg_t<T>> G<T>::__add__(int32_t k) const {
+    return G<::tpy::class_arg_t<T>>((::tpy::add_check<int32_t>(this->n, k)));
 }
 
 void __tpy_init();

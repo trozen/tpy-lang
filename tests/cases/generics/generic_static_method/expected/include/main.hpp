@@ -29,11 +29,11 @@ struct Container {
 
     // @staticmethod
     // def create(v: Own[T]) -> Own[Container[T]]:
-    static Container<T> create(::tpy::own_param_t<T> v);
+    static Container<::tpy::class_arg_t<T>> create(::tpy::own_param_t<T> v);
 
     // @staticmethod
     // def wrap_optional(v: Own[T] | None) -> Own[Container[T]] | None:
-    static std::optional<Container<T>> wrap_optional(std::optional<::tpy::storage_t<T>> v);
+    static std::optional<Container<::tpy::class_arg_t<T>>> wrap_optional(std::optional<::tpy::storage_t<T>> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -60,8 +60,8 @@ inline std::string Container<T>::__repr__() const {
 // def create(v: Own[T]) -> Own[Container[T]]:
 //     return Container(v)
 template<typename T>
-inline Container<T> Container<T>::create(::tpy::own_param_t<T> v) {
-    return Container<T>(std::move(v));
+inline Container<::tpy::class_arg_t<T>> Container<T>::create(::tpy::own_param_t<T> v) {
+    return Container<::tpy::class_arg_t<T>>(std::move(v));
 }
 
 // @staticmethod
@@ -70,7 +70,7 @@ inline Container<T> Container<T>::create(::tpy::own_param_t<T> v) {
 //         return Container(v)
 //     return None
 template<typename T>
-inline std::optional<Container<T>> Container<T>::wrap_optional(std::optional<::tpy::storage_t<T>> v) {
+inline std::optional<Container<::tpy::class_arg_t<T>>> Container<T>::wrap_optional(std::optional<::tpy::storage_t<T>> v) {
     if ((v.has_value())) {
         return Container<::tpy::storage_t<T>>(std::move((*v)));
     }

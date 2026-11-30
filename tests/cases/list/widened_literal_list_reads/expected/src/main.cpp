@@ -144,7 +144,7 @@ void param_widens() {
     int64_t a = ::tpy::__getitem__(ys, 1);
     std::cout << "fn.before" << " " << n << " " << m << "\n" << ::tpy::check_signals;
     std::cout << "fn.after" << " " << k << " " << a << " " << ::tpyapp::main::show(::tpy::__getitem__(ys, 1)) << " " << ::tpy::print_bool((::tpy::__getitem__(ys, 1) > static_cast<int64_t>(4000000000))) << "\n" << ::tpy::check_signals;
-    std::cout << "fn.whole" << " " << (::tpy::add_check<int64_t>(::tpy::__getitem__(ys, 1), 1)) << " " << ::tpy::builtin_sum<int64_t>(ys) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int64_t>(ys)) << "\n" << ::tpy::check_signals;
+    std::cout << "fn.whole" << " " << (::tpy::add_check<int64_t>(::tpy::__getitem__(ys, 1), 1)) << " " << ::tpy::builtin_sum<int64_t>(ys) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int64_t>>(ys)) << "\n" << ::tpy::check_signals;
     auto& __obj_0 = ys;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -327,7 +327,7 @@ void generic_call() {
     std::cout << "fn.generic" << " " << ::tpy::ListPrinter(nums) << "\n" << ::tpy::check_signals;
     std::array<int64_t, 3> a = {3, 1, 4};
     int64_t k = ::tpy::__getitem__(a, 0);
-    std::cout << "fn.sorted_key" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted_key<int64_t>(a, neg)) << " " << (::tpy::add_check<int64_t>(k, ::tpyapp::main::w64())) << " " << (::tpy::add_check<int64_t>(::tpy::__getitem__(a, 1), ::tpyapp::main::w64())) << "\n" << ::tpy::check_signals;
+    std::cout << "fn.sorted_key" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted_key<::tpy::storage_t<int64_t>>(a, neg)) << " " << (::tpy::add_check<int64_t>(k, ::tpyapp::main::w64())) << " " << (::tpy::add_check<int64_t>(::tpy::__getitem__(a, 1), ::tpyapp::main::w64())) << "\n" << ::tpy::check_signals;
     std::array<int32_t, 2> ys = {1, 2};
     std::cout << "fn.overloaded" << " " << ::tpyapp::main::total__Span_int32(::tpy::as_mut_span(ys)) << " " << ::tpyapp::main::total__str("ab") << "\n" << ::tpy::check_signals;
 }

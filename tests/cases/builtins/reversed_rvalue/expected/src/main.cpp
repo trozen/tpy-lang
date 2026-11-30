@@ -30,7 +30,7 @@ void main() {
         }
     }
     {
-        auto __src_2 = ::tpy::builtin_reversed(::tpy::builtin_sorted<::tpy::BigInt>(::tpyapp::main::make_nums()));
+        auto __src_2 = ::tpy::builtin_reversed(::tpy::builtin_sorted<::tpy::storage_t<::tpy::BigInt>>(::tpyapp::main::make_nums()));
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {
             auto __r_3 = __itr_2.__next__();

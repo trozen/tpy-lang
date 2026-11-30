@@ -35,7 +35,7 @@ inline constexpr std::string_view __name__ = "part_slots";
 
 // def mko[T](x: T | None) -> Callable[[], None]:
 template<typename T>
-std::function<void()> mko(::tpy::opt_cparam_t<T> x);
+std::function<void()> mko(::tpy::opt_val_or_cptr_t<T> x);
 // def mkc(x: C | None) -> Callable[[], None]:
 std::function<void()> mkc(const ::tpyapp::fixtures::C* x);
 // def mku(x: C | V) -> Callable[[], None]:
@@ -122,7 +122,7 @@ struct Tree {
 //         print("opt.T", x)  # the trait's slot is copied, not referenced
 //     return g
 template<typename T>
-std::function<void()> mko(::tpy::opt_cparam_t<T> x) {
+std::function<void()> mko(::tpy::opt_val_or_cptr_t<T> x) {
     auto g = [x]() {
         std::cout << "opt.T" << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(x) << "\n" << ::tpy::check_signals;
     };

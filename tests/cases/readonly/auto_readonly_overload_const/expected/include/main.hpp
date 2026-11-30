@@ -43,22 +43,22 @@ struct Container {
     // @overload
     // @auto_readonly
     // def __getitem__(self, index: slice) -> Span[auto_readonly[T]]: ...
-    std::span<::tpy::storage_t<T>> __getitem____slice(::tpy::Slice index);
-    std::span<::tpy::storage_t<T>> __getitem__(::tpy::Slice index);
+    std::span<::tpy::unowned_t<T>> __getitem____slice(::tpy::Slice index);
+    std::span<::tpy::unowned_t<T>> __getitem__(::tpy::Slice index);
 
     // @overload
     // @auto_readonly
     // def __getitem__(self, index: slice) -> Span[auto_readonly[T]]: ...
-    std::span<const ::tpy::storage_t<T>> __getitem____slice(::tpy::Slice index) const;
-    std::span<const ::tpy::storage_t<T>> __getitem__(::tpy::Slice index) const;
+    std::span<const ::tpy::unowned_t<T>> __getitem____slice(::tpy::Slice index) const;
+    std::span<const ::tpy::unowned_t<T>> __getitem__(::tpy::Slice index) const;
 
     ::tpy::val_or_cref_t<T> operator[](int32_t index) const;
 
     ::tpy::val_or_ref_t<T> operator[](int32_t index);
 
-    std::span<const ::tpy::storage_t<T>> operator[](::tpy::Slice index) const;
+    std::span<const ::tpy::unowned_t<T>> operator[](::tpy::Slice index) const;
 
-    std::span<::tpy::storage_t<T>> operator[](::tpy::Slice index);
+    std::span<::tpy::unowned_t<T>> operator[](::tpy::Slice index);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -117,7 +117,7 @@ inline ::tpy::val_or_cref_t<T> Container<T>::__getitem__(int32_t index) const {
 // @auto_readonly
 // def __getitem__(self, index: slice) -> Span[auto_readonly[T]]: ...
 template<typename T>
-inline std::span<::tpy::storage_t<T>> Container<T>::__getitem____slice(::tpy::Slice index) {
+inline std::span<::tpy::unowned_t<T>> Container<T>::__getitem____slice(::tpy::Slice index) {
     if (true) {
         std::optional<int32_t> s_start = index.start;
         std::optional<int32_t> s_stop = index.stop;
@@ -128,7 +128,7 @@ inline std::span<::tpy::storage_t<T>> Container<T>::__getitem____slice(::tpy::Sl
 }
 
 template<typename T>
-inline std::span<::tpy::storage_t<T>> Container<T>::__getitem__(::tpy::Slice index) {
+inline std::span<::tpy::unowned_t<T>> Container<T>::__getitem__(::tpy::Slice index) {
     return this->__getitem____slice(index);
 }
 
@@ -136,7 +136,7 @@ inline std::span<::tpy::storage_t<T>> Container<T>::__getitem__(::tpy::Slice ind
 // @auto_readonly
 // def __getitem__(self, index: slice) -> Span[auto_readonly[T]]: ...
 template<typename T>
-inline std::span<const ::tpy::storage_t<T>> Container<T>::__getitem____slice(::tpy::Slice index) const {
+inline std::span<const ::tpy::unowned_t<T>> Container<T>::__getitem____slice(::tpy::Slice index) const {
     if (true) {
         std::optional<int32_t> s_start = index.start;
         std::optional<int32_t> s_stop = index.stop;
@@ -147,7 +147,7 @@ inline std::span<const ::tpy::storage_t<T>> Container<T>::__getitem____slice(::t
 }
 
 template<typename T>
-inline std::span<const ::tpy::storage_t<T>> Container<T>::__getitem__(::tpy::Slice index) const {
+inline std::span<const ::tpy::unowned_t<T>> Container<T>::__getitem__(::tpy::Slice index) const {
     return this->__getitem____slice(index);
 }
 
@@ -162,12 +162,12 @@ inline ::tpy::val_or_ref_t<T> Container<T>::operator[](int32_t index) {
 }
 
 template<typename T>
-inline std::span<const ::tpy::storage_t<T>> Container<T>::operator[](::tpy::Slice index) const {
+inline std::span<const ::tpy::unowned_t<T>> Container<T>::operator[](::tpy::Slice index) const {
     return __getitem__(index);
 }
 
 template<typename T>
-inline std::span<::tpy::storage_t<T>> Container<T>::operator[](::tpy::Slice index) {
+inline std::span<::tpy::unowned_t<T>> Container<T>::operator[](::tpy::Slice index) {
     return __getitem__(index);
 }
 

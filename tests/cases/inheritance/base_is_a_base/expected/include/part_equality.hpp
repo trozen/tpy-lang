@@ -147,9 +147,9 @@ struct EqGL : std::vector<::tpy::storage_t<T>> {
     explicit EqGL(std::vector<::tpy::storage_t<T>> __base) : std::vector<::tpy::storage_t<T>>(std::move(__base)) {}
 
     // def __eq__(self, other: "EqGL[T]") -> bool:
-    bool __eq__(const EqGL<T>& other) const;
+    bool __eq__(const EqGL<::tpy::class_arg_t<T>>& other) const;
 
-    friend decltype(auto) operator==(const EqGL& lhs, const EqGL<T>& other) {
+    friend decltype(auto) operator==(const EqGL& lhs, const EqGL<::tpy::class_arg_t<T>>& other) {
         return lhs.__eq__(other);
     }
 
@@ -382,7 +382,7 @@ inline ::tpy::BigInt NoPt::__hash__() const {
 // def __eq__(self, other: "EqGL[T]") -> bool:
 //     return False
 template<typename T>
-inline bool EqGL<T>::__eq__(const EqGL<T>& other) const {
+inline bool EqGL<T>::__eq__(const EqGL<::tpy::class_arg_t<T>>& other) const {
     return false;
 }
 

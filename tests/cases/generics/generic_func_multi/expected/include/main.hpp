@@ -15,10 +15,10 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def swap_pair[A, B](p: Pair[A, B]) -> Own[Pair[B, A]]:
 template<typename A, typename B>
-Pair<B, A> swap_pair(Pair<A, B>& p);
+Pair<::tpy::class_arg_t<B>, ::tpy::class_arg_t<A>> swap_pair(Pair<::tpy::class_arg_t<A>, ::tpy::class_arg_t<B>>& p);
 // def create_pair[A, B](a: A, b: B) -> Own[Pair[A, B]]:
 template<typename A, typename B>
-Pair<A, B> create_pair(::tpy::param_val_or_ref_t<A> a, ::tpy::param_val_or_ref_t<B> b);
+Pair<::tpy::class_arg_t<A>, ::tpy::class_arg_t<B>> create_pair(::tpy::param_val_or_ref_t<A> a, ::tpy::param_val_or_ref_t<B> b);
 
 // class Pair[A, B]:
 template<typename A, typename B>
@@ -52,14 +52,14 @@ inline Pair<A, B>::Pair(::tpy::param_val_or_cref_t<A> first, ::tpy::param_val_or
 // def swap_pair[A, B](p: Pair[A, B]) -> Own[Pair[B, A]]:
 //     return Pair[B, A](p.second, p.first)
 template<typename A, typename B>
-Pair<B, A> swap_pair(Pair<A, B>& p) {
-    return Pair<B, A>(::tpy::param_pass<B>(p.second), ::tpy::param_pass<A>(p.first));
+Pair<::tpy::class_arg_t<B>, ::tpy::class_arg_t<A>> swap_pair(Pair<::tpy::class_arg_t<A>, ::tpy::class_arg_t<B>>& p) {
+    return Pair<::tpy::class_arg_t<B>, ::tpy::class_arg_t<A>>(::tpy::param_pass<B>(p.second), ::tpy::param_pass<A>(p.first));
 }
 // def create_pair[A, B](a: A, b: B) -> Own[Pair[A, B]]:
 //     return Pair[A, B](a, b)
 template<typename A, typename B>
-Pair<A, B> create_pair(::tpy::param_val_or_ref_t<A> a, ::tpy::param_val_or_ref_t<B> b) {
-    return Pair<A, B>(::tpy::param_pass_last<A>(a), ::tpy::param_pass_last<B>(b));
+Pair<::tpy::class_arg_t<A>, ::tpy::class_arg_t<B>> create_pair(::tpy::param_val_or_ref_t<A> a, ::tpy::param_val_or_ref_t<B> b) {
+    return Pair<::tpy::class_arg_t<A>, ::tpy::class_arg_t<B>>(::tpy::param_pass_last<A>(a), ::tpy::param_pass_last<B>(b));
 }
 
 void __tpy_init();

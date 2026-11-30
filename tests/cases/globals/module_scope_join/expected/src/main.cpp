@@ -1445,12 +1445,12 @@ void __tpy_init() {
     static ::tpy::ordered_set<int64_t> __global_slot_7 = ::tpy::ordered_set<int64_t>({1});
     s = &__global_slot_7;
     s->insert(static_cast<int64_t>(5000000000));
-    std::cout << "set:" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int64_t>((*s))) << "\n" << ::tpy::check_signals;
+    std::cout << "set:" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int64_t>>((*s))) << "\n" << ::tpy::check_signals;
     static ::tpy::ordered_set<int64_t> __global_slot_8 = ::tpy::ordered_set<int64_t>();
     t = &__global_slot_8;
     t->insert(1);
     t->insert(static_cast<int64_t>(5000000000));
-    std::cout << "set_empty:" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int64_t>((*t))) << "\n" << ::tpy::check_signals;
+    std::cout << "set_empty:" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int64_t>>((*t))) << "\n" << ::tpy::check_signals;
     w8 = static_cast<int32_t>(255);
     for (int32_t i = 0; i < 2; ++i) {
         w8 = (::tpy::add_check<int32_t>(w8, 1));

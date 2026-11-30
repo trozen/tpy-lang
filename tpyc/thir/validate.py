@@ -59,7 +59,8 @@ from ..type_def_registry import (
     type_def_of, zero_value_of,
 )
 from ..sema.landings import landing_exempt, union_members
-from ..typesys import pointer_repr_optional, property_getter_returns_storage_ref
+from ..sema.own_copy import OptTraitKey
+from ..typesys import generic_opt_trait_type, pointer_repr_optional, property_getter_returns_storage_ref
 from ..typesys import (
     AliasRef, NoneType, AnyType, NominalType, OptionalType, OwnType, PtrType, ReadonlyType,
     RecursiveAliasInstanceType, Representation,
@@ -110,7 +111,7 @@ from .nodes import (FORM_CONVERSIONS, SlotFill, UNION_MEMBER_COERCION, iter_chil
     THIRArrayComprehension, THIRComprehensionBlock, THIRCompInsert,
     hoists_declaration, record_rvalue_storage)
 from .frame import (
-    FrameCaptureKind, FrameLocalLayout, FrameLoopOwner, THIRAsyncWithSetup, THIRAwaitSuspension, THIRBlock, THIRBranch,
+    FrameCaptureKind, FrameLocalKind, FrameLocalLayout, FrameLoopOwner, THIRAsyncWithSetup, THIRAwaitSuspension, THIRBlock, THIRBranch,
     THIRExceptRegion, THIRFall, THIRFinallyExit, THIRFinallyRegion,
     THIRForAdvance, THIRForIterSetup, THIRFrameRaise, THIRFrameReturn,
     THIRLeafSlot, LeafRole, THIRLoopSourceRegion, THIRMatchDispatch,
@@ -119,7 +120,7 @@ from .frame import (
     THIRWithEnter, THIRWithRegion, THIRYieldSuspension, terminator_targets,
 )
 from ..parse.nodes import TpyAwait, TpyStmt
-from .source import UNBOUND, BindingForm
+from .source import UNBOUND, BindingConstruct, BindingForm, BindingRepr, TraitAbi
 from .temp_plan import if_chain
 
 
@@ -216,7 +217,7 @@ def _check_optional(owner: str, node: THIRNode, layout: THIROptionalLayout,
     if typ is not None:
         outer_readonly = unwrap_readonly(unwrap_ref_type(typ)) != unwrap_ref_type(typ)
         typ = unwrap_readonly(unwrap_ref_type(typ))
-        if (not isinstance(typ, OptionalType) or typ.force_pointer_repr
+        if (not isinstance(typ, OptionalType)
                 or unwrap_readonly(typ.inner) != inner):
             _fail(owner, node, "optional layout disagrees with type")
         if (isinstance(payload, THIRBorrowedRecord) and not payload.readonly
@@ -446,6 +447,52 @@ def _select_ref_type(t: TpyType) -> TpyType:
 # there a node without one is a lowering bug; hand-built THIR may omit it.
 _LOWERED: ContextVar[bool] = ContextVar("thir_validate_lowered", default=False)
 
+# The trait-form `T | None` results and locals sema refuses per
+# instantiation for the body being validated, by (name, declaring line,
+# scope) (`THIRFunction.opt_trait_slots`); None for a body with no record.
+_OPT_TRAIT_SLOTS: ContextVar['frozenset[OptTraitKey] | None'] = (
+    ContextVar("thir_validate_opt_trait_slots", default=None))
+# The scope of that record the walk is in: None for the body's own
+# statements, a nested def's line inside that def.
+_OPT_TRAIT_SCOPE: ContextVar['int | None'] = (
+    ContextVar("thir_validate_opt_trait_scope", default=None))
+
+
+def _opt_trait_fed(owner: str, node: object, name: 'str | None',
+                   line: 'int | None', what: str, *,
+                   any_line: bool = False) -> None:
+    """A slot the lowering holds in the trait form `opt_val_or_ptr_t<T>` is
+    one sema refuses at the instantiations where that form is not the
+    concrete twin's (`own_copy.OptTraitSlot`), found by that slot's key in
+    the scope being walked: a slot the feed missed would take the wrong
+    form there silently. `any_line`: a hoist or frame field, one slot per
+    name in its scope, whatever line sema keyed it by."""
+    slots = _OPT_TRAIT_SLOTS.get()
+    if slots is None:
+        return
+    scope = _OPT_TRAIT_SCOPE.get()
+    if any_line:
+        if any(n == name and s == scope for n, _, s in slots):
+            return
+    elif (name, line, scope) in slots:
+        return
+    _fail(owner, node, f"trait-form {what} is no slot of the body's sema "
+                       f"record")
+
+
+def _check_opt_trait_record(owner: str, node: object,
+                            rec: 'BindingRepr | object | None') -> None:
+    """A binding record the lowering built in the trait form
+    (`BindingConstruct.OPT_TRAIT`), against the body's sema record: a
+    declaration or walrus by its name and line, a hoist by its name."""
+    if not isinstance(rec, BindingRepr) or rec.construct is not BindingConstruct.OPT_TRAIT:
+        return
+    exact = rec.site_kind in ("decl", "walrus")
+    line = (getattr(getattr(rec.site, "loc", None), "line", None)
+            if exact else None)
+    _opt_trait_fed(owner, node, rec.name, line, f"local {rec.name!r}",
+                   any_line=not exact)
+
 # The PtrSlotKinds that declare a pointer-variant union rather than a
 # pointer.
 _UNION_SLOT_KINDS = frozenset({PtrSlotKind.UNION_RVALUE,
@@ -464,6 +511,10 @@ def _contract_problem(node: object, rec) -> 'str | None':
         if node.kind in _UNION_SLOT_KINDS:
             if not rec.union_borrow:
                 return f"a {node.kind} declaration of a non-pointer-variant binding"
+        elif node.opt_trait_cpp is not None:
+            if rec.construct is not BindingConstruct.OPT_TRAIT:
+                return (f"a {node.kind} trait-form declaration of a binding "
+                        f"in no trait form")
         elif not rec.pointer:
             return f"a {node.kind} declaration of a non-pointer binding"
     elif isinstance(node, THIRPtrLocalRebind):
@@ -509,6 +560,7 @@ def _check_contract(owner: str, node: object, name: 'str | None', rec) -> None:
         return
     if rec is UNBOUND:
         return
+    _check_opt_trait_record(owner, node, rec)
     why = _contract_problem(node, rec)
     if why is not None:
         _contract_fail(owner, node, f"{type(node).__name__} {name!r} ({rec.label}): {why}")
@@ -584,6 +636,18 @@ def _check_binding_contracts(owner: str, node: object) -> None:
 
 def _check_node(owner: str, node: THIRNode) -> None:
     _check_binding_contracts(owner, node)
+    if isinstance(node, (THIRWalrus, THIRAssign)):
+        _check_opt_trait_record(owner, node, node.binding)
+    for hoist in getattr(node, "hoist_decls", ()):
+        _check_opt_trait_record(owner, node, hoist.binding)
+    if (isinstance(node, THIRNestedDef)
+            and generic_opt_trait_type(node.return_type) is not None):
+        scope = _OPT_TRAIT_SCOPE.set(node.def_line)
+        try:
+            _opt_trait_fed(owner, node, None, None,
+                           f"result of nested def {node.name!r}")
+        finally:
+            _OPT_TRAIT_SCOPE.reset(scope)
     _check_landed_elements(owner, node)
     if isinstance(node, (THIRPtrLocalDecl, THIRAssign)):
         problem = _slot_lift_problem(node)
@@ -921,13 +985,18 @@ def _check_node(owner: str, node: THIRNode) -> None:
         # shape is the lift doing its job, not a dead node.
         # An open `T`'s BORROW convert is its `val_or_ptr_t<T>` lift, the
         # same reference-to-pointer step at a reference instantiation.
-        ref_to_ptr_lift = (node.form is Form.BORROW and cv is not None
-                           and (is_plain_nonvalue(cv)
-                                or (isinstance(cv, TypeParamRef)
-                                    and node.trait is not None)))
-        # An open-`T` hand-off at the same `T` (`param_pass<T>`) or a last
-        # use (`param_consume<T>`) differs per instantiation, never a no-op.
-        open_t_handoff = (node.open_t_sink is OpenTSink.PASS
+        # A generic `T | None` storage read lifted into the trait form is the
+        # same per instantiation: a copy, or the payload's address.
+        ref_to_ptr_lift = ((node.form is Form.BORROW and cv is not None
+                            and (is_plain_nonvalue(cv)
+                                 or (isinstance(cv, TypeParamRef)
+                                     and node.trait is not None)))
+                           or node.trait is TraitAbi.OPT_VAL_OR_PTR)
+        # An open-`T` hand-off at the same `T` (`param_pass<T>`), a last
+        # use (`param_consume<T>`) or a fresh result (`fresh_return<T>`)
+        # differs per instantiation, never a no-op.
+        open_t_handoff = (node.open_t_sink in (OpenTSink.PASS,
+                                               OpenTSink.FRESH_RETURN)
                           or node.open_t_last or node.open_slot_last
                           or node.open_t_handoff)
         if (node.form is node.value.form
@@ -949,6 +1018,16 @@ def _check_node(owner: str, node: THIRNode) -> None:
             if node.move:
                 _fail(owner, node, "materialize convert carrying a move "
                                    "(a fresh buffer never moves)")
+        if node.from_fresh and not (
+                node.form is Form.BORROW
+                and node.trait is TraitAbi.OPT_VAL_OR_PTR
+                and isinstance(cv, OptionalType)
+                and isinstance(unwrap_qualifiers(node.value.result_type),
+                               OptionalType)):
+            # The fresh lend takes an Optional into the generic `T | None`
+            # trait form, nothing else.
+            _fail(owner, node, "from_fresh convert outside a generic "
+                               "optional's trait lend")
         if (cv is not None and is_bytearray_type(cv)
                 and node.form is Form.STORAGE and node.materialize is None):
             # bytearray is the one view-family member whose (family, form)
@@ -1109,6 +1188,10 @@ def _borrow_legal_return(rt) -> bool:
             and isinstance(unwrap_readonly(t.wrapped), UnionType)):
         return True
     if not t.is_value_type():
+        return True
+    if generic_opt_trait_type(t) is not None:
+        # The instantiation picks the trait form: a borrow lift is its
+        # pointer at a reference `T`, its value at any other.
         return True
     if isinstance(t, TupleType) and t.has_pointer_or_proxy_element():
         return True
@@ -1520,8 +1603,12 @@ def _walk(owner: str, node: THIRNode, return_type=None, *,
         # Its returns are the nested def's, not the enclosing body's; the
         # node does not carry that return type, so they go unchecked, as a
         # lambda body's do.
-        for child in node.body:
-            _walk(owner, child, None)
+        scope = _OPT_TRAIT_SCOPE.set(node.def_line)
+        try:
+            for child in node.body:
+                _walk(owner, child, None)
+        finally:
+            _OPT_TRAIT_SCOPE.reset(scope)
         return
     if isinstance(node, THIRResumableReturn):
         _walk_resumable_return(owner, node)
@@ -1698,9 +1785,13 @@ def validate_function(fn: THIRFunction, *, lowered: bool = False) -> None:
     """`lowered`: the lowering built `fn`, so every binding-emitting node
     carries its record (`_LOWERED`)."""
     token = _LOWERED.set(lowered)
+    slots = _OPT_TRAIT_SLOTS.set(fn.opt_trait_slots)
     try:
+        if generic_opt_trait_type(fn.return_type) is not None:
+            _opt_trait_fed(fn.name, fn, None, None, "result")
         _validate_function(fn)
     finally:
+        _OPT_TRAIT_SLOTS.reset(slots)
         _LOWERED.reset(token)
 
 
@@ -1837,9 +1928,11 @@ def _check_no_statement_temp(owner: str, node: THIRNode) -> None:
 def validate_constructor(ctor: THIRConstructor, *,
                          lowered: bool = False) -> None:
     token = _LOWERED.set(lowered)
+    slots = _OPT_TRAIT_SLOTS.set(ctor.opt_trait_slots)
     try:
         _validate_constructor(ctor)
     finally:
+        _OPT_TRAIT_SLOTS.reset(slots)
         _LOWERED.reset(token)
 
 
@@ -1887,23 +1980,36 @@ def validate_definitions(functions: 'Sequence[THIRFunction]') -> None:
 
 
 def validate_stmts(owner: str, stmts, return_type=None, *,
-                   lowered: bool = False) -> None:
+                   lowered: bool = False,
+                   opt_trait_slots: 'frozenset[OptTraitKey] | None' = None,
+                   def_line: 'int | None' = None) -> None:
     """Validate a statement block that is not a whole function body -- a
-    frame nested def's member body, a seam's leaf block."""
+    frame nested def's member body, a seam's leaf block. A member body is
+    checked against its frame's sema record (`opt_trait_slots`) in the
+    nested def's own scope, `def_line`."""
     token = _LOWERED.set(lowered)
+    slots = _OPT_TRAIT_SLOTS.set(opt_trait_slots)
+    scope = _OPT_TRAIT_SCOPE.set(def_line)
     try:
+        if generic_opt_trait_type(return_type) is not None:
+            _opt_trait_fed(owner, stmts, None, None,
+                           f"result of nested def {owner!r}")
         for stmt in stmts:
             _walk(owner, stmt, return_type)
     finally:
+        _OPT_TRAIT_SCOPE.reset(scope)
+        _OPT_TRAIT_SLOTS.reset(slots)
         _LOWERED.reset(token)
 
 
 def validate_resumable_leaves(owner: str, leaves: THIRResumableLeaves, *,
                               lowered: bool = False) -> None:
     token = _LOWERED.set(lowered)
+    slots = _OPT_TRAIT_SLOTS.set(leaves.frame.opt_trait_slots)
     try:
         _validate_resumable_leaves(owner, leaves)
     finally:
+        _OPT_TRAIT_SLOTS.reset(slots)
         _LOWERED.reset(token)
 
 
@@ -2175,6 +2281,17 @@ def validate_resumable_frame(frame: THIRResumableFrame) -> None:
     no local is declared twice, each carries a placement, and the frame's
     locals are exactly the body's hoisted locals."""
     owner = f"frame {frame.func.name}"
+    slots = _OPT_TRAIT_SLOTS.set(frame.opt_trait_slots)
+    try:
+        if generic_opt_trait_type(frame.func.return_type) is not None:
+            _opt_trait_fed(owner, frame, None, None, "result")
+        for local in frame.locals:
+            if (local.placement is not None
+                    and local.placement.kind is FrameLocalKind.OPT_TRAIT):
+                _opt_trait_fed(owner, frame, local.name, None,
+                               f"frame local {local.name!r}", any_line=True)
+    finally:
+        _OPT_TRAIT_SLOTS.reset(slots)
     blocks = frame.blocks
     if frame.entry_block not in blocks:
         _fail(owner, frame, f"entry block {frame.entry_block} is not a block")

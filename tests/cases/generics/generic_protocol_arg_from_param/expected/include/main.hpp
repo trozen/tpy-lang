@@ -20,10 +20,10 @@ template<typename T, ::tpystd::coro::Awaitable<T> T_aw>
 ::tpystd::tpy::Poll<T> drive_implicit(T_aw&& aw);
 // def use_shadowed[T](t: MyTask[T]) -> Own[Poll[T]]:
 template<typename T>
-::tpystd::tpy::Poll<T> use_shadowed(const MyTask<T>& t);
+::tpystd::tpy::Poll<T> use_shadowed(const MyTask<::tpy::class_arg_t<T>>& t);
 // def use_renamed[U](t: MyTask[U]) -> Own[Poll[U]]:
 template<typename U>
-::tpystd::tpy::Poll<U> use_renamed(const MyTask<U>& t);
+::tpystd::tpy::Poll<U> use_renamed(const MyTask<::tpy::class_arg_t<U>>& t);
 // def main() -> None:
 void main();
 
@@ -48,26 +48,26 @@ inline std::ostream& operator<<(std::ostream& os, const MyTask<T>& obj) {
 //     return poll_pending()
 template<typename T>
 inline ::tpystd::tpy::Poll<T> MyTask<T>::__poll__(::tpystd::coro::Waker w) const {
-    return ::tpystd::coro::poll_pending<::tpy::storage_t<T>>();
+    return ::tpystd::coro::poll_pending<::tpy::unowned_t<T>>();
 }
 
 // def drive_implicit[T](aw: Awaitable[T]) -> Own[Poll[T]]:
 //     return poll_once(aw)
 template<typename T, ::tpystd::coro::Awaitable<T> T_aw>
 ::tpystd::tpy::Poll<T> drive_implicit(T_aw&& aw) {
-    return ::tpystd::coro::poll_once<::tpy::storage_t<T>>(aw);
+    return ::tpystd::coro::poll_once<::tpy::unowned_t<T>>(aw);
 }
 // def use_shadowed[T](t: MyTask[T]) -> Own[Poll[T]]:
 //     return drive_implicit(t)
 template<typename T>
-::tpystd::tpy::Poll<T> use_shadowed(const MyTask<T>& t) {
-    return ::tpyapp::main::drive_implicit<::tpy::storage_t<T>>(t);
+::tpystd::tpy::Poll<T> use_shadowed(const MyTask<::tpy::class_arg_t<T>>& t) {
+    return ::tpyapp::main::drive_implicit<::tpy::unowned_t<T>>(t);
 }
 // def use_renamed[U](t: MyTask[U]) -> Own[Poll[U]]:
 //     return drive_implicit(t)
 template<typename U>
-::tpystd::tpy::Poll<U> use_renamed(const MyTask<U>& t) {
-    return ::tpyapp::main::drive_implicit<::tpy::storage_t<U>>(t);
+::tpystd::tpy::Poll<U> use_renamed(const MyTask<::tpy::class_arg_t<U>>& t) {
+    return ::tpyapp::main::drive_implicit<::tpy::unowned_t<U>>(t);
 }
 
 void __tpy_init();

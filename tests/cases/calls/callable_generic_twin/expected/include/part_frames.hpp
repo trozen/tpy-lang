@@ -45,11 +45,11 @@ __gen_gen_branch<T, F_f> gen_branch(F_f&& f, ::tpy::param_val_or_ref_t<T> a, boo
 // @error_return(E)
 // def er_relay[T](x: T, fail: bool) -> T:
 template<typename T>
-std::expected<::tpy::val_or_ref<::tpy::storage_t<T>>, E> er_relay(::tpy::param_val_or_ref_t<T> x, bool fail);
+std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, E> er_relay(::tpy::param_val_or_ref_t<T> x, bool fail);
 // @error_return(E)
 // def er_bind[T](a: T, again: bool) -> T:
 template<typename T>
-std::expected<::tpy::val_or_ref<::tpy::storage_t<T>>, E> er_bind(::tpy::param_val_or_ref_t<T> a, bool again);
+std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, E> er_bind(::tpy::param_val_or_ref_t<T> a, bool again);
 // def gen_pair[T](f: Fn[[T], T], a: T) -> Iterator[tuple[T, int32]]:
 template <typename T, typename F_f>
 __gen_gen_pair<T, F_f> gen_pair(F_f&& f, ::tpy::param_val_or_ref_t<T> a);
@@ -79,7 +79,7 @@ struct __coro_co_rebind {
     bool __cancel_pending;
     F_f f;
     ::tpy::val_or_ref_t<T> a;
-    ::tpy::storage_t<T>* y = nullptr;
+    ::tpy::unowned_t<T>* y = nullptr;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
@@ -149,7 +149,7 @@ struct __gen_gen_rebind : public ::tpy::next_iter_mixin<__gen_gen_rebind<T, F_f>
     ::tpy::frame_state __state;
     F_f f;
     ::tpy::val_or_ref_t<T> a;
-    ::tpy::storage_t<T>* y = nullptr;
+    ::tpy::unowned_t<T>* y = nullptr;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
 
@@ -214,7 +214,7 @@ struct __gen_gen_make : public ::tpy::next_iter_mixin<__gen_gen_make<T, F_f>, ::
     ::tpy::frame_state __state;
     F_f f;
     const std::vector<::tpy::storage_t<T>>& seen;
-    ::tpy::storage_t<T>* y = nullptr;
+    ::tpy::unowned_t<T>* y = nullptr;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
 
@@ -281,7 +281,7 @@ struct __gen_gen_branch : public ::tpy::next_iter_mixin<__gen_gen_branch<T, F_f>
     F_f f;
     ::tpy::val_or_ref_t<T> a;
     bool c;
-    ::tpy::storage_t<T>* y = nullptr;
+    ::tpy::unowned_t<T>* y = nullptr;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
 
@@ -402,7 +402,7 @@ __gen_gen_pair<T, F_f> gen_pair(F_f&& f, ::tpy::param_val_or_ref_t<T> a) {
 //         raise E()
 //     return x
 template<typename T>
-std::expected<::tpy::val_or_ref<::tpy::storage_t<T>>, E> er_relay(::tpy::param_val_or_ref_t<T> x, bool fail) {
+std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, E> er_relay(::tpy::param_val_or_ref_t<T> x, bool fail) {
     if (fail) {
         return ::tpy::make_unexpected(E{});
     }
@@ -416,23 +416,23 @@ std::expected<::tpy::val_or_ref<::tpy::storage_t<T>>, E> er_relay(::tpy::param_v
 //         y = er_relay(y, False)
 //     return y
 template<typename T>
-std::expected<::tpy::val_or_ref<::tpy::storage_t<T>>, E> er_bind(::tpy::param_val_or_ref_t<T> a, bool again) {
+std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, E> er_bind(::tpy::param_val_or_ref_t<T> a, bool again) {
     std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::storage_t<T>* y;
+    ::tpy::unowned_t<T>* y;
     {
-        auto __try_tmp_1 = ::tpyapp::part_frames::er_relay<::tpy::storage_t<T>>(a, false);
+        auto __try_tmp_1 = ::tpyapp::part_frames::er_relay<::tpy::unowned_t<T>>(a, false);
         if (!__try_tmp_1.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_1.error()));
-        ::tpy::reseat_result<::tpy::storage_t<T>>(y, __slot_1, ::tpy::unwrap_ref_move(*__try_tmp_1));
+        ::tpy::reseat_result<::tpy::unowned_t<T>>(y, __slot_1, ::tpy::unwrap_ref_move(*__try_tmp_1));
     }
     std::optional<::tpy::storage_t<T>> __slot_2;
     if (again) {
         {
-            auto __try_tmp_2 = ::tpyapp::part_frames::er_relay<::tpy::storage_t<T>>((*y), false);
+            auto __try_tmp_2 = ::tpyapp::part_frames::er_relay<::tpy::unowned_t<T>>((*y), false);
             if (!__try_tmp_2.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_2.error()));
-            ::tpy::reseat_result<::tpy::storage_t<T>>(y, __slot_2, ::tpy::unwrap_ref_move(*__try_tmp_2));
+            ::tpy::reseat_result<::tpy::unowned_t<T>>(y, __slot_2, ::tpy::unwrap_ref_move(*__try_tmp_2));
         }
     }
-    return ::tpy::param_to_return<::tpy::storage_t<T>>(::tpy::open_local_handoff<::tpy::storage_t<T>>((*y)));
+    return ::tpy::param_to_return<::tpy::unowned_t<T>>(::tpy::open_local_handoff<::tpy::unowned_t<T>>((*y)));
 }
 
 void __tpy_init();

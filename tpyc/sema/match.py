@@ -424,6 +424,9 @@ class MatchAnalyzer:
                 if self.ctx.func.current_ns is not None:
                     self.ctx.func.current_ns.bind_capture(
                         name, declared, frame_exempt=not needs_frame_field)
+                if existing is None:
+                    self.ctx.func.fresh_bindings.append(
+                        (name, case.pattern, declared))
 
             # Narrow subject variable for class patterns. For polymorphic
             # dispatch the fact lets the arm body resolve `subject.method()`

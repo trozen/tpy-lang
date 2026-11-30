@@ -38,6 +38,7 @@ from ...sema.landings import arg_boundary
 from ..param_contract import arg_retention
 from ...typesys import (
     RecordInfo,
+    body_function_info,
     body_method_info,
     is_dyn_protocol,
     is_fn_type,
@@ -507,16 +508,13 @@ def body_params(src_params, lc: _LowerCtx, analyzer) -> tuple[THIRParam, ...]:
 def lower_function(func: TpyFunction, analyzer, render_type=None,
                    self_type: 'TpyType | None' = None,
                    native_globals: 'Mapping[str, str]' = {},
-                   render_type_stored=None,
                    render_resolve=None,
                    render_concept=None) -> THIRFunction | None:
     """Lower one function to THIR, or None if it falls outside the slice.
 
     `render_type` (codegen's `TypeResolver.type_to_cpp`) renders F1 borrow-local
     decl types; omit it only when no non-value local can arise
-    (dump / value-scalar standalone lowering). `render_type_stored`
-    (`TypeResolver.type_to_cpp_stored`) is its stored-form sibling for the
-    slots spelled that way (explicit template args on generic calls).
+    (dump / value-scalar standalone lowering).
     `self_type` is the owning record's
     type when `func` is a record method: for kinds with a receiver (instance /
     property / dunder) `self` is seeded as an F1-record receiver (a `this`
@@ -551,7 +549,6 @@ def lower_function(func: TpyFunction, analyzer, render_type=None,
     self_receiver = "self" if has_self and value_self is None else None
     lc = _LowerCtx(func, analyzer, render_type, self_receiver=self_receiver,
                    record_name=record_name,
-                   render_type_stored=render_type_stored,
                    render_resolve=render_resolve,
                    render_concept=render_concept)
     if func.error_return is not None:
@@ -594,6 +591,10 @@ def lower_function(func: TpyFunction, analyzer, render_type=None,
                             function_body=True)
         if lc.unhandled_hoists:
             raise ThirUnsupported("body.hoisted_vars")
+        body_fi = (body_method_info(analyzer.registry.get_record(record_name),
+                                    func)
+                   if record_name is not None
+                   else body_function_info(analyzer.registry, func))
         fn = THIRFunction(
             name=func.name,
             signature=lc.signature,
@@ -606,6 +607,8 @@ def lower_function(func: TpyFunction, analyzer, render_type=None,
             error_return_cpp=lc.error_return_cpp,
             body_terminates=stmts_terminate(func.body),
             receiver=receiver,
+            opt_trait_slots=(body_fi.opt_trait_slots
+                              if body_fi is not None else None),
         )
         plan = prepare_temporaries(fn.body)
         # The facts bind the signature's result contract by identity (the
@@ -625,7 +628,6 @@ def lower_constructor(record, init_method: TpyFunction, analyzer,
                       render_type=None,
                       self_type: 'TpyType | None' = None,
                       native_globals: 'Mapping[str, str]' = {},
-                      render_type_stored=None,
                       render_resolve=None,
                       render_concept=None,
                       ) -> THIRConstructor | None:
@@ -707,7 +709,6 @@ def lower_constructor(record, init_method: TpyFunction, analyzer,
     # sema's last-use verdict (`analyzer.ctx.is_last_use`) through it.
     lc = _LowerCtx(init_method, analyzer, render_type, self_receiver="self",
                    record_name=record.name,
-                   render_type_stored=render_type_stored,
                    render_resolve=render_resolve,
                    render_concept=render_concept)
     # Global seeding, like lower_function's: read-only value globals plus
@@ -874,6 +875,8 @@ def lower_constructor(record, init_method: TpyFunction, analyzer,
             base_inits=tuple(base_inits),
             body=_lower_stmts(body_stmts, lc, body_declared,
                               function_body=True),
+            opt_trait_slots=(init_fi.opt_trait_slots
+                              if init_fi is not None else None),
         )
         plan = prepare_temporaries(ctor.body)
         ctor = replace(ctor, temp_plan=plan, storage_facts=collect_storage_facts(
@@ -1382,7 +1385,7 @@ def _rejects_global_slot(node) -> bool:
 
 def lower_top_level(module: TpyModule, analyzer, global_types, *,
                     final_types=None,
-                    render_type=None, render_type_stored=None,
+                    render_type=None,
                     render_resolve=None, render_concept=None,
                     import_init_calls=()) -> 'THIRFunction | None':
     """Lower a module's top-level statements -- the `__tpy_init` body -- or
@@ -1397,7 +1400,6 @@ def lower_top_level(module: TpyModule, analyzer, global_types, *,
     """
     carrier = analyzer.ctx.module_init_function
     lc = _LowerCtx(carrier, analyzer, render_type,
-                   render_type_stored=render_type_stored,
                    render_resolve=render_resolve,
                    render_concept=render_concept,
                    top_level_scope=True)

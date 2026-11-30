@@ -241,7 +241,7 @@ int32_t open_t(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& ps, 
 // def open_composite_rebind[T](ps: list[tuple[GCell[T], int32]],
 //                              q: GCell[T]) -> int32:
 template<typename T>
-int32_t open_composite_rebind(std::vector<std::tuple<GCell<T>, int32_t>>& ps, GCell<T>& q);
+int32_t open_composite_rebind(std::vector<std::tuple<GCell<::tpy::class_arg_t<T>>, int32_t>>& ps, GCell<::tpy::class_arg_t<T>>& q);
 // def readonly_else_rebind[T](xs: readonly[list[tuple[T, int32]]],
 //                             y: readonly[T]) -> readonly[T]:
 template<typename T>
@@ -262,7 +262,7 @@ void main();
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
@@ -1383,7 +1383,7 @@ int32_t open_t(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& ps, 
 //         s += n
 //     return s
 template<typename T>
-int32_t open_composite_rebind(std::vector<std::tuple<GCell<T>, int32_t>>& ps, GCell<T>& q) {
+int32_t open_composite_rebind(std::vector<std::tuple<GCell<::tpy::class_arg_t<T>>, int32_t>>& ps, GCell<::tpy::class_arg_t<T>>& q) {
     int32_t s = 0;
     auto& __obj_0 = ps;
     auto __beg_0 = __obj_0.begin();
@@ -1410,7 +1410,7 @@ int32_t open_composite_rebind(std::vector<std::tuple<GCell<T>, int32_t>>& ps, GC
 //     return x
 template<typename T>
 ::tpy::val_or_cref_t<T> readonly_else_rebind(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, ::tpy::param_val_or_cref_t<T> y) {
-    const ::tpy::storage_t<T>* x;
+    const ::tpy::unowned_t<T>* x;
     auto& __obj_1 = xs;
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();

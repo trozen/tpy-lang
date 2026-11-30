@@ -353,7 +353,9 @@ def _expr(e: THIRExpr) -> str:
         return f"{_expr(e.receiver)}[{lo}:{hi}]"
     if isinstance(e, THIRFormConvert):
         cst = "const " if e.is_const else ""
-        return f"form_convert[{cst}{e.form.name.lower()}]({_expr(e.value)})"
+        fresh = " from_fresh" if e.from_fresh else ""
+        return (f"form_convert[{cst}{e.form.name.lower()}{fresh}]"
+                f"({_expr(e.value)})")
     if isinstance(e, THIRUnionConvert):
         cst = "const " if e.is_const else ""
         steps = ", ".join(st.value for st in e.steps)

@@ -47,8 +47,8 @@ void __tpy_init() {
     head = nullptr;
     int32_t __stop_0 = 0;
     for (int32_t i = 5; i > __stop_0; --i) {
-        cur = static_cast<node*>(::operator new(sizeof(node), std::align_val_t(alignof(node))));
-        ::new(static_cast<void*>(cur)) node(node());
+        cur = static_cast<::tpy::storage_t<node>*>(::operator new(sizeof(::tpy::storage_t<node>), std::align_val_t(alignof(::tpy::storage_t<node>))));
+        ::new(static_cast<void*>(cur)) ::tpy::storage_t<node>(node());
         ::tpy::none_attr(cur, "value").value = (::tpy::mul_check<int32_t>(i, i));
         cur->next = head;
         head = cur;
@@ -66,7 +66,7 @@ void __tpy_init() {
     while ((cur != nullptr)) {
         tmp = cur->next;
         ::tpy::destroy_at(cur);
-        ::operator delete(cur, std::align_val_t(alignof(node)));
+        ::operator delete(cur, std::align_val_t(alignof(::tpy::storage_t<node>)));
         cur = tmp;
     }
 }

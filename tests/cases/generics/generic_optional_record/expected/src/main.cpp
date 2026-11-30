@@ -43,9 +43,9 @@ void main() {
     Point* p2 = c.get();
     ::tpyapp::main::accept_opt(p2);
     Container<::tpy::BigInt> c2 = Container<::tpy::BigInt>(42);
-    ::tpy::BigInt* v = c2.get();
-    if ((v != nullptr)) {
-        std::cout << ::tpy::print_optional(v) << "\n" << ::tpy::check_signals;
+    std::optional<::tpy::BigInt> v = c2.get();
+    if ((v.has_value())) {
+        std::cout << ::tpy::print_optional_val(v) << "\n" << ::tpy::check_signals;
     }
 }
 

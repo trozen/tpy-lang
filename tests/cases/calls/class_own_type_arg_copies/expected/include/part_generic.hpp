@@ -23,31 +23,31 @@ inline constexpr std::string_view __name__ = "part_generic";
 
 // def first[T](b: Box[T]) -> T:
 template<typename T>
-::tpy::val_or_ref_t<T> first(::tpyapp::fixtures::Box<T>& b);
+::tpy::val_or_ref_t<T> first(::tpyapp::fixtures::Box<::tpy::class_arg_t<T>>& b);
 // def make_box[T](x: T) -> Own[Box[T]]:
 template<typename T>
-::tpyapp::fixtures::Box<T> make_box(::tpy::param_val_or_ref_t<T> x);
+::tpyapp::fixtures::Box<::tpy::class_arg_t<T>> make_box(::tpy::param_val_or_ref_t<T> x);
 // def feed_twice[T](s: Sink[T], x: T) -> int32:
 template<typename T, ::tpyapp::part_generic::Sink<T> T_s>
 int32_t feed_twice(T_s&& s, ::tpy::param_val_or_ref_t<T> x);
 // def make_arr[T]() -> Own[Array[Box[T], 1]]:
 template<typename T>
-std::array<::tpyapp::fixtures::Box<T>, 1> make_arr();
+std::array<::tpyapp::fixtures::Box<::tpy::class_arg_t<T>>, 1> make_arr();
 // def duo_hint[T]() -> Own[Duo[T, int32]]:
 template<typename T>
-Duo<T, int32_t> duo_hint();
+Duo<::tpy::class_arg_t<T>, int32_t> duo_hint();
 // def duo_call[T]() -> Own[Duo[T, int32]]:
 template<typename T>
-Duo<T, int32_t> duo_call();
+Duo<::tpy::class_arg_t<T>, int32_t> duo_call();
 // def duo_early[T](x: T) -> Own[Duo[T, int32]]:
 template<typename T>
-Duo<T, int32_t> duo_early(::tpy::param_val_or_ref_t<T> x);
+Duo<::tpy::class_arg_t<T>, int32_t> duo_early(::tpy::param_val_or_ref_t<T> x);
 // def duo_early_own[T](x: Own[T]) -> Own[Duo[T, int32]]:  # tpyc: warning(/'x' is never consumed/)
 template<typename T>
-Duo<T, int32_t> duo_early_own(::tpy::own_param_t<T> x);
+Duo<::tpy::class_arg_t<T>, int32_t> duo_early_own(::tpy::own_param_t<T> x);
 // def duo_late[T](x: T) -> Own[Duo[T, int32]]:
 template<typename T>
-Duo<T, int32_t> duo_late(::tpy::param_val_or_ref_t<T> x);
+Duo<::tpy::class_arg_t<T>, int32_t> duo_late(::tpy::param_val_or_ref_t<T> x);
 // def duo_local[T](x: T) -> int32:
 template<typename T>
 int32_t duo_local(::tpy::param_val_or_ref_t<T> x);
@@ -133,7 +133,7 @@ inline ::tpy::val_or_ref_t<A> Duo<A, B>::first() {
 // def first[T](b: Box[T]) -> T:
 //     return b.get()
 template<typename T>
-::tpy::val_or_ref_t<T> first(::tpyapp::fixtures::Box<T>& b) {
+::tpy::val_or_ref_t<T> first(::tpyapp::fixtures::Box<::tpy::class_arg_t<T>>& b) {
     return b.get();
 }
 // def make_box[T](x: T) -> Own[Box[T]]:
@@ -141,8 +141,8 @@ template<typename T>
 //     b.push(x)
 //     return b
 template<typename T>
-::tpyapp::fixtures::Box<T> make_box(::tpy::param_val_or_ref_t<T> x) {
-    ::tpyapp::fixtures::Box<T> b = ::tpyapp::fixtures::Box<T>(::tpy::param_pass<T>(x));
+::tpyapp::fixtures::Box<::tpy::class_arg_t<T>> make_box(::tpy::param_val_or_ref_t<T> x) {
+    ::tpyapp::fixtures::Box<::tpy::class_arg_t<T>> b = ::tpyapp::fixtures::Box<::tpy::class_arg_t<T>>(::tpy::param_pass<T>(x));
     b.push(::tpy::param_pass_last<T>(x));
     return b;
 }
@@ -159,16 +159,16 @@ int32_t feed_twice(T_s&& s, ::tpy::param_val_or_ref_t<T> x) {
 // def make_arr[T]() -> Own[Array[Box[T], 1]]:
 //     return Array()
 template<typename T>
-std::array<::tpyapp::fixtures::Box<T>, 1> make_arr() {
-    return std::array<::tpyapp::fixtures::Box<T>, 1>();
+std::array<::tpyapp::fixtures::Box<::tpy::class_arg_t<T>>, 1> make_arr() {
+    return std::array<::tpyapp::fixtures::Box<::tpy::class_arg_t<T>>, 1>();
 }
 // def duo_hint[T]() -> Own[Duo[T, int32]]:
 //     # the spelled `T` stays `T` when the return hint completes the instance
 //     d = Duo[T, _]()
 //     return d  # tpyc: ok
 template<typename T>
-Duo<T, int32_t> duo_hint() {
-    Duo<T, int32_t> d = Duo<T, int32_t>();
+Duo<::tpy::class_arg_t<T>, int32_t> duo_hint() {
+    Duo<::tpy::class_arg_t<T>, int32_t> d = Duo<::tpy::class_arg_t<T>, int32_t>();
     return d;
 }
 // def duo_call[T]() -> Own[Duo[T, int32]]:
@@ -177,8 +177,8 @@ Duo<T, int32_t> duo_hint() {
 //     d.add_b(3)
 //     return d  # tpyc: ok
 template<typename T>
-Duo<T, int32_t> duo_call() {
-    Duo<T, int32_t> d = Duo<T, int32_t>();
+Duo<::tpy::class_arg_t<T>, int32_t> duo_call() {
+    Duo<::tpy::class_arg_t<T>, int32_t> d = Duo<::tpy::class_arg_t<T>, int32_t>();
     d.add_b(3);
     return d;
 }
@@ -190,8 +190,8 @@ Duo<T, int32_t> duo_call() {
 //     d.add_b(7)
 //     return d
 template<typename T>
-Duo<T, int32_t> duo_early(::tpy::param_val_or_ref_t<T> x) {
-    Duo<T, int32_t> d = Duo<T, int32_t>();
+Duo<::tpy::class_arg_t<T>, int32_t> duo_early(::tpy::param_val_or_ref_t<T> x) {
+    Duo<::tpy::class_arg_t<T>, int32_t> d = Duo<::tpy::class_arg_t<T>, int32_t>();
     d.add_a(::tpy::param_pass_last<T>(x));
     d.add_b(7);
     return d;
@@ -204,8 +204,8 @@ Duo<T, int32_t> duo_early(::tpy::param_val_or_ref_t<T> x) {
 //     d.add_b(7)
 //     return d
 template<typename T>
-Duo<T, int32_t> duo_early_own(::tpy::own_param_t<T> x) {
-    Duo<T, int32_t> d = Duo<T, int32_t>();
+Duo<::tpy::class_arg_t<T>, int32_t> duo_early_own(::tpy::own_param_t<T> x) {
+    Duo<::tpy::class_arg_t<T>, int32_t> d = Duo<::tpy::class_arg_t<T>, int32_t>();
     d.add_a(::tpy::param_pass_last<T>(x));
     d.add_b(7);
     return d;
@@ -217,8 +217,8 @@ Duo<T, int32_t> duo_early_own(::tpy::own_param_t<T> x) {
 //     d.add_a(x)  # tpyc: ok
 //     return d
 template<typename T>
-Duo<T, int32_t> duo_late(::tpy::param_val_or_ref_t<T> x) {
-    Duo<T, int32_t> d = Duo<T, int32_t>();
+Duo<::tpy::class_arg_t<T>, int32_t> duo_late(::tpy::param_val_or_ref_t<T> x) {
+    Duo<::tpy::class_arg_t<T>, int32_t> d = Duo<::tpy::class_arg_t<T>, int32_t>();
     d.add_b(7);
     d.add_a(::tpy::param_pass_last<T>(x));
     return d;
@@ -231,7 +231,7 @@ Duo<T, int32_t> duo_late(::tpy::param_val_or_ref_t<T> x) {
 //     return len(d.a) + d.b[0]
 template<typename T>
 int32_t duo_local(::tpy::param_val_or_ref_t<T> x) {
-    Duo<T, int32_t> d = Duo<T, int32_t>();
+    Duo<::tpy::class_arg_t<T>, int32_t> d = Duo<::tpy::class_arg_t<T>, int32_t>();
     d.add_a(::tpy::param_pass_last<T>(x));
     d.add_b(3);
     return (::tpy::add_check<int32_t>(::tpy::__len__(d.a), ::tpy::__getitem__(d.b, 0)));

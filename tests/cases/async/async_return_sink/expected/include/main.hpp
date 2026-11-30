@@ -85,19 +85,19 @@ template<typename T>
 ::tpy::val_or_ref_t<T> same(::tpy::param_val_or_ref_t<T> v);
 // async def unwrap[T](c: Cell[T]) -> T:
 template <typename T>
-__coro_unwrap<T> unwrap(Cell<T>& c);
+__coro_unwrap<T> unwrap(Cell<::tpy::class_arg_t<T>>& c);
 // async def indexed[T](c: Cell[T]) -> T:
 template <typename T>
-__coro_indexed<T> indexed(Cell<T>& c);
+__coro_indexed<T> indexed(Cell<::tpy::class_arg_t<T>>& c);
 // async def nested_open[T](c: Cell[T]) -> T:
 template <typename T>
-__coro_nested_open<T> nested_open(Cell<T>& c);
+__coro_nested_open<T> nested_open(Cell<::tpy::class_arg_t<T>>& c);
 // def sync_indexed[T](c: Cell[T]) -> T:
 template<typename T>
-::tpy::val_or_ref_t<T> sync_indexed(Cell<T>& c);
+::tpy::val_or_ref_t<T> sync_indexed(Cell<::tpy::class_arg_t<T>>& c);
 // def sync_nested_open[T](c: Cell[T]) -> T:
 template<typename T>
-::tpy::val_or_ref_t<T> sync_nested_open(Cell<T>& c);
+::tpy::val_or_ref_t<T> sync_nested_open(Cell<::tpy::class_arg_t<T>>& c);
 // async def tup_finally() -> tuple[Own[Box], int32]:
 __coro_tup_finally tup_finally();
 // async def tup_finally_await() -> tuple[Own[Box], int32]:
@@ -223,7 +223,7 @@ struct V {
 
 
     // def f(self, x: Own[T]) -> T | None:
-    std::optional<::tpy::storage_t<T>> f(::tpy::storage_t<T> x) const;
+    ::tpy::opt_val_or_ptr_t<T> f(::tpy::storage_t<T> x) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.V";
 };
 
@@ -648,14 +648,14 @@ template <typename T>
 struct __coro_unwrap {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    Cell<T>& c;
+    Cell<::tpy::class_arg_t<T>>& c;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_unwrap(Cell<T>& c)
+    __coro_unwrap(Cell<::tpy::class_arg_t<T>>& c)
         : __state(S_INITIAL),
           __cancel_pending(false),
           c(c) {}
@@ -688,7 +688,7 @@ template <typename T>
 
 // async def unwrap[T](c: Cell[T]) -> T:
 template <typename T>
-__coro_unwrap<T> unwrap(Cell<T>& c) {
+__coro_unwrap<T> unwrap(Cell<::tpy::class_arg_t<T>>& c) {
     return __coro_unwrap<T>(c);
 }
 
@@ -697,14 +697,14 @@ template <typename T>
 struct __coro_indexed {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    Cell<T>& c;
+    Cell<::tpy::class_arg_t<T>>& c;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_indexed(Cell<T>& c)
+    __coro_indexed(Cell<::tpy::class_arg_t<T>>& c)
         : __state(S_INITIAL),
           __cancel_pending(false),
           c(c) {}
@@ -737,7 +737,7 @@ template <typename T>
 
 // async def indexed[T](c: Cell[T]) -> T:
 template <typename T>
-__coro_indexed<T> indexed(Cell<T>& c) {
+__coro_indexed<T> indexed(Cell<::tpy::class_arg_t<T>>& c) {
     return __coro_indexed<T>(c);
 }
 
@@ -746,7 +746,7 @@ template <typename T>
 struct __coro_nested_open {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    Cell<T>& c;
+    Cell<::tpy::class_arg_t<T>>& c;
     ::tpy::frame_slot<::tpy::val_or_ref_t<T>> __head_arg_0;
 
     enum : int32_t {
@@ -754,7 +754,7 @@ struct __coro_nested_open {
         S_DONE = 1,
     };
 
-    __coro_nested_open(Cell<T>& c)
+    __coro_nested_open(Cell<::tpy::class_arg_t<T>>& c)
         : __state(S_INITIAL),
           __cancel_pending(false),
           c(c) {}
@@ -776,7 +776,7 @@ template <typename T>
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpyapp::main::same<::tpy::storage_t<T>>(__head_arg_0.emplace(c.get())));
+        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpyapp::main::same<::tpy::unowned_t<T>>(__head_arg_0.emplace(c.get())));
         return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
@@ -787,7 +787,7 @@ template <typename T>
 
 // async def nested_open[T](c: Cell[T]) -> T:
 template <typename T>
-__coro_nested_open<T> nested_open(Cell<T>& c) {
+__coro_nested_open<T> nested_open(Cell<::tpy::class_arg_t<T>>& c) {
     return __coro_nested_open<T>(c);
 }
 
@@ -1316,7 +1316,7 @@ inline ::tpy::val_or_ref_t<T> Cell<T>::at(int32_t index) {
 //     finally:
 //         print("V.f finally", x)
 template<::tpy::ValueType T>
-inline std::optional<::tpy::storage_t<T>> V<T>::f(::tpy::storage_t<T> x) const {
+inline ::tpy::opt_val_or_ptr_t<T> V<T>::f(::tpy::storage_t<T> x) const {
     {
         bool __fin_ran_2 = false;
         try {
@@ -1343,15 +1343,15 @@ template<typename T>
 // def sync_indexed[T](c: Cell[T]) -> T:
 //     return c.at(0)  # tpyc: ok
 template<typename T>
-::tpy::val_or_ref_t<T> sync_indexed(Cell<T>& c) {
+::tpy::val_or_ref_t<T> sync_indexed(Cell<::tpy::class_arg_t<T>>& c) {
     return c.at(0);
 }
 // # open T (sync twin): an open-T call over an open-T call over the parameter
 // def sync_nested_open[T](c: Cell[T]) -> T:
 //     return same(c.get())  # tpyc: ok
 template<typename T>
-::tpy::val_or_ref_t<T> sync_nested_open(Cell<T>& c) {
-    return ::tpyapp::main::same<::tpy::storage_t<T>>(::tpy::as_mut_lvalue(::tpy::val_or_ref_t<T>(c.get())));
+::tpy::val_or_ref_t<T> sync_nested_open(Cell<::tpy::class_arg_t<T>>& c) {
+    return ::tpyapp::main::same<::tpy::unowned_t<T>>(::tpy::as_mut_lvalue(::tpy::val_or_ref_t<T>(c.get())));
 }
 
 void __tpy_init();

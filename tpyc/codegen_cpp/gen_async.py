@@ -38,7 +38,7 @@ from ..parse.nodes import (
 from ..typesys import (ResultPosition, ResultRepresentation,
                        classify_result_representation, pointer_repr_optional,
                        yield_borrow_slot_cpp)
-from ..typesys import open_type_param, IntLiteralType, NominalType, OwnType, TpyType, OptionalType, ReadonlyType, TupleType, unwrap_readonly, unwrap_ref_type, unwrap_own, unwrap_send_sync, VoidType, is_fn_type, ConcreteFrameType, type_arg_cpp
+from ..typesys import generic_opt_trait_cpp, open_type_param, IntLiteralType, NominalType, OwnType, TpyType, OptionalType, ReadonlyType, TupleType, unwrap_readonly, unwrap_ref_type, unwrap_own, unwrap_send_sync, VoidType, is_fn_type, ConcreteFrameType, type_arg_cpp, ArgPos
 from ..value_category import for_source_is_rvalue
 from ..type_def_registry import (is_str_type, is_big_int_type,
                                   view_owned_copy_init)
@@ -720,9 +720,13 @@ class AsyncCoroCodegen:
             return rt.to_cpp_return()
         if form is ResultRepresentation.ASYNC_TRAIT:
             bare = unwrap_readonly(unwrap_send_sync(rt))
+            if isinstance(bare, OptionalType):
+                # A generic `T | None`: the sync result's trait form.
+                return (bare.to_cpp_return_const()
+                        if isinstance(rt, ReadonlyType) else bare.to_cpp_return())
             trait = ("val_or_cptr_t" if isinstance(rt, ReadonlyType)
                      else "val_or_ptr_t")
-            return f"::tpy::{trait}<{type_arg_cpp(bare, self.types.type_to_cpp)}>"
+            return f"::tpy::{trait}<{type_arg_cpp(bare, ArgPos.FUNCTION, self.types.type_to_cpp)}>"
         return self.types.type_to_cpp(rt)
 
     def _is_void_return(self, func: TpyFunction) -> bool:
@@ -1228,7 +1232,9 @@ class AsyncCoroCodegen:
             # A payload is spelled from the source and carries its
             # own const.
             inner_cpp = (verdict.payload
-                         or const_pfx + self.types.type_to_cpp(ltype_inner))
+                         or const_pfx + type_arg_cpp(
+                             unwrap_readonly(ltype_inner), ArgPos.BORROW,
+                             self.types.type_to_cpp))
             out.write(f"{INDENT}{inner_cpp}* {cpp_name} = nullptr;\n")
         elif kind is FrameLocalKind.OWNING_TUPLE_SLOT:
             storage_cpp = ltype_inner.to_cpp_stored()
@@ -1241,6 +1247,9 @@ class AsyncCoroCodegen:
             cpp_type = self.types.tuple_borrow_cpp(bt, const=verdict.const)
             init = emit_prims.placeholder_init(bt, cpp_type)
             out.write(f"{INDENT}{cpp_type} {cpp_name}{init};\n")
+        elif kind is FrameLocalKind.OPT_TRAIT:
+            out.write(f"{INDENT}{generic_opt_trait_cpp(ltype_inner, verdict.const)}"
+                      f" {cpp_name}{{}};\n")
         elif kind is FrameLocalKind.VALUE:
             cpp_type = self.types.type_to_cpp(ltype_inner)
             init = emit_prims.placeholder_init(ltype_inner, cpp_type)
@@ -1251,8 +1260,8 @@ class AsyncCoroCodegen:
             out.write(
                 f"{INDENT}{const_pfx}{inner_cpp}* {cpp_name} = nullptr;\n")
         elif kind is FrameLocalKind.REBIND_PTR:
-            inner_cpp = self.types.type_to_cpp(
-                unwrap_readonly(unwrap_own(ltype_inner)))
+            inner_cpp = type_arg_cpp(unwrap_readonly(unwrap_own(ltype_inner)),
+                                     ArgPos.BORROW, self.types.type_to_cpp)
             out.write(f"{INDENT}{const_pfx}{inner_cpp}* {cpp_name} = nullptr;\n")
         else:
             cpp_type = self.types.type_to_cpp(ltype_inner)
@@ -2004,7 +2013,6 @@ class AsyncCoroCodegen:
         from ..thir.lower.resumable import lower_resumable
         begin_attempt()
         rb = lower_resumable(cfg, self.ctx.analyzer, self.types.type_to_cpp,
-                             render_type_stored=self.types.type_to_cpp_stored,
                              native_globals=self.ctx.native_global_names)
         cache[func] = rb
         if rb is None:

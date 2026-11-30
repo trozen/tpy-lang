@@ -4,7 +4,16 @@
 # multi-word output little-endian like CPython's getrandbits, and
 # negative seeds map to abs(seed) before init_by_array.
 import random
-from tpy import int32
+from tpy import int32, readonly
+
+
+class C:
+    def __init__(self, n: int32) -> None:
+        self.n = n
+
+
+def pick_ro(cs: list[readonly[C]]) -> int32:
+    return random.choice(cs).n
 
 def main() -> None:
     # --- choice: byte-identical to CPython on the same seed.
@@ -24,6 +33,15 @@ def main() -> None:
     while i < 6:
         print(random.choice(words))
         i += 1
+
+    # choice over a class list returns the element itself: a write
+    # through the result shows in the list, as in CPython.
+    random.seed(int32(5))
+    cs = [C(1), C(2), C(3)]
+    c = random.choice(cs)
+    c.n += 100
+    print("choice_class:", cs[0].n + cs[1].n + cs[2].n, c.n > 100)
+    print("choice_readonly:", pick_ro(cs) > 0)
 
     # --- shuffle: in-place permutation, byte-identical to CPython.
     random.seed(int32(99))

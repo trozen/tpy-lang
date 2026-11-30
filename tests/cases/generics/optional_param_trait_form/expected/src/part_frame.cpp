@@ -6,6 +6,28 @@
 namespace tpyapp::part_frame {
 
 
+// async def tick() -> int32:
+//     return 1
+::tpystd::tpy::Poll<int32_t> __coro_tick::__poll__(::tpystd::coro::Waker waker) {
+    (void)waker;
+    switch (__state) {
+    case S_INITIAL: {  // entry
+        __state = S_DONE;  // until a yield sets where to resume
+        __state = S_DONE;
+        int32_t __tpy_async_ret = 1;
+        return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
+    }
+    case S_DONE: ::tpy::tpy_panic("poll after Ready");
+    }
+    __builtin_unreachable();
+}
+
+
+// async def tick() -> int32:
+__coro_tick tick() {
+    return __coro_tick();
+}
+
 // async def amain(p: P) -> None:
 //     # Both coroutines hold `p` from creation to the await: the mutation shows.
 //     co = async_ro(p)
@@ -138,6 +160,15 @@ __coro_amain amain(::tpyapp::fixtures::P& p) {
 //     s = list(gen_ro_bar(p))
 //     print("frame_ro", e, f, h, k, m, q, s)
 //     asyncio.run(amain(p))
+//     # The walrus local holds `p` itself: the mutation after creation shows.
+//     gw = gen_walrus(p)
+//     p.n = 15
+//     wp = list(gw)
+//     wi = list(gen_walrus(3))
+//     print("frame_walrus", wp, wi)
+//     ap = asyncio.run(async_walrus(p))
+//     as_ = asyncio.run(async_walrus("s"))
+//     print("async_walrus", ap, as_)
 void main() {
     std::vector<bool> a = ::tpy::construct<std::vector<bool>>(::tpyapp::part_frame::gen<int32_t>(1));
     std::vector<bool> b = ::tpy::construct<std::vector<bool>>(::tpyapp::part_frame::gen<::tpyapp::fixtures::V>(::tpyapp::fixtures::V(2)));
@@ -162,6 +193,14 @@ void main() {
     std::vector<bool> s = ::tpy::construct<std::vector<bool>>(::tpyapp::part_frame::gen_ro_bar<::tpyapp::fixtures::P>(&(p)));
     std::cout << "frame_ro" << " " << ::tpy::ListPrinter(e) << " " << ::tpy::ListPrinter(f) << " " << ::tpy::ListPrinter(h) << " " << ::tpy::ListPrinter(k) << " " << ::tpy::ListPrinter(m) << " " << ::tpy::ListPrinter(q) << " " << ::tpy::ListPrinter(s) << "\n" << ::tpy::check_signals;
     ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::part_frame::amain(p)));
+    __gen_gen_walrus<::tpyapp::fixtures::P> gw = ::tpyapp::part_frame::gen_walrus<::tpyapp::fixtures::P>(&(p));
+    p.n = 15;
+    std::vector<bool> wp = ::tpy::construct<std::vector<bool>>(gw);
+    std::vector<bool> wi = ::tpy::construct<std::vector<bool>>(::tpyapp::part_frame::gen_walrus<int32_t>(3));
+    std::cout << "frame_walrus" << " " << ::tpy::ListPrinter(wp) << " " << ::tpy::ListPrinter(wi) << "\n" << ::tpy::check_signals;
+    bool ap = ::tpystd::asyncio::run<bool>(::tpy::make_adapter<::tpystd::coro::Cancellable<bool>>(::tpyapp::part_frame::async_walrus<::tpyapp::fixtures::P>(&(p))));
+    bool as_ = ::tpystd::asyncio::run<bool>(::tpy::make_adapter<::tpystd::coro::Cancellable<bool>>(::tpyapp::part_frame::async_walrus<std::string>("s")));
+    std::cout << "async_walrus" << " " << ::tpy::print_bool(ap) << " " << ::tpy::print_bool(as_) << "\n" << ::tpy::check_signals;
 }
 
 // # A generator frame captures its open-T `T | None` parameter in the

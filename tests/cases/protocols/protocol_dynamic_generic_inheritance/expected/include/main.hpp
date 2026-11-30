@@ -31,7 +31,7 @@ concept __Counter_Concept__ = requires(::tpy::storage_t<T>& t) {
 };
 
 template<typename T>
-struct Counter : Source<T> {
+struct Counter : Source<::tpy::class_arg_t<T>> {
     virtual void bump() = 0;
     virtual ~Counter() = default;
 };

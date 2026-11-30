@@ -16,7 +16,7 @@ Noisy* gr{};
 //     DROPS.clear()
 //     return out
 std::vector<std::string> drops() {
-    std::vector<std::string> out = ::tpy::builtin_sorted<std::string>((*DROPS));
+    std::vector<std::string> out = ::tpy::builtin_sorted<::tpy::storage_t<std::string>>((*DROPS));
     DROPS->clear();
     return out;
 }

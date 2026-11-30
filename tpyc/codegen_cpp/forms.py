@@ -27,7 +27,7 @@ from ..typesys import (
     property_getter_returns_storage_ref,
     unwrap_qualifiers, unwrap_readonly,
 )
-from ..value_category import call_returns_cpp_ref, getitem_call_of
+from ..value_category import call_returns_cpp_ref, getitem_call_of, storage_ref_getter_read
 
 
 class LoopBinding(Enum):
@@ -182,8 +182,7 @@ def reads_storage_form_optional(analyzer, expr: TpyExpr) -> bool:
         # the FIELD's: a pointer-repr Optional comes back as
         # `std::optional<T>&`, not as the `T*` a plain method returns, so
         # the borrow consumer still has to lift it.
-        return property_getter_returns_storage_ref(
-            expr.resolved_function_info.return_type)
+        return storage_ref_getter_read(expr)
     if isinstance(expr, TpySubscript):
         vt = _expr_type(analyzer, expr)
         if pointer_repr_optional(vt) is None:

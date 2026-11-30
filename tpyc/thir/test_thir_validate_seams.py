@@ -90,7 +90,10 @@ def _form_lie() -> THIRCoerce:
 
 
 class _SlotFrame:
-    """The part of a frame the leaves validator reads: its slots."""
+    """The part of a frame the leaves validator reads: its slots, and no
+    trait-form slot record."""
+
+    opt_trait_slots = None
 
     def __init__(self, *slots: THIRLeafSlot) -> None:
         self._slots = list(slots)

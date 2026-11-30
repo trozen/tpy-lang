@@ -1,56 +1,112 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::K.__hash__@18:4: covered (storage: no_proof_required), summary: known
+fixtures::K.__eq__@21:4: covered (storage: no_proof_required)
+fixtures::P.__init__@6:4: covered (storage: no_proof_required), summary: known
+fixtures::K.__init__@15:4: covered (storage: no_proof_required), summary: known
+fixtures::W.__init__@29:4: covered (storage: no_proof_required), summary: known
 main::__tpy_init: uncovered (module initialization)
-main::hit_miss@18:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::ro@29:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::temp_default@36:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::gen@62:0: uncovered (unsupported native container element)
-main::co@76:0: uncovered (async body)
-main::comp@89:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::branches@94:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::explicit_copy@108:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::derived_default@119:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::ret@127:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::field_store@138:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::list_values@145:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
-main::generic@156:0: uncovered (generic body)
-main::generic_use@160:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::generic_opt@170:0: uncovered (generic body)
-main::read_int@185:0: covered (storage: no_proof_required), summary: known
-main::read_p@189:0: covered (storage: no_proof_required), summary: known
-main::generic_opt_use@193:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
-main::values@203:0: covered (storage: no_proof_required), summary: known
-main::walrus@215:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::try_hit@224:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::ro_branches@235:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::ro_gen@247:0: uncovered (unsupported native container element)
-main::ro_co@261:0: uncovered (async body)
-main::field_hop@280:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::owned_elements@302:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::owned_list_values@339:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
-main::owned_optional@358:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::reseated_tuple@368:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::owned_set@379:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::owned_empty@398:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::bound_then_stored@427:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::owned_empty_gen@439:0: uncovered (unsupported native container element)
-main::owned_gen@448:0: uncovered (unsupported native container element)
-main::ro_copy@456:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::main@465:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::logged@530:0: covered (storage: no_proof_required), summary: known
-main::default_in_place@537:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::H.bump@56:4: uncovered (unsupported borrowed expression form), summary: opaque (unsupported borrowed expression form)
-main::K.__hash__@292:4: covered (storage: no_proof_required), summary: known
-main::K.__eq__@295:4: covered (storage: no_proof_required)
-main::P.__init__@13:4: covered (storage: no_proof_required), summary: known
-main::H.__init__@51:4: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::Holder.__init__@134:4: covered (storage: no_proof_required), summary: known
-main::C.__init__@268:4: covered (storage: no_proof_required), summary: known
-main::R.__init__@275:4: covered (storage: no_proof_required), summary: known
-main::K.__init__@289:4: covered (storage: no_proof_required), summary: known
-main::W.__init__@390:4: covered (storage: no_proof_required), summary: known
-main::N.__init__@525:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+main::hit_miss@21:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::ro@32:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::temp_default@39:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::comp@65:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::branches@70:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::explicit_copy@84:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::derived_default@91:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::ret@99:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::field_store@110:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::list_values@117:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
+main::values@126:0: covered (storage: no_proof_required), summary: known
+main::walrus@138:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::try_hit@147:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::ro_branches@158:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::field_hop@183:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::main@191:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::logged@259:0: covered (storage: no_proof_required), summary: known
+main::default_in_place@266:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::H.bump@59:4: uncovered (unsupported borrowed expression form), summary: opaque (unsupported borrowed expression form)
+main::H.__init__@54:4: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::Holder.__init__@106:4: covered (storage: no_proof_required), summary: known
+main::C.__init__@171:4: covered (storage: no_proof_required), summary: known
+main::R.__init__@178:4: covered (storage: no_proof_required), summary: known
+main::N.__init__@254:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_frames::__tpy_init: uncovered (module initialization)
+part_frames::gen@9:0: uncovered (unsupported native container element)
+part_frames::co@23:0: uncovered (async body)
+part_frames::ro_gen@35:0: uncovered (unsupported native container element)
+part_frames::ro_co@49:0: uncovered (async body)
+part_frames::owned_empty_gen@57:0: uncovered (unsupported native container element)
+part_frames::owned_gen@66:0: uncovered (unsupported native container element)
+part_fresh_positions::__tpy_init: uncovered (module initialization)
+part_fresh_positions::in_loop@32:0: uncovered (generic body)
+part_fresh_positions::loop_alias@45:0: uncovered (generic body)
+part_fresh_positions::in_closure@59:0: uncovered (generic body)
+part_fresh_positions::in_match@71:0: uncovered (generic body)
+part_fresh_positions::in_try@83:0: uncovered (generic body)
+part_fresh_positions::copied@94:0: uncovered (generic body)
+part_fresh_positions::use_readonly@101:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+part_fresh_positions::rd@105:0: covered (storage: no_proof_required), summary: known
+part_fresh_positions::main@109:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_fresh_positions::Box.look@23:4: uncovered (generic body)
+part_fresh_positions::P.__init__@9:4: covered (storage: no_proof_required), summary: known
+part_fresh_positions::C.__init__@14:4: covered (storage: no_proof_required), summary: known
+part_fresh_positions::Box.__init__@20:4: uncovered (generic constructor)
+part_fresh_scope::__tpy_init: uncovered (module initialization)
+part_fresh_scope::ret_copy@23:0: uncovered (generic body)
+part_fresh_scope::branch_if@31:0: uncovered (generic body)
+part_fresh_scope::branch_for@38:0: uncovered (generic body)
+part_fresh_scope::mk_vt@47:0: uncovered (generic body)
+part_fresh_scope::vt_branch@54:0: uncovered (generic body)
+part_fresh_scope::vt_reassign@61:0: uncovered (generic body)
+part_fresh_scope::ro_rebind@69:0: uncovered (generic body)
+part_fresh_scope::empty@76:0: uncovered (generic body)
+part_fresh_scope::kept@80:0: uncovered (generic body)
+part_fresh_scope::walrus_whole@86:0: uncovered (generic body)
+part_fresh_scope::walrus_payload@91:0: uncovered (generic body)
+part_fresh_scope::main@96:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+part_fresh_scope::P.__init__@11:4: covered (storage: no_proof_required), summary: known
+part_fresh_scope::Holder.__init__@18:4: uncovered (generic constructor)
+part_generic::__tpy_init: uncovered (module initialization)
+part_generic::generic@10:0: uncovered (generic body)
+part_generic::generic_use@14:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_generic::generic_opt@24:0: uncovered (generic body)
+part_generic::read_int@39:0: covered (storage: no_proof_required), summary: known
+part_generic::read_p@43:0: covered (storage: no_proof_required), summary: known
+part_generic::generic_opt_use@47:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
 part_generic_branch::__tpy_init: uncovered (module initialization)
 part_generic_branch::generic_both@13:0: uncovered (generic body)
 part_generic_branch::read_int@26:0: covered (storage: no_proof_required), summary: known
 part_generic_branch::read_p@30:0: covered (storage: no_proof_required), summary: known
 part_generic_branch::main@34:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
 part_generic_branch::P.__init__@9:4: covered (storage: no_proof_required), summary: known
+part_generic_fresh::__tpy_init: uncovered (module initialization)
+part_generic_fresh::after_none@20:0: uncovered (generic body)
+part_generic_fresh::copied@33:0: uncovered (generic body)
+part_generic_fresh::walrus@45:0: uncovered (generic body)
+part_generic_fresh::field_reassign@55:0: uncovered (generic body)
+part_generic_fresh::field_first@64:0: uncovered (generic body)
+part_generic_fresh::mix@74:0: uncovered (generic body)
+part_generic_fresh::lam@88:0: uncovered (generic body)
+part_generic_fresh::lent@97:0: uncovered (generic body)
+part_generic_fresh::walk@105:0: uncovered (generic body)
+part_generic_fresh::mk_own@114:0: uncovered (generic body)
+part_generic_fresh::own_call@120:0: uncovered (generic body)
+part_generic_fresh::read_i@129:0: covered (storage: no_proof_required), summary: known
+part_generic_fresh::read_b@133:0: covered (storage: no_proof_required), summary: known
+part_generic_fresh::read_p@137:0: covered (storage: no_proof_required), summary: known
+part_generic_fresh::bump_i@141:0: covered (storage: no_proof_required), summary: known
+part_generic_fresh::bump_b@145:0: covered (storage: no_proof_required), summary: known
+part_generic_fresh::bump_p@149:0: covered (storage: no_proof_required), summary: known
+part_generic_fresh::entry_i@153:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+part_generic_fresh::entry_n@158:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_generic_fresh::main@163:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_generic_fresh::P.__init__@8:4: covered (storage: no_proof_required), summary: known
+part_generic_fresh::Holder.__init__@15:4: uncovered (generic constructor)
+part_owned::__tpy_init: uncovered (module initialization)
+part_owned::owned_elements@9:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_owned::owned_list_values@46:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+part_owned::owned_optional@65:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_owned::reseated_tuple@75:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_owned::owned_set@86:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_owned::owned_empty@96:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_owned::bound_then_stored@125:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_owned::ro_copy@137:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)

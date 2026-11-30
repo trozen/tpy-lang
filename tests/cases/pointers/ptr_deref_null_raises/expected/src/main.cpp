@@ -113,7 +113,7 @@ void generator(int32_t* p) {
 //     except AttributeError as e:
 //         print("unsafe", e)
 void unsafe_null(const int32_t* cp) {
-    int32_t* q = (const_cast<int32_t*>(cp) + 0);
+    int32_t* q = (const_cast<::tpy::storage_t<int32_t>*>(cp) + 0);
     {
         try {
             int32_t v = ::tpy::deref_check(q);

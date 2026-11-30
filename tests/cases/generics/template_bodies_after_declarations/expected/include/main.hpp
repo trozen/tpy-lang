@@ -257,7 +257,7 @@ struct Res {
     ~Res();
 
     // def __copy__(self) -> Own[Res[T]]:
-    Res<T> __copy__() const;
+    Res<::tpy::class_arg_t<T>> __copy__() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Res";
 };
 
@@ -1085,9 +1085,9 @@ inline Res<T>::~Res() {
 //     x = copy(self.x)
 //     return Res(x, self.tag + "+copy")
 template<typename T>
-inline Res<T> Res<T>::__copy__() const {
+inline Res<::tpy::class_arg_t<T>> Res<T>::__copy__() const {
     ::tpy::storage_t<T> x = ::tpy::storage_t<T>(this->x);
-    return Res<T>(std::move(x), (::tpy::str_concat(this->tag, "+copy")));
+    return Res<::tpy::class_arg_t<T>>(std::move(x), (::tpy::str_concat(this->tag, "+copy")));
 }
 
 // def __init__(self, x: Own[T]) -> None:

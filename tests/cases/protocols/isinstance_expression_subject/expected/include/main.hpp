@@ -504,11 +504,11 @@ template <typename T>
 struct __gen_tparam_gen : public ::tpy::next_iter_mixin<__gen_tparam_gen<T>, bool> {
     ::tpy::frame_state __state;
     ::tpy::val_or_ref_t<T> x;
-    ::tpy::storage_t<T>* y = nullptr;
+    ::tpy::unowned_t<T>* y = nullptr;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
-    ::tpy::storage_t<T>* z = nullptr;
+    ::tpy::unowned_t<T>* z = nullptr;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
-    ::tpy::frame_slot<::tpy::val_or_ref_t<::tpy::storage_t<T>>> w;
+    ::tpy::frame_slot<::tpy::val_or_ref_t<::tpy::unowned_t<T>>> w;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -545,7 +545,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_tparam_gen<T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        if (({ (void)((::tpy::reseat_result<::tpy::storage_t<T>>(y, __ptr_slot_f0, ::tpyapp::main::same<::tpy::storage_t<T>>(x)), *y)); ::tpy::isinstance_static<Square, ::tpy::storage_t<T>>(); })) {
+        if (({ (void)((::tpy::reseat_result<::tpy::unowned_t<T>>(y, __ptr_slot_f0, ::tpyapp::main::same<::tpy::unowned_t<T>>(x)), *y)); ::tpy::isinstance_static<Square, ::tpy::storage_t<T>>(); })) {
             __state = S_RESUME_0;
             return true;
         } else {
@@ -554,7 +554,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_tparam_gen<T>::__next__() {
         }
     }
     case S_RESUME_2: {  // after: yield isinstance(z := same(x), Square)  # tpyc: ok
-        w.emplace(::tpyapp::main::same<::tpy::storage_t<T>>(x));
+        w.emplace(::tpyapp::main::same<::tpy::unowned_t<T>>(x));
         __state = S_RESUME_3;
         return ::tpy::isinstance_static<Square, ::tpy::storage_t<T>>();
     }
@@ -566,7 +566,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_tparam_gen<T>::__next__() {
     case S_RESUME_1:  // after: yield False
     case S_JOIN_0: {
         __state = S_RESUME_2;
-        return ({ (void)((::tpy::reseat_result<::tpy::storage_t<T>>(z, __ptr_slot_f1, ::tpyapp::main::same<::tpy::storage_t<T>>(x)), *z)); ::tpy::isinstance_static<Square, ::tpy::storage_t<T>>(); });
+        return ({ (void)((::tpy::reseat_result<::tpy::unowned_t<T>>(z, __ptr_slot_f1, ::tpyapp::main::same<::tpy::unowned_t<T>>(x)), *z)); ::tpy::isinstance_static<Square, ::tpy::storage_t<T>>(); });
     }
     case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
@@ -767,7 +767,7 @@ template<typename T>
 //     return isinstance(same(x), Square)  # tpyc: ok
 template<typename T>
 bool is_square(::tpy::param_val_or_ref_t<T> x) {
-    return ({ (void)(::tpyapp::main::same<::tpy::storage_t<T>>(x)); ::tpy::isinstance_static<Square, ::tpy::storage_t<T>>(); });
+    return ({ (void)(::tpyapp::main::same<::tpy::unowned_t<T>>(x)); ::tpy::isinstance_static<Square, ::tpy::storage_t<T>>(); });
 }
 
 void __tpy_init();

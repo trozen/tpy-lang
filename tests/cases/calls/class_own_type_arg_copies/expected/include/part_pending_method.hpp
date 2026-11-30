@@ -23,10 +23,10 @@ inline constexpr std::string_view __name__ = "part_pending_method";
 void check_pair(::tpyapp::fixtures::P&& a, ::tpyapp::fixtures::P&& b);
 // def run_late[T](h: Holder[T]) -> None:
 template<typename T>
-void run_late(const Holder<T>& h);
+void run_late(const Holder<::tpy::class_arg_t<T>>& h);
 // def run_spelled[T](h: Holder[T]) -> None:
 template<typename T>
-void run_spelled(const Holder<T>& h);
+void run_spelled(const Holder<::tpy::class_arg_t<T>>& h);
 // def borrow_pending() -> None:
 void borrow_pending();
 // def borrow_twin() -> None:
@@ -74,7 +74,7 @@ struct Duo {
 
     // def dup_from[T](self, x: A, h: Holder[T]) -> None:
     template<typename T>
-    void dup_from(::tpy::param_val_or_cref_t<A> x, const Holder<T>& h) const;
+    void dup_from(::tpy::param_val_or_cref_t<A> x, const Holder<::tpy::class_arg_t<T>>& h) const;
     static constexpr std::string_view __tpy_class_name__ = "part_pending_method.Duo";
 };
 
@@ -173,7 +173,7 @@ inline void Duo<A, B>::pin_b(::tpy::param_val_or_cref_t<B> y) const {
 //     h.pair(v, v)
 template<typename A, typename B>
 template<typename T>
-inline void Duo<A, B>::dup_from(::tpy::param_val_or_cref_t<A> x, const Holder<T>& h) const {
+inline void Duo<A, B>::dup_from(::tpy::param_val_or_cref_t<A> x, const Holder<::tpy::class_arg_t<T>>& h) const {
     ::tpy::val_or_ref_t<T> v = h.make();
     h.pair(::tpy::param_pass<T>(v), ::tpy::param_pass<T>(v));
 }
@@ -233,7 +233,7 @@ inline void Pop<A, B>::pin_b(::tpy::param_val_or_cref_t<B> y) const {
 //     d.pin_b(7)
 //     d.dup_from(1, h)
 template<typename T>
-void run_late(const Holder<T>& h) {
+void run_late(const Holder<::tpy::class_arg_t<T>>& h) {
     Duo<int32_t, int32_t> d = Duo<int32_t, int32_t>();
     d.pin_b(7);
     d.dup_from<T>(1, h);
@@ -244,7 +244,7 @@ void run_late(const Holder<T>& h) {
 //     d.dup_from(1, h)
 //     d.pin_b(7)
 template<typename T>
-void run_spelled(const Holder<T>& h) {
+void run_spelled(const Holder<::tpy::class_arg_t<T>>& h) {
     Duo<int32_t, int32_t> d = Duo<int32_t, int32_t>();
     d.dup_from<T>(1, h);
     d.pin_b(7);

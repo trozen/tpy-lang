@@ -70,9 +70,9 @@ def local[T](xs: list[T]) -> None:
 
 def bounded[U: ValueType](xs: list[U]) -> None:
     # A ValueType-bounded caller reads the callee's result, printed directly
-    # and through a local. That result is committed to the pointer form even
-    # at a value `U` -- a known defect, not the intended form
-    # (BUGS.md#generic-optional-return-committed-to-pointer).
+    # and through a local. That result is the value Optional at a value
+    # `U`, the form the hand-written twin's result has
+    # (generics/generic_optional_result_twin_form).
     print("bounded", first(xs) is not None, first(xs))  # tpyc: ok
     y = first(xs)  # tpyc: ok
     print("bounded_local", y is not None, y)

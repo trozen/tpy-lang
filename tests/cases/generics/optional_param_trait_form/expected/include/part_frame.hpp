@@ -31,32 +31,48 @@ template <typename T>
 struct __coro_async_ro_bar;
 template <typename T>
 struct __coro_async_send_ro;
+template <typename T>
+struct __gen_gen_walrus;
+struct __coro_tick;
+template <typename T>
+struct __coro_async_walrus;
 struct __coro_amain;
 
 // def gen[T](x: T | None) -> Iterator[bool]:  # tpyc: frame_send(no)
 template <typename T>
-__gen_gen<T> gen(::tpy::opt_param_t<T> x);
+__gen_gen<T> gen(::tpy::opt_val_or_ptr_t<T> x);
 // def gen_send[T](x: Send[T] | None) -> Iterator[bool]:  # tpyc: frame_send(no)
 template <typename T>
-__gen_gen_send<T> gen_send(::tpy::opt_param_t<T> x);
+__gen_gen_send<T> gen_send(::tpy::opt_val_or_ptr_t<T> x);
 // def gen_ro[T](x: Optional[readonly[T]]) -> Iterator[bool]:  # tpyc: frame_send(no)
 template <typename T>
-__gen_gen_ro<T> gen_ro(::tpy::opt_cparam_t<T> x);
+__gen_gen_ro<T> gen_ro(::tpy::opt_val_or_cptr_t<T> x);
 // def gen_ro_bar[T](x: readonly[T] | None) -> Iterator[bool]:  # tpyc: frame_send(no)
 template <typename T>
-__gen_gen_ro_bar<T> gen_ro_bar(::tpy::opt_cparam_t<T> x);
+__gen_gen_ro_bar<T> gen_ro_bar(::tpy::opt_val_or_cptr_t<T> x);
 // def gen_send_ro[T](x: Send[readonly[T]] | None) -> Iterator[bool]:  # tpyc: frame_send(no)
 template <typename T>
-__gen_gen_send_ro<T> gen_send_ro(::tpy::opt_cparam_t<T> x);
+__gen_gen_send_ro<T> gen_send_ro(::tpy::opt_val_or_cptr_t<T> x);
 // async def async_ro[T](x: Optional[readonly[T]]) -> bool:  # tpyc: frame_send(no)
 template <typename T>
-__coro_async_ro<T> async_ro(::tpy::opt_cparam_t<T> x);
+__coro_async_ro<T> async_ro(::tpy::opt_val_or_cptr_t<T> x);
 // async def async_ro_bar[T](x: readonly[T] | None) -> bool:  # tpyc: frame_send(no)
 template <typename T>
-__coro_async_ro_bar<T> async_ro_bar(::tpy::opt_cparam_t<T> x);
+__coro_async_ro_bar<T> async_ro_bar(::tpy::opt_val_or_cptr_t<T> x);
 // async def async_send_ro[T](x: Send[readonly[T]] | None) -> bool:  # tpyc: frame_send(no)
 template <typename T>
-__coro_async_send_ro<T> async_send_ro(::tpy::opt_cparam_t<T> x);
+__coro_async_send_ro<T> async_send_ro(::tpy::opt_val_or_cptr_t<T> x);
+// def is_none[T](x: T | None) -> bool:
+template<typename T>
+bool is_none(::tpy::opt_val_or_cptr_t<T> x);
+// def gen_walrus[T](x: T | None) -> Iterator[bool]:
+template <typename T>
+__gen_gen_walrus<T> gen_walrus(::tpy::opt_val_or_ptr_t<T> x);
+// async def tick() -> int32:
+__coro_tick tick();
+// async def async_walrus[T](x: T | None) -> bool:
+template <typename T>
+__coro_async_walrus<T> async_walrus(::tpy::opt_val_or_ptr_t<T> x);
 // async def amain(p: P) -> None:
 __coro_amain amain(::tpyapp::fixtures::P& p);
 // def main() -> None:
@@ -67,14 +83,14 @@ template <typename T>
 struct __coro_async_ro {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::opt_cparam_t<T> x;
+    ::tpy::opt_val_or_cptr_t<T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_async_ro(::tpy::opt_cparam_t<T> x_)
+    __coro_async_ro(::tpy::opt_val_or_cptr_t<T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           x(x_) {}
@@ -109,7 +125,7 @@ template <typename T>
 
 // async def async_ro[T](x: Optional[readonly[T]]) -> bool:  # tpyc: frame_send(no)
 template <typename T>
-__coro_async_ro<T> async_ro(::tpy::opt_cparam_t<T> x) {
+__coro_async_ro<T> async_ro(::tpy::opt_val_or_cptr_t<T> x) {
     return __coro_async_ro<T>(x);
 }
 
@@ -118,14 +134,14 @@ template <typename T>
 struct __coro_async_ro_bar {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::opt_cparam_t<T> x;
+    ::tpy::opt_val_or_cptr_t<T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_async_ro_bar(::tpy::opt_cparam_t<T> x_)
+    __coro_async_ro_bar(::tpy::opt_val_or_cptr_t<T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           x(x_) {}
@@ -159,7 +175,7 @@ template <typename T>
 
 // async def async_ro_bar[T](x: readonly[T] | None) -> bool:  # tpyc: frame_send(no)
 template <typename T>
-__coro_async_ro_bar<T> async_ro_bar(::tpy::opt_cparam_t<T> x) {
+__coro_async_ro_bar<T> async_ro_bar(::tpy::opt_val_or_cptr_t<T> x) {
     return __coro_async_ro_bar<T>(x);
 }
 
@@ -168,14 +184,14 @@ template <typename T>
 struct __coro_async_send_ro {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::opt_cparam_t<T> x;
+    ::tpy::opt_val_or_cptr_t<T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_async_send_ro(::tpy::opt_cparam_t<T> x_)
+    __coro_async_send_ro(::tpy::opt_val_or_cptr_t<T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           x(x_) {}
@@ -209,8 +225,111 @@ template <typename T>
 
 // async def async_send_ro[T](x: Send[readonly[T]] | None) -> bool:  # tpyc: frame_send(no)
 template <typename T>
-__coro_async_send_ro<T> async_send_ro(::tpy::opt_cparam_t<T> x) {
+__coro_async_send_ro<T> async_send_ro(::tpy::opt_val_or_cptr_t<T> x) {
     return __coro_async_send_ro<T>(x);
+}
+
+// async def tick() -> int32:
+struct __coro_tick {
+    ::tpy::frame_state __state;
+    bool __cancel_pending;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_DONE = 1,
+    };
+
+    __coro_tick()
+        : __state(S_INITIAL),
+          __cancel_pending(false) {}
+
+    ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
+    void cancel() { __cancel_pending = true; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __coro_tick&) {
+        return os << "<coroutine tick>";
+    }
+};
+
+// async def async_walrus[T](x: T | None) -> bool:
+template <typename T>
+struct __coro_async_walrus {
+    ::tpy::frame_state __state;
+    bool __cancel_pending;
+    ::tpy::opt_val_or_ptr_t<T> x;
+    ::tpy::opt_val_or_ptr_t<T> w{};
+    bool r;
+    bool s;
+    std::optional<__coro_tick> __sub_0;
+    std::optional<__coro_tick> __sub_1;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_RESUME_0 = 1,
+        S_RESUME_1 = 2,
+        S_DONE = 3,
+    };
+
+    __coro_async_walrus(::tpy::opt_val_or_ptr_t<T> x_)
+        : __state(S_INITIAL),
+          __cancel_pending(false),
+          x(x_) {}
+
+    ::tpystd::tpy::Poll<bool> __poll__(::tpystd::coro::Waker waker);
+    void cancel() { __cancel_pending = true; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __coro_async_walrus<T>&) {
+        return os << "<coroutine async_walrus>";
+    }
+};
+// # The coroutine twin: the local is live across each suspension.
+// async def async_walrus[T](x: T | None) -> bool:
+//     r = is_none(w := x)  # the first-binding frame walrus  # tpyc: ok
+//     await tick()                                                       # -> S_RESUME_0
+//     print("async_walrus", w)
+//     s = is_none(w := None)  # the rebinding frame walrus  # tpyc: ok
+//     await tick()                                                       # -> S_RESUME_1
+//     return r or not s or w is not None
+template <typename T>
+::tpystd::tpy::Poll<bool> __coro_async_walrus<T>::__poll__(::tpystd::coro::Waker waker) {
+    while (true) switch (__state) {
+    case S_INITIAL: {  // entry
+        __state = S_DONE;  // until a yield sets where to resume
+        r = ::tpyapp::part_frame::is_none<::tpy::unowned_t<T>>((w = x));
+        __sub_0.emplace();
+        __state = S_RESUME_0;
+        continue;
+    }
+    case S_RESUME_0: {  // after: await tick()
+        auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<bool>::pending();
+        (void)std::move(__r0).value();
+        __sub_0.reset();
+        std::cout << "async_walrus" << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(w) << "\n" << ::tpy::check_signals;
+        s = ::tpyapp::part_frame::is_none<::tpy::unowned_t<T>>((w = ::tpy::opt_val_or_ptr_t<T>{}));
+        __sub_1.emplace();
+        __state = S_RESUME_1;
+        continue;
+    }
+    case S_RESUME_1: {  // after: await tick()
+        auto __r1 = ::tpy::poll_with_cancel(__sub_1, __cancel_pending, waker);
+        if (__r1.is_pending()) return ::tpystd::tpy::Poll<bool>::pending();
+        (void)std::move(__r1).value();
+        __sub_1.reset();
+        __state = S_DONE;
+        bool __tpy_async_ret = ((r || (!(s))) || (::tpy::opt_has_value(w)));
+        return ::tpystd::tpy::Poll<bool>::ready(std::move(__tpy_async_ret));
+    }
+    case S_DONE: ::tpy::tpy_panic("poll after Ready");
+    }
+    __builtin_unreachable();
+}
+
+
+// async def async_walrus[T](x: T | None) -> bool:
+template <typename T>
+__coro_async_walrus<T> async_walrus(::tpy::opt_val_or_ptr_t<T> x) {
+    return __coro_async_walrus<T>(x);
 }
 
 // async def amain(p: P) -> None:
@@ -265,7 +384,7 @@ struct __coro_amain {
 template <typename T>
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<T>, bool> {
     ::tpy::frame_state __state;
-    ::tpy::opt_param_t<T> x;
+    ::tpy::opt_val_or_ptr_t<T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -274,7 +393,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<T>, bool> {
         S_DONE = 3,
     };
 
-    __gen_gen(::tpy::opt_param_t<T> x_)
+    __gen_gen(::tpy::opt_val_or_ptr_t<T> x_)
         : __state(S_INITIAL),
           x(x_) {}
 
@@ -314,7 +433,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen<T>::__next__() {
 
 // def gen[T](x: T | None) -> Iterator[bool]:  # tpyc: frame_send(no)
 template <typename T>
-__gen_gen<T> gen(::tpy::opt_param_t<T> x) {
+__gen_gen<T> gen(::tpy::opt_val_or_ptr_t<T> x) {
     return __gen_gen<T>(x);
 }
 
@@ -322,7 +441,7 @@ __gen_gen<T> gen(::tpy::opt_param_t<T> x) {
 template <typename T>
 struct __gen_gen_send : public ::tpy::next_iter_mixin<__gen_gen_send<T>, bool> {
     ::tpy::frame_state __state;
-    ::tpy::opt_param_t<T> x;
+    ::tpy::opt_val_or_ptr_t<T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -330,7 +449,7 @@ struct __gen_gen_send : public ::tpy::next_iter_mixin<__gen_gen_send<T>, bool> {
         S_DONE = 2,
     };
 
-    __gen_gen_send(::tpy::opt_param_t<T> x_)
+    __gen_gen_send(::tpy::opt_val_or_ptr_t<T> x_)
         : __state(S_INITIAL),
           x(x_) {}
 
@@ -363,7 +482,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen_send<T>::__next__() {
 
 // def gen_send[T](x: Send[T] | None) -> Iterator[bool]:  # tpyc: frame_send(no)
 template <typename T>
-__gen_gen_send<T> gen_send(::tpy::opt_param_t<T> x) {
+__gen_gen_send<T> gen_send(::tpy::opt_val_or_ptr_t<T> x) {
     return __gen_gen_send<T>(x);
 }
 
@@ -371,7 +490,7 @@ __gen_gen_send<T> gen_send(::tpy::opt_param_t<T> x) {
 template <typename T>
 struct __gen_gen_ro : public ::tpy::next_iter_mixin<__gen_gen_ro<T>, bool> {
     ::tpy::frame_state __state;
-    ::tpy::opt_cparam_t<T> x;
+    ::tpy::opt_val_or_cptr_t<T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -379,7 +498,7 @@ struct __gen_gen_ro : public ::tpy::next_iter_mixin<__gen_gen_ro<T>, bool> {
         S_DONE = 2,
     };
 
-    __gen_gen_ro(::tpy::opt_cparam_t<T> x_)
+    __gen_gen_ro(::tpy::opt_val_or_cptr_t<T> x_)
         : __state(S_INITIAL),
           x(x_) {}
 
@@ -415,7 +534,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen_ro<T>::__next__() {
 
 // def gen_ro[T](x: Optional[readonly[T]]) -> Iterator[bool]:  # tpyc: frame_send(no)
 template <typename T>
-__gen_gen_ro<T> gen_ro(::tpy::opt_cparam_t<T> x) {
+__gen_gen_ro<T> gen_ro(::tpy::opt_val_or_cptr_t<T> x) {
     return __gen_gen_ro<T>(x);
 }
 
@@ -423,7 +542,7 @@ __gen_gen_ro<T> gen_ro(::tpy::opt_cparam_t<T> x) {
 template <typename T>
 struct __gen_gen_ro_bar : public ::tpy::next_iter_mixin<__gen_gen_ro_bar<T>, bool> {
     ::tpy::frame_state __state;
-    ::tpy::opt_cparam_t<T> x;
+    ::tpy::opt_val_or_cptr_t<T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -431,7 +550,7 @@ struct __gen_gen_ro_bar : public ::tpy::next_iter_mixin<__gen_gen_ro_bar<T>, boo
         S_DONE = 2,
     };
 
-    __gen_gen_ro_bar(::tpy::opt_cparam_t<T> x_)
+    __gen_gen_ro_bar(::tpy::opt_val_or_cptr_t<T> x_)
         : __state(S_INITIAL),
           x(x_) {}
 
@@ -464,7 +583,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen_ro_bar<T>::__next__() {
 
 // def gen_ro_bar[T](x: readonly[T] | None) -> Iterator[bool]:  # tpyc: frame_send(no)
 template <typename T>
-__gen_gen_ro_bar<T> gen_ro_bar(::tpy::opt_cparam_t<T> x) {
+__gen_gen_ro_bar<T> gen_ro_bar(::tpy::opt_val_or_cptr_t<T> x) {
     return __gen_gen_ro_bar<T>(x);
 }
 
@@ -472,7 +591,7 @@ __gen_gen_ro_bar<T> gen_ro_bar(::tpy::opt_cparam_t<T> x) {
 template <typename T>
 struct __gen_gen_send_ro : public ::tpy::next_iter_mixin<__gen_gen_send_ro<T>, bool> {
     ::tpy::frame_state __state;
-    ::tpy::opt_cparam_t<T> x;
+    ::tpy::opt_val_or_cptr_t<T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -480,7 +599,7 @@ struct __gen_gen_send_ro : public ::tpy::next_iter_mixin<__gen_gen_send_ro<T>, b
         S_DONE = 2,
     };
 
-    __gen_gen_send_ro(::tpy::opt_cparam_t<T> x_)
+    __gen_gen_send_ro(::tpy::opt_val_or_cptr_t<T> x_)
         : __state(S_INITIAL),
           x(x_) {}
 
@@ -515,8 +634,81 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen_send_ro<T>::__next__() {
 
 // def gen_send_ro[T](x: Send[readonly[T]] | None) -> Iterator[bool]:  # tpyc: frame_send(no)
 template <typename T>
-__gen_gen_send_ro<T> gen_send_ro(::tpy::opt_cparam_t<T> x) {
+__gen_gen_send_ro<T> gen_send_ro(::tpy::opt_val_or_cptr_t<T> x) {
     return __gen_gen_send_ro<T>(x);
+}
+
+// def gen_walrus[T](x: T | None) -> Iterator[bool]:
+template <typename T>
+struct __gen_gen_walrus : public ::tpy::next_iter_mixin<__gen_gen_walrus<T>, bool> {
+    ::tpy::frame_state __state;
+    ::tpy::opt_val_or_ptr_t<T> x;
+    ::tpy::opt_val_or_ptr_t<T> w{};
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_RESUME_0 = 1,
+        S_RESUME_1 = 2,
+        S_RESUME_2 = 3,
+        S_DONE = 4,
+    };
+
+    __gen_gen_walrus(::tpy::opt_val_or_ptr_t<T> x_)
+        : __state(S_INITIAL),
+          x(x_) {}
+
+    std::expected<bool, ::tpy::StopIteration> __next__();
+    __gen_gen_walrus& __iter__() { return *this; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_walrus<T>&) {
+        return os << "<generator gen_walrus>";
+    }
+};
+// # A generator's `T | None` local first bound by a walrus to the parameter,
+// # then rebound by a walrus to None: both convert into the field's form.
+// def gen_walrus[T](x: T | None) -> Iterator[bool]:
+//     yield is_none(w := x)  # the first-binding frame walrus  # tpyc: ok  # -> S_RESUME_0
+//     print("frame_walrus", w)
+//     yield is_none(w := None)  # the rebinding frame walrus  # tpyc: ok   # -> S_RESUME_1
+//     yield w is None                                                      # -> S_RESUME_2
+template <typename T>
+std::expected<bool, ::tpy::StopIteration> __gen_gen_walrus<T>::__next__() {
+    while (true) switch (__state) {
+    case S_INITIAL: {  // entry
+        __state = S_DONE;  // until a yield sets where to resume
+        __state = S_RESUME_0;
+        return ::tpyapp::part_frame::is_none<::tpy::unowned_t<T>>((w = x));
+    }
+    case S_RESUME_0: {  // after: yield is_none(w := x)  # the first-binding frame walrus  # tpyc: ok
+        std::cout << "frame_walrus" << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(w) << "\n" << ::tpy::check_signals;
+        __state = S_RESUME_1;
+        return ::tpyapp::part_frame::is_none<::tpy::unowned_t<T>>((w = ::tpy::opt_val_or_ptr_t<T>{}));
+    }
+    case S_RESUME_1: {  // after: yield is_none(w := None)  # the rebinding frame walrus  # tpyc: ok
+        __state = S_RESUME_2;
+        return (!::tpy::opt_has_value(w));
+    }
+    case S_RESUME_2: {  // after: yield w is None
+        __state = S_DONE;
+        return ::tpy::make_unexpected(::tpy::StopIteration{});
+    }
+    case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
+    }
+    __builtin_unreachable();
+}
+
+
+// def gen_walrus[T](x: T | None) -> Iterator[bool]:
+template <typename T>
+__gen_gen_walrus<T> gen_walrus(::tpy::opt_val_or_ptr_t<T> x) {
+    return __gen_gen_walrus<T>(x);
+}
+
+// def is_none[T](x: T | None) -> bool:
+//     return x is None
+template<typename T>
+bool is_none(::tpy::opt_val_or_cptr_t<T> x) {
+    return (!::tpy::opt_has_value(x));
 }
 
 void __tpy_init();

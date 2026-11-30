@@ -15,16 +15,16 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def use_bare[T](src: list[T]) -> Own[Bare[T]]:
 template<typename T>
-Bare<T> use_bare(std::vector<::tpy::storage_t<T>>& src);
+Bare<::tpy::class_arg_t<T>> use_bare(std::vector<::tpy::storage_t<T>>& src);
 // def use_owned[T](src: list[T]) -> Own[Owned[T]]:
 template<typename T>
-Owned<T> use_owned(const std::vector<::tpy::storage_t<T>>& src);
+Owned<::tpy::class_arg_t<T>> use_owned(const std::vector<::tpy::storage_t<T>>& src);
 // def use_pair[T](src: list[tuple[T, int]]) -> Own[Pair[T, int]]:
 template<typename T>
-Pair<T, ::tpy::BigInt> use_pair(const std::vector<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>>& src);
+Pair<::tpy::class_arg_t<T>, ::tpy::BigInt> use_pair(const std::vector<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>>& src);
 // def use_dict[K, V](src: dict[K, V], k: K) -> Own[Owned[V]]:
 template<typename K, typename V>
-Owned<V> use_dict(const ::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>& src, ::tpy::param_val_or_ref_t<K> k);
+Owned<::tpy::class_arg_t<V>> use_dict(const ::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>& src, ::tpy::param_val_or_ref_t<K> k);
 // def main() -> None:
 void main();
 
@@ -102,7 +102,7 @@ inline Pair<A, B>::Pair(std::tuple<::tpy::storage_t<A>, ::tpy::storage_t<B>> p) 
 //     b = Bare(src[0])  # tpyc: type(/Bare\[T\]/)
 //     return b
 template<typename T>
-Bare<T> use_bare(std::vector<::tpy::storage_t<T>>& src) {
+Bare<::tpy::class_arg_t<T>> use_bare(std::vector<::tpy::storage_t<T>>& src) {
     Bare<::tpy::storage_t<T>> b = Bare<::tpy::storage_t<T>>(::tpy::__getitem__(src, 0));
     return b;
 }
@@ -110,7 +110,7 @@ Bare<T> use_bare(std::vector<::tpy::storage_t<T>>& src) {
 //     o = Owned(copy(src[0]))  # tpyc: type(/Owned\[T\]/)
 //     return o
 template<typename T>
-Owned<T> use_owned(const std::vector<::tpy::storage_t<T>>& src) {
+Owned<::tpy::class_arg_t<T>> use_owned(const std::vector<::tpy::storage_t<T>>& src) {
     Owned<::tpy::storage_t<T>> o = Owned<::tpy::storage_t<T>>(::tpy::storage_t<T>(::tpy::__getitem__(src, 0)));
     return o;
 }
@@ -118,7 +118,7 @@ Owned<T> use_owned(const std::vector<::tpy::storage_t<T>>& src) {
 //     p = Pair(copy(src[0]))  # tpyc: type(/Pair\[T, int\]/)
 //     return p
 template<typename T>
-Pair<T, ::tpy::BigInt> use_pair(const std::vector<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>>& src) {
+Pair<::tpy::class_arg_t<T>, ::tpy::BigInt> use_pair(const std::vector<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>>& src) {
     Pair<::tpy::storage_t<T>, ::tpy::BigInt> p = Pair<::tpy::storage_t<T>, ::tpy::BigInt>(std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>(::tpy::__getitem__(src, 0)));
     return p;
 }
@@ -126,7 +126,7 @@ Pair<T, ::tpy::BigInt> use_pair(const std::vector<std::tuple<::tpy::storage_t<T>
 //     o = Owned(copy(src[k]))  # tpyc: type(/Owned\[V\]/)
 //     return o
 template<typename K, typename V>
-Owned<V> use_dict(const ::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>& src, ::tpy::param_val_or_ref_t<K> k) {
+Owned<::tpy::class_arg_t<V>> use_dict(const ::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>& src, ::tpy::param_val_or_ref_t<K> k) {
     Owned<::tpy::storage_t<V>> o = Owned<::tpy::storage_t<V>>(::tpy::storage_t<V>(::tpy::__getitem__(src, k)));
     return o;
 }

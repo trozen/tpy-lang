@@ -40,14 +40,14 @@ inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
 template<typename T>
 struct Container {
     // inner: Box[T]
-    Box<T> inner;
+    Box<::tpy::class_arg_t<T>> inner;
 
     // def __init__(self, value: T) -> None:
     Container() = default;
     explicit Container(::tpy::param_val_or_ref_t<T> value);
 
     // def get_inner(self) -> Box[T]:
-    Box<T>& get_inner();
+    Box<::tpy::class_arg_t<T>>& get_inner();
 
     // def get_value(self) -> T:
     ::tpy::val_or_ref_t<T> get_value();
@@ -76,12 +76,12 @@ inline ::tpy::val_or_ref_t<T> Box<T>::get() {
 // def __init__(self, value: T) -> None:
 //     self.inner = Box[T](value)
 template<typename T>
-inline Container<T>::Container(::tpy::param_val_or_ref_t<T> value) : inner(Box<T>(::tpy::param_pass_last<T>(value))) {}
+inline Container<T>::Container(::tpy::param_val_or_ref_t<T> value) : inner(Box<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(value))) {}
 
 // def get_inner(self) -> Box[T]:
 //     return self.inner
 template<typename T>
-inline Box<T>& Container<T>::get_inner() {
+inline Box<::tpy::class_arg_t<T>>& Container<T>::get_inner() {
     return this->inner;
 }
 

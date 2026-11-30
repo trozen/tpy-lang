@@ -2597,7 +2597,7 @@ void main() {
     auto __tmp_6 = ::tpyapp::main::stale_exit_raises();
     ::tpyapp::main::show("stale-exit", __tmp_6);
     ::tpyapp::main::lent_after_finish();
-    std::cout << "dropped" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>((*DROPPED))) << "\n" << ::tpy::check_signals;
+    std::cout << "dropped" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>((*DROPPED))) << "\n" << ::tpy::check_signals;
 }
 
 // def walk(self) -> Iterator[int32]:

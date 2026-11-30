@@ -931,6 +931,30 @@ def property_getter_of(expr: TpyExpr) -> 'FunctionInfo | None':
     return expr.resolved_function_info if is_property_getter_read(expr) else None
 
 
+def getter_lends_storage(rt: 'TpyType | None') -> bool:
+    """A getter result of type `rt` (at the read's instantiation) pointing
+    into its receiver's storage: a pointer-repr Optional, a generic
+    `T | None` included, or a pointer-variant union -- whatever C++
+    convention the getter returns it by (`storage_ref_getter`)."""
+    return (pointer_repr_optional(rt) is not None
+            or union_borrow_form(rt) is not None)
+
+
+def storage_ref_getter(fi: 'FunctionInfo') -> bool:
+    """A `@property` getter that hands back its field's storage by
+    reference (`property_getter_returns_storage_ref`): the C++ reference
+    convention is the getter's signature, so it is asked of the DECLARED
+    return, never a receiver's substitution of it -- a generic `T | None`
+    getter returns its trait form at every instantiation."""
+    return property_getter_returns_storage_ref(fi.root.return_type)
+
+
+def storage_ref_getter_read(expr: TpyExpr) -> bool:
+    """`storage_ref_getter` of the getter `expr` reads through."""
+    fi = property_getter_of(expr)
+    return fi is not None and storage_ref_getter(fi)
+
+
 def property_access_returns_cpp_ref(analyzer: ValueCategoryAnalyzer,
                                     expr: TpyExpr) -> bool:
     """The return convention of ONE property read: does the getter hand its
@@ -965,7 +989,7 @@ def property_access_returns_cpp_ref(analyzer: ValueCategoryAnalyzer,
     fi = property_getter_of(expr)
     if fi is None:
         return False
-    if property_getter_returns_storage_ref(fi.return_type):
+    if storage_ref_getter(fi):
         return True
     if is_open_type_param_return(fi.return_type):
         return return_type_is_cpp_ref(analyzer.get_expr_type(expr))
@@ -1005,7 +1029,7 @@ def _accessor_terms(analyzer: 'ValueCategoryAnalyzer',
     returns_ref = property_access_returns_cpp_ref(analyzer, expr)
     rt = unwrap_ref_type(fi.return_type)
     borrows = (returns_ref
-               or property_getter_returns_storage_ref(fi.return_type)
+               or getter_lends_storage(fi.return_type)
                or (not isinstance(rt, OwnType)
                    and rt is not None and is_borrowing_view_type(rt)))
     return AccessorTerms(fi, returns_ref, borrows)

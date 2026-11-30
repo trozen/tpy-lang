@@ -201,7 +201,7 @@ void comps() {
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::BigInt> a2 = {1, 2, 3};
-    std::cout << "comp_set:" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::BigInt>(({
+    std::cout << "comp_set:" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<::tpy::BigInt>>(({
         ::tpy::ordered_set<::tpy::BigInt> __result;
         auto& __obj_1 = a2;
         auto __beg_1 = __obj_1.begin();
@@ -613,7 +613,7 @@ void dunder_sorted(const std::vector<K>& ks) {
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         ::tpy::BigInt y = *__beg_0;
-        std::vector<K> ordered = ::tpy::builtin_sorted<K>(ks);
+        std::vector<K> ordered = ::tpy::builtin_sorted<::tpy::storage_t<K>>(ks);
         std::cout << "dunder_sorted:" << " " << y << " " << ::tpy::__len__(ordered) << "\n" << ::tpy::check_signals;
     }
 }

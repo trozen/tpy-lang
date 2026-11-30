@@ -1,0 +1,4 @@
+set False False False
+bound 3 False 5
+mutated 5
+cleared True True True

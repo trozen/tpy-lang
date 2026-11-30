@@ -64,7 +64,7 @@ int32_t read_bytes_param(const ::tpy::ordered_map<::tpy::Bytes, int32_t>& d, ::t
 // def get_bytes_param(d: dict[bytes, int32], k: bytes) -> bool:
 //     return d.get(k) is not None  # tpyc: ok
 bool get_bytes_param(const ::tpy::ordered_map<::tpy::Bytes, int32_t>& d, ::tpy::BytesView k) {
-    return (::tpy::dict_get(d, k) != nullptr);
+    return (::tpy::dict_get(d, k).has_value());
 }
 
 // def drop_bytes_param(d: dict[bytes, int32], k: bytes) -> None:

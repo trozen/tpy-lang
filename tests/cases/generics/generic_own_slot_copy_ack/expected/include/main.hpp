@@ -16,13 +16,13 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def collect_ack[T](h: GHolder[T], xs: list[T]) -> None:
 template<typename T>
-void collect_ack(GHolder<T>& h, std::vector<::tpy::storage_t<T>>& xs);
+void collect_ack(GHolder<::tpy::class_arg_t<T>>& h, std::vector<::tpy::storage_t<T>>& xs);
 // def relay_owned[T](v: Own[T], xs: list[T]) -> None:
 template<typename T>
 void relay_owned(::tpy::own_param_t<T> v, std::vector<::tpy::storage_t<T>>& xs);
 // def dup_bounded[T: ValueType](h: VHolder[T]) -> Own[T]:
 template<::tpy::ValueType T>
-::tpy::own_return_t<T> dup_bounded(const VHolder<T>& h);
+::tpy::own_return_t<T> dup_bounded(const VHolder<::tpy::class_arg_t<T>>& h);
 // def dup_bounded_twin(h: IntHolder) -> Own[int32]:
 int32_t dup_bounded_twin(const IntHolder& h);
 // def sec_value_bound() -> None:
@@ -175,6 +175,7 @@ inline VHolder<T>::VHolder(::tpy::storage_t<T> v) : val(std::move(v)) {}
 //     return self.val
 template<::tpy::ValueType T>
 inline ::tpy::storage_t<T> VHolder<T>::borrow() const {
+    ::tpy::fresh_return<T>();
     return this->val;
 }
 
@@ -182,7 +183,7 @@ inline ::tpy::storage_t<T> VHolder<T>::borrow() const {
 // def collect_ack[T](h: GHolder[T], xs: list[T]) -> None:
 //     xs.append(copy(h.borrow()))  # tpyc: ok
 template<typename T>
-void collect_ack(GHolder<T>& h, std::vector<::tpy::storage_t<T>>& xs) {
+void collect_ack(GHolder<::tpy::class_arg_t<T>>& h, std::vector<::tpy::storage_t<T>>& xs) {
     xs.push_back(::tpy::storage_t<T>(h.borrow()));
 }
 // # inverse: an Own[T] moved through a generic body is not a copy at all.
@@ -201,7 +202,7 @@ void relay_owned(::tpy::own_param_t<T> v, std::vector<::tpy::storage_t<T>>& xs) 
 // def dup_bounded[T: ValueType](h: VHolder[T]) -> Own[T]:
 //     return h.borrow()  # tpyc: ok
 template<::tpy::ValueType T>
-::tpy::own_return_t<T> dup_bounded(const VHolder<T>& h) {
+::tpy::own_return_t<T> dup_bounded(const VHolder<::tpy::class_arg_t<T>>& h) {
     return h.borrow();
 }
 // # inverse: a call through a callable VALUE declared to return an open K
@@ -222,7 +223,7 @@ void apply_generic(std::vector<::tpy::storage_t<T>>& xs, __F0&& f, std::vector<:
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        auto&& x = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
         out.push_back(f(::tpy::param_pass<T>(x)));
     }
 }

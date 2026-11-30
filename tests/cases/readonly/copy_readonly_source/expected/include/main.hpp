@@ -126,7 +126,7 @@ struct GHolder {
 
     // @readonly
     // def cloned(self) -> Own[GHolder[T]]:
-    GHolder<T> cloned() const;
+    GHolder<::tpy::class_arg_t<T>> cloned() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.GHolder";
 };
 
@@ -294,8 +294,8 @@ inline ::tpy::val_or_cref_t<T> GHolder<T>::get() const {
 // def cloned(self) -> Own[GHolder[T]]:
 //     return GHolder(copy(self.get()))  # tpyc: ok
 template<typename T>
-inline GHolder<T> GHolder<T>::cloned() const {
-    return GHolder<T>(::tpy::storage_t<T>(this->get()));
+inline GHolder<::tpy::class_arg_t<T>> GHolder<T>::cloned() const {
+    return GHolder<::tpy::class_arg_t<T>>(::tpy::storage_t<T>(this->get()));
 }
 
 void __tpy_init();

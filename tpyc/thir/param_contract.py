@@ -179,6 +179,16 @@ def forced_param_const(fi: FunctionInfo | None, index: int, ptype: TpyType | Non
                               const_params=True).signature_const
 
 
+def _declared_trait(fi: FunctionInfo | None, index: int) -> bool:
+    """Parameter `index` of `fi` is passed through a trait (an open `T`, a
+    generic `T | None`) as its own declaration spells it, whatever a call
+    substitutes."""
+    if fi is None or not 0 <= index < len(fi.root.params):
+        return False
+    t = fi.root.params[index].type
+    return isinstance(t, TpyType) and t.param_passing(False) is ParamPassing.TRAIT
+
+
 def const_ref_slot(ptype: TpyType | None, const_verdict: bool) -> bool:
     """The parameter renders a CONST reference: declared readonly, or the
     callee's const verdict (`param_const`)."""
@@ -515,6 +525,12 @@ def param_contract(fi: FunctionInfo | None, index: int, ptype: TpyType | None, *
     passing = published if published is not None else published_passing(signature, index)
     if passing is None and isinstance(ptype, TpyType):
         passing = ptype.param_passing(const_ref_slot(ptype, verdict))
+    if frame_captured(fi) and _declared_trait(fi, index):
+        # A generator or coroutine factory spells a trait parameter as
+        # declared (`param_val_or_ref_t<T>`, `opt_val_or_ptr_t<T>`, const
+        # only where `readonly` says so): the const verdict never reaches
+        # its signature.
+        verdict = False
     writes = param_written(fi, index)
     return ParamContract(
         passing=passing,

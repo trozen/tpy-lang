@@ -32,7 +32,7 @@ void main();
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpyapp::fixtures::C<T>, std::vector<Tree<T>>>;
+    using variant_type = ::tpy::Union<::tpyapp::fixtures::C<::tpy::class_arg_t<T>>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;

@@ -363,7 +363,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 
 // class KeyGen[U](KeyBase[U]):
 template<typename U>
-struct KeyGen : KeyBase<U> {
+struct KeyGen : KeyBase<::tpy::class_arg_t<U>> {
 
     // def __init__(self) -> None:
     KeyGen();
@@ -762,7 +762,7 @@ inline int32_t KeyBase<T>::operator[](int32_t i) {
 // def __init__(self) -> None:
 //     super().__init__()
 template<typename U>
-inline KeyGen<U>::KeyGen() : KeyBase<U>() {}
+inline KeyGen<U>::KeyGen() : KeyBase<::tpy::class_arg_t<U>>() {}
 
 // def protocol_param(p: Lookup, i: int32) -> int32:
 //     # Protocol param whose `__getitem__` is declared mutating.

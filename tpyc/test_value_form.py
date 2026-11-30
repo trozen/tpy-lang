@@ -3,8 +3,7 @@ expressed through it (has_ref_elements, has_pointer_repr_optional_element,
 has_pointer_repr_element).
 
 The reference predicates below pin the boolean semantics independently of
-value_form(), including the force_pointer_repr value-inner Optional corner
-where is_value_type() and uses_pointer_repr() disagree.
+value_form().
 """
 
 from .typesys import (
@@ -60,15 +59,6 @@ class TestValueForm:
     def test_optional_value_is_value(self):
         assert OptionalType(INT32).value_form() is ValueForm.VALUE
 
-    def test_force_pointer_repr_value_inner_is_ptr(self):
-        # Value-semantics inner but pointer-shaped: the form must key on
-        # uses_pointer_repr, not is_value_type, or this corner misclassifies
-        # as VALUE.
-        f = OptionalType(INT32, force_pointer_repr=True)
-        assert f.is_value_type()
-        assert f.uses_pointer_repr()
-        assert f.value_form() is ValueForm.PTR_OPTIONAL
-
 
 class TestPredicateEquivalence:
     CASES = [
@@ -78,7 +68,6 @@ class TestPredicateEquivalence:
         (INT32, OptionalType(INT32)),
         (INT32, OwnType(RECORD)),
         (INT32, TypeParamRef("T")),
-        (INT32, OptionalType(INT32, force_pointer_repr=True)),
         (RECORD, OptionalType(RECORD)),
     ]
 
@@ -92,13 +81,6 @@ class TestPredicateEquivalence:
             tt = TupleType(elems)
             assert (tt.has_pointer_repr_optional_element()
                     == _old_has_pointer_repr_optional_element(tt)), elems
-
-    def test_force_value_corner_split(self):
-        # The force-value Optional: counted by has_pointer_repr_optional_element
-        # (pointer-shaped) but NOT by has_ref_elements (value-semantics).
-        tt = TupleType((INT32, OptionalType(INT32, force_pointer_repr=True)))
-        assert tt.has_pointer_repr_optional_element()
-        assert not tt.has_ref_elements()
 
 
 class TestPointerReprElement:

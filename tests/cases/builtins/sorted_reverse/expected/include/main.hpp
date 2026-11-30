@@ -73,7 +73,7 @@ inline Board::Board() : names(std::vector<std::string>{"bob", "al", "carol", "ed
 //     ordered = sorted(self.names, key=lambda n: len(n), reverse=longest_first)  # tpyc: ok
 //     print("method:", ordered)
 inline void Board::show_by_length(bool longest_first) const {
-    std::vector<std::string> ordered = ::tpy::builtin_sorted_key<std::string>(this->names, [](std::string_view n) -> int32_t { return ::tpy::__len__(n); }, longest_first);
+    std::vector<std::string> ordered = ::tpy::builtin_sorted_key<::tpy::storage_t<std::string>>(this->names, [](std::string_view n) -> int32_t { return ::tpy::__len__(n); }, longest_first);
     std::cout << "method:" << " " << ::tpy::ListPrinter(ordered) << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

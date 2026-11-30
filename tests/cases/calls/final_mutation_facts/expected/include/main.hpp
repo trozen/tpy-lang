@@ -401,7 +401,7 @@ inline Relay<T>::Relay() : k(::tpy::BigInt(0)) {}
 //     drop_last(xs)
 template<typename T>
 inline void Relay<T>::via(std::vector<::tpy::storage_t<T>>& xs) const {
-    ::tpyapp::main::drop_last<::tpy::storage_t<T>>(xs);
+    ::tpyapp::main::drop_last<::tpy::unowned_t<T>>(xs);
 }
 
 // def __init__(self) -> None:
@@ -426,7 +426,7 @@ void drop_last(std::vector<::tpy::storage_t<T>>& xs) {
 //     drop_last(xs)
 template<typename T>
 void via(std::vector<::tpy::storage_t<T>>& xs) {
-    ::tpyapp::main::drop_last<::tpy::storage_t<T>>(xs);
+    ::tpyapp::main::drop_last<::tpy::unowned_t<T>>(xs);
 }
 // def first_late[T](xs: list[T]) -> T:
 //     return xs[0]

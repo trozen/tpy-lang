@@ -81,6 +81,7 @@ inline Box<T>::Box(::tpy::param_val_or_cref_t<T> value) : value(::tpy::param_con
 //     return self.value
 template<::tpy::ValueType T>
 inline ::tpy::storage_t<T> Box<T>::get() const {
+    ::tpy::fresh_return<T>();
     return this->value;
 }
 

@@ -222,7 +222,7 @@ void _siftup(std::vector<::tpy::storage_t<T>>& heap, int32_t pos) {
         childpos = (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(2, pos)), 1));
     }
     ::tpy::__setitem__(heap, pos, std::move(newitem));
-    ::tpystd::heapq::_siftdown<::tpy::storage_t<T>>(heap, startpos, pos);
+    ::tpystd::heapq::_siftdown<::tpy::unowned_t<T>>(heap, startpos, pos);
 }
 // def heappush[T: Comparable](heap: list[T], item: Own[T]) -> None:
 //     heap.append(item)
@@ -230,7 +230,7 @@ void _siftup(std::vector<::tpy::storage_t<T>>& heap, int32_t pos) {
 template<::tpystd::tpy::Comparable T>
 void heappush(std::vector<::tpy::storage_t<T>>& heap, ::tpy::own_param_t<T> item) {
     heap.push_back(std::move(item));
-    ::tpystd::heapq::_siftdown<::tpy::storage_t<T>>(heap, 0, (::tpy::sub_check<int32_t>(::tpy::__len__(heap), 1)));
+    ::tpystd::heapq::_siftdown<::tpy::unowned_t<T>>(heap, 0, (::tpy::sub_check<int32_t>(::tpy::__len__(heap), 1)));
 }
 // def heappop[T: Comparable](heap: list[T]) -> Own[T]:
 //     lastelt = heap.pop()
@@ -248,7 +248,7 @@ template<::tpystd::tpy::Comparable T>
     }
     ::tpy::storage_t<T> returnitem = ::tpy::storage_t<T>(::tpy::__getitem__(heap, 0));
     ::tpy::__setitem__(heap, 0, ::tpy::storage_t<T>(lastelt));
-    ::tpystd::heapq::_siftup<::tpy::storage_t<T>>(heap, 0);
+    ::tpystd::heapq::_siftup<::tpy::unowned_t<T>>(heap, 0);
     return returnitem;
 }
 // def heapify[T: Comparable](x: list[T]) -> None:
@@ -262,7 +262,7 @@ void heapify(std::vector<::tpy::storage_t<T>>& x) {
     int32_t n = ::tpy::__len__(x);
     int32_t i = (::tpy::sub_check<int32_t>((::tpy::div_floor<int32_t>(n, 2)), 1));
     while ((i >= 0)) {
-        ::tpystd::heapq::_siftup<::tpy::storage_t<T>>(x, i);
+        ::tpystd::heapq::_siftup<::tpy::unowned_t<T>>(x, i);
         i = ::tpy::sub_check<int32_t>(i, 1);
     }
 }
@@ -275,7 +275,7 @@ template<::tpystd::tpy::Comparable T>
 ::tpy::own_return_t<T> heapreplace(std::vector<::tpy::storage_t<T>>& heap, ::tpy::own_param_t<T> item) {
     ::tpy::storage_t<T> returnitem = ::tpy::storage_t<T>(::tpy::__getitem__(heap, 0));
     ::tpy::__setitem__(heap, 0, std::move(item));
-    ::tpystd::heapq::_siftup<::tpy::storage_t<T>>(heap, 0);
+    ::tpystd::heapq::_siftup<::tpy::unowned_t<T>>(heap, 0);
     return returnitem;
 }
 // def heappushpop[T: Comparable](heap: list[T], item: Own[T]) -> Own[T]:
@@ -290,7 +290,7 @@ template<::tpystd::tpy::Comparable T>
     if (((::tpy::__len__(heap) > 0) && (::tpy::__getitem__(heap, 0) < item))) {
         ::tpy::storage_t<T> result = ::tpy::storage_t<T>(::tpy::__getitem__(heap, 0));
         ::tpy::__setitem__(heap, 0, std::move(item));
-        ::tpystd::heapq::_siftup<::tpy::storage_t<T>>(heap, 0);
+        ::tpystd::heapq::_siftup<::tpy::unowned_t<T>>(heap, 0);
         return result;
     }
     return item;
@@ -309,13 +309,13 @@ template<::tpystd::tpy::Comparable T>
 template<::tpystd::tpy::Comparable T>
 std::vector<::tpy::storage_t<T>> nsmallest(int32_t n, const std::vector<::tpy::storage_t<T>>& a) {
     std::vector<::tpy::storage_t<T>> h = std::vector<::tpy::storage_t<T>>(a);
-    ::tpystd::heapq::heapify<::tpy::storage_t<T>>(h);
+    ::tpystd::heapq::heapify<::tpy::unowned_t<T>>(h);
     std::vector<::tpy::storage_t<T>> result = std::vector<::tpy::storage_t<T>>{};
     int32_t total = ::tpy::__len__(h);
     int32_t k = (((n < total)) ? (n) : (total));
     int32_t i = 0;
     while ((i < k)) {
-        result.push_back(::tpystd::heapq::heappop<::tpy::storage_t<T>>(h));
+        result.push_back(::tpystd::heapq::heappop<::tpy::unowned_t<T>>(h));
         i = ::tpy::add_check<int32_t>(i, 1);
     }
     return result;

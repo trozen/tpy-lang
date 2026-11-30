@@ -110,6 +110,7 @@ def _populated() -> FunctionTrackingState:
         consume_causes={'it': (ConsumeCause.TRAVERSAL, N.TpyName("it"))},
         var_decl_by_name={'x': N.TpyVarDecl("x", None, None)},
         first_bindings={'w': (N.TpyVarDecl("w", None, None),)},
+        fresh_bindings=[('v', N.TpyVarDecl("v", None, None), INT32)],
         literal_locals=LiteralLocals(single_stores={'s': N.TpyName("v")}),
         pending_return_borrows=[
             {'b': ("return b", [(N.TpyReturn(N.TpyName("b")), None)])}],
@@ -184,6 +185,7 @@ _FIXTURE_FIELDS = {
     'pending_yield_root_checks',
     'pending_view_storage_checks',
     'unread_coro_locals', 'consume_causes', 'var_decl_by_name', 'first_bindings',
+    'fresh_bindings',
     'literal_locals',
     'pending_return_borrows',
     'pre_analyzed_method_args', 'bind_kinds', 'gate_sites',

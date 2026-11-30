@@ -1255,11 +1255,11 @@ void spellings() {
     std::cout << "spelling dataclass" << "\n" << ::tpy::check_signals;
     Settings d = Settings();
     std::cout << "spelling by type" << "\n" << ::tpy::check_signals;
-    Noisy e = Noisy{};
+    Noisy e = ::tpy::storage_t<Noisy>{};
     std::cout << "spelling factory" << "\n" << ::tpy::check_signals;
     Crate f = Crate();
     std::cout << "spelling protocol by type" << "\n" << ::tpy::check_signals;
-    Measured g = Measured{};
+    Measured g = ::tpy::storage_t<Measured>{};
     std::cout << "spelling protocol keyword" << "\n" << ::tpy::check_signals;
     Measured h = Measured(static_cast<std::nullptr_t*>(nullptr), 5);
     std::cout << "spelling protocol" << "\n" << ::tpy::check_signals;
@@ -1316,9 +1316,9 @@ void arrays() {
 //     c = make_default[NoisyValueHeir]()  # tpyc: ok
 //     print("inherited", a.n, b.n, c.n)
 void inherited() {
-    NoisyHeir a = NoisyHeir{};
+    NoisyHeir a = ::tpy::storage_t<NoisyHeir>{};
     NoisyValueHeir b = NoisyValueHeir();
-    NoisyValueHeir c = NoisyValueHeir{};
+    NoisyValueHeir c = ::tpy::storage_t<NoisyValueHeir>{};
     std::cout << "inherited" << " " << a.n << " " << b.n << " " << c.n << "\n" << ::tpy::check_signals;
 }
 
@@ -1332,9 +1332,9 @@ void inherited() {
 //     print("generic", a.k, b.k, c.k, d.k)
 void generic_cells() {
     Cell<int32_t> a = Cell<int32_t>();
-    Cell<int32_t> b = Cell<int32_t>{};
+    Cell<int32_t> b = ::tpy::storage_t<Cell<int32_t>>{};
     IntCell c = IntCell();
-    IntCell d = IntCell{};
+    IntCell d = ::tpy::storage_t<IntCell>{};
     std::cout << "generic" << " " << a.k << " " << b.k << " " << c.k << " " << d.k << "\n" << ::tpy::check_signals;
 }
 
@@ -1399,7 +1399,7 @@ void heirs(bool f) {
     RH a = RH();
     std::array<RH, 2> d = std::array<RH, 2>();
     std::cout << "heir" << " " << a.n << " " << a.m << " " << ::tpy::__getitem__(d, 1).n << " " << ::tpy::__getitem__(d, 1).m << "\n" << ::tpy::check_signals;
-    DVH b = DVH{};
+    DVH b = ::tpy::storage_t<DVH>{};
     std::array<DVH, 2> c = std::array<DVH, 2>();
     std::cout << "heir by type" << " " << b.n << " " << b.m << " " << ::tpy::__getitem__(c, 1).n << " " << ::tpy::__getitem__(c, 1).m << "\n" << ::tpy::check_signals;
     RVH e{};

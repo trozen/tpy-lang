@@ -142,7 +142,7 @@ inline Team::Team() : members(std::vector<Rec>{Rec(5), Rec(4), Rec(6)}) {}
 //     ys = sorted(self.members, key=lambda r: r.inner)  # tpyc: warning(/copies Rec elements/)
 //     print("method", [y.n for y in ys])
 inline void Team::ranked() const {
-    std::vector<Rec> ys = ::tpy::builtin_sorted_key<Rec>(this->members, [](const Rec& r) -> const Inner& { return r.inner; });
+    std::vector<Rec> ys = ::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(this->members, [](const Rec& r) -> const Inner& { return r.inner; });
     std::cout << "method" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto& __obj_0 = ys;

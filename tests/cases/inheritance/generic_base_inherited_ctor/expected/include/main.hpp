@@ -86,9 +86,9 @@ inline std::ostream& operator<<(std::ostream& os, const TypedI& obj) {
 
 // class TypedM[M](Typed[M]): ...
 template<typename M>
-struct TypedM : Typed<M> {
+struct TypedM : Typed<::tpy::class_arg_t<M>> {
 
-    using Typed<M>::Typed;
+    using Typed<::tpy::class_arg_t<M>>::Typed;
     static constexpr std::string_view __tpy_class_name__ = "__main__.TypedM";
 };
 

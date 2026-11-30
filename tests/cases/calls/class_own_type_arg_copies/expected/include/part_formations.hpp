@@ -41,7 +41,7 @@ __genexpr_via_genexpr_1_frame<T, F_self> __genexpr_via_genexpr_1(int32_t __r0, F
 template<typename T>
 struct Outer {
     // b: Box[T]
-    ::tpyapp::fixtures::Box<T> b;
+    ::tpyapp::fixtures::Box<::tpy::class_arg_t<T>> b;
 
     // def __init__(self, v: T) -> None:
     Outer() = default;
@@ -190,7 +190,7 @@ __genexpr_via_genexpr_1_frame<T, F_self> __genexpr_via_genexpr_1(int32_t __r0, F
 // def __init__(self, v: T) -> None:
 //     self.b = Box[T](v)
 template<typename T>
-inline Outer<T>::Outer(::tpy::param_val_or_ref_t<T> v) : b(::tpyapp::fixtures::Box<T>(::tpy::param_pass_last<T>(v))) {}
+inline Outer<T>::Outer(::tpy::param_val_or_ref_t<T> v) : b(::tpyapp::fixtures::Box<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(v))) {}
 
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)

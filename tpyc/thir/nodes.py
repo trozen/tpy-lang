@@ -48,6 +48,7 @@ if TYPE_CHECKING:
     # The shared binding tags carry no runtime dependency on codegen here.
     from ..codegen_cpp.forms import LocalBinding
     from .frame import THIRFrameHolder, THIRResumableFrame
+    from ..sema.own_copy import OptTraitKey
     from ..parse.nodes import TpyMatchCase
 
 
@@ -1368,8 +1369,8 @@ class THIRCall(THIRExpr):
 
     `template_args_cpp` (when set) is a generic TPy callee's explicit
     template-arg list, pre-rendered at lowering
-    (`type_to_cpp_stored` per arg -- the render that avoids C++ deduction
-    against `param_val_or_ref_t<T>` slots): the emitter renders
+    (`type_arg_cpp` per arg -- explicit, so no C++ deduction runs against
+    `param_val_or_ref_t<T>` slots): the emitter renders
     `callee<T1, T2>(args)` over the plain or `callee_cpp` spelling. Never
     combined with `native_name`/`cpp_template`, which take no explicit
     template args."""
@@ -2185,6 +2186,9 @@ class THIRArrayComprehension(THIRExpr):
     # An unpack clause's head (a per-target `THIRTupleUnpack`), binding its
     # targets off `var`, which the lambda binds to the indexed element.
     head: 'THIRStmt | None' = None
+    # A REFERENCE loop variable of an open `T` element: the borrow form
+    # its deduced binding takes its const from (`deduced_borrow_arg`).
+    deduced_borrow: str | None = None
 
 
 @dataclass(frozen=True)
@@ -2785,6 +2789,17 @@ class OpenTSink(Enum):
     # An argument at an open-`T` parameter of a callee at the same
     # instantiation: borrowed at `T = P`, owned at `T = Own[P]`.
     PASS = auto()
+    # A fresh value (no borrow) at an open `T` result: `val_or_ref_t<T>`
+    # is a reference at a reference instantiation, which would bind the
+    # temporary, so that instantiation is ill-formed; the value is the
+    # prvalue as it is.
+    FRESH_RETURN = auto()
+
+    @staticmethod
+    def fresh_return_check(t_cpp: str) -> str:
+        """The FRESH_RETURN instantiation check over the open `T` `t_cpp`,
+        ill-formed where the result is a reference."""
+        return f"::tpy::fresh_return<{t_cpp}>()"
 
     def render(self, t_cpp: str, value_cpp: str, last: bool = False,
                slot_last: bool = False, handoff: bool = False) -> str:
@@ -2797,6 +2812,10 @@ class OpenTSink(Enum):
         on where nothing reads it again (a frame constructor, a forwarder,
         a reassigned parameter's prologue, a direct `return x;`), which
         moves wherever the slot holds a value (`param_handoff`)."""
+        if self is OpenTSink.FRESH_RETURN:
+            # A `return` emits the check as its own statement; any other
+            # host keeps a prvalue operand a prvalue through the comma.
+            return f"({self.fresh_return_check(t_cpp)}, {value_cpp})"
         if handoff:
             moved = value_cpp
             if slot_last:
@@ -2886,6 +2905,11 @@ class THIRFormConvert(THIRExpr):
     # -- since building the base from the subclass itself picks a user
     # constructor taking the subclass over the copy or the move.
     base_copy: bool = False
+    # A BORROW into a generic `T | None` parameter's trait form (`trait`
+    # OPT_VAL_OR_PTR) of an Optional the call holds for it
+    # (`::tpy::opt_from_fresh`): the instantiation points into it or takes
+    # its value, as a fresh trait local's first binding does.
+    from_fresh: bool = False
 
     def __post_init__(self) -> None:
         if isinstance(unwrap_qualifiers(self.result_type), TupleType):
@@ -3007,6 +3031,9 @@ class HoistDecl(NamedTuple):
     name: str
     cpp_type: str
     init: str = ""
+    # The binding table's record of the hoisted name (a hoist the record
+    # declares; None for a predecl built by hand).
+    binding: 'BindingRepr | None' = None
 
 
 @dataclass(frozen=True)
@@ -3069,6 +3096,10 @@ class THIRVarDecl(THIRStmt):
     # owning-call reseats refill (see THIRAssign.own_slot).
     own_slot: THIRRebindSlot | None = field(
         default=None, kw_only=True, compare=False, repr=False)
+    # A deduced (`auto`) borrow of an open `T` element: `T`'s borrow form,
+    # which the declaration takes its const from
+    # (`borrow_like_cpp`, `deduced_borrow_arg`).
+    deduced_borrow: str | None = field(default=None, kw_only=True)
 
     @property
     def bound_name(self) -> str:
@@ -3235,11 +3266,19 @@ class THIRPtrLocalDecl(THIRStmt):
     # `const_indirect_locals`); only the pointer line takes
     # the prefix -- the rebind `std::optional<T>` slot stays non-const.
     is_const: bool = False
+    # OPT_STORAGE_CALL of a generic `T | None` local: its trait spelling
+    # (`opt_val_or_ptr_t<T>`), which takes the slot's value by its
+    # instantiation's form (`::tpy::opt_from_fresh`). `cpp_type` is then
+    # the slot's payload. None for a pointer local.
+    opt_trait_cpp: str | None = None
     # PTR_ADDR of a local holding an open `T` result (`open_result`): the
     # `T` spelling its binding is decided by per instantiation
     # (`::tpy::init_result<T>` over a slot of its own -- a reference
     # re-pointed at, a value snapshotted into the slot). None otherwise.
     open_t: str | None = None
+    # With `open_t`: the pointee's spelling, the BORROW form of `T`
+    # (`const C` at `T := readonly[C]`), where `cpp_type` is the slot's.
+    ptr_cpp: str | None = None
     # UNION_RVALUE: the borrow the local takes of its `__slot_N`.
     slot_lift: THIRUnionSlotLift | None = field(default=None, kw_only=True)
 
@@ -3348,6 +3387,11 @@ class SlotLift(Enum):
     # A whole union value:
     # `u = ::tpy::union_convert<::tpy::Union<A*, B*>, ::tpy::uc::ref_all>(*slot)`.
     VARIANT = auto()
+    # A generic `T | None` local's instantiation form
+    # (`opt_val_or_ptr_t<T>`), whose storage of its own holds the value at
+    # a pointer form only; at a value form the local takes it:
+    # `::tpy::opt_write_fresh(p, slot, v)`.
+    OPT_TRAIT = auto()
 
 
 @dataclass(frozen=True)
@@ -3917,6 +3961,10 @@ class THIRNestedDef(THIRStmt):
     params_cpp: tuple[str, ...] = ()
     ret_cpp: 'str | None' = None
     body: tuple[THIRStmt, ...] = ()
+    # The nested def's declared result, and the line of its `def`, by which
+    # sema's trait-form record names that result (`own_copy.OptTraitSlot`).
+    return_type: 'TpyType | None' = None
+    def_line: 'int | None' = None
     closure_id: THIRClosureIdentity | None = None
     # An unsupported capture invalidates the complete inventory.
     captures: tuple[THIRCapture, ...] | None = None
@@ -4223,6 +4271,9 @@ class THIRForEach(THIRStmt):
     # for them, which the names it binds stay outside of. Decided at
     # lowering; the temporary planner and the emitter read it.
     head_scope: bool = False
+    # A REFERENCE loop variable of an open `T` element: the borrow form
+    # its deduced binding takes its const from (`deduced_borrow_arg`).
+    deduced_borrow: str | None = None
 
 
 @dataclass(frozen=True)
@@ -4274,6 +4325,8 @@ class THIRForIterProto(THIRStmt):
     head_scope: bool = False
     # Pre-declarations emitted in front of the loop (see THIRForEach).
     hoist_decls: tuple[HoistDecl, ...] = ()
+    # See THIRForEach.
+    deduced_borrow: str | None = None
 
 
 class WithTargetArm(Enum):
@@ -5093,6 +5146,10 @@ class THIRFunction:
     temp_plan: THIRTempPlan | None = None
     # None means unpublished (a hand-built body), never an empty inventory.
     storage_facts: THIRStorageFacts | None = None
+    # The trait-form `T | None` results and locals sema refuses per
+    # instantiation, by (name, declaring line, scope)
+    # (`FunctionInfo.opt_trait_slots`); None for a body with no record.
+    opt_trait_slots: 'frozenset[OptTraitKey] | None' = None
 
 
 def declared_param_type(typ: TpyType) -> TpyType:
@@ -5170,6 +5227,8 @@ class THIRConstructor:
     record_layout: THIRRecordLayout | None = None
     temp_plan: THIRTempPlan | None = None
     storage_facts: THIRStorageFacts | None = None
+    # As `THIRFunction.opt_trait_slots`, the `__init__` body's.
+    opt_trait_slots: 'frozenset[OptTraitKey] | None' = None
 
 
 @dataclass(frozen=True)

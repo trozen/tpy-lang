@@ -11,9 +11,9 @@ namespace tpyapp::main {
 //     b: str = make_default()
 //     print(repr(b))
 void main() {
-    int32_t a = int32_t{};
+    int32_t a = ::tpy::storage_t<int32_t>{};
     std::cout << a << "\n" << ::tpy::check_signals;
-    std::string b = std::string{};
+    std::string b = ::tpy::storage_t<std::string>{};
     std::cout << std::string(::tpy::repr_of(b)) << "\n" << ::tpy::check_signals;
 }
 

@@ -1,9 +1,11 @@
 """Type-arg spelling helpers for the generics frontier.
 
 The invariant: every type spelled at a use site goes through one of these
-renderers -- raw `to_cpp_stored()` for `{T}` template placeholders, raw
-`to_cpp()` for `{cpp}`, and the resolver-bound `lc.render_type` /
-`lc.render_type_stored` where the type needs the `TypeResolver`. A shape
+renderers -- `typesys.expand_type_placeholders` (`type_arg_cpp` at
+the placeholder's position: a function's own `{T}` the FUNCTION form, a
+class's the CLASS form) for `{T}` template placeholders, raw `to_cpp()` for
+`{cpp}`, and the resolver-bound `lc.render_type` where the type needs the
+`TypeResolver`. A shape
 whose spelling would need a transformation these do not apply
 (representational-subst adapters, literal-mangled overloads) is not
 lowered.

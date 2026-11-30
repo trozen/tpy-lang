@@ -344,7 +344,8 @@ the value-operation access correct AND is a down payment on THIR item 9
       read) and the rvalue `static_assert`, not just implicit coverage via #1.
     - Add a `tpyc/` unit test asserting `value_form()` and the
       `has_ref_elements` / `has_pointer_repr_optional_element` equivalence,
-      incl. the `force_pointer_repr` value-inner Optional corner, so the
+      incl. the value-inner Optional corner (the since-removed
+      `force_pointer_repr` flag), so the
       byte-identical claim is mechanically guarded.
 19. Update LANGUAGE_FEATURES.md (the tuple-yield ABI paragraph: the
     bound-local form now SHARES for durable members; only fresh members are

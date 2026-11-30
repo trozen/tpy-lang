@@ -29,10 +29,10 @@ namespace tpyapp::main {
 //     print(d)
 void main() {
     ::tpy::ordered_map<std::string, int32_t> d = ::tpy::ordered_map<std::string, int32_t>({{"a", 10}, {"b", 20}, {"c", 30}});
-    int32_t* v = ::tpy::dict_get(d, "a");
-    std::cout << ::tpy::print_optional(v) << "\n" << ::tpy::check_signals;
-    int32_t* v2 = ::tpy::dict_get(d, "missing");
-    std::cout << ::tpy::print_optional(v2) << "\n" << ::tpy::check_signals;
+    std::optional<int32_t> v = ::tpy::dict_get(d, "a");
+    std::cout << ::tpy::print_optional_val(v) << "\n" << ::tpy::check_signals;
+    std::optional<int32_t> v2 = ::tpy::dict_get(d, "missing");
+    std::cout << ::tpy::print_optional_val(v2) << "\n" << ::tpy::check_signals;
     int32_t p = ::tpy::dict_pop(d, "c");
     std::cout << p << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::__len__(d) << "\n" << ::tpy::check_signals;

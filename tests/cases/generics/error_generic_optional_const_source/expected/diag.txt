@@ -1,0 +1,1 @@
+main.py:21: error: in function 'ro_then_none': this construct is not yet supported by C++ code generation (stmt.return:return.const_source)

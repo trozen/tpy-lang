@@ -325,7 +325,7 @@ void local_append(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val
 template<typename T>
 ::tpy::val_or_ref_t<T> red(const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)>& func, std::vector<::tpy::storage_t<T>>& xs) {
     std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::storage_t<T>* acc = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
+    ::tpy::unowned_t<T>* acc = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
     std::optional<::tpy::storage_t<T>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(xs);
     for (int32_t i = 1; i < __stop_0; ++i) {
@@ -341,7 +341,7 @@ template<typename T>
 template<typename T>
 ::tpy::val_or_ref_t<T> twice(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f) {
     std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::storage_t<T>* acc = ::tpy::init_result<T>(__slot_1, f(::tpy::param_pass_last<T>(x)));
+    ::tpy::unowned_t<T>* acc = ::tpy::init_result<T>(__slot_1, f(::tpy::param_pass_last<T>(x)));
     std::optional<::tpy::storage_t<T>> __slot_2;
     ::tpy::reseat_result<T>(acc, __slot_2, f(::tpy::param_pass<T>((*acc))));
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(::tpy::open_local_handoff<T>((*acc))));
@@ -406,7 +406,7 @@ template<::tpyapp::fixtures::Named T>
 template<::tpyapp::fixtures::Named T>
 ::tpy::val_or_ref_t<T> fin_rebound(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f) {
     std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::storage_t<T>* acc = ::tpy::init_result<T>(__slot_1, f(::tpy::param_pass_last<T>(x)));
+    ::tpy::unowned_t<T>* acc = ::tpy::init_result<T>(__slot_1, f(::tpy::param_pass_last<T>(x)));
     std::optional<::tpy::storage_t<T>> __slot_2;
     ::tpy::reseat_result<T>(acc, __slot_2, f(::tpy::param_pass<T>((*acc))));
     {
@@ -434,7 +434,7 @@ template<::tpyapp::fixtures::Named T>
 template<::tpyapp::fixtures::Named T>
 ::tpy::val_or_ref_t<T> with_rebound(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f) {
     std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::storage_t<T>* acc = ::tpy::init_result<T>(__slot_1, f(::tpy::param_pass_last<T>(x)));
+    ::tpy::unowned_t<T>* acc = ::tpy::init_result<T>(__slot_1, f(::tpy::param_pass_last<T>(x)));
     std::optional<::tpy::storage_t<T>> __slot_2;
     ::tpy::reseat_result<T>(acc, __slot_2, f(::tpy::param_pass<T>((*acc))));
     Guard cm = Guard(acc->get());

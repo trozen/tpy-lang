@@ -45,7 +45,7 @@ void side_effects() {
     std::cout << "record consumers extend" << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> listed = ::tpy::construct<std::vector<int32_t>>(Source());
     std::cout << "record consumers list" << " " << ::tpy::ListPrinter(listed) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> ordered = ::tpy::builtin_sorted<int32_t>(Source());
+    std::vector<int32_t> ordered = ::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(Source());
     std::cout << "record consumers sorted" << " " << ::tpy::ListPrinter(ordered) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> ys = {9, 9, 9};
     ::tpy::list_set_slice(ys, ::tpy::BasicSlice{1, 2}, Source());
@@ -55,7 +55,7 @@ void side_effects() {
     std::cout << "record consumers named extend" << " " << ::tpy::ListPrinter(named) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> named_listed = ::tpy::construct<std::vector<int32_t>>(NamedSource());
     std::cout << "record consumers named list" << " " << ::tpy::ListPrinter(named_listed) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> named_ordered = ::tpy::builtin_sorted<int32_t>(NamedSource());
+    std::vector<int32_t> named_ordered = ::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(NamedSource());
     std::cout << "record consumers named sorted" << " " << ::tpy::ListPrinter(named_ordered) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> zs = {9, 9, 9};
     ::tpy::list_set_slice(zs, ::tpy::BasicSlice{1, 2}, NamedSource());
@@ -77,7 +77,7 @@ void builtins() {
     std::vector<::tpyapp::part_records::R> got = ::tpy::construct<std::vector<::tpyapp::part_records::R>>(std::move(o));
     ::tpy::__getitem__(got, 0).v = 50;
     std::cout << "record consumers list dead" << " " << ::tpy::ListPrinter(got) << "\n" << ::tpy::check_signals;
-    std::cout << "record consumers sorted fresh" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted_key<::tpyapp::part_records::R>(::tpyapp::part_records::Only(), [](const ::tpyapp::part_records::R& r) -> int32_t { return ::tpy::neg_check<int32_t>(r.v); })) << "\n" << ::tpy::check_signals;
+    std::cout << "record consumers sorted fresh" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted_key<::tpy::storage_t<::tpyapp::part_records::R>>(::tpyapp::part_records::Only(), [](const ::tpyapp::part_records::R& r) -> int32_t { return ::tpy::neg_check<int32_t>(r.v); })) << "\n" << ::tpy::check_signals;
     std::vector<::tpyapp::part_records::R> out = std::vector<::tpyapp::part_records::R>{};
     ::tpy::list_extend(out, ::tpyapp::part_records::Bag());
     std::cout << "record consumers extend fresh" << " " << ::tpy::ListPrinter(out) << "\n" << ::tpy::check_signals;

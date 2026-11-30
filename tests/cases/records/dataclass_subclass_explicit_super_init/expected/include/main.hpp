@@ -94,8 +94,8 @@ inline std::ostream& operator<<(std::ostream& os, const Child& obj) {
 // def __init__(self, value: int32) -> None:
 //     self._ptr = unsafe_alloc()
 //     unsafe_init(self._ptr, value)
-inline Resource::Resource(int32_t value) : _ptr(static_cast<int32_t*>(::operator new(sizeof(int32_t), std::align_val_t(alignof(int32_t))))) {
-    ::new(static_cast<void*>(this->_ptr)) int32_t(value);
+inline Resource::Resource(int32_t value) : _ptr(static_cast<::tpy::storage_t<int32_t>*>(::operator new(sizeof(::tpy::storage_t<int32_t>), std::align_val_t(alignof(::tpy::storage_t<int32_t>))))) {
+    ::new(static_cast<void*>(this->_ptr)) ::tpy::storage_t<int32_t>(value);
 }
 
 inline Resource::Resource(Resource&& other) noexcept : _ptr(std::move(other._ptr)) {
@@ -115,7 +115,7 @@ inline Resource& Resource::operator=(Resource&& other) noexcept {
 inline Resource::~Resource() {
     if (!this->__tpy_owned_) return;
     ::tpy::destroy_at(this->_ptr);
-    ::operator delete(this->_ptr, std::align_val_t(alignof(int32_t)));
+    ::operator delete(this->_ptr, std::align_val_t(alignof(::tpy::storage_t<int32_t>)));
 }
 
 // def __init__(self, v: int32) -> None:

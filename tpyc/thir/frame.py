@@ -47,6 +47,7 @@ if TYPE_CHECKING:
     from ..parse.nodes import SourceLocation, TpyFunction
     from ..typesys import FunctionInfo, TpyType
     from .nodes import THIRBorrowedRecord, THIRParam
+    from ..sema.own_copy import OptTraitKey
 
 
 # -- Frame-local placement plan.
@@ -70,6 +71,11 @@ class FrameLocalKind(Enum):
                             statement-level borrow alias).
       * OPT_PTR          -- `T* name = nullptr;` for a pointer-repr
                             Optional local (nullptr doubles as None).
+      * OPT_TRAIT        -- `::tpy::opt_val_or_ptr_t<T> name{};` for a
+                            generic `T | None` local: the instantiation's
+                            value Optional or pointer, const where every
+                            source is (`opt_val_or_cptr_t<T>`), written and
+                            read as the plain body's trait-form local.
       * REBIND_PTR       -- `T* name = nullptr;` for a plain non-value
                             local some rvalue rebind of which needs storage
                             of its own (sema's alias-rebind OWN verdict):
@@ -109,6 +115,7 @@ class FrameLocalKind(Enum):
     OWNED_STR = "owned_str"
     PTR_ALIAS = "ptr_alias"
     OPT_PTR = "opt_ptr"
+    OPT_TRAIT = "opt_trait"
     REBIND_PTR = "rebind_ptr"
     BORROW_TUPLE = "borrow_tuple"
     OWNING_TUPLE_SLOT = "owning_tuple_slot"
@@ -1138,6 +1145,9 @@ class THIRResumableFrame:
     # Some finally helper body returns (the printer's `__finally_stop`).
     finally_helpers_return: bool = False
     eligible: bool = True
+    # As `THIRFunction.opt_trait_slots`; None for a nested def's frame,
+    # whose record is its enclosing body's.
+    opt_trait_slots: 'frozenset[OptTraitKey] | None' = None
     # Recorded at publication: each decomposed loop's setup by uid, and each
     # local by name.
     for_setups: 'dict[int, THIRForIterSetup]' = field(init=False, repr=False)

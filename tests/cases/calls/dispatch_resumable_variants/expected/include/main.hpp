@@ -334,7 +334,7 @@ struct Steps {
     Steps();
 
     // def __aiter__(self) -> "Steps[T]":
-    Steps<T>& __aiter__();
+    Steps<::tpy::class_arg_t<T>>& __aiter__();
 
     __coro_Steps___anext____T<T> __anext____T(::tpy::param_val_or_ref_t<T> skip) const;
     __coro_Steps___anext____T<T> __anext__(::tpy::param_val_or_ref_t<T> skip) const;
@@ -2430,7 +2430,7 @@ inline Steps<T>::Steps() : n(0) {}
 // def __aiter__(self) -> "Steps[T]":
 //     return self
 template<typename T>
-inline Steps<T>& Steps<T>::__aiter__() {
+inline Steps<::tpy::class_arg_t<T>>& Steps<T>::__aiter__() {
     return (*this);
 }
 

@@ -56,7 +56,7 @@ concept Deref = requires(const ::tpy::storage_t<T>& t) {
 // class Spannable[T](Protocol):
 template<typename T, typename _T0>
 concept Spannable = requires(const ::tpy::storage_t<T>& t) {
-    { ::tpy::as_span(t) } -> std::convertible_to<std::span<const ::tpy::storage_t<_T0>>>;
+    { ::tpy::as_span(t) } -> std::convertible_to<std::span<const ::tpy::unowned_t<_T0>>>;
 };
 
 // @runtime_checkable

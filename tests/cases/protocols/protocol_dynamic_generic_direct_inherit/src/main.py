@@ -2,6 +2,7 @@
 # inherits Container<int32_t> directly, so no adapter wrap is emitted.
 from typing import Protocol
 from tpy import int32, dynamic
+import part_own
 
 
 @dynamic
@@ -24,6 +25,7 @@ def main() -> None:
     show(b)
     c: Container[int32] = IntBox()
     print(c.get())
+    part_own.main()
 
 
 main()

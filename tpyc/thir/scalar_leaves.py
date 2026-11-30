@@ -217,9 +217,9 @@ def stored_members(typ: object, fields: FieldSource) -> 'StoredMembers | Unexpan
     is no value MIR models (storage never holds one: a field refuses the
     spelling), so neither the step nor a walk unwraps it: as a member it is
     one of a class no walk enters, as the value it is UNEXPANDED. In
-    storage the form is fixed by the type mapping, so an Optional pinned to
-    a pointer at a boundary (`force_pointer_repr`) still stores its payload
-    inline. UNEXPANDED for a recursive alias union, a record `fields` does
+    storage the form is fixed by the type mapping, so an Optional that is a
+    pointer at a boundary (an open `T | None` at a reference `T`) still stores
+    its payload inline. UNEXPANDED for a recursive alias union, a record `fields` does
     not know, and a type MIR does not model."""
     bare = unwrap_readonly(unwrap_ref_type(typ)) if isinstance(typ, TpyType) else typ
     match value_class(bare):
@@ -497,12 +497,11 @@ def wrapper_member_problem(typ: object) -> str | None:
     wrapper type `typ` (a tuple, an Optional, a union) as a place, None
     when it does: each member it stores inline (`stored_members`, one
     level) is a scalar leaf, an owned leaf or a plain record
-    (`plain_record_element`), its representation is storage (no
-    `force_pointer_repr`), and nothing in it holds a loan (`loan_free`): a
+    (`plain_record_element`), and nothing in it holds a loan (`loan_free`): a
     loan stored at a member's depth has no key. The one rule for both
     holders, the rule an Optional field's record payload has."""
     bare = unwrap_readonly(typ)
-    if value_class(bare) not in WRAPPER_CLASSES or isinstance(bare, OptionalType) and bare.force_pointer_repr:
+    if value_class(bare) not in WRAPPER_CLASSES:
         return UNSUPPORTED_ELEMENT
     stored = stored_types(bare, lambda _: None)
     if stored is UNEXPANDED or not loan_free(bare):

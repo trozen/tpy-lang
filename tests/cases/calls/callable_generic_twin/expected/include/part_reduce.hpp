@@ -75,7 +75,7 @@ template<typename T, ::tpy::ReferenceType U, typename __F0>
   }
 ::tpy::val_or_ref_t<U> red_b(__F0&& func, std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<U> initial) {
     std::optional<::tpy::storage_t<U>> __slot_1;
-    ::tpy::storage_t<U>* acc = ::tpy::init_result<U>(__slot_1, initial);
+    ::tpy::unowned_t<U>* acc = ::tpy::init_result<U>(__slot_1, initial);
     std::optional<::tpy::storage_t<U>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(a);
     for (int32_t i = 0; i < __stop_0; ++i) {
@@ -94,7 +94,7 @@ template<typename T, typename U, typename __F0>
   }
 ::tpy::val_or_ref_t<U> red_u(__F0&& func, std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<U> initial) {
     std::optional<::tpy::storage_t<U>> __slot_1;
-    ::tpy::storage_t<U>* acc = ::tpy::init_result<U>(__slot_1, initial);
+    ::tpy::unowned_t<U>* acc = ::tpy::init_result<U>(__slot_1, initial);
     std::optional<::tpy::storage_t<U>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(a);
     for (int32_t i = 0; i < __stop_0; ++i) {

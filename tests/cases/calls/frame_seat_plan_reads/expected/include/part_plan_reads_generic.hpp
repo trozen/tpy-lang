@@ -278,8 +278,8 @@ struct __coro_open_co {
     ::tpy::val_or_ref_t<T> x;
     std::function<int32_t(::tpy::param_val_or_ref_t<T>)> touch;
     int32_t s;
-    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_plan_reads_generic::gen_t<::tpy::storage_t<T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::storage_t<T>>(x))))>;
-    ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>* v = nullptr;
+    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::unowned_t<T>>(x))))>;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* v = nullptr;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
@@ -317,7 +317,7 @@ template <typename T>
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         s = 0;
-        __for_src_0.emplace(::tpyapp::part_plan_reads_generic::gen_t<::tpy::storage_t<T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::storage_t<T>>(x)));
+        __for_src_0.emplace(::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::unowned_t<T>>(x)));
         __state = S_JOIN_0;
         continue;
     }
@@ -361,8 +361,8 @@ struct __gen_open_gen : public ::tpy::next_iter_mixin<__gen_open_gen<T>, int32_t
     ::tpy::val_or_ref_t<T> x;
     std::function<int32_t(::tpy::param_val_or_ref_t<T>)> touch;
     int32_t s;
-    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_plan_reads_generic::gen_t<::tpy::storage_t<T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::storage_t<T>>(x))))>;
-    ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>* v = nullptr;
+    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::unowned_t<T>>(x))))>;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* v = nullptr;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
 
@@ -397,7 +397,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_open_gen<T>::__next__() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         s = 0;
-        __for_src_0.emplace(::tpyapp::part_plan_reads_generic::gen_t<::tpy::storage_t<T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::storage_t<T>>(x)));
+        __for_src_0.emplace(::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::unowned_t<T>>(x)));
         __state = S_JOIN_0;
         continue;
     }
@@ -485,8 +485,8 @@ template <typename T>
 struct __gen_own_gen : public ::tpy::next_iter_mixin<__gen_own_gen<T>, int32_t> {
     ::tpy::frame_state __state;
     ::tpy::val_or_ref_t<T> v;
-    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_plan_reads_generic::gen_t<::tpy::storage_t<T>>(std::declval<::tpy::storage_t<T>&>())))>;
-    ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>* y = nullptr;
+    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<T>>(std::declval<::tpy::storage_t<T>&>())))>;
+    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* y = nullptr;
     ::tpy::frame_slot<::tpy::storage_t<T>> __head_arg_0;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
@@ -518,7 +518,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_own_gen<T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __for_src_0.emplace(::tpyapp::part_plan_reads_generic::gen_t<::tpy::storage_t<T>>(__head_arg_0.emplace(::tpyapp::part_plan_reads_generic::mk_t<::tpy::storage_t<T>>(v))));
+        __for_src_0.emplace(::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<T>>(__head_arg_0.emplace(::tpyapp::part_plan_reads_generic::mk_t<::tpy::unowned_t<T>>(v))));
         __state = S_JOIN_0;
         continue;
     }
@@ -667,12 +667,12 @@ template<typename T>
 int32_t open_plain(::tpy::param_val_or_ref_t<T> x, const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& touch) {
     int32_t s = 0;
     {
-        auto __src_0 = ::tpyapp::part_plan_reads_generic::gen_t<::tpy::storage_t<T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::storage_t<T>>(x));
+        auto __src_0 = ::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::unowned_t<T>>(x));
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            auto&& v = ::tpy::unwrap_ref(*__r_1);
+            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> v = ::tpy::unwrap_ref(*__r_1);
             s = ::tpy::add_check<int32_t>(s, touch(v));
         }
     }

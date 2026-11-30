@@ -2304,6 +2304,7 @@ class MethodAnalyzer:
                                       self.ctx.default_int_for_literal)
             for p in new_params
         )
+        self.ctx.note_pending_type_args(expr)
         expr.representational_subst_params = (
             self.type_ops.compute_representational_subst_params(
                 method_info, expr.inferred_type_args))

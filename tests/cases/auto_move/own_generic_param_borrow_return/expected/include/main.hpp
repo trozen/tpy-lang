@@ -29,7 +29,7 @@ template<::tpy::ValueType T>
 ::tpy::storage_t<T> ro_back(::tpy::storage_t<T> x);
 // def opt_back[T: ValueType](x: Own[T]) -> T | None:
 template<::tpy::ValueType T>
-std::optional<::tpy::storage_t<T>> opt_back(::tpy::storage_t<T> x);
+::tpy::opt_val_or_ptr_t<T> opt_back(::tpy::storage_t<T> x);
 // def back[T](x: Own[T]) -> Own[T]:
 template<typename T>
 ::tpy::own_return_t<T> back(::tpy::own_param_t<T> x);
@@ -63,7 +63,7 @@ struct C {
 
 
     // def opt(self, x: Own[T]) -> T | None:
-    std::optional<::tpy::storage_t<T>> opt(::tpy::storage_t<T> x) const;
+    ::tpy::opt_val_or_ptr_t<T> opt(::tpy::storage_t<T> x) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -166,7 +166,7 @@ inline P::P(int32_t v) : v(v) {}
 // def opt(self, x: Own[T]) -> T | None:
 //     return x  # tpyc: ok
 template<::tpy::ValueType T>
-inline std::optional<::tpy::storage_t<T>> C<T>::opt(::tpy::storage_t<T> x) const {
+inline ::tpy::opt_val_or_ptr_t<T> C<T>::opt(::tpy::storage_t<T> x) const {
     return x;
 }
 
@@ -188,7 +188,7 @@ template<::tpy::ValueType T>
 // def opt_back[T: ValueType](x: Own[T]) -> T | None:
 //     return x  # tpyc: ok
 template<::tpy::ValueType T>
-std::optional<::tpy::storage_t<T>> opt_back(::tpy::storage_t<T> x) {
+::tpy::opt_val_or_ptr_t<T> opt_back(::tpy::storage_t<T> x) {
     return x;
 }
 // # Own[T] return: the owned value moves out, at a value and a class T

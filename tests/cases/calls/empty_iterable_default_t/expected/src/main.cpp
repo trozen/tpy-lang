@@ -30,7 +30,7 @@ namespace tpyapp::main {
 //         print(x)
 //     print("reversed done")
 void main() {
-    std::cout << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(std::vector<int32_t>{})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(std::vector<int32_t>{})) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(::tpy::builtin_all(std::vector<int32_t>{})) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(::tpy::builtin_any(std::vector<int32_t>{})) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::tag<int32_t>(std::vector<int32_t>{}) << "\n" << ::tpy::check_signals;

@@ -150,7 +150,7 @@ inline H::H()
 //     return sorted(it, key=rkey)  # tpyc: ok
 template<::tpystd::typing::Iterable<R> T_it>
 std::vector<R> sorted_fwd(T_it&& it) {
-    return ::tpy::builtin_sorted_key<R>(std::forward<decltype(it)>(it), rkey);
+    return ::tpy::builtin_sorted_key<::tpy::storage_t<R>>(std::forward<decltype(it)>(it), rkey);
 }
 
 void __tpy_init();

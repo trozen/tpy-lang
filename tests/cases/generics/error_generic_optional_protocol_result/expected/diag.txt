@@ -1,0 +1,2 @@
+main.py:13: warning: may copy T | None into field if not a value type; use copy() to make this explicit
+main.py:20: error: in function 'use_proto': this construct is not yet supported by C++ code generation (expr.method_call:method.protocol.ret_type)

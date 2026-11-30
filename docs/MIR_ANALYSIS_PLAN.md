@@ -4507,14 +4507,12 @@ Optional, a union -- is a place of its holder, its members stored inline
 (C++ `std::tuple<::tpy::BigInt, std::string> t;`, `std::optional<P> p;`,
 `::tpy::Union<int32_t, std::string> u;`), when each member it stores inline
 (`scalar_leaves.stored_members`, one level) is a scalar leaf, an owned
-leaf or a plain record (`plain_record_element`), its representation is
-storage, and nothing in it holds a loan (`loan_free`). One rule,
+leaf or a plain record (`plain_record_element`), and nothing in it holds a loan (`loan_free`). One rule,
 `scalar_leaves.wrapper_member_problem`, for both holders: `modeled_field`
 admits such a field, `element_problem` such an element and such a field
 of a container's record element; `optional_record_field` names the
 Optionals among them whose payload is a record (THIR's validator reads
-it, MIR's narrowed reads take the field shape's payload). An Optional
-pinned to a pointer (`force_pointer_repr`) stays refused, the safe side.
+it, MIR's narrowed reads take the field shape's payload).
 Analysis only: generated C++ does not change, and no existing case's
 diagnostics do; a body MIR newly covers can now warn (a view of
 `xs[0][1]` read after `xs.clear()` on `list[tuple[int32, str]]`). Pinned by `tests/cases/mir/wrapper_fields` (`part_tuple`,
@@ -5292,9 +5290,9 @@ mean the owned form is the overloads line's (TODO.md "A written
 `list[Own[P]]` parameter", TODO.md "Composite open-T leaves at Own[X]
 (with Callable contract unit 2b)", BUGS.md#own-tuple-component-type-arg);
 MIR adds no `Own` logic. In
-storage the form is the type mapping's: a `force_pointer_repr` Optional
-(a boundary property) answers its payload as a member, though a field of
-one stays refused ("Wrapper fields and elements", the safe side). A
+storage the form is the type mapping's, so an Optional that is a
+pointer at a boundary (an open `T | None` at a reference `T`) answers
+its payload as a member. A
 recursive alias union, a record the source does not know and a type MIR
 does not model answer `UNEXPANDED`, which each reader takes as "may hold
 anything" in its own terms. `shapes.member_projection` maps a selector to

@@ -84,7 +84,7 @@ template<::tpy::ValueType T>
 int32_t value_bound_readonly(::tpy::param_val_or_ref_t<T> v);
 // def boxed_bound[T: ValueType](v: GBox[T]) -> int32:
 template<::tpy::ValueType T>
-int32_t boxed_bound(const GBox<T>& v);
+int32_t boxed_bound(const GBox<::tpy::class_arg_t<T>>& v);
 // def boxed_bound_twin(v: GBox[int32]) -> int32:
 int32_t boxed_bound_twin(const GBox<int32_t>& v);
 // def elems_ctor[T](pairs: list[tuple[str, T]]) -> int32:
@@ -261,7 +261,7 @@ struct OptHolder {
     OptHolder();
 
     // def store(self, v: T | None) -> None:
-    void store(::tpy::opt_cparam_t<T> v);
+    void store(::tpy::opt_val_or_cptr_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.OptHolder";
 };
 
@@ -313,7 +313,7 @@ inline std::ostream& operator<<(std::ostream& os, const Shadowed<T>& obj) {
 
 // class GenMid[T](GenBase[T]):
 template<typename T>
-struct GenMid : GenBase<T> {
+struct GenMid : GenBase<::tpy::class_arg_t<T>> {
 
     // def __init__(self, v: T) -> None:
     GenMid() = default;
@@ -539,8 +539,8 @@ inline OptHolder<T>::OptHolder() : item(std::nullopt) {}
 // def store(self, v: T | None) -> None:
 //     self.item = v  # tpyc: warning(/may copy T \| None into field/)
 template<typename T>
-inline void OptHolder<T>::store(::tpy::opt_cparam_t<T> v) {
-    this->item = ::tpy::to_opt_storage<std::optional<::tpy::storage_t<T>>>(v);
+inline void OptHolder<T>::store(::tpy::opt_val_or_cptr_t<T> v) {
+    this->item = ::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(v);
 }
 
 // def __init__(self, v: T) -> None:
@@ -568,7 +568,7 @@ inline int32_t Shadowed<T>::keep(::tpy::param_val_or_cref_t<T> v) const
 // def __init__(self, v: T) -> None:
 //     super().__init__(v)  # tpyc: ok
 template<typename T>
-inline GenMid<T>::GenMid(::tpy::param_val_or_ref_t<T> v) : GenBase<T>(::tpy::param_pass_last<T>(v)) {}
+inline GenMid<T>::GenMid(::tpy::param_val_or_ref_t<T> v) : GenBase<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(v)) {}
 
 // # free function, container-element slot. `diag.txt` is the subject of every
 // # section: nothing for the value instantiation, `copies X into <sink>` for the
@@ -718,7 +718,7 @@ int32_t inner_fwd(::tpy::param_val_or_ref_t<T> v) {
 //     return inner_fwd(v)  # tpyc: ok
 template<typename U>
 int32_t outer_fwd(::tpy::param_val_or_ref_t<U> v) {
-    return ::tpyapp::main::inner_fwd<::tpy::storage_t<U>>(v);
+    return ::tpyapp::main::inner_fwd<::tpy::unowned_t<U>>(v);
 }
 // # SILENCER 1: `T: ValueType` -- a reference-type copy cannot happen there, so
 // # there is nothing to declare. (A `T | None` field under the same bound would
@@ -754,8 +754,8 @@ int32_t value_bound_readonly(::tpy::param_val_or_ref_t<T> v) {
 //     xs.append(v)  # tpyc: warning(/copies GBox\[T\] into owned storage/)
 //     return len(xs)
 template<::tpy::ValueType T>
-int32_t boxed_bound(const GBox<T>& v) {
-    std::vector<GBox<T>> xs = std::vector<GBox<T>>{};
+int32_t boxed_bound(const GBox<::tpy::class_arg_t<T>>& v) {
+    std::vector<GBox<::tpy::class_arg_t<T>>> xs = std::vector<GBox<::tpy::class_arg_t<T>>>{};
     xs.push_back(v);
     return ::tpy::__len__(xs);
 }
@@ -767,7 +767,7 @@ int32_t boxed_bound(const GBox<T>& v) {
 //     return len(d)
 template<typename T>
 int32_t elems_ctor(const std::vector<std::tuple<std::string, ::tpy::storage_t<T>>>& pairs) {
-    ::tpy::ordered_map<std::string, ::tpy::storage_t<T>> d = ::tpy::dict_construct<std::string, ::tpy::storage_t<T>>(pairs);
+    ::tpy::ordered_map<std::string, ::tpy::storage_t<T>> d = ::tpy::dict_construct<std::string, ::tpy::class_arg_t<T>>(pairs);
     return ::tpy::__len__(d);
 }
 // # the same element sink at the other three spellings
@@ -776,7 +776,7 @@ int32_t elems_ctor(const std::vector<std::tuple<std::string, ::tpy::storage_t<T>
 //     return len(ys)
 template<typename T>
 int32_t elems_list(const std::vector<::tpy::storage_t<T>>& xs) {
-    std::vector<::tpy::storage_t<T>> ys = ::tpy::construct<std::vector<::tpy::storage_t<T>>>(xs);
+    std::vector<::tpy::storage_t<T>> ys = ::tpy::construct<std::vector<::tpy::class_arg_t<T>>>(xs);
     return ::tpy::__len__(ys);
 }
 // def elems_iadd[T](xs: list[T], ys: list[T]) -> int32:

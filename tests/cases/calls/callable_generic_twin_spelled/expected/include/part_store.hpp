@@ -250,7 +250,7 @@ template<typename T, typename __F0>
       { __fn() } -> ::tpy::returns_form<T>;
   }
 ::tpy::val_or_ref_t<T> relay(__F0&& f) {
-    return ::tpyapp::part_store::ident<::tpy::storage_t<T>>(::tpy::as_mut_lvalue(::tpy::val_or_ref_t<T>(f())));
+    return ::tpyapp::part_store::ident<::tpy::unowned_t<T>>(::tpy::as_mut_lvalue(::tpy::val_or_ref_t<T>(f())));
 }
 // def inspect[T](x: readonly[T]) -> int32:
 //     return 1
@@ -276,7 +276,7 @@ template<typename T, typename __F0>
   }
 ::tpy::val_or_ref_t<T> touch(__F0&& f, std::vector<P>& xs, std::vector<::tpy::storage_t<T>>& ys) {
     std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::storage_t<T>* acc = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(ys, 0));
+    ::tpy::unowned_t<T>* acc = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(ys, 0));
     ::tpy::__getitem__(xs, 0).n = ::tpy::add_check<int32_t>(::tpy::__getitem__(xs, 0).n, 1);
     std::optional<::tpy::storage_t<T>> __slot_2;
     ::tpy::reseat_result<T>(acc, __slot_2, f());

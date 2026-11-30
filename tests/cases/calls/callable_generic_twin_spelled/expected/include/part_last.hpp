@@ -59,7 +59,7 @@ struct __gen_gen_again : public ::tpy::next_iter_mixin<__gen_gen_again<T, F_f>, 
     ::tpy::frame_state __state;
     F_f f;
     ::tpy::val_or_ref_t<T> a;
-    ::tpy::storage_t<T>* y = nullptr;
+    ::tpy::unowned_t<T>* y = nullptr;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
 

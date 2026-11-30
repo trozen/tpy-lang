@@ -46,7 +46,7 @@ struct Container {
     explicit Container(::tpy::param_val_or_cref_t<T> value);
 
     // def get(self) -> T | None:
-    ::tpy::storage_t<T>* get();
+    ::tpy::opt_val_or_ptr_t<T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -77,11 +77,11 @@ inline Container<T>::Container(::tpy::param_val_or_cref_t<T> value)
 //         return self._value
 //     return None
 template<typename T>
-inline ::tpy::storage_t<T>* Container<T>::get() {
+inline ::tpy::opt_val_or_ptr_t<T> Container<T>::get() {
     if (this->_has) {
-        return &(this->_value);
+        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(this->_value);
     }
-    return nullptr;
+    return ::tpy::opt_val_or_ptr_t<T>{};
 }
 
 void __tpy_init();

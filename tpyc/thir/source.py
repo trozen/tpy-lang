@@ -20,7 +20,8 @@ from typing import TYPE_CHECKING
 
 from ..sema.elem_paths import bare_tuple
 from ..typesys import (OwnType, ReadonlyType, TpyType, TupleType, UnionType,
-                       union_borrow_form, unwrap_readonly,
+                       generic_opt_trait_type, union_borrow_form,
+                       unwrap_readonly,
                        unwrap_ref_type, unwrap_send_sync)
 
 if TYPE_CHECKING:
@@ -28,6 +29,7 @@ if TYPE_CHECKING:
     from ..sema.elem_paths import ElemPath
     from ..sema.source_records import SourceRecord
     from .lower.context import FrameLocalClass, ValueOptKind
+    from .lower.predicates import OptSlotRow
     from .nodes import THIRTupleLayout
 
 
@@ -40,9 +42,9 @@ class TraitAbi(Enum):
     VAL_OR_REF = "val_or_ref_t"
     PARAM_VAL_OR_REF = "param_val_or_ref_t"
     VAL_OR_PTR = "val_or_ptr_t"
-    # An open `T | None` parameter's `opt_param_t`: a value Optional at a
+    # An open `T | None` parameter's `opt_val_or_ptr_t`: a value Optional at a
     # value-typed instantiation, a pointer at a reference one.
-    OPT_PARAM = "opt_param_t"
+    OPT_VAL_OR_PTR = "opt_val_or_ptr_t"
     # A generator's yield slot (`yield_slot_t`): the frame member it reads
     # is already the instantiation's `val_or_ref_t`, so it takes it bare.
     YIELD_SLOT = "yield_slot_t"
@@ -165,6 +167,9 @@ class BindingConstruct(Enum):
     STORAGE_TUPLE_CHAIN = "storage_tuple_chain"
     COMPREHENSION = "comprehension"
     TPARAM_CALL = "tparam_call"
+    # A generic `T | None` local in its trait form (`opt_val_or_ptr_t<T>`):
+    # a value Optional or a pointer, as the instantiation decides.
+    OPT_TRAIT = "opt_trait"
     # A local some binding binds to an open `T` result, held as a pointer
     # over a `storage_t<T>` slot: every binding of it -- the declaration, a
     # branch- or try-predeclared arm, a rebind -- goes through
@@ -338,6 +343,17 @@ class BindingRepr:
     # augmented or nonlocal rebind) may point at storage another binding
     # owns. Order-free: the planner reads every binding of the body.
     fresh_only: bool = False
+    # A generic `T | None` trait local's first declaration from a fresh
+    # value that takes storage of the declaration's own, and the row that
+    # constructs that storage (`opt_slot_row`; None: no row does, so the
+    # declaration is refused), as the pointer local's first declaration
+    # decides them; a pointer-form Optional local's records its row too.
+    fresh_decl: bool = False
+    fresh_decl_row: 'OptSlotRow | None' = None
+    # That row's storage takes the value only for a mutable local: a call
+    # handing back an `Own[T | None]` over an open `T`
+    # (`open_owned_optional_call`).
+    fresh_decl_mutable_only: bool = False
     # A rebound reference local held as a pointer over storage of its own
     # (the storage policy, `first_binding_storage`): a rebind re-points it.
     rebind_slot: bool = False
@@ -498,6 +514,15 @@ class BindingRepr:
         it is read, so it is the object, addressed as `&((*x))`; an
         `Own[P | None]` parameter may be empty (`nullable_storage`)."""
         return self.pointer and not self.optional_storage
+
+    @property
+    def trait_form(self) -> bool:
+        """Held in the generic `T | None` trait form: a trait local
+        (`OPT_TRAIT`) or a parameter its signature spells through the
+        trait. Its narrowed read is the payload, `(*p)`, at either form."""
+        return (self.construct is BindingConstruct.OPT_TRAIT
+                or (self.is_param
+                    and generic_opt_trait_type(self.type) is not None))
 
     @property
     def nullable_storage(self) -> bool:

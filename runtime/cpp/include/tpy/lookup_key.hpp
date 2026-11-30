@@ -47,11 +47,6 @@ inline constexpr bool is_std_tuple = false;
 template<typename... Ts>
 inline constexpr bool is_std_tuple<std::tuple<Ts...>> = true;
 
-template<typename X>
-inline constexpr bool is_std_optional = false;
-template<typename X>
-inline constexpr bool is_std_optional<std::optional<X>> = true;
-
 }  // namespace detail
 
 // The characters of a char array -- a string literal -- up to its first NUL
@@ -94,13 +89,13 @@ constexpr bool key_eq(const T& stored, const U& key) {
     // An Optional compares its payload by this same rule: std::optional's
     // own `==` would compare the payloads with the usual conversions. A
     // `std::nullopt` side is no payload and keeps std::optional's `==`.
-    if constexpr (detail::is_std_optional<T> && detail::is_std_optional<U>) {
+    if constexpr (::tpy::is_std_optional_v<T> && ::tpy::is_std_optional_v<U>) {
         return stored.has_value() == key.has_value()
                && (!stored.has_value() || key_eq(*stored, *key));
-    } else if constexpr (detail::is_std_optional<T>
+    } else if constexpr (::tpy::is_std_optional_v<T>
                          && !std::same_as<U, std::nullopt_t>) {
         return stored.has_value() && key_eq(*stored, key);
-    } else if constexpr (detail::is_std_optional<U>
+    } else if constexpr (::tpy::is_std_optional_v<U>
                          && !std::same_as<T, std::nullopt_t>) {
         return key.has_value() && key_eq(stored, *key);
     } else if constexpr (c_string_key<U>

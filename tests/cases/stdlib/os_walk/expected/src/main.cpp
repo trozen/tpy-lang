@@ -167,7 +167,7 @@ void walk_sorted(std::string_view root) {
                 }
             }
             ::tpy::list_set_slice(dirnames, ::tpy::BasicSlice{std::nullopt, std::nullopt}, std::move(kept));
-            std::vector<std::string> files = ::tpy::builtin_sorted<std::string>(filenames);
+            std::vector<std::string> files = ::tpy::builtin_sorted<::tpy::storage_t<std::string>>(filenames);
             std::string rel = std::string(::tpy::str_slice(dirpath, ::tpy::BasicSlice{::tpy::__len__(root), std::nullopt}));
             if ((::tpy::__len__(rel) == 0)) {
                 rel = ".";

@@ -2019,6 +2019,7 @@ class SemanticAnalyzer:
         if func.is_genexpr:
             self._hand_up_pending_types()
         self.deduction.resolve_all()
+        self.ctx.note_opt_trait_slots(func)
         if func.is_genexpr:
             self._register_genexpr_function(func, resolved_params)
 
@@ -2077,6 +2078,8 @@ class SemanticAnalyzer:
             func_info.representational_type_params = frozenset(self.ctx.func.current_representational_params)
             (func_info.own_copy_obligations,
              func_info.own_copy_forwards) = self.ctx.own_copy_drain(own_copy_mark)
+            func_info.opt_trait_slots = own_copy.opt_trait_slots(
+                func_info.own_copy_obligations)
             # Initial estimate until Phase 2 replaces it with the complete
             # transitive set; read as the callee's facts before then.
             func_info.mutated_params = direct | self._receiver_deferred_params(param_list)
@@ -2532,6 +2535,11 @@ class SemanticAnalyzer:
         holds is filed as BUGS.md#escaping-closure-pointer-local-capture;
         other binding kinds keep the owner verdict (BUGS.md entries)."""
         if raw_type.is_value_type():
+            return False
+        if generic_opt_trait_type(raw_type) is not None:
+            # A generic `T | None` local is the twin's value Optional at a
+            # value `T` and a pointer at a reference one -- the same copy
+            # a captured `T | None` parameter takes, owning nothing.
             return False
         if (name in self.ctx.func.current_reassigned_vars
                 or name in self.ctx.func.move_through_vars):
@@ -3417,6 +3425,7 @@ class SemanticAnalyzer:
                         )
 
             self.deduction.resolve_all()
+            self.ctx.note_opt_trait_slots(method)
 
             if method.is_generator or method.is_async:
                 self._collect_generator_locals(method, local_ns, exclude_self=True)
@@ -3458,6 +3467,8 @@ class SemanticAnalyzer:
                     method_fi.representational_type_params = frozenset(self.ctx.func.current_representational_params)
                     (method_fi.own_copy_obligations,
                      method_fi.own_copy_forwards) = self.ctx.own_copy_drain(own_copy_mark)
+                    method_fi.opt_trait_slots = own_copy.opt_trait_slots(
+                        method_fi.own_copy_obligations)
                     # Structural mutation facts (append/insert/clear/del/etc.)
                     direct_struct = slot_written | frozenset(
                         i for i, pname in enumerate(param_list)

@@ -165,7 +165,7 @@ concept __DynChild_Concept__ = requires(::tpy::storage_t<T>& t) {
 };
 
 template<typename T>
-struct DynChild : DynSource<T> {
+struct DynChild : DynSource<::tpy::class_arg_t<T>> {
     virtual ~DynChild() = default;
 };
 

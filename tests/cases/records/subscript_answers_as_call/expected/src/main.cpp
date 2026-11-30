@@ -1411,7 +1411,7 @@ void selection() {
     ::tpy::ordered_map<std::string, int32_t> td = ::tpy::ordered_map<std::string, int32_t>({{a.tag, 0}});
     {
         auto&& __tmp_3 = std::array<V, 2>{std::move(b), a};
-        auto&& __tmp_4 = ::tpy::builtin_sorted<V>(__tmp_3);
+        auto&& __tmp_4 = ::tpy::builtin_sorted<::tpy::storage_t<V>>(__tmp_3);
         ::tpy::__setitem__(td, ::tpy::__getitem__(__tmp_4, 0).tag, ::tpy::add_check<int32_t>(::tpy::__getitem__(td, ::tpy::__getitem__(__tmp_4, 0).tag), 1));
     }
     std::cout << "dunder_builtin:" << " " << ::tpy::__getitem__(td, a.tag) << " " << ::tpy::ListPrinter((*LOG)) << "\n" << ::tpy::check_signals;

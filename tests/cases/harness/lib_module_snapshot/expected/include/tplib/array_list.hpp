@@ -40,7 +40,7 @@ struct ArrayList {
     auto end() const { return this->__span__().end(); }
 
     // def __copy__(self) -> Own[ArrayList[T, N]]:
-    ArrayList<T, N> __copy__() const;
+    ArrayList<::tpy::class_arg_t<T>, N> __copy__() const;
 
     // def append(self, value: Own[T]) -> None:
     void append(::tpy::own_param_t<T> value);
@@ -100,14 +100,14 @@ struct ArrayList {
     // @dispatch
     // @auto_readonly
     // def __getitem__(self, index: basic_slice) -> Span[auto_readonly[T]]:
-    std::span<::tpy::storage_t<T>> __getitem____basic_slice(::tpy::BasicSlice index);
-    std::span<::tpy::storage_t<T>> __getitem__(::tpy::BasicSlice index);
+    std::span<::tpy::unowned_t<T>> __getitem____basic_slice(::tpy::BasicSlice index);
+    std::span<::tpy::unowned_t<T>> __getitem__(::tpy::BasicSlice index);
 
     // @dispatch
     // @auto_readonly
     // def __getitem__(self, index: basic_slice) -> Span[auto_readonly[T]]:
-    std::span<const ::tpy::storage_t<T>> __getitem____basic_slice(::tpy::BasicSlice index) const;
-    std::span<const ::tpy::storage_t<T>> __getitem__(::tpy::BasicSlice index) const;
+    std::span<const ::tpy::unowned_t<T>> __getitem____basic_slice(::tpy::BasicSlice index) const;
+    std::span<const ::tpy::unowned_t<T>> __getitem__(::tpy::BasicSlice index) const;
 
     // def __setitem__(self, index: int32, value: Own[T]) -> None:
     void __setitem__(int32_t index, ::tpy::own_param_t<T> value);
@@ -120,24 +120,24 @@ struct ArrayList {
       requires ::tpystd::tpy::Equatable<T>;
 
     // def __eq__[T: Equatable](self, other: ArrayList[T, N]) -> bool:
-    bool __eq__(const ArrayList<T, N>& other) const
+    bool __eq__(const ArrayList<::tpy::class_arg_t<T>, N>& other) const
       requires ::tpystd::tpy::Equatable<T>;
 
     // @auto_readonly
     // def __span__(self) -> Span[auto_readonly[T]]:
-    std::span<::tpy::storage_t<T>> __span__();
+    std::span<::tpy::unowned_t<T>> __span__();
 
     // @auto_readonly
     // def __span__(self) -> Span[auto_readonly[T]]:
-    std::span<const ::tpy::storage_t<T>> __span__() const;
+    std::span<const ::tpy::unowned_t<T>> __span__() const;
 
     // @auto_readonly
     // def __iter__(self) -> SpanIter[auto_readonly[T]]:
-    ::tpy::SpanIter<::tpy::storage_t<T>> __iter__();
+    ::tpy::SpanIter<::tpy::unowned_t<T>> __iter__();
 
     // @auto_readonly
     // def __iter__(self) -> SpanIter[auto_readonly[T]]:
-    ::tpy::SpanIter<const ::tpy::storage_t<T>> __iter__() const;
+    ::tpy::SpanIter<const ::tpy::unowned_t<T>> __iter__() const;
 
     // def extend(self, items: Spannable[T] | Iterable[Own[T]]) -> None:
     template<typename T_items>
@@ -157,11 +157,11 @@ struct ArrayList {
 
     ::tpy::val_or_ref_t<T> operator[](int32_t index);
 
-    std::span<const ::tpy::storage_t<T>> operator[](::tpy::BasicSlice index) const;
+    std::span<const ::tpy::unowned_t<T>> operator[](::tpy::BasicSlice index) const;
 
-    std::span<::tpy::storage_t<T>> operator[](::tpy::BasicSlice index);
+    std::span<::tpy::unowned_t<T>> operator[](::tpy::BasicSlice index);
 
-    friend decltype(auto) operator==(const ArrayList& lhs, const ArrayList<T, N>& other) {
+    friend decltype(auto) operator==(const ArrayList& lhs, const ArrayList<::tpy::class_arg_t<T>, N>& other) {
         return lhs.__eq__(other);
     }
 
@@ -236,8 +236,8 @@ inline ArrayList<T, N>::~ArrayList() {
 //         result.append(copy(self._storage.load(ui)))
 //     return result
 template<typename T, std::size_t N>
-inline ArrayList<T, N> ArrayList<T, N>::__copy__() const {
-    ArrayList<T, N> result = ArrayList<T, N>();
+inline ArrayList<::tpy::class_arg_t<T>, N> ArrayList<T, N>::__copy__() const {
+    ArrayList<::tpy::class_arg_t<T>, N> result = ArrayList<::tpy::class_arg_t<T>, N>();
     uint32_t __stop_0 = this->_size;
     for (uint32_t ui = 0; ui < __stop_0; ++ui) {
         result.append(::tpy::storage_t<T>(this->_storage.load(ui)));
@@ -261,7 +261,7 @@ inline void ArrayList<T, N>::append(::tpy::own_param_t<T> value) {
 template<typename T, std::size_t N>
 inline void ArrayList<T, N>::append_default()
   requires ::tpy::Default<T> {
-    this->append(::tpy::storage_t<T>{});
+    this->append(::tpy::storage_t<::tpy::unowned_t<T>>{});
 }
 
 // def pop(self, index: int32 | None = None) -> Own[T]:
@@ -480,12 +480,12 @@ inline ::tpy::val_or_cref_t<T> ArrayList<T, N>::__getitem__(int32_t index) const
 // def __getitem__(self, index: basic_slice) -> Span[auto_readonly[T]]:
 //     return self.__span__()[index]
 template<typename T, std::size_t N>
-inline std::span<::tpy::storage_t<T>> ArrayList<T, N>::__getitem____basic_slice(::tpy::BasicSlice index) {
+inline std::span<::tpy::unowned_t<T>> ArrayList<T, N>::__getitem____basic_slice(::tpy::BasicSlice index) {
     return ::tpy::list_slice(this->__span__(), index);
 }
 
 template<typename T, std::size_t N>
-inline std::span<::tpy::storage_t<T>> ArrayList<T, N>::__getitem__(::tpy::BasicSlice index) {
+inline std::span<::tpy::unowned_t<T>> ArrayList<T, N>::__getitem__(::tpy::BasicSlice index) {
     return this->__getitem____basic_slice(index);
 }
 
@@ -494,12 +494,12 @@ inline std::span<::tpy::storage_t<T>> ArrayList<T, N>::__getitem__(::tpy::BasicS
 // def __getitem__(self, index: basic_slice) -> Span[auto_readonly[T]]:
 //     return self.__span__()[index]
 template<typename T, std::size_t N>
-inline std::span<const ::tpy::storage_t<T>> ArrayList<T, N>::__getitem____basic_slice(::tpy::BasicSlice index) const {
+inline std::span<const ::tpy::unowned_t<T>> ArrayList<T, N>::__getitem____basic_slice(::tpy::BasicSlice index) const {
     return ::tpy::list_slice(this->__span__(), index);
 }
 
 template<typename T, std::size_t N>
-inline std::span<const ::tpy::storage_t<T>> ArrayList<T, N>::__getitem__(::tpy::BasicSlice index) const {
+inline std::span<const ::tpy::unowned_t<T>> ArrayList<T, N>::__getitem__(::tpy::BasicSlice index) const {
     return this->__getitem____basic_slice(index);
 }
 
@@ -556,7 +556,7 @@ inline bool ArrayList<T, N>::__contains__(::tpy::param_val_or_cref_t<T> value) c
 //             return False
 //     return True
 template<typename T, std::size_t N>
-inline bool ArrayList<T, N>::__eq__(const ArrayList<T, N>& other) const
+inline bool ArrayList<T, N>::__eq__(const ArrayList<::tpy::class_arg_t<T>, N>& other) const
   requires ::tpystd::tpy::Equatable<T> {
     if ((this->_size != other._size)) {
         return false;
@@ -574,7 +574,7 @@ inline bool ArrayList<T, N>::__eq__(const ArrayList<T, N>& other) const
 // def __span__(self) -> Span[auto_readonly[T]]:
 //     return self._storage.ptr().span(int32.wrap(self._size))
 template<typename T, std::size_t N>
-inline std::span<::tpy::storage_t<T>> ArrayList<T, N>::__span__() {
+inline std::span<::tpy::unowned_t<T>> ArrayList<T, N>::__span__() {
     return std::span(this->_storage.ptr(), static_cast<size_t>(static_cast<int32_t>(this->_size)));
 }
 
@@ -582,7 +582,7 @@ inline std::span<::tpy::storage_t<T>> ArrayList<T, N>::__span__() {
 // def __span__(self) -> Span[auto_readonly[T]]:
 //     return self._storage.ptr().span(int32.wrap(self._size))
 template<typename T, std::size_t N>
-inline std::span<const ::tpy::storage_t<T>> ArrayList<T, N>::__span__() const {
+inline std::span<const ::tpy::unowned_t<T>> ArrayList<T, N>::__span__() const {
     return std::span(this->_storage.ptr(), static_cast<size_t>(static_cast<int32_t>(this->_size)));
 }
 
@@ -590,16 +590,16 @@ inline std::span<const ::tpy::storage_t<T>> ArrayList<T, N>::__span__() const {
 // def __iter__(self) -> SpanIter[auto_readonly[T]]:
 //     return SpanIter(self.__span__())
 template<typename T, std::size_t N>
-inline ::tpy::SpanIter<::tpy::storage_t<T>> ArrayList<T, N>::__iter__() {
-    return ::tpy::SpanIter<::tpy::storage_t<T>>(this->__span__());
+inline ::tpy::SpanIter<::tpy::unowned_t<T>> ArrayList<T, N>::__iter__() {
+    return ::tpy::SpanIter<::tpy::unowned_t<T>>(this->__span__());
 }
 
 // @auto_readonly
 // def __iter__(self) -> SpanIter[auto_readonly[T]]:
 //     return SpanIter(self.__span__())
 template<typename T, std::size_t N>
-inline ::tpy::SpanIter<const ::tpy::storage_t<T>> ArrayList<T, N>::__iter__() const {
-    return ::tpy::SpanIter<const ::tpy::storage_t<T>>(this->__span__());
+inline ::tpy::SpanIter<const ::tpy::unowned_t<T>> ArrayList<T, N>::__iter__() const {
+    return ::tpy::SpanIter<const ::tpy::unowned_t<T>>(this->__span__());
 }
 
 // def extend(self, items: Spannable[T] | Iterable[Own[T]]) -> None:
@@ -618,7 +618,7 @@ template<typename T_items>
   requires (::tpystd::typing::Iterable<T_items, ::tpy::storage_t<T>> || ::tpystd::tpy::Spannable<T_items, T>)
 inline void ArrayList<T, N>::extend(T_items&& items) {
     if constexpr (::tpystd::tpy::Spannable<std::remove_cvref_t<T_items>, T>) {
-        std::span<const ::tpy::storage_t<T>> items_span = ::tpy::as_span(items);
+        std::span<const ::tpy::unowned_t<T>> items_span = ::tpy::as_span(items);
         uint32_t u_size = static_cast<uint32_t>(::tpy::__len__(items_span));
         if (!(((::tpy::add_check<uint32_t>(this->_size, u_size)) <= this->_storage.capacity()))) ::tpy::raise_assertion_error();
         this->_storage.init_from_span(this->_size, items_span);
@@ -694,12 +694,12 @@ inline ::tpy::val_or_ref_t<T> ArrayList<T, N>::operator[](int32_t index) {
 }
 
 template<typename T, std::size_t N>
-inline std::span<const ::tpy::storage_t<T>> ArrayList<T, N>::operator[](::tpy::BasicSlice index) const {
+inline std::span<const ::tpy::unowned_t<T>> ArrayList<T, N>::operator[](::tpy::BasicSlice index) const {
     return __getitem__(index);
 }
 
 template<typename T, std::size_t N>
-inline std::span<::tpy::storage_t<T>> ArrayList<T, N>::operator[](::tpy::BasicSlice index) {
+inline std::span<::tpy::unowned_t<T>> ArrayList<T, N>::operator[](::tpy::BasicSlice index) {
     return __getitem__(index);
 }
 

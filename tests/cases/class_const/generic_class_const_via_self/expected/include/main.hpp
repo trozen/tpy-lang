@@ -45,7 +45,7 @@ inline Bounded<T>::Bounded() {
 //     return n >= self.LIMIT
 template<typename T>
 inline bool Bounded<T>::at_limit(int32_t n) const {
-    return (n >= Bounded<T>::LIMIT);
+    return (n >= Bounded<::tpy::class_arg_t<T>>::LIMIT);
 }
 
 void __tpy_init();

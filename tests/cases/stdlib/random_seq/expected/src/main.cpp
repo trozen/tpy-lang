@@ -4,6 +4,12 @@
 namespace tpyapp::main {
 
 
+// def pick_ro(cs: list[readonly[C]]) -> int32:
+//     return random.choice(cs).n
+int32_t pick_ro(std::vector<C>& cs) {
+    return ::tpystd::random::choice<const C>(cs).n;
+}
+
 // def main() -> None:
 //     # --- choice: byte-identical to CPython on the same seed.
 //     random.seed(int32(42))
@@ -22,6 +28,15 @@ namespace tpyapp::main {
 //     while i < 6:
 //         print(random.choice(words))
 //         i += 1
+//
+//     # choice over a class list returns the element itself: a write
+//     # through the result shows in the list, as in CPython.
+//     random.seed(int32(5))
+//     cs = [C(1), C(2), C(3)]
+//     c = random.choice(cs)
+//     c.n += 100
+//     print("choice_class:", cs[0].n + cs[1].n + cs[2].n, c.n > 100)
+//     print("choice_readonly:", pick_ro(cs) > 0)
 //
 //     # --- shuffle: in-place permutation, byte-identical to CPython.
 //     random.seed(int32(99))
@@ -120,6 +135,12 @@ void main() {
         std::cout << ::tpystd::random::choice<std::string>(words) << "\n" << ::tpy::check_signals;
         i = ::tpy::add_check<int32_t>(i, 1);
     }
+    ::tpystd::random::seed__int32(5);
+    std::vector<C> cs = {C(1), C(2), C(3)};
+    C& c = ::tpystd::random::choice<C>(cs);
+    c.n = ::tpy::add_check<int32_t>(c.n, 100);
+    std::cout << "choice_class:" << " " << (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(::tpy::__getitem__(cs, 0).n, ::tpy::__getitem__(cs, 1).n)), ::tpy::__getitem__(cs, 2).n)) << " " << ::tpy::print_bool((c.n > 100)) << "\n" << ::tpy::check_signals;
+    std::cout << "choice_readonly:" << " " << ::tpy::print_bool((::tpyapp::main::pick_ro(cs) > 0)) << "\n" << ::tpy::check_signals;
     ::tpystd::random::seed__int32(99);
     std::vector<int32_t> deck = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
     ::tpystd::random::shuffle<int32_t>(deck);

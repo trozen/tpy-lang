@@ -356,7 +356,7 @@ void set_dict_facts(std::optional<int32_t> v, const std::vector<int32_t>& xs, co
             }
             std::move(__result);
         });
-        std::cout << "set_dict_facts" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(std::move(s))) << " " << ::tpy::DictPrinter(d) << " " << (::tpy::add_check<int32_t>(xs[static_cast<std::size_t>(i)], (*v))) << "\n" << ::tpy::check_signals;
+        std::cout << "set_dict_facts" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(std::move(s))) << " " << ::tpy::DictPrinter(d) << " " << (::tpy::add_check<int32_t>(xs[static_cast<std::size_t>(i)], (*v))) << "\n" << ::tpy::check_signals;
     }
 }
 

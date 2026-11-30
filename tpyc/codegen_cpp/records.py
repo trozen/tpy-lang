@@ -852,7 +852,6 @@ class RecordGenerator:
             cc_fld.default_expr, cc_fld.type, self.ctx.analyzer,
             const_scope=const_scope,
             render_type=self.types.type_to_cpp,
-            render_type_stored=self.types.type_to_cpp_stored,
             render_resolve=self.types.resolve_type)
         if init is None:
             reject_attempt("class_const",

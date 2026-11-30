@@ -27,9 +27,9 @@ struct Pair {
     explicit Pair(::tpy::param_val_or_cref_t<T> first = T{}, ::tpy::param_val_or_cref_t<T> second = T{});
 
     // def __eq__(self, other: Pair[T]) -> bool:
-    bool __eq__(const Pair<T>& other) const;
+    bool __eq__(const Pair<::tpy::class_arg_t<T>>& other) const;
 
-    friend decltype(auto) operator==(const Pair& lhs, const Pair<T>& other) {
+    friend decltype(auto) operator==(const Pair& lhs, const Pair<::tpy::class_arg_t<T>>& other) {
         return lhs.__eq__(other);
     }
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
@@ -91,7 +91,7 @@ inline Pair<T>::Pair(::tpy::param_val_or_cref_t<T> first, ::tpy::param_val_or_cr
 // def __eq__(self, other: Pair[T]) -> bool:
 //     return self.first == other.first and self.second == other.second
 template<typename T>
-inline bool Pair<T>::__eq__(const Pair<T>& other) const {
+inline bool Pair<T>::__eq__(const Pair<::tpy::class_arg_t<T>>& other) const {
     return (::tpy::eq(this->first, other.first) && ::tpy::eq(this->second, other.second));
 }
 

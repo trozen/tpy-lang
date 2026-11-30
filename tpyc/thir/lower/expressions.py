@@ -7,7 +7,7 @@ only from the node arm being lowered.
 from __future__ import annotations
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import ExitStack, contextmanager
-from typing import NamedTuple, NoReturn, TypeVar
+from typing import TYPE_CHECKING, NamedTuple, NoReturn, TypeVar
 from dataclasses import MISSING, field, fields as dataclass_fields, replace
 from enum import Enum, auto
 from .callables import (CallSignature, callable_signature, call_signature,
@@ -73,13 +73,14 @@ from ...parse.nodes import (
     TpyVarargPack,
 )
 from ...emitted_members import frame_struct_is_template
-from ...typesys import ANY, binds_runtime_symbol, indirection_referent_readonly, is_readonly_result_type, pointer_repr_optional, union_borrow_form, union_storage_cpp, repr_shape, ResolvedBinop
+from ...typesys import ANY, binds_runtime_symbol, generic_opt_trait_type, open_type_param, indirection_referent_readonly, is_readonly_result_type, pointer_repr_optional, union_borrow_form, union_storage_cpp, repr_shape, ResolvedBinop, without_readonly
 from ...typesys import (
     drop_own_marker, dyn_protocol_borrow_result, make_readonly,
     param_takes_ownership, template_args_cpp)
 from ...modules.type_resolution import owning_element_slot, traverses_owning
 from ...typesys import (
     ConcreteFrameType,
+    NoneType,
     AliasRef,
     RecursiveAliasInstanceType,
     AnyType,
@@ -129,7 +130,6 @@ from ...typesys import (
     unwrap_readonly,
     unwrap_ref_type,
     unwrap_send_sync,
-    property_getter_returns_storage_ref,
 )
 from ...type_def_registry import (ParamPassing, get_type_def,
     enum_info_of,
@@ -158,7 +158,7 @@ from ...type_def_registry import (ParamPassing, get_type_def,
 )
 from ...codegen_cpp import emit_prims
 from ...codegen_cpp.types import resolve_pending_container, resolve_tuple_pending
-from ...codegen_cpp.frame_names import frame_struct_qualname
+from ...codegen_cpp.frame_names import frame_struct_qualname, frame_targs_cpp
 from ...resumable_shape import ResumableShape
 from ...modules.defs import BINOP_TO_METHOD
 from ...modules.type_resolution import (
@@ -199,7 +199,7 @@ from ...coercions import (wrap_into_any, CoercionContext, coercion_rule,
                           context_free_wrap_template, resolve_coercion)
 from ...compilation_context import get_current_compiler
 from ...value_category import (
-    protocol_binding,
+    storage_ref_getter, storage_ref_getter_read, protocol_binding,
     CONTAINER_LITERAL_NODES, frame_param_lends, place_dies,
     returns_open_type_param,
     property_access_returns_cpp_ref,
@@ -224,7 +224,7 @@ from ...sema.call_lends import (Retention, TempLend, callee_retains_arg,
                                 fresh_operand_roots)
 from ...sema.own_copy import contains_reference_type
 from ...typesys import (TypeParamKind, contains_type_kind_param,
-                        type_arg_cpp)
+                        type_arg_cpp, ArgPos)
 from ...sema.local_deduction import (view_slot_source_is_temporary,
                                      view_source_is_temporary)
 from ...sema.storage_walk import (Leaf, LeafKind, leaf_is_temporary, leaves,
@@ -527,7 +527,7 @@ from .predicates import (
     _storage_optional_return_wide,
     _optional_ptr_borrow_name,
     _ptr_value_none_name,
-    generic_opt_trait_name,
+    generic_opt_trait_operand,
     _optional_checked_field,
     _optional_checked_field_over_call_ok,
     _optional_checked_recv_call,
@@ -595,7 +595,7 @@ from .predicates import (
     _tuple_subscript_container_elem_read,
     _tuple_subscript_value_read,
     _subscript_recv_tuple,
-    _tparam_value,
+    _tparam_value, _opt_trait_result,
     _opt_view_arg_shim,
     _none_value_opt_arg,
     _callable_value,
@@ -664,8 +664,8 @@ from .predicates import (
 )
 from .convert import (converted, copied_union, land_paths, land_value,
                       layout_tuple, lend_held_union, local_slot,
-                      param_tuple_slot, store_slot)
-from .context import (ParamSlotClass, Slot, SlotHolds, at_boundary,
+                      param_tuple_slot, return_moves, store_slot, trait_none)
+from .context import (ParamSlotClass, Slot, SlotHolds, TraitArg, at_boundary,
                       deduced_slot,
                       param_slot, param_slot_class)
 from .context import (FrameLocalClass, _call_arg_forms,
@@ -689,6 +689,9 @@ from .convert import (Effect, Refuse, StorageRequest, _existing_object, _lendabl
                       open_param_convert, open_trait_lift,
                       is_open_t_binding,
                       convert, held_object_type, landing, spelled)
+
+if TYPE_CHECKING:
+    from ...sema.analyzer import SemanticAnalyzer
 
 
 # The coercion tag of a literal pinned at its overload's slot
@@ -1024,6 +1027,10 @@ def _call_use_supported(e: TpyCall, lc: '_LowerCtx',
               # `copy(self.value)` -- Own[T] unwraps to T): renders by name,
               # the composing position gates its own family.
               or _tparam_value(ret)
+              # A generic `T | None` result (`opt_val_or_ptr_t<T>`): the
+              # instantiation's own Optional form, landing bare as the open-T
+              # result does.
+              or _opt_trait_result(ret)
               # A structural-protocol result (`iter(s)` -> Iterator[T]):
               # the native helper's render carries the concrete C++ type;
               # the decl slot spells `auto`.
@@ -1848,7 +1855,9 @@ def _lower_method_arg(call: MethodCallFacts, a: TpyExpr,
                       proto_recv: bool, stub_recv: bool,
                       raw_method_fi: 'FunctionInfo | None',
                       keep: 'Retention | None',
-                      signature: 'CallSignature | None') -> THIRExpr:
+                      signature: 'CallSignature | None',
+                      targs: 'CallTargs | None' = None
+                      ) -> THIRExpr:
     """Argument `index` of method call `call` against its param slot: the one
     per-argument body every method-shaped argument takes -- an explicit
     call's, an in-place `op=` operand's (`c.__iadd__(v)`), a record
@@ -1890,7 +1899,8 @@ def _lower_method_arg(call: MethodCallFacts, a: TpyExpr,
                                else None),
                            reason="expr.method_call",
                            family_note=("method.protocol.arg_shape"
-                                        if proto_recv else "method.arg_shape"))
+                                        if proto_recv else "method.arg_shape"),
+                           targs=targs)
     if routed is not None:
         return routed
     _require_method_call_arg(
@@ -2032,7 +2042,8 @@ def _lower_marker_method_arg(
         e: TpyMethodCall, a: TpyExpr, ptype: 'TpyType | None', index: int,
         lc: '_LowerCtx', declared: dict[str, TpyType], *,
         kind: 'tuple[str, str]', temp_args: bool,
-        signature: 'CallSignature | None') -> THIRExpr:
+        signature: 'CallSignature | None',
+        targs: 'CallTargs | None' = None) -> THIRExpr:
     """One argument of a receiver-less marker call (module-qualified,
     static, classmethod, super, unbound base) or of a deref-chain method
     call, lowered as a free call's argument of `kind`: the callers pass the
@@ -2061,7 +2072,7 @@ def _lower_marker_method_arg(
     # one render per slot shape, whichever way the callee was spelled. The
     # callee's const-borrow verdict picks the const-pointee union lift.
     return _lower_free_call_arg(
-        e, a, ptype, kind, lc, declared, temp_args=temp_args,
+        e, a, ptype, kind, lc, declared, temp_args=temp_args, targs=targs,
         readonly_target=param_const(e.resolved_function_info, index),
         arg_index=index, signature=signature)
 
@@ -3545,7 +3556,7 @@ def _lower_identity(e: TpyBinOp, lc: '_LowerCtx',
         # The property and temporary guards below decide what the POINTER
         # row of `convert` should decide for every pointer slot (TODO.md
         # "pointer row owns its outlives checks").
-        if is_property_getter_read(operand) and isinstance(
+        if storage_ref_getter_read(operand) and isinstance(
                 repr_shape(lc.analyzer.get_expr_type(operand)), OptionalType):
             # The getter hands back the field's storage optional by
             # reference, which the pointer conversion passes through
@@ -4605,7 +4616,7 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
                 negate=e.op == "is not",
                 value_repr=not elem.reads_raw_pointer,
                 form=Form.VALUE, loc=loc)
-        if generic_opt_trait_name(operand, declared):
+        if generic_opt_trait_operand(operand, lc):
             # A generic `T | None` slot: the runtime's form-neutral reader,
             # since the template cannot know whether the slot is an optional
             # or a pointer at this instantiation.
@@ -4624,7 +4635,7 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
         # optional the getter returns BY REFERENCE, whatever the repr -- the
         # storage-ref return convention, which the plain-method twin does
         # not have; it shares the FIELD render for that reason.
-        prop_subject = is_property_getter_read(operand)
+        prop_subject = storage_ref_getter_read(operand)
         is_field = isinstance(operand, TpyFieldAccess) or prop_subject
         # A raw `Ptr[T]` field (storage `T*`) None-tests via `== nullptr`, not
         # the Optional field's `.has_value()`.
@@ -5361,6 +5372,11 @@ def _name_read_deref(name: str, binding_type: 'TpyType | None',
                                           detail=True)
                 return True
     rec = lc.binding(name)
+    if (rec.trait_form and not whole_optional
+            and not analyzed_optional):
+        # A generic `T | None` local's or parameter's narrowed read is its
+        # payload, `(*p)` at either form.
+        return True
     if (rec.nullable_storage and not whole_optional
             and not analyzed_optional
             and not (rec.pointer and use.receiver)):
@@ -5691,7 +5707,7 @@ def _method_fi_reject_detail(e: TpyMethodCall, fi, use: _ExprUse) -> str:
     """
     if fi is None or not fi.is_property_getter:
         return "method.fi_kind"
-    if not property_getter_returns_storage_ref(fi.return_type):
+    if not storage_ref_getter(fi):
         # Refused for a reason every method shares (a generator return, an
         # arity mismatch): the generic tag is the honest one.
         return "method.fi_kind"
@@ -5927,7 +5943,9 @@ def named_type_of(e: TpyExpr, lc: '_LowerCtx',
     FIELD read names, before flow narrowing -- a binding's type, a field's
     declaration (a sema-narrowed Optional member's whole Optional). Asked
     before the source is lowered and by the stamp, so both read one
-    answer."""
+    answer. A rebinding walrus names the binding its statement wrote, as
+    for `binding_of`."""
+    e = as_name_read(e)
     if isinstance(e, TpyName):
         b = binding_of(e, lc, declared)
         return b.type if b is not None else None
@@ -6095,9 +6113,7 @@ def _held_from_facts(e: 'TpyExpr | None', node: THIRExpr, lc: '_LowerCtx',
             # A view a call hands back views storage, as a view-typed slice
             # does.
             return Held.BORROWED
-        if (is_property_getter_read(e)
-                and property_getter_returns_storage_ref(
-                    e.resolved_function_info.return_type)):
+        if storage_ref_getter_read(e):
             # A getter's pointer-repr result is its field's own storage,
             # handed back by reference (`std::optional<T>&`).
             return Held.STORAGE
@@ -6581,9 +6597,11 @@ def _prvalue(e: 'TpyExpr | None', node: THIRExpr, lc: '_LowerCtx') -> bool:
         # verdict is the hedged contract, not the C++ return).
         if e.result_form not in (ResultForm.NOT_DECLARED, ResultForm.VALUE):
             return False
-        return (not is_property_getter_read(e)
-                and not call_returns_cpp_ref(lc.analyzer,
-                                             e.resolved_function_info))
+        # A getter read is its method call: a value unless its convention
+        # hands back a reference.
+        if is_property_getter_read(e):
+            return not property_access_returns_cpp_ref(lc.analyzer, e)
+        return not call_returns_cpp_ref(lc.analyzer, e.resolved_function_info)
     return False
 
 
@@ -6918,7 +6936,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 cpp = escape_cpp_name(variant or e.name)
             if e.function_ref_type_args:
                 cpp += "<" + ", ".join(
-                    type_arg_cpp(unwrap_ref_type(t), lc.render_type)
+                    type_arg_cpp(unwrap_ref_type(t), ArgPos.FUNCTION, lc.render_type)
                     for t in e.function_ref_type_args) + ">"
                 _witness("name.func_ref_targs")
             _witness("name.func_ref")
@@ -8913,6 +8931,12 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
         # for the predecls), a different render model -- only the
         # value-scalar tail below stays available there.
         resumable = lc.func.is_generator or lc.func.is_async
+        if (lc.binding(e.target).construct is BindingConstruct.OPT_TRAIT
+                and isinstance(vtu, NoneType)):
+            # The walrus reads back the generic local's form, which a
+            # consumer instantiated at the None it was given does not take.
+            note_detail("reseat.pointee_type")
+            raise ThirUnsupported("expr.walrus")
         if e.target in lc.frame_local_types:
             # A RESUMABLE frame local (the map is empty for sync bodies):
             # the target is a struct FIELD, so every rung
@@ -9355,7 +9379,8 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                               bind=use.result is _ExprResultUse.BORROW_BIND,
                               elem_storage=elem_storage,
                               prvalue_ok=_select_prvalue_ok(e, use, analyzer),
-                              slot_ok=_select_slot_ok(use, lc))
+                              slot_ok=_select_slot_ok(use, lc),
+                              dest=use.dest)
     if isinstance(e, TpyCall):
         if not isinstance(e.func, TpyName):
             return _lower_computed_call(e, e.func, rtype, lc, declared, use)
@@ -10456,7 +10481,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 _witness("call.template_free")
             elif k is not None and k[0] == "generic":
                 # A plain TPy generic callee: explicit template args
-                # (type_to_cpp_stored per inferred arg) over the plain /
+                # (`type_arg_cpp` per inferred arg) over the plain /
                 # imported spelling; args resolve against the ROOT stub's
                 # params with the inferred substitution, a temporary arg
                 # into a TypeParamRef ref-slot hoisting the resolved-typed
@@ -11453,12 +11478,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
         # The inferred-type-args + needs_optional_runtime_check combination is
         # already rejected upstream (the deref-over-type-args guard), so both
         # are never set together here.
-        method_targs = None
-        if (e.inferred_type_args and not e.user_module_call
-                and not e.is_static_call):
-            method_targs = tuple(
-                type_arg_cpp(unwrap_ref_type(t), lc.render_type)
-                for t in e.inferred_type_args)
+        method_targs = _method_targs_cpp(e, lc)
         member = member_receiver(e, lc, declared, temp_args=temp_args,
                                  base_recv=base_recv)
         recv_lowered = member.recv
@@ -11495,7 +11515,8 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 raw_method_fi=raw_method_fi,
                 keep=arg_retention(fi, i, None, analyzer, a,
                                    recv=call_facts.recv),
-                signature=signature)
+                signature=signature,
+                targs=call_targs(fi, e.inferred_type_args, method_targs))
             for i, a in enumerate(e.args)))
         if (fi.native_cpp_return_type is not None
                 and fi.return_type is not None
@@ -11945,7 +11966,7 @@ def _open_result_walrus(e: 'TpyNamedExpr', vtu: TpyType, wrec, lc: '_LowerCtx',
     walrus = THIRWalrus(
         result_type=vtu, name=e.target, cpp_name=escape_cpp_name(e.target),
         value=write.value, write=write,
-        cpp_type=lc.render_type(open_t) + "*",
+        cpp_type=type_arg_cpp(open_t, ArgPos.BORROW, lc.render_type) + "*",
         init="nullptr", tail="deref", loc=loc, binding=wrec)
     lc.storage_slots.stamp(write, e)
     return walrus
@@ -12129,6 +12150,19 @@ def _lower_frame_walrus(e: 'TpyNamedExpr', vtu: TpyType, lc: '_LowerCtx',
                           value=value, reseat_slot=fld,
                           rebuild=frame_object_slot(vtu), tail="deref",
                           loc=loc)
+    if lc.binding(e.target).construct is BindingConstruct.OPT_TRAIT:
+        # A generic `T | None` frame local: the frame declaration's
+        # conversion into its form.
+        from .statements import (  # cycle: it imports us
+            frame_opt_trait_value)
+        rec = lc.binding(e.target)
+        value = frame_opt_trait_value(
+            BindingSource(e.target, e.value, loc, site=e), e.value,
+            rec.type, rec.frame_const, lc, declared, loc)
+        declared[e.target] = vtu
+        _witness("expr.walrus_frame_opt_trait")
+        return THIRWalrus(result_type=vtu, name=e.target, cpp_name=cpp_name,
+                          value=value, loc=loc)
     if not lc.plain_frame_field(e.target):
         # Every family whose write render is NOT the plain member assign
         # (erased @dynamic handles, pointer-form loop vars, unpack alias
@@ -14485,7 +14519,7 @@ def _compose_static_targs(cpp_class: str, record_info, cpp_method: str,
     targs = (tuple(
         repr_cpp[method_names[j]]
         if j < len(method_names) and method_names[j] in repr_cpp
-        else type_arg_cpp(unwrap_ref_type(t), lc.render_type)
+        else type_arg_cpp(unwrap_ref_type(t), ArgPos.FUNCTION, lc.render_type)
         for j, t in enumerate(method_args)) or None)
     return (f"{cpp_class}::{template_kw}{cpp_method}", targs)
 
@@ -14814,7 +14848,7 @@ def _lower_generic_plain_call(e, callee_cpp, lc: '_LowerCtx',
                               temp_args: bool, form, loc) -> THIRCall:
     """Lower a plain TPy generic free call (`pick(1, 2)` ->
     `pick<int32_t>(__tmp_1, __tmp_2)`): explicit template args spelled
-    type_to_cpp_stored per inferred arg, args
+    as every call family spells them (`type_arg_cpp`), args
     against the ROOT stub's substituted param slots. A temporary arg into a
     TypeParamRef slot (`param_val_or_ref_t<T>` in C++ -- an lvalue-ref
     binding) hoists a named temp: `<resolved.to_cpp()> __tmp_N =
@@ -14829,6 +14863,10 @@ def _lower_generic_plain_call(e, callee_cpp, lc: '_LowerCtx',
         # parameter to instantiate: the callee renders none.
         note_detail("call.generic_arg_slot")
         raise ThirUnsupported(call_reject_reason("expr.call"))
+    template_args = tuple(
+        type_arg_cpp(unwrap_ref_type(t), ArgPos.FUNCTION, lc.render_type)
+        for t in e.inferred_type_args)
+    targs = call_targs(root, e.inferred_type_args, template_args)
     args = []
     for i, (a, p) in enumerate(zip(e.args, root.params)):
         ptype = unwrap_ref_type(p.type)
@@ -14858,7 +14896,7 @@ def _lower_generic_plain_call(e, callee_cpp, lc: '_LowerCtx',
             continue
         keep = arg_retention(root, i, e, analyzer, a)
         routed = converted_arg(a, ptype, lc, declared, callee_fi=root,
-                               arg_index=i, call=e,
+                               arg_index=i, call=e, targs=targs,
                                temps=temp_args,
                                instantiated=resolved,
                                family_note="call.generic_arg_shape")
@@ -14899,8 +14937,7 @@ def _lower_generic_plain_call(e, callee_cpp, lc: '_LowerCtx',
         callee=e.func_name,
         args=tuple(args),
         callee_cpp=callee_cpp,
-        template_args_cpp=tuple(type_arg_cpp(t, lc.render_type_stored)
-                                for t in e.inferred_type_args),
+        template_args_cpp=template_args,
         form=form,
         loc=loc,
     )
@@ -15194,9 +15231,21 @@ def _arg_slot_type(ptype: TpyType, declared_ptype: 'TpyType | None',
             and not instantiation_storage
             and (_owned_open_param(declared_ptype)
                  or (_open_param(declared_ptype)
-                     and _reference_object_slot(ptype, lc.analyzer)))):
+                     and _reference_object_slot(ptype, lc.analyzer))
+                 or _trait_view_owner_param(declared_ptype, ptype))):
         return declared_ptype
     return ptype
+
+
+def _trait_view_owner_param(declared_ptype: TpyType, ptype: TpyType) -> bool:
+    """A generic `T | None` parameter instantiated at a `str` / `bytes`
+    owner: its trait form (`opt_val_or_cptr_t<std::string>`) holds the
+    owner where the substituted Optional would take the view."""
+    opt = generic_opt_trait_type(ptype)
+    held = (unwrap_readonly(unwrap_ref_type(unwrap_send_sync(ptype)))
+            if generic_opt_trait_type(declared_ptype) is not None else None)
+    return (opt is None and isinstance(held, OptionalType)
+            and has_view_param_form(unwrap_readonly(held.inner)))
 
 
 def _open_same_t_slot(a: TpyExpr, ptype: TpyType,
@@ -15221,7 +15270,9 @@ def _lower_free_call_arg(e: TpyCall | TpyMethodCall, a: TpyExpr,
                          temp_args: bool,
                          readonly_target: bool,
                          arg_index: int,
-                         signature: 'CallSignature | None') -> THIRExpr:
+                         signature: 'CallSignature | None',
+                         targs: 'CallTargs | None' = None
+                         ) -> THIRExpr:
     analyzer = lc.analyzer
     # Frame-capturing callee (generator/coro factory): its frame borrows ref
     # args past the statement, so readonly-slot rvalues hoist like mutable
@@ -15256,7 +15307,7 @@ def _lower_free_call_arg(e: TpyCall | TpyMethodCall, a: TpyExpr,
                            reference_note=(
                                _native_arg_reject(a, ptype, analyzer)
                                if native else None),
-                           free_call=True)
+                           free_call=True, targs=targs)
     if routed is not None:
         return routed
     len_call = _is_len_call(e, declared, analyzer, lc.names_with("pointer"))
@@ -15526,8 +15577,7 @@ def _marker_callee(e: TpyMethodCall, mk: 'tuple[str, str]',
     analyzer = lc.analyzer
     mfi = e.resolved_function_info
     # A module-qualified generic call spells explicit template args
-    # as type_to_cpp(unwrap_ref_type) per inferred arg (NOT the
-    # free-call arm's to_cpp_stored). A
+    # as `type_arg_cpp` per inferred arg, as the free call does. A
     # same-module generic STATIC splits them into class/method args
     # over the composed callee (`Cls<CA>::template m<MA>`).
     callee_cpp = mk[1] if mk[0] in ("qualified", "generic_qualified",
@@ -15540,7 +15590,7 @@ def _marker_callee(e: TpyMethodCall, mk: 'tuple[str, str]',
         callee_cpp = (lc.self_cpp
                       + ("->" if lc.self_is_pointer else ".")
                       + callee_cpp)
-    mk_targs = (tuple(type_arg_cpp(unwrap_ref_type(t), lc.render_type)
+    mk_targs = (tuple(type_arg_cpp(unwrap_ref_type(t), ArgPos.FUNCTION, lc.render_type)
                       for t in e.inferred_type_args)
                 if mk[0] in ("generic_qualified", "super_generic")
                 else None)
@@ -15568,7 +15618,9 @@ def _marker_call_arg(e: TpyMethodCall, a: TpyExpr, i: int,
     return _lower_marker_method_arg(
         e, a, e.resolved_function_info.params[i].type, i, lc, declared,
         kind=mk if mk[0] == "template" else ("plain", ""),
-        temp_args=temp_args, signature=callee.signature)
+        temp_args=temp_args, signature=callee.signature,
+        targs=call_targs(e.resolved_function_info,
+                         e.inferred_type_args or (), callee.targs))
 
 
 def awaited_call_arg(e: 'TpyCall | TpyMethodCall', index: int,
@@ -15589,7 +15641,9 @@ def awaited_call_arg(e: 'TpyCall | TpyMethodCall', index: int,
                 MethodCallFacts.of(e), a, index, lc, declared,
                 temp_args=True, proto_recv=_protocol_recv(e.obj, lc),
                 keep=arg_retention(fi, index, e, analyzer, a),
-                signature=None)
+                signature=None,
+                targs=call_targs(fi, e.inferred_type_args or (),
+                                 _method_targs_cpp(e, lc)))
         mk = _marker_call_kind(e, analyzer, coro_factory_ok=True,
                                error_return_ok=True)
         if mk is None:
@@ -15604,10 +15658,15 @@ def awaited_call_arg(e: 'TpyCall | TpyMethodCall', index: int,
         fi, analyzer, arity=len(e.args), result_type=analyzer.get_expr_type(e),
         binds_body=(k is not None and k[0] in ("plain", "imported")
                     and not e.inferred_type_args))
+    # The frame struct the await embeds is instantiated at the template
+    # arguments its name spells (`frame_struct_qualname`).
+    frame_targs = call_targs(
+        fi, e.inferred_type_args or (),
+        frame_targs_cpp(e.inferred_type_args or (), lc.render_type))
     return _lower_free_call_arg(
         e, a, ptype, k, lc, declared, temp_args=True, arg_index=index,
         readonly_target=param_const(fi, index),
-        signature=call_signature(resolved, stub))
+        signature=call_signature(resolved, stub), targs=frame_targs)
 
 
 def _frame_temp_arg(a: TpyExpr, ptype: 'TpyType | None',
@@ -16220,6 +16279,66 @@ def _tuple_param(t: TpyType) -> bool:
     return isinstance(u, TupleType)
 
 
+class CallTargs(NamedTuple):
+    """The template arguments a call emits for its callee's type
+    parameters, by name, each with the type it instantiates."""
+    by_name: dict[str, tuple[TpyType, str]]
+
+
+def call_targs(fi: 'FunctionInfo | None', types: 'Sequence[object]',
+               cpps: 'Sequence[str] | None') -> 'CallTargs | None':
+    """THE per-call template-argument mapping every call family builds:
+    the call's inferred type arguments `types`, of which the emitted
+    arguments `cpps` spell the trailing ones (a static method's class
+    arguments are spelled on its class), aligned with the callee's trailing
+    type-parameter names in one loop."""
+    if fi is None or not cpps:
+        return None
+    names = list(fi.root.type_params or ())
+    types = list(types)
+    assert len(cpps) <= len(types) and len(cpps) <= len(names), (
+        f"{len(cpps)} emitted template arguments for {len(types)} inferred "
+        f"and {len(names)} declared type parameters of {fi.name}")
+    by_name = {}
+    for n, t, c in zip(names[len(names) - len(cpps):],
+                       types[len(types) - len(cpps):], cpps):
+        if isinstance(t, TpyType):
+            by_name[n] = (t, c)
+    return CallTargs(by_name)
+
+
+def _method_targs_cpp(e: TpyMethodCall,
+                      lc: '_LowerCtx') -> 'tuple[str, ...] | None':
+    """The template arguments a member call spells for its method's own
+    type parameters (`recv.template m<...>`), or None."""
+    if (not e.inferred_type_args or e.user_module_call
+            or e.is_static_call):
+        return None
+    return tuple(type_arg_cpp(unwrap_ref_type(t), ArgPos.FUNCTION, lc.render_type)
+                 for t in e.inferred_type_args)
+
+
+def _emitted_trait_arg(declared_ptype: 'TpyType | None',
+                       targs: 'CallTargs | None') -> 'TraitArg | None':
+    """The trait argument (`Slot.trait_arg`) of a parameter its callee
+    declares `T | None`, where the template argument this call emits for
+    `T` makes the parameter differ from the twin's `X | None`: still open
+    in the caller. None where the twin's form is the parameter's. (A concrete
+    payload whose runtime value-ness differs from the compiler's -- a
+    Callable, a value union -- is not modelled:
+    BUGS.md#none-arg-instantiated-trait-param.)"""
+    opt = generic_opt_trait_type(declared_ptype)
+    tp = open_type_param(opt.inner) if opt is not None else None
+    entry = (targs.by_name.get(tp.name)
+             if (targs is not None and tp is not None) else None)
+    if entry is None:
+        return None
+    t, cpp = entry
+    if contains_type_param(t):
+        return TraitArg(declared_ptype, cpp)
+    return None
+
+
 def converted_arg(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
                   declared: dict[str, TpyType], *,
                   callee_fi: 'FunctionInfo | None', arg_index: int,
@@ -16254,7 +16373,8 @@ def _converted_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
                   reference_note: 'str | None' = None,
                   signature: 'CallSignature | None' = None,
                   boundary: 'Boundary | None' = None,
-                  free_call: bool = False
+                  free_call: bool = False,
+                  targs: 'CallTargs | None' = None
                   ) -> 'THIRExpr | None':
     """THE argument at a parameter holding its own value, a view or an open
     `T` (`ParamSlotClass`), whatever the callee's family: the source read
@@ -16278,7 +16398,9 @@ def _converted_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
     (`_lower_call_arg`) asks it of a callee it does not hand as the slot's.
     `lifetime_checked` says the site already asked the view-slot gate
     under it (`_refuse_dying_arg`). `signature` is the one the call's
-    callee publishes, resolved where its node is built."""
+    callee publishes, resolved where its node is built. `targs` are the
+    template arguments the call emits for the callee's type parameters
+    (`call_targs`)."""
     if (not isinstance(ptype, TpyType) or isinstance(a, TpyVarargPack)
             or _tuple_param(ptype)):
         return None
@@ -16287,6 +16409,7 @@ def _converted_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
             and 0 <= arg_index < len(callee_fi.root.params)):
         declared_ptype = callee_fi.root.params[arg_index].type
     inst = instantiated if isinstance(instantiated, TpyType) else ptype
+    trait_arg = _emitted_trait_arg(declared_ptype, targs)
     ptype = _arg_slot_type(
         ptype, declared_ptype, instantiated,
         contract.instantiation_storage if contract is not None
@@ -16397,7 +16520,8 @@ def _converted_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
         if twin is None:
             slot = param_slot(ptype, contract, lc.analyzer,
                               placement=lc.placement, instantiated=inst,
-                              retained=retained)
+                              retained=retained,
+                              trait_arg=trait_arg)
             assert slot.materializer is not Materializer.DEDUCED, (
                 "DEDUCED contract without a protocol twin at line "
                 f"{getattr(a, 'line', '?')}")
@@ -17348,18 +17472,26 @@ def _lent_inline(expr: THIRExpr, t: TpyType, slot: Slot,
     `retained`."""
     _witness("arg.inline_lend")
     pointer = cls is ParamSlotClass.POINTER
-    if pointer and isinstance(t, (OptionalType, UnionType)):
+    trait_opt = (cls is ParamSlotClass.TRAIT and isinstance(t, OptionalType)
+                 and generic_opt_trait_type(slot.declared) is not None)
+    if trait_opt or (pointer and isinstance(t, (OptionalType, UnionType))):
         # An optional or a union built for the call lends its borrow form
         # (a union's const one at a const slot; an optional's follows its
-        # own const-ness).
+        # own const-ness). At a generic `T | None` parameter that is the
+        # parameter's form: a reference instantiation's pointer, and at an
+        # open `T` the trait's, which points into the optional or moves its
+        # value out (`from_fresh`).
         held = _mut_lvalue(expr, t, lc, loc, form=Form.STORAGE, kept=arg)
         if isinstance(t, UnionType):
             # The union convert's MATERIALIZE asked for: its borrow of
             # the storage now held for the call.
             return lend_held_union(held, slot)
+        from_fresh = (trait_opt
+                      and generic_opt_trait_type(slot.type) is not None)
         return THIRFormConvert(
-            result_type=slot.type, form=Form.BORROW, loc=loc,
-            value=held)
+            result_type=slot.type, form=Form.BORROW, loc=loc, value=held,
+            trait=TraitAbi.OPT_VAL_OR_PTR if from_fresh else None,
+            from_fresh=from_fresh, is_const=trait_opt and slot.const)
     return _mut_lvalue(expr, t, lc, loc, addr_of=pointer,
                        kept=arg,
                        form=(Form.BORROW if pointer or not t.is_value_type()
@@ -17504,6 +17636,12 @@ def _literal_at_slot(a: TpyExpr, slot: Slot, ptype: TpyType,
                 a, slot.type, lc, declared)
     slot_u = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(ptype)))
     if isinstance(a, TpyNoneLiteral):
+        if slot.trait_arg is not None:
+            # The callee's trait, spelled at the template argument this
+            # call emits for its `T`.
+            return trait_none(slot.trait_arg.declared, const=slot.const,
+                              targ_cpp=slot.trait_arg.targ_cpp,
+                              result_type=slot.type, loc=loc)
         if (slot.holds is SlotHolds.POINTER
                 and isinstance(slot.type, UnionType)):
             # A pointer variant's None is its monostate member.
@@ -17513,15 +17651,34 @@ def _literal_at_slot(a: TpyExpr, slot: Slot, ptype: TpyType,
                              if slot.const
                              else slot.type.to_cpp_ptr_variant()),
                 form=Form.BORROW, loc=loc)
-        if slot.holds is SlotHolds.POINTER:
-            # An Optional's borrow pointer takes the null pointer.
+        # The parameter's access is the slot's: a readonly the class's
+        # argument puts on the payload is no part of the callee's C++
+        # parameter (`Taker[readonly[T]]` instantiates `Taker<T>`).
+        opt = (generic_opt_trait_type(slot.type)
+               if slot.representation is Representation.TRAIT else None)
+        none = (trait_none(OptionalType(without_readonly(opt.inner)),
+                           const=slot.const, result_type=slot.type, loc=loc)
+                if opt is not None else None)
+        if (slot.holds is SlotHolds.POINTER
+                or (slot.representation is Representation.TRAIT
+                    and none is None
+                    and pointer_repr_optional(slot.type) is not None)):
+            # An Optional's borrow pointer takes the null pointer; so does
+            # a trait slot at a concrete class payload, whose trait form
+            # is not modelled (the runtime's value-ness,
+            # BUGS.md#none-arg-instantiated-trait-param) and takes the
+            # twin's spelling.
             return THIROptionalPtrArg(result_type=slot.type, form=Form.BORROW,
                                       loc=loc)
+        if none is not None:
+            # An Optional's trait over a still-open `T` (`opt_val_or_ptr_t<T>`)
+            # takes the empty value of whichever form it is.
+            return none
         if (isinstance(slot_u, PtrType)
                 or (slot.representation is Representation.TRAIT
                     and contains_type_param(slot.type))):
-            # A pointer, or an Optional's trait over a still-open `T`
-            # (`opt_param_t<T>`), takes the null pointer.
+            # A pointer, or another trait over a still-open `T`, takes the
+            # null pointer.
             return THIRLiteral(result_type=slot_u, value=None,
                                none_cpp="nullptr", form=Form.VALUE, loc=loc)
         none_t = (slot.type if isinstance(slot.type, OptionalType)
@@ -19228,7 +19385,9 @@ def _plain_method_call_arg(call: MethodCallFacts, a: TpyExpr, index: int,
                            lc: '_LowerCtx', declared: dict[str, TpyType], *,
                            temp_args: bool, proto_recv: bool,
                            keep: 'Retention | None',
-                           signature: 'CallSignature | None') -> THIRExpr:
+                           signature: 'CallSignature | None',
+                           targs: 'CallTargs | None' = None
+                           ) -> THIRExpr:
     """Argument `a` at `index` of plain member call `call`, through the one
     per-argument body (`_lower_method_arg`) with the receiver facts the
     type it runs on gives."""
@@ -19241,7 +19400,7 @@ def _plain_method_call_arg(call: MethodCallFacts, a: TpyExpr, index: int,
         index, lc, declared, temp_args=temp_args, fi=fi,
         proto_recv=proto_recv, stub_recv=fam is not None and fam.stub_recv,
         raw_method_fi=_raw_record_method_fi(call, declared, lc.analyzer),
-        keep=keep, signature=signature)
+        keep=keep, signature=signature, targs=targs)
 
 
 def _record_key_signature(
@@ -20269,10 +20428,52 @@ def _value_opt_ternary_result(rtype: 'TpyType | None',
     return None
 
 
+def _lower_trait_opt_ternary_arm(arm: TpyExpr, slot_t: TpyType,
+                                 lc: '_LowerCtx',
+                                 declared: dict[str, TpyType],
+                                 loc: 'SourceLocation | None',
+                                 dest: Slot) -> THIRExpr:
+    """One arm of a ternary whose result is a generic `T | None` in its
+    trait form (`opt_val_or_ptr_t<T>`): None is the form's empty value,
+    anything else is read for the slot and converts into the trait as a
+    `return` of it alone does."""
+    if isinstance(_peel_coerce(arm), TpyNoneLiteral):
+        none = trait_none(slot_t, const=dest.const, result_type=slot_t,
+                          loc=loc)
+        assert none is not None
+        return none
+    from . import field_write as _field_write  # cycle: it imports us
+    # The read carries `dest`, so a nested ternary arm sees the same
+    # destination.
+    read = _field_write.read_stored(arm, dest, lc, declared)
+    if read.explicit_copy:
+        # At a reference T the trait form is a pointer, which has no slot
+        # for the copy to land in; the concrete twins refuse it too.
+        note_detail("ifexpr.trait_opt_copy_arm")
+        raise ThirUnsupported("expr.ifexpr")
+    _check_cond_eager_temps(read.expr)
+    # A const result (a getter's const twin) holds the const form, which a
+    # const receiver's field converts into.
+    lowered = converted(read.expr, local_slot(slot_t, BindingForm.VALUE,
+                                              lc.analyzer, const=dest.const),
+                        lc.analyzer).expr
+    if (isinstance(lowered, THIRName) and not lowered.reads_unwrapped
+            and lc.binding(lowered.name).trait_form):
+        # A trait local or parameter read whole is the slot's value
+        # whatever a flow fact narrowed the read to.
+        lowered = replace(lowered, result_type=slot_t)
+    if isinstance(lowered, THIRName) and return_moves(dest, lowered):
+        # At a `return`, the object a `return` of the arm alone would move.
+        lowered = THIRMove(result_type=lowered.result_type, value=lowered,
+                           loc=loc)
+    return lowered
+
+
 def _lower_value_opt_ternary_arm(arm: TpyExpr, vopt: 'OptionalType',
                                  cpp: str, lc: '_LowerCtx',
                                  declared: dict[str, TpyType],
-                                 loc) -> THIRExpr:
+                                 loc: 'SourceLocation | None',
+                                 dest: 'Slot | None' = None) -> THIRExpr:
     """One value-repr Optional ternary arm, wrapped in the spelled optional
     (`std::optional<std::string>(std::nullopt)` / `(...)("hello")`) so the
     C++ ternary deduces -- EVERY arm wraps, so the wrap composes
@@ -20292,6 +20493,16 @@ def _lower_value_opt_ternary_arm(arm: TpyExpr, vopt: 'OptionalType',
         # Optional and stays out, so no deref hazard is reachable.
         inner = _lower_expr(arm, lc, declared)
         _witness("ifexpr.value_opt_scalar_name")
+    elif _same_value_optional(arm, vopt, lc.analyzer):
+        # An arm already of the result's Optional (a call's result, an
+        # optional local): read whole, the wrap initializes from it -- at a
+        # `return`, from the object a `return` of the arm alone would move.
+        inner = _lower_expr(arm, lc, declared, allow_whole_optional=True,
+                            cond_eager=True)
+        if dest is not None and return_moves(dest, inner):
+            inner = THIRMove(result_type=inner.result_type, value=inner,
+                             loc=loc)
+        _witness("ifexpr.value_opt_whole_arm")
     elif isinstance(arm, TpyDictLiteral) and is_dict(
             _vodi := unwrap_readonly(unwrap_ref_type(
                 unwrap_send_sync(vopt.inner)))):
@@ -20333,6 +20544,18 @@ def _lower_value_opt_ternary_arm(arm: TpyExpr, vopt: 'OptionalType',
     return THIRCoerce(result_type=vopt, expr=inner,
                       coercion_name="value_opt_ternary_wrap",
                       wrap=f"{cpp}({{0}})", form=inner.form, loc=loc)
+
+
+def _same_value_optional(arm: TpyExpr, vopt: 'OptionalType',
+                         analyzer: 'SemanticAnalyzer') -> bool:
+    """Whether `arm`'s own type is the value-repr Optional `vopt`."""
+    at = analyzer.get_expr_type(arm)
+    if at is None:
+        return False
+    at = resolve_int_literals(unwrap_readonly(unwrap_ref_type(
+        unwrap_send_sync(at))), analyzer.ctx.default_int_for_literal)
+    return (isinstance(at, OptionalType)
+            and unwrap_readonly(at.inner) == unwrap_readonly(vopt.inner))
 
 
 def _lower_ptr_opt_ternary_arm(arm: TpyExpr, popt: 'OptionalType',
@@ -20757,13 +20980,33 @@ def _lower_fresh_ref_value(arm: TpyExpr, rec_t: 'TpyType', lc: '_LowerCtx',
     return lowered
 
 
+def _trait_arm_dest(dest: 'Slot | None', topt: 'OptionalType') -> bool:
+    """Whether a ternary of the generic `T | None` `topt` may take the trait
+    arms at `dest`: at a fed trait slot -- a result or local sema's
+    per-instantiation refusal covers (`own_copy.OptTraitSlot`), not a
+    parameter -- or wherever the slot's form does not vary (a
+    `T: ValueType` bound, `OptionalType.trait_form_varies`): a storage
+    value Optional at every instantiation, which the trait spells. Of
+    those, only a result and a yielded value reach here as one; a bounded
+    parameter stays refused."""
+    if dest is None:
+        return False
+    if dest.trait is TraitAbi.OPT_VAL_OR_PTR:
+        return dest.construct is not SlotConstruct.PASS
+    return (dest.construct is SlotConstruct.RETURN
+            and dest.trait is None
+            and dest.representation is Representation.STORAGE
+            and not topt.trait_form_varies())
+
+
 def _lower_if_expr(e: TpyIfExpr, rtype: 'TpyType | None', lc: '_LowerCtx',
                    declared: dict[str, TpyType], loc, *,
                    cond_temps_ok: bool = False,
                    bind: bool = False,
                    elem_storage: bool = False,
                    prvalue_ok: bool = False,
-                   slot_ok: bool = False) -> THIRIfExpr:
+                   slot_ok: bool = False,
+                   dest: 'Slot | None' = None) -> THIRIfExpr:
     """`a if c else b` -> `((cond) ? (then) : (else))`.
     The arm slot is the ternary's OWN resolved type (`branch_target =
     result_type` -- the consumer's target is ignored), so the target-typed
@@ -20811,9 +21054,20 @@ def _lower_if_expr(e: TpyIfExpr, rtype: 'TpyType | None', lc: '_LowerCtx',
     # the statement); the ARMS evaluate lazily and never get it.
     cond = _lower_truthy(e.condition, lc, declared, temps_ok=cond_temps_ok)
     result_t = slot if slot is not None else rtype
+    # A generic `T | None` result in its trait form: each arm converts into
+    # the trait as a `return` of it does, so the C++ `?:` operands are one
+    # type at every instantiation.
+    topt = (result_t if not elem_storage
+            and generic_opt_trait_type(result_t) is not None else None)
+    if topt is not None and not _trait_arm_dest(dest, topt):
+        # Sema refuses the trait form per instantiation only at the result
+        # and the locals it holds (`own_copy.OptTraitSlot`); a value that
+        # lands anywhere else would take the form unchecked.
+        note_detail("ifexpr.trait_opt_unfed")
+        raise ThirUnsupported("expr.ifexpr")
     sopt = (_storage_opt_ternary_result(result_t, analyzer)
             if elem_storage else None)
-    popt = (None if sopt is not None
+    popt = (None if sopt is not None or topt is not None
             else _optional_ptr_borrow_wide(result_t, analyzer))
     if popt is not None and lc.in_container_elem:
         # Inside a container element but NOT the immediate element: a
@@ -20835,21 +21089,28 @@ def _lower_if_expr(e: TpyIfExpr, rtype: 'TpyType | None', lc: '_LowerCtx',
                           normalized=_select_result(Held.BORROWED, e,
                                                     lc),
                           loc=loc)
-    vopt = (sopt if sopt is not None
-            else _value_opt_ternary_result(result_t, analyzer))
-    if vopt is not None:
+    opt_result = (topt if topt is not None else sopt if sopt is not None
+                  else _value_opt_ternary_result(result_t, analyzer))
+    if topt is not None:
+        then = _lower_trait_opt_ternary_arm(e.then_expr, topt, lc,
+                                            declared, loc, dest)
+        orelse = _lower_trait_opt_ternary_arm(e.else_expr, topt, lc,
+                                              declared, loc, dest)
+        _witness("ifexpr.trait_opt")
+    elif opt_result is not None:
         # A VALUE-repr Optional result: both arms wrap in the spelled
         # optional for C++ ternary deduction (mismatched arm types
         # otherwise -- nullopt vs T); the whole ternary is a VALUE optional
         # its sinks take bare.
-        cpp = lc.render_type(vopt)
-        then = _lower_value_opt_ternary_arm(e.then_expr, vopt, cpp, lc,
-                                            declared, loc)
-        orelse = _lower_value_opt_ternary_arm(e.else_expr, vopt, cpp, lc,
-                                              declared, loc)
+        cpp = lc.render_type(opt_result)
+        then = _lower_value_opt_ternary_arm(e.then_expr, opt_result, cpp,
+                                            lc, declared, loc, dest)
+        orelse = _lower_value_opt_ternary_arm(e.else_expr, opt_result, cpp,
+                                              lc, declared, loc, dest)
         _witness("ifexpr.storage_opt_elem" if sopt is not None
                  else "ifexpr.value_opt")
-        return THIRIfExpr(result_type=vopt, cond=cond, then=then,
+    if opt_result is not None:
+        return THIRIfExpr(result_type=opt_result, cond=cond, then=then,
                           orelse=orelse, form=Form.VALUE,
                           normalized=_select_result(Held.VALUE, e, lc),
                           loc=loc)

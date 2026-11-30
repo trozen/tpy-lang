@@ -208,7 +208,7 @@ int32_t use_union(::tpy::Union<const A*, const UB*> u);
 void reference_args(bool c);
 // def poke_gen[U](o: U | None, f: Callable[[U], None]) -> bool:
 template<typename U>
-bool poke_gen(::tpy::opt_param_t<U> o, const std::function<void(::tpy::param_val_or_ref_t<U>)>& f);
+bool poke_gen(::tpy::opt_val_or_ptr_t<U> o, const std::function<void(::tpy::param_val_or_ref_t<U>)>& f);
 // def inc_pod(p: Pod) -> None:
 void inc_pod(Pod& p);
 // def more_reference_args() -> None:
@@ -231,7 +231,7 @@ bool is_str_vu(const ::tpy::Union<int32_t, std::string>& v);
 Dog mk_dog();
 // def wrap_crate[T](v: Own[T] | None) -> Own[Crate[T]] | None:
 template<typename T>
-std::optional<Crate<T>> wrap_crate(std::optional<::tpy::storage_t<T>> v);
+std::optional<Crate<::tpy::class_arg_t<T>>> wrap_crate(std::optional<::tpy::storage_t<T>> v);
 // def has_crate(c: Crate[int32] | None) -> bool:
 bool has_crate(const Crate<int32_t>* c);
 // def pointer_args() -> None:
@@ -258,7 +258,7 @@ void scalar_order();
 int32_t use_ab(::tpy::Union<A*, UB*> x);
 // def some[T](x: T | None) -> bool:
 template<typename T>
-bool some(::tpy::opt_cparam_t<T> x);
+bool some(::tpy::opt_val_or_cptr_t<T> x);
 // def wrap[T](xs: list[T]) -> bool:
 template<typename T>
 bool wrap(std::vector<::tpy::storage_t<T>>& xs);
@@ -458,7 +458,7 @@ inline std::ostream& operator<<(std::ostream& os, const Inner<T>& obj) {
 template<typename T>
 struct Outer {
     // _in: Inner[T]
-    Inner<T> _in;
+    Inner<::tpy::class_arg_t<T>> _in;
 
     // def __init__(self, v: T) -> None:
     Outer() = default;
@@ -1889,7 +1889,7 @@ inline void Inner<T>::put(::tpy::param_val_or_ref_t<T> value) {
 // def __init__(self, v: T) -> None:
 //     self._in = Inner[T](v)
 template<typename T>
-inline Outer<T>::Outer(::tpy::param_val_or_ref_t<T> v) : _in(Inner<T>(::tpy::param_pass_last<T>(v))) {}
+inline Outer<T>::Outer(::tpy::param_val_or_ref_t<T> v) : _in(Inner<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(v))) {}
 
 // def put_own(self, value: Own[T]) -> None:  # tpyc: warning(/param 'value' is never consumed/)
 //     # own_tparam_fwd: an `Own[T]` parameter at a bare `T` method slot
@@ -1959,7 +1959,7 @@ int32_t take_dict(::tpy::param_val_or_ref_t<T> w, ::tpy::ordered_map<std::string
 //         f(o)
 //     return o is not None
 template<typename U>
-bool poke_gen(::tpy::opt_param_t<U> o, const std::function<void(::tpy::param_val_or_ref_t<U>)>& f) {
+bool poke_gen(::tpy::opt_val_or_ptr_t<U> o, const std::function<void(::tpy::param_val_or_ref_t<U>)>& f) {
     if ((::tpy::opt_has_value(o))) {
         f(::tpy::param_pass<U>((*o)));
     }
@@ -1970,7 +1970,7 @@ bool poke_gen(::tpy::opt_param_t<U> o, const std::function<void(::tpy::param_val
 //         return Crate(v)
 //     return None
 template<typename T>
-std::optional<Crate<T>> wrap_crate(std::optional<::tpy::storage_t<T>> v) {
+std::optional<Crate<::tpy::class_arg_t<T>>> wrap_crate(std::optional<::tpy::storage_t<T>> v) {
     if ((v.has_value())) {
         return Crate<::tpy::storage_t<T>>(std::move((*v)));
     }
@@ -1979,7 +1979,7 @@ std::optional<Crate<T>> wrap_crate(std::optional<::tpy::storage_t<T>> v) {
 // def some[T](x: T | None) -> bool:
 //     return x is not None
 template<typename T>
-bool some(::tpy::opt_cparam_t<T> x) {
+bool some(::tpy::opt_val_or_cptr_t<T> x) {
     return (::tpy::opt_has_value(x));
 }
 // def wrap[T](xs: list[T]) -> bool:
@@ -1988,7 +1988,7 @@ bool some(::tpy::opt_cparam_t<T> x) {
 //     return some(xs[0])  # tpyc: ok
 template<typename T>
 bool wrap(std::vector<::tpy::storage_t<T>>& xs) {
-    return ::tpyapp::main::some<::tpy::storage_t<T>>(::tpy::to_val_or_ptr<::tpy::opt_cparam_t<::tpy::storage_t<T>>>(::tpy::__getitem__(xs, 0)));
+    return ::tpyapp::main::some<::tpy::unowned_t<T>>(::tpy::to_val_or_ptr<::tpy::opt_val_or_cptr_t<::tpy::unowned_t<T>>>(::tpy::__getitem__(xs, 0)));
 }
 // def measure(s: Shape) -> int32:
 //     return s.area()

@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def grab[T](src: list[T]) -> Own[Owned[T]]:
 template<typename T>
-Owned<T> grab(const std::vector<::tpy::storage_t<T>>& src);
+Owned<::tpy::class_arg_t<T>> grab(const std::vector<::tpy::storage_t<T>>& src);
 // def main() -> None:
 void main();
 
@@ -66,7 +66,7 @@ inline Owned<T>::Owned(::tpy::own_param_t<T> v) : v(std::move(v)) {}
 //     o = Owned(copy(src[0]))  # tpyc: type(/Owned\[T\]/)
 //     return o
 template<typename T>
-Owned<T> grab(const std::vector<::tpy::storage_t<T>>& src) {
+Owned<::tpy::class_arg_t<T>> grab(const std::vector<::tpy::storage_t<T>>& src) {
     Owned<::tpy::storage_t<T>> o = Owned<::tpy::storage_t<T>>(::tpy::storage_t<T>(::tpy::__getitem__(src, 0)));
     return o;
 }

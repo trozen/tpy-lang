@@ -124,7 +124,7 @@ struct __coro_Server___aexit__;
 
 // def run[T](coro: Own[Cancellable[T]]) -> Own[T]:
 template<typename T>
-::tpy::own_return_t<T> run(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro);
+::tpy::own_return_t<T> run(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro);
 // def _run_drain_main_task(box: Own[Box[AnyTask]]) -> bool:
 bool _run_drain_main_task(::tpystd::tplib::box::Box<::tpystd::asyncio::_executor::AnyTask>&& box);
 // def _register_timer_at(deadline_seconds: float, waker: Waker) -> None:
@@ -141,20 +141,20 @@ void _reactor_unregister_fd(int32_t fd);
 ::tpystd::asyncio::_executor::Task<std::monostate> sleep(double seconds);
 // def create_task[T](coro: Own[Cancellable[T]]) -> Own[Task[T]]:
 template<typename T>
-::tpystd::asyncio::_executor::Task<T> create_task(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro);
+::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>> create_task(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro);
 // async def wait_for[T](coro: Own[Cancellable[T]], timeout: float) -> Own[T]:
 template <typename T>
-__coro_wait_for<T> wait_for(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro, double timeout);
+__coro_wait_for<T> wait_for(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro, double timeout);
 // async def gather_list[T](tasks: list[Task[T]]) -> Own[list[T]]:
 template <typename T>
-__coro_gather_list<T> gather_list(std::vector<::tpystd::asyncio::_executor::Task<T>>& tasks);
+__coro_gather_list<T> gather_list(std::vector<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>>& tasks);
 // def gather[T](*tasks: Task[T]) -> Own[_GatherFuture[T]]:
 template<typename T>
-_GatherFuture<T> gather(::tpy::varargs<::tpystd::asyncio::_executor::Task<T>> tasks);
+_GatherFuture<::tpy::class_arg_t<T>> gather(::tpy::varargs<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>> tasks);
 // async def gather_list_settled[T](
 //         tasks: list[Task[T]]) -> Own[list[Settled[T]]]:
 template <typename T>
-__coro_gather_list_settled<T> gather_list_settled(std::vector<::tpystd::asyncio::_executor::Task<T>>& tasks);
+__coro_gather_list_settled<T> gather_list_settled(std::vector<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>>& tasks);
 // def get_running_loop() -> Own[EventLoop]:
 EventLoop get_running_loop();
 // async def open_connection(
@@ -367,7 +367,7 @@ inline std::ostream& operator<<(std::ostream& os, const SleepFuture& obj) {
 template<typename T>
 struct _WaitForFuture {
     // _inner: Box[Cancellable[T]]
-    ::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<T>> _inner;
+    ::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> _inner;
     // _timeout: float
     double _timeout;
     // _deadline: float
@@ -383,7 +383,7 @@ struct _WaitForFuture {
 
     // def __init__(self, coro: Own[Cancellable[T]], timeout: float) -> None:
     _WaitForFuture() = default;
-    explicit _WaitForFuture(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro, double timeout);
+    explicit _WaitForFuture(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro, double timeout);
     // non-copyable (@nocopy)
     _WaitForFuture(const _WaitForFuture&) = delete;
     _WaitForFuture& operator=(const _WaitForFuture&) = delete;
@@ -409,11 +409,11 @@ inline std::ostream& operator<<(std::ostream& os, const _WaitForFuture<T>& obj) 
 template<typename T>
 struct _GatherFuture {
     // _tasks: list[Task[T]]
-    std::vector<::tpystd::asyncio::_executor::Task<T>> _tasks;
+    std::vector<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>> _tasks;
     // _completion_indices: list[int32]
     std::vector<int32_t> _completion_indices;
     // _completion_boxes: list[Box[T]]
-    std::vector<::tpystd::tplib::box::Box<T>> _completion_boxes;
+    std::vector<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>> _completion_boxes;
     // _settled: list[bool]
     std::vector<bool> _settled;
     // _exc: Box[Throwable] | None
@@ -427,7 +427,7 @@ struct _GatherFuture {
 
     // def __init__(self, tasks: list[Task[T]]) -> None:
     _GatherFuture() = default;
-    explicit _GatherFuture(std::vector<::tpystd::asyncio::_executor::Task<T>>& tasks);
+    explicit _GatherFuture(std::vector<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>>& tasks);
     // non-copyable (@nocopy)
     _GatherFuture(const _GatherFuture&) = delete;
     _GatherFuture& operator=(const _GatherFuture&) = delete;
@@ -456,7 +456,7 @@ inline std::ostream& operator<<(std::ostream& os, const _GatherFuture<T>& obj) {
 template<typename T>
 struct Settled {
     // value: Box[T] | None
-    std::optional<::tpystd::tplib::box::Box<T>> value;
+    std::optional<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>> value;
     // exception: Box[Throwable] | None
     std::optional<::tpystd::tplib::box::Box<::tpy::Throwable>> exception;
 
@@ -481,13 +481,13 @@ inline std::ostream& operator<<(std::ostream& os, const Settled<T>& obj) {
 template<typename T>
 struct _GatherSettledFuture {
     // _tasks: list[Task[T]]
-    std::vector<::tpystd::asyncio::_executor::Task<T>> _tasks;
+    std::vector<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>> _tasks;
     // _settled: list[bool]
     std::vector<bool> _settled;
     // _result_indices: list[int32]
     std::vector<int32_t> _result_indices;
     // _result_boxes: list[Box[T]]
-    std::vector<::tpystd::tplib::box::Box<T>> _result_boxes;
+    std::vector<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>> _result_boxes;
     // _exc_indices: list[int32]
     std::vector<int32_t> _exc_indices;
     // _exc_boxes: list[Box[Throwable]]
@@ -499,7 +499,7 @@ struct _GatherSettledFuture {
 
     // def __init__(self, tasks: list[Task[T]]) -> None:
     _GatherSettledFuture() = default;
-    explicit _GatherSettledFuture(std::vector<::tpystd::asyncio::_executor::Task<T>>& tasks);
+    explicit _GatherSettledFuture(std::vector<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>>& tasks);
     // non-copyable (@nocopy)
     _GatherSettledFuture(const _GatherSettledFuture&) = delete;
     _GatherSettledFuture& operator=(const _GatherSettledFuture&) = delete;
@@ -510,7 +510,7 @@ struct _GatherSettledFuture {
     void cancel();
 
     // def __poll__(self, waker: Waker) -> Own[Poll[list[Settled[T]]]]:
-    ::tpystd::tpy::Poll<std::vector<Settled<T>>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<std::vector<Settled<::tpy::class_arg_t<T>>>> __poll__(::tpystd::coro::Waker waker);
     static constexpr std::string_view __tpy_class_name__ = "asyncio._GatherSettledFuture";
 };
 
@@ -1347,7 +1347,7 @@ struct __coro_Queue_put {
     bool __cancel_pending;
     Queue<T>& __self;
     ::tpy::storage_t<T> item;
-    std::optional<_PrimitiveWait<Queue<T>>> __sub_0;
+    std::optional<_PrimitiveWait<Queue<::tpy::class_arg_t<T>>>> __sub_0;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -1377,7 +1377,7 @@ template <typename T>
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __sub_0.emplace(std::move(_PrimitiveWait<Queue<T>>(&__self, _QUEUE_PUT, &__self._putters)));
+        __sub_0.emplace(std::move(_PrimitiveWait<Queue<::tpy::class_arg_t<T>>>(&__self, _QUEUE_PUT, &__self._putters)));
         __state = S_RESUME_0;
         continue;
     }
@@ -1407,7 +1407,7 @@ struct __coro_Queue_get {
     ::tpy::frame_state __state;
     bool __cancel_pending;
     Queue<T>& __self;
-    std::optional<_PrimitiveWait<Queue<T>>> __sub_0;
+    std::optional<_PrimitiveWait<Queue<::tpy::class_arg_t<T>>>> __sub_0;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -1436,7 +1436,7 @@ template <typename T>
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __sub_0.emplace(std::move(_PrimitiveWait<Queue<T>>(&__self, _QUEUE_GET, &__self._getters)));
+        __sub_0.emplace(std::move(_PrimitiveWait<Queue<::tpy::class_arg_t<T>>>(&__self, _QUEUE_GET, &__self._getters)));
         __state = S_RESUME_0;
         continue;
     }
@@ -1466,7 +1466,7 @@ struct __coro_Queue_join {
     ::tpy::frame_state __state;
     bool __cancel_pending;
     Queue<T>& __self;
-    std::optional<_PrimitiveWait<Queue<T>>> __sub_0;
+    std::optional<_PrimitiveWait<Queue<::tpy::class_arg_t<T>>>> __sub_0;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -1494,7 +1494,7 @@ template <typename T>
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __sub_0.emplace(std::move(_PrimitiveWait<Queue<T>>(&__self, _QUEUE_JOIN, &__self._joiners)));
+        __sub_0.emplace(std::move(_PrimitiveWait<Queue<::tpy::class_arg_t<T>>>(&__self, _QUEUE_JOIN, &__self._joiners)));
         __state = S_RESUME_0;
         continue;
     }
@@ -1875,9 +1875,9 @@ template <typename T>
 struct __coro_wait_for {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    std::unique_ptr<::tpystd::coro::Cancellable<T>> coro;
+    std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro;
     double timeout;
-    std::optional<_WaitForFuture<T>> __sub_0;
+    std::optional<_WaitForFuture<::tpy::class_arg_t<T>>> __sub_0;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -1885,7 +1885,7 @@ struct __coro_wait_for {
         S_DONE = 2,
     };
 
-    __coro_wait_for(std::unique_ptr<::tpystd::coro::Cancellable<T>>&& coro_, double timeout_)
+    __coro_wait_for(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>>&& coro_, double timeout_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           coro(std::move(coro_)),
@@ -1922,7 +1922,7 @@ template <typename T>
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __sub_0.emplace(std::move(_WaitForFuture<T>(std::move(coro), timeout)));
+        __sub_0.emplace(std::move(_WaitForFuture<::tpy::class_arg_t<T>>(std::move(coro), timeout)));
         __state = S_RESUME_0;
         continue;
     }
@@ -1942,7 +1942,7 @@ template <typename T>
 
 // async def wait_for[T](coro: Own[Cancellable[T]], timeout: float) -> Own[T]:
 template <typename T>
-__coro_wait_for<T> wait_for(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro, double timeout) {
+__coro_wait_for<T> wait_for(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro, double timeout) {
     return __coro_wait_for<T>(std::move(coro), timeout);
 }
 
@@ -1951,8 +1951,8 @@ template <typename T>
 struct __coro_gather_list {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    std::vector<::tpystd::asyncio::_executor::Task<T>>& tasks;
-    std::optional<_GatherFuture<T>> __sub_0;
+    std::vector<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>>& tasks;
+    std::optional<_GatherFuture<::tpy::class_arg_t<T>>> __sub_0;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -1960,7 +1960,7 @@ struct __coro_gather_list {
         S_DONE = 2,
     };
 
-    __coro_gather_list(std::vector<::tpystd::asyncio::_executor::Task<T>>& tasks)
+    __coro_gather_list(std::vector<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>>& tasks)
         : __state(S_INITIAL),
           __cancel_pending(false),
           tasks(tasks) {}
@@ -1991,7 +1991,7 @@ template <typename T>
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __sub_0.emplace(std::move(_GatherFuture<T>(tasks)));
+        __sub_0.emplace(std::move(_GatherFuture<::tpy::class_arg_t<T>>(tasks)));
         __state = S_RESUME_0;
         continue;
     }
@@ -2011,7 +2011,7 @@ template <typename T>
 
 // async def gather_list[T](tasks: list[Task[T]]) -> Own[list[T]]:
 template <typename T>
-__coro_gather_list<T> gather_list(std::vector<::tpystd::asyncio::_executor::Task<T>>& tasks) {
+__coro_gather_list<T> gather_list(std::vector<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>>& tasks) {
     return __coro_gather_list<T>(tasks);
 }
 
@@ -2021,8 +2021,8 @@ template <typename T>
 struct __coro_gather_list_settled {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    std::vector<::tpystd::asyncio::_executor::Task<T>>& tasks;
-    std::optional<_GatherSettledFuture<T>> __sub_0;
+    std::vector<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>>& tasks;
+    std::optional<_GatherSettledFuture<::tpy::class_arg_t<T>>> __sub_0;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -2030,12 +2030,12 @@ struct __coro_gather_list_settled {
         S_DONE = 2,
     };
 
-    __coro_gather_list_settled(std::vector<::tpystd::asyncio::_executor::Task<T>>& tasks)
+    __coro_gather_list_settled(std::vector<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>>& tasks)
         : __state(S_INITIAL),
           __cancel_pending(false),
           tasks(tasks) {}
 
-    ::tpystd::tpy::Poll<std::vector<Settled<T>>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<std::vector<Settled<::tpy::class_arg_t<T>>>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
     friend std::ostream& operator<<(std::ostream& os, const __coro_gather_list_settled<T>&) {
@@ -2066,21 +2066,21 @@ struct __coro_gather_list_settled {
 //         tasks: list[Task[T]]) -> Own[list[Settled[T]]]:
 //     return await _GatherSettledFuture[T](tasks)          # -> S_RESUME_0
 template <typename T>
-::tpystd::tpy::Poll<std::vector<Settled<T>>> __coro_gather_list_settled<T>::__poll__(::tpystd::coro::Waker waker) {
+::tpystd::tpy::Poll<std::vector<Settled<::tpy::class_arg_t<T>>>> __coro_gather_list_settled<T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __sub_0.emplace(std::move(_GatherSettledFuture<T>(tasks)));
+        __sub_0.emplace(std::move(_GatherSettledFuture<::tpy::class_arg_t<T>>(tasks)));
         __state = S_RESUME_0;
         continue;
     }
     case S_RESUME_0: {  // after: return await _GatherSettledFuture[T](tasks)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::vector<Settled<T>>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::vector<Settled<::tpy::class_arg_t<T>>>>::pending();
         auto __ret0 = std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        return ::tpystd::tpy::Poll<std::vector<Settled<T>>>::ready(std::move(__ret0));
+        return ::tpystd::tpy::Poll<std::vector<Settled<::tpy::class_arg_t<T>>>>::ready(std::move(__ret0));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -2091,7 +2091,7 @@ template <typename T>
 // async def gather_list_settled[T](
 //         tasks: list[Task[T]]) -> Own[list[Settled[T]]]:
 template <typename T>
-__coro_gather_list_settled<T> gather_list_settled(std::vector<::tpystd::asyncio::_executor::Task<T>>& tasks) {
+__coro_gather_list_settled<T> gather_list_settled(std::vector<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>>& tasks) {
     return __coro_gather_list_settled<T>(tasks);
 }
 
@@ -2719,8 +2719,8 @@ inline BoundedSemaphore::BoundedSemaphore(int32_t value) : Semaphore(value) {
 //     self._timed_out = False
 //     self._cancel_pending = False
 template<typename T>
-inline _WaitForFuture<T>::_WaitForFuture(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro, double timeout)
-    : _inner(::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<T>>(std::move(coro))),
+inline _WaitForFuture<T>::_WaitForFuture(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro, double timeout)
+    : _inner(::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>>(std::move(coro))),
       _timeout(timeout),
       _deadline(0.0),
       _registered(false),
@@ -2829,10 +2829,10 @@ inline ::tpystd::tpy::Poll<T> _WaitForFuture<T>::__poll__(::tpystd::coro::Waker 
 //         self._tasks.append(t.clone())
 //         self._settled.append(False)
 template<typename T>
-inline _GatherFuture<T>::_GatherFuture(std::vector<::tpystd::asyncio::_executor::Task<T>>& tasks)
-    : _tasks(std::vector<::tpystd::asyncio::_executor::Task<T>>{}),
+inline _GatherFuture<T>::_GatherFuture(std::vector<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>>& tasks)
+    : _tasks(std::vector<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>>{}),
       _completion_indices(std::vector<int32_t>{}),
-      _completion_boxes(std::vector<::tpystd::tplib::box::Box<T>>{}),
+      _completion_boxes(std::vector<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>>{}),
       _settled(std::vector<bool>{}),
       _exc(std::nullopt),
       _completed(0),
@@ -2965,7 +2965,7 @@ inline ::tpystd::tpy::Poll<std::vector<::tpy::storage_t<T>>> _GatherFuture<T>::_
                         if (this->_cleanup) {
                         } else {
                             this->_completion_indices.push_back(i);
-                            this->_completion_boxes.push_back(::tpystd::tplib::box::Box<T>(std::move(p).value()));
+                            this->_completion_boxes.push_back(::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>(std::move(p).value()));
                         }
                     }
                 } catch (const ::tpy::SystemExit&) {
@@ -3003,7 +3003,7 @@ inline ::tpystd::tpy::Poll<std::vector<::tpy::storage_t<T>>> _GatherFuture<T>::_
         int32_t kn = ::tpy::__len__(this->_completion_indices);
         while ((k < kn)) {
             if ((::tpy::__getitem__(this->_completion_indices, k) == orig_i)) {
-                ::tpystd::tplib::box::Box<T> box = ::tpy::list_pop_at(this->_completion_boxes, k);
+                ::tpystd::tplib::box::Box<::tpy::class_arg_t<T>> box = ::tpy::list_pop_at(this->_completion_boxes, k);
                 ::tpy::list_pop_at(this->_completion_indices, k);
                 result.push_back(std::move(box).take());
                 break;
@@ -3061,11 +3061,11 @@ inline Settled<T>::Settled()
 //         self._tasks.append(t.clone())
 //         self._settled.append(False)
 template<typename T>
-inline _GatherSettledFuture<T>::_GatherSettledFuture(std::vector<::tpystd::asyncio::_executor::Task<T>>& tasks)
-    : _tasks(std::vector<::tpystd::asyncio::_executor::Task<T>>{}),
+inline _GatherSettledFuture<T>::_GatherSettledFuture(std::vector<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>>& tasks)
+    : _tasks(std::vector<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>>{}),
       _settled(std::vector<bool>{}),
       _result_indices(std::vector<int32_t>{}),
-      _result_boxes(std::vector<::tpystd::tplib::box::Box<T>>{}),
+      _result_boxes(std::vector<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>>{}),
       _exc_indices(std::vector<int32_t>{}),
       _exc_boxes(std::vector<::tpystd::tplib::box::Box<::tpy::Throwable>>{}),
       _completed(0),
@@ -3166,11 +3166,11 @@ inline void _GatherSettledFuture<T>::cancel() {
 //         orig_i += 1
 //     return poll_ready(result)
 template<typename T>
-inline ::tpystd::tpy::Poll<std::vector<Settled<T>>> _GatherSettledFuture<T>::__poll__(::tpystd::coro::Waker waker) {
+inline ::tpystd::tpy::Poll<std::vector<Settled<::tpy::class_arg_t<T>>>> _GatherSettledFuture<T>::__poll__(::tpystd::coro::Waker waker) {
     int32_t n = ::tpy::__len__(this->_tasks);
     if ((n == 0)) {
-        std::vector<Settled<T>> empty = std::vector<Settled<T>>{};
-        return ::tpystd::coro::poll_ready<std::vector<Settled<T>>>(std::move(empty));
+        std::vector<Settled<::tpy::class_arg_t<T>>> empty = std::vector<Settled<::tpy::class_arg_t<T>>>{};
+        return ::tpystd::coro::poll_ready<std::vector<Settled<::tpy::class_arg_t<T>>>>(std::move(empty));
     }
     bool was_canceling = this->_cancel_pending;
     this->_cancel_pending = false;
@@ -3193,7 +3193,7 @@ inline ::tpystd::tpy::Poll<std::vector<Settled<T>>> _GatherSettledFuture<T>::__p
                         ::tpy::__setitem__(this->_settled, i, true);
                         this->_completed = ::tpy::add_check<int32_t>(this->_completed, 1);
                         this->_result_indices.push_back(i);
-                        this->_result_boxes.push_back(::tpystd::tplib::box::Box<T>(std::move(p).value()));
+                        this->_result_boxes.push_back(::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>(std::move(p).value()));
                     }
                 } catch (const ::tpy::SystemExit&) {
                     throw;
@@ -3210,22 +3210,22 @@ inline ::tpystd::tpy::Poll<std::vector<Settled<T>>> _GatherSettledFuture<T>::__p
         i = ::tpy::add_check<int32_t>(i, 1);
     }
     if ((this->_completed < n)) {
-        return ::tpystd::coro::poll_pending<std::vector<Settled<T>>>();
+        return ::tpystd::coro::poll_pending<std::vector<Settled<::tpy::class_arg_t<T>>>>();
     }
-    std::vector<Settled<T>> result = std::vector<Settled<T>>{};
+    std::vector<Settled<::tpy::class_arg_t<T>>> result = std::vector<Settled<::tpy::class_arg_t<T>>>{};
     int32_t orig_i = 0;
-    std::optional<Settled<T>> __slot_1;
-    std::optional<Settled<T>> __slot_2;
+    std::optional<Settled<::tpy::class_arg_t<T>>> __slot_1;
+    std::optional<Settled<::tpy::class_arg_t<T>>> __slot_2;
     while ((orig_i < n)) {
         bool settled_via_value = false;
         int32_t k = 0;
         int32_t kn = ::tpy::__len__(this->_result_indices);
-        Settled<T>* entry;
+        Settled<::tpy::class_arg_t<T>>* entry;
         while ((k < kn)) {
             if ((::tpy::__getitem__(this->_result_indices, k) == orig_i)) {
                 ::tpy::list_pop_at(this->_result_indices, k);
-                ::tpystd::tplib::box::Box<T> box = ::tpy::list_pop_at(this->_result_boxes, k);
-                entry = &*(__slot_1 = Settled<T>());
+                ::tpystd::tplib::box::Box<::tpy::class_arg_t<T>> box = ::tpy::list_pop_at(this->_result_boxes, k);
+                entry = &*(__slot_1 = Settled<::tpy::class_arg_t<T>>());
                 entry->value = std::move(box);
                 result.push_back(std::move((*entry)));
                 settled_via_value = true;
@@ -3240,7 +3240,7 @@ inline ::tpystd::tpy::Poll<std::vector<Settled<T>>> _GatherSettledFuture<T>::__p
                 if ((::tpy::__getitem__(this->_exc_indices, k) == orig_i)) {
                     ::tpy::list_pop_at(this->_exc_indices, k);
                     ::tpystd::tplib::box::Box<::tpy::Throwable> ebox = ::tpy::list_pop_at(this->_exc_boxes, k);
-                    entry = &*(__slot_2 = Settled<T>());
+                    entry = &*(__slot_2 = Settled<::tpy::class_arg_t<T>>());
                     entry->exception = std::move(ebox);
                     result.push_back(std::move((*entry)));
                     break;
@@ -3250,7 +3250,7 @@ inline ::tpystd::tpy::Poll<std::vector<Settled<T>>> _GatherSettledFuture<T>::__p
         }
         orig_i = ::tpy::add_check<int32_t>(orig_i, 1);
     }
-    return ::tpystd::coro::poll_ready<std::vector<Settled<T>>>(std::move(result));
+    return ::tpystd::coro::poll_ready<std::vector<Settled<::tpy::class_arg_t<T>>>>(std::move(result));
 }
 
 // def __init__(self) -> None:
@@ -3411,14 +3411,14 @@ inline ::tpystd::tpy::Poll<T> Future<T>::__poll__(::tpystd::coro::Waker waker) {
         if ((!(this->_result.has()))) {
             throw ::tpy::ValueError("Future done with no result and no exception");
         }
-        return ::tpystd::coro::poll_ready<::tpy::storage_t<T>>(this->_result.take());
+        return ::tpystd::coro::poll_ready<::tpy::unowned_t<T>>(this->_result.take());
     }
     if ((this->_has_waiter && (!(::tpystd::coro::same_task(this->_waiter, waker))))) {
         throw ::tpy::ValueError("Future already has a waiter (single-awaiter v1)");
     }
     this->_waiter = waker;
     this->_has_waiter = true;
-    return ::tpystd::coro::poll_pending<::tpy::storage_t<T>>();
+    return ::tpystd::coro::poll_pending<::tpy::unowned_t<T>>();
 }
 
 // def __init__(self, owner: Ptr[P], kind: int32,
@@ -3631,11 +3631,11 @@ inline void Queue<T>::_take(int32_t kind) const {
 //             raise KeyboardInterrupt()
 //         raise
 template<typename T>
-::tpy::own_return_t<T> run(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro) {
+::tpy::own_return_t<T> run(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro) {
     if ((::tpystd::asyncio::_executor::_get_current_executor() != nullptr)) {
         throw ::tpy::RuntimeError("asyncio.run() cannot be called from a running event loop");
     }
-    ::tpystd::asyncio::_executor::Task<T> task = ::tpystd::asyncio::_executor::make_executor_owned_task<T>(std::move(coro));
+    ::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>> task = ::tpystd::asyncio::_executor::make_executor_owned_task<T>(std::move(coro));
     ::tpystd::tplib::box::Box<::tpystd::asyncio::_executor::AnyTask> box = ::tpystd::asyncio::_executor::task_to_any_box<T>(task);
     bool interrupted = ::tpystd::asyncio::_run_drain_main_task(std::move(box));
     {
@@ -3675,12 +3675,12 @@ template<typename T>
 //         slot_id, handle.slots[slot_id].generation)
 //     return task
 template<typename T>
-::tpystd::asyncio::_executor::Task<T> create_task(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro) {
+::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>> create_task(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro) {
     ::tpystd::asyncio::_executor::Executor* handle = ::tpystd::asyncio::_executor::_get_current_executor();
     if ((handle == nullptr)) {
         throw ::tpy::RuntimeError("asyncio.create_task: no running event loop (call asyncio.run(coro) to drive it)");
     }
-    ::tpystd::asyncio::_executor::Task<T> task = ::tpystd::asyncio::_executor::make_executor_owned_task<T>(std::move(coro));
+    ::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>> task = ::tpystd::asyncio::_executor::make_executor_owned_task<T>(std::move(coro));
     ::tpystd::tplib::box::Box<::tpystd::asyncio::_executor::AnyTask> box = ::tpystd::asyncio::_executor::task_to_any_box<T>(task);
     int32_t slot_id = handle->spawn(std::move(box));
     task._waker = handle->make_waker_for_slot(slot_id, ::tpy::__getitem__(handle->slots, slot_id).generation);
@@ -3705,8 +3705,8 @@ template<typename T>
 //         task_list.append(t.clone())
 //     return _GatherFuture[T](task_list)
 template<typename T>
-_GatherFuture<T> gather(::tpy::varargs<::tpystd::asyncio::_executor::Task<T>> tasks) {
-    std::vector<::tpystd::asyncio::_executor::Task<T>> task_list = std::vector<::tpystd::asyncio::_executor::Task<T>>{};
+_GatherFuture<::tpy::class_arg_t<T>> gather(::tpy::varargs<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>> tasks) {
+    std::vector<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>> task_list = std::vector<::tpystd::asyncio::_executor::Task<::tpy::class_arg_t<T>>>{};
     auto& __obj_0 = tasks;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -3714,7 +3714,7 @@ _GatherFuture<T> gather(::tpy::varargs<::tpystd::asyncio::_executor::Task<T>> ta
         auto&& t = *__beg_0;
         task_list.push_back(t.clone());
     }
-    return _GatherFuture<T>(task_list);
+    return _GatherFuture<::tpy::class_arg_t<T>>(task_list);
 }
 
 void __tpy_init();

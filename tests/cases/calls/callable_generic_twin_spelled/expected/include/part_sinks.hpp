@@ -115,7 +115,7 @@ std::tuple<::tpy::val_or_ptr_t<T>, int32_t> lend_pair(::tpy::param_val_or_ref_t<
 //     return t[1]
 template<typename T>
 int32_t via_lend(::tpy::param_val_or_ref_t<T> x) {
-    auto t = ::tpyapp::part_sinks::lend_pair<::tpy::storage_t<T>>(x);
+    auto t = ::tpyapp::part_sinks::lend_pair<::tpy::unowned_t<T>>(x);
     return std::get<1>(t);
 }
 

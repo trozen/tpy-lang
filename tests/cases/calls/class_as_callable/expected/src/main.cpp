@@ -214,7 +214,7 @@ void ref_arg() {
 //     print("overload", conv(int, "41") + 1, conv(str, 41) + "!")  # tpyc: ok
 void builtins_() {
     std::cout << "map" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::BigInt>>(::tpy::builtin_map<::tpy::BigInt>([](std::string_view __tpy_fa0) -> ::tpy::BigInt { return ::tpy::BigInt::from_str(__tpy_fa0); }, std::array<std::string, 3>{"3", "1", "2"}))) << "\n" << ::tpy::check_signals;
-    std::cout << "sorted" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted_key<int32_t>(std::array<int32_t, 3>{3, 1, 20}, [](int32_t __tpy_fa0) -> std::string { return std::string(::tpy::__str__(__tpy_fa0)); })) << "\n" << ::tpy::check_signals;
+    std::cout << "sorted" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted_key<::tpy::storage_t<int32_t>>(std::array<int32_t, 3>{3, 1, 20}, [](int32_t __tpy_fa0) -> std::string { return std::string(::tpy::__str__(__tpy_fa0)); })) << "\n" << ::tpy::check_signals;
     std::cout << "map list" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto __obj_0 = ::tpy::builtin_map<::tpy::own_arg<std::vector<char>>>([](std::string_view __tpy_fa0) -> std::vector<char> { return ::tpy::construct<std::vector<char>>(__tpy_fa0); }, std::array<std::string, 2>{"ab", "c"});

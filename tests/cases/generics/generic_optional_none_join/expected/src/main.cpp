@@ -4,20 +4,38 @@
 namespace tpyapp::main {
 
 
-// def via_ternary(xs: list[int32], c: bool) -> int32:
+// def via_ternary(xs: list[P], c: bool) -> int32:
+//     # the ternary join at a class T: `y` aliases `xs[0]`
+//     y = first(xs) if c else None  # tpyc: type(P | None)
+//     if y is not None:
+//         y.n += 1
+//         return xs[0].n
+//     return -1
+int32_t via_ternary(std::vector<P>& xs, bool c) {
+    P* y = ((c) ? (::tpyapp::main::first<P>(xs)) : (nullptr));
+    if ((y != nullptr)) {
+        y->n = ::tpy::add_check<int32_t>(y->n, 1);
+        return ::tpy::__getitem__(xs, 0).n;
+    }
+    return -1;
+}
+
+// def via_ternary_int(xs: list[int32], c: bool) -> int32:
+//     # the ternary join at a value T: the call's optional arm, read whole
 //     y = first(xs) if c else None  # tpyc: type(int32 | None)
 //     if y is not None:
 //         return y
 //     return -1
-int32_t via_ternary(std::vector<int32_t>& xs, bool c) {
-    int32_t* y = ((c) ? (::tpyapp::main::first<int32_t>(xs)) : (nullptr));
-    if ((y != nullptr)) {
+int32_t via_ternary_int(std::vector<int32_t>& xs, bool c) {
+    std::optional<int32_t> y = ((c) ? (std::optional<int32_t>(::tpyapp::main::first<int32_t>(xs))) : (std::optional<int32_t>(std::nullopt)));
+    if ((y.has_value())) {
         return (*y);
     }
     return -1;
 }
 
 // def via_branches(xs: list[int32], c: bool) -> int32:
+//     # the if-else join at a value T
 //     if c:
 //         z = first(xs)
 //     else:
@@ -26,28 +44,34 @@ int32_t via_ternary(std::vector<int32_t>& xs, bool c) {
 //         return z
 //     return -1
 int32_t via_branches(std::vector<int32_t>& xs, bool c) {
-    int32_t* z;
+    std::optional<int32_t> z;
     if (c) {
         z = ::tpyapp::main::first<int32_t>(xs);
     } else {
-        z = nullptr;
+        z = std::nullopt;
     }
-    if ((z != nullptr)) {
-        return std::move((*z));
+    if ((z.has_value())) {
+        return (*z);
     }
     return -1;
 }
 
 // def main() -> None:
+//     ps = [P(10), P(20)]
+//     print(via_ternary(ps, True))
+//     print(via_ternary(ps, False))
 //     xs = [int32(10), int32(20), int32(30)]
-//     print(via_ternary(xs, True))
-//     print(via_ternary(xs, False))
+//     print(via_ternary_int(xs, True))
+//     print(via_ternary_int(xs, False))
 //     print(via_branches(xs, True))
 //     print(via_branches(xs, False))
 void main() {
+    std::vector<P> ps = {P(10), P(20)};
+    std::cout << ::tpyapp::main::via_ternary(ps, true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::via_ternary(ps, false) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> xs = {10, 20, 30};
-    std::cout << ::tpyapp::main::via_ternary(xs, true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::via_ternary(xs, false) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::via_ternary_int(xs, true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::via_ternary_int(xs, false) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::via_branches(xs, true) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::via_branches(xs, false) << "\n" << ::tpy::check_signals;
 }

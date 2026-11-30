@@ -55,14 +55,14 @@ inline P::P(int32_t n) : n(n) {}
 //     return read(m)
 template<typename V>
 int32_t generic_both(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read) {
-    const ::tpy::storage_t<V>* dflt = ::tpy::optional_to_ptr(::tpy::__getitem__(d, fk));
-    std::optional<::tpy::storage_t<V>> __slot_1;
-    std::optional<::tpy::storage_t<V>> __slot_2;
-    ::tpy::storage_t<V>* m;
+    ::tpy::opt_val_or_cptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_cptr_t<V>>(::tpy::__getitem__(d, fk));
+    std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
+    std::optional<::tpy::opt_fresh_slot_t<V>> __slot_2;
+    ::tpy::opt_val_or_ptr_t<V> m{};
     if ((k == "a")) {
-        m = ::tpy::optional_to_ptr(__slot_1 = ::tpy::dict_get_default(d, k, dflt));
+        ::tpy::opt_write_fresh(m, __slot_1, ::tpy::dict_get_default(d, k, dflt));
     } else {
-        m = ::tpy::optional_to_ptr(__slot_2 = ::tpy::dict_get_default(d, k, dflt));
+        ::tpy::opt_write_fresh(m, __slot_2, ::tpy::dict_get_default(d, k, dflt));
     }
     if ((!::tpy::opt_has_value(m))) {
         return -1;

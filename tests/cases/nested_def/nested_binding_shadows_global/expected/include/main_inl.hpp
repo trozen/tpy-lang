@@ -43,7 +43,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
         return double_(step);
     }
     case S_RESUME_0: {  // after: yield double(step)
-        out.emplace(::tpy::builtin_sorted_key<Holder>(rs, [](const Holder& r) -> int32_t { return ::tpy::neg_check<int32_t>(r.v); }));
+        out.emplace(::tpy::builtin_sorted_key<::tpy::storage_t<Holder>>(rs, [](const Holder& r) -> int32_t { return ::tpy::neg_check<int32_t>(r.v); }));
         auto& __for_obj_0 = (*out);
         __for_it_0.emplace((__for_obj_0).begin());
         __for_end_0.emplace((__for_obj_0).end());

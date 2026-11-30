@@ -15,7 +15,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __for_src_0.emplace(::tpy::builtin_sorted_key<Rec>(rs, [](const Rec& q) -> Key { return Key(q); }));
+        __for_src_0.emplace(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](const Rec& q) -> Key { return Key(q); }));
         __for_it_0.emplace(((*__for_src_0)).begin());
         __for_end_0.emplace(((*__for_src_0)).end());
         __state = S_JOIN_0;
@@ -24,7 +24,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
     case S_RESUME_0:  // after: yield x.n
     case S_JOIN_0: {
         if ((*__for_it_0) == (*__for_end_0)) {
-            __for_src_1.emplace(::tpy::builtin_sorted_key<Rec>(rs, [](const Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); }));
+            __for_src_1.emplace(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](const Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); }));
             __for_it_1.emplace(((*__for_src_1)).begin());
             __for_end_1.emplace(((*__for_src_1)).end());
             __state = S_JOIN_1;

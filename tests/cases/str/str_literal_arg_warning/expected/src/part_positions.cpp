@@ -113,7 +113,7 @@ void main() {
         int32_t _ = int32_t(__i_2);
         return std::string(::tpy::__str__(::tpy::BigInt(static_cast<int64_t>(5000000005LL))));
     })) << "\n" << ::tpy::check_signals;
-    std::cout << "lambda" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted_key<int32_t>(std::array<int32_t, 2>{2, 1}, [](int32_t v) -> ::tpy::String { return (::tpy::str_concat(std::string(::tpy::__str__(::tpy::BigInt(static_cast<int64_t>(5000000006LL)))), std::string(::tpy::__str__(v)))); })) << "\n" << ::tpy::check_signals;
+    std::cout << "lambda" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted_key<::tpy::storage_t<int32_t>>(std::array<int32_t, 2>{2, 1}, [](int32_t v) -> ::tpy::String { return (::tpy::str_concat(std::string(::tpy::__str__(::tpy::BigInt(static_cast<int64_t>(5000000006LL)))), std::string(::tpy::__str__(v)))); })) << "\n" << ::tpy::check_signals;
     std::cout << "overload" << " " << ::tpyapp::part_positions::ovp__Stringable__int32(::tpy::BigInt(static_cast<int64_t>(5000000007LL)), 1) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::part_positions::dp__Stringable__int32(::tpy::BigInt(static_cast<int64_t>(5000000008LL)), 1) << "\n" << ::tpy::check_signals;
     int32_t x = 1;

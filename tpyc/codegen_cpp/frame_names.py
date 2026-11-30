@@ -10,13 +10,13 @@ from typing import TYPE_CHECKING
 from ..parse.nodes import GENEXPR_FUNC_PREFIX
 from ..resumable_shape import ResumableShape
 from ..type_def_registry import type_def_of
-from ..typesys import template_args_cpp, type_arg_cpp
+from ..typesys import ArgPos, template_args_cpp, type_arg_cpp
 from .context import (CodeGenError, FrameSourceUnnameable, escape_cpp_name,
                       module_to_cpp_namespace,
                       resumable_struct_name)
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
     from ..typesys import NominalType, TpyType
 
@@ -55,6 +55,13 @@ def frame_struct_name(name: str, owner_record: 'str | None' = None,
     # owner like `Outer.Inner`) is the context helper's; this only picks
     # the prefix from the shape.
     return resumable_struct_name(name, owner_record, _SHAPE_PREFIX[shape])
+
+
+def frame_targs_cpp(inferred_type_args: 'Sequence[TpyType]',
+                    type_to_cpp: 'Callable[[TpyType], str]') -> list[str]:
+    """The template arguments a frame struct is instantiated at, from the
+    call's inferred type arguments -- what an awaited call's frame is."""
+    return [type_arg_cpp(ta, ArgPos.FUNCTION, type_to_cpp) for ta in inferred_type_args]
 
 
 def frame_struct_qualname(
@@ -112,7 +119,7 @@ def frame_struct_qualname(
     # `T_<pname>` extras deduced from static-protocol args.
     all_args: list[str] = []
     if inferred_type_args and not (owner is not None and owner.type_args):
-        all_args.extend(type_arg_cpp(ta, type_to_cpp) for ta in inferred_type_args)
+        all_args.extend(frame_targs_cpp(inferred_type_args, type_to_cpp))
     if extra_template_args:
         all_args.extend(extra_template_args)
     suffix = ("<" + ", ".join(all_args) + ">") if all_args else ""

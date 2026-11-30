@@ -1,0 +1,9 @@
+explicit result False False False
+none
+none
+none
+explicit False True
+explicit ro False False True
+explicit ro class False True
+own ro consume ORIGINAL
+own ro store ORIGINAL

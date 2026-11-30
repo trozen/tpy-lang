@@ -26,7 +26,7 @@ struct Box {
 
     // @classmethod
     // def of(cls, v: T) -> Own[Self]:
-    static Box<T> of(::tpy::param_val_or_ref_t<T> v);
+    static Box<::tpy::class_arg_t<T>> of(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -46,8 +46,8 @@ inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(
 // def of(cls, v: T) -> Own[Self]:
 //     return cls(v)
 template<typename T>
-inline Box<T> Box<T>::of(::tpy::param_val_or_ref_t<T> v) {
-    return Box<T>(::tpy::param_pass_last<T>(v));
+inline Box<::tpy::class_arg_t<T>> Box<T>::of(::tpy::param_val_or_ref_t<T> v) {
+    return Box<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(v));
 }
 
 void __tpy_init();

@@ -39,6 +39,7 @@ will run itself, while this defers a PROMOTION the instantiation supplies to
 a diagnostic already in the list. See docs/ARCHITECTURE.md for the
 comparison.
 """
+from enum import Enum
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Collection
 
@@ -53,11 +54,17 @@ from ..parse import (ResultForm, TpyCallLike, TpyCoerce, TpyExpr, TpyFieldAccess
 from ..typesys import (CallableType, NominalType, OptionalType, OwnType,
                        ReadonlyType, TpyType, TupleType, TypeParamRef,
                        UnionType, class_own_arg_is_identity, unwrap_own,
-                       contains_reference_type, inner_type_param_names,
-                       named_class_types,
-                       unwrap_qualifiers, unwrap_readonly, unwrap_ref_type)
+                       contains_reference_type, generic_opt_trait_type,
+                       inner_type_param_names, named_class_types,
+                       is_bodyless_binding, open_type_param,
+                       opt_trait_form_differs, opt_payload_collapses,
+                       resolve_int_literals,
+                       unwrap_qualifiers, unwrap_readonly, unwrap_ref_type,
+                       unwrap_send_sync)
 
 if TYPE_CHECKING:
+    from collections.abc import Generator
+
     from .context import SemanticContext
 
 # The hedge clause. The body cannot know whether the payload is a value type,
@@ -153,6 +160,57 @@ class OwnStorageArgFlow:
     # (`Crate[T](...)`).
     cls: str
     of_class: bool = False
+
+
+class OptSlotRule(Enum):
+    """The instantiations an `OptTraitSlot` refuses.
+
+    TRAIT: a slot whose trait form differs from the twin's
+    (`typesys.opt_trait_form_differs`).
+    COLLAPSE: a callable's storage `T | None` result, read as the trait
+    form would be, where `T | None` is no Optional of `T`
+    (`typesys.opt_payload_collapses`).
+    CALLABLE_READ: a local bound to that result where the trait form is a
+    pointer, which cannot hold the callable's Optional
+    (BUGS.md#callable-optional-result-forms)."""
+    TRAIT = "trait"
+    COLLAPSE = "collapse"
+    CALLABLE_READ = "callable_read"
+
+
+# A trait-form slot's identity, as the THIR validator finds it again on
+# the lowering's binding record: (local name, declaring line, scope), the
+# scope None for the body's own slots and a nested def's line for that
+# def's; a result has no name and no line.
+OptTraitKey = tuple['str | None', 'int | None', 'int | None']
+
+
+@dataclass(frozen=True, eq=False)
+class OptTraitSlot:
+    """A result or local of the body whose storage type is a generic
+    `param | None` (`typesys.generic_opt_trait_type`), held in the trait
+    form. Refused at the call that roots an instantiation binding `param`
+    where that form is not the concrete twin's
+    (`typesys.opt_trait_form_differs`); a slot of another `rule` where that
+    rule says (`OptSlotRule`)."""
+
+    param: str
+    # "result", "local 'p'"; a nested def's adds " of nested def 'g'".
+    binding: str
+    # The body as the refusal names it: `f`, or `C.m` for a method.
+    owner: str
+    of_class: bool = False
+    key: OptTraitKey = (None, None, None)
+    # Which instantiations the slot refuses.
+    rule: OptSlotRule = OptSlotRule.TRAIT
+
+
+def opt_trait_slots(obligations: tuple) -> 'frozenset[OptTraitKey]':
+    """The trait-form results and locals a body's sema record holds
+    (`FunctionInfo.opt_trait_slots`)."""
+    return frozenset(o.key for o in obligations
+                     if isinstance(o, OptTraitSlot)
+                     and o.rule is OptSlotRule.TRAIT)
 
 
 def shown_type(t: TpyType) -> TpyType:
@@ -562,6 +620,12 @@ def _apply(ctx, type_ops, obligation: OwnCopyObligation,
                 type_ops.substitute_types(obligation.value, subst),
                 type_ops.substitute_types(obligation.slot, subst)), member))
         return
+    if isinstance(obligation, OptTraitSlot):
+        arg = subst.get(obligation.param)
+        if (isinstance(arg, TpyType) and not type_has_type_param(arg)
+                and _slot_refuses(obligation.rule, arg)):
+            copies.append((obligation, arg, member))
+        return
     if isinstance(obligation, OpenClosureCapture):
         slot = type_ops.substitute_types(obligation.slot, subst)
         if (isinstance(slot, CallableType)
@@ -598,6 +662,36 @@ def _apply(ctx, type_ops, obligation: OwnCopyObligation,
     verdicts.record(obligation, level, message)
 
 
+def _slot_refuses(rule: OptSlotRule, arg: TpyType) -> bool:
+    """Whether `rule` refuses an `OptTraitSlot` at type argument `arg`.
+    CALLABLE_READ refuses where the trait form is a pointer: a reference
+    `arg` by the compiler's value-ness, which `opt_trait_form_differs`
+    (TRAIT) compares with the runtime's. An `Own[X]` is held
+    `std::optional<X>`, so it is not refused."""
+    if rule is OptSlotRule.TRAIT:
+        return opt_trait_form_differs(arg)
+    if rule is OptSlotRule.CALLABLE_READ:
+        bare = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(arg)))
+        return not isinstance(bare, OwnType) and not bare.is_value_type()
+    return opt_payload_collapses(arg)
+
+
+def _field_slots(record_info, subst: dict):
+    """The refusals class formation `record_info` at `subst` makes for its
+    fields: a `T | None` field where `T | None` is no Optional of `T`
+    (`OptSlotRule.COLLAPSE`, the same storage a caller reads as `T | None`)."""
+    for fld in record_info.fields:
+        opt = generic_opt_trait_type(fld.type)
+        opt_param = open_type_param(opt.inner) if opt is not None else None
+        if opt_param is not None:
+            arg = subst.get(opt_param.name)
+            if (isinstance(arg, TpyType) and not type_has_type_param(arg)
+                    and opt_payload_collapses(arg)):
+                yield (OptTraitSlot(opt_param.name, f"field '{fld.name}'",
+                                    record_info.name,
+                                    rule=OptSlotRule.COLLAPSE), arg, "")
+
+
 def _collapse_readonly(typ: TpyType) -> TpyType:
     """`readonly[readonly[T]]` is `readonly[T]`. A const clone forwarding
     `Rc[readonly[T]]` would otherwise compose one more layer per round and
@@ -611,6 +705,8 @@ def obligation_params(obligation) -> set[str]:
     """The type parameters an obligation's verdict depends on."""
     if isinstance(obligation, (OwnCompositeLeaf, OwnStorageArgFlow)):
         return {obligation.param.name}
+    if isinstance(obligation, OptTraitSlot):
+        return {obligation.param}
     if isinstance(obligation, OpenClosureCapture):
         return set(inner_type_param_names(obligation.slot.return_type))
     return (set(inner_type_param_names(obligation.display_type))
@@ -627,8 +723,7 @@ def _discharge_function(ctx, type_ops, fi, subst: dict, seen: set,
     for obligation in fi.own_copy_obligations:
         if not class_part and obligation.of_class:
             continue
-        _apply(ctx, type_ops, obligation, subst, verdicts, copies,
-               member)
+        _apply(ctx, type_ops, obligation, subst, verdicts, copies, member)
     for forward in fi.own_copy_forwards:
         if not class_part and forward.of_class:
             continue
@@ -663,7 +758,9 @@ def _class_edge(ctx, type_ops, typ: TpyType) -> 'OwnCopyEdge | None':
         return None
     pairs = tuple((n, v) for n, v in type_ops.record_subst(typ, info).items()
                   if isinstance(v, TpyType))
-    return OwnCopyEdge(info, pairs, True) if pairs else None
+    if not pairs:
+        return None
+    return OwnCopyEdge(info, pairs, True)
 
 
 def _owner_class_edge(ctx, edge: OwnCopyEdge) -> 'OwnCopyEdge | None':
@@ -697,6 +794,7 @@ def _record_methods(record_info):
 def _discharge_record(ctx, type_ops, record_info, subst: dict,
                       seen: set, verdicts: OwnCopyVerdicts, copies: list):
     """A step of `_walk_edge`, as `_discharge_function` is."""
+    copies.extend(_field_slots(record_info, subst))
     for fi in _record_methods(record_info):
         yield from _discharge_function(ctx, type_ops, fi.root, subst, seen,
                                        verdicts, copies,
@@ -788,6 +886,11 @@ def discharge_edge(ctx, type_ops, edge: OwnCopyEdge, seen: set,
         # The refusal stands alone: the copies it would also report are
         # of a form the instantiation does not build.
         _refuse_composite_leaf(ctx, edge, *refused)
+        return
+    untwinned = next(((o, t) for o, t, _ in copies
+                      if isinstance(o, OptTraitSlot)), None)
+    if untwinned is not None:
+        _refuse_untwinned_slot(ctx, edge.loc, *untwinned)
         return
     mismatch = next(((o, t, m) for o, t, m in copies
                      if isinstance(o, OwnStorageArgFlow)), None)
@@ -905,7 +1008,10 @@ def _walk_edge(ctx, type_ops, edge: OwnCopyEdge, seen: set,
     """`_walk_steps` of `edge`, and of every instantiation it forms in
     turn, run from a work list: a finite cycle can nest more instantiations
     than the Python stack holds frames."""
-    frames = [_walk_steps(ctx, type_ops, edge, seen, verdicts)]
+    def visit(step: OwnCopyEdge
+              ) -> 'Generator[OwnCopyEdge, list | None, list]':
+        return _walk_steps(ctx, type_ops, step, seen, verdicts)
+    frames = [visit(edge)]
     sent: 'list | None' = None
     failed: 'BaseException | None' = None
     while True:
@@ -927,8 +1033,41 @@ def _walk_edge(ctx, type_ops, edge: OwnCopyEdge, seen: set,
                 raise
             failed = exc
             continue
-        frames.append(_walk_steps(ctx, type_ops, child, seen, verdicts))
+        frames.append(visit(child))
         sent = None
+
+
+def untwinned_binding_result(step: OwnCopyEdge) -> list:
+    """The copy-walk entry of a call `step` of a bodyless binding
+    (`dict.get`) whose `T | None` result would not take its concrete twin's
+    form: a body's results and locals are its own obligations
+    (`OptTraitSlot`); a binding has none, so its signature is asked. Asked
+    on the call edge only -- forming the binding's class walks every
+    method, called or not -- and cached with the edge's copies, so each
+    call reaching it reports once."""
+    fi = step.callee
+    if step.is_record or not is_bodyless_binding(fi):
+        return []
+    result = generic_opt_trait_type(fi.return_type)
+    if result is None:
+        return []
+    param = open_type_param(result.inner).name
+    arg = dict(step.subst).get(param)
+    if (arg is None or type_has_type_param(arg)
+            or not opt_trait_form_differs(arg)):
+        return []
+    owner = fi.owning_type_qname
+    shown = f"{owner.rsplit('.', 1)[-1]}.{fi.name}" if owner else fi.name
+    return [(OptTraitSlot(param, "result", shown), arg, "")]
+
+
+def _refuse_untwinned_slot(ctx: 'SemanticContext', loc: object,
+                           slot: OptTraitSlot,
+                           arg: TpyType) -> None:
+    shown = resolve_int_literals(shown_type(arg), ctx.default_int_for_literal)
+    message = (f"'{slot.owner}' does not yet support `{slot.param} = "
+               f"{shown}` for its `{slot.param} | None` {slot.binding}")
+    ctx.diagnostics.append(Diagnostic(DiagnosticLevel.ERROR, message, loc))
 
 
 def _walk_steps(ctx, type_ops, edge: OwnCopyEdge, seen: set,
@@ -973,6 +1112,7 @@ def _walk_steps(ctx, type_ops, edge: OwnCopyEdge, seen: set,
             yield from _discharge_function(ctx, type_ops, edge.callee,
                                            subst, seen, verdicts, copies,
                                            class_part=owner is None)
+            copies.extend(untwinned_binding_result(edge))
     finally:
         stack.pop()
         low = verdicts.walk_low.pop(key)

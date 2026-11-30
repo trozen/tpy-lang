@@ -43,7 +43,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
 template<typename T>
 struct Wrap {
     // inner: Box[T]
-    Box<T> inner;
+    Box<::tpy::class_arg_t<T>> inner;
 
     // def __init__(self, item: Own[T]) -> None:
     Wrap() = default;
@@ -66,7 +66,7 @@ inline Box<T>::Box(::tpy::own_param_t<T> item) : item(std::move(item)) {}
 // def __init__(self, item: Own[T]) -> None:
 //     self.inner = Box[T](item)
 template<typename T>
-inline Wrap<T>::Wrap(::tpy::own_param_t<T> item) : inner(Box<T>(std::move(item))) {}
+inline Wrap<T>::Wrap(::tpy::own_param_t<T> item) : inner(Box<::tpy::class_arg_t<T>>(std::move(item))) {}
 
 // def sink[T: Send](x: Own[T]) -> None:
 //     print("sink")
@@ -78,7 +78,7 @@ void sink(::tpy::own_param_t<T> x) {
 //     sink(x)
 template<typename T>
 void forward(::tpy::own_param_t<T> x) {
-    ::tpyapp::main::sink<::tpy::storage_t<T>>(std::move(x));
+    ::tpyapp::main::sink<::tpy::unowned_t<T>>(std::move(x));
 }
 
 void __tpy_init();

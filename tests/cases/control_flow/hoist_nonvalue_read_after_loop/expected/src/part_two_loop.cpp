@@ -329,7 +329,7 @@ void two_loop_dict_arm(bool flag) {
         }
     }
     ::tpy::__setitem__((*d), 7, 7);
-    std::cout << "two_loop_dict_arm" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<std::tuple<int32_t, int32_t>>(::tpy::dict_items((*d)))) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<std::tuple<int32_t, int32_t>>(::tpy::dict_items((*held)))) << "\n" << ::tpy::check_signals;
+    std::cout << "two_loop_dict_arm" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::tuple<int32_t, int32_t>>>(::tpy::dict_items((*d)))) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::tuple<int32_t, int32_t>>>(::tpy::dict_items((*held)))) << "\n" << ::tpy::check_signals;
 }
 
 // # The binding loop BEFORE an `if` (part_blocks' blk_pre_loop_arm shape), with

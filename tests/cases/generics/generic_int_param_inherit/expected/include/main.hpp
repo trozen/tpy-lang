@@ -36,7 +36,7 @@ inline std::ostream& operator<<(std::ostream& os, const Base<T, N>& obj) {
 
 // class Child[T, N: int](Base[T, N]):
 template<typename T, std::size_t N>
-struct Child : Base<T, N> {
+struct Child : Base<::tpy::class_arg_t<T>, N> {
     // extra: int32
     int32_t extra;
 
@@ -54,7 +54,7 @@ inline std::ostream& operator<<(std::ostream& os, const Child<T, N>& obj) {
 
 // class GrandChild[T, N: int](Child[T, N]):
 template<typename T, std::size_t N>
-struct GrandChild : Child<T, N> {
+struct GrandChild : Child<::tpy::class_arg_t<T>, N> {
     // name: str
     std::string name;
 
@@ -81,7 +81,7 @@ inline Base<T, N>::Base(::tpy::param_val_or_cref_t<T> v) : value(::tpy::param_co
 //     self.extra = e
 template<typename T, std::size_t N>
 inline Child<T, N>::Child(::tpy::param_val_or_ref_t<T> v, int32_t e)
-    : Base<T, N>(::tpy::param_pass_last<T>(v)),
+    : Base<::tpy::class_arg_t<T>, N>(::tpy::param_pass_last<T>(v)),
       extra(e) {}
 
 // def __init__(self, v: T, e: int32, n: str) -> None:
@@ -89,7 +89,7 @@ inline Child<T, N>::Child(::tpy::param_val_or_ref_t<T> v, int32_t e)
 //     self.name = n
 template<typename T, std::size_t N>
 inline GrandChild<T, N>::GrandChild(::tpy::param_val_or_ref_t<T> v, int32_t e, std::string_view n)
-    : Child<T, N>(::tpy::param_pass_last<T>(v), e),
+    : Child<::tpy::class_arg_t<T>, N>(::tpy::param_pass_last<T>(v), e),
       name(n) {}
 
 void __tpy_init();

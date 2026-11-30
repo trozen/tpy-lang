@@ -28,7 +28,7 @@ void test_return_through_local();
 void test_method_ref_semantics();
 // def get_first_from_box[T](box: Box[T]) -> T:
 template<typename T>
-::tpy::val_or_ref_t<T> get_first_from_box(Box<T>& box);
+::tpy::val_or_ref_t<T> get_first_from_box(Box<::tpy::class_arg_t<T>>& box);
 // def test_method_return_through_local() -> None:
 void test_method_return_through_local();
 // def main() -> None:
@@ -105,7 +105,7 @@ template<typename T>
 //     return p  # tpyc: ok
 template<typename T>
 ::tpy::val_or_ref_t<T> get_first_generic(std::vector<::tpy::storage_t<T>>& items) {
-    ::tpy::val_or_ref_t<::tpy::storage_t<T>> p = ::tpyapp::main::first<::tpy::storage_t<T>>(items);
+    ::tpy::val_or_ref_t<::tpy::unowned_t<T>> p = ::tpyapp::main::first<::tpy::unowned_t<T>>(items);
     return p;
 }
 // # (d2) Return-through-local: generic method caller (TpyMethodCall in is_param_derived_expr).
@@ -113,7 +113,7 @@ template<typename T>
 //     p = box.first()
 //     return p  # tpyc: ok
 template<typename T>
-::tpy::val_or_ref_t<T> get_first_from_box(Box<T>& box) {
+::tpy::val_or_ref_t<T> get_first_from_box(Box<::tpy::class_arg_t<T>>& box) {
     ::tpy::val_or_ref_t<T> p = box.first();
     return p;
 }

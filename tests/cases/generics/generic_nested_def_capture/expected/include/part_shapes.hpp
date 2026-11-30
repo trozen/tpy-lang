@@ -146,7 +146,7 @@ template<typename T>
 std::function<void()> mks(::tpy::param_val_or_ref_t<T> x) {
     auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() {
         auto& x = __cap_x.v;
-        ::tpyapp::part_shapes::show<::tpy::storage_t<T>>("send", x);
+        ::tpyapp::part_shapes::show<::tpy::unowned_t<T>>("send", x);
     };
     return g;
 }
@@ -158,7 +158,7 @@ template<typename T>
 std::function<void()> mky(::tpy::param_val_or_ref_t<T> x) {
     auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() {
         auto& x = __cap_x.v;
-        ::tpyapp::part_shapes::show<::tpy::storage_t<T>>("sync", x);
+        ::tpyapp::part_shapes::show<::tpy::unowned_t<T>>("sync", x);
     };
     return g;
 }

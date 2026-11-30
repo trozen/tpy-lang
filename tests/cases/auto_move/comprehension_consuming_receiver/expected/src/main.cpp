@@ -414,7 +414,7 @@ void main() {
     std::cout << "borrowed" << " " << ::tpy::ListPrinter(::tpyapp::main::heads((*r))) << " " << ::tpy::ListPrinter(::tpyapp::main::lens((*ws))) << "\n" << ::tpy::check_signals;
     std::optional<std::vector<Box>> __slot_3;
     ws = &*(__slot_3 = std::vector<Box>{Box(1)});
-    std::cout << "set" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(::tpyapp::main::set_comp((*ws)))) << " " << ::tpy::ListPrinter(::tpyapp::main::lens((*ws))) << "\n" << ::tpy::check_signals;
+    std::cout << "set" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpyapp::main::set_comp((*ws)))) << " " << ::tpy::ListPrinter(::tpyapp::main::lens((*ws))) << "\n" << ::tpy::check_signals;
     std::optional<std::vector<Box>> __slot_4;
     ws = &*(__slot_4 = std::vector<Box>{Box(1)});
     ::tpy::ordered_map<int32_t, Box> __slot_5 = ::tpyapp::main::dict_enum((*ws));
@@ -440,10 +440,10 @@ void main() {
     std::cout << "owned_filter" << " " << ::tpy::__len__(kept) << " " << ::tpy::__getitem__(kept, 0).n << "\n" << ::tpy::check_signals;
     std::optional<::tpy::ordered_map<int32_t, Box>> __slot_9;
     d = &*(__slot_9 = ::tpyapp::main::owned_dict_key(std::array<Box, 1>{Box(1)}));
-    std::cout << "owned_dict_key" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>((*d))) << " " << ::tpy::ListPrinter(::tpyapp::main::dict_heads((*d))) << "\n" << ::tpy::check_signals;
+    std::cout << "owned_dict_key" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>((*d))) << " " << ::tpy::ListPrinter(::tpyapp::main::dict_heads((*d))) << "\n" << ::tpy::check_signals;
     std::optional<::tpy::ordered_map<int32_t, Box>> __slot_10;
     d = &*(__slot_10 = ::tpyapp::main::nested_key(std::array<Box, 1>{Box(1)}));
-    std::cout << "nested_key" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>((*d))) << " " << ::tpy::ListPrinter(::tpyapp::main::dict_heads((*d))) << "\n" << ::tpy::check_signals;
+    std::cout << "nested_key" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>((*d))) << " " << ::tpy::ListPrinter(::tpyapp::main::dict_heads((*d))) << "\n" << ::tpy::check_signals;
     std::vector<std::tuple<Box, Box>> pairs = ::tpyapp::main::double_(std::array<Box, 1>{Box(1)});
     auto&& __tup_1 = ::tpy::__getitem__(pairs, 0);
     Box& one = std::get<0>(__tup_1);

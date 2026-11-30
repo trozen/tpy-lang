@@ -66,7 +66,7 @@ template<typename T>
 //     item.mutate()        # mutation through the reference
 template<Mutable T>
 void process(std::vector<::tpy::storage_t<T>>& items) {
-    ::tpy::val_or_ref_t<::tpy::storage_t<T>> item = ::tpyapp::main::first<::tpy::storage_t<T>>(items);
+    ::tpy::val_or_ref_t<::tpy::unowned_t<T>> item = ::tpyapp::main::first<::tpy::unowned_t<T>>(items);
     item.mutate();
 }
 

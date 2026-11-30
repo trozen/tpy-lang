@@ -772,7 +772,7 @@ inline std::ostream& operator<<(std::ostream& os, const Sensor& obj) {
 
 // class Dial[T](Gauge[T]):
 template<typename T>
-struct Dial : Gauge<T> {
+struct Dial : Gauge<::tpy::class_arg_t<T>> {
     // n: int32
     int32_t n;
     // v: T
@@ -795,7 +795,7 @@ inline std::ostream& operator<<(std::ostream& os, const Dial<T>& obj) {
 
 // class Cell[T: ValueType](Peek[T], OwnPeek[T]):
 template<::tpy::ValueType T>
-struct Cell : Peek<T>, OwnPeek<T> {
+struct Cell : Peek<::tpy::class_arg_t<T>>, OwnPeek<::tpy::class_arg_t<T>> {
     // x: T
     ::tpy::storage_t<T> x;
     // reads: int32

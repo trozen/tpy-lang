@@ -15,7 +15,7 @@ from typing import (TYPE_CHECKING, Callable, Iterable, Iterator, NamedTuple,
 
 from ..type_def_registry import has_view_param_form, type_def_of
 from ..frame_capture import frame_owns_param_copy
-from ..typesys import (UnownedParam, indirection_referent_readonly, own_arg_is_identity, param_holds_callee_copy, lands_in_indirection, peel_slot, pointer_repr_optional, readonly_access, resolve_int_literals,
+from ..typesys import (UnownedParam, generic_opt_trait_type, indirection_referent_readonly, own_arg_is_identity, param_holds_callee_copy, lands_in_indirection, peel_slot, pointer_repr_optional, readonly_access, resolve_int_literals,
                       BIGINT, is_primitive_type,
                       substitute_type_params_structural, ask_owning_slot,
                       concrete_owning_slot_fits)
@@ -2263,7 +2263,8 @@ class TypeCompatibility:
         # storage-form-to-borrow-form lift for OptionalType destinations.
         if isinstance(expected, PtrType):
             actual_for_opt = pointer_repr_optional(unwrap_own(actual))
-            if actual_for_opt is not None:
+            if (actual_for_opt is not None
+                    and generic_opt_trait_type(actual_for_opt) is None):
                 # A readonly Optional's pointee is readonly too.
                 actual_inner = (make_readonly(actual_for_opt.inner)
                                 if readonly_access(actual) else actual_for_opt.inner)
@@ -3410,6 +3411,8 @@ class TypeCompatibility:
             loc=expr.loc
         )
         self.ctx.set_expr_type(coerced, expected)
+        self.ctx.note_pending_type_fields(coerced, "actual_type",
+                                          "expected_type")
         return coerced
 
     def _repointed_tuple_slot(self, name: str, var_type: TpyType,

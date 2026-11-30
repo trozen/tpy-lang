@@ -15,12 +15,12 @@ namespace tpyapp::main {
 //     c = make_default[bool]()
 //     print(c)
 void test_explicit() {
-    int32_t a = int32_t{};
+    int32_t a = ::tpy::storage_t<int32_t>{};
     std::cout << a << "\n" << ::tpy::check_signals;
-    std::string b = std::string{};
+    std::string b = ::tpy::storage_t<std::string>{};
     std::cout << b << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::__len__(b) << "\n" << ::tpy::check_signals;
-    bool c = bool{};
+    bool c = ::tpy::storage_t<bool>{};
     std::cout << ::tpy::print_bool(c) << "\n" << ::tpy::check_signals;
 }
 
@@ -32,9 +32,9 @@ void test_explicit() {
 //     print(s)
 //     print(len(s))
 void test_inferred() {
-    int32_t x = int32_t{};
+    int32_t x = ::tpy::storage_t<int32_t>{};
     std::cout << x << "\n" << ::tpy::check_signals;
-    std::string s = std::string{};
+    std::string s = ::tpy::storage_t<std::string>{};
     std::cout << s << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::__len__(s) << "\n" << ::tpy::check_signals;
 }
@@ -44,7 +44,7 @@ void test_inferred() {
 //     print(p.x)
 //     print(p.y)
 void test_record() {
-    Point p = Point{};
+    Point p = ::tpy::storage_t<Point>{};
     std::cout << p.x << "\n" << ::tpy::check_signals;
     std::cout << p.y << "\n" << ::tpy::check_signals;
 }

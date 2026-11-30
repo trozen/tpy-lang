@@ -75,7 +75,7 @@ struct Cell {
 
     // @staticmethod
     // def make(v: T) -> Own[Cell[T]]:
-    static Cell<T> make(::tpy::param_val_or_ref_t<T> v);
+    static Cell<::tpy::class_arg_t<T>> make(::tpy::param_val_or_ref_t<T> v);
 
     ::tpy::val_or_cref_t<T> operator[](int32_t i) const;
 
@@ -108,7 +108,7 @@ inline std::ostream& operator<<(std::ostream& os, const Agg<T>& obj) {
 template<typename T>
 struct Nest {
     // a: Agg[T]
-    Agg<T> a;
+    Agg<::tpy::class_arg_t<T>> a;
 
     static constexpr std::string_view __tpy_class_name__ = "part_members.Nest";
 };
@@ -249,8 +249,8 @@ inline ::tpy::val_or_cref_t<T> Cell<T>::first() const {
 // def make(v: T) -> Own[Cell[T]]:
 //     return Cell[T](v)
 template<typename T>
-inline Cell<T> Cell<T>::make(::tpy::param_val_or_ref_t<T> v) {
-    return Cell<T>(::tpy::param_pass_last<T>(v));
+inline Cell<::tpy::class_arg_t<T>> Cell<T>::make(::tpy::param_val_or_ref_t<T> v) {
+    return Cell<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(v));
 }
 
 template<typename T>

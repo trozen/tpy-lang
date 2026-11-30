@@ -71,7 +71,7 @@ struct Holder {
     ::tpy::val_or_cref_t<V> val() const;
 
     // def find(self, want: int32) -> V | None:
-    ::tpy::storage_t<V>* find(int32_t want);
+    ::tpy::opt_val_or_ptr_t<V> find(int32_t want);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -179,11 +179,11 @@ inline ::tpy::val_or_cref_t<V> Holder<K, V>::val() const {
 //         return self._v
 //     return None
 template<typename K, typename V>
-inline ::tpy::storage_t<V>* Holder<K, V>::find(int32_t want) {
+inline ::tpy::opt_val_or_ptr_t<V> Holder<K, V>::find(int32_t want) {
     if ((want > 0)) {
-        return &(this->_v);
+        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<V>>(this->_v);
     }
-    return nullptr;
+    return ::tpy::opt_val_or_ptr_t<V>{};
 }
 
 void __tpy_init();

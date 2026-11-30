@@ -15,14 +15,18 @@ void show(Container<int32_t>& c) {
 //     show(b)
 //     c: Container[int32] = IntBox()
 //     print(c.get())
+//     part_own.main()
 void main() {
     IntBox b = IntBox();
     ::tpyapp::main::show(b);
     IntBox __slot_1{IntBox()};
     Container<int32_t>* c = &__slot_1;
     std::cout << c->get() << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_own::main();
 }
 
+// import part_own
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Callable, Iterator, Mapping
 
 from ..holders import Holder, IterHolder
-from ..typesys import pending_view_of, protocol_param_alternatives
+from ..typesys import pending_view_of, protocol_param_alternatives, generic_opt_trait_type
 from ..typesys import (frame_module_qual, unwrap_qualifiers, bound_as_spelled, contains_reference_type, unwrap_value_own, drop_own_marker, pointer_repr_optional, union_borrow_form,
                        holds_result_member,
                        ResolvedBinop, store_slot_type, store_takes_elements, answers_as_call,
@@ -350,6 +350,14 @@ def record_name_binding(an: 'StatementAnalyzer | ExpressionAnalyzer',
     its own, never the name's reassigned slot."""
     ctx = an.ctx
     value = source.value
+    if fresh and not isinstance(node, TpyVarDecl):
+        # A declaration files its own, bound with or without a value.
+        ctx.func.fresh_bindings.append((name, node, var_type))
+    if not source.path and value is not None:
+        # A parser temporary is named as the target it holds.
+        shown = (node.stands_for if isinstance(node, TpyVarDecl) else None)
+        ctx.note_callable_result_bound(peel_coerce(value), shown or name,
+                                       var_type)
     # A `StrView` / `BytesView` local bound to a temporary dangles: the
     # backing storage dies at end-of-statement. Rejected (an owned str/bytes
     # copies; an inferred local would promote) before the loans are filed,
@@ -5190,6 +5198,7 @@ class StatementAnalyzer:
             # never run at all. Same order as a top-level body: the drain
             # reads the storage the resolution settles.
             self.deduction.resolve_all()
+            self.ctx.note_opt_trait_slots(func)
             self.compat.drain_deferred_escape_checks()
             finalize_pointer_tuples(self.ctx, func, nested=True,
                                     compat=self.compat)
@@ -6210,6 +6219,7 @@ class StatementAnalyzer:
                 "'yield' inside 'finally': this cleanup will not run if "
                 "the generator is abandoned before exhaustion (e.g. "
                 "'break' out of a for loop over it)", stmt)
+        ternary = isinstance(stmt.value, TpyIfExpr)
         elem_type = func.generator_yield_type
         if elem_type is None and func.is_genexpr:
             # A genexpr declares no yield type: its one yield decides it.
@@ -6224,6 +6234,8 @@ class StatementAnalyzer:
                                 else None):
                 yield_type = self.expr.analyze_at_slot(
                     stmt.value, elem_type, CoercionContext.RETURN)
+        if ternary and generic_opt_trait_type(yield_type) is not None:
+            self.ctx.func.yields_ternary = True
         stmt.value = self.compat.coerce_expr(
             stmt.value, yield_type, elem_type, "yield value",
             coercion_ctx=CoercionContext.RETURN,
@@ -7373,6 +7385,8 @@ class StatementAnalyzer:
         if self.ctx.func.current_ns:
             self.ctx.func.current_ns.bind_variable(stmt.name, var_type)
         # Track first var_decl for later type updates on reassignment-driven inference.
+        # Every declaration: a later block may declare the name again.
+        self.ctx.func.fresh_bindings.append((stmt.name, stmt, var_type))
         if existing_type is None:
             self.ctx.func.var_decl_by_name[stmt.name] = stmt
         elif var_type is not None:

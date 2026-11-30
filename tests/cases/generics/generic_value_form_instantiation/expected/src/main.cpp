@@ -67,9 +67,9 @@ void free_function() {
 //     print("method:", c.get(), hit is not None, miss is None)
 void method() {
     Cell<float> c = Cell<float>(static_cast<float>(1.5));
-    float* hit = c.find(static_cast<float>(1.5));
-    float* miss = c.find(static_cast<float>(2.25));
-    std::cout << "method:" << " " << ::tpy::print_float(static_cast<double>(c.get())) << " " << ::tpy::print_bool((hit != nullptr)) << " " << ::tpy::print_bool((miss == nullptr)) << "\n" << ::tpy::check_signals;
+    std::optional<float> hit = c.find(static_cast<float>(1.5));
+    std::optional<float> miss = c.find(static_cast<float>(2.25));
+    std::cout << "method:" << " " << ::tpy::print_float(static_cast<double>(c.get())) << " " << ::tpy::print_bool((hit.has_value())) << " " << ::tpy::print_bool((!miss.has_value())) << "\n" << ::tpy::check_signals;
 }
 
 // def enum_instantiation() -> None:

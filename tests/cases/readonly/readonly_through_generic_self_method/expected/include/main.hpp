@@ -42,7 +42,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
 
 // class SubHolder[T](Holder[T]):
 template<typename T>
-struct SubHolder : Holder<T> {
+struct SubHolder : Holder<::tpy::class_arg_t<T>> {
 
     // def __init__(self, val: T) -> None:
     SubHolder() = default;
@@ -83,13 +83,13 @@ inline int32_t Holder<T>::lookup(int32_t x) const {
 // def __init__(self, val: T) -> None:
 //     super().__init__(val)
 template<typename T>
-inline SubHolder<T>::SubHolder(::tpy::param_val_or_ref_t<T> val) : Holder<T>(::tpy::param_pass_last<T>(val)) {}
+inline SubHolder<T>::SubHolder(::tpy::param_val_or_ref_t<T> val) : Holder<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(val)) {}
 
 // def super_lookup(self, x: int32) -> int32:
 //     return super().identity(x)
 template<typename T>
 inline int32_t SubHolder<T>::super_lookup(int32_t x) const {
-    return this->Holder<T>::template identity<int32_t>(x);
+    return this->Holder<::tpy::class_arg_t<T>>::template identity<int32_t>(x);
 }
 
 void __tpy_init();

@@ -199,7 +199,7 @@ void main() {
     std::vector<int32_t> __tmp_4 = std::vector<int32_t>{};
     std::cout << "dict0" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::drain_dict(__tmp_3, __tmp_4))) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_set<int32_t> ss = ::tpy::ordered_set<int32_t>({7, 9});
-    std::cout << "set" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::drain_set(ss)))) << " " << ::tpy::SetPrinter(ss) << "\n" << ::tpy::check_signals;
+    std::cout << "set" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::drain_set(ss)))) << " " << ::tpy::SetPrinter(ss) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_set<int32_t> __tmp_5 = ::tpy::ordered_set<int32_t>();
     std::cout << "set0" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::drain_set(__tmp_5))) << "\n" << ::tpy::check_signals;
     std::cout << "str" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::str_branch("x"))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::str_branch(""))) << "\n" << ::tpy::check_signals;

@@ -53,7 +53,7 @@ inline Node::Node(int32_t val) : val(val) {}
 //     print(len(b))
 template<typename T>
 void test_list_ctor_generic_warns(const std::vector<::tpy::storage_t<T>>& b) {
-    std::vector<::tpy::storage_t<T>> a = ::tpy::construct<std::vector<::tpy::storage_t<T>>>(b);
+    std::vector<::tpy::storage_t<T>> a = ::tpy::construct<std::vector<::tpy::class_arg_t<T>>>(b);
     std::cout << ::tpy::__len__(b) << "\n" << ::tpy::check_signals;
 }
 

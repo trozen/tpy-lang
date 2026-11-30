@@ -226,7 +226,7 @@ void keys_only() {
         }
         std::move(__result);
     });
-    std::cout << "comp_lent dict keys" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(::tpyapp::part_comp_lent::__genexpr_keys_only_1(by_r))) << "\n" << ::tpy::check_signals;
+    std::cout << "comp_lent dict keys" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpyapp::part_comp_lent::__genexpr_keys_only_1(by_r))) << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:

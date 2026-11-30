@@ -138,9 +138,9 @@ struct __coro_co {
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
     const std::vector<Rec>& rs;
-    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::builtin_sorted_key<Rec>(rs, [](const Rec& q) -> Key { return Key(q); })))>;
+    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](const Rec& q) -> Key { return Key(q); })))>;
     ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
-    using __for_src_1_t = ::tpy::for_source_t<decltype((::tpy::builtin_sorted_key<Rec>(rs, [](const Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); })))>;
+    using __for_src_1_t = ::tpy::for_source_t<decltype((::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](const Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); })))>;
     ::tpy::begin_elem_t<__for_src_1_t>* y = nullptr;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -211,8 +211,8 @@ inline Holder::Holder() : rs(std::vector<Rec>{Rec(1), Rec(3), Rec(2)}) {}
 inline void Holder::show() {
     Rec& a = ::tpy::__getitem__(this->rs, 0);
     Rec& b = ::tpy::__getitem__(this->rs, 1);
-    std::cout << "method sorted_lam" << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::builtin_sorted_key<Rec>(this->rs, [](const Rec& r) -> Key { return Key(r); }))) << "\n" << ::tpy::check_signals;
-    std::cout << "method sorted_cls" << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::builtin_sorted_key<Rec>(this->rs, [](const Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); }))) << "\n" << ::tpy::check_signals;
+    std::cout << "method sorted_lam" << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(this->rs, [](const Rec& r) -> Key { return Key(r); }))) << "\n" << ::tpy::check_signals;
+    std::cout << "method sorted_cls" << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(this->rs, [](const Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); }))) << "\n" << ::tpy::check_signals;
     std::cout << "method min_cls" << " " << ::tpy::assert_lent(::tpy::min_key(a, b, [](const Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); })).n << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

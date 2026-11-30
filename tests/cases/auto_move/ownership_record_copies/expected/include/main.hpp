@@ -55,7 +55,7 @@ template<typename T>
 void keep(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> x);
 // def keep_peek[T](out: list[T], c: Cell[T]) -> None:
 template<typename T>
-void keep_peek(std::vector<::tpy::storage_t<T>>& out, Cell<T>& c);
+void keep_peek(std::vector<::tpy::storage_t<T>>& out, Cell<::tpy::class_arg_t<T>>& c);
 // def chained(h: H, a: A) -> None:
 void chained(H& h, const A& a);
 // def lam_value(a: A) -> Own[A]:
@@ -413,15 +413,15 @@ template<typename T>
 //     xs.append(y)  # tpyc: warning(/may copy T into owned storage if not a value type/)
 template<typename T>
 void keep(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::val_or_ref_t<::tpy::storage_t<T>> y = ::tpyapp::main::ident<::tpy::storage_t<T>>(x);
-    xs.push_back(::tpy::param_to_storage<::tpy::storage_t<T>>(::tpy::open_local_last<::tpy::storage_t<T>>(y)));
+    ::tpy::val_or_ref_t<::tpy::unowned_t<T>> y = ::tpyapp::main::ident<::tpy::unowned_t<T>>(x);
+    xs.push_back(::tpy::param_to_storage<::tpy::unowned_t<T>>(::tpy::open_local_last<::tpy::unowned_t<T>>(y)));
 }
 // def keep_peek[T](out: list[T], c: Cell[T]) -> None:
 //     y = c.peek()
 //     # ... and off a lending method of a generic class
 //     out.append(y)  # tpyc: warning(/may copy T into owned storage if not a value type/)
 template<typename T>
-void keep_peek(std::vector<::tpy::storage_t<T>>& out, Cell<T>& c) {
+void keep_peek(std::vector<::tpy::storage_t<T>>& out, Cell<::tpy::class_arg_t<T>>& c) {
     ::tpy::val_or_ref_t<T> y = c.peek();
     out.push_back(::tpy::param_consume<T>(::tpy::open_local_last<T>(y)));
 }
@@ -445,11 +445,11 @@ A through(__F0&& f, A& a) {
 template<typename T>
 void keep_rebound(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> z) {
     std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::storage_t<T>* y = ::tpy::init_result<::tpy::storage_t<T>>(__slot_1, ::tpyapp::main::ident<::tpy::storage_t<T>>(x));
-    xs.push_back(::tpy::param_to_storage<::tpy::storage_t<T>>(::tpy::open_local_last<::tpy::storage_t<T>>((*y))));
+    ::tpy::unowned_t<T>* y = ::tpy::init_result<::tpy::unowned_t<T>>(__slot_1, ::tpyapp::main::ident<::tpy::unowned_t<T>>(x));
+    xs.push_back(::tpy::param_to_storage<::tpy::unowned_t<T>>(::tpy::open_local_last<::tpy::unowned_t<T>>((*y))));
     std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::reseat_result<::tpy::storage_t<T>>(y, __slot_2, ::tpyapp::main::ident<::tpy::storage_t<T>>(z));
-    xs.push_back(::tpy::param_to_storage<::tpy::storage_t<T>>(::tpy::open_local_last<::tpy::storage_t<T>>((*y))));
+    ::tpy::reseat_result<::tpy::unowned_t<T>>(y, __slot_2, ::tpyapp::main::ident<::tpy::unowned_t<T>>(z));
+    xs.push_back(::tpy::param_to_storage<::tpy::unowned_t<T>>(::tpy::open_local_last<::tpy::unowned_t<T>>((*y))));
 }
 // def keep_next[T](it: Iterator[T], xs: list[T]) -> None:
 //     try:
@@ -465,14 +465,14 @@ void keep_rebound(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_
 template<typename T, ::tpystd::typing::Iterator<T> T_it>
 void keep_next(T_it&& it, std::vector<::tpy::storage_t<T>>& xs) {
     std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::storage_t<T>* r;
+    ::tpy::unowned_t<T>* r;
     {
         {
             auto __try_tmp_2 = ::tpy::next(it);
             if (!__try_tmp_2.has_value()) goto __except_1;
-            ::tpy::reseat_result<::tpy::storage_t<T>>(r, __slot_1, ::tpy::unwrap_ref_move(*__try_tmp_2));
+            ::tpy::reseat_result<::tpy::unowned_t<T>>(r, __slot_1, ::tpy::unwrap_ref_move(*__try_tmp_2));
         }
-        xs.push_back(::tpy::param_to_storage<::tpy::storage_t<T>>(::tpy::open_local_last<::tpy::storage_t<T>>((*r))));
+        xs.push_back(::tpy::param_to_storage<::tpy::unowned_t<T>>(::tpy::open_local_last<::tpy::unowned_t<T>>((*r))));
         goto __after_try_1;
         // except StopIteration:
         __except_1:;

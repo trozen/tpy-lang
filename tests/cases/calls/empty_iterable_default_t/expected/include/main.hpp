@@ -43,7 +43,7 @@ template<typename T, ::tpystd::typing::Iterable<T> T_xs>
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        auto&& x = ::tpy::unwrap_ref(*__r_1);
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
         return x;
     }
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(fallback));

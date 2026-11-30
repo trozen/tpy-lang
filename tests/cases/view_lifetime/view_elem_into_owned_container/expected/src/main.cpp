@@ -35,7 +35,7 @@ void str_param_sinks(std::string_view s) {
         }
         std::move(__result);
     });
-    std::cout << ::tpy::ListPrinter(lit) << " " << ::tpy::ListPrinter(app) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<std::string>(std::move(st))) << " " << ::tpy::__len__(d) << " " << ::tpy::ListPrinter(comp) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<std::string>(std::move(set_comp))) << " " << ::tpy::__len__(dict_comp) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::ListPrinter(lit) << " " << ::tpy::ListPrinter(app) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::string>>(std::move(st))) << " " << ::tpy::__len__(d) << " " << ::tpy::ListPrinter(comp) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::string>>(std::move(set_comp))) << " " << ::tpy::__len__(dict_comp) << "\n" << ::tpy::check_signals;
 }
 
 // def str_optional_deref(a: str | None) -> None:

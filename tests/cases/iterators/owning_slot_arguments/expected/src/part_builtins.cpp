@@ -132,13 +132,13 @@ Sevens mk_sevens() {
 //     print("subclass sorted", sorted(mk_sevens()))  # tpyc: ok
 void main() {
     std::array<R, 2> xs = {R(2), R(1)};
-    std::vector<R> s0 = ::tpy::builtin_sorted_key<R>(xs, rkey);
+    std::vector<R> s0 = ::tpy::builtin_sorted_key<::tpy::storage_t<R>>(xs, rkey);
     ::tpy::__getitem__(s0, 0).v = 100;
     std::cout << "sorted live" << " " << ::tpy::__getitem__(s0, 0).v << " " << ::tpy::__len__(xs) << "\n" << ::tpy::check_signals;
     std::array<R, 2> xd = {R(2), R(1)};
     std::cout << "sorted dead" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
-        auto __obj_0 = ::tpy::builtin_sorted_key<R>(std::move(xd), rkey);
+        auto __obj_0 = ::tpy::builtin_sorted_key<::tpy::storage_t<R>>(std::move(xd), rkey);
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
@@ -149,12 +149,12 @@ void main() {
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
     H h = H();
-    std::vector<R> s1 = ::tpy::builtin_sorted<R>(h.rs);
+    std::vector<R> s1 = ::tpy::builtin_sorted<::tpy::storage_t<R>>(h.rs);
     ::tpy::__getitem__(s1, 0).v = 100;
     std::cout << "sorted field" << " " << ::tpy::__getitem__(s1, 0).v << " " << ::tpy::__len__(h.rs) << "\n" << ::tpy::check_signals;
     std::cout << "sorted fresh" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
-        auto __obj_1 = ::tpy::builtin_sorted<R>(::tpyapp::part_builtins::mk());
+        auto __obj_1 = ::tpy::builtin_sorted<::tpy::storage_t<R>>(::tpyapp::part_builtins::mk());
         __result.reserve(static_cast<std::size_t>(__obj_1.size()));
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
@@ -166,7 +166,7 @@ void main() {
     })) << "\n" << ::tpy::check_signals;
     std::cout << "sorted literal" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
-        auto __obj_2 = ::tpy::builtin_sorted<R>(std::array<R, 2>{R(3), R(1)}, true);
+        auto __obj_2 = ::tpy::builtin_sorted<::tpy::storage_t<R>>(std::array<R, 2>{R(3), R(1)}, true);
         __result.reserve(static_cast<std::size_t>(__obj_2.size()));
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
@@ -178,7 +178,7 @@ void main() {
     })) << "\n" << ::tpy::check_signals;
     std::cout << "sorted comprehension" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
-        auto __obj_3 = ::tpy::builtin_sorted_key<R>(({
+        auto __obj_3 = ::tpy::builtin_sorted_key<::tpy::storage_t<R>>(({
             std::vector<R> __result;
             if (3 > 0) __result.reserve(static_cast<size_t>(3));
             for (int32_t i = 0; i < 3; ++i) {
@@ -196,7 +196,7 @@ void main() {
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
     std::array<R, 2> ys = {R(2), R(1)};
-    std::vector<R> s2 = ::tpy::builtin_sorted<R>(::tpy::copy_iter(ys));
+    std::vector<R> s2 = ::tpy::builtin_sorted<::tpy::storage_t<R>>(::tpy::copy_iter(ys));
     ::tpy::__getitem__(s2, 0).v = 100;
     std::cout << "sorted copy_iter" << " " << ::tpy::__getitem__(ys, 1).v << "\n" << ::tpy::check_signals;
     std::cout << "sorted forwarded" << " " << ::tpy::ListPrinter(({
@@ -212,13 +212,13 @@ void main() {
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
     std::array<R, 2> ws = {R(2), R(1)};
-    std::vector<R> s3 = ::tpy::builtin_sorted_key<R>(::tpy::__iter__(ws), rkey);
+    std::vector<R> s3 = ::tpy::builtin_sorted_key<::tpy::storage_t<R>>(::tpy::__iter__(ws), rkey);
     ::tpy::__getitem__(s3, 0).v = 100;
     std::cout << "sorted iter" << " " << ::tpy::__getitem__(s3, 0).v << " " << ::tpy::__len__(ws) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_set<int32_t> st = ::tpy::ordered_set<int32_t>({3, 1, 2});
-    std::cout << "sorted dead set" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(std::move(st))) << "\n" << ::tpy::check_signals;
+    std::cout << "sorted dead set" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(std::move(st))) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, int32_t> dd = ::tpy::ordered_map<std::string, int32_t>({{"b", 1}, {"a", 2}});
-    std::cout << "sorted dead dict" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<std::string>(std::move(dd))) << "\n" << ::tpy::check_signals;
+    std::cout << "sorted dead dict" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::string>>(std::move(dd))) << "\n" << ::tpy::check_signals;
     std::vector<R> out = std::vector<R>{};
     std::array<R, 1> e = {R(5)};
     ::tpy::list_extend(out, std::move(e));
@@ -236,7 +236,7 @@ void main() {
     ::tpyapp::part_builtins::inst_ternary();
     ::tpyapp::part_builtins::dict_rebound(::tpy::as_mut_lvalue(H()));
     std::cout << "subclass list" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_builtins::mk_sevens())) << "\n" << ::tpy::check_signals;
-    std::cout << "subclass sorted" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<int32_t>(::tpyapp::part_builtins::mk_sevens())) << "\n" << ::tpy::check_signals;
+    std::cout << "subclass sorted" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpyapp::part_builtins::mk_sevens())) << "\n" << ::tpy::check_signals;
 }
 
 

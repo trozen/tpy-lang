@@ -124,7 +124,6 @@ def test_unconditional_payload_access_is_rejected() -> None:
     reslot(SLOTS[0], members=()),
     reslot(SLOTS[0], members=(leaf_shape(BOOL),)),
     reslot(SLOTS[0], members=(leaf_shape(INT32, True),)),
-    reslot(SLOTS[0], type=OptionalType(INT32, force_pointer_repr=True)),
     reslot(SLOTS[0], holding=MIRHolding.POINTER),
 ])
 def test_malformed_optional_layout_is_rejected(bad: MIRSlot) -> None:
