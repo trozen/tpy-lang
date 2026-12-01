@@ -309,7 +309,7 @@ from ..nodes import (
     THIRCopy,
     THIRDefaultConstruct,
     THIRLiteral,
-    THIRMethodCall,
+    THIRMethodCall, THIRBaseQualifier,
     THIRModuleVar,
     THIRDecayCopy,
     THIRInlineTemp,
@@ -5872,7 +5872,10 @@ def _lower_expr(e: TpyExpr, lc: '_LowerCtx',
         # of the source node, carried here once.
         lowered = replace(lowered, result_form=e.result_form)
     if (isinstance(e, TpyMethodCall) and e.const_receiver
-            and isinstance(lowered, THIRMethodCall)):
+            and isinstance(lowered, THIRMethodCall)
+            # `e.obj` of a base-qualified call is the `super()` proxy or
+            # the base class, not the receiver the call runs on.
+            and lowered.qualifier is None):
         # So is the receiver's const pin, whichever arm built the call.
         lowered = replace(
             lowered, is_arrow=False,
@@ -11200,11 +11203,16 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                      else "call.generic_qualified" if mk[0] == "generic_qualified"
                      else "call.generic_static" if mk[0] in (
                          "generic_static", "generic_module_static")
-                     else "call.super_generic" if mk[0] == "super_generic"
+                     else "call.super_generic" if mk[0] == "super_generic" or (
+                         mk[0] == "base_member" and e.inferred_type_args)
                      else "call.marker_qualified")
             mk_str = _resolved_str_value(rtype, analyzer)
             if mk_str is None:
                 mk_str = _resolved_bytes_value(rtype, analyzer)
+            if mk[0] == "base_member":
+                return _base_qualified_call(e, mfi, rtype, mk_str, lc,
+                                            declared, temp_args=temp_args,
+                                            loc=loc)
             mk_callee = _marker_callee(e, mk, rtype, lc)
             return THIRCall(
                 result_type=rtype if rtype is not None else VoidType(),
@@ -15583,6 +15591,39 @@ def _lower_free_call_arg(e: TpyCall | TpyMethodCall, a: TpyExpr,
             retention=_keep, boundary=arg_boundary(e, arg_index)))
 
 
+def _base_qualified_call(e: TpyMethodCall, fi: 'FunctionInfo',
+                         rtype: 'TpyType | None',
+                         result_str: 'TpyType | None', lc: '_LowerCtx',
+                         declared: dict[str, TpyType], *, temp_args: bool,
+                         loc: 'SourceLocation | None') -> THIRMethodCall:
+    """`super().m(args)` / `Base.m(self, args)` on an instance method: a
+    member call on the body's own receiver -- never a narrowed or
+    shadowed read of `self` -- whose qualifier names the base C++ runs
+    `m` of non-virtually (`this->Base::m(args)`), its callee published as
+    any method call's."""
+    parent = e.super_parent_type or e.unbound_self_parent_type
+    receiver, const = _body_self_receiver(lc, parent, loc)
+    targs = _method_targs_cpp(e, lc)
+    node = with_method_callees(_self_recv_positioned(THIRMethodCall(
+        result_type=rtype if rtype is not None else VoidType(),
+        receiver=receiver,
+        method_cpp=_method_member_cpp(fi, e.method),
+        args=(),
+        method_targs_cpp=targs,
+        is_arrow=lc.self_is_pointer,
+        qualifier=THIRBaseQualifier.of(parent),
+        form=_viewfam_result_form(result_str),
+        loc=loc,
+    )), fi, lc.analyzer, lambda: const, arity=len(e.args))
+    signature = method_signature(node)
+    call_targ = call_targs(fi, e.inferred_type_args or (), targs)
+    return replace(node, args=tuple(
+        _lower_marker_method_arg(
+            e, a, fi.params[i].type, i, lc, declared, kind=("plain", ""),
+            temp_args=temp_args, signature=signature, targs=call_targ)
+        for i, a in enumerate(e.args)))
+
+
 class _MarkerCallee(NamedTuple):
     """A receiver-less marker call's callee (`_marker_call_kind`): its
     spelling, its explicit template arguments, and the callee resolved
@@ -16946,7 +16987,7 @@ def member_receiver(e: TpyMethodCall, lc: '_LowerCtx',
                if isinstance(e.obj, TpyName) else None)
         enum_wrap = _enum_companion_wrap(e, lc)
         if base_recv is not None:
-            recv = _base_part_receiver(base_recv, lc, declared,
+            recv = _base_part_receiver(base_recv, lc,
                                        getattr(e, "loc", None))
         elif mnu is not None:
             # An ASSIGN-narrowed ptr-variant union NAME receiver: the inline
@@ -19308,20 +19349,30 @@ def _const_receiver(recv: THIRExpr, recv_t: 'TpyType | None',
         form=recv.form, loc=recv.loc)
 
 
-def _base_part_receiver(base: TpyType, lc: '_LowerCtx',
-                        declared: dict[str, TpyType], loc) -> THIRExpr:
+def _body_self_receiver(lc: '_LowerCtx', fallback: TpyType,
+                        loc: 'SourceLocation | None') -> tuple[THIRSelf, bool]:
+    """The receiver the body runs on, and whether it is const: typed as
+    the method's own record and const as the method is, whatever a
+    narrowing (`isinstance(self, Sub)`) or an inner binding named `self`
+    (a comprehension's `for self in xs`) says where the walk is."""
+    # functions.py imports this module.
+    from .functions import method_self_type_by_name
+    self_t = (method_self_type_by_name(lc.record_name, lc.analyzer)
+              if lc.record_name is not None else None)
+    node = stamped(THIRSelf(result_type=self_t if self_t is not None else fallback,
+                            form=Form.BORROW, cpp=lc.self_cpp,
+                            pointer=lc.self_is_pointer,
+                            deref=lc.self_is_pointer, loc=loc), lc)
+    return node, bool(lc.func.emits_const)
+
+
+def _base_part_receiver(base: TpyType, lc: '_LowerCtx', loc) -> THIRExpr:
     """The base part of `*this` a base-part call runs on
     (`base_part_receiver_type`): `static_cast<Base&>(*this)`, const in a body
     whose `self` is const, so the binding sees the base and not the
     subclass's own overrides."""
-    self_t = declared.get(lc.self_receiver) if lc.self_receiver else None
-    const = (lc.self_receiver is not None
-             and _const_borrow_name(lc.self_receiver, lc))
+    self_node, const = _body_self_receiver(lc, base, loc)
     _witness("call.base_part_receiver")
-    self_node = stamped(THIRSelf(result_type=self_t if self_t is not None else base,
-                                 form=Form.BORROW, cpp=lc.self_cpp,
-                                 pointer=lc.self_is_pointer,
-                                 deref=lc.self_is_pointer, loc=loc), lc)
     t = make_readonly(base) if const else base
     return THIRCoerce(
         result_type=t, expr=self_node, coercion_name="base_part",

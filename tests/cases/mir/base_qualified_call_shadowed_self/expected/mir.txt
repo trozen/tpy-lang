@@ -1,0 +1,5 @@
+main::__tpy_init: uncovered (module initialization)
+main::main@28:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::A.m@8:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+main::B.show@14:4: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::M.lens@24:4: uncovered (unsupported expression)

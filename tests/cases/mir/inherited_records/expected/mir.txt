@@ -14,7 +14,7 @@ main::use_dog@323:0: covered (storage: no_proof_required), summary: known
 main::use_ab@329:0: covered (storage: no_proof_required), summary: known
 main::make_dog@334:0: covered (storage: no_proof_required), summary: known
 main::elements@341:0: covered (storage: no_proof_required), summary: known
-main::call_super@350:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::call_super@350:0: covered (storage: no_proof_required), summary: known
 main::call_virtual@356:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
 main::upcast_local@361:0: uncovered (alias source mismatch), summary: opaque (alias source mismatch)
 main::upcast_payload@368:0: uncovered (optional backing storage), summary: opaque (optional backing storage)
@@ -28,7 +28,7 @@ main::Base.label@44:4: covered (storage: no_proof_required), summary: known
 main::Sub.bump_twice@57:4: covered (storage: no_proof_required), summary: known
 main::Sub.push_k@62:4: covered (storage: no_proof_required), summary: known
 main::Sub.first@67:4: covered (storage: no_proof_required), summary: known
-main::Sub.bump_super@71:4: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::Sub.bump_super@71:4: covered (storage: no_proof_required), summary: known
 main::Deep.bump_deep@83:4: covered (storage: no_proof_required), summary: known
 main::Animal.add_leg@93:4: covered (storage: no_proof_required), summary: known
 main::AB.total@122:4: covered (storage: no_proof_required), summary: known

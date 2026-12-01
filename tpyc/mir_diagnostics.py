@@ -286,7 +286,7 @@ class CallSites:
             if not isinstance(node, TpyMethodCall):
                 return None
             if index == 0:
-                return node.obj
+                return node.receiver
             index -= 1
         if any(isinstance(arg, TpyStarUnpack) for arg in node.args[:index + 1]):
             return None

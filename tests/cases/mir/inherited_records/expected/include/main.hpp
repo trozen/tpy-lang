@@ -83,7 +83,7 @@ int32_t use_ab(const AB& ab);
 int32_t make_dog();
 // def elements(ds: list[Dog]) -> int32:  # tpyc: mir(covered)
 int32_t elements(std::vector<Dog>& ds);
-// def call_super(s: Sub) -> int32:  # tpyc: mir(uncovered /^call needs finalized known summary$/)
+// def call_super(s: Sub) -> int32:  # tpyc: mir(covered)
 int32_t call_super(Sub& s);
 // def call_virtual(v: VBase) -> None:  # tpyc: mir(uncovered /^unsupported expression type$/)
 void call_virtual(VBase& v);
@@ -344,7 +344,7 @@ struct Sub : Base {
     // def first(self) -> int32:  # tpyc: mir(covered) mir_summary(known)
     int32_t first() const;
 
-    // def bump_super(self) -> None:  # tpyc: mir(uncovered /^call needs resolved ordinary callee$/)
+    // def bump_super(self) -> None:  # tpyc: mir(covered)
     void bump_super();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sub";
 };
@@ -681,8 +681,8 @@ inline int32_t Sub::first() const {
     return ::tpy::__getitem__(this->items, 0);
 }
 
-// # kept refusal: a super() call carries no receiver (C++ `this->Base::bump()`)
-// def bump_super(self) -> None:  # tpyc: mir(uncovered /^call needs resolved ordinary callee$/)
+// # a super() call runs the base's body on `self` (C++ `this->Base::bump()`)
+// def bump_super(self) -> None:  # tpyc: mir(covered)
 //     super().bump()
 inline void Sub::bump_super() {
     this->Base::bump();

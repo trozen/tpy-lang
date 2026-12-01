@@ -56,14 +56,14 @@ from ..type_def_registry import (
     ParamPassing,
     is_basic_slice_type, is_bytearray_type, is_bytes_type, is_bytes_view_type,
     is_slice_type, is_span, is_str_type, is_str_view_type, is_string_type,
-    type_def_of, zero_value_of,
+    record_info_of, type_def_of, zero_value_of,
 )
 from ..sema.landings import landing_exempt, union_members
 from ..sema.own_copy import OptTraitKey
 from ..typesys import generic_opt_trait_type, pointer_repr_optional, property_getter_returns_storage_ref
 from ..typesys import (
     AliasRef, NoneType, AnyType, NominalType, OptionalType, OwnType, PtrType, ReadonlyType,
-    RecursiveAliasInstanceType, Representation,
+    RecursiveAliasInstanceType, Representation, method_definer_in_mro, same_class,
     TupleType, receiver_neutral_return,
     UnionType, TpyType,
     TypeParamRef,
@@ -82,7 +82,7 @@ from .nodes import (FORM_CONVERSIONS, SlotFill, UNION_MEMBER_COERCION, iter_chil
     THIRMove, THIRCtorCall, THIRDelItem, THIRErrorReturnBind,
     THIRErrorReturnDiscard, THIRErrorReturnUnwrap, THIRExprStmt,
     THIRFieldAccess, THIRFieldIdentity, THIRFormConvert, THIRBinOp, THIRExpr,
-    THIRForIterProto, THIRFunction, THIRIf, THIRIfExpr, THIRMethodCall,
+    THIRForIterProto, THIRFunction, THIRIf, THIRIfExpr, THIRMethodCall, THIRBaseQualifier,
     builds_assigned_record, declared_param_type, effective_params, THIRNode, THIRName,
     THIRParam, THIRWhile, THIRModuleVar, THIRWalrus,
     THIRGlobalBinding, THIRPrint, THIRRaise, THIRReturn, THIRSetItem,
@@ -324,6 +324,39 @@ def _check_method_callee(owner: str, node: THIRMethodCall, fact: THIRResolvedCal
     if (not isinstance(access, THIRBorrowedRecord) or access.type != receiver or type(access.readonly) is not bool
             or not access.readonly and unwrap_ref_type(node.receiver.result_type) != receiver):
         _fail(owner, node, "receiver access disagrees with the receiver")
+
+
+def _check_base_qualifier(owner: str, node: THIRMethodCall, q: THIRBaseQualifier) -> None:
+    """A base-qualified call is the plain member call on `self`, naming a
+    class among the receiver record's proper ancestors; a callee it runs is
+    the one a call naming that class resolves to. The lowering owns the
+    member's spelling, the receiver's type and the base's type arguments
+    (sema's resolved parent)."""
+    receiver = node.receiver
+    if (node.cpp_template is not None or node.native_function_name is not None or node.deref_chain
+            or node.move_receiver or node.stub_callee is not None or not isinstance(receiver, THIRSelf)):
+        _fail(owner, node, "base-qualified call is no member call on self")
+    # The member is reached through `this` or on the frame's `__self` reference, never a deref.
+    if node.is_arrow != receiver.pointer or receiver.deref:
+        _fail(owner, node, "base-qualified call reaches self with the wrong access")
+    self_t = unwrap_send_sync(unwrap_readonly(unwrap_ref_type(receiver.result_type)))
+    record = record_info_of(self_t) if isinstance(self_t, NominalType) else None
+    base = q.base
+    if (not isinstance(base, NominalType) or base.is_protocol or record is None
+            or not any(same_class(a, base) for a in record.mro_ancestors)):
+        _fail(owner, node, "base qualifier names no ancestor of the receiver")
+    # `to_cpp()` reads codegen state, so the spelling is not re-derived here.
+    if not q.cpp:
+        _fail(owner, node, "base qualifier has no spelling")
+    base_record = record_info_of(base)
+    if base_record is None:
+        _fail(owner, node, "base qualifier names no record")
+    callee = node.resolved_callee
+    if callee is not None:
+        found = method_definer_in_mro(base_record, callee.identity.name, record_info_of)
+        if (callee.identity.accessor is not None or found is None
+                or found[1].qualified_name() != callee.identity.owner):
+            _fail(owner, node, "base-qualified callee is not the base's method")
 
 
 def _stub_callee_problem(fact: THIRStubCallee) -> bool:
@@ -718,6 +751,8 @@ def _check_node(owner: str, node: THIRNode) -> None:
         _fail(owner, node, "receiver access needs exactly a resolved callee")
     if isinstance(node, THIRMethodCall) and node.resolved_callee is not None:
         _check_method_callee(owner, node, node.resolved_callee)
+    if isinstance(node, THIRMethodCall) and node.qualifier is not None:
+        _check_base_qualifier(owner, node, node.qualifier)
     if isinstance(node, (THIRName, THIRModuleVar, THIRWalrus)) and node.global_binding is not None:
         fact = node.global_binding
         if (not isinstance(fact, THIRGlobalBinding) or not fact.module or not fact.name

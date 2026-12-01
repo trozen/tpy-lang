@@ -1843,6 +1843,30 @@ class THIRLambda(THIRExpr):
 
 
 @dataclass(frozen=True)
+class THIRBaseQualifier:
+    """The class whose member a call on `self` runs non-virtually
+    (`super().m()`, `Base.m(self)` -> `this->Base::m()`): `base` the
+    ancestor as typed (instantiated for a generic base), `cpp` its C++
+    spelling."""
+    base: TpyType
+    cpp: str
+
+    @classmethod
+    def of(cls, parent: TpyType) -> 'THIRBaseQualifier':
+        """The qualifier naming `parent`, the ancestor sema resolved the
+        call to (`super_parent_type` / `unbound_self_parent_type`)."""
+        return cls(parent, parent.to_cpp())
+
+    def member_cpp(self, method_cpp: str, targs: 'tuple[str, ...] | None') -> str:
+        """The member a call names through this base: `Base::m`, and for
+        a member template `Base::template m<U>` (a dependent base names
+        it through `template`)."""
+        if not targs:
+            return f"{self.cpp}::{method_cpp}"
+        return f"{self.cpp}::template {method_cpp}<{', '.join(targs)}>"
+
+
+@dataclass(frozen=True)
 class THIRMethodCall(THIRExpr):
     """Method call on a builtin-container or user-record receiver, carrying the
     facts the call render dispatches on, materialized at lowering from the
@@ -1911,6 +1935,9 @@ class THIRMethodCall(THIRExpr):
     # An `Own[R]` result materialized for its full expression; as on
     # THIRCtorCall. Analysis only: no render reads it.
     full_expression_storage: THIROwnedRecord | None = None
+    # A base-qualified call on `self` names the member it runs
+    # non-virtually (`this->Base::m()`); None for any other call.
+    qualifier: THIRBaseQualifier | None = None
     @property
     def leaves_function(self) -> bool:
         return template_leaves_function(self.cpp_template)

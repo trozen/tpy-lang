@@ -3478,12 +3478,17 @@ facts) and `tpyc/mir/test_inherited_records.py` (MIR).
   cpp_local_representation", the alias binding has no fact) or in an
   Optional payload (`upcast_payload`, `cur: Base | None = s`: "optional
   backing storage"), exact-typed sites refusing before any type compare;
-  `super().m()` / `Base.m(self)` inside a subclass body, whose call
-  carries no receiver (C++ `this->A::m()`; "call needs resolved ordinary
-  callee", probed); generic, native and exception bases (the eligibility
-  refuses them, unit-pinned). A record field of subclass type is a
+  generic, native and exception bases (the eligibility refuses them,
+  unit-pinned). A record field of subclass type is a
   [nested record](#nested-records) member: an inherited method called on it
   (`h.s.grow()`) binds at the member's own storage.
+- **Base-qualified calls.** `super().m()` / `Base.m(self)` on an instance
+  method is a `THIRMethodCall` on the body's own `self` (never a narrowed
+  read), its callee published as `self.m()`'s, with a `qualifier` naming
+  the base C++ runs non-virtually (`this->A::m()`); a conflict warns as
+  the `self.m()` twin's, naming `self`. A callee `method_callee` publishes
+  none for (an operator dunder, a `@dynamic` hierarchy, a generic method,
+  a default-filled call) leaves the body uncovered, as for the twin.
 - **Measured, inherited records** (`scripts/mir_coverage --corpus tests`,
   11187 bodies common to base and after): lowered 2293 -> 2351 (41
   constructors, 10 methods, 3 dunders, 3 free functions, 1 property; none

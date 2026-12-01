@@ -100,6 +100,7 @@ READERS: dict[tuple[str, str], str] = {
     ("tpyc/thir/lower/callables.py", "method_receiver"): EMISSION,
     ("tpyc/thir/lower/frame.py", "_receiver"): EMISSION,
     ("tpyc/thir/lower/frame.py", "frame_capture_const_names"): EMISSION,
+    ("tpyc/thir/lower/expressions.py", "_body_self_receiver"): EMISSION,
     ("tpyc/thir/lower/functions.py", "lower_function"): EMISSION,
     ("tpyc/thir/lower/resumable.py", "_lower_resumable"): EMISSION,
     ("tpyc/thir/param_contract.py", "method_stub_param_consts"): EMISSION,

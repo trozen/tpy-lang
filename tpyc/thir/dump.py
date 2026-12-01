@@ -271,7 +271,8 @@ def _expr(e: THIRExpr) -> str:
             # `->member` surfaces a pointer-local receiver's arrow access.
             # NB pre-fold display: a move_receiver+is_arrow call PRINTS
             # "->" here but EMITS `std::move(*recv).m()` (dot).
-            how = f"->{e.method_cpp}" if e.is_arrow else e.method_cpp
+            member = _method_member(e)
+            how = f"->{member}" if e.is_arrow else member
         return (f"method_call({_expr(e.receiver)}, {how}, "
                 f"[{', '.join(_expr(a) for a in e.args)}])")
     if isinstance(e, THIRCtorCall):
@@ -816,6 +817,12 @@ def _signature_facts(signature: THIRCallableSignature) -> str:
     return f"({passings}) -> {result}{follows}{storage}"
 
 
+def _method_member(e: THIRMethodCall) -> str:
+    """The member a method call names, qualified by the base it runs
+    non-virtually (`Text::view`, `Box<T>::template tag<std::string>`)."""
+    return e.method_cpp if e.qualifier is None else e.qualifier.member_cpp(e.method_cpp, e.method_targs_cpp)
+
+
 def _callee_name(identity: THIRFunctionIdentity) -> str:
     """A user callee's module-qualified name; a method's names its owning
     record (`__main__.Counter.bump`), a property accessor its role too
@@ -856,7 +863,7 @@ def _callee_lines(fn: 'THIRFunction') -> list[str]:
         owner = (None if identity is None else identity.owner
                  if identity.accessor is None or identity.owner is None else _callee_name(identity))
         lines.append(f"  signature{'' if owner is None else ' ' + owner}{_signature_facts(fn.signature)}")
-    facts = [((node.callee or "<computed>") if isinstance(node, THIRCall) else node.method_cpp, fact)
+    facts = [((node.callee or "<computed>") if isinstance(node, THIRCall) else _method_member(node), fact)
              for stmt in fn.body for node in _walk(stmt)
              if isinstance(node, (THIRCall, THIRMethodCall)) and (fact := _callee_facts(node)) is not None]
     if facts:

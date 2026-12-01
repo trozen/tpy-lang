@@ -818,7 +818,8 @@ class _Lowering:
         storage = {"full_expression_storage"} if temporary else set()
         if isinstance(expr, th.THIRMethodCall):
             _refuse_none_checked(expr, expr.receiver, "method receiver")
-            _plain(expr, {"receiver", "method_cpp", "args", "is_arrow", "resolved_callee", "receiver_access"}
+            _plain(expr, {"receiver", "method_cpp", "args", "is_arrow", "resolved_callee", "receiver_access",
+                          "qualifier"}
                    | storage)
         elif isinstance(expr, th.THIRCtorCall):
             _plain(expr, {"type_cpp", "args"} | storage)

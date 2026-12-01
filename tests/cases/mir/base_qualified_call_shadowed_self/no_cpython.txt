@@ -1,0 +1,5 @@
+CPython raises TypeError here: a zero-argument super() inside the inlined comprehension takes
+the loop variable `self` as its object. The output pins TPy's current, known-wrong behavior
+(BUGS.md#super-receiver-typed-from-scope).
+Once that entry is fixed by refusing a `super()` whose `self` is rebound in scope, this case
+becomes an `error_` case.

@@ -168,8 +168,8 @@ int32_t elements(std::vector<Dog>& ds) {
     return t;
 }
 
-// # kept refusal: the caller of a method whose body refuses (the super() call) has no summary
-// def call_super(s: Sub) -> int32:  # tpyc: mir(uncovered /^call needs finalized known summary$/)
+// # the caller of a method whose body makes a super() call reads its summary
+// def call_super(s: Sub) -> int32:  # tpyc: mir(covered)
 //     s.bump_super()
 //     return s.n
 int32_t call_super(Sub& s) {

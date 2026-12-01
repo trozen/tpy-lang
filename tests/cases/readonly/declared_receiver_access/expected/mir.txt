@@ -15,7 +15,7 @@ main::Bag.total@21:4: covered (storage: no_proof_required), summary: known
 main::Bag.__len__@25:4: covered (storage: no_proof_required), summary: known
 main::Bag.__iter__@31:4: uncovered (unsupported return type)
 main::Base.value@43:4: covered (storage: no_proof_required), summary: known
-main::Child.twice@49:4: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::Child.twice@49:4: covered (storage: no_proof_required), summary: known
 main::Scale.__call__@61:4: covered (storage: no_proof_required), summary: known
 main::Plain.read@120:4: covered (storage: no_proof_required), summary: known
 main::Plain.tag@123:4: covered (storage: no_proof_required), summary: known

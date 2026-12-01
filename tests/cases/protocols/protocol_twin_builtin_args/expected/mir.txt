@@ -33,7 +33,7 @@ main::H.m@33:4: uncovered (print argument needs a scalar leaf), summary: opaque 
 main::G.get@170:4: uncovered (generic body)
 main::K.via@179:4: uncovered (unsupported expression type)
 main::K.recv@183:4: uncovered (container source needs a place)
-main::K.bind@188:4: uncovered (call needs resolved ordinary callee)
+main::K.bind@188:4: uncovered (unsupported borrowed expression form)
 main::Bag.__iter__@332:4: incomplete (suspension: loan of caller storage held across a suspension)
 main::Words.__iter__@346:4: uncovered (unsupported hoisted value)
 main::Row.__repr__@373:4: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)

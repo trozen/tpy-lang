@@ -67,8 +67,8 @@ class Sub(Base):
     def first(self) -> int32:  # tpyc: mir(covered) mir_summary(known)
         return self.items[0]
 
-    # kept refusal: a super() call carries no receiver (C++ `this->Base::bump()`)
-    def bump_super(self) -> None:  # tpyc: mir(uncovered /^call needs resolved ordinary callee$/)
+    # a super() call runs the base's body on `self` (C++ `this->Base::bump()`)
+    def bump_super(self) -> None:  # tpyc: mir(covered)
         super().bump()
 
 
@@ -346,8 +346,8 @@ def elements(ds: list[Dog]) -> int32:  # tpyc: mir(covered)
     return t
 
 
-# kept refusal: the caller of a method whose body refuses (the super() call) has no summary
-def call_super(s: Sub) -> int32:  # tpyc: mir(uncovered /^call needs finalized known summary$/)
+# the caller of a method whose body makes a super() call reads its summary
+def call_super(s: Sub) -> int32:  # tpyc: mir(covered)
     s.bump_super()
     return s.n
 

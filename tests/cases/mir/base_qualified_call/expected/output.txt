@@ -1,0 +1,24 @@
+method: *x*
+unbound: x
+args: 12
+default: 8
+conflicts: 1 1
+ctor: [0, 3, 4, 7] [-1]
+generator: [0, 10, 20] [3] [3]
+const clone: [0, 3, 4, 7]
+initializers: 11 12 13
+getter: 22
+setter: 11
+setter twin: 6
+async: 25
+error_return: 17
+error_return: failed
+narrowed: root/root ?
+dunder: False True
+static: 8
+classmethod: 6
+nested: 14
+nested generic: 4 4
+generic: 6 5 5 tu
+cross: 8 10
+cross generic: y x x

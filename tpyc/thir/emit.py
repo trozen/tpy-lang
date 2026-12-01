@@ -837,6 +837,9 @@ def _emit_method_call(e: THIRMethodCall, state: _EmitState) -> str:
     if e.deref_chain:
         return _emit_bound_call(
             bound, recv + deref_hops_cpp(e.is_arrow, e.deref_chain), args)
+    if e.qualifier is not None:
+        bound = replace(bound, method_cpp=e.qualifier.member_cpp(e.method_cpp, e.method_targs_cpp))
+        mtargs = ""
     return _emit_bound_call(bound, recv, args, arrow=arrow, mtargs=mtargs)
 
 

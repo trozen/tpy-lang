@@ -8644,8 +8644,10 @@ def _marker_call_kind(e: TpyMethodCall, analyzer, *,
     call (`uint32.wrap(i)`) whose positional-only template expands over
     the builtins arg loop -- generic statics
     included, since the no-{T} template makes the type-arg
-    substitution a no-op. None = an
-    emit arm the slice does not reproduce (super / typed-dict / macro /
+    substitution a no-op; ("base_member", "") a `super().m()` /
+    `Base.m(self)` call of an instance method, which lowers to a
+    THIRMethodCall on `self` whose qualifier names the base. None = an
+    emit arm the slice does not reproduce (typed-dict / macro /
     deref markers, module statics' cpp_template/native/non-default-linkage
     rows, `<T>`-spelled generics, ctors,
     extern-C / @native_c raw symbols, `function=True` natives whose args
@@ -8730,35 +8732,41 @@ def _marker_call_kind(e: TpyMethodCall, analyzer, *,
     if parent is not None:
         # `super().m(args)` / `Base.m(self, args)` -> `this->Base::m(args)`
         # (the super/unbound-self arms; sema strips `self` from
-        # the unbound form's args). The kind names `Base::m` only: lowering
-        # prefixes the body's receiver, which a resumable frame stores as
-        # `__self` (`__self.Base::m(args)`).
+        # the unbound form's args). An instance method is a member call on
+        # the body's receiver whose qualifier names the base ("base_member",
+        # no spelling of its own); a static target keeps `Base::m`, which
+        # lowering prefixes with the body's receiver (`__self` in a
+        # resumable frame: `__self.Base::m(args)`).
         # The parent spells via its own `to_cpp()`, so an F1 base and a
         # generic instance
-        # (`Base<T>` inside a generic child) are both safe. The GENERIC
-        # method form (`this->Base<T>::template m<U>(args)`) rides its own
-        # kind so lowering composes the targs via lc.render_type. A binding
-        # spelled as a free function or a template runs on the base part
-        # instead (`base_part_receiver_type`); a member binding is a member
-        # like a TPy body's, so it takes the qualified call too.
+        # (`Base<T>` inside a generic child) are both safe. A GENERIC
+        # static or class method (`Base<T>::template m<U>(args)`) rides
+        # "super_generic" so lowering composes the targs via
+        # lc.render_type. A binding spelled as a free function or a
+        # template runs on the base part instead (`base_part_receiver_type`);
+        # a member binding is a member like a TPy body's, so it takes the
+        # qualified call too.
         if (base_part_receiver_type(e) is not None
                 or not isinstance(parent, NominalType)):
             return None
+        on_self = not (fi.is_staticmethod or fi.is_classmethod)
         if fi.type_params or e.inferred_type_args:
             if (not e.inferred_type_args
                     or len(e.inferred_type_args) != len(fi.type_params or ())
                     or not all(isinstance(t, TpyType)
                                for t in e.inferred_type_args)):
                 return None
-            return ("super_generic",
-                    f"{parent.to_cpp()}::template "
-                    f"{_method_member_cpp(fi, e.method)}")
+            return (("base_member", "") if on_self else
+                    ("super_generic",
+                     f"{parent.to_cpp()}::template "
+                     f"{_method_member_cpp(fi, e.method)}"))
         if not _f1_record(parent, analyzer):
             # The non-generic form keeps its F1 pin (a native/cross-module
             # base may spell differently than bare to_cpp).
             return None
-        return ("qualified",
-                f"{parent.to_cpp()}::{_method_member_cpp(fi, e.method)}")
+        return (("base_member", "") if on_self else
+                ("qualified",
+                 f"{parent.to_cpp()}::{_method_member_cpp(fi, e.method)}"))
     if e.is_static_call:
         if e.builtin_module_call is not None:
             return None

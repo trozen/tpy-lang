@@ -1,0 +1,27 @@
+part_conflicts.py:36: warning: this call may move the elements of 'self.items', but 'it' still refers to them and is used on line 37; look it up again after this call, or copy what 'it' refers to first
+part_conflicts.py:42: warning: this call may move the elements of 'self.items', but 'it' still refers to them and is used on line 43; look it up again after this call, or copy what 'it' refers to first
+part_conflicts.py:48: warning: this call may move the elements of 'self.items', but 'it' still refers to them and is used on line 49; look it up again after this call, or copy what 'it' refers to first
+part_conflicts.py:53: warning: this call may move the elements of 'self.items', but 'it' still refers to them and is used on line 54; look it up again after this call, or copy what 'it' refers to first
+part_conflicts.py:59: warning: this call may move the elements of 'self.items', but 'it' still refers to them and is used on line 60; look it up again after this call, or copy what 'it' refers to first
+part_conflicts.py:64: warning: argument 'self.items[0]' points into 'self.items', which 'Bag.absorb' modifies through parameter 'self' while it still uses 'it'; pass a copy ('copy(self.items[0])') or restructure so the call does not hand over both
+part_conflicts.py:68: warning: argument 'self.items[0]' points into 'self.items', which 'Bag.absorb' modifies through parameter 'self' while it still uses 'it'; pass a copy ('copy(self.items[0])') or restructure so the call does not hand over both
+part_conflicts.py:72: warning: argument 'self' contains 'self.items', which 'Bag.hold_and_wipe' modifies through parameter 'other' while it still uses 'self'; pass a copy ('copy(self)') or restructure so the call does not hand over both
+part_conflicts.py:75: warning: argument 'self' contains 'self.items', which 'Bag.hold_and_wipe' modifies through parameter 'other' while it still uses 'self'; pass a copy ('copy(self)') or restructure so the call does not hand over both
+part_conflicts.py:78: warning: Method 'Keep.wipe' hides 'Bag.wipe' -- any 'Bag' reference will call 'Bag.wipe', not 'Keep.wipe' (differs from Python's dynamic dispatch); make 'Bag' a @dynamic protocol for runtime dispatch
+part_conflicts.py:48: warning: Mutation of 'self' while borrowed ('wipe' may invalidate references)
+part_conflicts.py:85: warning: this call may move the elements of 'self.items', but 'it' still refers to them and is used on line 86; look it up again after this call, or copy what 'it' refers to first
+shapes.py:18: warning: may copy T into field if not a value type; use copy() to make this explicit
+part_cross.py:6: warning: Method 'Square.area' hides 'Shape.area' -- any 'Shape' reference will call 'Shape.area', not 'Square.area' (differs from Python's dynamic dispatch); make 'Shape' a @dynamic protocol for runtime dispatch
+part_cross.py:15: warning: Method 'Tagged.get' hides 'Cell.get' -- any 'Cell' reference will call 'Cell.get', not 'Tagged.get' (differs from Python's dynamic dispatch); make 'Cell' a @dynamic protocol for runtime dispatch
+part_cross.py:19: warning: may copy T into field if not a value type; use copy() to make this explicit
+part_dispatch.py:54: warning: Method 'W.__lt__' hides 'V.__lt__' -- any 'V' reference will call 'V.__lt__', not 'W.__lt__' (differs from Python's dynamic dispatch); make 'V' a @dynamic protocol for runtime dispatch
+part_dispatch.py:79: warning: may copy T into field if not a value type; use copy() to make this explicit
+part_dispatch.py:104: warning: 'W' passed as 'V': calls through parameter 'o' of W.__lt__ run 'V.__lt__', not 'W.__lt__' (static dispatch)
+part_dispatch.py:104: warning: 'W' passed as 'V': calls through parameter 'o' of W.__lt__ run 'V.__lt__', not 'W.__lt__' (static dispatch)
+part_frames.py:33: warning: Method 'Acc2.logs' hides 'Acc.logs' -- any 'Acc' reference will call 'Acc.logs', not 'Acc2.logs' (differs from Python's dynamic dispatch); make 'Acc' a @dynamic protocol for runtime dispatch
+part_frames.py:33: warning: Method 'Acc2.count' hides 'Acc.count' -- any 'Acc' reference will call 'Acc.count', not 'Acc2.count' (differs from Python's dynamic dispatch); make 'Acc' a @dynamic protocol for runtime dispatch
+part_generic.py:17: warning: Method 'Labeled.get' hides 'Box.get' -- any 'Box' reference will call 'Box.get', not 'Labeled.get' (differs from Python's dynamic dispatch); make 'Box' a @dynamic protocol for runtime dispatch
+part_generic.py:8: warning: may copy T into field if not a value type; use copy() to make this explicit
+part_generic.py:21: warning: may copy T into field if not a value type; use copy() to make this explicit
+main.py:26: warning: Method 'Bold.view' hides 'Text.view' -- any 'Text' reference will call 'Text.view', not 'Bold.view' (differs from Python's dynamic dispatch); make 'Text' a @dynamic protocol for runtime dispatch
+main.py:17: warning: returns a copy of str field 'self.s'; use -> StrView for zero-copy access or -> String to silence this warning

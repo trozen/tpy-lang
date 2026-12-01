@@ -51,8 +51,8 @@ part_lend_reach::Finder.find@43:4: uncovered (no body to lower)
 part_lend_reach::Finder.find_cmp@46:4: uncovered (no body to lower)
 part_lend_reach::Text.view@80:4: covered (storage: no_proof_required), summary: known
 part_lend_reach::Note.via_self@85:4: covered (storage: no_proof_required), conflicts: replacement, summary: known
-part_lend_reach::Note.via_super@90:4: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
-part_lend_reach::Note.via_base@96:4: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_lend_reach::Note.via_super@90:4: covered (storage: no_proof_required), conflicts: replacement, summary: known
+part_lend_reach::Note.via_base@96:4: covered (storage: no_proof_required), conflicts: replacement, summary: known
 part_lend_reach::Holder.__init__@11:4: uncovered (generic constructor)
 part_lend_reach::Key.__init__@17:4: covered (storage: no_proof_required), summary: known
 part_lend_reach::SubPicker.__init__@23:4: uncovered (no body to lower)

@@ -1,0 +1,105 @@
+main::__tpy_init: uncovered (module initialization)
+main::main@44:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Text.view@15:4: covered (storage: no_proof_required), summary: known
+main::Text.tag@19:4: covered (storage: no_proof_required), summary: known
+main::Text.pad@22:4: covered (storage: no_proof_required), summary: known
+main::Bold.view@28:4: covered (storage: no_proof_required), summary: known
+main::Bold.plain@32:4: covered (storage: no_proof_required), summary: known
+main::Bold.tagged@36:4: covered (storage: no_proof_required), summary: known
+main::Bold.padded@40:4: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+main::Text.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_conflicts::__tpy_init: uncovered (module initialization)
+part_conflicts::main@94:0: covered (storage: no_proof_required), summary: known
+part_conflicts::Bag.first@16:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_conflicts::Bag.wipe@19:4: covered (storage: no_proof_required), summary: known
+part_conflicts::Bag.absorb@22:4: covered (storage: no_proof_required), conflicts: alias_obligation, summary: known
+part_conflicts::Bag.hold_and_wipe@26:4: covered (storage: not_covered: storage evidence: replacement of external storage retained by a live holder), conflicts: alias_obligation, summary: known
+part_conflicts::Sack.first_after_wipe@34:4: covered (storage: not_covered: storage evidence: replacement of external storage retained by a live holder), conflicts: replacement, summary: known
+part_conflicts::Sack.first_after_self_wipe@40:4: covered (storage: not_covered: storage evidence: replacement of external storage retained by a live holder), conflicts: replacement, summary: known
+part_conflicts::Sack.returned_then_wipe@46:4: covered (storage: not_covered: storage evidence: replacement of external storage retained by a live holder), conflicts: replacement, summary: known
+part_conflicts::Sack.returned_base_then_wipe@51:4: covered (storage: not_covered: storage evidence: replacement of external storage retained by a live holder), conflicts: replacement, summary: known
+part_conflicts::Sack.first_after_base_wipe@57:4: covered (storage: not_covered: storage evidence: replacement of external storage retained by a live holder), conflicts: replacement, summary: known
+part_conflicts::Sack.absorb_first@63:4: covered (storage: no_proof_required), conflicts: argument_alias, summary: known
+part_conflicts::Sack.absorb_base@67:4: covered (storage: no_proof_required), conflicts: argument_alias, summary: known
+part_conflicts::Sack.hold_super@71:4: covered (storage: no_proof_required), conflicts: argument_alias, summary: known
+part_conflicts::Sack.hold_base@74:4: covered (storage: no_proof_required), conflicts: argument_alias, summary: known
+part_conflicts::Keep.wipe@80:4: covered (storage: no_proof_required), summary: known
+part_conflicts::Keep.super_wipe@83:4: covered (storage: not_covered: storage evidence: replacement of external storage retained by a live holder), conflicts: replacement, summary: known
+part_conflicts::Keep.self_wipe@88:4: certified, summary: known
+part_conflicts::Item.__init__@6:4: covered (storage: no_proof_required), summary: known
+part_conflicts::Bag.__init__@13:4: covered (storage: no_proof_required), summary: known
+part_cross::__tpy_init: uncovered (module initialization)
+part_cross::main@33:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_cross::Square.area@8:4: covered (storage: no_proof_required), summary: known
+part_cross::Square.both@11:4: covered (storage: no_proof_required), summary: known
+part_cross::Tagged.get@22:4: uncovered (generic body)
+part_cross::Tagged.super_get@26:4: uncovered (generic body)
+part_cross::Tagged.base_get@29:4: uncovered (generic body)
+part_cross::Tagged.__init__@16:4: uncovered (generic constructor)
+part_dispatch::__tpy_init: uncovered (module initialization)
+part_dispatch::main@100:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_dispatch::Root.name@18:4: covered (storage: no_proof_required)
+part_dispatch::Dog.name@23:4: covered (storage: no_proof_required)
+part_dispatch::Dog.probe@28:4: uncovered (unsupported expression)
+part_dispatch::V.__lt__@42:4: covered (storage: no_proof_required)
+part_dispatch::V.stat@46:4: covered (storage: no_proof_required)
+part_dispatch::V.cm@50:4: covered (storage: no_proof_required)
+part_dispatch::W.__lt__@56:4: uncovered (unsupported expression)
+part_dispatch::W.doubled@60:4: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_dispatch::W.bumped@64:4: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_dispatch::Outer.Inner.value@73:8: covered (storage: no_proof_required), summary: known
+part_dispatch::Outer.Pair.m@81:8: uncovered (generic body)
+part_dispatch::Leaf.doubled_value@87:4: covered (storage: no_proof_required), summary: known
+part_dispatch::Twin.via_super@93:4: uncovered (generic body)
+part_dispatch::Twin.via_base@96:4: uncovered (generic body)
+part_dispatch::Root.__init__@15:4: covered (storage: no_proof_required), summary: known
+part_dispatch::V.__init__@39:4: covered (storage: no_proof_required), summary: known
+part_dispatch::Outer.Inner.__init__@70:8: covered (storage: no_proof_required), summary: known
+part_dispatch::Outer.Pair.__init__@77:8: uncovered (generic constructor)
+part_frames::__tpy_init: uncovered (module initialization)
+part_frames::show_logs@69:0: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
+part_frames::main@73:0: uncovered (unsupported owned-leaf expression type), summary: opaque (unsupported owned-leaf expression type)
+part_frames::Acc.note@15:4: covered (storage: no_proof_required), summary: known
+part_frames::Acc.logs@19:4: covered (storage: no_proof_required), summary: known
+part_frames::Acc.logs@19:4#2: covered (storage: no_proof_required), summary: known
+part_frames::Acc.size@23:4: covered (storage: no_proof_required), summary: known
+part_frames::Acc.count@26:4: covered (storage: no_facts: storage facts have not been published)
+part_frames::Acc2.logs@45:4: covered (storage: no_proof_required), summary: known
+part_frames::Acc2.logs@45:4#2: covered (storage: no_proof_required), summary: known
+part_frames::Acc2.base_logs@50:4: covered (storage: no_proof_required), summary: known
+part_frames::Acc2.base_logs@50:4#2: covered (storage: no_proof_required), summary: known
+part_frames::Acc2.count@55:4: uncovered (unsupported hoisted value)
+part_frames::Acc2.sizes@61:4: covered (storage: no_facts: storage facts have not been published)
+part_frames::Acc2.base_sizes@64:4: covered (storage: no_facts: storage facts have not been published)
+part_frames::Acc.__init__@11:4: covered (storage: no_proof_required), summary: known
+part_frames::Acc2.__init__@37:4: covered (storage: no_proof_required), summary: known
+part_generic::__tpy_init: uncovered (module initialization)
+part_generic::main@39:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_generic::Box.get@10:4: uncovered (generic body)
+part_generic::Box.tag@13:4: uncovered (generic body)
+part_generic::Labeled.get@24:4: uncovered (generic body)
+part_generic::Labeled.super_get@28:4: uncovered (generic body)
+part_generic::Labeled.base_get@31:4: uncovered (generic body)
+part_generic::Labeled.tagged@35:4: uncovered (generic body)
+part_generic::Box.__init__@6:4: uncovered (generic constructor)
+part_generic::Labeled.__init__@18:4: uncovered (generic constructor)
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::main@81:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_positions::Base.helper@16:4: covered (storage: no_proof_required), summary: known
+part_positions::Base.get@20:4: covered (storage: no_proof_required), summary: known
+part_positions::Base.set_a@23:4: covered (storage: no_proof_required), summary: known
+part_positions::Base.fallible@27:4: uncovered (error-return body)
+part_positions::Child.val@47:4: covered (storage: no_proof_required), summary: known
+part_positions::Child.val@52:4: covered (storage: no_proof_required), conflicts: alias_obligation, summary: known
+part_positions::Child.twin@58:4: covered (storage: no_proof_required), summary: known
+part_positions::Child.twin@62:4: covered (storage: no_proof_required), conflicts: alias_obligation, summary: known
+part_positions::Child.run@67:4: uncovered (async body)
+part_positions::Child.twice@75:4: uncovered (error-return body)
+part_positions::Base.__init__@13:4: covered (storage: no_proof_required), summary: known
+part_positions::Child.__init__@40:4: uncovered (use of the record before every field is initialized), summary: opaque (use of the record before every field is initialized)
+shapes::__tpy_init: uncovered (module initialization)
+shapes::Shape.area@8:4: covered (storage: no_proof_required), summary: known
+shapes::Shape.scaled@11:4: covered (storage: no_proof_required), summary: known
+shapes::Cell.get@20:4: uncovered (generic body)
+shapes::Shape.__init__@5:4: covered (storage: no_proof_required), summary: known
+shapes::Cell.__init__@16:4: uncovered (generic constructor)
