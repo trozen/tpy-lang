@@ -1136,7 +1136,8 @@ the step does not commit (`TPY_ASSERT_SLOT_EFFECTS`), both set by `conftest.py`;
 
 A **managed fact** is an attribute of an info object that one provider
 computes and publishes once, at a named seal (`tpyc/facts/`; the list is
-docs/FACTS.md, generated from the registry by `python -m tpyc.facts.doc`). It
+docs/FACTS.md, generated from the registry by `python -m tpyc.facts.doc`; the
+invariants and standing decisions are in docs/FACTS_DESIGN.md). It
 is declared on its owner class with `@fact` over a bodyless method -- the
 method's name is the attribute, its return annotation the value type, its
 docstring the doc:
