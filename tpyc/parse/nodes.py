@@ -622,6 +622,7 @@ class TpyCall(TpyCallLike):
     # codegen wraps it in a lambda that catches AttributeError.
     dyn_hasattr_call: 'TpyMethodCall | None' = None       # hasattr(obj, "name") -> bool
     dyn_getattr_default_call: 'TpyMethodCall | None' = None  # getattr(obj, "name", default) -> T
+    dyn_setattr_call: 'TpyMethodCall | None' = None       # setattr(obj, name, v) -> obj.__setattr__(name, v)
     # Method-local type params marked representational (`Ptr[U] -> Ptr[T]` in
     # the callee body) whose substituted bound is @dynamic AND whose inferred
     # type arg is a structural conformer needing Adapter wrap. Set by sema

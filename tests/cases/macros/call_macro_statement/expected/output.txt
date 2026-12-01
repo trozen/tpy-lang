@@ -1,0 +1,59 @@
+module: top
+free: plain
+free: chain
+free: invoke
+free: dotted
+ctor: built
+method: called
+with: body
+try: body
+finally: body
+match: one
+match: other
+closure: body
+generator: before yield
+generator: after yield
+async: before await
+async: after await
+error_return body: checking
+error_return body: 1
+print:-1-2
+chk: 1
+chk: -1
+er discard: neg
+er method: 1
+er method: -1
+er method: neg
+chk: 2
+er propagate: relayed 2
+chk: -3
+er propagate: neg
+chk: -4
+er staged: void finally -4
+er staged: void neg
+er staged: count 5
+er staged: value finally 5
+er staged: count -6
+er staged: value finally -6
+er staged: value neg
+er staged: count 7
+er staged: count -7
+er value: neg
+er staged: count 10
+er staged: count 10
+er method value: 8
+er method value: -8
+er method value: neg
+er staged: count 9
+er propagate value: relayed 9
+er staged: count -9
+er propagate value: neg
+setattr: x
+setattr: y
+setattr: z
+setattr: w
+delattr: x
+user method: ['hi', 'ho']
+alias: [1, 2]
+discard: mk 7
+discard: done

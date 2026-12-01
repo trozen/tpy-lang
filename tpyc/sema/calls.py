@@ -2325,6 +2325,10 @@ class CallAnalyzer:
             obj=obj_arg, method="__setattr__", args=[name_arg, value_arg], loc=expr.loc)
         self.expr.analyze_expr(synth)
         expr.macro_expansion = synth
+        # A literal name makes the call the twin of the write `obj.name = v`,
+        # which carries the same fact whatever its value.
+        if name is not None:
+            expr.dyn_setattr_call = synth
         return VOID
 
     def _analyze_delattr_builtin(self, expr: TpyCall) -> TpyType:

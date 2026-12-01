@@ -331,6 +331,7 @@ from .context import (
     nested_def_prescan,
 )
 from .checks import (_dunder_call_receiver_ok, owned_literal_layout,
+    CallForm, call_form,
     BindingSource,
     _declared_call_at_owning_elem, declared_call_elem_copy_ok,
     own_element_copy_member, own_element_payload,
@@ -3109,6 +3110,22 @@ def _reject_nested_error_return_arg(stmt: TpyStmt,
     three error_return_raw sites (bind / discard / return
     pass-through). A method call's RECEIVER renders before its args, so it
     is swept by the same rule."""
+    if _has_nested_error_return_arg(call):
+        note_detail("error_return.nested_call")
+        raise ThirUnsupported(stmt_reject_reason(stmt))
+
+
+def _error_return_discard_refusal(expr: TpyExpr) -> str | None:
+    """Why the discarded-@error_return statement arm refuses `expr` (a
+    statement whose @error_return call it is), or None when it lowers it."""
+    if not isinstance(expr, (TpyCall, TpyMethodCall)):
+        return "error_return.stmt_shape"
+    if _has_nested_error_return_arg(expr):
+        return "error_return.nested_call"
+    return None
+
+
+def _has_nested_error_return_arg(call: 'TpyCall | TpyMethodCall') -> bool:
     subtrees = list(call.args)
     if isinstance(call, TpyMethodCall):
         subtrees.append(call.obj)
@@ -3117,8 +3134,8 @@ def _reject_nested_error_return_arg(stmt: TpyStmt,
             fi = (getattr(node, 'resolved_function_info', None)
                   if isinstance(node, (TpyCall, TpyMethodCall)) else None)
             if fi is not None and fi.error_return_type:
-                note_detail("error_return.nested_call")
-                raise ThirUnsupported(stmt_reject_reason(stmt))
+                return True
+    return False
 
 def _lower_error_return_bind(stmt, name: str, init: TpyExpr, er_fi, vtype,
                              lc: '_LowerCtx', declared: dict[str, TpyType],
@@ -13613,6 +13630,24 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
         return _lower_raise(stmt, lc, declared, loc)
     raise ThirUnsupported(f"stmt.unhandled:{type(stmt).__name__}")
 
+def _macro_stmt_expansion(e: TpyExpr, analyzer) -> tuple[TpyExpr, bool]:
+    """The expression a call macro stands for, its macro chain followed, and
+    whether that expression is a literal-name builtin `setattr` call, the
+    twin of the write `obj.name = v` (sema's `dyn_setattr_call`). A
+    `__getattr__` synth stays a call: its expression arm is result-blind."""
+    from_setattr = False
+    while True:
+        if isinstance(e, TpyCall) and call_form(e, analyzer) is CallForm.MACRO:
+            nxt = e.macro_expansion
+        elif isinstance(e, TpyMethodCall) and e.macro_expansion is not None:
+            nxt = e.macro_expansion
+        else:
+            return e, from_setattr
+        if isinstance(nxt, TpyMethodCall) and nxt.method == "__getattr__":
+            return e, from_setattr
+        from_setattr = isinstance(e, TpyCall) and e.dyn_setattr_call is nxt
+        e = nxt
+
 def _lower_expr_stmt(stmt: TpyExprStmt, scope: _LowerScope) -> THIRStmt:
     """An expression evaluated for its effects: the statement `expr`, and
     a subject nothing binds (a `match` on a `None` value, or one sema left
@@ -13622,28 +13657,58 @@ def _lower_expr_stmt(stmt: TpyExprStmt, scope: _LowerScope) -> THIRStmt:
     analyzer = lc.analyzer
     loc = getattr(stmt, "loc", None)
     begin_stmt()
-    if (isinstance(stmt.expr, TpyCall)
-            and stmt.expr.compile_time_assert):
+    expr = stmt.expr
+    rt = analyzer.get_expr_type(expr)
+    peeled, from_setattr = _macro_stmt_expansion(expr, analyzer)
+    if peeled is not expr and (
+            rt is None or isinstance(rt, VoidType)
+            or (_error_return_stmt_fi(peeled, analyzer) is not None
+                and _error_return_discard_refusal(peeled) is None)):
+        # A void call macro, or one expanding to an @error_return call the
+        # discard arm admits, IS its expansion, and the statement arms below
+        # (print, the discarded @error_return with its staged exit through
+        # `finally`, the void call) key on the node they see, so they
+        # classify what the written-out statement would be. Any other
+        # non-void macro keeps the call: its expansion (`asdict`'s dict,
+        # `Any`'s coerce, a literal, an @error_return call with another in
+        # its arguments) lowers through the call's expression arm, which
+        # the statement rows do not admit.
+        expr = peeled
+        _witness("expr_stmt.macro_expansion")
+        if from_setattr and isinstance(expr.args[1], TpyCoerce):
+            # The builtin `setattr(obj, "name", <coerced value>)` is the
+            # call the dynamic-attribute write `obj.name = v` lowers, so
+            # it takes that write's arm and accepts exactly what the
+            # write accepts (the Any value slot is outside the generic
+            # method-arg slice). A runtime name or uncoerced value, or a
+            # user macro spelling `obj.__setattr__(...)` itself, keeps
+            # the general method arm, as the written-out call does.
+            return THIRExprStmt(
+                expr=_flush_witness(
+                    "flush.expr_stmt",
+                    _lower_dyn_setattr_call(expr, lc, declared)),
+                loc=loc)
+    if isinstance(expr, TpyCall) and expr.compile_time_assert:
         # assert_send/assert_sync: checked in sema, no emission.
         _witness("stmt.compile_time_assert")
         return THIRNoOpStmt(loc=None)
-    er_fi = _error_return_stmt_fi(stmt.expr, analyzer)
+    er_fi = _error_return_stmt_fi(expr, analyzer)
     if er_fi is not None:
         # A discarded @error_return call: the `__try_tmp_N` block.
         # Bare free/method calls only; the coerce-wrapped shapes
         # reject.
-        if not isinstance(stmt.expr, (TpyCall, TpyMethodCall)):
-            note_detail("error_return.stmt_shape")
+        refusal = _error_return_discard_refusal(expr)
+        if refusal is not None:
+            note_detail(refusal)
             raise ThirUnsupported(stmt_reject_reason(stmt))
-        _reject_nested_error_return_arg(stmt, stmt.expr, analyzer)
         return THIRErrorReturnDiscard(
-            call=_lower_expr(stmt.expr, lc, declared,
+            call=_lower_expr(expr, lc, declared,
                              use=_ExprUse(result=_ExprResultUse.DISCARD,
                                           allow_temps=True),
                              error_return_raw=True),
             staged=lc.exit_staged, loc=loc)
-    if _is_builtin_print(stmt.expr, declared, lc.analyzer):
-        e = stmt.expr
+    if _is_builtin_print(expr, declared, lc.analyzer):
+        e = expr
         narrowed = lc.narrow.narrowed.keys()
         pointers = scope.admission_pointers()
         if e.double_star_unpack is not None:
@@ -13923,67 +13988,20 @@ def _lower_expr_stmt(stmt: TpyExprStmt, scope: _LowerScope) -> THIRStmt:
                          end_value=end_value, sink_expr=sink_expr,
                          flush=print_flush, loc=loc)
     narrowed = lc.narrow.narrowed.keys()
-    # A `@call_macro` whose expansion is itself a macro call -- peel
-    # the macro_expansion chain so the renderer below is reached at
-    # STATEMENT position. Without the peel the inner markers lower
-    # through the expression ladders, which drop the DISCARD use.
-    macro_src = stmt.expr
-    chain_peeled = False
-    while (isinstance(macro_src, TpyCall)
-            and isinstance(macro_src.macro_expansion, TpyCall)):
-        macro_src = macro_src.macro_expansion
-        chain_peeled = True
-    if (isinstance(macro_src, TpyCall)
-            and isinstance(macro_src.macro_expansion, TpyMethodCall)):
-        rt = analyzer.get_expr_type(stmt.expr)
-        if rt is None or isinstance(rt, VoidType):
-            # A void statement-position macro expansion (the setattr /
-            # delattr builtins): the expansion renders in place, but
-            # the expression macro arm drops the DISCARD use (a void
-            # method call rejects in value position), so the expansion
-            # dispatches here in statement position instead.
-            if chain_peeled:
-                _witness("expr_stmt.marker_chain")
-            exp = macro_src.macro_expansion
-            if (exp.method == "__setattr__" and len(exp.args) == 2
-                    and isinstance(exp.args[0], TpyStrLiteral)
-                    and isinstance(exp.args[1], TpyCoerce)):
-                # `setattr(obj, "name", <coerced literal>)` synthesizes
-                # the SAME `obj.__setattr__(...)` call the dynamic-attr
-                # WRITE lowers -- delegate to its narrow arm (the Any
-                # value slot is outside the generic method-arg slice).
-                # ONLY the literal-name + coerced-value shape: a runtime
-                # name / uncoerced value (`setattr(h, name, value)` on a
-                # str-slotted __setattr__) already routes through the
-                # general method arm and must keep doing so.
-                lowered_sa = _lower_dyn_setattr_call(exp, lc, declared)
-                _witness("expr_stmt.macro_discard")
-                return THIRExprStmt(
-                    expr=_flush_witness("flush.expr_stmt", lowered_sa),
-                    loc=loc)
-            _witness("expr_stmt.macro_discard")
-            return THIRExprStmt(
-                expr=_flush_witness(
-                    "flush.expr_stmt",
-                    _lower_expr(
-                        macro_src.macro_expansion, lc, declared,
-                        use=_ExprUse(result=_ExprResultUse.DISCARD,
-                                     allow_temps=True))),
-                loc=loc)
     void_cast = False
-    if isinstance(stmt.expr, TpyCall):
+    if isinstance(expr, TpyCall):
         eligible = True
-    elif isinstance(stmt.expr, TpyMethodCall):
+    elif isinstance(expr, TpyMethodCall):
         eligible = True
-    elif isinstance(stmt.expr, TpyBinOp) and record_like(
+    elif isinstance(expr, TpyBinOp) and record_like(
             unwrap_readonly(unwrap_ref_type(unwrap_send_sync(
-                analyzer.get_expr_type(stmt.expr)))), analyzer):
+                analyzer.get_expr_type(expr)))), analyzer):
         # A DISCARDED record-result dunder binop (`timedelta(seconds=1)
         # / 0` evaluated for its ZeroDivisionError): the template render
         # + `;`, identical to its expression form.
         eligible = bool(_witness("expr_stmt.record_binop"))
-    elif isinstance(stmt.expr, (TpyBinOp, TpyUnaryOp, TpyChainedCompare,
-                                TpyIfExpr, TpyFieldAccess, TpyNamedExpr)):
+    elif isinstance(expr, (TpyBinOp, TpyUnaryOp, TpyChainedCompare,
+                           TpyIfExpr, TpyFieldAccess, TpyNamedExpr)):
         # A DISCARDED operator/ternary/field read or walrus (`n + 1`, `-n`,
         # `0 < n < 5`, `n if c else 0`, `p.x`, `(n := 4)`; the walrus arm
         # writes its binding as in any other position). Python evaluates and
@@ -13998,15 +14016,15 @@ def _lower_expr_stmt(stmt: TpyExprStmt, scope: _LowerScope) -> THIRStmt:
         # for. Decided here, not re-derived from the shape at emit.
         eligible = bool(_witness("expr_stmt.value_discard"))
         void_cast = True
-    elif (isinstance(stmt.expr, TpySubscript)
-            and not isinstance(stmt.expr.index, TpySlice)
-            and stmt.expr.slice_function_info is None):
+    elif (isinstance(expr, TpySubscript)
+            and not isinstance(expr.index, TpySlice)
+            and expr.slice_function_info is None):
         # A DISCARDED element read (`c, _ = (items[2], items[0])`
         # desugars the `_` half to a bare subscript statement evaluated
         # for its effect/bounds check): `::tpy::__getitem__(recv, i);`
         # -- the subscript arm re-validates receiver/index shapes.
         eligible = bool(_witness("expr_stmt.subscript_discard"))
-    elif isinstance(stmt.expr, TpyName):
+    elif isinstance(expr, TpyName):
         # A bare NAME statement (`x`): the name's own read render,
         # exactly its expression form. Python evaluates and discards it
         # too, so nothing is dropped; the name arm re-validates the
@@ -14015,7 +14033,7 @@ def _lower_expr_stmt(stmt: TpyExprStmt, scope: _LowerScope) -> THIRStmt:
         # -Werror.
         eligible = bool(_witness("expr_stmt.name"))
         void_cast = True
-    elif isinstance(stmt.expr, TpyIntLiteral):
+    elif isinstance(expr, TpyIntLiteral):
         # A bare int-literal statement -- the `0` the REPL appends to
         # every compile so `main()` is always emitted. Discarding a
         # literal has no effect to sequence, so the render is the
@@ -14024,11 +14042,11 @@ def _lower_expr_stmt(stmt: TpyExprStmt, scope: _LowerScope) -> THIRStmt:
         eligible = True
         void_cast = True
     else:
-        eligible = _kind_detail("expr_stmt.", stmt.expr)
+        eligible = _kind_detail("expr_stmt.", expr)
     if not eligible:
         raise ThirUnsupported(stmt_reject_reason(stmt))
     discarded = _lower_expr(
-        stmt.expr, lc, declared,
+        expr, lc, declared,
         use=_ExprUse(result=_ExprResultUse.DISCARD, allow_temps=True))
     discarded = full_expression_record(discarded, lc.analyzer)
     # A discarded CONSTRUCTION renders a functional cast, and `T(name);`

@@ -247,10 +247,10 @@ The test case `tests/cases/str/fstr_decompose` exercises each form.
 - **Wrappers are macros**: a function cannot take a decomposed f-string;
   forwarding one needs a `@call_macro` wrapper (`FStr[wrap_fn]` below lifts
   this).
-- **A free call macro's expansion loses its position's use**: a wrapper whose
-  expansion is a void call used as a statement is refused, and a local bound
+- **A free call macro's expansion loses its position's use**: a local bound
   from an expansion that names an existing value copies it
-  (`BUGS.md#call-macro-expansion-loses-consumer`).
+  (`BUGS.md#call-macro-expansion-loses-consumer`). A wrapper whose expansion
+  is a void call works as a statement.
 - **No definition-time type checking**: errors surface at call sites (like C++
   templates)
 - **Field access**: a macro that reads `obj._logger` at the call site bypasses

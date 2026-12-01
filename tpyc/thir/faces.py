@@ -818,11 +818,9 @@ THIR_FACES: frozenset[str] = frozenset({
                                     # dyn decl source (`p = &echo(dog);`)
     "top_level.global_dyn_rebind",  # module-init write of a @dynamic
                                     # protocol global (static adapter slot)
-    "expr_stmt.macro_discard",      # void stmt-position macro expansion
-                                    # (setattr/delattr builtins) dispatched
-                                    # with the DISCARD use
-    "expr_stmt.marker_chain",       # void stmt-position macro-to-macro
-                                    # CHAIN peeled to its renderer (DISCARD)
+    "expr_stmt.macro_expansion",    # void or @error_return stmt-position call
+                                    # macro (chain followed) classified as
+                                    # its expansion
     "baseinit.stub_default",       # base init resolving to a stub __init__ that is the base's default ctor
     "baseinit.stub_template",      # base init rendering a stub __init__'s template as the base's argument
     # An own-field init demoted from the MIL to the ctor body because its

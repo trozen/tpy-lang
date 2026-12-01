@@ -1,0 +1,35 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::sink@9:0: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::free@21:0: covered (storage: no_proof_required), summary: known
+main::Logger.method@16:4: covered (storage: no_proof_required), summary: known
+main::Logger.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_flow::__tpy_init: uncovered (module initialization)
+part_flow::gen@18:0: covered (storage: no_facts: storage facts have not been published)
+part_flow::coro@25:0: uncovered (async body)
+part_flow::checked@33:0: uncovered (error-return body)
+part_flow::pick@41:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_flow::main@50:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_flow::Ctx.__enter__@11:4: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+part_flow::Ctx.__exit__@14:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_shapes::__tpy_init: uncovered (module initialization)
+part_shapes::chk@14:0: uncovered (error-return body)
+part_shapes::relay@21:0: uncovered (error-return body)
+part_shapes::count@28:0: uncovered (error-return body)
+part_shapes::relay_value@36:0: uncovered (error-return body)
+part_shapes::staged_void@44:0: uncovered (error-return body)
+part_shapes::staged_value@53:0: uncovered (error-return body)
+part_shapes::push@101:0: covered (storage: no_proof_required), summary: known
+part_shapes::mk@105:0: covered (storage: no_proof_required), summary: known
+part_shapes::main@116:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_shapes::Checker.chk@67:4: uncovered (error-return body)
+part_shapes::Checker.count@73:4: uncovered (error-return body)
+part_shapes::Bag.__setattr__@84:4: uncovered (unsupported parameter type)
+part_shapes::Bag.__delattr__@87:4: covered (storage: no_proof_required), summary: known
+part_shapes::Log.poke@97:4: covered (storage: no_proof_required), summary: known
+part_shapes::D.__eq__: covered (storage: no_proof_required)
+part_shapes::D.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_shapes::Checker.__init__@63:4: covered (storage: no_proof_required), summary: known
+part_shapes::Bag.__init__@81:4: covered (storage: no_proof_required), summary: known
+part_shapes::Log.__init__@94:4: covered (storage: no_proof_required), summary: known
+part_shapes::D.__init__: covered (storage: no_proof_required), summary: known
