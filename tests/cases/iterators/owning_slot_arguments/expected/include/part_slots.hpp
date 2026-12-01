@@ -7,6 +7,8 @@
 
 namespace tpyapp::part_slots {
 
+struct R;
+
 // class OwnIt[T](Iterable[T], Protocol):
 template<typename T, typename _T0>
 concept OwnIt = requires(::tpy::storage_t<T>& t) {
@@ -49,7 +51,6 @@ struct tpy::is_dyn_protocol_base<tpyapp::part_slots::Bag<T>> : std::true_type {}
 
 namespace tpyapp::part_slots {
 
-struct R;
 struct S;
 struct OneBag;
 

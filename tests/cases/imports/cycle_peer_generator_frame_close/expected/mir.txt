@@ -1,0 +1,10 @@
+main::__tpy_init: uncovered (module initialization)
+main::main@7:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_inner::__tpy_init: uncovered (module initialization)
+part_inner::inner@8:0: uncovered (try across a suspension)
+part_inner::plain@16:0: uncovered (unsupported hoisted value)
+part_outer::__tpy_init: uncovered (module initialization)
+part_outer::scale@7:0: covered (storage: no_proof_required), summary: known
+part_outer::local_inner@11:0: uncovered (try across a suspension)
+part_outer::outer@19:0: uncovered (unsupported hoisted value)
+part_outer::main@24:0: uncovered (unsupported statement), summary: opaque (unsupported statement)

@@ -86,9 +86,9 @@ def defer_signals_cpp(fi: 'FunctionInfo | None') -> str | None:
     catch-all (`__del__`, `__move__`, the `std::hash` wrapper, an abandoned
     frame's destructor): inside it a Ctrl-C check point defers rather than
     throwing, and the next check point after the body raises it. None when
-    the body is inert (`FunctionInfo.may_interrupt`); an unknown callable
-    gets the scope."""
-    if fi is not None and not fi.root.may_interrupt:
+    the body is inert (`FunctionInfo.may_interrupt_answer`); an unknown
+    callable gets the scope."""
+    if fi is not None and not fi.may_interrupt_answer():
         return None
     return "::tpy::DeferSignals __tpy_defer_signals;"
 

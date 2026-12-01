@@ -32,13 +32,15 @@ from ..parse.nodes import (
     TpyVarargPack, VarLinkage, is_super_del_call, walk_body_stmts)
 from ..type_def_registry import (RUNTIME_CONTAINER_CATEGORIES,
                                  RUNTIME_VALUE_CATEGORIES, type_def_of)
-from ..typesys import (PendingContainerType, PtrType, TupleType, element_access,
-                       is_bodyless_binding, is_declaration_only,
+from ..typesys import (FunctionInfo, PendingContainerType, PtrType, TupleType, element_access,
+                       is_declaration_only,
                        unwrap_qualifiers)
+from ..facts import Seal, at_seal, provides, seal_instance
+from .context import PHASE_TYPES_SEALED, PHASE_REGISTER_SIGNATURES
 
 if TYPE_CHECKING:
     from ..parse import TpyFunction
-    from ..typesys import FunctionInfo, TpyType
+    from ..typesys import TpyType
     from .context import SemanticContext
 
 
@@ -442,12 +444,6 @@ class InertWalk:
         self.on_call(e)
 
 
-def binding_may_interrupt(func: 'TpyFunction') -> bool:
-    """A bodyless binding's fact at registration: what it declares. A
-    bodied function keeps the default until its body is stamped."""
-    return func.checks_signals or not is_bodyless_binding(func)
-
-
 # The bodies codegen runs under noexcept, with how a diagnostic names each.
 _CLEANUP_BODIES = {
     "__del__": "a destructor",
@@ -483,17 +479,35 @@ def warn_dead_interrupt_handlers(ctx: 'SemanticContext', func: 'TpyFunction',
             warn_dead_interrupt_handlers(ctx, func, body)
 
 
-def stamp_may_interrupt(ctx: 'SemanticContext', func: 'TpyFunction',
-                        fi: 'FunctionInfo') -> None:
-    """Record `may_interrupt` at the end of a body's Phase-1 analysis: False
-    only when the allowlist walk accepts every statement and expression."""
+def body_may_interrupt(ctx: 'SemanticContext', func: 'TpyFunction') -> bool:
+    """The answer `stamp_may_interrupt` publishes, read off the analyzed
+    body while its own scope is active (the walk looks names up): True
+    unless the allowlist walk accepts every statement and expression."""
     walk = InertWalk(ctx, func)
     # `super().__del__()` emits nothing: the parent's destructor runs after
     # this one as a body of its own, with its own fact.
     body = [s for s in func.body if not is_super_del_call(s)]
     try:
         walk.walk_body(body)
+        return False
     except NotInert:
-        fi.may_interrupt = True
-        return
-    fi.may_interrupt = False
+        return True
+
+
+@provides(FunctionInfo.may_interrupt)
+def stamp_may_interrupt(ctx: 'SemanticContext', func: 'TpyFunction',
+                        fi: 'FunctionInfo', answer: bool | None = None) -> None:
+    """Publish `may_interrupt` at the end of a body's Phase-1 analysis (the
+    fact's only publisher; a function with no body is answered from its
+    declaration, `FunctionInfo.may_interrupt_answer`): `body_may_interrupt`,
+    or `answer` when the caller read it inside the body's scope (a nested
+    def, whose info is built after its scope closes)."""
+    # Input seal: the module's types are sealed (a global initializer's
+    # genexpr is analyzed while signatures register), and its `bodies` seal
+    # has not passed.
+    assert (PHASE_TYPES_SEALED <= ctx.completed_phase
+            <= PHASE_REGISTER_SIGNATURES), ctx.completed_phase
+    if answer is None:
+        answer = body_may_interrupt(ctx, func)
+    with at_seal(seal_instance(Seal.BODIES, ctx.module_name, ctx.cpp_module_name)):
+        FunctionInfo.may_interrupt.publish(fi, answer)

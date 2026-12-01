@@ -1,0 +1,21 @@
+# __dict__ / vars() / object.__setattr__ sites outside tpyc/facts/, per (file, def, token) (tpyc/facts/test_ratchets.py); only shrinks.
+build_cache.py:write_manifest: .__dict__ x1
+holders.py:IterHolder.__init__: object.__setattr__ x1
+macro_loader.py:_make_restricted_builtins: .__dict__ x1
+mir/definitions.py:MIRDefinitions.__init__: object.__setattr__ x3
+mir/storage_adapter.py:MIRStorageRequest.__post_init__: object.__setattr__ x3
+parse/nodes.py:become_method_call: .__dict__ x3
+parse/nodes.py:rewrite_tree: vars( x1
+sema/arg_binding.py:relaid_copy: vars( x1
+sema/context.py:FunctionTrackingState.__deepcopy__: vars( x1
+sema/context.py:_object_members: .__dict__ x1
+sema/reach_analysis.py:_iter_typed_children: .__dict__ x1
+sema/storage_walk.py:StorageKey.__init__: object.__setattr__ x4
+thir/lower/context.py:StorageSlots.anchor: object.__setattr__ x1
+thir/lower/context.py:StorageSlots.stamp: object.__setattr__ x2
+thir/lower/convert.py:ElemRead._read: object.__setattr__ x1
+thir/lower/statements.py:_set_binding: object.__setattr__ x1
+thir/nodes.py:THIRExpr._restamp_reads: object.__setattr__ x1
+typesys.py:PendingContainerType.__post_init__: object.__setattr__ x1
+typesys.py:PtrType.__init__: object.__setattr__ x1
+typesys.py:_guard_trait_queries: vars( x1

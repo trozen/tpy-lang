@@ -1,0 +1,2 @@
+The builder macros in src/_trait_builders.py run only at compile time inside
+tpyc: the module imports tpyc.macro_api, which plain CPython does not have.

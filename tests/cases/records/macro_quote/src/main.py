@@ -2,6 +2,9 @@
 from tpy import int32
 from builder import builder
 
+# A recursive generic alias in the module the macro's added bodies land in.
+type Tree[T] = T | list[Tree[T]]
+
 @builder
 class Point:
     x: int32
@@ -69,3 +72,4 @@ test_reset()
 test_static()
 test_quote_expr()
 test_shared_body()
+print("annotated local:", Point(1, 2).twice_count())  # tpyc: ok

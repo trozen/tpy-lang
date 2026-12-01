@@ -18,6 +18,7 @@ from ..macro_api import (
     FunctionMacroContext, PostSemaFunctionMacroContext, MacroError,
 )
 from ..diagnostics import SemanticError
+from ..facts import FactError
 from ..parse.nodes import unshare
 
 if TYPE_CHECKING:
@@ -60,7 +61,7 @@ def run_function_macros(
             macro_fn(fmctx, **kwargs)
         except MacroError as e:
             raise SemanticError(str(e), e.loc or func.loc) from e
-        except SemanticError:
+        except (SemanticError, FactError):
             raise
         except Exception as e:
             raise SemanticError(
@@ -93,7 +94,7 @@ def run_deferred_sema_macros(
             callback(pmctx)
         except MacroError as e:
             raise SemanticError(str(e), e.loc or func.loc) from e
-        except SemanticError:
+        except (SemanticError, FactError):
             raise
         except Exception as e:
             raise SemanticError(

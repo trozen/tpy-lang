@@ -1,0 +1,1 @@
+A base class defined after its subclass is a NameError under CPython (bases are evaluated when the class statement runs); TPy resolves bases across the module.

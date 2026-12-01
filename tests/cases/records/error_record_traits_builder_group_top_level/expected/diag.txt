@@ -1,0 +1,5 @@
+main.py:26: error: Type argument 'list[__tpy_builder_wrap_1]' does not satisfy bound 'Send' for type parameter 'T' of 'Parcel'
+list[__tpy_builder_wrap_1] is not Send
++-- __tpy_builder_wrap_1
+    +-- field 'raw: Raw'
+        +-- field 'p: Ptr[int32]' is not Send (raw pointer, no ownership guarantee)

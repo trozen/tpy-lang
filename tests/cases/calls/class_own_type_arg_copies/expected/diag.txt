@@ -129,9 +129,9 @@ part_pending_method.py:132: warning: copies P into owned storage; use copy() to 
 part_pending_method.py:133: warning: copies P into owned storage; use copy() to make this explicit
 part_restored.py:99: warning: copies C[Own[P]] into Tree[Own[P]] parameter 't'; use copy() to make this explicit
 part_restored.py:26: warning: copies P into owned storage in 'Later.get' (part_restored.py:24); use copy() to make this explicit
+part_restored.py:36: warning: copies P into owned storage in 'C.get' (fixtures.py:47); use copy() to make this explicit
 part_restored.py:11: warning: copies P into owned storage in 'Later.get' (part_restored.py:24); use copy() to make this explicit
 part_restored.py:13: warning: copies P into owned storage in 'Later.get' (part_restored.py:24); use copy() to make this explicit
-part_restored.py:36: warning: copies P into owned storage in 'C.get' (fixtures.py:47); use copy() to make this explicit
 part_restored.py:47: warning: copies P into owned storage in 'C.get' (fixtures.py:47); use copy() to make this explicit
 part_restored.py:40: warning: copies P into owned storage in 'C.get' (fixtures.py:47); use copy() to make this explicit
 part_restored.py:67: warning: copies P into owned storage in 'C.get' (fixtures.py:47); use copy() to make this explicit

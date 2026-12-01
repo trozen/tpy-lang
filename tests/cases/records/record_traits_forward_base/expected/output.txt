@@ -1,0 +1,3 @@
+forward base: 9
+forward base ancestor: 0
+forward base variants: 5 0 999

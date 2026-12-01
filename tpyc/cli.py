@@ -529,6 +529,16 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
                         help="Print the Send derivation tree for TYPE (e.g. 'list[Order]') and exit")
     parser.add_argument("--explain-sync", metavar="TYPE",
                         help="Print the Sync derivation tree for TYPE and exit")
+    parser.add_argument("--explain-fact", metavar="SUBJECT.FACT",
+                        help="Print where a compiler fact was published and why "
+                             "(e.g. 'main.A.nocopy') and exit (compiler debugging)")
+    parser.add_argument("--dump-facts", action="store_true",
+                        help="Print every compiler fact published for the user's modules "
+                             "and exit (compiler debugging)")
+    parser.add_argument("--dump-facts-filter", metavar="GLOB",
+                        help="Like --dump-facts, for the facts matching GLOB (against "
+                             "SUBJECT.FACT or the fact name, any module), or 'seals' for "
+                             "the seals in order")
     parser.add_argument(
         "--default-int",
         choices=DEFAULT_INT_CHOICES,
@@ -626,6 +636,10 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
             parser.error(str(e))
         args = parser.parse_args(tpyc_argv)
         args.script_args = script_args
+    # What `explain_facts` lists: None for nothing, "" for the user's
+    # modules, else the filter.
+    dump_facts = (args.dump_facts_filter if args.dump_facts_filter is not None
+                  else "" if args.dump_facts else None)
 
     # tpy (runner) default action: bare `tpy` -> REPL; `tpy foo.py` -> run.
     # Explicit actions (-b, -x, --dump-code, -i) and informational flags
@@ -638,6 +652,7 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
             or args.info or args.print_types
             or args.install_agent_docs is not None
             or args.explain_send is not None or args.explain_sync is not None
+            or args.explain_fact is not None or dump_facts is not None
             or args.cxx == "list"
         )
         if not has_action:
@@ -707,7 +722,8 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
         if args.input:
             args.script_args = [args.input, *args.script_args]
             args.input = None
-        if not (args.dump_code or args.dump_thir or args.dump_mir or args.build):
+        if not (args.dump_code or args.dump_thir or args.dump_mir or args.build
+                or args.explain_fact is not None or dump_facts is not None):
             args.exec = True
 
     # Auto-detect stdin when no input file given and stdin is piped/heredoc
@@ -794,8 +810,14 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
     if args.jobs is not None and args.jobs < 1:
         parser.error("-j/--jobs must be a positive integer")
     explain_type = args.explain_send or args.explain_sync
+    fact_request = args.explain_fact is not None or dump_facts is not None
+    if fact_request and (args.build or args.exec):
+        parser.error("--explain-fact / --dump-facts cannot be combined with --build or --exec")
+    if args.explain_fact is not None and dump_facts is not None:
+        parser.error("--explain-fact cannot be combined with --dump-facts / --dump-facts-filter")
     building = args.build or args.exec
-    quiet = args.dump_code or args.dump_thir or args.dump_mir or args.quiet or explain_type is not None
+    quiet = (args.dump_code or args.dump_thir or args.dump_mir or args.quiet
+             or explain_type is not None or fact_request)
     explicit_output = bool(args.output)
     n_jobs = args.jobs or os.cpu_count() or 1
     progress = ProgressPrinter(enabled=not quiet)
@@ -848,7 +870,8 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
     # Heavy imports, deferred past the warm path (see top-of-module note).
     from .parse import ParseError
     from .sema import SemanticError, DiagnosticLevel, format_diagnostics
-    from .explain import explain_send_sync
+    from .explain import explain_facts, explain_send_sync
+    from .facts import FactError, FactLog
     from .codegen_cpp import (CodeGenOptions, CodeGenError,
                               stamp_codegen_error_file)
     from .compiler import Compiler, CompileError, BuildLayout
@@ -880,7 +903,19 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
             compiler = Compiler(input_path, default_int=args.default_int, lib_dirs=lib_dirs,
                                 frontend_registry=frontend_registry)
 
-        compiled_modules = compiler.compile()
+        if fact_request:
+            compiler.facts.log = FactLog()
+        try:
+            compiled_modules = compiler.compile()
+        except Exception:
+            # The facts published before the error are what explain it; the
+            # error itself is still what the compile reports.
+            if fact_request:
+                try:
+                    explain_facts(compiler, args.explain_fact, dump_facts)
+                except FactError as e:
+                    print(f"--explain-fact / --dump-facts: {e}", file=sys.stderr)
+            raise
         t_compile = time.monotonic() - t_compile_start
 
         n_py = len(compiled_modules)
@@ -910,6 +945,10 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
                 warning_messages.append(line)
 
         progress.analyzed(user_modules, n_stdlib, n_warnings, t_compile)
+
+        if fact_request:
+            code = explain_facts(compiler, args.explain_fact, dump_facts)
+            return 1 if has_errors else code
 
         if has_errors:
             return 1

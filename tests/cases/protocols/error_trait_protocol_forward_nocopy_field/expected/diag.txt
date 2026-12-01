@@ -1,0 +1,1 @@
+main.py:17: error: Class 'Holder' declares implementation of protocol 'CanCopy' but does not satisfy the protocol requirements

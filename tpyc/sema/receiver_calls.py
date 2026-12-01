@@ -40,7 +40,7 @@ from .context import (
     element_loan_mutation_warning, storage_loan_mutation_warning,
 )
 from .storage_walk import MarkRequest, StorageKey, mark_roots, receiver_leaves
-from .defining_module import defined_in_library, defining_module_of
+from .defining_module import defined_in_library, defining_module_path
 
 if TYPE_CHECKING:
     from .context import HandleConsumer, SemanticContext
@@ -336,9 +336,8 @@ def _generated_caller_note(ctx: SemanticContext, fi: FunctionInfo,
         return ""
     decl = fi.root.body or fi.root.declaration
     loc = decl.loc if decl is not None else None
-    module = defining_module_of(ctx, fi)
     path = (loc.file if loc is not None and loc.file
-            else module.path if module is not None else None)
+            else defining_module_path(ctx, fi))
     at = (f" (defined at {os.path.basename(str(path))}:{loc.line})"
           if loc is not None and path else "")
     field = peel_coerce(recv) if recv is not None else None

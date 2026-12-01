@@ -1,0 +1,4 @@
+main.py:33: error: cannot move into return type: B is not movable
++-- field 'f: F'
+    +-- field 'g: G' is not movable (marked @nomove)
+  Define '__move__' on the type to relocate its contents, or copy() if it is copyable.

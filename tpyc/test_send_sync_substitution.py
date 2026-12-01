@@ -1,15 +1,17 @@
 """Unit tests for NominalType.is_send / is_sync substitution at use sites.
 
-`RecordInfo.is_send` / `is_sync` are computed at registration with any
-field whose type mentions a TypeParamRef treated as conservatively-OK.
-The use site re-walks fields and parents under concrete `type_args`,
-so the answer is correct in both directions: types wrapping a non-Send
-concrete arg report False, and types wrapping a Send concrete arg
-report True even when the registration-time bool was conservative.
+`RecordInfo.is_send` / `is_sync` are published at the module's `types`
+seal (sema/record_traits.py), with any field whose type mentions a
+TypeParamRef treated as conservatively-OK. The use site re-walks fields
+and parents under concrete `type_args`, so the answer is correct in both
+directions: types wrapping a non-Send concrete arg report False, and types
+wrapping a Send concrete arg report True even when the published record
+answer was conservative.
 """
 
 import pytest
 
+from .facts.testing import publish_for_test
 from .typesys import (
     INT32, FieldInfo, NominalType, OptionalType, PtrType, RecordInfo,
     TypeParamRef, make_list,
@@ -23,18 +25,16 @@ from .type_def_registry import (
 def _box_recordinfo():
     """Register Box[T] with `data: T` (a bare TypeParamRef field).
 
-    At registration, the disjunction in sema/registration.py accepts the
+    The record-trait solve (sema/record_traits.py) accepts the
     TypeParamRef-typed field as conservatively-OK, so `is_send` /
-    `is_sync` would be True. We set those flags manually here because
-    the unit test bypasses sema.
+    `is_sync` would be published True. We publish them here because the
+    unit test bypasses sema.
     """
-    info = RecordInfo(
+    info = publish_for_test(RecordInfo(
         name="Box",
         fields=[FieldInfo(name="data", type=TypeParamRef("T"))],
         type_params=["T"],
-        is_send=True,
-        is_sync=True,
-    )
+    ), is_send=True, is_sync=True)
     attach_dynamic_type_def("Box", TypeCategory.RECORD, record=info)
     try:
         yield info
@@ -50,16 +50,14 @@ def _wrapper_with_send_int_field():
     answer (int32 is Send) while the TypeParamRef field is re-checked
     under substitution.
     """
-    info = RecordInfo(
+    info = publish_for_test(RecordInfo(
         name="Wrapper",
         fields=[
             FieldInfo(name="tag", type=INT32),
             FieldInfo(name="data", type=TypeParamRef("T")),
         ],
         type_params=["T"],
-        is_send=True,
-        is_sync=True,
-    )
+    ), is_send=True, is_sync=True)
     attach_dynamic_type_def("Wrapper", TypeCategory.RECORD, record=info)
     try:
         yield info
@@ -91,7 +89,7 @@ class TestGenericRecordSendSync:
 
     def test_box_of_ptr_is_not_send(self, _box_recordinfo) -> None:
         """Ptr[Buf] is not Send -> Box[Ptr[Buf]] is not Send despite the
-        registration-time bool being True."""
+        published record answer being True."""
         ptr_buf = PtrType(_buf())
         assert ptr_buf.is_send() is False
         assert _box(ptr_buf).is_send() is False
@@ -105,23 +103,21 @@ class TestGenericRecordSendSync:
     def test_wrapper_concrete_field_preserved(
         self, _wrapper_with_send_int_field,
     ) -> None:
-        """Concrete-typed fields that were Send at registration stay Send;
+        """Concrete-typed fields published Send stay Send;
         only the TypeParamRef-typed field flips under substitution."""
         assert _wrapper(INT32).is_send() is True
         assert _wrapper(PtrType(_buf())).is_send() is False
 
     def test_concrete_non_send_field_stays_false(self) -> None:
         """A generic record whose concrete-typed field is non-Send fails
-        the walker regardless of the type_args. The cached bool from
-        registration is False, but the walker reproduces the same answer
+        the walker regardless of the type_args. The published record answer
+        is False, and the walker reproduces the same answer
         by walking the concrete field and finding it non-Send."""
-        info = RecordInfo(
+        info = publish_for_test(RecordInfo(
             name="Holder",
             fields=[FieldInfo(name="p", type=PtrType(_buf()))],
             type_params=["T"],
-            is_send=False,
-            is_sync=False,
-        )
+        ), is_send=False, is_sync=False)
         attach_dynamic_type_def("Holder", TypeCategory.RECORD, record=info)
         try:
             holder = NominalType("Holder", type_args=(INT32,),
@@ -134,12 +130,10 @@ class TestGenericRecordSendSync:
     def test_non_generic_record_unaffected(self) -> None:
         """Non-generic records (no type_params) take the same path but
         the substitution helper no-ops; the record-level bool wins."""
-        info = RecordInfo(
+        info = publish_for_test(RecordInfo(
             name="Plain",
             fields=[FieldInfo(name="x", type=INT32)],
-            is_send=True,
-            is_sync=True,
-        )
+        ), is_send=True, is_sync=True)
         attach_dynamic_type_def("Plain", TypeCategory.RECORD, record=info)
         try:
             plain = NominalType("Plain", _module_qname="Plain")
@@ -149,7 +143,7 @@ class TestGenericRecordSendSync:
             clear_dynamic_type_defs()
 
     def test_list_of_typeparam_flips_true(self) -> None:
-        """`class W[T]: c: list[T]` -- at registration `list[T].is_send()`
+        """`class W[T]: c: list[T]` -- at the record's solve `list[T].is_send()`
         evaluates to False because the TypeDef callable propagates
         `T.is_send() == False`. The use-site walker substitutes the
         concrete `type_args`, so W[int32] correctly reports True."""
@@ -245,25 +239,21 @@ class TestGenericRecordSendSync:
     def test_generic_parent_substituted(self) -> None:
         """A child record inheriting from a generic parent must also have
         its parent re-walked under substitution -- otherwise Child[T]'s
-        registration True latches in even when Parent[T] would be False
+        published True latches in even when Parent[T] would be False
         at the use site."""
-        parent = RecordInfo(
+        parent = publish_for_test(RecordInfo(
             name="Parent",
             fields=[FieldInfo(name="val", type=TypeParamRef("U"))],
             type_params=["U"],
-            is_send=True,
-            is_sync=True,
-        )
+        ), is_send=True, is_sync=True)
         attach_dynamic_type_def("Parent", TypeCategory.RECORD, record=parent)
-        child = RecordInfo(
+        child = publish_for_test(RecordInfo(
             name="Child",
             fields=[],
             type_params=["T"],
             parents=[NominalType("Parent", type_args=(TypeParamRef("T"),),
                                  _module_qname="Parent")],
-            is_send=True,
-            is_sync=True,
-        )
+        ), is_send=True, is_sync=True)
         attach_dynamic_type_def("Child", TypeCategory.RECORD, record=child)
         try:
             assert NominalType(

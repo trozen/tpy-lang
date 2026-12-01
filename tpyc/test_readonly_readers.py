@@ -92,7 +92,7 @@ READERS: dict[tuple[str, str], str] = {
     ("tpyc/sema/registration.py", "_name_receiver_twin_frames"): EMISSION,
     ("tpyc/sema/registration.py", "_reject_same_param_overloads"): DECLARATION,
     ("tpyc/sema/registration.py", "_validate_element_access"): DECLARATION,
-    ("tpyc/sema/registration.py", "register_record"): DECLARATION,
+    ("tpyc/sema/registration.py", "_register_record"): DECLARATION,
     ("tpyc/sema/statements.py", "_analyze_with"): EFFECT,
     ("tpyc/sema/statements.py", "_enforce_readonly_assignment_target"): ACCEPTANCE,
     ("tpyc/sema/type_ops.py", "substitute_method_type_params"): DECLARATION,

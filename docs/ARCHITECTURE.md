@@ -1132,6 +1132,219 @@ outside a trial is an internal error (`TPY_ASSERT_ANALYZED_ONCE`), and so is a r
 the step does not commit (`TPY_ASSERT_SLOT_EFFECTS`), both set by `conftest.py`; structural tests in
 `tpyc/sema/test_analyze_once.py` and `tpyc/sema/test_slot_reads.py`.
 
+### Fact model
+
+A **managed fact** is an attribute of an info object that one provider
+computes and publishes once, at a named seal (`tpyc/facts/`; the list is
+docs/FACTS.md, generated from the registry by `python -m tpyc.facts.doc`). It
+is declared on its owner class with `@fact` over a bodyless method -- the
+method's name is the attribute, its return annotation the value type, its
+docstring the doc:
+
+```python
+class RecordInfo:
+    @fact(Seal.TYPES, Kind.DERIVED, cycle_peer_default=lambda r: r.declared_nocopy)
+    def is_nocopy(self) -> bool:
+        """The record cannot be copied: ..."""
+```
+
+`@fact` returns a `Fact[T]` descriptor (`__set_name__` registers owner,
+attribute and the name `record.nocopy` in `facts.FACTS`); class access
+(`RecordInfo.is_nocopy`) returns the `Fact`, an instance read returns a `T`.
+Readers read the plain attribute (`rec.is_nocopy`, `info.has_runtime_init`;
+`may_interrupt` through its accessor, below): the descriptor is a non-data
+descriptor, so a published value in the instance `__dict__` shadows it and the
+read costs what any attribute read costs. A miss reaches `Fact.__get__`, which
+answers inside the provider's solve (`facts.solving`) with its provisional
+value, otherwise raises `FactNotFinal` -- an internal compiler error in every
+compile, naming the fact, its seal and the reader's file:line. It is neither
+an `AttributeError` nor a `SemanticError`, so no `getattr` default or
+diagnostic handler turns it into a silent default. The only write is
+`Fact.publish`; a second publish raises `FactInvariantError`.
+
+Kinds (`facts.Kind`):
+
+| Kind | Example | Final at |
+|---|---|---|
+| derived | `RecordInfo.is_nocopy` (with `nocopy_cause`) / `is_send` / `is_sync` (`sema/record_traits.py`) | `types[M]`, between the shape step and the inheritance step of declaration sub-phase 2 |
+| body | `FunctionInfo.may_interrupt` (`sema/may_interrupt.py`) | the end of the body's analysis (a nested def's with its enclosing body); a function with no body to analyze is answered from its declaration by `FunctionInfo.may_interrupt_answer`, the one accessor readers use |
+| fixpoint | `FunctionInfo.frame_close_runs_user_code` (`sema/frame_close.py`) | `bodies[C]`, once every body of the import component is analyzed |
+| workspace | `ModuleInfo.has_runtime_init` + `init_calls` (`Compiler._decide_init_work`) | `workspace`, the end of `_finalize_workspace` |
+
+Phase-2 facts (call-graph propagation, `phase2[C]`) are not managed yet.
+
+**Seals** (`facts.Seal`) are the analyzer's phase points
+(`SemanticAnalyzer._advance_phase`; `sema.context.PHASE_*` are the seals'
+phases; the last phase a module completed is `SemanticContext.completed_phase`):
+`types`, `signatures`, `bodies`, `phase2` per module, and `workspace` once. A
+derived fact reads only inputs sealed before it, and each provider asserts the
+phase its inputs need when it runs. The seal instance a publish records
+(`types[main]`) comes from the open solve over the subject, or from the
+provider's `facts.at_seal` scope.
+
+**The provider rule.** A fact has one provider, the function marked
+`@provides(RecordInfo.is_nocopy, ...)`; nothing else writes it. `@provides`
+refuses a second provider of a fact, and a provider outside sema or the driver
+(the layer classifier `tpyc/layers.py`, which the import ratchet reads too):
+THIR, MIR and codegen only read facts. `facts.discover_providers()` imports
+every module that declares a provider, for the docs and the tests (one
+provider per fact). A provider reuses the existing per-type rules rather than
+restating them: the record-trait solve runs `SemanticContext.nocopy_first_cause`
+(one walk gives the verdict and the cause the generated C++ comment names) and
+the `TpyType.is_send` / `is_sync` family, which read `RecordInfo.is_send`
+etc. -- during the solve those reads answer the provisional values and record
+which records the rule asked about (the dependency edges). `Solve.solve` is
+the one fixed-point engine: a least fixed point of a monotone rule from a
+seed, per dependency group (`scc.strongly_connected_components`), then a
+confirmation sweep, so an answer does not depend on definition order. The
+frame-close fixpoint runs on the same engine.
+
+The per-compilation state is one `facts.FactState` (`Compiler.facts`; every
+stand-in compiler gets the same constructor): the solves in progress, the open
+trait windows, the audit log, the import-cycle peers. A solve answers only on
+the thread that opened it and only while it is open. A bare
+`SemanticAnalyzer().analyze(...)` with no compiler active opens a standalone
+fact scope (`facts.standalone_facts`).
+
+**Shape step, seal, inheritance step.** Declaration sub-phase 2
+(`SemanticAnalyzer.register_records_and_protocols`) is split at the `types`
+seal so that the record traits are solved before anything asks one:
+
+1. Imported aliases are expanded in the module's annotations (they name only
+   solved types).
+2. The *shape step* (`_register_module_shapes`): enums, records (class
+   macros), protocols; then, for all records, the bases classified
+   (`TypeRegistrar.classify_record_bases`: `parents`,
+   `implemented_protocols`, the ValueType flag), circular inheritance,
+   the Throwable facts (`classify_throwable`), and the fields a subclass
+   `__init__` declares, base first (`infer_init_fields`: by name, through
+   `TypeRegistry.get_all_fields`, whose walk before the MRO exists goes
+   over `parents` with the same `is_struct_base` filter as the MRO walk);
+   then the recursive-union / recursive-alias block, which finalizes field
+   and base types. Nothing here substitutes a type parameter or asks a trait.
+3. The seal: `derive_record_traits` over the module's records, and the
+   phase point itself (the seal is recorded and
+   `SemanticContext.types_sealed` holds from here).
+4. The *inheritance step* (`_register_module_inheritance`), each record
+   after its bases (`TypeRegistrar.records_base_first`, as the field
+   inference): `@dynamic` object safety, diamond, C3 / MRO, the Throwable
+   rules, inherited constructor parameters, shadowing, overrides, the field
+   protocol checks, the method variant names and the rest. Every generic
+   substitution of the sub-phase runs here, after the publish. Movability
+   is folded after it in one pass in source order, reading the records
+   folded before (order-dependent, BUGS.md#nomove-forward-field-relocated).
+   A class macro's added method bodies are resolved while the class
+   registers, inside the trait window (BUGS.md#class-macro-trait-query).
+
+Immediate errors of different steps may be reported in a different order
+than their classes appear (every shape-step error before any
+inheritance-step error); no program changes compile status.
+
+**The trait window.** From a module's shape step to its `types` seal, the
+module's records are being registered and are not solved
+(`facts.records_unsolved`). Every check that may consult a trait -- the
+declared-protocol conformance checks, the marker claims, the copyability
+checks, the bound checks of a type spelled after the bound drain
+(`TypeOperations.queue_bound_check`), the class formations a finalized
+recursive alias names, and the validations after them -- is queued
+(`SemanticContext.after_types`) and runs at the end of the sub-phase, in the
+order it was queued. An immediate registration or declaration error (an
+override annotation, the bases, inheritance / MRO) may be reported before the
+queued ones. Under `TPY_FACT_CHECKS=1` every trait query itself
+(`type_conforms_to_protocol`, `is_type_nocopy`, `non_copyable_cause`, every
+`is_send` / `is_sync` override, guarded at class creation) raises inside the
+window outside a solve (`facts.check_trait_query`), whatever type it asks
+about. The module's resolve phase is outside the window: a written
+`Send[X]` / `Sync[X]` is validated where it is resolved, asking X's trait --
+an imported X is solved, and a same-module X has no record yet and is refused
+(BUGS.md#written-marker-same-module).
+
+**Markers: structural rebuild, re-canonicalized at substitution.** A
+`Send[X]` / `Sync[X]` is canonicalized where it is made (`make_send_marker`:
+erased when X has the trait). A rewrite that is no substitution -- a bound
+attached, a placeholder promoted, a recursive alias finalized, `Self`
+substituted while the class registers -- rebuilds the marker structurally
+(`SendType.with_inner_types` asks no trait), since it may run inside the
+trait window. Every function that replaces a type parameter
+(`substitute_type_params_structural` / `_simple`,
+`TypeOperations.substitute_type_params` / `substitute_types`, the stdlib
+method resolution `_resolve_type_or_param`) and the imported-alias expansion
+step through `typesys.substitute_inner_types`, the one helper that
+canonicalizes a marker again whose wrapped type changed. The one rule: no
+marker rebuild asks a trait while records are registered and not solved
+(`facts.records_unsolved`: a trait window open and no solve answering -- a
+module's shape step, a builder group until its solve; the test-mode guard
+reads the same fact), so that helper rebuilds structurally then too -- the
+cycle detection substitutes a generic record's fields there, and
+a builder group's constructor synthesis expands a recursive alias over its
+own records. Every substitution whose result is stored runs after the seal
+(a builder group's records keep what a rebuild inside the group made: no
+canonicalization pass after the group's solve). Every trait walk -- the
+nocopy rule, its cause walk, movability -- sees through a marker that stays
+(`unwrap_send_sync`) to the storage it wraps.
+
+**Builder groups.** A builder macro's records are registered after the
+module's `types` seal. Each `BuilderTraceExpander.expand` run is one late
+group (`TypeRegistrar.late_group`, held on `SemanticContext.late_group`):
+inside it the run's own trait window is open, its emitted function bodies
+are resolved (BUGS.md#macro-body-marker-guard-imprecise) and checks queue;
+when it ends the group's macro-emitted names
+(`types.named("Foo")`) are promoted in fields, constructor parameters and
+method / function signatures (`sema.macros.promote_macro_types`), its records
+solved as one group (so a record may hold one emitted after it by the same
+run; one a later run emits is not seen, BUGS.md#builder-cross-body-nocopy)
+and its queued checks run -- a bound check of a type the group spells
+included, even
+when the expansion runs before the layer's bound drain (a module-level
+builder statement), so it reads the promoted names. A record registered after
+the seal outside a group is an internal error.
+
+A `FunctionInfo` fact forwards to the root: a view (`canonical_fi` set) reads
+its root's, and a publish through a view lands on the root. Managed facts are
+not dataclass fields, so `dataclasses.replace`, `_adopt_skeleton` and
+dataclass equality never read or copy them.
+
+The one allowlisted early read: while an import-cycle member finalizes its
+declarations, a read of a peer's record trait answers the default its fact
+declares (`cycle_peer_default`, read by `FactState.provisional_default`;
+BUGS.md#import-cycle-peer-record-traits).
+
+**Checks.** Under `TPY_FACT_CHECKS=1` (set by `conftest.py`) `@fact` makes a
+data descriptor whose `__set__` / `__delete__` raise (a plain assignment or
+`del`), and a publish checks that the caller is the fact's provider. Unit
+tests that build an info object by hand publish through
+`tpyc.facts.testing.publish_for_test`. Ratchets in
+`tpyc/facts/test_ratchets.py` and `tpyc/test_layering.py` hold committed,
+shrink-only lists (`tpyc/facts/ratchet/`): info-class fields not yet managed,
+plain stores and deletions of a fact's attribute name, every `.__dict__`
+(`getattr(x, "__dict__")` included), `vars(` and `object.__setattr__` outside
+`tpyc/facts/` (each can write past the guard), stores to a parse-node field
+name after sema (per enclosing def, operation and target text, a mutation
+through a local bound to the field included), and imports against the layer
+order (a package's lazy re-export counts as an import of the module defining
+the name, `import tpyc` then `tpyc.Name` too; a star import of a tpyc module
+is refused outright);
+`test_fact_order_independence.py` compiles
+programs with their classes permuted and compares the published traits and
+the diagnostics.
+
+**Auditing.** `tpyc --explain-fact main.A.nocopy main.py` prints where a fact
+was published, by which provider, and its cause chain (the existing cause
+walks: `SemanticContext.nocopy_parts`, whose first nocopy part is what the
+copy diagnostics and the generated C++ comment name, walked here to every
+leaf without recursion, a shared subtree printed once; and `send_chain`);
+`--dump-facts` prints every publish of the user's modules,
+`--dump-facts-filter GLOB` those matching GLOB, and `--dump-facts-filter
+seals` the seal events in order; `--explain-fact` with a dump, or either with
+`--build` / `--exec`, is refused. Both record a fact log on the `Compiler`
+only when asked, and work on a compile that fails: a cause whose fact was
+never published (a failed import cycle's peer) is named as such, and the
+compile still reports its own error. A peer still a skeleton (no TypeDef
+yet) answers a trait rule from a fallback rather than a `FactNotFinal`; the
+rule records each such read (`facts.note_fallback_read`, kept only while
+explain runs `recording_fallback_reads`), so explain names exactly the facts
+the rule read that way.
+
 ## Design decisions
 
 - **Nominal vs. structural** is the real axis, not "named vs.

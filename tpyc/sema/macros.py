@@ -24,7 +24,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ..parse.nodes import TpyCall, TpyMethodCall
-from ..parse.resolve_refs import resolve_method_body_refs, promote_bare_nominals
+from dataclasses import replace as dc_replace
+
+from ..parse.resolve_refs import (_merged_method_scope, _record_scope, _walk_body,
+                                  promote_bare_nominals, resolve_method_body_refs)
 from ..macro_api import ClassInfo
 from ..macro_loader import validate_and_call_macro, call_macro_field_function
 from ..diagnostics import SemanticError
@@ -52,8 +55,10 @@ def _resolve_macro_through_attributes(
     return (ult_mod, ult_name)
 
 if TYPE_CHECKING:
-    from ..parse.nodes import SourceLocation, TpyRecord
-    from ..typesys import TypeRegistry
+    from collections.abc import Iterable
+
+    from ..parse.nodes import SourceLocation, TpyFunction, TpyRecord
+    from ..typesys import FunctionInfo, TypeRegistry
     from .context import SemanticContext
 
 
@@ -153,7 +158,7 @@ def _resolve_macro_added_method_bodies(record: 'TpyRecord', ctx: 'SemanticContex
 
     Signature-level bare `NominalType` placeholders emitted by
     `types.named(...)` are NOT promoted here -- that happens in
-    `analyzer._promote_macro_generated_types` after
+    `promote_macro_types` after
     `_populate_macro_deps` has made cross-module macro dependencies
     (e.g. JsonReader, JsonWriter) visible in `ctx.registry`.  Doing
     it here would only catch same-module refs and leave cross-module
@@ -183,3 +188,54 @@ def _promote_method_signature(method, registry: 'TypeRegistry') -> None:
         method.kwarg_type = promote_bare_nominals(method.kwarg_type, registry)
     if method.self_annotation is not None:
         method.self_annotation = promote_bare_nominals(method.self_annotation, registry)
+
+
+def _promoted_function_info(finfo: 'FunctionInfo', registry: 'TypeRegistry') -> 'FunctionInfo':
+    return dc_replace(
+        finfo,
+        params=[dc_replace(p, type=promote_bare_nominals(p.type, registry))
+                for p in finfo.params],
+        return_type=(promote_bare_nominals(finfo.return_type, registry)
+                     if finfo.return_type is not None else finfo.return_type))
+
+
+def promote_macro_types(ctx: 'SemanticContext', records: 'Iterable[TpyRecord]',
+                        functions: 'Iterable[TpyFunction]', *,
+                        function_signatures: bool) -> None:
+    """Promote the bare `NominalType` placeholders macros emit
+    (`types.named("Foo")`) to qname-bearing form, against `ctx.registry` as
+    it stands once the macros' dependencies are in it: each record's method
+    signatures and bodies, its registered fields, constructor parameters
+    and method `FunctionInfo`s (captured before promotion, so overload
+    resolution and the trait solve see the promoted types); each function's
+    body (nested-def signatures included) and, with `function_signatures`
+    (a builder's emitted functions), its signature and `FunctionInfo`."""
+    resolver = ctx.parser_resolver
+    if resolver is None:
+        return
+    registry = ctx.registry
+    for record in records:
+        for method in record.methods:
+            _promote_method_signature(method, registry)
+            scope = _merged_method_scope(_record_scope(record), method)
+            _walk_body(method.body, scope, resolver, promote_registry=registry)
+        info = registry.get_record(record.name)
+        if info is None:
+            continue
+        for f in info.fields:
+            f.type = promote_bare_nominals(f.type, registry)
+        info.init_params = [(n, promote_bare_nominals(t, registry), d)
+                            for n, t, d in info.init_params]
+        for overloads in info.methods.values():
+            for i, finfo in enumerate(overloads):
+                overloads[i] = _promoted_function_info(finfo, registry)
+    for func in functions:
+        if function_signatures:
+            _promote_method_signature(func, registry)
+            # In place: the function's body analysis finds this very object.
+            for finfo in registry.get_function(func.name) or ():
+                for p in finfo.params:
+                    p.type = promote_bare_nominals(p.type, registry)
+                if finfo.return_type is not None:
+                    finfo.return_type = promote_bare_nominals(finfo.return_type, registry)
+        _walk_body(func.body, None, resolver, promote_registry=registry)

@@ -24,6 +24,7 @@ from ..typesys import (
     is_dynamic_dispatch_inner, ptr_text_pointee, peel_slot,
 )
 from ..identity_map import IdentityMap
+from ..facts import FACT_CHECKS, check_trait_query
 from ..parse import TpyExpr
 from ..coercions import is_protocol_safe_coercion, is_protocol_type_arg_widening
 from .arg_binding import BindReject, bind
@@ -605,6 +606,8 @@ class ProtocolChecker:
         the two conformance mechanisms (explicit / structural) and how generic
         protocols and Self are handled.
         """
+        if FACT_CHECKS:
+            check_trait_query(f"conformance to '{protocol}'")
         return self.classify_protocol_conformance(actual, protocol) is not None
 
     def directly_implements_dynamic(self, concrete: TpyType, protocol: NominalType) -> bool:

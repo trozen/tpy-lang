@@ -2580,9 +2580,11 @@ class CallAnalyzer:
         source_record = self.ctx.registry.get_record_for_type(source)
         if (source_record is not None and source_record.copy_deleted
                 and source_record.has_del):
+            cause = self.ctx.non_copyable_cause(source)
+            assert cause is not None
             raise self.ctx.error(
-                f"Cannot copy '{source}': it defines __del__ and no __copy__ "
-                f"of its own",
+                f"Cannot copy '{source}': "
+                f"{self.ctx.non_copyable_text(source, cause)}",
                 expr,
             )
         # A readonly source is a valid source: copy() reads it and never

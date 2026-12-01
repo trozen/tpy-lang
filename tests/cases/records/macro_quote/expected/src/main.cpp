@@ -111,6 +111,7 @@ void test_shared_body() {
 // test_static()
 // test_quote_expr()
 // test_shared_body()
+// print("annotated local:", Point(1, 2).twice_count())  # tpyc: ok
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;
@@ -124,6 +125,7 @@ void __tpy_init() {
     ::tpyapp::main::test_static();
     ::tpyapp::main::test_quote_expr();
     ::tpyapp::main::test_shared_body();
+    std::cout << "annotated local:" << " " << Point(1, 2).twice_count() << "\n" << ::tpy::check_signals;
 }
 
 } // namespace tpyapp::main

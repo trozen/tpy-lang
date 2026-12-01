@@ -1,0 +1,1 @@
+main.py:17: error: Exception class 'Carried' cannot be copied: base 'Carrier[Res]' is non-copyable; exceptions must be copyable

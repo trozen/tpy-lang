@@ -1,0 +1,1 @@
+# Plain stores and deletions of a managed fact's attribute name (tpyc/facts/test_ratchets.py); only shrinks.

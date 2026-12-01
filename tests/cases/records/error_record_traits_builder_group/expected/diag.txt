@@ -1,0 +1,1 @@
+main.py:15: error: Cannot copy non-copyable type '__tpy_builder_holder_1' (field 'item' has non-copyable type '__tpy_builder_later_1'). Non-copyable values can only be moved (pass directly at last use).

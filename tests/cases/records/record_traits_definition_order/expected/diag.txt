@@ -1,0 +1,3 @@
+part_shape.py:27: warning: may copy T into field if not a value type; use copy() to make this explicit
+part_shape.py:36: warning: 'Refused.__init__' does not call 'super().__init__(...)'; TPy default-constructs the 'Exception' part instead
+part_marker_rebuilds.py:37: warning: may copy T into field if not a value type; use copy() to make this explicit

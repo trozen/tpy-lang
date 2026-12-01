@@ -409,13 +409,14 @@ for any thrown exception, but TPy's auto-emit extends the constraint to every
 Throwable subclass -- including those that might never be thrown directly but
 could be stored in `Box[Throwable]` (which uses `clone()`).
 
-Sema check at class registration: any class transitively implementing
-`Throwable` must be copy-constructible. Reuses the existing `is_type_nocopy()`
-predicate -- every field's type is checked. Diagnostic:
+Sema check once the module's record traits are solved (its `types` seal):
+any class transitively implementing `Throwable` must be copy-constructible.
+Reuses the existing `is_type_non_copyable()` walk, which also names the first
+cause it finds (the class's own `@nocopy` or `__del__`, a base, a type
+argument, a field). Diagnostic:
 
-> Exception class 'MyError' has non-copy-constructible field 'handle:
-> Box[Resource]'; classes implementing Throwable must be copy-constructible
-> (required by auto-emitted `clone()` and `__raise__()`).
+> Exception class 'BadError' cannot be copied: field 'handle' holds
+> non-copyable 'Box[Resource]'; exceptions must be copyable
 
 ### Polymorphic Storage via `Box[Throwable]` (E9)
 

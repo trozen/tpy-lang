@@ -387,35 +387,6 @@ class RecordGenerator:
                 out.append(method.return_type)
         return out
 
-    def _is_field_type_nocopy(self, typ: TpyType) -> bool:
-        """Check if a field type is nocopy (for comment generation)."""
-        if isinstance(typ, (ReadonlyType, OwnType)):
-            return self._is_field_type_nocopy(typ.wrapped)
-        if isinstance(typ, OptionalType):
-            return self._is_field_type_nocopy(typ.inner)
-        record = self.ctx.analyzer.registry.get_record_for_type(typ)
-        if record is not None and record.is_nocopy:
-            return True
-        if isinstance(typ, NominalType) and typ.type_args:
-            if record is not None and record.has_copy:
-                return False
-            return any(
-                isinstance(a, TpyType) and self._is_field_type_nocopy(a)
-                for a in typ.type_args
-            )
-        return False
-
-    def _find_nocopy_field(self, record_info: RecordInfo) -> str | None:
-        """Find the name of the first nocopy field, for diagnostic comments."""
-        for f in record_info.fields:
-            if self._is_field_type_nocopy(f.type):
-                return f.name
-        for p in record_info.parents:
-            parent_rec = self.ctx.analyzer.registry.get_record_for_type(p)
-            if parent_rec is not None and parent_rec.is_nocopy:
-                return None  # parent nocopy, not a field
-        return None
-
     def _needs_throwable_auto_emit(self, record_info: 'RecordInfo') -> bool:
         """True iff codegen should auto-emit clone()/__raise__()/what() on this
         record. Reads the `implements_throwable` fact materialized at sema
@@ -667,11 +638,10 @@ class RecordGenerator:
         elif record_info and record_info.copy_deleted:
             if record_info.is_nocopy:
                 out.write(f"{INDENT}// non-copyable")
-                nocopy_field = self._find_nocopy_field(record_info)
-                if record.is_nocopy:
+                if record_info.declared_nocopy:
                     out.write(" (@nocopy)")
-                elif nocopy_field:
-                    out.write(f" (field '{nocopy_field}')")
+                elif record_info.nocopy_cause:
+                    out.write(f" (field '{record_info.nocopy_cause}')")
                 out.write("\n")
             out.write(f"{INDENT}{cpp_rec_name}(const {cpp_rec_name}&) = delete;\n")
             out.write(f"{INDENT}{cpp_rec_name}& operator=(const {cpp_rec_name}&) = delete;\n")

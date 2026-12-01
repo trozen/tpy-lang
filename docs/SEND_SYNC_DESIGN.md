@@ -90,7 +90,7 @@ The table consolidates what's in `runtime/cpp/include/tpy/type_traits.hpp`, `tpy
 
 ## Auto-Derivation Algorithm
 
-Currently in `tpyc/sema/registration.py`. Walking the same algorithm into design space, with the additions Phase 2 introduces:
+Solved in `tpyc/sema/record_traits.py` at each module's `types` seal (the end of declaration sub-phase 2), over all the module's records as one group solve, so the answer does not depend on definition order; the rule itself is the `TpyType.is_send` / `is_sync` method family. Walking the same algorithm into design space, with the additions Phase 2 introduces:
 
 ```
 is_send(record) =
@@ -105,7 +105,7 @@ is_sync(record) =
     AND not has_unsafe_not_sync annotation
 ```
 
-Type parameters in field types (`x: T` inside `class Box[T]`) are treated as conformant during the record's structural check; the actual answer is computed per instantiation, when `NominalType.is_send()` / `is_sync()` walks the record's fields and parents under concrete `type_args` and re-applies the per-field predicate. The walker runs on every query for generic records (non-generic records use the cached registration-time bool), and a re-entrancy guard handles self-referential generics like `class Tree[T]: children: list[Tree[T]]` via greatest-fixed-point semantics.
+Type parameters in field types (`x: T` inside `class Box[T]`) are treated as conformant during the record's structural check; the actual answer is computed per instantiation, when `NominalType.is_send()` / `is_sync()` walks the record's fields and parents under concrete `type_args` and re-applies the per-field predicate. The walker runs on every query for generic records (non-generic records use the bool published at the `types` seal), and a re-entrancy guard handles self-referential generics like `class Tree[T]: children: list[Tree[T]]` via greatest-fixed-point semantics.
 
 **Phase 2 addition:** if the user writes `class Foo(Send): ...` (or `class Foo(Send, Sync): ...`), the compiler asserts the structural derivation also yields true and emits an error if not. This is the explicit-opt-in form -- "I claim Foo is Send; please check it." It does *not* unsafely override the structural answer.
 
@@ -206,7 +206,7 @@ See [[language-design-versatile-pythonic]] for the design preference that drove 
 - `Send[T]` / `Sync[T]` are valid in every position a non-wrapped type is valid: params, locals, returns, fields, type-args, generic bounds.
 - For non-erased `T` the wrapper is a **static assertion** (`Send[int32]` == `int32`; `Send[Ptr[Buf]]` is a compile error).
 - For erased `T` (`Callable`, `@dynamic` protocol like `Pet`) the wrapper is a **sema-side Send/Sync assertion** on the concrete impl that gets erased -- see OQ2 / OQ5. No runtime representation change; the C++ type is the same as bare `T`.
-- Canonicalization happens once at resolve time; sema and codegen see canonical forms only. The type-printer emits canonical forms back to the user. Generic substitution re-canonicalizes (a `Send[T]` wrapper erases when the substituted concrete type is statically Send).
+- Canonicalization happens once at resolve time; sema and codegen see canonical forms only. The type-printer emits canonical forms back to the user. Generic substitution re-canonicalizes (a `Send[T]` wrapper erases when the substituted concrete type is statically Send): every function that replaces a type parameter goes through `typesys.substitute_inner_types`, and runs after the records it can reach are solved (the `types` seal, docs/ARCHITECTURE.md "Fact model"). Any other rewrite of a marker's wrapped type (a bound attached, a placeholder promoted, a recursive alias finalized, `Self` substituted while the class registers) rebuilds it structurally and asks no trait, because it may run before the module's records are solved; while records are registered and not solved (`facts.records_unsolved`: a module's shape step, a builder group) a substitution rebuilds structurally too, since no trait is asked before the records are solved. Residue: a marker kept at resolve over a type a bound later proves (`U: ValueType` under an alias) stays until a substitution (BUGS.md#written-marker-same-module).
 
 **Why canonical-at-resolve:** matches the `readonly[T | None]` precedent already shipped; gives one canonical representation per type so structural equality and the typesys.is_send/is_sync rules stay simple. Avoids "are these equivalent" comparisons at sema time.
 
@@ -604,7 +604,7 @@ precise RwLock Sync bound (item 3 above) and MPMC channels remain).
 - **`FrameType` typesys home:** lives in `tpyc/typesys.py` alongside `CallableType` / `OwnType` / `ReadonlyType`; classification logic in `tpyc/sema/frame_traits.py`. Attached via `frame_type` (+ raw frame materials) on `FunctionInfo` for async/generator/nested-def and via `TpyLambda.frame_type` on the lambda AST node. Send/Sync conversion checks consult the concrete value's frame through the source expression (see the OQ3 "As implemented" note); surface types carry no `concrete_frame` field.
 - **`Sync[T]` parallels `Send[T]`** with identical canonicalization rules and identical erased/assertion duality. Where this doc names `Send[T]` for brevity (e.g., `Send[Callable[...]]`, `Send[Pet]`), the same shape exists for `Sync[T]`.
 - **Own[T] tightening:** `OwnType.is_sync()` (`tpyc/typesys.py`) changed from `wrapped.is_sync()` to always-False in Phase 2 step A. Aligns with the rules table; Own represents single-owner move semantics for which Sync-shareability is a category error.
-- **Generic-record substitution:** `NominalType.is_send()` / `is_sync()` walks `record.fields` and `record.parents` under `type_params -> type_args` substitution on every query for generic records, with a re-entrancy guard for self-referential generics (greatest-fixed-point semantics). Non-generic records use the cached registration-time bool. Sema's registration predicate (`tpyc/sema/registration.py`) accepts a field whose type contains a TypeParamRef as conservatively-OK; the use-site walker is the source of truth.
+- **Generic-record substitution:** `NominalType.is_send()` / `is_sync()` walks `record.fields` and `record.parents` under `type_params -> type_args` substitution on every query for generic records, with a re-entrancy guard for self-referential generics (greatest-fixed-point semantics). Non-generic records use the bool published at the `types` seal. The record-trait provider (`tpyc/sema/record_traits.py`) accepts a field whose type contains a TypeParamRef as conservatively-OK; the use-site walker is the source of truth.
 
 ## Cross-references
 

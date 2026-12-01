@@ -8,11 +8,11 @@ destruction may -- a local, an owned parameter, the source of a loop that
 suspends, an awaited coroutine (`TpyType.drop_runs_user_code`, which reads
 this fact back for a held generator or coroutine).
 
-The body's materials are stamped when the body is analyzed. A body whose
-answer is no even with every undecided fact read as yes is decided then;
-the rest once every body of the module is analyzed, as a least fixed point
-(a generator holding a frame of itself adds nothing). Until then, and for
-a function whose materials are unknown, the answer is yes.
+The body's materials are stamped when the body is analyzed; the fact is
+decided once every body of the import component is analyzed, as a least
+fixed point over its resumable bodies (a generator holding a frame of itself
+adds nothing) on the shared group solve (`tpyc.facts.solving`). A resumable
+function whose body is never analyzed gets yes then.
 """
 
 from __future__ import annotations
@@ -21,11 +21,16 @@ from typing import TYPE_CHECKING
 
 from ..parse import TpyForEach, TpyNestedDef, TpyStmt, TpyTry, TpyWith
 from ..parse.nodes import stmt_has_any_suspension, stmts_have_any_suspension
-from ..typesys import OwnType, TypeParamRef, unwrap_ref_type
+from ..facts import at_seal, is_published, provides, solving
+from ..identity_map import IdentitySet
+from ..typesys import FunctionInfo, OwnType, TypeParamRef, unwrap_ref_type
+from .context import PHASE_REGISTER_SIGNATURES
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable
+
     from ..parse import TpyFunction
-    from ..typesys import FunctionInfo, TpyType
+    from ..typesys import TpyType
     from .context import SemanticContext
 
 
@@ -37,11 +42,7 @@ def stamp_close_materials(ctx: 'SemanticContext', func: 'TpyFunction',
     sources: list['TpyType | None'] = []
     fi.frame_cleanup_at_suspension = _walk(ctx, func.body, sources)
     fi.frame_loop_source_types = tuple(sources)
-    # A no that holds with every open fact read as yes is final already.
-    if not _close_runs_user_code(fi):
-        fi.frame_close_runs_user_code = False
-    else:
-        ctx.frame_close_fis.append(fi)
+    ctx.frame_close_fis.append(fi)
 
 
 def _walk(ctx: 'SemanticContext', stmts: list[TpyStmt],
@@ -94,17 +95,30 @@ def _close_runs_user_code(fi: 'FunctionInfo') -> bool:
                for sub in fi.frame_subframes or ())
 
 
-def decide_frame_close(fis: 'list[FunctionInfo]') -> None:
-    """Decide the fact for every generator and coroutine of a module, once
-    all its bodies are analyzed: start from no, and turn a function yes when
-    what it holds says so, until nothing changes."""
-    pending = [fi for fi in fis if fi.frame_close_runs_user_code is None]
-    for fi in pending:
-        fi.frame_close_runs_user_code = False
-    changed = True
-    while changed:
-        changed = False
-        for fi in pending:
-            if not fi.frame_close_runs_user_code and _close_runs_user_code(fi):
-                fi.frame_close_runs_user_code = True
-                changed = True
+@provides(FunctionInfo.frame_close_runs_user_code)
+def decide_frame_close(contexts: 'Iterable[SemanticContext]',
+                       fis: 'list[FunctionInfo]',
+                       resumable: 'Iterable[FunctionInfo]',
+                       where: 'Callable[[FunctionInfo], str]') -> None:
+    """Decide and publish the fact for every generator and coroutine of an
+    import component, once all its bodies are analyzed: start from no, and
+    turn a function yes when what it holds says so, until nothing changes.
+    `contexts` are the component members'; `resumable` is every generator /
+    coroutine the component declares; one whose body was never analyzed
+    (`fis` holds the analyzed ones) gets yes."""
+    # Input seal: every member's bodies are analyzed (their close materials
+    # stamped), and the component's `bodies` seal has not passed.
+    assert all(ctx.completed_phase == PHASE_REGISTER_SIGNATURES
+               for ctx in contexts), [ctx.completed_phase for ctx in contexts]
+    roots = list(IdentitySet(fi.root for fi in fis))
+    analyzed = IdentitySet(roots)
+    fact = FunctionInfo.frame_close_runs_user_code
+    with at_seal(where):
+        for fi in resumable:
+            root = fi.root
+            if root not in analyzed and not is_published(root, fact):
+                fact.publish(root, True)
+    attr = fact.attr
+    with solving((fact,), roots, lambda _fi: {attr: False}, where) as work:
+        work.solve(lambda fi: {attr: _close_runs_user_code(fi)})
+        work.publish_all()

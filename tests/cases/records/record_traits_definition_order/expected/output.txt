@@ -1,0 +1,28 @@
+send: ok
+sync: ok
+marker: 3
+nocopy param: 4
+nocopy list: 7 7
+builder: 5
+protocols: 1 2 3 4
+overloaded generator: 6
+move: 2 a b
+deferred: 6 6
+forward: 2 2
+forward base: 2 2
+nocopy forms: declared
+markers sub: 11 2
+markers sync: 3 3
+markers list: 8 9
+markers field: 4 5
+markers mro: 1 1
+markers alias: ok
+rebuild self: 1
+rebuild bound: 1
+rebuild alias: ok
+rebuild optional alias: ok
+substitute protocol: 2
+substitute dynamic: 5
+imported alias: 11
+shape alias base: ok
+shape return exception: negative

@@ -19,6 +19,7 @@ import builtins as _builtins_module
 
 from . import macro_api as _macro_api
 from .build_cache import capture_input
+from .facts import FactError
 from .parse.module_settings import read_source_settings
 from .parse.nodes import ParseError
 
@@ -224,7 +225,7 @@ def validate_and_call_macro(
         macro_fn(cls_info, **kwargs)
     except MacroError as e:
         raise SemanticError(str(e), e.loc or loc) from e
-    except SemanticError:
+    except (SemanticError, FactError):
         raise
     except Exception as e:
         raise SemanticError(
@@ -295,7 +296,7 @@ def expand_call_macro(
         result = macro_fn(ctx, *macro_args, **resolved_kwargs)
     except MacroError as e:
         raise SemanticError(str(e), e.loc or loc) from e
-    except SemanticError:
+    except (SemanticError, FactError):
         raise
     except Exception as e:
         raise SemanticError(
@@ -326,7 +327,7 @@ def _wrap_macro_call(
         return fn(*args, **kwargs)
     except MacroError as e:
         raise SemanticError(str(e), e.loc or loc) from e
-    except SemanticError:
+    except (SemanticError, FactError):
         raise
     except Exception as e:
         raise SemanticError(

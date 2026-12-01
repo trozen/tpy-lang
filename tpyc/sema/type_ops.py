@@ -21,7 +21,7 @@ from ..typesys import (
     TupleType, FinalType, ClassVarType,
     IntLiteralType, FloatLiteralType, LiteralType, TypeParamKind, BIGINT, NONE, UnknownElementType,
     is_value_type_bound,
-    NoneType, VoidType, SendType, SyncType, unwrap_send_sync,
+    NoneType, VoidType, SendType, SyncType, unwrap_send_sync, substitute_inner_types,
     RecordInfo, FunctionInfo, ParamInfo, PropertyInfo, is_protocol_type, unwrap_readonly,
     unwrap_ref_type, unwrap_qualifiers, unwrap_own, RefType, is_dyn_protocol,
     is_polymorphic_class_type, is_dynamic_dispatch_inner,
@@ -42,6 +42,7 @@ from ..type_def_registry import (
     is_fixed_int_type, protocol_ancestor_at, type_def_of,
 )
 from ..parse import TpyFunction
+from ..parse.resolve_refs import promote_bare_nominals
 from tpyc import modules as builtin_modules
 from ..modules.type_resolution import adapter_contract
 from .arg_binding import positional_param_index
@@ -121,7 +122,11 @@ def _fills_none_arm(ptype: TpyType, arg_type: TpyType) -> bool:
             and isinstance(unwrap_ref_type(ptype), OptionalType))
 
 
-def _substitute_types(typ: TpyType, subst: dict[str, TpyType]) -> TpyType:
+def _substitute_types(
+    typ: TpyType, subst: dict[str, TpyType],
+    rebuild: Callable[[TpyType, Callable[[TpyType], TpyType]], TpyType]
+        = substitute_inner_types,
+) -> TpyType:
     # Keeps every inner readonly: a handle's referent (`Ptr[readonly[T]]`)
     # is const storage whatever `T` is; only the caller's settled result
     # drops a value-level one.
@@ -129,7 +134,7 @@ def _substitute_types(typ: TpyType, subst: dict[str, TpyType]) -> TpyType:
         return subst["Self"]
     if isinstance(typ, TypeParamRef):
         return typ.substituted(subst[typ.name]) if typ.name in subst else typ
-    return typ.map_inner_types(lambda t: _substitute_types(t, subst))
+    return rebuild(typ, lambda t: _substitute_types(t, subst, rebuild))
 
 
 # A merge of two exact constraints that disagree (`P` and `Own[P]`).
@@ -817,14 +822,25 @@ class TypeOperations:
 
     def queue_bound_check(self, typ: TpyType, loc: SourceLocation | None,
                           scope: 'BoundScope | None' = None) -> None:
-        """Check `typ`'s type arguments against their declared bounds: at
-        once after `drain_bound_checks`, else when it runs. `scope` is the
-        enclosing declaration's resolved bounds (a method's own over its
-        class's), which a type parameter spelled in `typ` carries."""
-        if self._bound_checks is None:
-            self._check_bounds_in(typ, loc, scope)
-        else:
+        """Check `typ`'s type arguments against their declared bounds: when
+        `drain_bound_checks` runs, or after it once the records being
+        registered are solved (`after_types`: a builder expansion's group).
+        `scope` is the enclosing declaration's resolved bounds (a method's
+        own over its class's), which a type parameter spelled in `typ`
+        carries."""
+        # A builder expansion's group checks its spellings when the group is
+        # solved, with its names promoted, even before the layer's drain.
+        if self._bound_checks is not None and self.ctx.late_group is None:
             self._bound_checks.append((typ, loc, scope))
+            return
+        if self.ctx.after_types_checks is None:
+            self._check_bounds_in(typ, loc, scope)
+            return
+        # A group's records get their qualified names before its solve; the
+        # deferred check reads the names as promoted then.
+        registry = self.ctx.registry
+        self.ctx.after_types(lambda: self._check_bounds_in(
+            promote_bare_nominals(typ, registry), loc, scope))
 
     def _check_bounds_in(self, typ: TpyType, loc: SourceLocation | None,
                          scope: 'BoundScope | None') -> None:
@@ -1025,7 +1041,11 @@ class TypeOperations:
                 key_or_elem = typ.type_args[0] if typ.type_args else None
                 if key_or_elem is not None and isinstance(key_or_elem, TpyType):
                     kind = "dict key" if is_dict(typ) else "set element"
-                    self.validate_hashable_container_elem(key_or_elem, kind, loc)
+                    # Reads the element's nocopy: a field annotation is
+                    # checked once its module's records are solved.
+                    self.ctx.after_types(
+                        lambda elem=key_or_elem, kind=kind:
+                        self.validate_hashable_container_elem(elem, kind, loc))
         elif isinstance(typ, OptionalType):
             _recurse(typ.inner)
             # Reject `Optional[Own[Polymorphic]]`: a polymorphic Own lowers to
@@ -1390,8 +1410,7 @@ class TypeOperations:
                 return NominalType(typ.name, tuple(new_args), typ.is_protocol,
                                  typ._module_qname, typ.is_dynamic_protocol)
             return typ
-        # Use map_inner_types for types that have inner types
-        result = typ.map_inner_types(lambda t: self._substitute(t, subst))
+        result = substitute_inner_types(typ, lambda t: self._substitute(t, subst))
         # A pointee is a bare-T slot: a Ref bound from inference must not
         # nest as Ptr[Ref[T]] (see to_bare_slot_form).
         if isinstance(result, PtrType) and isinstance(result.pointee, RefType):
@@ -1464,7 +1483,10 @@ class TypeOperations:
         Handles nested types like Own[Self], Ptr[Self], list[Self], etc.
         Uses map_inner_types for generic traversal of wrapper types.
         """
-        return settled_substitution(typ, _substitute_types(typ, {"Self": actual}))
+        # Structural: `Self` is substituted while the class is registered,
+        # before its records are solved, so a marker over it asks no trait.
+        return settled_substitution(
+            typ, _substitute_types(typ, {"Self": actual}, TpyType.map_inner_types))
 
     def is_forwarded_type_param(self, typ: TpyType, type_params: list[str]) -> bool:
         """Check if a type references one of the given type parameters.

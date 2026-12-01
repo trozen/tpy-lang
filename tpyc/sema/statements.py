@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Callable, Iterator, Mapping
 
 from ..holders import Holder, IterHolder
-from ..typesys import pending_view_of, protocol_param_alternatives, generic_opt_trait_type
+from ..typesys import pending_view_of, protocol_param_alternatives, substitute_inner_types, generic_opt_trait_type
 from ..typesys import (frame_module_qual, unwrap_qualifiers, bound_as_spelled, contains_reference_type, unwrap_value_own, drop_own_marker, pointer_repr_optional, union_borrow_form,
                        holds_result_member,
                        ResolvedBinop, store_slot_type, store_takes_elements, answers_as_call,
@@ -92,6 +92,7 @@ from ..parse.nodes import (
 from .arg_binding import source_view
 from .calls import class_callee, filled_default
 from .scope_tracker import register_binder, unregister_binder
+from .may_interrupt import body_may_interrupt, stamp_may_interrupt
 from .call_lends import (
     CalleeFact, MayLend, ViewLend, borrowing_ctor_arg, call_callee,
     call_result_lenders, callee_lend_fact, frame_call,
@@ -5112,6 +5113,20 @@ class StatementAnalyzer:
         record_receiver_edges(self.ctx, callee, targets, sites,
                               slot=mark.slot)
 
+    def _nested_def_qualified_name(self, func: TpyFunction) -> str:
+        """`module.outer.inner` (`module.Owner.method.inner` in a method):
+        the nested def's identity in the fact audit, where two enclosing
+        functions may each define an `inner`."""
+        parts = [self.ctx.module_name]
+        outer = self.ctx.func.current_function
+        if isinstance(outer, TpyFunction) and not self.ctx.is_module_init(outer):
+            record = self.ctx.record_ctx.record
+            if outer.is_method and record is not None:
+                parts.append(record.name)
+            parts.append(outer.name)
+        parts.append(func.name)
+        return ".".join(parts)
+
     def _analyze_nested_def(self, stmt: TpyNestedDef) -> None:
         """Analyze a nested function definition."""
         func = stmt.func
@@ -5191,6 +5206,9 @@ class StatementAnalyzer:
                            declare=False)
 
             self._prescan_and_analyze_body(func, params, inner_scope, self.ctx.func.current_ns)
+            # Read while the body's own scope is active: the walk looks its
+            # names up.
+            may_interrupt = body_may_interrupt(self.ctx, func)
 
             # The nested def has its own tracking state, which the scope exit
             # discards -- the deductions it accumulated have to be resolved
@@ -5280,6 +5298,7 @@ class StatementAnalyzer:
             return_type=return_type,
             send_override=func.send_override,
             sync_override=func.sync_override,
+            qualified_name=self._nested_def_qualified_name(func),
         )
         # Send/Sync frame fact: capture list with declared types. Nonlocal
         # names are by-ref captures (non-Send); plain captures copy by value
@@ -5298,6 +5317,8 @@ class StatementAnalyzer:
             for name in captured
         ]
         stmt.frame_type = frame_type_of_function(fi)
+        # Its body was analyzed above, as part of the enclosing one.
+        stamp_may_interrupt(self.ctx, func, fi, may_interrupt)
 
         # Bind as FUNCTION in the local namespace
         if self.ctx.func.current_ns:
@@ -6507,10 +6528,11 @@ class StatementAnalyzer:
                     alias = registry.get_type_alias(t.name)
                     if alias is not None:
                         new_seen = _seen | {t.name}
-                        return alias.map_inner_types(
-                            lambda inner: _expand_aliases(inner, new_seen)
-                        )
-                return t.map_inner_types(lambda inner: _expand_aliases(inner, _seen))
+                        return substitute_inner_types(
+                            alias, lambda inner: _expand_aliases(inner, new_seen))
+                # An alias expanded under a marker canonicalizes it again.
+                return substitute_inner_types(
+                    t, lambda inner: _expand_aliases(inner, _seen))
 
             stmt.type = _expand_aliases(stmt.type)
 

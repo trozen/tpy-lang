@@ -28,6 +28,7 @@ from .scc import strongly_connected_components
 from .module_names import public_module_name as _public_module_name_of
 from .sema import SemanticAnalyzer, SemanticError, Diagnostic, DiagnosticLevel
 from .sema.analyzer import analyze_component_bodies
+from .sema.context import PHASE_PHASE2_FIXPOINT
 from .diagnostics import insert_in_source_order
 from .sema.reach_analysis import compute_reached_symbols
 from .sema.own_copy import OwnCopyVerdicts
@@ -57,9 +58,10 @@ from .codegen_cpp.context import (
     module_native_global_names, qualify_native_name,
 )
 from .compilation_context import activate_compiler
+from .facts import FactError, FactState, note_seal, provides
 from .typesys import (
     TpyType, INT32, INT64, BIGINT, VOID, NominalType,
-    RecordInfo, FunctionInfo, ProtocolInfo, TypeAliasInfo,
+    RecordInfo, FunctionInfo, ModuleInfo, ProtocolInfo, TypeAliasInfo,
     OwnType, OptionalType, UnionType, TupleType, PtrType, RefType, ReadonlyType,
     RecursiveUnionInfo, declares_whole_result_following, receiver_neutral_return,
     unwrap_ref_type, types_held_by_value, param_types_held_by_value,
@@ -96,7 +98,7 @@ if TYPE_CHECKING:
     from .mir.collect import MIRAnalyses
     from .mir.nodes import MIRFunction
     from .parse.nodes import TpyFunction, TpyName
-    from .typesys import ModuleInfo, ModuleVarInfo
+    from .typesys import ModuleVarInfo
 
 
 
@@ -778,8 +780,11 @@ class Compiler:
         # ownership rule: per-module short-name bindings stay
         # per-analyzer; only the qname-keyed `modules` surface is shared
         # so cross-module lookups see every peer's contribution.
-        from .typesys import ModuleInfo as _ModuleInfo
-        self._shared_modules: dict[str, _ModuleInfo] = {}
+        self._shared_modules: dict[str, ModuleInfo] = {}
+        # The managed facts' per-compilation state: solves in progress, open
+        # trait windows, the audit log (`--explain-fact`, `--dump-facts`),
+        # import-cycle peers (`tpyc/facts`).
+        self.facts = FactState()
         # Protocol method resolution orders and ancestor answers, by kind
         # (`type_def_registry.protocol_mro`); cleared whenever a protocol
         # registers, since a cycle peer's skeleton completes late.
@@ -1224,8 +1229,13 @@ class Compiler:
                 self._expand_star_imports_for_module(compiled)
                 self._resolve_types_for_module(compiled)
                 cycle = cycles.get(name)
-                self._finalize_declarations(compiled,
-                                            resolve_defaults=cycle is None)
+                self.facts.cycle_peers = (frozenset(cycle) - {name}
+                                          if cycle is not None else frozenset())
+                try:
+                    self._finalize_declarations(compiled,
+                                                resolve_defaults=cycle is None)
+                finally:
+                    self.facts.cycle_peers = frozenset()
                 if cycle is not None and name == cycle[-1]:
                     for member in cycle:
                         self._resolve_cycle_member_defaults(
@@ -1345,6 +1355,7 @@ class Compiler:
 
         self._validate_ext_module_exports()
         self._decide_init_work()
+        note_seal("workspace")
 
     def init_import_scope(self, name: str) -> tuple[set[str], frozenset[str]]:
         """The user modules module `name` imports and its import closure:
@@ -1355,6 +1366,7 @@ class Compiler:
                     if m in closure}
         return imported, closure
 
+    @provides(ModuleInfo.has_runtime_init, ModuleInfo.init_calls)
     def _decide_init_work(self) -> None:
         """Decide `ModuleInfo.has_runtime_init` and `init_calls` for every
         module: its init does work when one of its own top-level statements
@@ -1362,6 +1374,9 @@ class Compiler:
         when one of the modules its imports run does. The least fixpoint,
         so a module in an import cycle does no work until a member is
         proven to."""
+        # Input seal: every module's bodies and Phase 2 are done.
+        assert all(c.analyzer.ctx.completed_phase == PHASE_PHASE2_FIXPOINT
+                   for c in self.modules.values() if c.analyzer is not None)
         callers: dict[str, list[str]] = {}
         working: list[str] = []
         scopes: dict[str, tuple[set[str], frozenset[str]]] = {}
@@ -1385,14 +1400,23 @@ class Compiler:
                 continue
             does_work.add(name)
             working.extend(callers.get(name, ()))
-        for name in scopes:
-            self._shared_modules[name].has_runtime_init = name in does_work
+        def target_does_work(target: str) -> bool:
+            if target not in self._shared_modules:
+                return True
+            # Treating an undecided module as doing no work would drop a
+            # needed init.
+            if target not in scopes:
+                raise AssertionError(
+                    f"init work of module '{target}' read before it was decided")
+            return target in does_work
+
         for name, (imported, closure) in scopes.items():
             info = self._shared_modules[name]
-            info.init_calls = import_init_targets(
-                info.top_level_imports, modules=self._shared_modules,
+            ModuleInfo.has_runtime_init.publish(info, name in does_work)
+            ModuleInfo.init_calls.publish(info, import_init_targets(
+                info.top_level_imports, does_work=target_does_work,
                 module_name=name, user_module_imports=imported,
-                all_user_modules=closure)
+                all_user_modules=closure))
 
     # Stdlib modules that are always compiled (even without explicit import).
     # These provide protocol definitions used by builtins (e.g. Sized for len()).
@@ -3177,6 +3201,8 @@ class Compiler:
                                     shared_modules=self._shared_modules)
         analyzer.ctx.macro_registry = self._macro_registry
         analyzer.ctx.allow_top_level_error_unwrap = self.allow_top_level_error_unwrap
+        if self.facts.log is not None:
+            self.facts.log.contexts[compiled.name] = analyzer.ctx
         # Hand the pre-populated exports to the analyzer so the
         # registration paths can adopt skeleton objects from peers'
         # shared dict instead of allocating new ones (see
@@ -4388,7 +4414,9 @@ class Compiler:
                     return self.report_mir_warnings(collected, built, analyzed=analyzed, strict=strict,
                                                     on_failure=on_failure)
             except Exception as failure:
-                if strict:
+                # A broken fact invariant is a compiler bug, never an
+                # advisory failure to contain.
+                if strict or isinstance(failure, FactError):
                     raise
                 if on_failure is not None:
                     on_failure(f"MIR workspace skipped: {failure!r}")
@@ -4406,7 +4434,9 @@ class Compiler:
                      for compiled, ctx in collected if compiled.analyzer is not None),
                     self.thir_reject_by_node))
             except Exception as failure:
-                if strict:
+                # A broken fact invariant is a compiler bug, never an
+                # advisory failure to contain.
+                if strict or isinstance(failure, FactError):
                     raise
                 if on_failure is not None:
                     on_failure(f"MIR body enumeration skipped: {failure!r}")
@@ -4426,7 +4456,9 @@ class Compiler:
                 site = sites.setdefault(compiled.ast, CallSites(compiled.ast, compiled.analyzer))
                 warnings = body_warnings(*pair, program, site, strict=strict)
             except Exception as failure:
-                if strict:
+                # A broken fact invariant is a compiler bug, never an
+                # advisory failure to contain.
+                if strict or isinstance(failure, FactError):
                     raise
                 if on_failure is not None:
                     on_failure(f"MIR body skipped in {compiled.name}: {failure!r}")

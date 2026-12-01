@@ -199,6 +199,8 @@ class BuilderTraceExpander:
         # Trace-rule bookkeeping (Phase B).
         self._all_tracked_names: set[str] = set()
         self._open_traces: dict[str, Any] = {}  # name -> ctor loc
+        # The open run's group (`expand`), which emitted functions join.
+        self._group: Any = None
 
     # ------------------------------------------------------------------
     # Body walk
@@ -211,14 +213,17 @@ class BuilderTraceExpander:
         if macro_reg is None or not macro_reg.has_builder_macros():
             return body
         new_body: list[TpyStmt] = []
-        for stmt in body:
-            replacement = self._process_stmt(stmt)
-            if replacement is _DROP:
-                continue
-            if replacement is None:
-                new_body.append(stmt)
-            else:
-                new_body.append(replacement)
+        # Everything the run's handlers emit is one group, solved when the
+        # run ends: a record may hold one a later handler emits.
+        with self.registrar.late_group() as self._group:
+            for stmt in body:
+                replacement = self._process_stmt(stmt)
+                if replacement is _DROP:
+                    continue
+                if replacement is None:
+                    new_body.append(stmt)
+                else:
+                    new_body.append(replacement)
         # Trace-rule validation (Phase B). Order matters: leaks fire
         # before "trace never closed" so that a symbol used illegally
         # gets the more specific error rather than a generic missing-
@@ -597,6 +602,7 @@ class BuilderTraceExpander:
         func.loc = loc
         self.module.functions.append(func)
         self.registrar.register_function(func)
+        self._group.functions.append(func)
         return name
 
     def replace_call(

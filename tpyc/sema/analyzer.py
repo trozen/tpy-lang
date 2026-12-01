@@ -20,7 +20,7 @@ from ..typesys import (
     make_ref, unwrap_ref_type, RefType, TypeParamKind, TypeParamRef, TupleType,
     ReadonlyType, generic_opt_trait_type, open_type_param,
     param_has_mutable_borrow_surface,
-    TypeAliasInfo,
+    TypeAliasInfo, substitute_inner_types,
     is_void_like_type,
     span_as_const, varargs_is_readonly,
     _contains_self_reference,
@@ -99,6 +99,8 @@ from ..diagnostics import Scope, Diagnostic, DiagnosticLevel, SemanticError
 from .. import qnames
 from .iter_loans import enclose_head_roots
 from .context import (
+    PHASE_NONE, PHASE_BIND_IMPORTS, PHASE_TYPES_SEALED,
+    PHASE_REGISTER_SIGNATURES, PHASE_ANALYZE_BODIES, PHASE_PHASE2_FIXPOINT,
     SemanticContext, RecordContext, ParkedFunctionState, LoanInfo, OwnSlot,
     CLASS_CONSTANT_CONTEXT, contains_pending_leaf)
 from .storage_walk import StorageKey
@@ -128,6 +130,8 @@ from .nonlocal_binding import (EnclosingScopeFacts, bind_nonlocals,
 from ..prescan import ScanResult
 from .alias_rebind import finalize_pointer_tuples, global_write_facts
 from .frame_close import decide_frame_close, stamp_close_materials
+from .record_traits import derive_record_traits
+from ..facts import Seal, current_state, note_seal, seal_instance, standalone_facts
 from .may_interrupt import stamp_may_interrupt
 from .loop_frames import resolve_leftover_source_writes, resolve_loop_frame_calls
 from ..value_category import origin_shared, peel_coerce, wants_move
@@ -142,11 +146,7 @@ from ..type_def_registry import (
 )
 from ..typesys import (RefType, ProtocolInfo, ReadonlyCause, protocol_param_alternatives,
                       C3LinearizationError)
-from ..parse.resolve_refs import (
-    _walk_body, _merged_method_scope, _record_scope,
-    promote_bare_nominals,
-)
-from .macros import _promote_method_signature
+from .macros import promote_macro_types
 from .builder_trace import BuilderTraceExpander
 from .function_macros import run_function_macros, run_deferred_sema_macros
 from ..symbol_binding import (
@@ -588,28 +588,25 @@ class SemanticAnalyzer:
             if resolve_type_path(self.registry, "builtins", name) is not None:
                 ns.bind_imported_name(name, "builtins", name)
 
-    # Sub-phase indices used by the phase-counter assertion: the three
-    # declaration sub-phases, then the body phases `analyze_component_bodies`
-    # drives, in this exact order; out of order raises AssertionError.
-    _PHASE_NONE = 0
-    _PHASE_BIND_IMPORTS = 1
-    _PHASE_REGISTER_RECORDS_AND_PROTOCOLS = 2
-    _PHASE_REGISTER_SIGNATURES = 3
-    _PHASE_ANALYZE_BODIES = 4
-    _PHASE_PHASE2_FIXPOINT = 5
+    # The phases (`context.PHASE_*`) are completed in this exact order;
+    # out of order raises AssertionError. Completing a sealing one is that
+    # fact seal (`facts.Seal.at_phase`).
 
     def _advance_phase(self, expected_prev: int, completed: int) -> None:
         """Phase-counter guard. `expected_prev` is the phase that must
         have just completed; `completed` is the phase the caller is
         finishing now. Raises AssertionError on out-of-order calls.
         """
-        current = getattr(self, "_completed_phase", self._PHASE_NONE)
+        current = self.ctx.completed_phase
         assert current == expected_prev, (
             f"sub-phase ordering violated: expected previous phase "
             f"{expected_prev}, got {current} (trying to complete "
             f"{completed})"
         )
-        self._completed_phase = completed
+        self.ctx.completed_phase = completed
+        seal = Seal.at_phase(completed)
+        if seal is not None:
+            note_seal(self._seal_name(seal))
 
     def analyze(self, module: TpyModule, module_name: str = "__main__",
                 cpp_module_name: str | None = None) -> None:
@@ -631,11 +628,16 @@ class SemanticAnalyzer:
         one-module import component -- the same driver the Compiler runs
         per component.
         """
-        self.bind_imports(module, module_name, cpp_module_name=cpp_module_name)
-        self.register_records_and_protocols(module)
-        self.register_signatures(module)
-        self.check_declared_bounds()
-        analyze_component_bodies([(self, module)])
+        # With no compiler active (a bare analysis), the providers' solves
+        # need a fact scope of their own.
+        scope = (standalone_facts() if current_state() is None
+                 else nullcontext())
+        with scope:
+            self.bind_imports(module, module_name, cpp_module_name=cpp_module_name)
+            self.register_records_and_protocols(module)
+            self.register_signatures(module)
+            self.check_declared_bounds()
+            analyze_component_bodies([(self, module)])
 
     def check_declared_bounds(self) -> None:
         """Check every type spelled so far against the bounds of the generics
@@ -763,7 +765,7 @@ class SemanticAnalyzer:
         # called (by `Compiler._resolve_module_refs` between
         # canonicalization and sema).  Everything downstream can read
         # TpyType uniformly.
-        self._advance_phase(self._PHASE_NONE, self._PHASE_BIND_IMPORTS)
+        self._advance_phase(PHASE_NONE, PHASE_BIND_IMPORTS)
 
     def _compute_record_shadow_facts(self, module: TpyModule) -> None:
         """Set `RecordInfo.shadows_local_type` for each record: true when a C++
@@ -814,14 +816,36 @@ class SemanticAnalyzer:
         # linkage, @native decorator restrictions) runs here so any
         # base-resolution errors from the resolve phase fire first.
         self._validate_record_method_linkage(module)
-
         # Resolve imported type aliases in AST type annotations.
         # The parser creates NominalType("Shape") for imported aliases since it
         # doesn't know about cross-module aliases at parse time. Substitute them
-        # with the resolved types before registration/analysis.
+        # with the resolved types before registration/analysis. Outside the
+        # trait window: an imported alias names solved types only, and the
+        # marker it is expanded under is canonicalized again.
         if self.ctx.registry.imported_type_alias_info:
             self._resolve_imported_aliases(module)
+        with self.ctx.deferring_trait_checks():
+            self._register_module_shapes(module)
+            # The `types` seal: every field and base type is final, so the
+            # record traits are solved over the whole module, before any
+            # generic substitution (the inheritance step's) can ask one.
+            derive_record_traits(self._module_record_infos(module), self.ctx,
+                                 self._seal_name(Seal.TYPES))
+            # The phase point is the solve itself: the seal is recorded, and
+            # the module's traits are readable, before the inheritance step.
+            self._advance_phase(
+                PHASE_BIND_IMPORTS,
+                PHASE_TYPES_SEALED,
+            )
+        self._register_module_inheritance(module)
+        self.ctx.drain_after_types()
 
+    def _register_module_shapes(self, module: TpyModule) -> None:
+        """`register_records_and_protocols` up to the `types` seal: the
+        module's records, enums, protocols and aliases are registered, each
+        record's bases classified and its fields final (the inputs of the
+        record traits); nothing here asks a trait or substitutes a type
+        parameter."""
         # First pass: register all enums then records.  Method expansion
         # (self-flag derivation, wrapping, cloning, validation) runs
         # inside `register_record` after `_apply_class_macros` so macro-
@@ -860,7 +884,8 @@ class SemanticAnalyzer:
         # explicitly; they land in the registry only after
         # `_populate_macro_deps`, so promotion has to run here rather
         # than inside `register_record`.
-        self._promote_macro_generated_types(module)
+        promote_macro_types(self.ctx, module.all_records(), module.functions,
+                            function_signatures=False)
 
         # Register protocols (two phases to allow forward references)
         for protocol in module.protocols:
@@ -873,10 +898,36 @@ class SemanticAnalyzer:
         for protocol in module.protocols:
             self.registrar.validate_protocol_parents(protocol)
 
-        # Validate inheritance relationships (after all records and protocols
-        # are registered). Sets `implemented_protocols` / MRO on each record.
-        for record in module.all_records():
+        # The shape step (after all records and protocols are registered, so
+        # a base may be defined after its subclass): bases classified, then
+        # the Throwable facts the field filter reads, then the fields a
+        # subclass `__init__` declares, base first.
+        records = list(module.all_records())
+        for record in records:
+            self.registrar.classify_record_bases(record)
+        for record in records:
+            self.registrar.check_circular_inheritance(record)
+        for record in records:
+            self.registrar.classify_throwable(record)
+        for record in self.registrar.records_base_first(records):
+            self.registrar.infer_init_fields(record)
+
+        # Field and base types rewritten for recursive aliases are inputs of
+        # the record traits too.
+        self._register_module_aliases(module)
+
+    def _register_module_inheritance(self, module: TpyModule) -> None:
+        """`register_records_and_protocols` after the `types` seal: the rules
+        that need the MRO or a substitution at type arguments."""
+        for protocol in module.protocols:
+            self.registrar.validate_dynamic_object_safety(protocol)
+
+        # Validate inheritance relationships. Sets the MRO on each record,
+        # from its bases' (base first).
+        for record in self.registrar.records_base_first(module.all_records()):
             self.registrar.validate_record_inheritance(record)
+        for record in module.all_records():
+            self.registrar.fold_movability(record)
 
         # Re-validate record field types now that protocols are registered AND
         # inheritance is finalized. Optional[@dynamic] / container-element /
@@ -887,25 +938,31 @@ class SemanticAnalyzer:
         for record in module.all_records():
             self.registrar.validate_record_field_protocols(record)
 
-        # Validate @error_return(E) on methods (ReturnException markers are now set)
+        # Validate @error_return(E) on methods (ReturnException markers are
+        # now set). Queued behind the protocol checks of the classes: queued
+        # checks run in the order they were queued.
         for record in module.all_records():
-            self.registrar.validate_method_error_returns(record)
+            self.ctx.after_types(
+                lambda record=record: self.registrar.validate_method_error_returns(record))
 
         # Second pass, after all ValueType flags are set: validate ValueType
-        # fields, then drop redundant property mutable clones (a structural
-        # record.methods edit, not a validation -- it needs the same settled
-        # flags, which is why it lives here and not in register_record).
+        # fields (queued like the checks above; a field's ValueType
+        # conformance is a protocol query), then drop redundant property
+        # mutable clones (a structural record.methods edit, not a validation
+        # -- it needs the same settled flags, which is why it lives here and
+        # not in register_record).
         for record in module.all_records():
-            self.registrar.validate_value_type_fields(record)
+            self.ctx.after_types(
+                lambda record=record: self.registrar.validate_value_type_fields(record))
             self.registrar.prune_value_property_clones(record)
         for protocol in module.protocols:
             self.registrar.refuse_readonly_self_requirements(protocol)
         # After the clones are settled and the MRO is resolved: every
         # TPy-bodied method / dunder variant of a set gets its C++ name.
         # A base must be named before its subclasses (they reserve its
-        # names): source order within a module and module order across
-        # Phase 1 give that for every class a base can precede.
-        for record in module.all_records():
+        # names): base first within a module (a base may be defined after
+        # its subclass), module order across Phase 1.
+        for record in self.registrar.records_base_first(module.all_records()):
             self.registrar.name_record_method_variants(record)
 
         # Compute the member-name/type-name shadow fact now that MRO is
@@ -914,14 +971,13 @@ class SemanticAnalyzer:
         # RecordInfo.shadows_local_type).
         self._compute_record_shadow_facts(module)
 
-        # Validate default_factory fields conform to Default protocol
-        self._validate_factory_defaults(module)
+        # Validate default_factory fields conform to Default protocol (reads
+        # nocopy through Default conformance).
+        self.ctx.after_types(lambda: self._validate_factory_defaults(module))
 
-        # Propagate @nocopy from fields to containing records.
-        # Done after inheritance validation so parent types are resolved.
-        # Definition order handles transitive propagation naturally.
-        self._propagate_nocopy(module)
-
+    def _register_module_aliases(self, module: TpyModule) -> None:
+        """The module's type aliases: recursive unions detected, alias
+        placeholders in annotations finalized, aliases registered."""
         # Validate that every recursive path in a recursive union alias goes
         # through an indirecting container. Runs here -- after record/protocol
         # registration -- so the field-walk in `validate_recursive_union_paths`
@@ -983,10 +1039,34 @@ class SemanticAnalyzer:
         # semantic RecursiveAliasInstanceType nodes, now that the alias
         # registry carries each alias's TypeAliasInfo.
         self._finalize_generic_recursive_aliases(module)
-        self._advance_phase(
-            self._PHASE_BIND_IMPORTS,
-            self._PHASE_REGISTER_RECORDS_AND_PROTOCOLS,
-        )
+
+    def _module_record_infos(self, module: TpyModule) -> list[RecordInfo]:
+        infos: list[RecordInfo] = []
+        seen: IdentitySet[RecordInfo] = IdentitySet()
+        for record in module.all_records():
+            info = self.ctx.registry.get_record(record.name)
+            if info is not None and info not in seen:
+                seen.add(info)
+                infos.append(info)
+        return infos
+
+    def _resumable_function_infos(self, module: TpyModule) -> list['FunctionInfo']:
+        """The FunctionInfo of every generator and coroutine `module`
+        declares, analyzed or not."""
+        out: list[FunctionInfo] = []
+        for func in module.functions:
+            if func.is_generator or func.is_async:
+                fi = body_function_info(self.ctx.registry, func)
+                if fi is not None:
+                    out.append(fi)
+        for info in self._module_record_infos(module):
+            for overloads in info.methods.values():
+                out.extend(fi for fi in overloads
+                           if fi.is_generator or fi.is_async)
+        return out
+
+    def _seal_name(self, seal: Seal) -> str:
+        return seal_instance(seal, self.ctx.module_name, self.ctx.cpp_module_name)
 
     def register_signatures(self, module: TpyModule, *,
                             resolve_defaults: bool = True) -> None:
@@ -1063,8 +1143,8 @@ class SemanticAnalyzer:
                 declaration_only=module.directives.native_module,
                 synthetic=name_decl if not is_private_submodule else None)
         self._advance_phase(
-            self._PHASE_REGISTER_RECORDS_AND_PROTOCOLS,
-            self._PHASE_REGISTER_SIGNATURES,
+            PHASE_TYPES_SEALED,
+            PHASE_REGISTER_SIGNATURES,
         )
 
     def prepare_bodies(self, module: TpyModule) -> None:
@@ -1132,8 +1212,8 @@ class SemanticAnalyzer:
         self._check_dynamic_slot_agreement(module)
         self._sync_inferred_vararg_readonly(module)
         self._advance_phase(
-            self._PHASE_ANALYZE_BODIES,
-            self._PHASE_PHASE2_FIXPOINT,
+            PHASE_ANALYZE_BODIES,
+            PHASE_PHASE2_FIXPOINT,
         )
         self._warn_export_class_return_alias(module)
         self._validate_export_class_dunders(module)
@@ -1617,10 +1697,6 @@ class SemanticAnalyzer:
         fi.pack_inferred_const = True
         func.pack_inferred_const = True
 
-    def _is_type_nocopy(self, typ: TpyType) -> bool:
-        """Delegate to canonical is_type_nocopy on context."""
-        return self.ctx.is_type_nocopy(typ)
-
     def _validate_factory_defaults(self, module: TpyModule) -> None:
         """Validate that field(default_factory=X) fields have Default-constructible types."""
         default_proto = NominalType("Default", (), is_protocol=True)
@@ -1643,30 +1719,6 @@ class SemanticAnalyzer:
                             f"field type '{fld.type}'",
                             fld.loc or record.loc,
                         )
-
-    def _propagate_nocopy(self, module: TpyModule) -> None:
-        """Propagate nocopy from fields/parents to containing records.
-
-        Processes records in definition order. If any field's type is nocopy,
-        the containing record becomes nocopy too. Also checks parent type.
-        Skips records that define __copy__ (opt-out escape hatch).
-        """
-        for record in module.all_records():
-            info = self.ctx.registry.get_record(record.name)
-            if info is None or info.is_nocopy:
-                continue
-            # __copy__ opts out of propagation
-            if info.has_copy:
-                continue
-            # Check parents (any nocopy parent propagates to the child)
-            if any(self._is_type_nocopy(p) for p in info.parents):
-                info.is_nocopy = True
-                continue
-            # Check fields
-            for f in info.fields:
-                if self._is_type_nocopy(f.type):
-                    info.is_nocopy = True
-                    break
 
     def _normalize_param_type(self, ptype: TpyType, is_readonly_ctx: bool) -> TpyType:
         """Normalize a parameter type for readonly context.
@@ -2653,10 +2705,11 @@ class SemanticAnalyzer:
                 # return_type comes from func (already VOID-substituted by
                 # parse.resolve_refs); this FunctionInfo is used for
                 # decorator-key lookup, not call resolution.
-                self.ctx.registry.register_function(FunctionInfo(
+                marker = FunctionInfo(
                     name=func.name, params=[], return_type=func.return_type,
                     builtin_decorator_key=func.builtin_decorator_key,
-                ))
+                )
+                self.ctx.registry.register_function(marker)
                 # Refresh the attribute-table binding to point at the
                 # registry's list -- pre-pop installed a placeholder
                 # FunctionInfo without builtin_decorator_key, which
@@ -2966,12 +3019,11 @@ class SemanticAnalyzer:
             resolved = aliases.get(typ.name)
             if resolved is not None:
                 new_seen = _seen | {typ.name}
-                return resolved.map_inner_types(
-                    lambda t: SemanticAnalyzer._resolve_alias(t, aliases, new_seen, _skip)
-                )
-        return typ.map_inner_types(
-            lambda t: SemanticAnalyzer._resolve_alias(t, aliases, _seen, _skip)
-        )
+                return substitute_inner_types(
+                    resolved,
+                    lambda t: SemanticAnalyzer._resolve_alias(t, aliases, new_seen, _skip))
+        return substitute_inner_types(
+            typ, lambda t: SemanticAnalyzer._resolve_alias(t, aliases, _seen, _skip))
 
     def _resolve_imported_aliases(self, module: TpyModule) -> None:
         """Substitute imported alias NominalTypes in module AST type annotations."""
@@ -3076,7 +3128,10 @@ class SemanticAnalyzer:
                 minted = RecursiveAliasInstanceType(qname, new_args, typ.name,
                                                     info)
                 if loc is not None:
-                    self.type_ops.note_class_formations(minted, loc)
+                    # Forming a class answers its copy obligations, which
+                    # read record traits: after the `types` seal.
+                    self.ctx.after_types(
+                        lambda: self.type_ops.note_class_formations(minted, loc))
                 return minted
         return typ.map_inner_types(
             lambda t: self._finalize_alias_refs(t, loc))
@@ -3145,6 +3200,13 @@ class SemanticAnalyzer:
             # already finalized; protocol signatures are finalized below.)
             info = self.ctx.registry.get_record(record.name)
             if info is not None:
+                # The classified bases are inputs of the record traits and
+                # of the MRO, both computed after this pass.
+                info.parents = [self._finalize_alias_refs(p, record.loc)
+                                for p in info.parents]
+                info.implemented_protocols = [
+                    self._finalize_alias_refs(p, record.loc)
+                    for p in info.implemented_protocols]
                 if info.init_params:
                     info.init_params = [
                         (n, self._finalize_alias_refs(t), d)
@@ -4466,53 +4528,6 @@ class SemanticAnalyzer:
             assert stmts not in self.ctx.write_summaries
             stmts[:] = new_stmts
 
-    def _promote_macro_generated_types(self, module: TpyModule) -> None:
-        """Promote bare `NominalType` placeholders on macro-generated
-        method signatures / bodies / registered `FunctionInfo` to
-        qname-bearing form using the post-macro-deps `ctx.registry`.
-
-        Macros may reference types (JsonReader, JsonWriter, ...) that
-        main.py doesn't import explicitly -- those land in the registry
-        only after `_populate_macro_deps`, so promotion must run here
-        rather than inside `register_record`.
-        """
-        resolver = self.ctx.parser_resolver
-        if resolver is None:
-            return
-        registry = self.ctx.registry
-        for record in module.all_records():
-            # AST-level method (TpyFunction) signatures + bodies.
-            for method in record.methods:
-                _promote_method_signature(method, registry)
-                scope = _merged_method_scope(_record_scope(record), method)
-                _walk_body(method.body, scope, resolver, promote_registry=registry)
-            # Registered FunctionInfo (captured before promotion) --
-            # rebuild ParamInfo / return_type in place so overload
-            # resolution sees the promoted param types.
-            info = registry.get_record(record.name)
-            if info is None:
-                continue
-            for overloads in info.methods.values():
-                for i, finfo in enumerate(overloads):
-                    new_params = [
-                        dc_replace(p, type=promote_bare_nominals(p.type, registry))
-                        for p in finfo.params
-                    ]
-                    new_return = (
-                        promote_bare_nominals(finfo.return_type, registry)
-                        if finfo.return_type is not None else finfo.return_type
-                    )
-                    overloads[i] = dc_replace(
-                        finfo,
-                        params=new_params,
-                        return_type=new_return,
-                    )
-        # Top-level functions: walk bodies so nested-def signatures
-        # (resolved at parse time, before F.5 canonicalization) get
-        # their bare NominalTypes promoted.
-        for func in module.functions:
-            _walk_body(func.body, None, resolver, promote_registry=registry)
-
     def _resolve_builder_macro_chain(
         self, module_name: str, name: str,
     ) -> str | None:
@@ -4681,11 +4696,17 @@ def analyze_component_bodies(
             analyzer.settle_body_facts()
     # One fixpoint over the whole component: deciding a member alone reads
     # an undecided peer frame as "runs user code" and never reconsiders it.
-    decide_frame_close([fi for analyzer in analyzers
-                        for fi in analyzer.ctx.frame_close_fis])
+    display = {a.ctx.module_name: a.ctx.cpp_module_name for a in analyzers}
+    decide_frame_close(
+        [analyzer.ctx for analyzer in analyzers],
+        [fi for analyzer in analyzers for fi in analyzer.ctx.frame_close_fis],
+        [fi for analyzer, module in members
+         for fi in analyzer._resumable_function_infos(module)],
+        lambda fi: seal_instance(Seal.BODIES, fi.originating_module or "?",
+                                 display.get(fi.originating_module, "?")))
     for analyzer in analyzers:
-        analyzer._advance_phase(analyzer._PHASE_REGISTER_SIGNATURES,
-                                analyzer._PHASE_ANALYZE_BODIES)
+        analyzer._advance_phase(PHASE_REGISTER_SIGNATURES,
+                                PHASE_ANALYZE_BODIES)
     SemanticAnalyzer._propagate_mutation_facts(analyzers)
     for i, (analyzer, module) in enumerate(members):
         with scope(i):

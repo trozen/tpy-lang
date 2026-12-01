@@ -16,7 +16,7 @@ from ..cpp_template import scan_template_placeholders
 from ..typesys import pointer_repr_optional, element_access, borrow_like_cpp
 from ..typesys import (
     TpyType, PtrType, OwnType, ReadonlyType, OptionalType, SelfType,
-    IntLiteralType, TypeParamRef, TupleType, FunctionInfo, ModuleInfo,
+    IntLiteralType, TypeParamRef, TupleType, FunctionInfo,
     AliasRef, RecursiveUnionInfo, RecordInfo, ModuleVarInfo,
     is_protocol_type, unwrap_readonly, ensure_qualified, unwrap_ref_type,
     param_takes_ownership,
@@ -510,7 +510,7 @@ def module_variable_cpp(registry, module: str, name: str,
         registry, module, name, SymbolKind.VARIABLE)), var_info
 
 
-def module_init_targets(stmt, *, modules: 'Mapping[str, ModuleInfo]',
+def module_init_targets(stmt, *, does_work: 'Callable[[str], bool]',
                         module_name: str, user_module_imports,
                         all_user_modules: 'set[str]',
                         emitted: 'set[str]') -> tuple[str, ...]:
@@ -528,22 +528,22 @@ def module_init_targets(stmt, *, modules: 'Mapping[str, ModuleInfo]',
         # Visited even when it does nothing, so a sibling import does not
         # ask again.
         emitted.add(target)
-        target_info = modules.get(target)
-        if target_info is None or target_info.init_does_work():
+        if does_work(target):
             out.append(target)
     return tuple(out)
 
 
-def import_init_targets(imports, *, modules: 'Mapping[str, ModuleInfo]',
+def import_init_targets(imports, *, does_work: 'Callable[[str], bool]',
                         module_name: str, user_module_imports,
                         all_user_modules: 'set[str]',
                         ) -> 'tuple[tuple[TpyImport, tuple[str, ...]], ...]':
     """Each of `module_name`'s top-level `imports` with the modules whose
     init it runs (`module_init_targets`, deduplicated across the list) --
-    `ModuleInfo.init_calls`."""
+    `ModuleInfo.init_calls`. `does_work(m)`: whether module m's init does
+    work (`ModuleInfo.has_runtime_init`, as its provider decides it)."""
     emitted: set[str] = set()
     return tuple((stmt, module_init_targets(
-                     stmt, modules=modules, module_name=module_name,
+                     stmt, does_work=does_work, module_name=module_name,
                      user_module_imports=user_module_imports,
                      all_user_modules=all_user_modules, emitted=emitted))
                  for stmt in imports)

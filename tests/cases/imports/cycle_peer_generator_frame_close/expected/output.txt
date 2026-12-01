@@ -1,0 +1,8 @@
+frame close: outer first 1
+frame close: local finally
+frame close: after outer
+frame close: inner first 0
+frame close: inner finally
+frame close: after inner
+frame close: inner finally
+frame close: total 36

@@ -219,7 +219,7 @@ struct HN {
     // def __init__(self, n: int32) -> None:
     HN() = default;
     explicit HN(int32_t n);
-    // non-copyable
+    // non-copyable (field 't')
     HN(const HN&) = delete;
     HN& operator=(const HN&) = delete;
     HN(HN&&) = default;

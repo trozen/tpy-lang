@@ -1,0 +1,1 @@
+main.py:12: error: Class 'Maker' does not conform to protocol 'P': method 'pick' has wrong signature: expected 'def pick(self, V) -> ReferenceType', got 'def pick(self, V) -> V'

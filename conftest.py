@@ -26,8 +26,12 @@ os.environ.setdefault("TPY_ASSERT_ANALYZED_ONCE", "1")
 os.environ.setdefault("TPY_ASSERT_SLOT_EFFECTS", "1")
 # Likewise an inference carrier (`ExactBorrow`) inside a committed type.
 os.environ.setdefault("TPY_ASSERT_BINDER_CARRIERS", "1")
+# Likewise a plain assignment to a managed fact, or a publish by a module
+# that is not the fact's provider (tpyc/facts).
+os.environ.setdefault("TPY_FACT_CHECKS", "1")
 
 from tpyc.compilation_context import activate_compiler
+from tpyc.facts import FactState
 from tpyc.typesys import BUILTIN_RETURN_EXCEPTIONS, clear_all_compilation_state
 
 
@@ -56,6 +60,7 @@ class _TestCompilerContext:
     _thir_reject_by_node: dict[int, str] = field(default_factory=dict)
     _thir_arg_reached: dict[tuple[str, str], int] = field(
         default_factory=dict)
+    facts: FactState = field(default_factory=FactState)
 
 
 @pytest.fixture(autouse=True)

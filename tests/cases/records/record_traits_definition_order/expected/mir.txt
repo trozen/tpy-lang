@@ -1,0 +1,85 @@
+main::__tpy_init: uncovered (module initialization)
+main::need_send@16:0: uncovered (generic body)
+main::need_sync@20:0: uncovered (generic body)
+main::peek@63:0: covered (storage: no_proof_required), summary: known
+main::make@67:0: covered (storage: no_proof_required), summary: known
+main::main@72:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+main::SendHolder.__init__@26:4: covered (storage: no_proof_required), summary: known
+main::Later.__init__@31:4: covered (storage: no_proof_required), summary: known
+main::Claimed.__init__@37:4: covered (storage: no_proof_required), summary: known
+main::LaterSend.__init__@42:4: covered (storage: no_proof_required), summary: known
+main::Res.__init__@49:4: covered (storage: no_proof_required), summary: known
+main::Holder.__init__@54:4: covered (storage: no_proof_required), summary: known
+main::Mid.__init__@59:4: covered (storage: no_proof_required), summary: known
+part_builder::__tpy_init: uncovered (module initialization)
+part_builder::main@6:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_builder::__tpy_builder_argparse_help_1@9:11: uncovered (unsupported return type)
+part_builder::__tpy_builder_argparse_parse_1@9:11: uncovered (unsupported expression form)
+part_builder::__tpy_builder_argparse_args_1.__init__@9:11: covered (storage: no_proof_required), summary: known
+part_deferred::__tpy_init: uncovered (module initialization)
+part_deferred::main@69:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_deferred::Maker.make@22:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: opaque (summary record: missing constructor definition)
+part_deferred::CountMaker.make@36:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: opaque (summary record: missing constructor definition)
+part_deferred::BaseMaker.take@56:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: opaque (summary record: missing constructor definition)
+part_deferred::Item.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_deferred::Base.__init__@45:4: covered (storage: no_proof_required), summary: known
+part_deferred::Counted.__init__@65:4: uncovered (base definition: missing constructor definition), summary: opaque (base definition: missing constructor definition)
+part_generators::__tpy_init: uncovered (module initialization)
+part_generators::main@22:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_generators::Source.items@15:4: uncovered (no body to lower)
+part_generators::Source.items@17:4: uncovered (no body to lower)
+part_generators::Item.__init__@9:4: covered (storage: no_proof_required), summary: known
+part_marker_rebuilds::__tpy_init: uncovered (module initialization)
+part_marker_rebuilds::read_later@109:0: uncovered (unsupported parameter type)
+part_marker_rebuilds::total@120:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_marker_rebuilds::clone@147:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
+part_marker_rebuilds::main@151:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_marker_rebuilds::Node.plus@25:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_marker_rebuilds::Leaf.f@46:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_marker_rebuilds::ListSink.put@87:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_marker_rebuilds::LaterGetter.get@114:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_marker_rebuilds::Node.__init__@21:4: covered (storage: no_proof_required), summary: known
+part_marker_rebuilds::Base.__init__@34:4: uncovered (generic constructor)
+part_marker_rebuilds::Forest.__init__@54:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_marker_rebuilds::Lit.__init__@63:4: covered (storage: no_proof_required), summary: known
+part_marker_rebuilds::Add.__init__@70:4: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_marker_rebuilds::Later.__init__@105:4: covered (storage: no_proof_required), summary: known
+part_marker_rebuilds::Tok.__init__@131:4: covered (storage: no_proof_required), summary: known
+part_markers::__tpy_init: uncovered (module initialization)
+part_markers::take_early@92:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_markers::take_late@96:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_markers::main@122:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
+part_markers::Getter.get@24:4: uncovered (generic body)
+part_markers::Base.__init__@12:4: uncovered (generic constructor)
+part_markers::SyncBase.__init__@19:4: uncovered (generic constructor)
+part_markers::Early.__init__@38:4: covered (storage: no_proof_required), summary: known
+part_markers::HolderE.__init__@72:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_markers::HolderL.__init__@79:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_markers::AliasE.__init__@104:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_markers::AliasL.__init__@111:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_markers::Late.__init__@118:4: covered (storage: no_proof_required), summary: known
+part_move::__tpy_init: uncovered (module initialization)
+part_move::make@47:0: uncovered (custom record special member), summary: opaque (custom record special member)
+part_move::main@53:0: uncovered (custom record special member), summary: opaque (custom record special member)
+part_move::Wrapper.__del__@18:4: covered (storage: no_proof_required)
+part_move::Pool.__del__@30:4: uncovered (generic body)
+part_move::Pool.__move__@33:4: uncovered (generic body)
+part_move::Pool.push@38:4: uncovered (generic body)
+part_move::Pool.get@43:4: uncovered (generic body)
+part_move::Item.__init__@10:4: covered (storage: no_proof_required), summary: known
+part_move::Wrapper.__init__@15:4: uncovered (custom record special member), summary: opaque (custom record special member)
+part_move::Pool.__init__@26:4: uncovered (generic constructor)
+part_nocopy_forms::__tpy_init: uncovered (module initialization)
+part_nocopy_forms::main@36:0: covered (storage: no_proof_required), summary: known
+part_protocols::__tpy_init: uncovered (module initialization)
+part_protocols::main@48:0: uncovered (missing or invalid full-expression storage), summary: opaque (missing or invalid full-expression storage)
+part_protocols::ViaCopyable.__init__@23:4: covered (storage: no_proof_required), summary: known
+part_protocols::ViaSend.__init__@30:4: covered (storage: no_proof_required), summary: known
+part_protocols::ViaSync.__init__@37:4: covered (storage: no_proof_required), summary: known
+part_protocols::ViaDefault.__init__@44:4: covered (storage: no_proof_required), summary: known
+part_shape::__tpy_init: uncovered (module initialization)
+part_shape::check@41:0: uncovered (error-return body)
+part_shape::main@47:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_shape::Item.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_shape::Holder.__init__@24:4: uncovered (generic constructor)
+part_shape::Refused.__init__@36:4: uncovered (missing record layout)

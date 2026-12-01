@@ -20,6 +20,8 @@ from .module_names import public_module_name
 from .compilation_context import get_current_compiler, require_current_compiler
 from .identity_map import IdentityMap, IdentitySet
 from .symbol_binding import SymbolKind, is_kind, walk_attribute_chain
+from .facts import (FACT_CHECKS, Kind, Seal, check_trait_query, fact, is_published,
+                    note_fallback_read, records_unsolved)
 
 if TYPE_CHECKING:
     from .sema.storage_walk import StorageKey
@@ -541,6 +543,26 @@ class ReturnPassing(Enum):
     TRAIT = "trait"          # a template-dependent form (`val_or_ref_t<T>`)
 
 
+def _guard_trait_queries(cls: type) -> None:
+    """Test mode: the trait queries `cls` defines itself run the trait-query
+    guard first (`facts.check_trait_query`)."""
+    for name, what in (("is_send", "Send"), ("is_sync", "Sync")):
+        method = vars(cls).get(name)
+        if method is not None:
+            setattr(cls, name, _trait_query_guarded(method, what))
+
+
+def _trait_query_guarded(method: Callable[['TpyType'], bool], what: str
+                         ) -> Callable[['TpyType'], bool]:
+    def guarded(self: 'TpyType') -> bool:
+        check_trait_query(what)
+        return method(self)
+    guarded.__name__ = method.__name__
+    guarded.__qualname__ = method.__qualname__
+    guarded.__doc__ = method.__doc__
+    return guarded
+
+
 @dataclass(frozen=True)
 class TpyType:
     """Base class for all TurboPython types."""
@@ -550,6 +572,13 @@ class TpyType:
     # structurals inherit the empty default. No annotation -- dataclass
     # subclasses would otherwise pick it up as an inherited field.
     type_args = ()
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        # Every override of the trait queries is guarded, so an early reader
+        # is caught whatever type it asks about.
+        if FACT_CHECKS:
+            _guard_trait_queries(cls)
 
     def value_form(self) -> 'ValueForm':
         """This type's C++ value category (see `ValueForm`). Base: value types
@@ -905,6 +934,10 @@ class TpyType:
         if all(new is old for new, old in zip(mapped, inner)):
             return self
         return self.with_inner_types(mapped)
+
+
+if FACT_CHECKS:
+    _guard_trait_queries(TpyType)
 
 
 @dataclass(frozen=True)
@@ -1720,6 +1753,7 @@ class NominalType(TpyType):
         from tpyc.type_def_registry import type_def_of, resolve_send_sync
         td = type_def_of(self)
         if td is None:
+            note_fallback_read(self, "send")
             return self.is_value_type()
         resolved = resolve_send_sync(td.is_send, self.type_args)
         if resolved is not None:
@@ -1753,6 +1787,7 @@ class NominalType(TpyType):
         from tpyc.type_def_registry import type_def_of, resolve_send_sync
         td = type_def_of(self)
         if td is None:
+            note_fallback_read(self, "sync")
             return self.is_value_type()
         resolved = resolve_send_sync(td.is_sync, self.type_args)
         if resolved is not None:
@@ -1980,8 +2015,8 @@ def _substitute_structural(typ: TpyType, subst: dict[str, TpyType]) -> TpyType:
                 typ._module_qname, typ.is_dynamic_protocol,
             )
         return typ
-    return typ.map_inner_types(
-        lambda t: _substitute_structural(t, subst))
+    return substitute_inner_types(
+        typ, lambda t: _substitute_structural(t, subst))
 
 
 def substitute_type_params_simple(
@@ -1999,7 +2034,7 @@ def substitute_type_params_simple(
 def _substitute_simple(typ: TpyType, subst: dict[str, TpyType]) -> TpyType:
     if isinstance(typ, TypeParamRef):
         return typ.substituted(subst[typ.name]) if typ.name in subst else typ
-    return typ.map_inner_types(lambda t: _substitute_simple(t, subst))
+    return substitute_inner_types(typ, lambda t: _substitute_simple(t, subst))
 
 
 def _function_arg_const_qualified(typ: TpyType, pos: ArgPos) -> bool:
@@ -3157,6 +3192,9 @@ class _MarkerType(TpyType):
     def get_element_type(self) -> Optional['TpyType']:
         return self.wrapped.get_element_type()
 
+    def is_movable(self) -> bool:
+        return self.wrapped.is_movable()
+
     def inner_types(self) -> tuple['TpyType', ...]:
         return (self.wrapped,)
 
@@ -3175,12 +3213,11 @@ class SendType(_MarkerType):
         return f"Send[{self.wrapped}]"
 
     def with_inner_types(self, types: tuple['TpyType', ...]) -> 'TpyType':
-        # Generic substitution may replace a wrapped TypeParamRef with a
-        # concrete type; re-canonicalize so non-erased Send types erase the
-        # wrapper. Lenient: with no diagnostic channel here, a failed
-        # assertion keeps the wrapper, and conversion-site checks reject
-        # every incoming value instead.
-        return make_send_marker(types[0], lenient=True)
+        # Structural: a rewrite that is no substitution (a bound attached, a
+        # placeholder promoted) may run before the wrapped records are
+        # solved, so it asks no trait; a substitution re-canonicalizes
+        # (`substitute_inner_types`).
+        return SendType(types[0])
 
 
 @dataclass(frozen=True)
@@ -3197,7 +3234,34 @@ class SyncType(_MarkerType):
         return f"Sync[{self.wrapped}]"
 
     def with_inner_types(self, types: tuple['TpyType', ...]) -> 'TpyType':
-        return make_sync_marker(types[0], lenient=True)
+        return SyncType(types[0])
+
+
+def substitute_inner_types(typ: 'TpyType',
+                           fn: Callable[['TpyType'], 'TpyType']) -> 'TpyType':
+    """`typ.map_inner_types(fn)` for a substitution step `fn` (a type
+    parameter or `Self` replaced): a Send / Sync marker whose wrapped type
+    changes is canonicalized again, as `Send[X]` is where it is written --
+    erased when the substituted type has the trait. Lenient: with no
+    diagnostic channel here, a failed assertion keeps the wrapper, and
+    conversion-site checks reject every incoming value instead.
+
+    While records are registered and not solved yet (`facts.records_unsolved`:
+    a module's shape step, whose cycle detection substitutes record fields,
+    or a builder expansion's group, whose constructor synthesis expands a
+    recursive alias over its own records) the rebuild is structural, as every
+    other marker rebuild there is: no trait is asked before the records are
+    solved."""
+    if isinstance(typ, _MarkerType):
+        inner = fn(typ.wrapped)
+        if inner is typ.wrapped:
+            return typ
+        if records_unsolved():
+            return typ.with_inner_types((inner,))
+        if isinstance(typ, SendType):
+            return make_send_marker(inner, lenient=True)
+        return make_sync_marker(inner, lenient=True)
+    return typ.map_inner_types(fn)
 
 
 def unwrap_send_sync(typ: 'TpyType') -> 'TpyType':
@@ -9185,7 +9249,7 @@ class RecordInfo:
     # tpyc.type_def_registry.is_subtype.
     transitive_supertypes: frozenset[str] = field(default_factory=frozenset)
     _is_polymorphic_class: 'Optional[bool]' = None  # Lazy cache for is_polymorphic_class_type; populated on first call
-    # Phase 20: materialized at validate_record_inheritance time so both
+    # Materialized by the declaration shape step (`classify_throwable`) so both
     # sema (slicing-rule, conformance check) and codegen (auto-emit) read
     # one source of truth instead of re-walking the MRO each time.
     implements_throwable: bool = False
@@ -9210,18 +9274,19 @@ class RecordInfo:
     owns_elements: bool = False  # True for @native(elements=True): values own their type arguments' values as elements
     is_borrowing_view: bool = False  # True for @native(borrowing_view=True): values are borrow handles (lifetime-checked)
     iter_yields_ref_tuple_proxies: bool = False  # True for @native(iter_yields_ref_tuple_proxies=True)
-    is_nocopy: bool = False       # True for @nocopy records (copy deleted, move-only)
+    # The @nocopy declaration; the effective answer (`is_nocopy`, a managed
+    # fact like `is_send` / `is_sync`) is derived by sema/record_traits.py.
+    declared_nocopy: bool = False
     match_args: tuple[str, ...] | None = None  # Positional match arg names (set by macro, mirrors __match_args__)
     is_frozen: bool = False       # True for @dataclass(frozen=True) (field mutation rejected)
     is_typed_dict: bool = False   # True for TypedDict (struct with string-literal subscript)
     is_total_false: bool = False  # True for TypedDict(total=False) -- all fields Optional, absent by default
     is_value_type: bool = False   # True for ValueType marker protocol
-    is_send: bool = False         # True if record is Send (all fields Send + parent Send); derived by sema
-    is_sync: bool = False         # True if record is Sync (all fields Sync + parent Sync); derived by sema
     # Decorator overrides: True from @unsafe_send/@unsafe_sync, False from
     # @nosend/@nosync, None = structural auto-derive. Consulted by the
     # generic-record per-instantiation walk in NominalType.is_send/is_sync;
-    # for non-generic records registration folds them into is_send/is_sync.
+    # for non-generic records sema/record_traits.py folds them into the
+    # published is_send/is_sync.
     send_override: bool | None = None
     sync_override: bool | None = None
     # Conditional overrides (@unsafe_send/@unsafe_sync with if_params_*): a tuple of
@@ -9257,6 +9322,31 @@ class RecordInfo:
     # a rebind would show through it where Python's rebind leaves the old
     # object intact.
     fields_rebound_outside_init: set[str] = field(default_factory=set)
+
+    # The derived record traits, solved per module at its `types` seal
+    # (sema/record_traits.py).
+
+    @fact(Seal.TYPES, Kind.DERIVED, cycle_peer_default=lambda r: r.declared_nocopy)
+    def is_nocopy(self) -> bool:  # type: ignore[empty-body]
+        """The record cannot be copied: it is declared @nocopy, or a field,
+        a base or a type argument is non-copyable and it defines no __copy__.
+        The declaration alone is `declared_nocopy`."""
+
+    @fact(Seal.TYPES, Kind.DERIVED, cycle_peer_default=lambda _r: None)
+    def nocopy_cause(self) -> str | None:
+        """Why the record is nocopy, for the generated C++ comment: the first
+        non-copyable field's name, or None (declared, a base, or copyable)."""
+
+    @fact(Seal.TYPES, Kind.DERIVED, cycle_peer_default=lambda _r: False)
+    def is_send(self) -> bool:  # type: ignore[empty-body]
+        """The record may move across threads: every field and base is Send
+        (a field naming a type parameter counts as Send here and is checked
+        per instantiation), unless @unsafe_send / @nosend decides."""
+
+    @fact(Seal.TYPES, Kind.DERIVED, cycle_peer_default=lambda _r: False)
+    def is_sync(self) -> bool:  # type: ignore[empty-body]
+        """The record may be shared across threads: every field and base is
+        Sync, unless @unsafe_sync / @nosync decides."""
 
     @property
     def copy_deleted(self) -> bool:
@@ -9753,13 +9843,6 @@ class FunctionInfo:
     _direct_elem_mutated_params: Optional[frozenset[int]] = field(default=None, compare=False)
     _direct_protocol_only_mutated_params: frozenset[int] = field(default=frozenset(), compare=False)
     _call_edges: Optional[list['MutationCallEdge']] = field(default=None, compare=False)
-    # Running this body may reach a Ctrl-C check point (or any code the
-    # compiler cannot see through). False only when the body is INERT:
-    # an allowlist walk (sema/may_interrupt.py) found nothing but builtin
-    # operations on inert types and calls to unmarked bodyless stubs. A
-    # cleanup body (`__del__`, `__move__`, `__hash__`, an abandoned frame)
-    # that may interrupt opens a `::tpy::DeferSignals` scope.
-    may_interrupt: bool = True
     # Method type-params whose `U: T` bound was used representationally in the
     # body (e.g. `Ptr[U] -> Ptr[T]` coercion). Codegen reads this at call sites
     # to decide adapter materialization for structural conformers.
@@ -9921,10 +10004,19 @@ class FunctionInfo:
     # and the loop sources it holds across one.
     frame_cleanup_at_suspension: bool = False
     frame_loop_source_types: tuple['TpyType', ...] = ()
-    # Whether destroying a started frame of this generator / coroutine may
-    # run user code, decided by sema/frame_close.py once every body of the
-    # defining module is analyzed; None until then (read as yes).
-    frame_close_runs_user_code: bool | None = None
+
+    @fact(Seal.BODIES, Kind.BODY, forward_to_root=True)
+    def may_interrupt(self) -> bool:  # type: ignore[empty-body]
+        """Running the function's body may reach a Ctrl-C check point: false
+        only for an inert body. Published for analyzed bodies only; a
+        function with no body is answered from its declaration
+        (`FunctionInfo.may_interrupt_answer`, the one accessor)."""
+
+    @fact(Seal.BODIES, Kind.FIXPOINT, forward_to_root=True)
+    def frame_close_runs_user_code(self) -> bool:  # type: ignore[empty-body]
+        """Destroying a started frame of this generator / coroutine may run
+        user code: the least fixed point over the import component's
+        resumable bodies; true for a function whose body is never analyzed."""
 
     @property
     def initializes_type(self) -> bool:
@@ -9949,6 +10041,25 @@ class FunctionInfo:
     @property
     def root(self) -> 'FunctionInfo':
         return self.canonical_fi or self
+
+    def may_interrupt_answer(self) -> bool:
+        """Whether running the function may reach a Ctrl-C check point: the
+        one accessor every reader of `may_interrupt` goes through. A body's
+        analysis publishes the fact (sema/may_interrupt.py); a function with
+        no body to analyze is answered from its declaration -- a bodyless
+        binding by what it declares (`checks_signals`), one with no source
+        body at all (a synthesized member, a decorator marker, a field
+        constructor) by the conservative yes. A source body read before its
+        analysis stamped it raises FactNotFinal."""
+        root = self.root
+        if is_published(root, FunctionInfo.may_interrupt):
+            return root.may_interrupt
+        if root.body is None and not is_bodyless_binding(root):
+            return True
+        declared = root.body if root.body is not None else root
+        if is_bodyless_binding(declared):
+            return declared.checks_signals
+        return root.may_interrupt
 
     mutated_params = _root_fact("mutated_params")
     structural_mutated_params = _root_fact("structural_mutated_params")
@@ -10848,24 +10959,21 @@ class ModuleInfo:
     # The module's top-level `TpyImport`s in source order, after
     # discovery's rewrites (`from pkg import sub` -> `pkg.sub`).
     top_level_imports: 'tuple[TpyImport, ...]' = ()
-    # Whether running the module's init does anything: one of its own
-    # top-level statements runs code, or an import it runs does. Decided
-    # once per compilation, before codegen (`Compiler._decide_init_work`);
-    # a call to an init that does nothing is not emitted. A native module
-    # has an init exactly when this holds (its imports' work); a hardcoded
-    # builtin (sys, etc.) has none. None until decided; reading it then is a
-    # compiler bug, since treating it as False would drop a needed init.
-    has_runtime_init: bool | None = None
-    # Each of `top_level_imports` with the modules whose init it runs, in
-    # order, decided with `has_runtime_init`: the module's own init reads
-    # it, a native module's included.
-    init_calls: 'tuple[tuple[TpyImport, tuple[str, ...]], ...]' = ()
+
+    # Decided together by `Compiler._decide_init_work`: a call to an init that
+    # does nothing is not emitted, and a hardcoded builtin (sys, etc.) has none.
+
+    @fact(Seal.WORKSPACE, Kind.WORKSPACE)
+    def has_runtime_init(self) -> bool:  # type: ignore[empty-body]
+        """Running the module's init does something: one of its own top-level
+        statements runs code, or an import it runs does."""
+
+    @fact(Seal.WORKSPACE, Kind.WORKSPACE)
+    def init_calls(self) -> 'tuple[tuple[TpyImport, tuple[str, ...]], ...]':  # type: ignore[empty-body]
+        """Each top-level import with the module inits it runs, in order;
+        decided with has_runtime_init."""
 
     def init_does_work(self) -> bool:
-        """`has_runtime_init`, read only once decided."""
-        if self.has_runtime_init is None:
-            raise AssertionError(
-                f"init work of module '{self.name}' read before it was decided")
         return self.has_runtime_init
 
     def init_callees(self) -> list[str]:
@@ -11288,23 +11396,41 @@ class TypeRegistry:
         records contribute all parents' fields -- required by sema/match.py
         callers that bind pattern fields to ancestry slots.
 
-        Pre-registration (during macro execution) falls back to a parent-chain
-        walk: mro_ancestors is not yet computed and `parents` only holds the
-        provisional single parent set in register_record. Under the v1 invariant
-        this matches the old single-parent behavior exactly.
+        Before the MRO is computed (class macros, where `parents` holds the
+        provisional first parent `register_record` sets, and the declaration
+        shape step's `__init__`-field inference) it walks `parents` instead
+        (`ancestors_before_mro`), through the same `is_struct_base` filter.
         """
-        if record.mro_ancestors:
-            result: list[FieldInfo] = []
-            for anc_rec in self.iter_field_ancestors(record, reverse=True):
-                result.extend(anc_rec.fields)
-            result.extend(record.fields)
-            return result
-        if not record.parents or not isinstance(record.parents[0], NominalType):
-            return list(record.fields)
-        parent = self.get_record_for_type(record.parents[0])
-        if parent is None:
-            return list(record.fields)
-        return self.get_all_fields(parent) + list(record.fields)
+        result: list[FieldInfo] = []
+        ancestors = (self.iter_field_ancestors(record, reverse=True)
+                     if record.mro_ancestors
+                     else (a for a in self.ancestors_before_mro(record)
+                           if self.is_struct_base(record, a)))
+        for anc_rec in ancestors:
+            result.extend(anc_rec.fields)
+        result.extend(record.fields)
+        return result
+
+    def ancestors_before_mro(self, record: RecordInfo) -> list[RecordInfo]:
+        """`record`'s ancestor records (`record` excluded) reached through
+        its `parents`, each once, root first -- for a hierarchy without a
+        diamond the reversed MRO. For the time before the MRO is computed
+        (class macros, the declaration shape step); later readers walk the
+        MRO (`iter_mro_entries`)."""
+        seen: set[int] = {id(record)}
+        out: list[RecordInfo] = []
+
+        def visit(info: RecordInfo) -> None:
+            for p in reversed(info.parents):
+                anc = (self.get_record_for_type(p)
+                       if isinstance(p, NominalType) else None)
+                if anc is None or id(anc) in seen:
+                    continue
+                seen.add(id(anc))
+                visit(anc)
+                out.append(anc)
+        visit(record)
+        return out
 
     def declaring_record(self, record: RecordInfo, name: str, *,
                          start: RecordInfo | None = None) -> tuple[RecordInfo, FieldInfo] | None:

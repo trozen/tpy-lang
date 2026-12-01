@@ -1,0 +1,1 @@
+main.py:20: error: Class 'Maker' does not conform to protocol 'Factory': method 'make' has wrong signature: expected 'def make(self, Item) -> Copyable', got 'def make(self, Item) -> Item'

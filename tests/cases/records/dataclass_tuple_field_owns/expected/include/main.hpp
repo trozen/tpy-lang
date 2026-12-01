@@ -166,7 +166,7 @@ struct KH {
 
     KH() = default;
     explicit KH(std::tuple<K, int32_t> pair);
-    // non-copyable
+    // non-copyable (field 'pair')
     KH(const KH&) = delete;
     KH& operator=(const KH&) = delete;
     KH(KH&&) = default;

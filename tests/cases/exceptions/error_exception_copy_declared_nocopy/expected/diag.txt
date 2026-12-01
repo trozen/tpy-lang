@@ -1,0 +1,1 @@
+main.py:8: error: Exception class 'Unique' cannot be copied: it is declared @nocopy; exceptions must be copyable

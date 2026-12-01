@@ -21,6 +21,7 @@ from .typesys import (
     PtrType, make_span, make_list, make_dict, make_array, OptionalType,
     TupleType, UnionType, OwnType, ReadonlyType, NominalType, CallableType,
     SendType, SyncType, make_send_marker, make_sync_marker, make_fn_type,
+    substitute_type_params_structural,
     MarkerAssertionError, TypeParamRef, make_union,
 )
 
@@ -1029,10 +1030,15 @@ class TestSendSyncMarkerCanonicalization:
     def test_substitution_recanonicalizes(self):
         # Send[T] substituted with a concrete Send type erases the wrapper
         m = SendType(TypeParamRef("T"))
-        assert m.with_inner_types((INT32,)) == INT32
+        assert substitute_type_params_structural(m, {"T": INT32}) == INT32
         # ...and keeps it (lenient) for a non-Send concrete type
-        kept = m.with_inner_types((PtrType(INT32),))
+        kept = substitute_type_params_structural(m, {"T": PtrType(INT32)})
         assert isinstance(kept, SendType)
+
+    def test_rebuild_is_structural(self):
+        # A rewrite that is no substitution asks no trait: the wrapper stays.
+        m = SendType(TypeParamRef("T"))
+        assert m.with_inner_types((INT32,)) == SendType(INT32)
 
 
 class TestSendSyncRecordDerivation:

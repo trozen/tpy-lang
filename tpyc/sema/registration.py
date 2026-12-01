@@ -5,9 +5,10 @@ Registers builtin types, records, protocols, and functions.
 """
 
 from __future__ import annotations
-from dataclasses import dataclass, replace as dc_replace, fields as _dc_fields
+from contextlib import contextmanager
+from dataclasses import dataclass, field, replace as dc_replace, fields as _dc_fields
 from enum import Enum
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from typing import TYPE_CHECKING
 
 
@@ -27,7 +28,9 @@ def _adopt_skeleton(skeleton, full):
         setattr(skeleton, fld.name, getattr(full, fld.name))
     return skeleton
 
-from .may_interrupt import binding_may_interrupt, warn_dead_interrupt_handlers
+from .may_interrupt import warn_dead_interrupt_handlers
+from .record_traits import derive_record_traits
+from ..facts import FactInvariantError, Seal, is_published, seal_instance
 from ..emitted_members import clone_families
 from ..typesys import (ElementEffect, readonly_reason, param_readonly_as_declared,
     ReadonlyCause, READONLY_RESULT_CAUSE_RANK, strongest_readonly_cause, readonly_result, readonly_protects, RESULT_ROOT,
@@ -96,7 +99,7 @@ from .method_expansion import (copy_overload_implementation,
 from .type_ops import VALUE_TYPE_PROTOCOL, int_type_param_as_type_error
 from ..value_category import (frame_param_lends, iterator_source_callee,
                               param_type_can_lend)
-from .macros import run_macro_phase_for_record
+from .macros import promote_macro_types, run_macro_phase_for_record
 from .operators import DUNDER_CPP_TEMPLATES, OPERATOR_DUNDERS
 from ..macro_api import expr_to_cpp_default
 from .literal_utils import (const_expr_type, is_char_literal_init,
@@ -1253,6 +1256,16 @@ def returns_borrow_rooted_at_self(func: 'TpyFunction') -> bool:
     return not all(is_external(root, external) for root in return_roots)
 
 
+@dataclass
+class LateGroup:
+    """What one builder expansion registers after its module's `types` seal
+    (`TypeRegistrar.late_group`)."""
+    records: list[TpyRecord] = field(default_factory=list)
+    infos: list[RecordInfo] = field(default_factory=list)
+    functions: list[TpyFunction] = field(default_factory=list)
+
+
+
 class TypeRegistrar:
     """Registers builtin types, records, protocols, and functions."""
 
@@ -1789,8 +1802,13 @@ class TypeRegistrar:
                 func.loc,
             )
         yield_type = resolved_return.type_args[0]
-        self._validate_generator_yield_copyable(yield_type, func.loc)
+        self._check_yield_copyable_after_types(yield_type, func.loc)
         return yield_type
+
+    def _check_yield_copyable_after_types(self, yield_type: TpyType, loc) -> None:
+        # Reads the yield type's nocopy, solved at the module's `types` seal.
+        self.ctx.after_types(
+            lambda: self._validate_generator_yield_copyable(yield_type, loc))
 
     def _validate_generator_yield_copyable(self, yield_type: TpyType, loc) -> None:
         """Reject a generator whose VALUE-slot yield would copy a non-copyable value.
@@ -1852,8 +1870,8 @@ class TypeRegistrar:
         """Validate one instance field's type and persist its resolved form.
 
         Shared by `register_record` (declared fields) and the subclass
-        `__init__`-field inference in `validate_record_inheritance` (fields
-        added after that pass), so inferred fields get the same INT-type-param
+        `__init__`-field inference of the shape step (`infer_init_fields`,
+        fields added after that pass), so inferred fields get the same INT-type-param
         / redundant-Own / protocol / Self / Fn rejections and the resolve_type
         write-back rather than slipping through to ill-formed C++.
         """
@@ -1907,7 +1925,51 @@ class TypeRegistrar:
             )
 
     def register_record(self, record: TpyRecord) -> None:
-        """Register a record type."""
+        """Register a record type. One registered after its module's
+        `types` seal joins the open builder expansion's group
+        (`late_group`), solved with the group's other records when the
+        expansion ends."""
+        if not self.ctx.types_sealed:
+            self._register_record(record)
+            return
+        group = self.ctx.late_group
+        if group is None:
+            raise FactInvariantError(
+                f"record '{record.name}' registered after the 'types' seal "
+                f"of '{self.ctx.module_name}' outside a builder expansion")
+        self._register_record(record)
+        info = self.ctx.registry.get_record(record.name)
+        assert info is not None and not is_published(info, RecordInfo.is_nocopy), record.name
+        group.records.append(record)
+        group.infos.append(info)
+
+    @contextmanager
+    def late_group(self) -> 'Iterator[LateGroup]':
+        """The records and functions one builder expansion registers after
+        the module's `types` seal, as one group: inside, the expansion's
+        own trait window is open and the checks that read traits queue;
+        when it ends, the group's macro-emitted names are promoted, its
+        records solved together (so a record may hold one emitted after
+        it), and the queued checks run."""
+        assert self.ctx.types_sealed and self.ctx.late_group is None
+        group = self.ctx.late_group = LateGroup()
+        try:
+            name = f"{self.ctx.module_name} (builder expansion)"
+            with self.ctx.deferring_trait_checks(name):
+                yield group
+                promote_macro_types(self.ctx, group.records,
+                                    group.functions,
+                                    function_signatures=True)
+                derive_record_traits(
+                    group.infos, self.ctx,
+                    seal_instance(Seal.TYPES, self.ctx.module_name,
+                                  self.ctx.cpp_module_name) + ", late-born",
+                    late=True)
+        finally:
+            self.ctx.late_group = None
+        self.ctx.drain_after_types()
+
+    def _register_record(self, record: TpyRecord) -> None:
         is_native = record.linkage != RecordLinkage.DEFAULT
         is_native_c = record.linkage == RecordLinkage.NATIVE_C
 
@@ -2321,7 +2383,7 @@ class TypeRegistrar:
                         method.loc or record.loc,
                     )
                 method.generator_yield_type = method_return.type_args[0]
-                self._validate_generator_yield_copyable(
+                self._check_yield_copyable_after_types(
                     method.generator_yield_type, method.loc or record.loc)
             # For the mutable clone of a auto_readonly pair, skip implicit_readonly so
             # that the mutable clone keeps declared_readonly=False. This allows tie-breaking in
@@ -2488,7 +2550,6 @@ class TypeRegistrar:
                 is_pure=method.is_pure,
                 is_transient=method.is_transient,
                 checks_signals=method.checks_signals,
-                may_interrupt=binding_may_interrupt(method),
                 is_consuming=method.is_consuming,
                 is_method=True,
                 is_async=method.is_async,
@@ -2553,8 +2614,8 @@ class TypeRegistrar:
                     func_info, self.ctx.registry)
             # Propagate qualified name back to AST so codegen can use it directly.
             # ReturnException validation is deferred to validate_method_error_returns()
-            # because the ReturnException marker on exception records is set during
-            # validate_record_inheritance, which runs after register_record.
+            # because the ReturnException marker on exception records is set by
+            # the shape step (`classify_throwable`), which runs after register_record.
             if method.error_return:
                 method.error_return = func_info.error_return_type
             if method.is_property_getter or method.is_property_setter:
@@ -2874,7 +2935,8 @@ class TypeRegistrar:
             methods.pop(prop_name, None)
 
         # Set provisional parent from bases (for get_all_fields during macro execution).
-        # Full validation (protocols, circular check) is deferred to validate_record_inheritance.
+        # Full classification (protocols, circular check) is deferred to the
+        # shape step (`classify_record_bases`, `check_circular_inheritance`).
         provisional_parent = None
         for base in record.bases:
             if isinstance(base, NominalType) and self.ctx.registry.get_record_for_type(base) is not None:
@@ -2917,7 +2979,7 @@ class TypeRegistrar:
             owns_elements=record.owns_elements,
             is_borrowing_view=record.is_borrowing_view,
             iter_yields_ref_tuple_proxies=record.iter_yields_ref_tuple_proxies,
-            is_nocopy=record.is_nocopy,
+            declared_nocopy=record.is_nocopy,
             send_override=record.send_override,
             sync_override=record.sync_override,
             send_override_when=record.send_override_when,
@@ -2934,6 +2996,7 @@ class TypeRegistrar:
             is_total_false=record.is_total_false,
             has_del=record.del_method is not None,
             has_copy=has_copy,
+            has_move=record.move_method is not None,
             builtin_type_key=record.builtin_type_key,
             virtual_raise=record.virtual_raise,
             module=public_module_name(self.ctx.module_name, self.ctx.module_cpp_namespace) or None,
@@ -3045,11 +3108,13 @@ class TypeRegistrar:
                 record.loc,
             )
 
-    def validate_record_inheritance(self, record: TpyRecord) -> None:
-        """Validate inheritance relationships for a record.
+    def classify_record_bases(self, record: TpyRecord) -> None:
+        """Shape step, first pass: classify a record's bases into parent
+        classes and implemented protocols, and set the facts its own bases
+        decide (the ValueType flag).
 
-        Called after all records AND protocols are registered to allow forward references.
-        This is where we classify bases into parent class vs protocol implementations.
+        Called after all records AND protocols are registered to allow forward
+        references, for every record of the module before any later step.
 
         Supports inheritance from:
         - User-defined classes (NominalType with is_record)
@@ -3183,8 +3248,21 @@ class TypeRegistrar:
                             record.loc,
                         )
 
-        # Reject circular inheritance across any ancestor chain before C3 runs
-        # (C3 would fail as "inconsistent ordering" but the message would be less targeted).
+        # The ValueType marker (field validation deferred to a second pass so
+        # that all ValueType records in the module are registered first). An
+        # input of the record traits (a readonly view of a value is Sync).
+        if any(p.qualified_name() == "tpy.ValueType"
+               for p in record_info.implemented_protocols):
+            record_info.is_value_type = True
+
+    def check_circular_inheritance(self, record: TpyRecord) -> None:
+        """Shape step: reject circular inheritance across any ancestor chain
+        once every record's bases are classified, before the walks over
+        `parents` and C3 run (C3 would fail as "inconsistent ordering" but
+        the message would be less targeted)."""
+        record_info = self.ctx.registry.get_record(record.name)
+        if record_info is None:
+            return
         for p in record_info.parents:
             if isinstance(p, NominalType) and p.is_user_record:
                 if self._has_circular_inheritance(record_info, p):
@@ -3192,6 +3270,108 @@ class TypeRegistrar:
                         f"Circular inheritance detected: '{record.name}' inherits from '{p.name}'",
                         record.loc
                     )
+
+    def classify_throwable(self, record: TpyRecord) -> None:
+        """Shape step: materialize the Throwable-implementer facts on
+        RecordInfo (`implements_throwable`, `inherits_base_exception`,
+        `is_return_exception`) so codegen (auto-emit) and downstream sema
+        sites read one source of truth instead of re-walking the ancestry.
+        Before the `__init__`-field inference, whose ancestor filter
+        (`is_struct_base`) reads them; the rules are checked in the
+        inheritance step (`_check_throwable_conformance`)."""
+        record_info = self.ctx.registry.get_record(record.name)
+        if record_info is None:
+            return
+        # Single pass over [self, *ancestors] collecting both qname matches.
+        implements_throwable = False
+        inherits_base_exception = False
+        for info in [record_info,
+                     *self.ctx.registry.ancestors_before_mro(record_info)]:
+            for proto in info.implemented_protocols:
+                if isinstance(proto, NominalType) and proto.qualified_name() == qnames.THROWABLE:
+                    implements_throwable = True
+                    break
+            if info is not record_info and info.qualified_name() == qnames.BASE_EXCEPTION:
+                inherits_base_exception = True
+            if implements_throwable and inherits_base_exception:
+                break
+        is_return_exception = return_exception_marker(record_info) is not None
+        record_info.is_return_exception = is_return_exception
+        record_info.inherits_base_exception = inherits_base_exception
+        record_info.implements_throwable = (implements_throwable
+                                            and not is_return_exception)
+
+    def records_base_first(self, records: Iterable[TpyRecord]) -> list[TpyRecord]:
+        """`records` (one module's), each after the bases among them -- the
+        order the shape step's field inference and the inheritance step
+        walk, so a base defined after its subclass is done first. Source
+        order otherwise."""
+        by_info: IdentityMap[RecordInfo, TpyRecord] = IdentityMap()
+        for record in records:
+            info = self.ctx.registry.get_record(record.name)
+            if info is not None:
+                by_info[info] = record
+        done: IdentitySet[RecordInfo] = IdentitySet()
+        ordered: list[TpyRecord] = []
+
+        def visit(info: RecordInfo) -> None:
+            if info in done:
+                return
+            done.add(info)
+            for anc in self.ctx.registry.ancestors_before_mro(info):
+                if anc in by_info:
+                    visit(anc)
+            ordered.append(by_info[info])
+        for info in list(by_info.keys()):
+            visit(info)
+        return ordered
+
+    def infer_init_fields(self, record: TpyRecord) -> None:
+        """Shape step: auto-declare fields from `self.f = param` in this
+        record's OWN `__init__`; its bases' first (`records_base_first`).
+        Base-less classes are handled at parse time; a class WITH bases
+        must wait until here, where its bases are known, so names already
+        declared by an ancestor are skipped -- assigning an inherited name
+        writes the parent's slot and must NOT be re-declared as a shadow
+        field. The names are all it needs, so it runs before the record
+        traits are solved, which read the fields it adds.
+        Non-default-linkage (@native) records keep their C++-owned fields."""
+        record_info = self.ctx.registry.get_record(record.name)
+        if record_info is None:
+            return
+        if not (record.bases and record.linkage == RecordLinkage.DEFAULT):
+            return
+        init_method = record.init_method
+        if init_method is None:
+            return
+        visible = self.ctx.registry.get_all_fields(record_info)
+        inferred = auto_declare_fields_from_init(
+            init_method, visible, set(record_info.properties.keys()))
+        # Inferred fields are added after register_record's field
+        # validation, so run the same per-field checks here (the base-less
+        # path validates at registration) -- otherwise a
+        # protocol/Self/Fn/redundant-Own inferred field slips through to
+        # ill-formed C++.
+        is_gen = bool(record.type_params)
+        for fld in inferred:
+            self._validate_instance_field(fld, record, is_gen)
+        # record_info.fields IS record.fields (same list), so mutate in place
+        # -- both the AST (codegen) and RecordInfo (sema) see it. Own fields
+        # take __init__ assignment order (as the parser's base-less path
+        # does), so the C++ member-init list, which runs in declaration
+        # order, runs in source order.
+        record.fields[:] = reorder_fields_by_init(
+            init_method, record.fields + inferred)
+
+    def validate_record_inheritance(self, record: TpyRecord) -> None:
+        """Inheritance step: the rules that need the MRO or the solved
+        record traits -- diamond, C3, Throwable, inherited constructor
+        parameters, shadowing, overrides, the queued protocol checks,
+        movability. Runs for every record after the module's `types` seal,
+        so every type substituted here is in its canonical form."""
+        record_info = self.ctx.registry.get_record(record.name)
+        if record_info is None:
+            return
 
         # Reject diamond inheritance with a targeted diagnostic before running C3.
         # Under v1's single-parent gate this is a no-op (detect_diamond early-returns
@@ -3220,7 +3400,7 @@ class TypeRegistrar:
             ) from exc
         self._keep_measured_twins(record_info)
 
-        # Phase 20 Stage 2c: Throwable conformance rules.
+        # Throwable conformance rules.
         # (1) Concrete Throwable implementers must inherit builtins.BaseException
         #     (BaseException itself is the only direct Throwable implementer; it
         #     provides the `message` field that codegen's auto-emitted `what()`
@@ -3253,35 +3433,6 @@ class TypeRegistrar:
                 for (name, ptype, default) in parent_info.init_params
             ]
 
-        # Auto-declare fields from `self.f = param` in this record's OWN
-        # __init__. Base-less classes are handled at parse time; a class WITH
-        # bases must wait until here, where the resolved MRO lets us skip names
-        # already declared by an ancestor -- assigning an inherited name writes
-        # the parent's slot and must NOT be re-declared as a shadow field.
-        # Non-default-linkage (@native) records keep their C++-owned fields.
-        if record.bases and record.linkage == RecordLinkage.DEFAULT:
-            init_method = record.init_method
-            if init_method is not None:
-                visible = self.ctx.registry.get_all_fields(record_info)
-                inferred = auto_declare_fields_from_init(
-                    init_method, visible, set(record_info.properties.keys()))
-                if inferred:
-                    # Inferred fields are added after register_record's field
-                    # validation, so run the same per-field checks here (the
-                    # base-less path validates at registration) -- otherwise a
-                    # protocol/Self/Fn/redundant-Own inferred field slips
-                    # through to ill-formed C++.
-                    is_gen = bool(record.type_params)
-                    for fld in inferred:
-                        self._validate_instance_field(fld, record, is_gen)
-                # record_info.fields IS record.fields (same list), so mutate
-                # in place -- both the AST (codegen) and RecordInfo (sema) see
-                # it. Own fields take __init__ assignment order (as the
-                # parser's base-less path does), so the C++ member-init list,
-                # which runs in declaration order, runs in source order.
-                record.fields[:] = reorder_fields_by_init(
-                    init_method, record.fields + inferred)
-
         # Needs MRO, so cannot run earlier.
         self._check_field_shadowing(record, record_info)
         self._check_return_exception_fields(record, record_info)
@@ -3310,93 +3461,43 @@ class TypeRegistrar:
         if override_method_names:
             self._check_override_annotations(record, record_info)
 
-        # Validate protocol implementations
+        # Validate protocol implementations once the module's records are
+        # solved (its `types` seal): a requirement's signature can name a
+        # trait (`-> Copyable`) or a record registered after this one. The
+        # validations below queue too; queued checks run in the order they
+        # were queued, and an immediate registration or declaration error
+        # (an override annotation, the bases, inheritance / MRO) may be
+        # reported before them.
         for protocol in record_info.implemented_protocols:
-            # Send/Sync opt-in markers are validated by the auto-derive
-            # below (_check_marker_claim names the offending field); the
-            # generic conformance check would consult is_send/is_sync
-            # before they are derived.
-            if protocol.qualified_name() in (qnames.SEND, qnames.SYNC):
-                continue
-            protocol_info = protocol_info_of(protocol)
-            if protocol_info is None:
-                raise SemanticError(
-                    f"Protocol '{protocol.name}' not defined for implementation in '{record.name}'",
-                    record.loc
-                )
-
-            # Check if record implements all protocol methods.
-            # For @builtin_type classes, use the concrete type (e.g. FLOAT32)
-            # so Self-substitution in protocol signatures matches method param types.
-            record_type: TpyType = NominalType(
-                record.name, _module_qname=record_info.qualified_name()
-            )
-            if record_info.builtin_type_key:
-                record_type = builtin_modules.get_builtin_type_obj(record_info.builtin_type_key) or record_type
-            if not self.protocols.type_conforms_to_protocol(record_type, protocol):
-                # Generate helpful error message describing each conformance issue
-                issues = self.protocols.get_protocol_conformance_issues(record_type, protocol)
-                if issues:
-                    detail = "; ".join(issues)
-                    raise SemanticError(
-                        f"Class '{record.name}' does not conform to protocol "
-                        f"'{protocol}': {detail}",
-                        record.loc
-                    )
-                # Fallback when the detailed scan didn't surface a reason
-                # (e.g. marker-protocol / extends gaps checked elsewhere).
-                raise SemanticError(
-                    f"Class '{record.name}' declares implementation of protocol '{protocol}' "
-                    f"but does not satisfy the protocol requirements",
-                    record.loc
-                )
+            qn = protocol.qualified_name()
+            if qn in (qnames.SEND, qnames.SYNC):
+                # The marker check names the offending field.
+                self.ctx.after_types(
+                    lambda qn=qn: self._check_marker(record, record_info, qn))
+            else:
+                self.ctx.after_types(
+                    lambda protocol=protocol: self._check_protocol_conformance(
+                        record, record_info, protocol))
 
         # NativeIterable's C++ concept requires `std::ranges::begin(t)`/`end(t)`,
         # which TPy can only guarantee for built-ins backed by hand-written C++
         # ranges. Use Spannable[T] for span-backed types or Iterable[T] otherwise.
-        if not record_info.is_native:
-            for protocol in record_info.implemented_protocols:
-                if protocol.qualified_name() == qnames.NATIVE_ITERABLE:
-                    raise SemanticError(
-                        f"Class '{record.name}' cannot implement NativeIterable: "
-                        f"NativeIterable is reserved for @native types. "
-                        f"Use Spannable[T] for span-backed types, or Iterable[T] "
-                        f"for general iteration.",
-                        record.loc
-                    )
+        if not record_info.is_native and any(
+                p.qualified_name() == qnames.NATIVE_ITERABLE
+                for p in record_info.implemented_protocols):
+            def refuse_native_iterable() -> None:
+                raise SemanticError(
+                    f"Class '{record.name}' cannot implement NativeIterable: "
+                    f"NativeIterable is reserved for @native types. "
+                    f"Use Spannable[T] for span-backed types, or Iterable[T] "
+                    f"for general iteration.",
+                    record.loc
+                )
+            self.ctx.after_types(refuse_native_iterable)
 
-        # ValueType marker: set flag (field validation deferred to a second pass
-        # so that all ValueType records in the module are registered first)
-        for protocol in record_info.implemented_protocols:
-            if protocol.qualified_name() == "tpy.ValueType":
-                if record_info.is_nocopy:
-                    raise SemanticError(
-                        f"@nocopy class '{record.name}' cannot implement ValueType "
-                        f"(value types require copy semantics)",
-                        record.loc
-                    )
-                for hook in ("__copy__", "__move__"):
-                    method = next((m for m in record.methods
-                                   if m.name == hook), None)
-                    if method is not None:
-                        raise SemanticError(
-                            f"ValueType class '{record.name}' cannot define "
-                            f"'{hook}': a value is copied implicitly wherever "
-                            f"it is passed or bound, so a copy hook would run "
-                            f"user code the program never calls; use a "
-                            f"regular class",
-                            method.loc or record.loc
-                        )
-                if record.del_method is not None:
-                    raise SemanticError(
-                        f"ValueType class '{record.name}' cannot define "
-                        f"'__del__': a value is copied freely, so there is no "
-                        f"single object to release; use a regular class for a "
-                        f"type that needs cleanup",
-                        record.del_method.loc or record.loc
-                    )
-                record_info.is_value_type = True
-                break
+        if record_info.is_value_type:
+            self.ctx.after_types(
+                lambda: self._check_value_type_claim(record, record_info))
 
         # A borrow handle is copied like any value; the lifetime checks read
         # the fact only on value types (a reference type is borrow-checked as
@@ -3406,12 +3507,14 @@ class TypeRegistrar:
                               or record_info.qualified_name())
             if not (record_info.is_value_type
                     or (td is not None and td.is_value_type)):
-                raise SemanticError(
-                    f"Class '{record.name}': @native(borrowing_view=True) "
-                    f"requires a value type; declare it with the ValueType "
-                    f"marker (class {record.name}(ValueType))",
-                    record.loc
-                )
+                def refuse_view() -> None:
+                    raise SemanticError(
+                        f"Class '{record.name}': @native(borrowing_view=True) "
+                        f"requires a value type; declare it with the ValueType "
+                        f"marker (class {record.name}(ValueType))",
+                        record.loc
+                    )
+                self.ctx.after_types(refuse_view)
 
         # The storage members an element-owning type or a view declares are
         # read off its resolved stub once, here, so no consumer walks the
@@ -3419,19 +3522,8 @@ class TypeRegistrar:
         if record_info.owns_elements or record_info.is_borrowing_view:
             members = _declared_native_members(record_info)
             if record_info.owns_elements:
-                if record_info.is_borrowing_view:
-                    raise SemanticError(
-                        f"Class '{record.name}': @native(elements=True) cannot "
-                        f"be combined with borrowing_view=True: a view owns no "
-                        f"elements, it borrows its source's",
-                        record.loc
-                    )
-                if not isinstance(members, NativeMembers):
-                    raise SemanticError(
-                        f"Class '{record.name}': @native(elements=True) "
-                        f"{members or _NO_ELEMENT_MEMBER}",
-                        record.loc
-                    )
+                self.ctx.after_types(
+                    lambda: self._check_element_members(record, record_info, members))
             td = get_type_def(record_info.builtin_type_key
                               or record_info.qualified_name())
             if td is not None:
@@ -3441,71 +3533,6 @@ class TypeRegistrar:
         # ReturnException marker: register exception type as return-only
         if return_exception_marker(record_info) is not None:
             register_return_exception(record.name)
-
-        # Auto-derive Send/Sync based on field types.
-        # A record is Send if all its fields are Send (safe to move across threads).
-        # A record is Sync if all its fields are Sync (safe to share across threads).
-        # Fields whose type mentions an unresolved type parameter are
-        # assumed OK at registration -- enforced at C++ instantiation
-        # via concepts, and re-checked under concrete type_args by
-        # NominalType.is_send / is_sync at every use site.
-        # NOTE: Modules are compiled in dependency order, so parent records from
-        # imported modules are already attached to their TypeDef.record payload.
-        is_send = all(
-            f.type.is_send() or contains_type_param(f.type)
-            for f in record_info.fields
-        )
-        is_sync = all(
-            f.type.is_sync() or contains_type_param(f.type)
-            for f in record_info.fields
-        )
-        for p in record_info.parents:
-            is_send = is_send and (p.is_send() or contains_type_param(p))
-            is_sync = is_sync and (p.is_sync() or contains_type_param(p))
-
-        # Opt-in markers (`class Foo(Send)`) assert the structural answer is
-        # true and lock the contract: silently adding a non-Send field later
-        # errors instead of quietly flipping the derived answer. Decorator
-        # overrides on the same trait are mutually exclusive with the marker
-        # (@unsafe_* is redundant with it; @nosend/@nosync contradicts it).
-        for protocol in record_info.implemented_protocols:
-            qn = protocol.qualified_name()
-            if qn == qnames.SEND:
-                self._check_marker_claim(
-                    record, record_info, "Send", is_send,
-                    record_info.send_override, record_info.send_override_when,
-                    lambda t: t.is_send() or contains_type_param(t))
-            elif qn == qnames.SYNC:
-                self._check_marker_claim(
-                    record, record_info, "Sync", is_sync,
-                    record_info.sync_override, record_info.sync_override_when,
-                    lambda t: t.is_sync() or contains_type_param(t))
-
-        # Decorator overrides force the answer regardless of fields.
-        if record_info.send_override is not None:
-            is_send = record_info.send_override
-        if record_info.sync_override is not None:
-            is_sync = record_info.sync_override
-        record_info.is_send = is_send
-        record_info.is_sync = is_sync
-
-        # Movability: a record is movable iff every field and parent is, OR it
-        # supplies a relocating move via __move__ (the escape, mirroring how
-        # __copy__ escapes nocopy). @nomove forces non-movable. Generic records
-        # re-walk per use-site in NominalType.is_movable; here we fold the
-        # non-generic answer (and the override/has_move escapes for both).
-        is_movable = all(
-            f.type.is_movable() or contains_type_kind_param(f.type)
-            for f in record_info.fields
-        )
-        for p in record_info.parents:
-            is_movable = is_movable and (p.is_movable() or contains_type_kind_param(p))
-        record_info.has_move = record.move_method is not None
-        if record_info.has_move:
-            is_movable = True
-        if record_info.move_override is not None:
-            is_movable = record_info.move_override
-        record_info.is_movable = is_movable
 
         # Record-side closure for type_def_registry.is_subtype. Scope is
         # DIRECT implemented protocols + their parent chains; protocols
@@ -3520,6 +3547,135 @@ class TypeRegistrar:
             supertypes.add(proto_info.qualified_name())
             supertypes.update(proto_info.transitive_supertypes)
         record_info.transitive_supertypes = frozenset(supertypes)
+
+    def fold_movability(self, record: TpyRecord) -> None:
+        """Movability: a record is movable iff every field and parent is, OR
+        it supplies a relocating move via __move__ (the escape, mirroring how
+        __copy__ escapes nocopy). @nomove forces non-movable. Generic records
+        re-walk per use-site in NominalType.is_movable; here we fold the
+        non-generic answer (and the override/has_move escapes for both).
+        One pass in source order, reading the records folded before
+        (BUGS.md#nomove-forward-field-relocated)."""
+        record_info = self.ctx.registry.get_record(record.name)
+        if record_info is None:
+            return
+        is_movable = all(
+            f.type.is_movable() or contains_type_kind_param(f.type)
+            for f in record_info.fields
+        )
+        for p in record_info.parents:
+            is_movable = is_movable and (p.is_movable() or contains_type_kind_param(p))
+        if record_info.has_move:
+            is_movable = True
+        if record_info.move_override is not None:
+            is_movable = record_info.move_override
+        record_info.is_movable = is_movable
+
+    def _check_value_type_claim(self, record: TpyRecord,
+                                record_info: 'RecordInfo') -> None:
+        """A class declaring the ValueType marker defines nothing a copied
+        value could not honor."""
+        if record_info.declared_nocopy:
+            raise SemanticError(
+                f"@nocopy class '{record.name}' cannot implement ValueType "
+                f"(value types require copy semantics)",
+                record.loc
+            )
+        for hook in ("__copy__", "__move__"):
+            method = next((m for m in record.methods
+                           if m.name == hook), None)
+            if method is not None:
+                raise SemanticError(
+                    f"ValueType class '{record.name}' cannot define "
+                    f"'{hook}': a value is copied implicitly wherever "
+                    f"it is passed or bound, so a copy hook would run "
+                    f"user code the program never calls; use a "
+                    f"regular class",
+                    method.loc or record.loc
+                )
+        if record.del_method is not None:
+            raise SemanticError(
+                f"ValueType class '{record.name}' cannot define "
+                f"'__del__': a value is copied freely, so there is no "
+                f"single object to release; use a regular class for a "
+                f"type that needs cleanup",
+                record.del_method.loc or record.loc
+            )
+
+    def _check_element_members(self, record: TpyRecord,
+                               record_info: 'RecordInfo',
+                               members: NativeMembers | str | None) -> None:
+        """@native(elements=True): not a view, and the stub declares its
+        element storage."""
+        if record_info.is_borrowing_view:
+            raise SemanticError(
+                f"Class '{record.name}': @native(elements=True) cannot "
+                f"be combined with borrowing_view=True: a view owns no "
+                f"elements, it borrows its source's",
+                record.loc
+            )
+        if not isinstance(members, NativeMembers):
+            raise SemanticError(
+                f"Class '{record.name}': @native(elements=True) "
+                f"{members or _NO_ELEMENT_MEMBER}",
+                record.loc
+            )
+
+    def _check_protocol_conformance(self, record: TpyRecord,
+                                    record_info: 'RecordInfo',
+                                    protocol: NominalType) -> None:
+        """A protocol the class declares it implements: every requirement
+        holds."""
+        protocol_info = protocol_info_of(protocol)
+        if protocol_info is None:
+            raise SemanticError(
+                f"Protocol '{protocol.name}' not defined for implementation in '{record.name}'",
+                record.loc
+            )
+
+        # Check if record implements all protocol methods.
+        # For @builtin_type classes, use the concrete type (e.g. FLOAT32)
+        # so Self-substitution in protocol signatures matches method param types.
+        record_type: TpyType = NominalType(
+            record.name, _module_qname=record_info.qualified_name()
+        )
+        if record_info.builtin_type_key:
+            record_type = builtin_modules.get_builtin_type_obj(record_info.builtin_type_key) or record_type
+        if not self.protocols.type_conforms_to_protocol(record_type, protocol):
+            # Generate helpful error message describing each conformance issue
+            issues = self.protocols.get_protocol_conformance_issues(record_type, protocol)
+            if issues:
+                detail = "; ".join(issues)
+                raise SemanticError(
+                    f"Class '{record.name}' does not conform to protocol "
+                    f"'{protocol}': {detail}",
+                    record.loc
+                )
+            # Fallback when the detailed scan didn't surface a reason
+            # (e.g. marker-protocol / extends gaps checked elsewhere).
+            raise SemanticError(
+                f"Class '{record.name}' declares implementation of protocol '{protocol}' "
+                f"but does not satisfy the protocol requirements",
+                record.loc
+            )
+
+    def _check_marker(self, record: TpyRecord, record_info: 'RecordInfo',
+                      marker: str) -> None:
+        """A `Send` / `Sync` marker base, once the traits are solved: an
+        override on the same trait refuses before the published answer
+        (which folds the override in) is consulted."""
+        if marker == qnames.SEND:
+            self._check_marker_claim(
+                record, record_info, "Send",
+                record_info.send_override is None and record_info.is_send,
+                record_info.send_override, record_info.send_override_when,
+                lambda t: t.is_send() or contains_type_param(t))
+        else:
+            self._check_marker_claim(
+                record, record_info, "Sync",
+                record_info.sync_override is None and record_info.is_sync,
+                record_info.sync_override, record_info.sync_override_when,
+                lambda t: t.is_sync() or contains_type_param(t))
 
     def _check_marker_claim(
         self, record: TpyRecord, record_info: 'RecordInfo', trait: str,
@@ -3568,32 +3724,13 @@ class TypeRegistrar:
                 record.loc)
 
     def _check_throwable_conformance(self, record: TpyRecord, record_info: 'RecordInfo') -> None:
-        """Materialize Throwable-implementer facts on RecordInfo and apply
-        the Phase 20 sema rules. Sets `implements_throwable` /
-        `inherits_base_exception` so codegen (auto-emit) and downstream
-        sema sites read one source of truth instead of re-walking the MRO.
-        """
-        # Single pass over [self, *ancestors] collecting both qname matches.
-        implements_throwable = False
-        inherits_base_exception = False
-        for info in [record_info, *self.ctx.registry.iter_ancestor_records(record_info)]:
-            for proto in info.implemented_protocols:
-                if isinstance(proto, NominalType) and proto.qualified_name() == qnames.THROWABLE:
-                    implements_throwable = True
-                    break
-            if info is not record_info and info.qualified_name() == qnames.BASE_EXCEPTION:
-                inherits_base_exception = True
-            if implements_throwable and inherits_base_exception:
-                break
-        is_return_exception = return_exception_marker(record_info) is not None
-        record_info.is_return_exception = is_return_exception
-        record_info.inherits_base_exception = inherits_base_exception
+        """The Throwable rules over the Throwable-implementer facts
+        `classify_throwable` set."""
+        inherits_base_exception = record_info.inherits_base_exception
         self._check_no_return_exception_parent(record, record_info)
-        if is_return_exception:
+        if record_info.is_return_exception:
             self._check_return_exception_base(record, record_info)
-            implements_throwable = False
-        record_info.implements_throwable = implements_throwable
-        if not implements_throwable:
+        if not record_info.implements_throwable:
             return
         qname = record_info.qualified_name()
         # BaseException itself is the unique root direct implementer.
@@ -3607,19 +3744,13 @@ class TypeRegistrar:
                 f"`__str__` / `what()` shape.",
                 record.loc,
             )
-        # Auto-emitted clone() / __raise__() need a usable copy ctor.
+        # A raised exception is copied (rethrow, `except E as e`); the check
+        # reads the solved nocopy of the records it holds.
         record_type = NominalType(
             record.name, (), False, qname, False,
         )
-        if self.ctx.is_type_non_copyable(record_type):
-            raise SemanticError(
-                f"Exception class '{record.name}' is not copy-constructible; "
-                f"classes implementing Throwable must be copy-constructible "
-                f"(required by auto-emitted `clone()` and `__raise__()`). "
-                f"Remove any @nocopy / __del__ on the class or its fields, or "
-                f"do not inherit from BaseException.",
-                record.loc,
-            )
+        self.ctx.after_types(
+            lambda: self._check_exception_copyable(record, record_type))
         # User overrides of the auto-emitted ABI methods would silently
         # produce a C++ redefinition; @native classes are exempt (codegen
         # skips their structs entirely, the runtime macro provides the
@@ -3635,6 +3766,18 @@ class TypeRegistrar:
                         f"Remove this method to let the auto-emit provide it.",
                         method.loc or record.loc,
                     )
+
+    def _check_exception_copyable(self, record: TpyRecord,
+                                  record_type: NominalType) -> None:
+        cause = self.ctx.non_copyable_cause(record_type)
+        if cause is None:
+            return
+        raise SemanticError(
+            f"Exception class '{record.name}' cannot be copied: "
+            f"{self.ctx.non_copyable_text(record_type, cause)}; exceptions "
+            f"must be copyable",
+            record.loc,
+        )
 
     def _check_no_return_exception_parent(self, record: TpyRecord,
                                           record_info: 'RecordInfo') -> None:
@@ -4462,8 +4605,6 @@ class TypeRegistrar:
         """Validate that all parent protocols are actual protocols.
 
         Called after all protocols are registered to allow forward references.
-        Also validates object safety for @dynamic protocols over the full inherited
-        surface (methods + fields from all ancestor protocols).
         """
         for parent in protocol.parent_protocols:
             parent_info = protocol_info_of(parent)
@@ -4483,15 +4624,16 @@ class TypeRegistrar:
                     protocol.loc
                 )
 
-        if protocol.is_dynamic:
-            self._validate_dynamic_object_safety(protocol)
-
-    def _validate_dynamic_object_safety(self, protocol: TpyProtocol) -> None:
+    def validate_dynamic_object_safety(self, protocol: TpyProtocol) -> None:
         """Validate that a @dynamic protocol is object-safe for runtime dispatch.
 
         Checks the full inherited surface (methods + fields from all ancestors),
         since codegen emits all inherited members into the C++ base class.
+        After the module's `types` seal: an inherited member is substituted
+        at the parent's type arguments.
         """
+        if not protocol.is_dynamic:
+            return
         info = self.ctx.registry.scan_by_short_name(protocol.name)
         all_methods = self.protocols.collect_protocol_methods(info)
         all_fields = self.protocols.collect_protocol_fields(info)
@@ -5219,7 +5361,6 @@ class TypeRegistrar:
             is_pure=func.is_pure,
             is_transient=func.is_transient,
             checks_signals=func.checks_signals,
-            may_interrupt=binding_may_interrupt(func),
             is_async=func.is_async,
             is_generator=func.is_generator,
             send_override=func.send_override,

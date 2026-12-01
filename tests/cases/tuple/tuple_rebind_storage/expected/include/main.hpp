@@ -375,7 +375,7 @@ struct Holder {
     // def __init__(self, b: Box) -> None:
     Holder() = default;
     explicit Holder(const Box& b);
-    // non-copyable
+    // non-copyable (field 'toks')
     Holder(const Holder&) = delete;
     Holder& operator=(const Holder&) = delete;
     Holder(Holder&&) = default;

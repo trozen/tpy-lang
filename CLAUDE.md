@@ -422,6 +422,7 @@ Features this doc references or assumes, with one-line explanations and deeper-d
 | `docs/LANGUAGE_FEATURES.md` | Comprehensive language feature documentation + type mapping | **Keep up-to-date** with any development |
 | `docs/STDLIB_ROADMAP.md` | Python stdlib coverage tracker (per-module items, status, blockers) | **Keep up-to-date** when adding/changing stdlib modules |
 | `docs/ARCHITECTURE.md` | Compiler architecture: nominal/structural types, TypeDef registry, sema layout, perf tradeoffs | Update when type-system or sema structure changes |
+| `docs/FACTS.md` | Managed compiler facts (owner, provider, seal), the model in ARCHITECTURE.md "Fact model" | Generated from the fact registry -- the `@fact` declarations on their owner classes and the `@provides` marks on their providers (`uv run python -m tpyc.facts.doc`); `tpyc/facts/test_ratchets.py` checks it |
 | `docs/PITFALLS.md` | Language and generated-code rules that keep passing review, each with a real example and a check | Add an entry when a class of defect is caught by hand a second time |
 | `CLAUDE.md` | Commands, architecture overview, agent rules | Update when adding major features |
 | `README.md` | Quick start, build flags | Update when CLI changes |

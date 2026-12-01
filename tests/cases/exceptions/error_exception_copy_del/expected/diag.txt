@@ -1,0 +1,1 @@
+main.py:6: error: Exception class 'Closing' cannot be copied: it defines __del__ and no __copy__ of its own; exceptions must be copyable

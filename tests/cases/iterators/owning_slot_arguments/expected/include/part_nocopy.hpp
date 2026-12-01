@@ -10,6 +10,8 @@
 
 namespace tpyapp::part_nocopy {
 
+struct N;
+
 // class Counted[T](Iterable[T], Protocol):
 template<typename T, typename _T0>
 concept Counted = requires(::tpy::storage_t<T>& t) {
@@ -23,7 +25,6 @@ concept Rows = requires(::tpy::storage_t<T>& t) {
     ::tpy::handover_iter<T>(t);
 };
 
-struct N;
 struct Bin;
 
 inline constexpr std::string_view __name__ = "part_nocopy";

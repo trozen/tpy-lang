@@ -1295,13 +1295,16 @@ class CodeGenerator:
             records_by_name={r.name: r for r in non_native},
         )
 
-        # Records referenced in protocol signatures
+        # Records referenced in protocol signatures, inherited members
+        # included: the concept and a @dynamic base spell those too, at the
+        # parent's type arguments (`Getter[Later].get`).
         for protocol in module.protocols:
-            for method_sig in protocol.methods:
+            info = self.analyzer.registry.scan_by_short_name(protocol.name)
+            for method_sig in self.protocols.collect_concept_methods(info):
                 self.protocols.collect_record_types_from_type(method_sig.return_type, deps.protocol_referenced_records)
                 for _, param_type in method_sig.params:
                     self.protocols.collect_record_types_from_type(param_type, deps.protocol_referenced_records)
-            for _, field_type in protocol.fields:
+            for _, field_type in self.protocols.collect_concept_fields(info):
                 self.protocols.collect_record_types_from_type(field_type, deps.protocol_referenced_records)
 
         # User-defined protocols used as bounds on protocol-referenced records

@@ -44,7 +44,7 @@ struct Container {
 
     // def __init__(self) -> None:
     Container();
-    // non-copyable
+    // non-copyable (field 'pair')
     Container(const Container&) = delete;
     Container& operator=(const Container&) = delete;
     Container(Container&&) = default;

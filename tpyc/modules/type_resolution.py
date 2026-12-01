@@ -21,6 +21,7 @@ from tpyc.typesys import (
     TpyType, CHAR, OwnType, GenExprType, ReadonlyType,
     bound_as_spelled, is_any_str_type, is_protocol_type, substitute_type_params_structural,
     unwrap_ref_type, unwrap_qualifiers, unwrap_readonly, unwrap_send_sync,
+    substitute_inner_types,
     make_iterator, protocol_param_alternatives,
 )
 from tpyc import qnames
@@ -162,8 +163,8 @@ def _resolve_type_or_param(t: "TpyType", type_params: dict[str, "TpyType"]) -> "
         resolved_pointee = _resolve_type_or_param(t.pointee, type_params)
         return PtrType(resolved_pointee, is_readonly=t.is_readonly)
 
-    # For other types, use map_inner_types for recursive substitution
-    return t.map_inner_types(lambda inner: _resolve_type_or_param(inner, type_params))
+    return substitute_inner_types(
+        t, lambda inner: _resolve_type_or_param(inner, type_params))
 
 
 def resolve_method(method: MethodDef, type_params: dict[str, "TpyType"]) -> MethodDef:

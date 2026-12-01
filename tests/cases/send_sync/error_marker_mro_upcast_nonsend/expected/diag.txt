@@ -1,0 +1,1 @@
+main.py:29: error: Type mismatch in argument 'b': expected Base[A], got Sub

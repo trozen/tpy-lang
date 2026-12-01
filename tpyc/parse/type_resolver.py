@@ -32,6 +32,7 @@ from ..typesys import (
 )
 from .. import qnames
 from ..compilation_context import get_current_compiler
+from ..facts import FactError
 from ..type_def_registry import (
     TypeDef, get_type_def, find_factory_by_simple_name, find_factory_in_module,
 )
@@ -1260,7 +1261,7 @@ class TypeResolver:
         assert type_def.type_factory is not None
         try:
             return type_def.type_factory(*parsed_args)
-        except ParseError:
+        except (ParseError, FactError):
             raise
         except Exception as e:
             raise ParseError(f"Failed to construct type {name}: {e}", loc=ref.loc) from e

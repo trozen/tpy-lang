@@ -197,7 +197,7 @@ struct Holder {
     // def __init__(self, v: int32) -> None:
     Holder() = default;
     explicit Holder(int32_t v);
-    // non-copyable
+    // non-copyable (field 'pair')
     Holder(const Holder&) = delete;
     Holder& operator=(const Holder&) = delete;
     Holder(Holder&&) = default;
@@ -266,7 +266,7 @@ struct Walker {
     // def __init__(self, v: int32) -> None:
     Walker() = default;
     explicit Walker(int32_t v);
-    // non-copyable
+    // non-copyable (field 'pair')
     Walker(const Walker&) = delete;
     Walker& operator=(const Walker&) = delete;
     Walker(Walker&&) = default;

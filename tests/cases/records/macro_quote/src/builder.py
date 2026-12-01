@@ -59,6 +59,14 @@ def builder(cls: ClassInfo) -> None:
     func.is_staticmethod = True
     cls.add_method(func)
 
+    # A method whose body annotates a local: resolved while the class
+    # registers, before the module's recursive aliases are finalized.
+    cls.add_method_from_source(f"""
+        def twice_count(self) -> int32:
+            n: int32 = {count}
+            return n + n
+    """)
+
     # One body list given to two methods: each method analyzes it at its
     # own parameter type.
     show_int = ast.quote_fun("""

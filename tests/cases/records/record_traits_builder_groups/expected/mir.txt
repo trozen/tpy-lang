@@ -1,0 +1,36 @@
+main::__tpy_init: uncovered (module initialization)
+main::need_send@30:0: uncovered (generic body)
+main::stage_early@78:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::stage_late@85:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::main@94:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::__tpy_builder_build_config_1@65:10: covered (storage: no_proof_required)
+main::__tpy_builder_build_config_2@72:13: covered (storage: no_proof_required)
+main::__tpy_builder_build_config_3@81:10: covered (storage: no_proof_required)
+main::make_late@88:10: covered (storage: no_proof_required)
+main::__tpy_builder_build_config_4@88:10: covered (storage: no_proof_required)
+main::__tpy_builder_build_config_5@99:10: covered (storage: no_proof_required)
+main::make_bare@104:11: covered (storage: no_proof_required)
+main::__tpy_builder_build_config_6@104:11: covered (storage: no_proof_required)
+main::Recipe.get@19:4: uncovered (unsupported return type)
+main::SendRecipe.get@43:4: uncovered (unsupported return type)
+main::Marked.get@49:4: uncovered (unsupported return type)
+main::Treed.get@56:4: uncovered (unsupported return type)
+main::__tpy_builder_wrap_1.take: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::__tpy_builder_wrap_2.take: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::Parcel.__init__@11:4: uncovered (generic constructor)
+main::Plain.__init__@26:4: covered (storage: no_proof_required), summary: known
+main::SendParcel.__init__@35:4: uncovered (generic constructor)
+main::__tpy_builder_wrap_1.__init__@65:10: covered (storage: no_proof_required), summary: known
+main::__tpy_builder_config_1.__init__@65:10: covered (storage: no_proof_required), summary: known
+main::__tpy_builder_part_1.__init__@72:13: covered (storage: no_proof_required), summary: known
+main::__tpy_builder_marked_1.__init__@72:13: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+main::__tpy_builder_treed_1.__init__@72:13: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+main::__tpy_builder_config_2.__init__@72:13: covered (storage: no_proof_required), summary: known
+main::EarlyRec.__init__@81:10: covered (storage: no_proof_required), summary: known
+main::__tpy_builder_config_3.__init__@81:10: covered (storage: no_proof_required), summary: known
+main::LateHolder.__init__@88:10: covered (storage: no_proof_required), summary: known
+main::__tpy_builder_config_4.__init__@88:10: covered (storage: no_proof_required), summary: known
+main::__tpy_builder_wrap_2.__init__@99:10: covered (storage: no_proof_required), summary: known
+main::__tpy_builder_config_5.__init__@99:10: covered (storage: no_proof_required), summary: known
+main::__tpy_builder_bare_1.__init__@104:11: covered (storage: no_proof_required), summary: known
+main::__tpy_builder_config_6.__init__@104:11: covered (storage: no_proof_required), summary: known

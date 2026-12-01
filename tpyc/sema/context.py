@@ -24,8 +24,10 @@ from .value_range import ValueRange
 from .elem_paths import ElemPath
 from .landings import PublishedLandings, publish as publish_landings
 from .def_reach import Reach, def_reach, reach_at
+from ..facts import FACT_CHECKS, Seal, check_trait_query, close_trait_window, open_trait_window
 
 if TYPE_CHECKING:
+    from .registration import LateGroup
     from ..parse import TpyGeneratorExpression
     from .flow_facts import FlowFacts
     from .pending_num import DeferredIntOp, PendingNumCell
@@ -40,6 +42,7 @@ if TYPE_CHECKING:
     from .protocols import ProtocolChecker
 
 from ..typesys import (
+    unwrap_send_sync,
     body_open_type_params, is_value_type_bound, LiteralValue, contains_type_kind_param,
     nests_pending_view, generic_opt_trait_type, open_type_param, NoneType, CallableType,
     global_tuple_binding_type, disambiguated_pair,
@@ -3002,6 +3005,17 @@ class HandleConsumer:
                 apply()
 
 
+# The analyzer's phases (`SemanticAnalyzer._advance_phase`), in order;
+# `SemanticContext.completed_phase` holds the last one a module completed.
+# Completing one of the last four is a fact seal (`facts.Seal`).
+PHASE_NONE = 0
+PHASE_BIND_IMPORTS = 1
+PHASE_TYPES_SEALED: int = Seal.TYPES.phase  # type: ignore[assignment]
+PHASE_REGISTER_SIGNATURES: int = Seal.SIGNATURES.phase  # type: ignore[assignment]
+PHASE_ANALYZE_BODIES: int = Seal.BODIES.phase  # type: ignore[assignment]
+PHASE_PHASE2_FIXPOINT: int = Seal.PHASE2.phase  # type: ignore[assignment]
+
+
 def _callee_label(expr: 'TpyExpr', label: str) -> str:
     """A callable value's call as a diagnostic names it: its name, or the
     call that made it (`'mk(...)'`)."""
@@ -3453,6 +3467,16 @@ class SemanticContext:
     # This module's generator and async functions, whose close fact is
     # decided once every body is analyzed (sema/frame_close.py).
     frame_close_fis: list[FunctionInfo] = field(default_factory=list)
+    # Checks that read a record trait (nocopy / Send / Sync) queued while
+    # the records they may name are not yet solved (sema/record_traits.py);
+    # None when a check runs at once.
+    after_types_checks: 'list[Callable[[], None]] | None' = None
+    # The last analyzer phase this module completed (`PHASE_*`; the
+    # analyzer's phase-counter guard advances it).
+    completed_phase: int = 0
+    # The builder expansion's records registered after the `types` seal,
+    # solved together when the group closes (`TypeRegistrar.late_group`).
+    late_group: 'LateGroup | None' = None
     # Loop binding constness, decided once the component's mutation facts
     # are final (`resolve_loop_bindings`): every loop / comprehension clause
     # binding with whether it may bind const at all, the bindings a body
@@ -4384,44 +4408,134 @@ class SemanticContext:
             kept.append(d)
         self.diagnostics[:] = kept
 
-    def nocopy_reason(self, typ: TpyType) -> str:
-        """Return a human-readable reason why a type is nocopy.
+    @property
+    def types_sealed(self) -> bool:
+        """The module's records are solved (its `types` seal): the records
+        registered afterwards (a builder expansion's) are solved as one group
+        when the expansion ends (`TypeRegistrar.late_group`). The phase is
+        completed at the solve, before the inheritance step."""
+        return self.completed_phase >= PHASE_TYPES_SEALED
 
-        For explicitly @nocopy types returns "@nocopy type 'X'".
-        For implicitly nocopy types (propagated from fields) returns a message
-        explaining which field caused it.
-        """
+    @contextmanager
+    def deferring_trait_checks(self, window: str | None = None) -> 'Iterator[None]':
+        """While records being registered are not solved yet: a check that
+        reads a trait queues (`after_types`) until `drain_after_types`, and
+        the trait window `window` (the module's by default) is open -- inside
+        it a trait query is a compiler bug (`facts.records_unsolved`,
+        `facts.check_trait_query`). The
+        window closes when the block ends, after the solve; an error leaves
+        nothing queued."""
+        window = window or self.module_name
+        self.after_types_checks = []
+        open_trait_window(window)
+        try:
+            yield
+        except BaseException:
+            self.after_types_checks = None
+            raise
+        finally:
+            close_trait_window(window)
+
+    def after_types(self, check: 'Callable[[], None]') -> None:
+        """Run `check` -- one that reads a record trait -- once the records
+        being registered are solved: at once when none is pending."""
+        # Its own reader, not `records_unsolved`: the queue stays open past
+        # the solve, through the inheritance step, and drains at its end.
+        if self.after_types_checks is None:
+            check()
+        else:
+            self.after_types_checks.append(check)
+
+    def drain_after_types(self) -> None:
+        pending, self.after_types_checks = self.after_types_checks, None
+        for check in pending or ():
+            check()
+
+    def nocopy_parts(self, typ: TpyType) -> 'Iterator[tuple[tuple, str, TpyType]]':
+        """The parts of `typ` whose nocopy makes it nocopy (`is_type_nocopy`),
+        one level deep, in the order a cause is named: a wrapper's wrapped
+        type, a tuple's elements, a recursive alias's alternatives; for a
+        record its fields, then its type arguments (none past a __copy__),
+        then its bases. Each as (key, label, part), key ("wrapped",),
+        ("inner",), ("element", i, e), ("alternative", m), ("field", name,
+        type), ("type_arg", arg) or ("base", base). A Send / Sync marker is
+        transparent (`unwrap_send_sync`), here as in every trait walk."""
+        typ = unwrap_send_sync(typ)
+        if isinstance(typ, (ReadonlyType, OwnType)):
+            yield ("wrapped",), str(typ.wrapped), typ.wrapped
+            return
+        if isinstance(typ, OptionalType):
+            yield ("inner",), str(typ.inner), typ.inner
+            return
+        if isinstance(typ, TupleType):
+            for i, e in enumerate(typ.element_types):
+                if isinstance(e, TpyType):
+                    yield ("element", i, e), f"element {i}: {e}", e
+            return
+        if isinstance(typ, RecursiveAliasInstanceType):
+            for m in (recursive_union_alternatives(typ) or ()):
+                if isinstance(m, TpyType):
+                    yield ("alternative", m), str(m), m
+            return
+        record = self.registry.get_record_for_type(typ)
+        if record is not None:
+            for f in record.fields:
+                yield ("field", f.name, f.type), f"field '{f.name}: {f.type}'", f.type
+        if (isinstance(typ, NominalType) and typ.type_args
+                and not (record is not None and record.has_copy)):
+            for a in typ.type_args:
+                if isinstance(a, TpyType):
+                    yield ("type_arg", a), f"type argument '{a}'", a
+        if record is not None:
+            for p in record.parents:
+                yield ("base", p), f"base '{p}'", p
+
+    def nocopy_first_cause(self, typ: TpyType) -> 'tuple[tuple, str, TpyType] | None':
+        """The first of `nocopy_parts` that is nocopy, or None (copyable, or
+        nocopy by its own shape: a declaration, a frame). A readonly / Own
+        wrapper is looked through: the cause is its wrapped type's."""
+        while isinstance(typ, (ReadonlyType, OwnType)):
+            typ = typ.wrapped
+        for part in self.nocopy_parts(typ):
+            if self.is_type_nocopy(part[2]):
+                return part
+        return None
+
+    def nocopy_leaf_reason(self, typ: TpyType,
+                           declared_at: 'Callable[[RecordInfo], str | None] | None' = None,
+                           ) -> str:
+        """Why `typ` is nocopy by its own shape, for a chain's leaf;
+        `declared_at(record)` names where a record is declared."""
+        if isinstance(typ, ConcreteFrameType):
+            return "a generator or coroutine object"
+        record = self.registry.get_record_for_type(typ)
+        if record is not None and record.declared_nocopy:
+            where = declared_at(record) if declared_at is not None else None
+            return "declared @nocopy" + (f" at {where}" if where else "")
+        return "non-copyable"
+
+    def nocopy_reason(self, typ: TpyType) -> str:
+        """Return a human-readable reason why a type is nocopy: its first
+        cause (`nocopy_first_cause`), or "@nocopy type 'X'" for a record
+        whose own declaration is the cause. A Send / Sync marker names
+        the type it wraps."""
+        typ = unwrap_send_sync(typ)
         inner = unwrap_readonly(typ)
         if isinstance(inner, OwnType):
             inner = inner.wrapped
-        record = self.registry.get_record_for_type(inner)
-        if record is None:
+        if self.registry.get_record_for_type(inner) is None:
             return f"non-copyable type '{typ}'"
-        # Walk fields to find the nocopy one (implicitly propagated)
-        for f in record.fields:
-            if self.is_type_nocopy(f.type):
-                return (
-                    f"non-copyable type '{typ}' (field '{f.name}' "
-                    f"has non-copyable type '{f.type}')"
-                )
-        # Check type arguments for generic instantiations
-        if isinstance(inner, NominalType) and inner.type_args:
-            if record is None or not record.has_copy:
-                for arg in inner.type_args:
-                    if isinstance(arg, TpyType) and self.is_type_nocopy(arg):
-                        return (
-                            f"non-copyable type '{typ}' (type argument "
-                            f"'{arg}' is non-copyable)"
-                        )
-        # Check parents
-        for p in record.parents:
-            parent_rec = self.registry.get_record_for_type(p)
-            if parent_rec is not None and parent_rec.is_nocopy:
-                return (
-                    f"non-copyable type '{typ}' (parent '{p}' "
-                    f"is non-copyable)"
-                )
-        # Explicitly decorated with @nocopy (or builtin nocopy)
+        first = self.nocopy_first_cause(typ)
+        key = first[0] if first is not None else None
+        if key is not None and key[0] == "field":
+            return (f"non-copyable type '{typ}' (field '{key[1]}' "
+                    f"has non-copyable type '{key[2]}')")
+        if key is not None and key[0] == "type_arg":
+            return (f"non-copyable type '{typ}' (type argument "
+                    f"'{key[1]}' is non-copyable)")
+        if key is not None and key[0] == "base":
+            return (f"non-copyable type '{typ}' (parent '{key[1]}' "
+                    f"is non-copyable)")
         return f"@nocopy type '{typ}'"
 
     def check_coro_move_unstarted(self, expr: 'TpyExpr', what: str) -> None:
@@ -4445,6 +4559,9 @@ class SemanticContext:
         type argument is nocopy. Respects __copy__ escape hatch: if the
         containing record defines __copy__, type-arg nocopy is suppressed.
         """
+        if FACT_CHECKS:
+            check_trait_query("nocopy")
+        typ = unwrap_send_sync(typ)
         if isinstance(typ, ReadonlyType):
             return self.is_type_nocopy(typ.wrapped)
         if isinstance(typ, OwnType):
@@ -4500,62 +4617,81 @@ class SemanticContext:
         Used to upgrade "copies X into field/container" warnings to errors --
         the generated C++ would otherwise hit a deleted copy ctor.
 
-        Kept separate from is_type_nocopy because the latter feeds into
-        analyzer-level `is_nocopy` propagation and user-facing "@nocopy"
+        Kept separate from is_type_nocopy because the latter is the rule
+        the record-trait provider (sema/record_traits.py) derives
+        `RecordInfo.is_nocopy` with, and feeds the user-facing "@nocopy"
         diagnostics, where the narrower "user declared intent" meaning is
         wanted. This helper is strictly about "will C++ reject the copy?".
+        The walk is `non_copyable_cause`'s.
         """
+        return self.non_copyable_cause(typ) is not None
+
+    def non_copyable_cause(self, typ: TpyType) -> tuple | None:
+        """Why `typ` cannot be copied at the C++ level (`is_type_non_copyable`),
+        or None: the first cause the walk finds, as ("frame",), ("dyn",),
+        ("element", e), ("alternative", m), ("declared",), ("nocopy",) (a
+        record nocopy through what it holds: `nocopy_first_cause` says why),
+        ("del",), ("base", p), ("type_arg", a) or ("field", name, type).
+        A wrapper (readonly, Own, Optional, a Send / Sync marker) answers
+        its inner type's cause."""
+        if FACT_CHECKS:
+            check_trait_query("copyability")
+        typ = unwrap_send_sync(typ)
         if isinstance(typ, ReadonlyType):
-            return self.is_type_non_copyable(typ.wrapped)
+            return self.non_copyable_cause(typ.wrapped)
         if isinstance(typ, OwnType):
-            return self.is_type_non_copyable(typ.wrapped)
+            return self.non_copyable_cause(typ.wrapped)
         # A generator or coroutine object is one running frame; CPython
         # refuses to copy one too (TypeError).
         if isinstance(typ, ConcreteFrameType):
-            return True
+            return ("frame",)
         if isinstance(typ, OptionalType):
-            return self.is_type_non_copyable(typ.inner)
+            return self.non_copyable_cause(typ.inner)
         if isinstance(typ, TupleType):
             for e in typ.element_types:
-                if isinstance(e, TpyType) and self.is_type_non_copyable(e):
-                    return True
-            return False
+                if isinstance(e, TpyType) and self.non_copyable_cause(e) is not None:
+                    return ("element", e)
+            return None
         # Mirrors the is_type_nocopy branch: a non-copyable alternative
         # propagates through the wrapper's std::variant. Re-entry returns
-        # False to match the value/nocopy recursion guards (the recursive
+        # None to match the value/nocopy recursion guards (the recursive
         # alternative re-enters the same instance).
         if isinstance(typ, RecursiveAliasInstanceType):
             key = (typ.qname, typ.type_args)
             if key in self._evaluating_alias_nocopy:
-                return False
+                return None
             self._evaluating_alias_nocopy.add(key)
             try:
                 for m in (recursive_union_alternatives(typ) or ()):
-                    if isinstance(m, TpyType) and self.is_type_non_copyable(m):
-                        return True
-                return False
+                    if isinstance(m, TpyType) and self.non_copyable_cause(m) is not None:
+                        return ("alternative", m)
+                return None
             finally:
                 self._evaluating_alias_nocopy.discard(key)
         # Abstract @dynamic protocol bases have pure virtuals and the
         # concrete size depends on the dynamic type, so they have no usable
         # copy/move ctor at the C++ level.
         if is_dyn_protocol(typ):
-            return True
+            return ("dyn",)
         record = self.registry.get_record_for_type(typ)
         if record is None:
-            return False
-        if record.has_copy:
-            return False
+            return None
+        # The class's own copy rule (`RecordInfo.copy_deleted`, what the
+        # emitted struct deletes); the cause names which part of it holds.
         if record.copy_deleted:
-            return True
+            if record.is_nocopy:
+                return ("declared",) if record.declared_nocopy else ("nocopy",)
+            return ("del",)
+        if record.has_copy:
+            return None
         # Re-entry guard for self-/mutually-referential records: a field or type
         # arg whose type cycles back here (e.g. a tree node `children: list[Node]`)
         # would otherwise recurse forever through the walks below. Conservative
-        # False at the recursion point matches the recursive-alias guard above and
+        # None at the recursion point matches the recursive-alias guard above and
         # is_value_type's -- a cycle alone never deletes copy; the answer is
         # decided by the non-cyclic fields/parents the first entry still walks.
         if typ in self._evaluating_record_noncopyable:
-            return False
+            return None
         self._evaluating_record_noncopyable.add(typ)
         try:
             # Inheritance: recurse into each direct parent so each parent's own
@@ -4565,18 +4701,49 @@ class SemanticContext:
             # correctly short-circuits the parent's recursion, matching the old
             # `break`-on-has_copy behavior.
             for p in record.parents:
-                if self.is_type_non_copyable(p):
-                    return True
+                if self.non_copyable_cause(p) is not None:
+                    return ("base", p)
             if isinstance(typ, NominalType) and typ.type_args:
                 for arg in typ.type_args:
-                    if isinstance(arg, TpyType) and self.is_type_non_copyable(arg):
-                        return True
+                    if isinstance(arg, TpyType) and self.non_copyable_cause(arg) is not None:
+                        return ("type_arg", arg)
             for f in record.fields:
-                if self.is_type_non_copyable(f.type):
-                    return True
-            return False
+                if self.non_copyable_cause(f.type) is not None:
+                    return ("field", f.name, f.type)
+            return None
         finally:
             self._evaluating_record_noncopyable.discard(typ)
+
+    def non_copyable_text(self, typ: TpyType, cause: tuple) -> str:
+        """`non_copyable_cause(typ)`'s answer `cause` as a clause: "it is
+        declared @nocopy", "field 'b' holds non-copyable 'B'", ..."""
+        kind = cause[0]
+        if kind == "nocopy":
+            # The nocopy walk's first cause, in this clause's phrasing.
+            found = self.nocopy_first_cause(typ)
+            first = found[0] if found is not None else None
+            if first is not None and first[0] in ("base", "field", "type_arg"):
+                cause = first
+            kind = cause[0]
+        if kind == "declared":
+            return "it is declared @nocopy"
+        if kind == "del":
+            return "it defines __del__ and no __copy__ of its own"
+        if kind == "base":
+            return f"base '{cause[1]}' is non-copyable"
+        if kind == "type_arg":
+            return f"type argument '{cause[1]}' is non-copyable"
+        if kind == "field":
+            return f"field '{cause[1]}' holds non-copyable '{cause[2]}'"
+        if kind == "element":
+            return f"element type '{cause[1]}' is non-copyable"
+        if kind == "alternative":
+            return f"alternative '{cause[1]}' is non-copyable"
+        if kind == "frame":
+            return "it is a generator or coroutine object"
+        if kind == "dyn":
+            return "it is a @dynamic protocol"
+        return f"'{typ}' is non-copyable"
 
     def local_decl_type(self, name: str) -> TpyType | None:
         """The local's DECLARED slot type -- what the slot may hold, which a

@@ -1,0 +1,1 @@
+main.py:11: error: Exception class 'Guarded' cannot be copied: base 'Guard' is non-copyable; exceptions must be copyable

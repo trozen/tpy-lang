@@ -1,0 +1,1 @@
+main.py:49: warning: upcast narrows 'Sub' to 'Mid' -- only 'Mid' fields and methods will be accessible; keep the concrete type or make 'Mid' a @dynamic protocol

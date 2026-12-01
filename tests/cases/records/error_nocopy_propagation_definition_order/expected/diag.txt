@@ -1,0 +1,1 @@
+main.py:25: error: Cannot copy non-copyable type 'Holder' (field 'm' has non-copyable type 'Mid'). Non-copyable values can only be moved (pass directly at last use).

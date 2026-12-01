@@ -7,6 +7,7 @@
 
 namespace tpyapp::main {
 
+template<typename T> struct Tree;
 struct Point;
 struct Person;
 
@@ -28,6 +29,30 @@ void test_static();
 void test_quote_expr();
 // def test_shared_body() -> None:
 void test_shared_body();
+
+template<typename T>
+struct Tree {
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    variant_type value;
+
+    Tree() requires std::default_initializable<variant_type> = default;
+    template<typename _TpyAliasCtorArg>
+        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
+    Tree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+
+    bool operator==(const Tree&) const requires std::equality_comparable<variant_type> = default;
+
+    std::string __str__() const {
+        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+    std::string __repr__() const {
+        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const Tree& v) {
+        return os << v.__str__();
+    }
+};
 
 // @builder
 // class Point:
@@ -57,6 +82,9 @@ struct Point {
 
     // # Test quote/add_method_from_source macro APIs.
     static int32_t field_count();
+
+    // # Test quote/add_method_from_source macro APIs.
+    int32_t twice_count() const;
 
     // # Test quote/add_method_from_source macro APIs.
     std::string show_int(int32_t v) const;
@@ -103,6 +131,9 @@ struct Person {
 
     // # Test quote/add_method_from_source macro APIs.
     static int32_t field_count();
+
+    // # Test quote/add_method_from_source macro APIs.
+    int32_t twice_count() const;
 
     // # Test quote/add_method_from_source macro APIs.
     std::string show_int(int32_t v) const;
@@ -165,6 +196,14 @@ inline int32_t Point::field_count() {
 
 // # Test quote/add_method_from_source macro APIs.
 // from tpy import int32
+// from builder import builder
+inline int32_t Point::twice_count() const {
+    int32_t n = 2;
+    return (::tpy::add_check<int32_t>(n, n));
+}
+
+// # Test quote/add_method_from_source macro APIs.
+// from tpy import int32
 inline std::string Point::show_int(int32_t v) const {
     return std::string(::tpy::__str__(v));
 }
@@ -214,6 +253,14 @@ inline std::string Person::default_first() const {
 // from tpy import int32
 inline int32_t Person::field_count() {
     return 2;
+}
+
+// # Test quote/add_method_from_source macro APIs.
+// from tpy import int32
+// from builder import builder
+inline int32_t Person::twice_count() const {
+    int32_t n = 2;
+    return (::tpy::add_check<int32_t>(n, n));
 }
 
 // # Test quote/add_method_from_source macro APIs.
