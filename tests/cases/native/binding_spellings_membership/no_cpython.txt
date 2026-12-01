@@ -1,0 +1,1 @@
+Binds hand-written C++ classes (@native Bag, Sink and their siblings): CPython has no implementation of them.

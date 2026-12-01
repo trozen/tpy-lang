@@ -12,6 +12,7 @@ from part_frames import main as frames_main
 from part_mem import main as mem_main
 from part_generic import main as generic_main
 from part_lend_reach import main as reach_main
+from part_spellings import main as spellings_main
 
 
 @native
@@ -74,6 +75,7 @@ def main() -> None:
     mem_main()
     generic_main()
     reach_main()
+    spellings_main()
 
 
 main()

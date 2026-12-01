@@ -745,8 +745,8 @@ class Slot:
     # Who materializes a parameter's copy (`ParamContract.materializes`):
     # CALLER -- an owned parameter whose copy of an existing object is the
     # caller's (a `T&&` binds no lvalue; the copy is held before the call so
-    # it runs before sibling arguments); CALLEE -- a runtime overload taking
-    # `const T&` copies an lvalue itself (a native type's insert); DEDUCED --
+    # it runs before sibling arguments); CALLEE -- a binding's value-type
+    # payload, which its C++ takes by value and binds itself; DEDUCED --
     # a protocol parameter whose type C++ deduces from the argument, handed a
     # prvalue where its concrete twin holds a value.
     materializer: 'Materializer | None' = None

@@ -1,0 +1,1 @@
+Binds hand-written C++ classes (@native Shape, Vec2, Mutator, Sink, P, Acc): CPython has no implementation of them.

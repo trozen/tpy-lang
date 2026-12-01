@@ -20,14 +20,14 @@ namespace tpyapp::main {
 //     print(hash(42) == hash(42))
 //     print("ok")
 void main() {
-    uint64_t h1 = ::tpy::__hash__("hello");
+    uint64_t h1 = ::tpy::__hash__(std::string_view("hello"));
     uint64_t h2 = ::tpy::__hash__(42);
     uint64_t h3 = ::tpy::__hash__(42);
     uint64_t h4 = ::tpy::__hash__(3.14);
     uint64_t h5 = ::tpy::__hash__(true);
     char c = 'a';
     uint64_t h6 = ::tpy::__hash__(c);
-    std::cout << ::tpy::print_bool((::tpy::__hash__("hello") == ::tpy::__hash__("hello"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool((::tpy::__hash__(std::string_view("hello")) == ::tpy::__hash__(std::string_view("hello")))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool((::tpy::__hash__(10) == ::tpy::__hash__(10))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool((::tpy::__hash__(42) == ::tpy::__hash__(42))) << "\n" << ::tpy::check_signals;
     std::cout << "ok" << "\n" << ::tpy::check_signals;

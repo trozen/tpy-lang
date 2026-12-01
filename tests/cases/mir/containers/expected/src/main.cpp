@@ -672,7 +672,7 @@ std::vector<int32_t> comp(const std::vector<int32_t>& xs) {
 // # free function: kept refusal -- extend takes an Iterable protocol parameter
 // def extend_it(xs: list[int32], ys: list[int32]) -> None:  # tpyc: mir(uncovered /^stub declares no contract$/)
 //     xs.extend(ys)
-void extend_it(std::vector<int32_t>& xs, std::vector<int32_t>& ys) {
+void extend_it(std::vector<int32_t>& xs, const std::vector<int32_t>& ys) {
     ::tpy::list_extend(xs, ys);
 }
 

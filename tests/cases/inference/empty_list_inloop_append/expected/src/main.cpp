@@ -98,7 +98,8 @@ std::vector<Counter> collect_refs(const std::vector<Counter>& src) {
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         auto&& c = *__beg_0;
-        out.push_back(c);
+        Counter __tmp_1 = c;
+        out.push_back(std::move(__tmp_1));
     }
     return out;
 }

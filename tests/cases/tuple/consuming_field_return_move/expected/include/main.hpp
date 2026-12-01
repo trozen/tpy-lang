@@ -787,7 +787,7 @@ inline H::H()
     : a(P(1)),
       b(P(2)),
       n(::tpy::BigInt::from_str("100000000000000000000")),
-      c(::tpy::char_from_str("z")) {}
+      c(::tpy::char_from_str(std::string_view("z"))) {}
 
 // def count(self) -> int32:
 //     return len(self.a.xs)
@@ -1134,7 +1134,7 @@ inline int32_t H::module_var_in_return() && {
 //     return take_mut((self.a, self.b)) * 10 + (1 if f else 0) + (1 if c == "x" else 0) + (1 if k == Color.RED else 0)  # tpyc: ok
 inline int32_t H::scalar_kinds_ok() && {
     bool f = true;
-    char c = ::tpy::char_from_str("x");
+    char c = ::tpy::char_from_str(std::string_view("x"));
     Color k = Color::RED;
     return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>((::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(::tpyapp::main::take_mut(std::tuple<P, P>{std::move(this->a), std::move(this->b)}), 10)), 1)), (((c == 'x')) ? (1) : (0)))), (((k == Color::RED)) ? (1) : (0))));
 }

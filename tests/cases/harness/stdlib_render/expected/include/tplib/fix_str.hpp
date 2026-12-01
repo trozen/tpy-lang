@@ -189,8 +189,7 @@ inline FixStr<N> FixStr<N>::__copy__() const {
 //     self._size += 1
 template<std::size_t N>
 inline void FixStr<N>::append(char c) {
-    char __tmp_1 = c;
-    this->_storage.init(::tpy::int_cast_check<uint32_t>(this->_size), std::move(__tmp_1));
+    this->_storage.init(::tpy::int_cast_check<uint32_t>(this->_size), c);
     this->_size = ::tpy::add_check<int32_t>(this->_size, 1);
 }
 
@@ -223,8 +222,7 @@ inline char FixStr<N>::__getitem__(int32_t index) const {
 template<std::size_t N>
 inline void FixStr<N>::__setitem__(int32_t index, char value) {
     this->_storage.drop(::tpy::int_cast_check<uint32_t>(index));
-    char __tmp_1 = value;
-    this->_storage.init(::tpy::int_cast_check<uint32_t>(index), std::move(__tmp_1));
+    this->_storage.init(::tpy::int_cast_check<uint32_t>(index), value);
 }
 
 // def __str__(self) -> StrView:

@@ -20,7 +20,7 @@ void test_construction() {
     float b = static_cast<float>(0.0);
     float c = static_cast<float>(42);
     float d = static_cast<float>(true);
-    float e = ::tpy::float32_from_str("2.5");
+    float e = ::tpy::float32_from_str(std::string_view("2.5"));
     std::cout << ::tpy::print_float(static_cast<double>(a)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float(static_cast<double>(b)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float(static_cast<double>(c)) << "\n" << ::tpy::check_signals;

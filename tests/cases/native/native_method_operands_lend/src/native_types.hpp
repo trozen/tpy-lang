@@ -97,3 +97,17 @@ template <class B>
 std::tuple<B*, int32_t> pair_with(B& b, std::string_view s) {
     return {&b, static_cast<int32_t>(s.size())};
 }
+
+// The undecorated and bare-@native spellings of `part_spellings`: `pick`
+// hands back its argument, `get` the receiver's own node, `+` a fresh one.
+struct Spell {
+    Node own{3};
+    Node& pick(Node& o) { return o; }
+    Node& pick(Node&& o) { return static_cast<Node&>(o); }
+    Node& pick_bare(Node& o) { return o; }
+    Node& pick_bare(Node&& o) { return static_cast<Node&>(o); }
+    Node& get() { return own; }
+    Node& get_bare() { return own; }
+    Node operator+(const Node& o) const { return Node{own.v + o.v}; }
+    Node operator-(const Node& o) const { return Node{own.v - o.v}; }
+};

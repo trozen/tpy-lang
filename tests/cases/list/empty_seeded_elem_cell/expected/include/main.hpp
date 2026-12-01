@@ -82,7 +82,7 @@ void alias_seed_through_first();
 // def loop_pos() -> None:
 void loop_pos();
 // def extend_pos(typed: list[int64]) -> None:
-void extend_pos(std::vector<int64_t>& typed);
+void extend_pos(const std::vector<int64_t>& typed);
 // def rebind_pos() -> None:
 void rebind_pos();
 // def ctor_pos() -> None:

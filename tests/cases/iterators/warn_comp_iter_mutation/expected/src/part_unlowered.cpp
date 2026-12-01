@@ -144,7 +144,7 @@ int32_t in_try(std::vector<int32_t>& xs, bool big) {
 //         # inside a with body
 //         return len([v for v in xs if big and grow(xs)])  # tpyc: warning(/Passing borrowed container 'xs' to non-readonly parameter/)
 int32_t in_with(std::vector<int32_t>& xs, bool big) {
-    auto __ctx_1 = ::tpy::builtin_open_mode("in_with.txt", "w");
+    auto __ctx_1 = ::tpy::builtin_open_mode(std::string_view("in_with.txt"), std::string_view("w"));
     auto& fh = __ctx_1.__enter__();
     bool __fin_ran_1 = false;
     try {

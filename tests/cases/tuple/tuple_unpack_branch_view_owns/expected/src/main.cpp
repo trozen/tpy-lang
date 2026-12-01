@@ -28,7 +28,7 @@ std::tuple<std::string, std::string> make(std::string_view tag) {
 //     print(a)
 //     print(b)
 void main() {
-    bool flag = (::tpy::__len__("ab") > 1);
+    bool flag = (::tpy::__len__(std::string_view("ab")) > 1);
     std::string a;
     std::string b;
     if (flag) {

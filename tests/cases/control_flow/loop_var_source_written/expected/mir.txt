@@ -17,7 +17,7 @@ main::via_nested_def@110:0: uncovered (unsupported statement), summary: opaque (
 main::reset_global@133:0: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
 main::walk@137:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::two@143:0: covered (storage: no_proof_required), conflicts: alias_obligation, summary: known
-main::alias_target@149:0: covered (storage: no_proof_required), summary: known
+main::alias_target@149:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
 main::nested_grid@159:0: covered (storage: no_proof_required), summary: known
 main::keep_owned_target@167:0: covered (storage: no_proof_required), summary: known
 main::keep_read_only@174:0: covered (storage: no_proof_required), summary: known

@@ -2028,13 +2028,43 @@ def substitute_type_params_simple(
     so the two emit paths cannot drift. Unlike the structural variant above
     it does not special-case Array's raw-int `type_args` slot. The result
     is settled (`settled_substitution`)."""
-    return settled_substitution(typ, _substitute_simple(typ, subst))
+    return settled_substitution(typ, _substitute(typ, subst, None))
 
 
-def _substitute_simple(typ: TpyType, subst: dict[str, TpyType]) -> TpyType:
+def substitute_types_unsettled(typ: TpyType,
+                               subst: dict[str, TpyType]) -> TpyType:
+    """`Self` and the TypeParamRefs of `subst` replaced at any depth (via
+    `map_inner_types`), the result not yet settled: sema's
+    `TypeOperations.substitute_types` / `substitute_self` settle it."""
+    return _substitute(typ, subst, subst.get("Self"))
+
+
+def substitute_self(typ: TpyType, actual: TpyType) -> TpyType:
+    """`Self` replaced with `actual` at any depth (`Own[Self]`,
+    `list[Self]`, `Self | None`), settled."""
+    # Structural: `Self` is substituted while the class is registered,
+    # before its records are solved, so a marker over it asks no trait.
+    return settled_substitution(
+        typ, _substitute(typ, {"Self": actual}, actual, TpyType.map_inner_types))
+
+
+def _substitute(typ: TpyType, subst: dict[str, TpyType],
+                self_type: 'TpyType | None',
+                rebuild: 'Callable[[TpyType, Callable[[TpyType], TpyType]], TpyType] | None'
+                = None) -> TpyType:
+    """The one substitution traversal: the TypeParamRefs of `subst`, and
+    `Self` where `self_type` is given, replaced at any depth. `rebuild`
+    rebuilds a type from its substituted inner types
+    (`substitute_inner_types` when not given)."""
+    # Keeps every inner readonly: a handle's referent (`Ptr[readonly[T]]`)
+    # is const storage whatever `T` is; only the caller's settled result
+    # drops a value-level one.
+    if self_type is not None and isinstance(typ, SelfType):
+        return self_type
     if isinstance(typ, TypeParamRef):
         return typ.substituted(subst[typ.name]) if typ.name in subst else typ
-    return substitute_inner_types(typ, lambda t: _substitute_simple(t, subst))
+    step = rebuild if rebuild is not None else substitute_inner_types
+    return step(typ, lambda t: _substitute(t, subst, self_type, rebuild))
 
 
 def _function_arg_const_qualified(typ: TpyType, pos: ArgPos) -> bool:
@@ -9580,6 +9610,33 @@ def protocol_param_infos(params: 'list[tuple[str, TpyType]]',
             for i, (n, t) in enumerate(params)]
 
 
+@dataclass(frozen=True, eq=False)
+class CallArgWrites:
+    """What one committed call may write through each callee slot, decided
+    once where the call is committed (`call_arg_writes`) so that its call
+    edges and the argument contract (`call_param_written`) cannot
+    disagree; `record_answers` says when it, rather than the callee's
+    mutation facts, answers (`slot_written`).
+
+    `by_signature` / `declared`: the signature is the callee's whole
+    contract (a binding, a builtin sema handles itself, a bodyless
+    `@readonly` / `@pure` declaration). `lent` / `itself`: slots whose
+    parameter type, at the call's instantiation, writes the storage a lent
+    argument reaches / the argument itself. `sealed`: slots whose parameter
+    type no callee can write through -- at a protocol type, only a
+    binding's, which no body answers. `twin_members`: per structural-
+    protocol slot not spelled `readonly[...]`, the argument's own members
+    a call through the protocol may run and that may write it, None when
+    one does not resolve."""
+    by_signature: bool = False
+    declared: bool = False
+    lent: frozenset[int] = frozenset()
+    itself: frozenset[int] = frozenset()
+    sealed: frozenset[int] = frozenset()
+    twin_members: 'Mapping[int, tuple[FunctionInfo, ...] | None]' = field(
+        default_factory=dict)
+
+
 @dataclass
 class MutationCallEdge:
     """Records parameter flow through a function call (for mutation propagation)."""
@@ -9595,6 +9652,10 @@ class MutationCallEdge:
     # combinator, a borrow-returning call): only the callee's element
     # mutation of such a param reaches the caller's storage.
     lent: frozenset[int] = frozenset()
+    # What the call writes through each callee slot, decided once at the
+    # committed call (`CallArgWrites`); None for an edge no argument call
+    # stands behind (a receiver credit), whose param slots are written.
+    writes: 'CallArgWrites | None' = None
     # Callee slots (-1: the receiver) whose caller param is reached through
     # an ELEMENT step -- the argument is a loop binding over the param, or
     # borrows one -- so what the callee writes through the slot is a write
@@ -9605,13 +9666,6 @@ class MutationCallEdge:
     # each is written when the callee writes through the slot. Parallel to
     # `param_map`, whose readers know nothing of bindings.
     bindings: dict[int, tuple[object, ...]] = field(default_factory=dict)
-    # Per structural-protocol callee slot: the members of the argument's
-    # twin type the protocol's members resolve to -- every one a call
-    # through the protocol may run on it -- or None when one does not
-    # resolve. A slot the callee writes only through its protocol is
-    # written by the call iff one of them needs a mutable receiver.
-    twin_members: dict[int, 'tuple[FunctionInfo, ...] | None'] = field(
-        default_factory=dict)
     # Callee protocol slots the argument fills with a caller parameter
     # whose own protocol statically conforms to the slot's: a write only
     # through the slot's protocol stays one through the caller's.
@@ -9622,19 +9676,34 @@ class MutationCallEdge:
     protocol_receiver: bool = False
 
 
-def _root_fact(name: str) -> property:
-    """A FunctionInfo mutation fact stored on the root's `_<name>` slot. A
-    view (`canonical_fi` set) is a call site's copy of its root's signature
-    and holds no facts of its own, so writing one through it is a bug."""
+_NO_CONSTRUCTION_VALUE = object()
+
+
+def _root_fact(name: str, construction: Any = _NO_CONSTRUCTION_VALUE
+               ) -> property:
+    """A FunctionInfo fact stored on the root's `_<name>` slot. A view
+    (`canonical_fi` set) is a call site's copy of its root's signature
+    and holds no facts of its own, so writing a mutation fact through it
+    is a bug.
+
+    A binding field (`linkage`, `native_name`, `native_function`, which
+    pass `construction`) says how a call binds C++; the dataclass init
+    sets it on a view too, where it is ignored, and it is never assigned
+    through one. A construction binds its `__init__`'s C++ only where it
+    binds the class's (`binds_init_cpp`); otherwise it reads
+    `construction`."""
     slot = "_" + name
+    binding_field = construction is not _NO_CONSTRUCTION_VALUE
 
     def get(self: 'FunctionInfo') -> Any:
+        if binding_field and not self.binds_init_cpp:
+            return construction
         return getattr(self.root, slot)
 
     def put(self: 'FunctionInfo', value: Any) -> None:
         assert self.canonical_fi is None, (
-            f"Internal error: mutation fact '{name}' written through a view "
-            f"of '{self.name}'")
+            f"Internal error: fact '{name}' written through a view of "
+            f"'{self.name}'")
         setattr(self, slot, value)
 
     return property(get, put)
@@ -9709,9 +9778,12 @@ class FunctionInfo:
     is_property_getter: bool = False
     is_property_setter: bool = False
     property_name: Optional[str] = None  # for setter: which property it belongs to
-    linkage: FunctionLinkage = FunctionLinkage.DEFAULT
-    native_name: Optional[str] = None
-    native_function: bool = False  # @native("func", function=True) -> generates func(self, args)
+    # How a call binds C++ (`linkage`, `native_name`, `native_function`).
+    _linkage: FunctionLinkage = FunctionLinkage.DEFAULT
+    decorated_linkage: 'FunctionLinkage | None' = None
+    _native_name: Optional[str] = None
+    # @native("func", function=True) -> generates func(self, args)
+    _native_function: bool = False
     # @native(args={"self": "writes"}): the method replaces elements in place and
     # moves none, so it invalidates no iterator or reference into the
     # receiver's structure. False on a mutating method: it may move or free
@@ -9754,6 +9826,8 @@ class FunctionInfo:
     is_constructor: bool = False  # True for synthetic record-constructor FunctionInfo
     # (return_type is the record itself, the call is an rvalue; distinguishes
     # from a regular function declared to return that type which would emit T&).
+    # A construction of an `@native` record: the call binds that C++ class.
+    constructs_native: bool = False
     # Only a unique ordinary source declaration; overloads/redefinitions stay absent.
     declaration: TpyFunction | None = field(default=None, repr=False, compare=False)
     # The source body whose analysis facts (mutated params, return borrows,
@@ -9809,7 +9883,7 @@ class FunctionInfo:
     # structural protocol (its iteration, a non-`@readonly` member call,
     # forwarding to such a parameter): a call writes the argument only where
     # the argument's own type implements a member that writes
-    # (`MutationCallEdge.twin_members`). Every other write is direct.
+    # (`CallArgWrites.twin_members`). Every other write is direct.
     _return_borrows_from: Optional[frozenset[int]] = field(default=None, compare=False)
     # Param indices whose storage the return value borrows from (8b).
     # -1 = self (methods only); 0, 1, ... = regular params.
@@ -10042,24 +10116,36 @@ class FunctionInfo:
     def root(self) -> 'FunctionInfo':
         return self.canonical_fi or self
 
+    @property
+    def binds_init_cpp(self) -> bool:
+        """Whether a call to this binds the C++ its root declares: anything
+        but a construction `R(...)` of a class TPy writes. A construction
+        calls the class -- it binds C++ iff `R` is `@native`
+        (`constructs_native`), whichever `__init__` it binds: a TPy subclass
+        inheriting a native one calls the class TPy writes; its arguments
+        still bind as that `__init__` declares (`is_binding`)."""
+        return not self.is_constructor or self.constructs_native
+
     def may_interrupt_answer(self) -> bool:
         """Whether running the function may reach a Ctrl-C check point: the
         one accessor every reader of `may_interrupt` goes through. A body's
         analysis publishes the fact (sema/may_interrupt.py); a function with
-        no body to analyze is answered from its declaration -- a bodyless
-        binding by what it declares (`checks_signals`), one with no source
-        body at all (a synthesized member, a decorator marker, a field
-        constructor) by the conservative yes. A source body read before its
-        analysis stamped it raises FactNotFinal."""
+        no body to analyze is answered from its declaration -- a def with
+        no body (`has_body`) or a bodyless binding by what it declares
+        (`checks_signals`), one with no source def at all (a synthesized
+        member, a decorator marker, a field constructor) by the
+        conservative yes. A source body read before its analysis stamped it
+        raises FactNotFinal."""
         root = self.root
         if is_published(root, FunctionInfo.may_interrupt):
             return root.may_interrupt
-        if root.body is None and not is_bodyless_binding(root):
-            return True
-        declared = root.body if root.body is not None else root
-        if is_bodyless_binding(declared):
-            return declared.checks_signals
-        return root.may_interrupt
+        if root.body is not None:
+            if not has_body(root.body):
+                return root.body.checks_signals
+            return root.may_interrupt
+        if is_bodyless_binding(root):
+            return root.checks_signals
+        return True
 
     mutated_params = _root_fact("mutated_params")
     structural_mutated_params = _root_fact("structural_mutated_params")
@@ -10072,6 +10158,9 @@ class FunctionInfo:
     direct_protocol_only_mutated_params = _root_fact(
         "direct_protocol_only_mutated_params")
     call_edges = _root_fact("call_edges")
+    linkage = _root_fact("linkage", FunctionLinkage.DEFAULT)
+    native_name = _root_fact("native_name", None)
+    native_function = _root_fact("native_function", False)
     emits_const = _root_fact("emits_const")
     pack_inferred_const = _root_fact("pack_inferred_const")
 
@@ -10136,15 +10225,14 @@ class FunctionInfo:
     @property
     def reresolved_by_cpp(self) -> bool:
         """Whether C++ picks among this variant's set again: it is one of an
-        overload set (`overloaded`) whose variants share one C++ name --
-        the operator a single user dunder's spelling names -- emitted from
-        TPy (not generic, not a @native / @cpp_template stub, whose C++ is
-        written against its own spelling). A TPy-bodied variant of a set
-        has its own name (`variant_cpp_name`)."""
+        overload set (`overloaded`) whose variants share one C++ name -- the
+        operator a single user dunder's spelling names, a binding's declared
+        name, a native class's constructor -- whoever wrote the body (not
+        generic, not a template, whose text TPy picks per variant). A
+        TPy-bodied variant of a set has its own name (`variant_cpp_name`)."""
         return (self.overloaded and self.variant_cpp_name is None
                 and not self.is_generic()
-                and (self.cpp_template is None or self.root._compiler_spelling)
-                and not self.native_function and not self.native_name)
+                and call_spelling(self).kind is not CallSpellingKind.TEMPLATE)
 
     @property
     def const_borrow_params(self) -> Optional[frozenset[int]]:
@@ -10165,14 +10253,6 @@ class FunctionInfo:
     def is_decorator_stub(self) -> bool:
         """True for @builtin_decorator stubs (no C++ code needed)."""
         return self.builtin_decorator_key is not None
-
-    @property
-    def is_native_import(self) -> bool:
-        return self.linkage in (FunctionLinkage.NATIVE, FunctionLinkage.NATIVE_C)
-
-    @property
-    def is_stub(self) -> bool:
-        return self.is_native_import
 
     @property
     def is_extern_c(self) -> bool:
@@ -10326,17 +10406,20 @@ def body_method_info(record: 'RecordInfo | None', method: 'TpyFunction'
     return _body_info(method, record.get_method_overloads(method.name))
 
 
-def param_may_be_written(fi: 'FunctionInfo', idx: int) -> bool:
+def param_may_be_written(fi: 'FunctionInfo', idx: int, *,
+                         symbol_bindings_only: bool = False) -> bool:
     """Whether a call to `fi` may write through its parameter `idx`, read
     off the callee's FINAL facts: its mutation set where its body was
     analyzed; otherwise a bodyless `@readonly` / `@pure` declaration writes
     nothing (the declaration is the whole contract), and anything else --
     a bodied callee whose facts are missing -- may. A BODIED `@readonly`
-    method's flag speaks for its receiver only, so it is not read here."""
+    method's flag speaks for its receiver only, so it is not read here.
+    `symbol_bindings_only` as for `declares_no_writes`."""
     root = fi.root
     if root.mutated_params is not None:
         return idx in root.mutated_params
-    return not declares_no_writes(fi)
+    return not declares_no_writes(
+        fi, symbol_bindings_only=symbol_bindings_only)
 
 
 def signature_only(fi: 'FunctionInfo') -> bool:
@@ -10394,7 +10477,8 @@ def param_readonly_as_declared(t: 'TpyType') -> bool:
     return False
 
 
-def declares_no_writes(fi: 'FunctionInfo') -> bool:
+def declares_no_writes(fi: 'FunctionInfo', *,
+                       symbol_bindings_only: bool = False) -> bool:
     """Whether a call to `fi` writes nothing BY DECLARATION: a callee with no
     body sema analyzes, marked `@readonly` or `@pure`, where the
     declaration is the whole contract. No analyzed body: a builtin sema
@@ -10404,10 +10488,17 @@ def declares_no_writes(fi: 'FunctionInfo') -> bool:
     its implementation's -- answers through them instead: a bodied
     callee's `emits_const` speaks for its receiver only, and so does a
     receiver-only declaration (`auto_readonly_params_resolved`), whose
-    parameters keep their own `readonly[...]`."""
+    parameters keep their own `readonly[...]`.
+
+    `symbol_bindings_only`: the declaration-only callees are
+    `is_bodyless_declaration`'s, for the readers that do not yet take the
+    call's write record (the loop-frame check, the borrowed-container and
+    argument-copy warnings: TODO.md "one write record per executed
+    call")."""
     root = fi.root
-    return ((root.special_handling or signature_only(fi)
-             or is_declaration_only(fi))
+    bodyless = (is_bodyless_declaration(fi) if symbol_bindings_only
+                else is_declaration_only(fi))
+    return ((root.special_handling or signature_only(fi) or bodyless)
             and (fi.emits_whole_const or fi.is_pure or root.is_pure)
             and root.direct_mutated_params is None)
 
@@ -10501,10 +10592,21 @@ def type_may_hold(t: TpyType, part: TpyType, registry) -> bool:
 
 def is_declaration_only(fi: 'FunctionInfo') -> bool:
     """A callee the compiler sees no body for, so nothing user-written runs
-    when it is called: a stub, a native or template binding
-    (`is_bodyless_binding`), or a method of a `native_module` (its `...`
-    methods -- the builtin exception initializers -- bind C++ without a
-    `@native` each). A callable value is not one."""
+    when it is called: a binding (`is_binding`). A callable value is not
+    one."""
+    root = fi.root
+    decl = root.declaration
+    if (decl is not None and decl.body) or root.is_callable_value:
+        return False
+    return is_binding(root)
+
+
+def is_bodyless_declaration(fi: 'FunctionInfo') -> bool:
+    """A callee with no body whose declaration speaks for it at the readers
+    keyed on `is_bodyless_binding`: such a binding, or a method of a
+    `native_module` (its `...` methods -- the builtin exception
+    initializers -- bind C++ without a `@native` each). A callable value
+    is not one."""
     root = fi.root
     decl = root.declaration
     if (decl is not None and decl.body) or root.is_callable_value:
@@ -10526,31 +10628,6 @@ def analyzes_body(func: 'TpyFunction | None') -> bool:
     return func is not None and not func.is_stub and not func.is_genexpr
 
 
-def is_bodyless_binding(fn) -> bool:
-    """A callable with NO body or MIL emit at all, so nothing is lowered
-    for it -- a `FunctionInfo` or the `TpyFunction` it was registered from.
-
-    A call-site dispatch to a runtime symbol / template -- method-style
-    `@native("push_back")` (native_name), `@cpp_template(...)`, free
-    `@native(function=True)` (native_function) -- or any `...` stub (is_stub
-    covers declaration-only stubs like `cast`, native-class method stubs, and
-    bare-`@native` methods whose native_name stays None). Covers the whole
-    builtin-type method/ctor surface (str / int / list / dict / ...); a BODIED
-    method on a builtin receiver still counts (a real deferred surface).
-
-    Such a binding has no body sema could have analyzed, so no per-parameter
-    mutation fact exists for it either: what it declares (`@readonly`) and
-    what its signature says are all there is.
-
-    A user operator dunder is no binding: its `cpp_template` is the
-    compiler's spelling of its call (`_compiler_spelling`), not a missing
-    body.
-    """
-    if isinstance(fn, FunctionInfo) and fn.root._compiler_spelling:
-        return False
-    return binds_runtime_symbol(fn) or (fn.is_stub and not fn.is_export)
-
-
 def emits_cpp_defaults(fn: 'TpyFunction') -> bool:
     """Whether TPy writes the C++ declaration a call to def `fn` resolves to
     with default arguments. A bodyless binding's declaration is its
@@ -10558,26 +10635,106 @@ def emits_cpp_defaults(fn: 'TpyFunction') -> bool:
     line, written without any."""
     if fn.is_export:
         return False
-    return not is_bodyless_binding(fn)
+    return has_body(fn)
+
+
+def is_binding(fn) -> bool:
+    """The program does not write this callable's C++: it binds a C or C++
+    symbol or template -- a `@native` / `@native_c` declaration or a
+    `@cpp_template` one. A `FunctionInfo` and the `TpyFunction` it was
+    registered from answer alike. Whether a body stands behind a callable
+    is `has_body`; how a call spells it is `call_spelling`. A call site's
+    view answers as its root (`_root_fact`)."""
+    if (isinstance(fn, FunctionInfo) and fn.is_constructor
+            and fn.canonical_fi is not None and fn.canonical_fi is not fn):
+        # A construction bound to a binding's `__init__` -- a native class's
+        # own, or the one a builtin's subclass inherits -- runs that type's
+        # C++ constructors, which take the arguments as they declare them.
+        return is_binding(fn.canonical_fi)
+    if fn.linkage in (FunctionLinkage.NATIVE, FunctionLinkage.NATIVE_C):
+        return True
+    if fn.is_export:
+        # An `@export(binding="C")` function's `native_name` is the C symbol
+        # it exports; its body is TPy's.
+        return False
+    if fn.native_function or fn.native_name is not None:
+        return True
+    if fn.cpp_template is None:
+        return False
+    return not (isinstance(fn, FunctionInfo) and fn.root._compiler_spelling)
 
 
 def binds_runtime_symbol(fn) -> bool:
-    """A call-site dispatch to a runtime symbol or template
-    (`is_bodyless_binding` without the plain `...` stubs): its C++ is
-    written against its own spelling, so it takes its arguments as that
-    spelling declares, not as a TPy parameter list would."""
+    """A call-site dispatch to a runtime symbol or template -- a named or
+    free-function `@native`, a `@cpp_template`, or a user operator dunder's
+    compiler spelling. The answer the narrowing reader keys on: a membership
+    test through such a `__contains__` keeps its narrowings."""
     if fn.is_export:
         # An `@export(binding="C")` function carries a `native_name` for the
         # exported C symbol but has a real body the function driver emits.
         return False
     if (isinstance(fn, FunctionInfo) and fn.is_constructor
             and fn.canonical_fi is not None and fn.canonical_fi is not fn):
-        # A construction bound to a binding's `__init__` -- a native class's
-        # own, or the one a builtin's subclass inherits -- runs that type's
-        # C++ constructors, which take the arguments as they declare them.
         return binds_runtime_symbol(fn.canonical_fi)
     return bool(fn.native_function or fn.native_name is not None
                 or fn.cpp_template is not None)
+
+
+def is_bodyless_binding(fn) -> bool:
+    """A binding whose call runs no user code by the readers' reckoning
+    (dead-arm folding, loop frames): a runtime-symbol dispatch
+    (`binds_runtime_symbol`), or a free function declared `@native` with no
+    name, or a bare `@native` method. A user operator dunder is none (its
+    `cpp_template` is the compiler's spelling of its call). Every method of a
+    `@native` class binds C++, so `linkage` cannot tell a bare `@native`
+    method from an undecorated one; `decorated_linkage` keeps what the
+    decorator said, as master's `is_stub` did. A construction `R(...)` is
+    none unless its `__init__` binds a runtime symbol: master's construction
+    kept a linkage of its own, never a stub's. Temporary: it goes with the
+    one-write-record unit (TODO.md)."""
+    if isinstance(fn, FunctionInfo) and fn.root._compiler_spelling:
+        return False
+    if isinstance(fn, FunctionInfo) and fn.is_constructor:
+        return binds_runtime_symbol(fn)
+    root = fn.root if isinstance(fn, FunctionInfo) else fn
+    linkage = (root.decorated_linkage if root.decorated_linkage is not None
+               else fn.linkage)
+    stub = linkage in (FunctionLinkage.NATIVE, FunctionLinkage.NATIVE_C)
+    return binds_runtime_symbol(fn) or (stub and not fn.is_export)
+
+
+def has_body(fn: 'TpyFunction') -> bool:
+    """Whether def `fn` has a body the compiler lowers and emits: False for
+    a binding (`is_binding`) and for every other `...` declaration -- a
+    protocol method, an overload stub, a compiler intrinsic (`cast`)."""
+    return not fn.is_stub
+
+
+class CallSpellingKind(Enum):
+    MEMBER = "member"        # `recv.name(args)` / `Cls::name(args)`
+    FREE = "free"            # `name(recv, args)` (`function=True`)
+    TEMPLATE = "template"    # the binding's own C++ template text
+    OPERATOR = "operator"    # the C++ operator of an operator dunder
+
+
+@dataclass(frozen=True)
+class CallSpelling:
+    kind: CallSpellingKind
+    # The member or free-function name, the template text; None for an
+    # OPERATOR, whose spelling is the operator table's.
+    text: str | None
+
+
+def call_spelling(fn) -> CallSpelling:
+    """How a call to `fn` is spelled in C++, whoever wrote its body. An
+    unnamed free-function binding is its own declared name."""
+    if fn.native_function:
+        return CallSpelling(CallSpellingKind.FREE, fn.native_name or fn.name)
+    if fn.cpp_template is not None:
+        if isinstance(fn, FunctionInfo) and fn.root._compiler_spelling:
+            return CallSpelling(CallSpellingKind.OPERATOR, None)
+        return CallSpelling(CallSpellingKind.TEMPLATE, fn.cpp_template)
+    return CallSpelling(CallSpellingKind.MEMBER, fn.native_name or fn.name)
 
 
 def recorded_return_borrow_sources(fi: FunctionInfo) -> frozenset[int]:

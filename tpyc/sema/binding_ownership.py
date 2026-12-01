@@ -59,7 +59,7 @@ from ..parse.nodes import (ResultForm, TpyCall, TpyDictComprehension,
                            iter_capture_bindings,
                            walk_expr_tree, written_names)
 from .. import modules as builtin_modules
-from ..typesys import (OptionalType, OwnType,
+from ..typesys import (CallSpellingKind, call_spelling, OptionalType, OwnType,
                        global_binds_by_reference,
                        ReadonlyType, TpyType, TypeParamRef,
                        param_takes_ownership,
@@ -575,8 +575,9 @@ def binds_val_or_ref(name: str, init: TpyExpr | None,
                      frame_fields: AbstractSet[str]) -> bool:
     """Whether the declaration of open non-value `T` local `name` (of type
     `vtype`) off call `init` binds the call's `val_or_ref_t<T>` result
-    itself: the callee (`callee_lend_fact`) returns its `T` from a
-    non-template body, the result is no copy, and the name holds no slot
+    itself: the callee (`callee_lend_fact`) returns its `T` as a TPy body
+    or a symbol binding does (no template expansion), the result is no
+    copy, and the name holds no slot
     of its own -- it is bound once, neither reassigned, hoisted, moved
     through nor a resumable frame's field. That binding is a reference
     whenever `T` is a reference type: the local borrows. A slot takes the
@@ -589,7 +590,8 @@ def binds_val_or_ref(name: str, init: TpyExpr | None,
         return False
     ops = callee_lend_fact(init).ops
     fi = ops.fi if ops is not None else None
-    return (fi is not None and fi.cpp_template is None
+    return (fi is not None
+            and call_spelling(fi).kind is not CallSpellingKind.TEMPLATE
             and isinstance(unwrap_ref_type(fi.return_type), TypeParamRef))
 
 

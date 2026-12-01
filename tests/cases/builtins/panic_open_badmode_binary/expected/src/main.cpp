@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     f = open_binary("tpy_test_badmode.bin", "zb")
 //     f.close()
 void main() {
-    ::tpy::BinaryFile f = ::tpy::builtin_open_binary("tpy_test_badmode.bin", "zb");
+    ::tpy::BinaryFile f = ::tpy::builtin_open_binary(std::string_view("tpy_test_badmode.bin"), std::string_view("zb"));
     f.close();
 }
 

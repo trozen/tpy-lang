@@ -46,7 +46,7 @@ void __tpy_init() {
     z = -(3.14);
     std::cout << ::tpy::print_float(::std::fabs(z)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float(::std::fabs(2.5)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_float(::std::fabs(-(0.0))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(::std::fabs(-0.0)) << "\n" << ::tpy::check_signals;
 }
 
 } // namespace tpyapp::main

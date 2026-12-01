@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def main() -> None:
 //     math.sumprod([1.0, 2.0, 3.0], [4.0, 5.0])
 void main() {
-    ::tpystd::math::sumprod(std::array<double, 3>{1.0, 2.0, 3.0}, std::array<double, 2>{4.0, 5.0});
+    ::tpystd::math::sumprod(::tpy::as_mut_lvalue(std::array<double, 3>{1.0, 2.0, 3.0}), ::tpy::as_mut_lvalue(std::array<double, 2>{4.0, 5.0}));
 }
 
 // # sumprod raises ValueError on length mismatch.

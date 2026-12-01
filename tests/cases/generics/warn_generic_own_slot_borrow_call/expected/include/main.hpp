@@ -180,7 +180,7 @@ inline GRelay<T>::GRelay() : kept(std::vector<::tpy::storage_t<T>>{}) {}
 //     self.kept.append(h.borrow())  # tpyc: warning(/copy T into owned storage/)
 template<typename T>
 inline void GRelay<T>::take(GHolder<::tpy::class_arg_t<T>>& h) {
-    this->kept.push_back(h.borrow());
+    this->kept.push_back(auto(h.borrow()));
 }
 
 // def __init__(self, v: Own[T]) -> None:
@@ -216,7 +216,7 @@ inline ::tpy::val_or_cref_t<T> GBox<T>::get() const {
 //     return GBox(self.get())  # tpyc: warning(/may copy readonly\[T\] into owned storage/)
 template<typename T>
 inline GBox<::tpy::class_arg_t<T>> GBox<T>::dup() const {
-    return GBox<::tpy::class_arg_t<T>>(::tpy::param_to_storage<T>(this->get()));
+    return GBox<::tpy::class_arg_t<T>>(auto(this->get()));
 }
 
 // # generic free function: the payload is still an open T at this slot.
@@ -224,7 +224,7 @@ inline GBox<::tpy::class_arg_t<T>> GBox<T>::dup() const {
 //     xs.append(h.borrow())  # tpyc: warning(/copy T into owned storage/)
 template<typename T>
 void collect_generic(GHolder<::tpy::class_arg_t<T>>& h, std::vector<::tpy::storage_t<T>>& xs) {
-    xs.push_back(h.borrow());
+    xs.push_back(auto(h.borrow()));
 }
 // # Own[T] return: the same borrow at the return slot, the other owning-slot
 // # form -- and the identical hedged text, since the copy contract is the

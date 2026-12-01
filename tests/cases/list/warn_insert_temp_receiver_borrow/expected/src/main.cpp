@@ -15,7 +15,8 @@ namespace tpyapp::main {
 //     print(xs[0].v, xs[1].v)
 void main() {
     std::vector<Payload> xs = std::vector<Payload>{};
-    xs.push_back(Holder().borrow());
+    Payload __tmp_1 = Holder().borrow();
+    xs.push_back(std::move(__tmp_1));
     xs.push_back(Payload(Holder().borrow()));
     std::cout << ::tpy::__getitem__(xs, 0).v << " " << ::tpy::__getitem__(xs, 1).v << "\n" << ::tpy::check_signals;
     ::tpy::__getitem__(xs, 0).v = 99;

@@ -9,9 +9,10 @@ import pytest
 
 from ..type_def_registry import ParamPassing
 from ..typesys import (
-    BOOL, BYTES, CHAR, FLOAT, FLOAT32, INT32, STR, STRING, STRVIEW, UINT8, FloatLiteralType, IntLiteralType, NominalType,
+    BOOL, BYTES, CHAR, FLOAT, FLOAT32, INT16, INT32, OptionalType, OwnType, ReadonlyType, STR, STRING, STRVIEW, UINT8, FloatLiteralType, IntLiteralType, NominalType,
     certified_primitive_op, certified_primitive_subscript,
 )
+from ..coercions import OPTIONAL_ENGAGE, PROVEN_VALUE_CAST
 from .scalar_leaves import converted_literal, leaf_constant
 from . import nodes as th
 from .testutil import _compile, _entry, _lower_fn
@@ -323,12 +324,40 @@ def test_literal_and_view_coercions_are_not_certified_conversions():
     assert not th.THIRCoerce(STR, th.THIRName(CHAR, "c"), "char_to_borrowed_str").certified_conversion
     assert th.THIRCoerce(STR, th.THIRName(CHAR, "c"), "char_to_str", wrap="f({0})").certified_conversion
     # A tag no rule declares is refused.
-    assert not th.THIRCoerce(STR, name, "literal_overload_pin").certified_conversion
+    assert not th.THIRCoerce(STR, name, "no_such_rule").certified_conversion
     # Only a read into the family's owned type is the source's own storage:
     # a view target renders a view, and `str -> String` materializes at a parameter.
     assert not th.THIRCoerce(STRVIEW, name, "str_to_strview").owned_passthrough
     assert not th.THIRCoerce(STRING, name, "str_to_string").owned_passthrough
     assert not th.THIRCoerce(STR, th.THIRName(CHAR, "c"), "char_to_borrowed_str").owned_passthrough
+
+
+def test_lowering_only_pin_rules():
+    # A pinned literal-typed value cast to its variant's numeric parameter is
+    # a conversion between inert leaves, for the pairs the rule declares.
+    cast = PROVEN_VALUE_CAST
+    assert cast.type_match(INT32, INT16) and cast.type_match(FLOAT, FLOAT32)
+    assert not cast.type_match(FLOAT, BOOL) and not cast.type_match(INT32, FLOAT32)
+    # Its licence, which the builder asks before building it: sema's literal
+    # type knows the value and the parameter holds it.
+    assert cast.check_range(IntLiteralType(value=3), INT16)
+    assert not cast.check_range(IntLiteralType(value=70000), INT16)
+    assert not cast.check_range(IntLiteralType(), INT16)
+    assert cast.check_range(FloatLiteralType(value=0.1), FLOAT32)
+    assert not cast.check_range(FloatLiteralType(), FLOAT32)
+    f = th.THIRName(FLOAT, "f")
+    assert th.THIRCoerce(FLOAT32, f, cast.name, wrap="static_cast<float>({0})").certified_conversion
+    # Engaging an Optional builds the whole Optional around its payload: not a
+    # leaf conversion, and its render type is the Optional.
+    opt = OptionalType(STR)
+    engage = th.THIRCoerce(opt, th.THIRName(STR, "s"), OPTIONAL_ENGAGE.name,
+                           wrap="std::optional<std::string>({0})")
+    assert engage.conversion_refusal == "unsupported coercion"
+    assert engage.rendered_type == opt
+    assert OPTIONAL_ENGAGE.from_type(STR) and not OPTIONAL_ENGAGE.from_type(opt)
+    # An owned or readonly Optional parameter is engaged alike.
+    assert OPTIONAL_ENGAGE.to_type(OwnType(opt)) and OPTIONAL_ENGAGE.to_type(ReadonlyType(opt))
+    assert not OPTIONAL_ENGAGE.from_type(OwnType(opt))
 
 
 def test_element_reads_of_owned_leaves_are_certified():

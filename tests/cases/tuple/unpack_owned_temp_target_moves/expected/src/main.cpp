@@ -392,7 +392,8 @@ void inv_store() {
     auto __tup_1 = ::tpyapp::main::mk();
     auto&& a = std::move(std::get<0>(__tup_1));
     int32_t n = std::get<1>(__tup_1);
-    keep.push_back(a);
+    A __tmp_1 = a;
+    keep.push_back(std::move(__tmp_1));
     std::cout << "inv_store" << " " << a.v << " " << ::tpy::__len__(keep) << " " << n << "\n" << ::tpy::check_signals;
 }
 

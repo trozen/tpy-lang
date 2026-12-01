@@ -339,7 +339,8 @@ __coro_copies copies() {
         if (__r1.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         __await_lift_0 = std::move(__r1).value();
         __sub_1 = nullptr;
-        (*got).push_back(__await_lift_0);
+        std::string __tmp_1{__await_lift_0};
+        (*got).push_back(std::move(__tmp_1));
         __state = S_JOIN_1;
         continue;
     }
@@ -354,22 +355,23 @@ __coro_copies copies() {
         }
         i = ((*__for_i_0))++;
         {
-            Src __tmp_1 = Src(i);
-            auto __src_0 = ::tpyapp::part_frame_seat_leaves::gen_str(__tmp_1);
+            Src __tmp_2 = Src(i);
+            auto __src_0 = ::tpyapp::part_frame_seat_leaves::gen_str(__tmp_2);
             auto&& __itr_0 = ::tpy::__iter__(__src_0);
             for (;;) {
                 auto __r_1 = __itr_0.__next__();
                 if (!__r_1.has_value()) break;
                 std::string v = ::tpy::unwrap_ref(*__r_1);
                 (*ts).push_back(::tpystd::asyncio::create_task<std::string>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::part_frame_seat_leaves::co_s(v))));
-                (*keep).push_back(v);
+                std::string __tmp_3{v};
+                (*keep).push_back(std::move(__tmp_3));
             }
         }
         ::tpy::list_extend((*keep), ({
             std::vector<std::string> __result;
             {
-                Src __tmp_2 = Src((::tpy::add_check<int32_t>(i, 5)));
-                auto __obj_2 = ::tpyapp::part_frame_seat_leaves::gen_str(__tmp_2);
+                Src __tmp_4 = Src((::tpy::add_check<int32_t>(i, 5)));
+                auto __obj_2 = ::tpyapp::part_frame_seat_leaves::gen_str(__tmp_4);
                 auto __beg_2 = __obj_2.begin();
                 auto __end_2 = __obj_2.end();
                 for (; __beg_2 != __end_2; ++__beg_2) {

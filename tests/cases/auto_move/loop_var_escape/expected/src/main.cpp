@@ -419,7 +419,8 @@ void moved_while_borrowed() {
     for (; __beg_0 != __end_0; ++__beg_0) {
         auto&& p = *__beg_0;
         keep = &(p.cell);
-        out.push_back(p);
+        P __tmp_1 = p;
+        out.push_back(std::move(__tmp_1));
     }
     keep->v = ::tpy::add_check<int32_t>(keep->v, 10);
     std::cout << "moved_while_borrowed:" << " " << keep->v << " " << ::tpy::__len__(out) << "\n" << ::tpy::check_signals;
@@ -445,7 +446,8 @@ void moved_while_call_borrowed() {
     for (; __beg_0 != __end_0; ++__beg_0) {
         auto&& p = *__beg_0;
         C& keep = p.get();
-        out.push_back(p);
+        P __tmp_1 = p;
+        out.push_back(std::move(__tmp_1));
         keep.v = ::tpy::add_check<int32_t>(keep.v, 10);
         std::cout << "moved_while_call_borrowed:" << " " << keep.v << " " << ::tpy::__len__(out) << "\n" << ::tpy::check_signals;
     }

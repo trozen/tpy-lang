@@ -19,7 +19,7 @@ void bump(std::vector<int32_t>& c);
 // def local_name() -> int32:
 int32_t local_name();
 // def param_name(maybe: list[int32] | None) -> int32:
-int32_t param_name(std::vector<int32_t>* maybe);
+int32_t param_name(const std::vector<int32_t>* maybe);
 // def plain(xs: list[int32]) -> int32:
 int32_t plain(const std::vector<int32_t>& xs);
 // def mutate_through(maybe: list[int32] | None) -> int32:
@@ -37,7 +37,7 @@ struct Reader {
     explicit Reader(std::string_view tag);
 
     // def sum_of(self, maybe: list[int32] | None) -> int32:
-    int32_t sum_of(std::vector<int32_t>* maybe) const;
+    int32_t sum_of(const std::vector<int32_t>* maybe) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reader";
 };
 
@@ -56,7 +56,7 @@ inline Reader::Reader(std::string_view tag) : tag(tag) {}
 //     if maybe is None:
 //         return -1
 //     return total(maybe)  # tpyc: ok
-inline int32_t Reader::sum_of(std::vector<int32_t>* maybe) const {
+inline int32_t Reader::sum_of(const std::vector<int32_t>* maybe) const {
     if ((maybe == nullptr)) {
         return -1;
     }

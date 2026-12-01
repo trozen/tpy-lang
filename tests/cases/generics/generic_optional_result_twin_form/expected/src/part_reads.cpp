@@ -110,23 +110,23 @@ void reads() {
 //     print("dict c", dc["a"].n)
 void dict_get() {
     ::tpy::ordered_map<std::string, int32_t> d = ::tpy::ordered_map<std::string, int32_t>({{"a", 1}});
-    std::optional<int32_t> x = ::tpy::dict_get(d, "a");
+    std::optional<int32_t> x = ::tpy::dict_get(d, std::string_view("a"));
     ::tpy::__setitem__(d, "a", 7);
-    std::cout << "dict i" << " " << ::tpy::print_optional_val(x) << " " << ::tpy::print_optional_val(::tpy::dict_get(d, "zz")) << "\n" << ::tpy::check_signals;
+    std::cout << "dict i" << " " << ::tpy::print_optional_val(x) << " " << ::tpy::print_optional_val(::tpy::dict_get(d, std::string_view("zz"))) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, bool> db = ::tpy::ordered_map<std::string, bool>({{"a", false}});
-    ::tpyapp::fixtures::show<bool>("dict b", ::tpy::dict_get(db, "a"));
-    ::tpyapp::fixtures::show<bool>("dict bn", ::tpy::dict_get(db, "zz"));
-    ::tpyapp::part_reads::show_c("dict cb", ::tpy::dict_get(db, "a"));
-    ::tpyapp::part_reads::show_c("dict cbn", ::tpy::dict_get(db, "zz"));
+    ::tpyapp::fixtures::show<bool>("dict b", ::tpy::dict_get(db, std::string_view("a")));
+    ::tpyapp::fixtures::show<bool>("dict bn", ::tpy::dict_get(db, std::string_view("zz")));
+    ::tpyapp::part_reads::show_c("dict cb", ::tpy::dict_get(db, std::string_view("a")));
+    ::tpyapp::part_reads::show_c("dict cbn", ::tpy::dict_get(db, std::string_view("zz")));
     ::tpy::ordered_map<std::string, std::string> ds = ::tpy::ordered_map<std::string, std::string>({{"a", "s"}});
-    std::optional<std::string> vs = ::tpy::dict_get(ds, "a");
+    std::optional<std::string> vs = ::tpy::dict_get(ds, std::string_view("a"));
     ::tpy::__setitem__(ds, "a", "t");
     std::cout << "dict s" << " " << ::tpy::print_optional_val(vs) << "\n" << ::tpy::check_signals;
-    if ((!::tpy::dict_get(ds, "q").has_value())) {
+    if ((!::tpy::dict_get(ds, std::string_view("q")).has_value())) {
         std::cout << "dict sn none" << "\n" << ::tpy::check_signals;
     }
     ::tpy::ordered_map<std::string, ::tpyapp::fixtures::C> dc = ::tpy::ordered_map<std::string, ::tpyapp::fixtures::C>({{"a", ::tpyapp::fixtures::C(1)}});
-    ::tpyapp::fixtures::C* vc = ::tpy::dict_get(dc, "a");
+    ::tpyapp::fixtures::C* vc = ::tpy::dict_get(dc, std::string_view("a"));
     if ((vc != nullptr)) {
         vc->n = 5;
     }
@@ -146,19 +146,19 @@ void dict_get() {
 //     show("truth show", d.get("b"))
 void dict_truth() {
     ::tpy::ordered_map<std::string, ::tpy::Bytes> d = ::tpy::ordered_map<std::string, ::tpy::Bytes>({{"a", ::tpy::Bytes{}}, {"b", ::tpy::bytes_literal_owned("x", 1)}});
-    if (::tpy::is_truthy(::tpy::dict_get(d, "a"))) {
+    if (::tpy::is_truthy(::tpy::dict_get(d, std::string_view("a")))) {
         std::cout << "truth a" << "\n" << ::tpy::check_signals;
     }
-    if (::tpy::is_truthy(::tpy::dict_get(d, "zz"))) {
+    if (::tpy::is_truthy(::tpy::dict_get(d, std::string_view("zz")))) {
         std::cout << "truth zz" << "\n" << ::tpy::check_signals;
     }
-    if (::tpy::is_truthy(::tpy::dict_get(d, "b"))) {
+    if (::tpy::is_truthy(::tpy::dict_get(d, std::string_view("b")))) {
         std::cout << "truth b" << "\n" << ::tpy::check_signals;
     }
-    if ((!(::tpy::is_truthy(::tpy::dict_get(d, "a"))))) {
+    if ((!(::tpy::is_truthy(::tpy::dict_get(d, std::string_view("a")))))) {
         std::cout << "truth a empty" << "\n" << ::tpy::check_signals;
     }
-    ::tpyapp::fixtures::show<::tpy::Bytes>("truth show", ::tpy::dict_get(d, "b"));
+    ::tpyapp::fixtures::show<::tpy::Bytes>("truth show", ::tpy::dict_get(d, std::string_view("b")));
 }
 
 // def param_truth(b: bytes | None) -> str:

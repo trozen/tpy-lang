@@ -18,7 +18,7 @@ from .frame import (
     THIRTryRegion, THIRWithEnter, THIRWithRegion, THIRYieldSuspension,
     stmt_slots, terminator_slots,
 )
-from .reject import is_bodyless_binding
+from ..typesys import has_body
 from .nodes import iter_children
 from .lower import iter_module_callables, iter_module_constructors
 from .nodes import (
@@ -1092,7 +1092,7 @@ def dump_codegen_thir(module_ast, analyzer, ctx,
     reasons = reasons if reasons is not None else IdentityMap()
 
     def _not_routed(kind: str, name: str, fn) -> str:
-        if is_bodyless_binding(fn):
+        if not has_body(fn):
             return f"{kind} {name}: <no body to lower>"
         why = reasons.get(fn)
         if why is not None:

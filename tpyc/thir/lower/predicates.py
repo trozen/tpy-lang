@@ -59,8 +59,9 @@ from ...modules.type_resolution import get_iterable_element_type
 from ...sema.literal_utils import (fixed_int_literal_value_from_expr,
                                    numeric_literal_type)
 from ...sema.call_lends import expr_lends_storage
-from ...typesys import (drop_own_marker, is_bodyless_binding, make_readonly, peel_binding, peel_slot,
+from ...typesys import (drop_own_marker, make_readonly, peel_binding, peel_slot,
                        pointer_repr_optional, readonly_access, repr_shape)
+from ...typesys import CallSpellingKind, call_spelling, is_binding
 from ...typesys import element_access, element_access_getitem, generic_opt_trait_type, open_type_param
 from ...typesys import NONE, pending_view_of, protocol_param_alternatives
 from ...typesys import (
@@ -177,7 +178,7 @@ from ...sema.decl_types import declared_bound_type
 from ...codegen_cpp.forms import reads_storage_form_optional
 from ...typesys import union_borrow_form
 from ...codegen_cpp import emit_prims
-from ...codegen_cpp.int_literals import target_less_int_literal_type
+from ...codegen_cpp.numeric_literals import target_less_int_literal_type
 from ...codegen_cpp.param_const import decide_param_const
 from ...codegen_cpp.types import (resolve_pending_container,
                                    resolve_tuple_pending,
@@ -3826,8 +3827,9 @@ def _user_deref_stub_method_ok(e: TpyExpr, declared: dict[str, TpyType],
     fi = e.resolved_function_info
     if fi is None:
         return False
-    if not (fi.native_name and not fi.native_function
-            and fi.cpp_template is None and not fi.type_params):
+    if not (is_binding(fi)
+            and call_spelling(fi).kind is CallSpellingKind.MEMBER
+            and not fi.type_params):
         return False
     recv = e.obj
     if not isinstance(recv, TpyName) or recv.name not in declared:
@@ -3887,9 +3889,10 @@ def _user_deref_method_call_ok(e: TpyExpr, declared: dict[str, TpyType],
         return False
     if not e.deref_depth or not _deref_member_call_ok(e):
         return False
-    fi = e.resolved_function_info
-    # A @native stub through the wrapper is `_user_deref_stub_method_ok`'s.
-    if fi.native_name or fi.linkage != FunctionLinkage.DEFAULT:
+    if is_binding(e.resolved_function_info):
+        # A binding through the wrapper is `_user_deref_stub_method_ok`'s,
+        # a user record's member binding too, until one arm takes both
+        # (BUGS.md#deref-member-binding-two-arms).
         return False
     recv = e.obj
     u = _deref_wrapper_receiver_record(recv, declared, narrowed, pointers,
@@ -5620,7 +5623,7 @@ def _genfac_like_call(a: TpyExpr, analyzer) -> bool:
         return False
     if fi.is_generator:
         return True
-    if fi.native_function or fi.cpp_template or fi.is_stub:
+    if is_binding(fi):
         return False
     rt = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(
         analyzer.get_expr_type(a))))
@@ -6988,7 +6991,9 @@ def _bound_call_of(fi, name: str,
     return THIRBoundCall(
         method_cpp=(member_cpp if member_cpp is not None
                     else _method_member_cpp(fi, name)),
-        native_function_name=fi.native_name if fi.native_function else None,
+        native_function_name=(call_spelling(fi).text
+                              if call_spelling(fi).kind is CallSpellingKind.FREE
+                              else None),
         cpp_template=fi.cpp_template)
 
 
@@ -10997,16 +11002,20 @@ def _instantiation_call_fi(e: TpyCall) -> 'FunctionInfo | None':
     return fi
 
 def base_part_receiver_type(e: TpyMethodCall) -> 'TpyType | None':
-    """The base a `super().m(args)` / `Base.m(self, args)` call runs `m` on,
-    when `m` has no TPy body (`is_bodyless_binding`): such a callee has no member
-    body to name as `this->Base::m`, so the call is an ordinary member call
-    whose receiver is the base part of `*this`. None for any other call.
-    Not a twin of the `this->Base::m` arm: a bodied base method needs the
-    qualified call to bypass a subclass's virtual override, while a bodyless
-    one is non-virtual, so `static_cast<Base&>(*this)` is the same call."""
+    """The base a `super().m(args)` / `Base.m(self, args)` call runs `m` on
+    when `m` is a binding spelled as a free function, a template or an
+    operator, or a member of a builtin type (`list.append`, whose C++ is no
+    class hierarchy a TPy override joins): no member names it as
+    `this->Base::m`, so the call passes the base part of `*this` as its
+    receiver. None for any other call: a member of a record -- bodied or
+    bound -- takes the qualified call, which bypasses a subclass's override
+    of a C++ virtual. A template that itself dispatches
+    virtually still reaches the override (the compiler cannot see it)."""
     parent = e.super_parent_type or e.unbound_self_parent_type
     fi = e.resolved_function_info
-    if parent is None or fi is None or not is_bodyless_binding(fi):
+    if (parent is None or fi is None or not is_binding(fi)
+            or (call_spelling(fi).kind is CallSpellingKind.MEMBER
+                and isinstance(parent, NominalType) and parent.is_user_record)):
         return None
     return parent
 

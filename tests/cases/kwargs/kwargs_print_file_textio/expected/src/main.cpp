@@ -18,7 +18,7 @@ namespace tpyapp::main {
 //         print(r.read(), end="")
 void main() {
     std::string_view path = "tpy_test_print_file_textio.txt";
-    ::tpy::TextFile f = ::tpy::builtin_open_mode(path, "w");
+    ::tpy::TextFile f = ::tpy::builtin_open_mode(path, std::string_view("w"));
     ::tpy::as_ostream(f) << "hello" << " " << "file" << " " << 42 << "\n" << ::tpy::check_signals;
     ::tpy::as_ostream(f) << "line 2" << "!\n" << ::tpy::check_signals;
     f.close();

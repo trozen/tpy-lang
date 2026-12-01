@@ -67,10 +67,10 @@ template<::tpystd::typing::Iterable<double> T_iterable>
 double fsum(T_iterable&& iterable);
 // def sumprod(p: Iterable[float], q: Iterable[float]) -> float:
 template<::tpystd::typing::Iterable<double> T_p, ::tpystd::typing::Iterable<double> T_q>
-double sumprod(const T_p& p, const T_q& q);
+double sumprod(T_p&& p, T_q&& q);
 // def dist(p: Iterable[float], q: Iterable[float]) -> float:
 template<::tpystd::typing::Iterable<double> T_p, ::tpystd::typing::Iterable<double> T_q>
-double dist(const T_p& p, const T_q& q);
+double dist(T_p&& p, T_q&& q);
 
 // @dispatch
 // def prod(iterable: Iterable[int32], *, start: int32 = int32(1)) -> int32:
@@ -183,7 +183,7 @@ double fsum(T_iterable&& iterable) {
 //             raise ValueError("sumprod(): input lengths differ")
 //         s = s + a * b
 template<::tpystd::typing::Iterable<double> T_p, ::tpystd::typing::Iterable<double> T_q>
-double sumprod(const T_p& p, const T_q& q) {
+double sumprod(T_p&& p, T_q&& q) {
     double s = 0.0;
     auto ip = ::tpy::__iter__(p);
     auto iq = ::tpy::__iter__(q);
@@ -264,7 +264,7 @@ double sumprod(const T_p& p, const T_q& q) {
 //             raise ValueError("dist(): input lengths differ")
 //         result = _hypot2(result, pi - qi)
 template<::tpystd::typing::Iterable<double> T_p, ::tpystd::typing::Iterable<double> T_q>
-double dist(const T_p& p, const T_q& q) {
+double dist(T_p&& p, T_q&& q) {
     auto ip = ::tpy::__iter__(p);
     auto iq = ::tpy::__iter__(q);
     double p0;

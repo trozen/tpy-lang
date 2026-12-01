@@ -140,7 +140,8 @@ void strs_nested() {
                 s += "~";
             };
             change();
-            kept.push_back(s);
+            std::string __tmp_1{s};
+            kept.push_back(std::move(__tmp_1));
         }
     }
     {
@@ -154,7 +155,8 @@ void strs_nested() {
                 s += "~";
             };
             change2();
-            kept.push_back(s);
+            std::string __tmp_2{s};
+            kept.push_back(std::move(__tmp_2));
         }
     }
     ::tpy::__setitem__(ss, 0, "z");
@@ -284,7 +286,8 @@ void byts_nested() {
                 b = (::tpy::bytes_concat(b, ::tpy::bytes_literal("~", 1)));
             };
             change();
-            kept.push_back(b);
+            ::tpy::Bytes __tmp_1 = b;
+            kept.push_back(std::move(__tmp_1));
         }
     }
     {
@@ -298,7 +301,8 @@ void byts_nested() {
                 b = (::tpy::bytes_concat(b, ::tpy::bytes_literal("~", 1)));
             };
             change2();
-            kept.push_back(b);
+            ::tpy::Bytes __tmp_2 = b;
+            kept.push_back(std::move(__tmp_2));
         }
     }
     ::tpy::__setitem__(bs, 0, ::tpy::bytes_literal_owned("z", 1));

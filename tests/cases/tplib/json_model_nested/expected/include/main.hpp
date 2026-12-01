@@ -231,7 +231,7 @@ inline std::string Address::to_json(int32_t indent) const {
 }
 
 inline void Address::save_json(std::string_view __path, int32_t indent) const {
-    auto __ctx_1 = ::tpy::builtin_open_mode(__path, "w");
+    auto __ctx_1 = ::tpy::builtin_open_mode(__path, std::string_view("w"));
     auto& __f = __ctx_1.__enter__();
     try {
         __f.write(this->to_json(indent));
@@ -249,7 +249,7 @@ inline void Address::save_json(std::string_view __path, int32_t indent) const {
 
 inline Address Address::load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_2 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_2 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_2.__enter__();
     try {
         __data = __f.read(-1);
@@ -268,7 +268,7 @@ inline Address Address::load_json(std::string_view __path) {
 
 inline std::expected<Address, ::tpystd::tplib::json::parser::JsonError> Address::try_load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_3 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_3 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_3.__enter__();
     try {
         __data = __f.read(-1);
@@ -329,7 +329,7 @@ inline std::string Profile::to_json(int32_t indent) const {
 }
 
 inline void Profile::save_json(std::string_view __path, int32_t indent) const {
-    auto __ctx_4 = ::tpy::builtin_open_mode(__path, "w");
+    auto __ctx_4 = ::tpy::builtin_open_mode(__path, std::string_view("w"));
     auto& __f = __ctx_4.__enter__();
     try {
         __f.write(this->to_json(indent));
@@ -347,7 +347,7 @@ inline void Profile::save_json(std::string_view __path, int32_t indent) const {
 
 inline Profile Profile::load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_5 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_5 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_5.__enter__();
     try {
         __data = __f.read(-1);
@@ -366,7 +366,7 @@ inline Profile Profile::load_json(std::string_view __path) {
 
 inline std::expected<Profile, ::tpystd::tplib::json::parser::JsonError> Profile::try_load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_6 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_6 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_6.__enter__();
     try {
         __data = __f.read(-1);

@@ -1,0 +1,1 @@
+main.py:8: error: @cpp_template requires the template text

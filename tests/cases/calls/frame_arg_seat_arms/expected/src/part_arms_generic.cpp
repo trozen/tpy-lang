@@ -120,7 +120,8 @@ __coro_co_generic co_generic() {
                     auto __r_2 = __itr_1.__next__();
                     if (!__r_2.has_value()) break;
                     std::string s = ::tpy::unwrap_ref(*__r_2);
-                    (*out).push_back(s);
+                    std::string __tmp_1{s};
+                    (*out).push_back(std::move(__tmp_1));
                 }
             }
         }
@@ -135,7 +136,8 @@ __coro_co_generic co_generic() {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::vector<std::string>>::pending();
         __await_lift_0 = std::move(__r0).value();
         __sub_0 = nullptr;
-        (*out).push_back(__await_lift_0);
+        std::string __tmp_2{__await_lift_0};
+        (*out).push_back(std::move(__tmp_2));
         __state = S_JOIN_0;
         continue;
     }

@@ -16,7 +16,8 @@ std::string tags(const ::tpy::ordered_set<H>& s) {
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         const auto& h = *__beg_0;
-        out.push_back(h.tag);
+        std::string __tmp_1{h.tag};
+        out.push_back(std::move(__tmp_1));
     }
     return ::tpy::str_join("", ::tpy::builtin_sorted<::tpy::storage_t<std::string>>(std::move(out)));
 }

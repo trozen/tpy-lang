@@ -25,7 +25,7 @@ namespace tpyapp::main {
 //     except EOFError:
 //         print("s4: eof EOFError")
 void main() {
-    ::tpy::String name = ::tpy::input_line("s1 name: ");
+    ::tpy::String name = ::tpy::input_line(std::string_view("s1 name: "));
     std::cout << "s1:" << " " << name << "\n" << ::tpy::check_signals;
     ::tpy::String plain = ::tpy::input_line();
     std::cout << "s2:" << " " << plain << "\n" << ::tpy::check_signals;
@@ -34,7 +34,7 @@ void main() {
     std::cout << "s3:" << " " << place << "\n" << ::tpy::check_signals;
     {
         try {
-            ::tpy::input_line("s4 more: ");
+            ::tpy::input_line(std::string_view("s4 more: "));
         } catch (const ::tpy::EOFError&) {
             std::cout << "s4: eof EOFError" << "\n" << ::tpy::check_signals;
         }

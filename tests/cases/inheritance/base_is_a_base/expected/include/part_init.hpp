@@ -393,7 +393,7 @@ inline LInit3::LInit3() : LBare() {}
 // def append(self, x: int32) -> None:
 //     super().append(x + 10)  # tpyc: ok
 inline void SupTop::append(int32_t x) {
-    static_cast<LBare&>((*this)).push_back((::tpy::add_check<int32_t>(x, 10)));
+    this->LBare::push_back((::tpy::add_check<int32_t>(x, 10)));
 }
 
 // def __init__(self, s: set[int32]) -> None:

@@ -9,7 +9,7 @@ main::main@168:0: uncovered (call needs finalized known summary), summary: opaqu
 main::<genexpr>@134:21: uncovered (container holds a borrow)
 main::Gate.__enter__@36:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
 main::Gate.__exit__@39:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-main::Runner.run@96:4: covered (storage: no_proof_required), summary: known
+main::Runner.run@96:4: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
 main::Inner.__init__@17:4: covered (storage: no_proof_required), summary: known
 main::Outer.__init__@26:4: covered (storage: no_proof_required), summary: known
 main::Gate.__init__@33:4: covered (storage: no_proof_required), summary: known

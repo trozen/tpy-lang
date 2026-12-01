@@ -170,7 +170,8 @@ inline bool Bag<T>::operator()(::tpy::param_val_or_cref_t<T> x) const {
 //     out.append(xs[0])  # tpyc: warning(/may copy T into owned storage/)
 template<typename T>
 void first(const std::vector<::tpy::storage_t<T>>& xs, std::vector<::tpy::storage_t<T>>& out) {
-    out.push_back(::tpy::__getitem__(xs, 0));
+    ::tpy::storage_t<T> __tmp_1 = ::tpy::__getitem__(xs, 0);
+    out.push_back(std::move(__tmp_1));
 }
 // def keep[T](x: T, out: list[T]) -> None:
 //     out.append(x)  # tpyc: warning(/may copy T into owned storage/)
@@ -182,7 +183,7 @@ void keep(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out)
 //     out.append(t[0])  # tpyc: warning(/may copy T into owned storage \(tuple element 0\)/)
 template<typename T>
 void head(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& t, std::vector<::tpy::storage_t<T>>& out) {
-    out.push_back(::tpy::tuple_elem_ref(std::get<0>(t)));
+    out.push_back(::tpy::param_to_storage<T>(::tpy::tuple_elem_ref(std::get<0>(t))));
 }
 
 void __tpy_init();

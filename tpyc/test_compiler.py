@@ -15,7 +15,7 @@ from .frontend_plugin import (
 )
 from .parse import TpyImport
 from .thir.lower import iter_module_callables
-from .thir.reject import is_bodyless_binding
+from .typesys import has_body
 from .typesys import (
     INT32, INT64, BIGINT, BOOL, FLOAT, STR, STRVIEW, CHAR, VOID, BYTEARRAY,
     PtrType, make_span, make_list, make_dict, make_array, OptionalType,
@@ -595,7 +595,7 @@ class TestThirRouting:
                      # Resumable bodies lower at their frame seam and key
                      # their own cache, so they are not
                      # in this map; a bodyless binding has nothing to lower.
-                     if not (is_bodyless_binding(fn) or fn.is_async
+                     if not (not has_body(fn) or fn.is_async
                              or fn.is_generator)]
             if plain:
                 expected[m.name] = plain

@@ -7,13 +7,15 @@ namespace tpyapp::main {
 // def add_b(a: A, b: B) -> None:
 //     a.bs.append(b)  # tpyc: warning(/copies B into owned storage/)
 void add_b(A& a, const B& b) {
-    a.bs.push_back(b);
+    B __tmp_1 = b;
+    a.bs.push_back(std::move(__tmp_1));
 }
 
 // def add_a(b: B, a: A) -> None:
 //     b.as_.append(a)  # tpyc: warning(/copies A into owned storage/)
 void add_a(B& b, const A& a) {
-    b.as_.push_back(a);
+    A __tmp_1 = a;
+    b.as_.push_back(std::move(__tmp_1));
 }
 
 // def main() -> None:

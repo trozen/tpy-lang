@@ -40,12 +40,12 @@ void main() {
         std::cout << p2->x << " " << p2->y << "\n" << ::tpy::check_signals;
     }
     ::tpy::ordered_map<std::string, Point> d = ::tpy::ordered_map<std::string, Point>({{"a", Point(3, 4)}});
-    Point* dp = ::tpy::dict_get(d, "a");
+    Point* dp = ::tpy::dict_get(d, std::string_view("a"));
     if ((dp != nullptr)) {
         dp->x = 30;
         dp->y = 40;
     }
-    Point* dp2 = ::tpy::dict_get(d, "a");
+    Point* dp2 = ::tpy::dict_get(d, std::string_view("a"));
     if ((dp2 != nullptr)) {
         std::cout << dp2->x << " " << dp2->y << "\n" << ::tpy::check_signals;
     }

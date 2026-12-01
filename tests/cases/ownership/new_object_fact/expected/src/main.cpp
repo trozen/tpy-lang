@@ -337,7 +337,8 @@ __gen_gen_lent gen_lent(Item& it) {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<int32_t>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        (*xs).push_back(it);
+        Item __tmp_1 = it;
+        (*xs).push_back(std::move(__tmp_1));
         __state = S_DONE;
         int32_t __tpy_async_ret = ::tpy::__len__((*xs));
         return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
@@ -983,7 +984,8 @@ void elements() {
         return (*std::get<0>(::tpyapp::main::pair(it)));
     });
     std::cout << "lent-comprehension" << " " << it.n << " " << ::tpy::__len__(ys) << "\n" << ::tpy::check_signals;
-    xs.push_back(it);
+    Item __tmp_1 = it;
+    xs.push_back(std::move(__tmp_1));
     std::cout << "cast-sink" << " " << it.n << " " << ::tpy::__len__(xs) << "\n" << ::tpy::check_signals;
     Item& c = it;
     c.n = 15;
@@ -994,8 +996,8 @@ void elements() {
     ::tpyapp::main::cast_write(it);
     std::cout << "cast-param" << " " << it.n << "\n" << ::tpy::check_signals;
     {
-        auto&& __tmp_1 = ::tpyapp::main::cast_return(it);
-        __tmp_1.n = ::tpy::add_check<int32_t>(__tmp_1.n, 1);
+        auto&& __tmp_2 = ::tpyapp::main::cast_return(it);
+        __tmp_2.n = ::tpy::add_check<int32_t>(__tmp_2.n, 1);
     }
     std::cout << "cast-return" << " " << it.n << "\n" << ::tpy::check_signals;
     {
@@ -1011,8 +1013,8 @@ void elements() {
     std::cout << "cast-yield" << " " << it.n << "\n" << ::tpy::check_signals;
     Item a = Item(3);
     Item& ca = a;
-    Item __tmp_2 = a;
-    ::tpyapp::main::keep(xs, std::move(__tmp_2));
+    Item __tmp_3 = a;
+    ::tpyapp::main::keep(xs, std::move(__tmp_3));
     ca.n = ::tpy::add_check<int32_t>(ca.n, 1);
     std::cout << "cast-alias-move" << " " << a.n << " " << ca.n << "\n" << ::tpy::check_signals;
     ::tpyapp::main::nested_ref(it);
@@ -1030,8 +1032,8 @@ void elements() {
     Item& r = (((::tpy::__len__(xs) > 0)) ? (it) : (other));
     r.n = ::tpy::add_check<int32_t>(r.n, 1);
     std::cout << "cast-select" << " " << it.n << " " << other.n << "\n" << ::tpy::check_signals;
-    Item __tmp_3 = it;
-    ::tpyapp::main::keep(xs, std::move(__tmp_3));
+    Item __tmp_4 = it;
+    ::tpyapp::main::keep(xs, std::move(__tmp_4));
     std::cout << "cast-own-arg" << " " << it.n << " " << ::tpy::__len__(xs) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, int32_t> d = ::tpy::ordered_map<std::string, int32_t>({{"k", 0}});
     ::tpyapp::main::count(::tpy::as_mut_lvalue(::tpy::Adapter<Named, Tag>{Tag()}), d);

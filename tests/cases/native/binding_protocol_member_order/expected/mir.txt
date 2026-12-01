@@ -1,0 +1,46 @@
+main::__tpy_init: uncovered (module initialization)
+main::native_ab@34:0: uncovered (no body to lower)
+main::native_ba@38:0: uncovered (no body to lower)
+main::tmpl_ab@49:0: uncovered (no body to lower)
+main::tmpl_ba@53:0: uncovered (no body to lower)
+main::body_ab@56:0: uncovered (unsupported parameter type)
+main::body_ba@60:0: uncovered (unsupported parameter type)
+main::fwd_native_ab@90:0: uncovered (unsupported parameter type)
+main::fwd_native_ba@94:0: uncovered (unsupported parameter type)
+main::fwd_method_ab@98:0: uncovered (unsupported parameter type)
+main::fwd_method_ba@103:0: uncovered (unsupported parameter type)
+main::fwd_tmpl_ab@108:0: uncovered (unsupported parameter type)
+main::fwd_tmpl_ba@112:0: uncovered (unsupported parameter type)
+main::fwd_body_ab@116:0: uncovered (unsupported parameter type)
+main::fwd_body_ba@120:0: uncovered (unsupported parameter type)
+main::main@124:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::Probe.m@44:4: uncovered (no body to lower)
+main::Probe.m_ba@45:4: uncovered (no body to lower)
+main::Leaf.again@71:4: covered (storage: no_proof_required), summary: known
+main::Arg.a@82:4: covered (storage: no_proof_required), summary: known
+main::Arg.b@86:4: covered (storage: no_proof_required), summary: known
+main::Probe.__init__@43:4: uncovered (no body to lower)
+main::Leaf.__init__@67:4: covered (storage: no_proof_required), summary: known
+main::Arg.__init__@78:4: covered (storage: no_proof_required), summary: known
+part_shapes::__tpy_init: uncovered (module initialization)
+part_shapes::cyc_ab@27:0: uncovered (no body to lower)
+part_shapes::cyc_ba@31:0: uncovered (no body to lower)
+part_shapes::fwd_cyc_ab@49:0: uncovered (unsupported parameter type)
+part_shapes::fwd_cyc_ba@53:0: uncovered (unsupported parameter type)
+part_shapes::dia_ab@87:0: uncovered (no body to lower)
+part_shapes::dia_ba@91:0: uncovered (no body to lower)
+part_shapes::fwd_dia_ab@131:0: uncovered (unsupported parameter type)
+part_shapes::fwd_dia_ba@135:0: uncovered (unsupported parameter type)
+part_shapes::iter_reader@140:0: uncovered (no body to lower)
+part_shapes::fwd_iterable@143:0: uncovered (stub declares no contract), summary: opaque (stub declares no contract)
+part_shapes::main@147:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_shapes::Cyc.a@41:4: covered (storage: no_proof_required), summary: known
+part_shapes::Cyc.b@45:4: covered (storage: no_proof_required), summary: known
+part_shapes::DLeaf.n@101:4: covered (storage: no_proof_required), summary: known
+part_shapes::Mid.x@112:4: covered (storage: no_proof_required), summary: known
+part_shapes::Top.a@123:4: covered (storage: no_proof_required), summary: known
+part_shapes::Top.b@127:4: covered (storage: no_proof_required), summary: known
+part_shapes::Cyc.__init__@37:4: covered (storage: no_proof_required), summary: known
+part_shapes::DLeaf.__init__@97:4: covered (storage: no_proof_required), summary: known
+part_shapes::Mid.__init__@108:4: covered (storage: no_proof_required), summary: known
+part_shapes::Top.__init__@119:4: covered (storage: no_proof_required), summary: known

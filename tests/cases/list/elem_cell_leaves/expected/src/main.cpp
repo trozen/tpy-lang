@@ -507,7 +507,8 @@ void extend_pos() {
 void warned_copy_pos() {
     std::vector<std::vector<int64_t>> xs = {{1, 2}};
     std::vector<int64_t> row = {3};
-    xs.push_back(row);
+    std::vector<int64_t> __tmp_1 = row;
+    xs.push_back(std::move(__tmp_1));
     std::cout << "warned_copy:" << " " << ::tpy::__len__(::tpy::__getitem__(xs, 1)) << "\n" << ::tpy::check_signals;
     row.push_back(::tpyapp::main::wide());
     std::cout << "warned_copy:" << " " << ::tpy::ListPrinter(row) << "\n" << ::tpy::check_signals;

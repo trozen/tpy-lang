@@ -28,9 +28,9 @@ __gen_gen gen(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyap
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        v = &(::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb)));
+        v = &(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb)));
         v->n = ::tpy::add_check<int32_t>(v->n, 1);
-        if (((w = &(::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb))), *w).n > 0)) {
+        if (((w = &(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb))), *w).n > 0)) {
             __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
             __state = S_RESUME_0;
             continue;
@@ -58,7 +58,7 @@ __gen_gen gen(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyap
         continue;
     }
     case S_JOIN_0: {
-        if (((u = &(::tpy::assert_lent(::tpy::dict_get_default(d, "zz", fb))), *u).n > 0)) {
+        if (((u = &(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("zz"), fb))), *u).n > 0)) {
             __sub_1.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
             __state = S_RESUME_1;
             continue;
@@ -100,7 +100,7 @@ __gen_ro_gen ro_gen(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        v = &(::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb)));
+        v = &(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb)));
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;

@@ -1203,7 +1203,7 @@ void main() {
     ::tpyapp::main::keep(xs, ::tpy::as_mut_lvalue(A(80)));
     std::cout << "container" << " " << std::get<0>(::tpy::__getitem__(xs, 0)).v << " " << std::get<1>(::tpy::__getitem__(xs, 0)).v << "\n" << ::tpy::check_signals;
     A a = A(90);
-    bool c = (::tpy::__len__("x") > 0);
+    bool c = (::tpy::__len__(std::string_view("x")) > 0);
     bool r1 = (c || ::tpyapp::main::take([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<A, int32_t>{(*std::get<0>(__t)), std::get<1>(__t)}; }(::tpyapp::main::mkb(a))));
     std::cout << "or" << " " << ::tpy::print_bool(r1) << "\n" << ::tpy::check_signals;
     bool r2 = (c && ::tpyapp::main::take([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<A, int32_t>{(*std::get<0>(__t)), std::get<1>(__t)}; }(::tpyapp::main::mkb(a))));

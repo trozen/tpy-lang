@@ -40,7 +40,7 @@ void main() {
     int64_t old = ::tpy::stdlib::os::umask(23);
     int64_t restored = ::tpy::stdlib::os::umask(old);
     std::cout << "umask" << " " << ::tpy::print_bool((old >= 0)) << " " << ::tpy::print_bool((restored == 23)) << "\n" << ::tpy::check_signals;
-    auto __ctx_1 = ::tpy::builtin_open_mode("tpy_os_sysinfo_t", "w");
+    auto __ctx_1 = ::tpy::builtin_open_mode(std::string_view("tpy_os_sysinfo_t"), std::string_view("w"));
     auto& fh = __ctx_1.__enter__();
     try {
         fh.write("x");

@@ -58,9 +58,9 @@ void main() {
     Ratio r = Ratio(2.0);
     std::cout << ::tpy::print_bool(((r) == (static_cast<double>(2)))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool((!((r) == (static_cast<double>(3))))) << "\n" << ::tpy::check_signals;
-    Initial i = Initial(::tpy::char_from_str("a"));
-    std::cout << ::tpy::print_bool(((i) == (::tpy::char_from_str("a")))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool((!((i) == (::tpy::char_from_str("b"))))) << "\n" << ::tpy::check_signals;
+    Initial i = Initial(::tpy::char_from_str(std::string_view("a")));
+    std::cout << ::tpy::print_bool(((i) == (::tpy::char_from_str(std::string_view("a"))))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool((!((i) == (::tpy::char_from_str(std::string_view("b")))))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -98,7 +98,8 @@ void __tpy_init() {
     static std::vector<Point> __global_slot_5 = std::vector<Point>();
     inner = &__global_slot_5;
     inner->push_back(Point(99, 88));
-    nested->push_back((*inner));
+    std::vector<Point> __tmp_1 = (*inner);
+    nested->push_back(std::move(__tmp_1));
     std::cout << ::tpy::__len__((*nested)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::__getitem__(::tpy::__getitem__((*nested), 0), 0).x << "\n" << ::tpy::check_signals;
     ::tpyapp::main::test_local_list();

@@ -25,7 +25,7 @@ from .typesys import (
     TupleType,
     TypeParamRef, OwnType, UnionType, GenExprType,
     OptionalType, ResultPosition, ResultRepresentation, classify_result_representation,
-    is_bodyless_binding, is_open_type_param_return, is_primitive_type, is_protocol_type,
+    has_body, is_binding, is_open_type_param_return, is_primitive_type, is_protocol_type,
     indirection_referent_readonly, declared_result_readonly, result_follows_receiver_root,
     property_getter_returns_storage_ref, returns_cpp_reference_shape,
     unwrap_optional_own, unwrap_own, unwrap_readonly, unwrap_ref_type,
@@ -652,7 +652,7 @@ def declared_result_is_value(fi: 'FunctionInfo | None') -> bool:
     fresh value the caller owns, even where its pointer representation
     would read as a borrowed `T*` from an undeclared callee. A bare open
     `T` is not decided here: the instantiation may be a reference."""
-    if (fi is None or not is_bodyless_binding(fi)
+    if (fi is None or not is_binding(fi)
             or not fi.root.borrow_declared):
         return False
     rt = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(fi.return_type)))
@@ -763,7 +763,7 @@ def result_is_fresh(analyzer: 'ValueCategoryAnalyzer',
         # an operand or an element in place (`min(a, b, key=f)`,
         # `d.setdefault`); a protocol method's call runs a conformer's
         # body, as a bodied callee.
-        if ((fi.body is None or fi.body.is_stub or is_bodyless_binding(fi))
+        if ((fi.body is None or not has_body(fi.body) or is_binding(fi))
                 and not isinstance(unwrap_readonly(fi.return_type)
                                    if fi.return_type else None, OwnType)
                 and not (recv is not None and is_protocol_type(
@@ -1825,9 +1825,7 @@ def frame_factory_callee(fi: 'FunctionInfo | None') -> bool:
         return False
     if getattr(fi, "is_generator", False):
         return True
-    if (getattr(fi, "native_function", False)
-            or getattr(fi, "cpp_template", None)
-            or getattr(fi, "is_stub", False)):
+    if is_binding(fi):
         return False
     return is_iterator_protocol(getattr(fi, "return_type", None))
 
@@ -1931,11 +1929,11 @@ def is_generic_protocol(slot: TpyType | None) -> bool:
 
 
 def protocol_binding(fi: FunctionInfo | None) -> bool:
-    """The callee is a body-less binding (`is_bodyless_binding`): its
+    """The callee is a binding (`is_binding`): its
     protocol parameter takes no fresh argument as the concrete twin's, since
     what a binding does with a handed-over rvalue is not a modelled fact.
     The one answer every `protocol_twin_slot` reader passes as `binding`."""
-    return fi is not None and is_bodyless_binding(fi)
+    return fi is not None and is_binding(fi)
 
 
 def protocol_twin_slot(slot: TpyType | None, arg: TpyExpr | None,

@@ -42,8 +42,8 @@ from .. import qnames
 from ..type_def_registry import (
     is_set, is_dict, is_array, is_span, is_list,
     is_fixed_int_type, is_big_int_type, is_char_type, is_str_category,
-    is_enum_type, protocol_info_of, protocol_mro, protocol_ancestor_at,
-    protocol_effective_methods, type_param_subst,
+    is_enum_type, protocol_info_of, protocol_ancestor_at,
+    protocol_effective_methods, protocol_effective_fields, type_param_subst,
     protocol_cache, restate_signature,
     methods_at_reference,
 )
@@ -1355,15 +1355,20 @@ class ProtocolChecker:
         one it makes: the caller stays const only when every overload is
         const, and then C++ picks the same one either way. None where one
         does not resolve: `actual` is no record (a protocol, a type
-        parameter), a builtin conforms by declaration alone, the protocol
-        requires no method."""
+        parameter), a builtin conforms by declaration alone, the protocol's
+        type arguments do not fit. A protocol of fields only answers no
+        member -- unless it or an ancestor is a marker or a C++ concept,
+        whose rule may run the type's dunders."""
         protocol_info = protocol_info_of(protocol)
-        if protocol_info is None or is_protocol_type(actual):
+        if (protocol_info is None or is_protocol_type(actual)
+                or isinstance(actual, (TypeParamRef, AnyType))):
             return None
         requirements = self._method_requirements(actual, protocol,
                                                  protocol_info)
-        if not requirements:
+        if requirements is None:
             return None
+        if not requirements:
+            return [] if self._fields_only(protocol_info) else None
         members: list[FunctionInfo] = []
         for req in requirements:
             overloads = self._member_overloads(actual, req.name)
@@ -1378,6 +1383,25 @@ class ProtocolChecker:
                     return None
                 members += [m.root for m in nexts]
         return members
+
+    @staticmethod
+    def _fields_only(protocol_info: 'ProtocolInfo') -> bool:
+        """Whether no protocol along `protocol_info`'s ancestry is a marker
+        or a C++ concept: its methods are then all the conformance runs."""
+        pending, seen = [protocol_info], set()
+        while pending:
+            info = pending.pop()
+            if info.qualified_name() in seen:
+                continue
+            seen.add(info.qualified_name())
+            if info.is_marker or info.cpp_concept is not None:
+                return False
+            for parent in info.parent_protocols:
+                parent_info = protocol_info_of(parent)
+                if parent_info is None:
+                    return False
+                pending.append(parent_info)
+        return True
 
     def _member_overloads(self, actual: TpyType,
                           method_name: str) -> list[FunctionInfo]:
@@ -1970,19 +1994,8 @@ class ProtocolChecker:
         `collect_protocol_methods`."""
         if protocol_info is None:
             return []
-        fields_by_name: dict[str, tuple[str, TpyType]] = {
-            name: (name, t) for name, t in protocol_info.fields}
-        for ancestor in protocol_mro(protocol_info):
-            ancestor_info = protocol_info_of(ancestor)
-            if ancestor_info is None:
-                continue
-            type_subst = type_param_subst(ancestor, ancestor_info)
-            for name, t in ancestor_info.fields:
-                if name not in fields_by_name:
-                    fields_by_name[name] = (
-                        name, self.type_ops.substitute_types(t, type_subst)
-                        if type_subst else t)
-        return list(fields_by_name.values())
+        return protocol_effective_fields(protocol_info,
+                                         self.type_ops.substitute_types)
 
     def get_protocol_method_signature(
         self,

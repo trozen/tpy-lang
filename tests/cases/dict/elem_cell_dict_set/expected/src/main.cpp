@@ -325,7 +325,7 @@ void worked_pos() {
     ::tpy::__setitem__(d, "b", ::tpyapp::main::wide());
     int64_t n = ::tpy::__getitem__(d, "a");
     ::tpyapp::main::take64(d);
-    std::cout << "worked:" << " " << n << " " << ::tpy::dict_get_default(d, "c", 0) << " " << ::tpy::__len__(d) << " " << ::tpy::DictPrinter(d) << "\n" << ::tpy::check_signals;
+    std::cout << "worked:" << " " << n << " " << ::tpy::dict_get_default(d, std::string_view("c"), static_cast<int64_t>(0)) << " " << ::tpy::__len__(d) << " " << ::tpy::DictPrinter(d) << "\n" << ::tpy::check_signals;
     ::tpy::dict_update(d, ::tpy::ordered_map<std::string, int64_t>({{"r", 2}}));
     std::cout << "worked:" << " " << ::tpy::DictPrinter(d) << "\n" << ::tpy::check_signals;
 }
@@ -455,7 +455,7 @@ void dict_in_list_pos() {
 //     print("optional_read:", v, d["w"])
 void optional_read_pos() {
     ::tpy::ordered_map<std::string, int64_t> d = ::tpy::ordered_map<std::string, int64_t>({{"a", 1}});
-    std::optional<int64_t> v = ::tpy::dict_get(d, "a");
+    std::optional<int64_t> v = ::tpy::dict_get(d, std::string_view("a"));
     ::tpy::__setitem__(d, "w", ::tpyapp::main::wide());
     std::cout << "optional_read:" << " " << ::tpy::print_optional_val(v) << " " << ::tpy::__getitem__(d, "w") << "\n" << ::tpy::check_signals;
 }
@@ -561,8 +561,8 @@ void sinks_pos() {
 void methods_pos() {
     ::tpy::ordered_map<std::string, int64_t> d = ::tpy::ordered_map<std::string, int64_t>({{"a", 1}});
     ::tpy::dict_setdefault(d, "b", ::tpyapp::main::wide());
-    int64_t v = ::tpy::dict_pop(d, "a");
-    std::cout << "methods:" << " " << v << " " << ::tpy::DictPrinter(d) << " " << ::tpy::dict_pop_default(d, "x", 4) << "\n" << ::tpy::check_signals;
+    int64_t v = ::tpy::dict_pop(d, std::string_view("a"));
+    std::cout << "methods:" << " " << v << " " << ::tpy::DictPrinter(d) << " " << ::tpy::dict_pop_default(d, std::string_view("x"), static_cast<int64_t>(4)) << "\n" << ::tpy::check_signals;
 }
 
 // # iteration decides from what the dict holds so far: after the widening
@@ -719,7 +719,7 @@ void setdefault_key_pos() {
 //     print("narrow_lookup:", d, len(k))
 void narrow_lookup_pos() {
     ::tpy::ordered_map<std::string, int64_t> d = ::tpy::ordered_map<std::string, int64_t>({{"a", 1}});
-    std::cout << "narrow_lookup:" << " " << ::tpy::dict_get_default(d, "c", static_cast<int64_t>(::tpyapp::main::a8())) << "\n" << ::tpy::check_signals;
+    std::cout << "narrow_lookup:" << " " << ::tpy::dict_get_default(d, std::string_view("c"), static_cast<int64_t>(::tpyapp::main::a8())) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<int64_t, int32_t> k = ::tpy::ordered_map<int64_t, int32_t>({{100, 5}});
     std::cout << "narrow_lookup:" << " " << ::tpy::print_optional_val(::tpy::dict_get(k, static_cast<int64_t>(::tpyapp::main::a8()))) << "\n" << ::tpy::check_signals;
     ::tpy::__setitem__(d, "b", ::tpyapp::main::wide());

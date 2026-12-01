@@ -92,7 +92,8 @@ std::vector<Box> append(Box& w, bool c) {
         b = &*(__slot_1 = Box(1));
     }
     std::vector<Box> out = std::vector<Box>{};
-    out.push_back((*b));
+    Box __tmp_1 = (*b);
+    out.push_back(std::move(__tmp_1));
     return out;
 }
 
@@ -375,7 +376,8 @@ std::vector<Box> loop_back_edge(std::vector<Box>& w) {
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
             auto&& x = *__beg_0;
-            out.push_back(x);
+            Box __tmp_1 = x;
+            out.push_back(std::move(__tmp_1));
         }
         xs = &(::tpyapp::main::borrow(w));
         i = ::tpy::add_check<int32_t>(i, 1);

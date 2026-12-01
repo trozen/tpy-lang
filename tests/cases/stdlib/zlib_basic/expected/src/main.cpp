@@ -412,7 +412,7 @@ void comprehension() {
 //     with open("zlib_basic.bin", "rb") as f:
 //         print("with", zlib.decompress(f.read()) == RAW)
 void with_body() {
-    auto __ctx_1 = ::tpy::builtin_open_binary("zlib_basic.bin", "wb");
+    auto __ctx_1 = ::tpy::builtin_open_binary(std::string_view("zlib_basic.bin"), std::string_view("wb"));
     ::tpy::BinaryFile* f = &(__ctx_1.__enter__());
     try {
         f->write(::tpystd::zlib::compress(RAW));
@@ -426,7 +426,7 @@ void with_body() {
     }
     __with_exit_1:
     __ctx_1.__exit__({}, nullptr, {});
-    auto __ctx_2 = ::tpy::builtin_open_binary("zlib_basic.bin", "rb");
+    auto __ctx_2 = ::tpy::builtin_open_binary(std::string_view("zlib_basic.bin"), std::string_view("rb"));
     f = &(__ctx_2.__enter__());
     try {
         std::cout << "with" << " " << ::tpy::print_bool((::tpystd::zlib::decompress(f->read(-1)) == RAW)) << "\n" << ::tpy::check_signals;

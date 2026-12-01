@@ -21,7 +21,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        v = &(::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb)));
+        v = &(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb)));
         __state = S_RESUME_0;
         return v->n;
     }
@@ -31,10 +31,10 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
         return v->n;
     }
     case S_RESUME_1: {  // after: yield v.n
-        if (((w = &(::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb))), *w).n > 0)) {
+        if (((w = &(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb))), *w).n > 0)) {
             w->n = ::tpy::add_check<int32_t>(w->n, 1);
         }
-        if (((u = &(::tpy::assert_lent(::tpy::dict_get_default(d, "zz", fb))), *u).n > 0)) {
+        if (((u = &(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("zz"), fb))), *u).n > 0)) {
             u->n = ::tpy::add_check<int32_t>(u->n, 1);
         }
         __state = S_DONE;
@@ -58,7 +58,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_ro_gen::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        v = &(::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb)));
+        v = &(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb)));
         __state = S_RESUME_0;
         return v->n;
     }
@@ -67,7 +67,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_ro_gen::__next__() {
         return v->n;
     }
     case S_RESUME_1: {  // after: yield v.n
-        if (((w = &(::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb))), *w).n > 0)) {
+        if (((w = &(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb))), *w).n > 0)) {
             r = w;
             __state = S_RESUME_2;
             return r->n;
@@ -99,7 +99,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_owned_empty_gen::__nex
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         e.emplace(::tpy::ordered_map<std::string, ::tpyapp::fixtures::W>());
-        ::tpy::__setitem__((*e), "k", ::tpy::dict_get_default(wd, "zz", ::tpyapp::fixtures::W(5)));
+        ::tpy::__setitem__((*e), "k", ::tpy::dict_get_default(wd, std::string_view("zz"), ::tpyapp::fixtures::W(5)));
         junk.emplace(std::array<::tpyapp::fixtures::W, 2>{::tpyapp::fixtures::W(77), ::tpyapp::fixtures::W(88)});
         __state = S_RESUME_0;
         return (::tpy::add_check<int32_t>(::tpy::__getitem__((*e), "k").n, ::tpy::__len__((*junk))));

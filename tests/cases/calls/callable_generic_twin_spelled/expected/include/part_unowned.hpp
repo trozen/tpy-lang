@@ -119,7 +119,7 @@ void both(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out)
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
             ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> y = ::tpy::unwrap_ref(*__r_1);
-            out.push_back(y);
+            out.push_back(::tpy::param_to_storage<T>(y));
         }
     }
     {
@@ -129,7 +129,7 @@ void both(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out)
             auto __r_3 = __itr_2.__next__();
             if (!__r_3.has_value()) break;
             ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_3)))&&> y = ::tpy::unwrap_ref(*__r_3);
-            out.push_back(y);
+            out.push_back(::tpy::param_to_storage<T>(y));
         }
     }
 }

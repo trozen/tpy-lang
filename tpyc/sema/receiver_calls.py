@@ -28,10 +28,11 @@ from ..value_category import peel_coerce
 from ..type_def_registry import is_borrowing_view_type, is_span, protocol_info_of
 from ..parse import TpyFunction
 from ..typesys import (
-    FunctionInfo, ReadonlyCause, MutationCallEdge, body_method_info,
+    CallArgWrites, FunctionInfo, ReadonlyCause, MutationCallEdge,
+    body_method_info,
     NominalType, readonly_reason,
     ReadonlyType, RecordInfo, RefType, TpyType,
-    is_bodyless_binding, is_dyn_protocol, is_protocol_type, unwrap_own,
+    is_binding, is_bodyless_binding, is_dyn_protocol, is_protocol_type, unwrap_own,
     unwrap_readonly, unwrap_ref_type, unwrap_send_sync,
     receiver_lends_handle,
 )
@@ -374,7 +375,7 @@ def _overload_invalidates(m: FunctionInfo) -> bool:
     if (m.emits_const or m.native_mutates
             or m.is_auto_readonly_mutable_clone):
         return False
-    if is_bodyless_binding(m):
+    if is_binding(m):
         return True
     smp = m.root.direct_structural_mutated_params
     return smp is None or -1 in smp
@@ -477,6 +478,8 @@ def record_receiver_edges(ctx: SemanticContext, callee: FunctionInfo,
                           param_edge: MutationCallEdge | None = None,
                           slot: int = -1,
                           protocol_receivers: frozenset[int] = frozenset(),
+                          writes: 'CallArgWrites | None' = None,
+                          forwarded: frozenset[int] = frozenset(),
                           ) -> None:
     """File the Phase-2 edges of a deferred write through `callee`'s slot
     `slot` (-1: its receiver): one per caller param in `targets`
@@ -486,13 +489,20 @@ def record_receiver_edges(ctx: SemanticContext, callee: FunctionInfo,
     first param. In a nested def, the enclosing function's `captured` names
     get theirs at the replay (`defer_nested_writes`). A receiver param in
     `protocol_receivers` reached as itself is written through its protocol
-    only (`MutationCallEdge.protocol_receiver`)."""
+    only (`MutationCallEdge.protocol_receiver`). `writes`: the call's
+    record of what it writes through each slot (`CallArgWrites`), carried
+    by every edge filed here -- `param_edge`'s own when it is given.
+    `forwarded`: the caller params in `targets` the argument forwards at
+    `slot` (`MutationCallEdge.forward_slots`)."""
     fn = ctx.func
-    ctx.defer_nested_writes(callee, slot, captured)
+    if param_edge is not None:
+        writes = param_edge.writes
+    ctx.defer_nested_writes(callee, slot, captured, writes)
     edges: list[MutationCallEdge] = []
     for i, (idx, elem, lent) in enumerate(targets):
         edge = (param_edge if i == 0 and param_edge is not None
-                else MutationCallEdge(callee_fi=callee.root, param_map={}))
+                else MutationCallEdge(callee_fi=callee.root, param_map={},
+                                      writes=writes))
         if slot == -1:
             edge.receiver_idx = idx
             edge.protocol_receiver = (idx in protocol_receivers
@@ -501,6 +511,8 @@ def record_receiver_edges(ctx: SemanticContext, callee: FunctionInfo,
             edge.param_map = {**edge.param_map, slot: idx}
             if lent:
                 edge.lent = edge.lent | {slot}
+            if idx in forwarded:
+                edge.forward_slots = edge.forward_slots | {slot}
         if elem:
             edge.elem_step = edge.elem_step | {slot}
         edges.append(edge)
@@ -508,7 +520,7 @@ def record_receiver_edges(ctx: SemanticContext, callee: FunctionInfo,
         if not edges:
             edges.append(param_edge if param_edge is not None
                          else MutationCallEdge(callee_fi=callee.root,
-                                               param_map={}))
+                                               param_map={}, writes=writes))
         edges[0].bindings = {**edges[0].bindings, slot: tuple(bindings)}
     for edge in edges:
         if edge is param_edge:

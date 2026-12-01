@@ -45,7 +45,7 @@ void super_builtin() {
     std::cout << "super-eq-after" << " " << ::tpy::print_bool(((a) == (b))) << " " << ::tpy::__len__(b) << "\n" << ::tpy::check_signals;
     SupD d = SupD();
     d.__setitem__("k", 4);
-    std::cout << "super-setitem" << " " << ::tpy::__getitem__(d, "k") << " " << ::tpy::__len__(d) << "\n" << ::tpy::check_signals;
+    std::cout << "super-setitem" << " " << ::tpy::__getitem__(d, std::string_view("k")) << " " << ::tpy::__len__(d) << "\n" << ::tpy::check_signals;
     SupM m = SupM();
     m.append(5);
     ::tpyapp::part_init::SupTop t = ::tpyapp::part_init::SupTop();

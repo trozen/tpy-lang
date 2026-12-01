@@ -26,7 +26,8 @@ int32_t sum_points(const std::vector<Point>& items) {
 //     """Mutates via append -- mutated_params = {0}."""
 //     items.append(p)
 void add_point(std::vector<Point>& items, const Point& p) {
-    items.push_back(p);
+    Point __tmp_1 = p;
+    items.push_back(std::move(__tmp_1));
 }
 
 // def add_point_wrapper(items: list[Point], p: Point) -> None:

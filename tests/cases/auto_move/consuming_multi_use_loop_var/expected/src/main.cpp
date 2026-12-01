@@ -23,7 +23,8 @@ void main() {
     auto __end_0 = __rng_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         auto&& x = *__beg_0;
-        first.push_back(x);
+        Item __tmp_1 = x;
+        first.push_back(std::move(__tmp_1));
         second.push_back(std::move(x));
     }
     auto& __obj_1 = second;

@@ -332,13 +332,14 @@ def main() -> None:
     while rounds < len(list(map(dbl, Noisy(2)))):  # tpyc: ok
         rounds += 1
     print("while_head", rounds)
+    # short-circuit operand: the temp is built only where the operand runs
+    if len(xs) > 1 and len(list(map(dbl, Quiet(2)))) == 2:  # tpyc: ok
+        print("and_operand")
 
     # positions with no statement-level slot: the temporary is owned in place
     print("nested_call", list(map(dbl, Quiet(2))))  # tpyc: ok
     print("nested_call_multi", "p", len(list(zip(Quiet(2), xs))))  # tpyc: ok
     print("genexpr_source", sum(a * b for a, b in zip(Quiet(2), xs)))  # tpyc: ok
-    if len(xs) > 1 and len(list(map(dbl, Quiet(2)))) == 2:  # tpyc: ok
-        print("and_operand")
     table = {1: len(list(zip(Quiet(2), xs)))}  # tpyc: ok
     print("dict_elem", table[1])
     print("module_level", module_count)

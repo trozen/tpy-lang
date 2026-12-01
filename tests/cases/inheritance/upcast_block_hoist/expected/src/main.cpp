@@ -309,7 +309,7 @@ void generic_copy_hook(bool f) {
 void append_copy() {
     IDer d = IDer(23);
     std::vector<IBase> bs = std::vector<IBase>{};
-    bs.push_back(IDer(d));
+    bs.push_back(static_cast<IBase&&>(IDer(d)));
     d.n = 24;
     std::cout << "append_copy" << " " << ::tpy::__getitem__(bs, 0).n << " " << d.n << "\n" << ::tpy::check_signals;
 }

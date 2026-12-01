@@ -75,7 +75,8 @@ inline Container::Container() : _items(std::vector<Point>{}) {}
 // def add(self, p: Point) -> None:
 //     self._items.append(p)
 inline void Container::add(const Point& p) {
-    this->_items.push_back(p);
+    Point __tmp_1 = p;
+    this->_items.push_back(std::move(__tmp_1));
 }
 
 // def first(self) -> Point:

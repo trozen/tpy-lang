@@ -241,7 +241,8 @@ void return_pos(Bag& b) {
 //     print("container_insert owner:", b._rec.x)
 void container_insert(Bag& b) {
     std::vector<Rec> acc = std::vector<Rec>{};
-    acc.push_back(b.rec());
+    Rec __tmp_1 = b.rec();
+    acc.push_back(std::move(__tmp_1));
     std::vector<int32_t> scalars = std::vector<int32_t>{};
     scalars.push_back(b.rec().x);
     std::cout << "container_insert:" << " " << ::tpy::__getitem__(acc, 0).x << " " << ::tpy::__getitem__(scalars, 0) << "\n" << ::tpy::check_signals;

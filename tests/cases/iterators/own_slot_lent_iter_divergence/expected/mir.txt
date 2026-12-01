@@ -41,18 +41,21 @@ part_owned_storage::Rows.__init__@12:4: covered (storage: no_proof_required), su
 part_owned_storage::PView.__init__@19:4: uncovered (record member holds a borrow), summary: opaque (record member holds a borrow)
 part_owned_storage::Own2.__init__@34:4: covered (storage: no_proof_required), summary: known
 part_step_member::__tpy_init: uncovered (module initialization)
-part_step_member::take@80:0: uncovered (unsupported parameter type)
-part_step_member::take_rows@87:0: uncovered (unsupported parameter type)
-part_step_member::main@94:0: uncovered (unknown reference source), summary: opaque (unknown reference source)
+part_step_member::take@101:0: uncovered (unsupported parameter type)
+part_step_member::take_rows@108:0: uncovered (unsupported parameter type)
+part_step_member::main@115:0: uncovered (unknown reference source), summary: opaque (unknown reference source)
 part_step_member::ArgBag.__iter__@22:4: uncovered (no body to lower)
 part_step_member::ArgBag.__iter__@26:4: uncovered (no body to lower)
 part_step_member::SpanBag.__iter__@37:4: uncovered (view of container storage), summary: opaque (view of container storage)
-part_step_member::DefaultIter.__iter__@42:4: uncovered (reference yield)
-part_step_member::DefaultNext.__iter__@52:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
-part_step_member::DefaultNext.__next__@55:4: uncovered (error-return body)
-part_step_member::TupleSpan.__iter__@76:4: uncovered (view of container storage), summary: opaque (view of container storage)
+part_step_member::PinnedBag.view@56:4: uncovered (view of container storage), summary: opaque (view of container storage)
+part_step_member::DefaultIter.__iter__@63:4: uncovered (reference yield)
+part_step_member::DefaultNext.__iter__@73:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_step_member::DefaultNext.__next__@76:4: uncovered (error-return body)
+part_step_member::TupleSpan.__iter__@97:4: uncovered (view of container storage), summary: opaque (view of container storage)
 part_step_member::Cell.__init__@13:4: covered (storage: no_proof_required), summary: known
 part_step_member::SpanBag.__init__@33:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
-part_step_member::DefaultNext.__init__@49:4: covered (storage: no_proof_required), summary: known
-part_step_member::Pt.__init__@65:4: covered (storage: no_proof_required), summary: known
-part_step_member::TupleSpan.__init__@72:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_step_member::Pinned.__init__@45:4: covered (storage: no_proof_required), summary: known
+part_step_member::PinnedBag.__init__@52:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_step_member::DefaultNext.__init__@70:4: covered (storage: no_proof_required), summary: known
+part_step_member::Pt.__init__@86:4: covered (storage: no_proof_required), summary: known
+part_step_member::TupleSpan.__init__@93:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)

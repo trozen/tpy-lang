@@ -785,7 +785,7 @@ void main() {
     ::tpy::ordered_map<std::string, Val> vdd = ::tpy::ordered_map<std::string, Val>({{"a", Val(::tpy::BigInt(1))}});
     Val vfb = Val(::tpy::BigInt(2));
     {
-        auto&& __tmp_26 = ::tpy::assert_lent(::tpy::dict_get_default(vdd, "a", vfb));
+        auto&& __tmp_26 = ::tpy::assert_lent(::tpy::dict_get_default(vdd, std::string_view("a"), vfb));
         __tmp_26.v = (__tmp_26.v) + (::tpy::BigInt(1));
     }
     std::cout << "borrow_call:" << " " << va.v << " " << vb.v << " " << ::tpy::__getitem__(vs, 0).v << " " << ::tpy::__getitem__(vs, 1).v << " " << ::tpy::__getitem__(vdd, "a").v << "\n" << ::tpy::check_signals;

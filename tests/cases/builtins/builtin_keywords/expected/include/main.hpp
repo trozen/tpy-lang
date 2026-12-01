@@ -98,8 +98,8 @@ inline void Holder::method() {
     std::cout << "method split max" << " " << ::tpy::ListPrinter(::tpy::str_split(this->text, ",", 1)) << "\n" << ::tpy::check_signals;
     ::tpy::sort_in_place(this->xs);
     std::cout << "method sorted" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted_key<::tpy::storage_t<int32_t>>(this->xs, [](int32_t v) -> int32_t { return ::tpy::neg_check<int32_t>(v); })) << "\n" << ::tpy::check_signals;
-    std::cout << "method get" << " " << ::tpy::dict_get_default(this->d, "a", 0) << "\n" << ::tpy::check_signals;
-    std::cout << "method get missing" << " " << ::tpy::dict_get_default(this->d, "z", 0) << "\n" << ::tpy::check_signals;
+    std::cout << "method get" << " " << ::tpy::dict_get_default(this->d, std::string_view("a"), 0) << "\n" << ::tpy::check_signals;
+    std::cout << "method get missing" << " " << ::tpy::dict_get_default(this->d, std::string_view("z"), 0) << "\n" << ::tpy::check_signals;
 }
 // def pick[T](a: T, b: T) -> T:
 //     return a

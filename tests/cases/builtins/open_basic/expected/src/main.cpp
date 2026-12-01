@@ -45,7 +45,7 @@ namespace tpyapp::main {
 //         print(f2.read())
 void main() {
     std::string_view path = "tpy_test_open_basic.txt";
-    ::tpy::TextFile w = ::tpy::builtin_open_mode(path, "w");
+    ::tpy::TextFile w = ::tpy::builtin_open_mode(path, std::string_view("w"));
     w.write("alpha\nbeta\ngamma");
     w.close();
     ::tpy::TextFile r = ::tpy::builtin_open(path);
@@ -75,7 +75,7 @@ void main() {
     }
     __with_exit_1:
     __ctx_1.__exit__({}, nullptr, {});
-    ::tpy::TextFile a = ::tpy::builtin_open_mode(path, "a");
+    ::tpy::TextFile a = ::tpy::builtin_open_mode(path, std::string_view("a"));
     a.write("\ndelta");
     a.close();
     auto __ctx_2 = ::tpy::builtin_open(path);

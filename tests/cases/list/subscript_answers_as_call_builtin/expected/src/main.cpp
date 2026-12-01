@@ -190,7 +190,7 @@ void closure_pos() {
 void with_pos() {
     std::vector<int32_t> xs = ::tpyapp::main::fresh_list();
     ::tpy::ordered_map<std::string, int32_t> d = ::tpyapp::main::fresh_dict();
-    auto __ctx_1 = ::tpy::builtin_open_mode("subscript_case.txt", "w");
+    auto __ctx_1 = ::tpy::builtin_open_mode(std::string_view("subscript_case.txt"), std::string_view("w"));
     auto& f = __ctx_1.__enter__();
     try {
         ::tpy::__setitem__(xs, 1, (::tpy::mul_check<int32_t>(::tpy::__getitem__(d, "b"), 3)));
@@ -746,7 +746,7 @@ void explicit_calls() {
     ::tpy::BigInt a = ::tpy::__getitem__(xs, 0);
     xs.push_back(static_cast<int64_t>(5000000000));
     std::vector<::tpy::BigInt> zs = {1, 2};
-    ::tpy::__setitem__(zs, 0, static_cast<int64_t>(5000000000));
+    ::tpy::__setitem__(zs, 0, ::tpy::BigInt(static_cast<int64_t>(5000000000LL)));
     std::vector<std::function<int32_t(int32_t)>> fs = {[](int32_t x) -> int32_t { return x; }};
     ::tpy::__setitem__(fs, 0, [](int32_t x) -> int32_t { return (::tpy::add_check<int32_t>(x, 1)); });
     ::tpy::__setitem__(fs, 0, [](int32_t x) -> int32_t { return (::tpy::add_check<int32_t>(x, 2)); });

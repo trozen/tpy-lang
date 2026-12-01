@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     f = open("/nonexistent/path/file.txt")
 //     f.close()
 void main() {
-    ::tpy::TextFile f = ::tpy::builtin_open("/nonexistent/path/file.txt");
+    ::tpy::TextFile f = ::tpy::builtin_open(std::string_view("/nonexistent/path/file.txt"));
     f.close();
 }
 

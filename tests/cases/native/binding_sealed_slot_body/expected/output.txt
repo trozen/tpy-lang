@@ -1,0 +1,11 @@
+template: 0 0
+native: 0 0
+readonly: 1 1
+bodied: 0 0
+method: 0 0
+self method: 0 0
+generic: 0 0
+binding: 1 1
+generator: [0] 0
+closure: 0 0
+value slot: 2

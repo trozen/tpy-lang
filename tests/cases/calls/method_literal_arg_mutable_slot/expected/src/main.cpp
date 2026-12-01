@@ -82,7 +82,7 @@ void main() {
     std::vector<int32_t>& got = k.pick(lit);
     got.push_back(5);
     std::cout << "lend_back_bound" << " " << ::tpy::ListPrinter(got) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t>& kept = k.stash(::tpy::as_mut_lvalue(std::vector<int32_t>{6}));
+    std::vector<int32_t>& kept = k.stash({6});
     kept.push_back(7);
     std::cout << "lend_back_stash" << " " << ::tpy::ListPrinter(k.items) << "\n" << ::tpy::check_signals;
     std::cout << "own_call_const_meth" << " " << k.total(::tpyapp::main::mk()) << "\n" << ::tpy::check_signals;

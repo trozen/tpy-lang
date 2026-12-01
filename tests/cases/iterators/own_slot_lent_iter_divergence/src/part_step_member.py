@@ -3,7 +3,7 @@
 # the returned iterator's own declaration hands a step over -- an `Own`
 # type argument on a lending `SpanIter` does not.
 from typing import Iterable, Iterator, Self
-from tpy import Own, SpanIter, dispatch, int32
+from tpy import Own, SpanIter, dispatch, int32, nocopy
 from tplib.array_list import ArrayList
 
 
@@ -36,6 +36,27 @@ class SpanBag:
 
     def __iter__(self) -> SpanIter[Own[Cell]]:
         return self.cells.__iter__()
+
+
+@nocopy
+class Pinned:
+    v: int32
+
+    def __init__(self, v: int32) -> None:
+        self.v = v
+
+
+class PinnedBag:
+    cells: ArrayList[Pinned, 4]
+
+    def __init__(self) -> None:
+        self.cells = ArrayList[Pinned, 4]()
+        self.cells.append(Pinned(3))
+
+    def view(self) -> SpanIter[Own[Pinned]]:
+        # a borrowing view's `Own` argument hands nothing over: the view is
+        # returned, no `Pinned` copied
+        return self.cells.__iter__()  # tpyc: ok
 
 
 class DefaultIter:
@@ -102,6 +123,12 @@ def main() -> None:
     # an `Own` type argument on a lending native iterator hands nothing over
     sb = SpanBag()
     print("step member SpanIter Own arg", take(sb), sb.cells[0].v)  # tpyc: warning(/copies Cell elements/)
+    # a method returning the lending view of @nocopy elements
+    pb = PinnedBag()
+    pv = pb.view()
+    for p in pv:
+        p.v += 1
+    print("step member SpanIter Own view", pb.cells[0].v)
     # a defaulted parameter leaves `__iter__` / `__next__` the step
     G.v = 7
     print("step member defaulted __iter__", take(DefaultIter()), G.v)  # tpyc: warning(/copies Cell elements/)

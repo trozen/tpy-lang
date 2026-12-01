@@ -40,6 +40,8 @@ def main() -> None:
     rm.v = 8
     print("d3 method ptr:", m.v)
     s2 = String("xyz")
-    # method: the view may be a borrow of a String operand
-    vm = w.view_of(s2)  # tpyc: ok
+    # method: the view may be a borrow of a String operand; `rm` still
+    # borrows `w`, and the undecorated `view_of` is no `@readonly`, so the
+    # call warns as the decorated twin's does
+    vm = w.view_of(s2)  # tpyc: warning(/Mutation of 'w' while borrowed/)
     print("d3 method string:", vm)

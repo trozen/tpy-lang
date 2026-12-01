@@ -5,6 +5,6 @@ main::make_set@23:0: covered (storage: no_proof_required), summary: known
 main::make_ints@27:0: covered (storage: no_proof_required), summary: known
 main::gen_lens@56:0: uncovered (unsupported hoisted value)
 main::main@68:0: uncovered (missing or invalid native iteration facts), summary: opaque (missing or invalid native iteration facts)
-main::Maker.row@44:4: covered (storage: no_proof_required), summary: known
+main::Maker.row@44:4: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
 main::Maker.built@49:4: uncovered (missing or invalid native iteration facts), summary: opaque (missing or invalid native iteration facts)
 main::Maker.__init__@36:4: covered (storage: no_proof_required), summary: known

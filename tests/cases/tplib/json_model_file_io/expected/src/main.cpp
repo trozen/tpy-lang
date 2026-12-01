@@ -74,7 +74,7 @@ void test_try_load() {
 //     except JsonError as e:
 //         print("caught: " + e.message)
 void test_try_load_bad() {
-    auto __ctx_4 = ::tpy::builtin_open_mode("_tpy_test_json_io_bad.json", "w");
+    auto __ctx_4 = ::tpy::builtin_open_mode(std::string_view("_tpy_test_json_io_bad.json"), std::string_view("w"));
     auto& f = __ctx_4.__enter__();
     try {
         f.write("{bad json}");

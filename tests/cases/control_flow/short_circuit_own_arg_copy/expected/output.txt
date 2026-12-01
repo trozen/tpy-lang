@@ -1,0 +1,41 @@
+if_and: hit hello
+if_and: hello 1
+if_and: hello 0
+list_value: hit [1, 2]
+list_value: 1 [1, 2]
+list_value: 0 [1, 2]
+while_and: 2 2 hello
+or_skips: 0 hello
+or_skips: after 0
+or_skips: 1 hello
+or_skips: after 1
+lhs: 1 hello
+last_use: 1
+nested: 1 2 1
+membership: 3 3
+comp_if: 2 hello
+generator: 1
+generator: 5
+async: 6
+match_guard: one hello
+match_guard: other hello
+truth_arms: hit hello1
+truth_arms: hit hello0
+value_and: True hello
+not_and: hit 1 hello
+not_and: hit 0 hello
+not_or: hit 1 hello
+chain_first: hit hello
+chain_first: 1 y hello
+chain_first: 0 y hello
+needle: hit 1
+needle: True 2 hello
+needle: hit 1
+needle: False 1 hello
+fstring: hit 1
+fstring: True 2 hello
+fstring: hit 1
+fstring: False 1 hello
+last_use_part: True False
+container_needle: True True True True True 5 hello
+container_needle: True False False False False 1 hello

@@ -10,7 +10,7 @@ namespace tpyapp::part_bindings {
 //         out[0].v = 9
 //         return out[0].v * 10 + len(o)
 //     return 0
-int32_t from_param(std::vector<R>* o) {
+int32_t from_param(const std::vector<R>* o) {
     if ((o != nullptr)) {
         std::vector<R> out = ::tpyapp::part_bindings::take((*o));
         ::tpy::__getitem__(out, 0).v = 9;

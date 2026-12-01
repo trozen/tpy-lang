@@ -69,7 +69,8 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_lent::__next__() {
         return ::tpy::__len__((*xs));
     }
     case S_RESUME_0: {  // after: yield len(xs)
-        (*xs).push_back(it);
+        Item __tmp_1 = it;
+        (*xs).push_back(std::move(__tmp_1));
         __state = S_RESUME_1;
         return ::tpy::__len__((*xs));
     }

@@ -120,7 +120,7 @@ void main() {
     std::cout << ::tpy::builtin_sum_start<int32_t>(vals, 100) << "\n" << ::tpy::check_signals;
     std::vector<int64_t> big = {1000000000, 2000000000, static_cast<int64_t>(3000000000)};
     std::cout << ::tpy::builtin_sum<int64_t>(big) << "\n" << ::tpy::check_signals;
-    int64_t s64 = ::tpy::builtin_sum_start<int64_t>(big, 5);
+    int64_t s64 = ::tpy::builtin_sum_start<int64_t>(big, static_cast<int64_t>(5));
     std::cout << s64 << "\n" << ::tpy::check_signals;
     int64_t acc = ::tpy::builtin_sum_start<int64_t>(vals, 2147483647);
     std::cout << acc << "\n" << ::tpy::check_signals;

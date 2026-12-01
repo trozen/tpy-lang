@@ -224,7 +224,7 @@ void apply_generic(std::vector<::tpy::storage_t<T>>& xs, __F0&& f, std::vector<:
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
-        out.push_back(f(::tpy::param_pass<T>(x)));
+        out.push_back(auto(f(::tpy::param_pass<T>(x))));
     }
 }
 // def apply_twin(xs: list[int32], f: Fn[[int32], Own[Cell]], out: list[Cell]) -> None:

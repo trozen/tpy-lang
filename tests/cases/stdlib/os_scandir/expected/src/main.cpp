@@ -71,7 +71,7 @@ void main() {
     ::tpystd::os::mkdir((::tpy::str_concat(base, "/empty")));
     {
         ::tpy::String __tmp_1 = (::tpy::str_concat(base, "/f.txt"));
-        auto __ctx_1 = ::tpy::builtin_open_mode(__tmp_1, "w");
+        auto __ctx_1 = ::tpy::builtin_open_mode(__tmp_1, std::string_view("w"));
         auto& fh = __ctx_1.__enter__();
         try {
             fh.write("hi");

@@ -400,7 +400,7 @@ __coro_vararg_seat vararg_seat() {
 
 // async def awaited_operands(h: Holder, xs: list[str], s: str, t: str,
 //                            n: int32) -> None:
-__coro_awaited_operands awaited_operands(Holder& h, std::vector<std::string>& xs, std::string_view s, std::string_view t, int32_t n) {
+__coro_awaited_operands awaited_operands(const Holder& h, const std::vector<std::string>& xs, std::string_view s, std::string_view t, int32_t n) {
     return __coro_awaited_operands(h, xs, s, t, n);
 }
 
@@ -468,7 +468,7 @@ __coro_awaited_operands awaited_operands(Holder& h, std::vector<std::string>& xs
 
 // async def method_operands(c: C, h: Holder, xs: list[str], s: str, t: str,
 //                           n: int32) -> None:
-__coro_method_operands method_operands(const C& c, Holder& h, std::vector<std::string>& xs, std::string_view s, std::string_view t, int32_t n) {
+__coro_method_operands method_operands(const C& c, const Holder& h, const std::vector<std::string>& xs, std::string_view s, std::string_view t, int32_t n) {
     return __coro_method_operands(c, h, xs, s, t, n);
 }
 
@@ -498,18 +498,18 @@ void main() {
     ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::part_plan_reads_more::consumed()));
     std::cout << "more vararg" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_more::vararg_seat())) << "\n" << ::tpy::check_signals;
     Holder __tmp_1 = Holder("field_abcdefghijklmnopqrstuvwxyz");
-    std::vector<std::string> __tmp_2 = std::vector<std::string>{"element_abcdefghijklmnopqrstuvwxyz"};
+    std::vector<std::string> __tmp_2 = {"element_abcdefghijklmnopqrstuvwxyz"};
     ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::part_plan_reads_more::awaited_operands(__tmp_1, __tmp_2, "", "second_abcdefghijklmnopqrstuvwxyz", 1)));
     Holder __tmp_3 = Holder("field_abcdefghijklmnopqrstuvwxyz");
-    std::vector<std::string> __tmp_4 = std::vector<std::string>{""};
+    std::vector<std::string> __tmp_4 = {""};
     ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::part_plan_reads_more::awaited_operands(__tmp_3, __tmp_4, "", "second_abcdefghijklmnopqrstuvwxyz", 0)));
     C __tmp_5 = C();
     Holder __tmp_6 = Holder("field_abcdefghijklmnopqrstuvwxyz");
-    std::vector<std::string> __tmp_7 = std::vector<std::string>{""};
+    std::vector<std::string> __tmp_7 = {""};
     ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::part_plan_reads_more::method_operands(__tmp_5, __tmp_6, __tmp_7, "", "second_abcdefghijklmnopqrstuvwxyz", 1)));
     C __tmp_8 = C();
     Holder __tmp_9 = Holder("field_abcdefghijklmnopqrstuvwxyz");
-    std::vector<std::string> __tmp_10 = std::vector<std::string>{"element_abcdefghijklmnopqrstuvwxyz"};
+    std::vector<std::string> __tmp_10 = {"element_abcdefghijklmnopqrstuvwxyz"};
     ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::part_plan_reads_more::method_operands(__tmp_8, __tmp_9, __tmp_10, "", "second_abcdefghijklmnopqrstuvwxyz", 9)));
 }
 

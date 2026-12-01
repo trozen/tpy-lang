@@ -199,7 +199,8 @@ inline Runner::Runner(Outer&& o) : o(std::move(o)) {}
 //     print("method", acc[0], lit[0], d["s2"])
 inline void Runner::run() const {
     std::vector<::tpy::Bytes> acc = std::vector<::tpy::Bytes>{};
-    acc.push_back(this->o.inner.tag);
+    ::tpy::Bytes __tmp_1 = this->o.inner.tag;
+    acc.push_back(std::move(__tmp_1));
     std::vector<std::string> lit = {this->o.inner.name};
     ::tpy::ordered_map<std::string, ::tpy::Bytes> d = ::tpy::ordered_map<std::string, ::tpy::Bytes>();
     ::tpy::__setitem__(d, this->o.inner.name, this->o.inner.tag);
@@ -214,7 +215,8 @@ inline void Runner::run() const {
 //     print("ctor", acc[0], lit[0])
 inline Snap::Snap(const Outer& o) {
     std::vector<::tpy::Bytes> acc = std::vector<::tpy::Bytes>{};
-    acc.push_back(o.inner.tag);
+    ::tpy::Bytes __tmp_1 = o.inner.tag;
+    acc.push_back(std::move(__tmp_1));
     std::vector<std::string> lit = {o.inner.name};
     this->n = ::tpy::__len__(acc);
     std::cout << "ctor" << " " << ::tpy::BytesPrinter(::tpy::__getitem__(acc, 0)) << " " << ::tpy::__getitem__(lit, 0) << "\n" << ::tpy::check_signals;

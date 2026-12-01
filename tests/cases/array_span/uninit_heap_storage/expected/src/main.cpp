@@ -48,8 +48,10 @@ Point* pt2{};
 // pt.x = 99
 // print(points.load(0).x)
 //
-// points.drop(0)
-// points.drop(1)
+// # Module-level `pt` / `pt2` still name the slots `drop` destroys, so the
+// # call is warned as one that may invalidate them.
+// points.drop(0)  # tpyc: warning(/Mutation of 'points' while borrowed/)
+// points.drop(1)  # tpyc: warning(/Mutation of 'points' while borrowed/)
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def greet(name: str) -> str:
 //     return str("Hello ") + name
 std::string greet(std::string_view name) {
-    return (::tpy::str_concat(std::string(::tpy::__str__("Hello ")), name));
+    return (::tpy::str_concat(std::string(::tpy::__str__(std::string_view("Hello "))), name));
 }
 
 // def get_name() -> str:

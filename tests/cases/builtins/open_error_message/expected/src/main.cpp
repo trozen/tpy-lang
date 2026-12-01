@@ -15,7 +15,7 @@ namespace tpyapp::main {
 void main() {
     {
         try {
-            ::tpy::TextFile f = ::tpy::builtin_open("/nonexistent/path/file.txt");
+            ::tpy::TextFile f = ::tpy::builtin_open(std::string_view("/nonexistent/path/file.txt"));
             f.close();
         } catch (const ::tpy::FileNotFoundError& e) {
             std::cout << e.message << "\n" << ::tpy::check_signals;

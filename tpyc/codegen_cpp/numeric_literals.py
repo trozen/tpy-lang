@@ -1,12 +1,13 @@
-"""Shared C++ rendering policy for integer literals."""
+"""Shared C++ rendering policy for numeric (integer and float) literals."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
 
 from ..sema.numeric_lattice import fixed_int_range_contains
-from ..type_def_registry import int_traits_of, is_big_int_type, is_fixed_int_type
-from ..typesys import BIGINT, INT32, INT64, UINT64, TpyType
+from ..type_def_registry import (float_traits_of, int_traits_of, is_big_int_type,
+                                 is_fixed_int_type, is_float32_type)
+from ..typesys import BIGINT, FLOAT, INT32, INT64, UINT64, TpyType
 
 _INT32_MAX = 2**31 - 1
 _INT32_MIN = -(2**31)
@@ -25,6 +26,24 @@ def target_less_int_literal_type(value: int) -> TpyType:
     if _INT64_MAX < value <= _UINT64_MAX:
         return UINT64
     return BIGINT
+
+
+def render_float_literal_value(value: float, target_type: TpyType | None) -> str:
+    """Render one float literal for an optional target slot. A `float32`
+    slot takes the binary64 token cast to `float`: Python has no float32
+    literal, so the value is the double rounded once more, never the
+    decimal text rounded once to float (an `f` suffix differs at a float32
+    midpoint)."""
+    f32 = target_type is not None and is_float32_type(target_type)
+    # The binary64 token: the shortest decimal reading back as the double.
+    rendered = float_traits_of(FLOAT).spell(value)
+    if rendered in ("inf", "-inf", "nan"):
+        # No C++ literal spells these: the constexpr numeric_limits form.
+        base = "float" if f32 else "double"
+        lim = (f"std::numeric_limits<{base}>::quiet_NaN()" if rendered == "nan"
+               else f"std::numeric_limits<{base}>::infinity()")
+        return f"(-{lim})" if rendered == "-inf" else lim
+    return f"static_cast<float>({rendered})" if f32 else rendered
 
 
 def render_int_literal_value(

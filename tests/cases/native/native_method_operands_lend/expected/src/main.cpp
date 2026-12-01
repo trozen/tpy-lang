@@ -52,6 +52,7 @@ __gen_gen gen(::Picker& p, ::Node& n) {
 //     mem_main()
 //     generic_main()
 //     reach_main()
+//     spellings_main()
 void main() {
     ::tpyapp::main::free();
     std::cout << "method:" << " " << User().bump() << "\n" << ::tpy::check_signals;
@@ -73,6 +74,7 @@ void main() {
     ::tpyapp::part_mem::main();
     ::tpyapp::part_generic::main();
     ::tpyapp::part_lend_reach::main();
+    ::tpyapp::part_spellings::main();
 }
 
 // from tpy.extern import native
@@ -83,6 +85,7 @@ void main() {
 // from part_mem import main as mem_main
 // from part_generic import main as generic_main
 // from part_lend_reach import main as reach_main
+// from part_spellings import main as spellings_main
 //
 // main()
 void __tpy_init() {

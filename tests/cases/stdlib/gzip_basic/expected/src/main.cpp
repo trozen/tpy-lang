@@ -36,7 +36,7 @@ void attempt(std::string_view label, ::tpy::BytesView data) {
 //     with open(path, "wb") as f:
 //         f.write(data)
 void write(std::string_view path, ::tpy::BytesView data) {
-    auto __ctx_1 = ::tpy::builtin_open_binary(path, "wb");
+    auto __ctx_1 = ::tpy::builtin_open_binary(path, std::string_view("wb"));
     auto& f = __ctx_1.__enter__();
     try {
         f.write(data);
@@ -341,7 +341,7 @@ void files() {
     std::cout << "file read" << " " << ::tpy::print_bool((::tpyapp::main::load("gzip_basic.gz") == RAW)) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::write("gzip_basic_fields.gz", HEADER_FIELDS);
     std::cout << "file header fields" << " " << ::tpy::BytesPrinter(::tpyapp::main::load("gzip_basic_fields.gz")) << "\n" << ::tpy::check_signals;
-    auto __ctx_3 = ::tpy::builtin_open_binary("gzip_basic.gz", "rb");
+    auto __ctx_3 = ::tpy::builtin_open_binary(std::string_view("gzip_basic.gz"), std::string_view("rb"));
     auto& raw_file = __ctx_3.__enter__();
     try {
         std::cout << "file decompress" << " " << ::tpy::print_bool((::tpystd::gzip::decompress(raw_file.read(-1)) == RAW)) << "\n" << ::tpy::check_signals;

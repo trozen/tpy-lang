@@ -292,7 +292,8 @@ void cells_nested() {
                 c.v = ::tpy::add_check<int32_t>(c.v, 100);
             };
             bump();
-            kept.push_back(c);
+            ::tpyapp::fixtures::Cell __tmp_1 = c;
+            kept.push_back(std::move(__tmp_1));
         }
     }
     {
@@ -306,7 +307,8 @@ void cells_nested() {
                 c.v = ::tpy::add_check<int32_t>(c.v, 100);
             };
             bump2();
-            kept.push_back(c);
+            ::tpyapp::fixtures::Cell __tmp_2 = c;
+            kept.push_back(std::move(__tmp_2));
         }
     }
     ::tpy::__getitem__(cs, 0).v = 7;

@@ -289,7 +289,7 @@ template<typename T, typename U, typename __F0>
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
   }
 void fill(__F0&& f, ::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<U>>& out) {
-    out.push_back(f(::tpy::param_pass_last<T>(x)));
+    out.push_back(auto(f(::tpy::param_pass_last<T>(x))));
 }
 // def get_or_make[T](make: Fn[[], T], d: dict[str, T], k: str) -> T:
 //     if k not in d:

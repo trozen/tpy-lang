@@ -90,9 +90,10 @@ from ..holders import IterHolder
 from ..prescan import block_writes, loop_bindings_of
 from ..type_def_registry import is_free_copy_scalar
 from ..typesys import (
-    ConcreteFrameType, NominalType, ReadonlyType, TpyType, declares_no_writes,
-    is_bodyless_binding, is_declaration_only, is_indirection_type, type_may_hold, unwrap_own,
-    unwrap_qualifiers, unwrap_readonly, unwrap_ref_type,
+    ConcreteFrameType, NominalType, TpyType, declares_no_writes,
+    is_bodyless_binding, is_declaration_only, is_indirection_type,
+    type_may_hold, unwrap_own, unwrap_qualifiers, unwrap_readonly,
+    unwrap_ref_type,
 )
 from ..value_category import (call_returns_cpp_ref, is_iterator_protocol,
                               peel_coerce)
@@ -104,6 +105,7 @@ from .context import (
     _stable_loop_source, call_param_args, frame_binding_calls,
 )
 from .may_interrupt import InertWalk, NotInert, is_inert_type
+from .mutation_propagation import readonly_param
 from .storage_walk import (StorageKey, Use, container_path_key, holder_root,
                            path_key, storage_roots)
 
@@ -628,11 +630,14 @@ def _call_write(ctx: 'SemanticContext', hold: LoopFrameHold,
 class CallParts:
     """One call a site makes, explicit or not: how it is named in a
     diagnostic, the callee (None when no FunctionInfo names it), its
-    receiver and its (parameter index, argument) pairs."""
+    receiver and its (parameter index, argument) pairs, and the node an
+    operator or explicit call is committed at
+    (`SemanticContext.call_arg_writes`); an implicit call has none."""
     name: str
     fi: 'FunctionInfo | None'
     receiver: 'TpyExpr | None' = None
     args: 'tuple[tuple[int, TpyExpr], ...]' = ()
+    site: object = None
 
 
 def call_parts(ctx: 'SemanticContext', call: 'TpyExpr | ImplicitCall'
@@ -652,7 +657,7 @@ def call_parts(ctx: 'SemanticContext', call: 'TpyExpr | ImplicitCall'
                 ctx, call.target):
             return None
         fi = call.resolved_inplace.method.root
-        return CallParts(fi.name, fi, call.target, ((0, call.value),))
+        return CallParts(fi.name, fi, call.target, ((0, call.value),), call)
     if isinstance(call, (TpyCall, TpyMethodCall)):
         fi = call.resolved_function_info
         name = (call.method if isinstance(call, TpyMethodCall)
@@ -664,19 +669,20 @@ def call_parts(ctx: 'SemanticContext', call: 'TpyExpr | ImplicitCall'
                     and not call.user_module_call else None)
         index = {id(p): i for i, p in enumerate(fi.params)}
         return CallParts(name, fi, receiver, tuple(
-            (index[id(p)], a) for p, a in call_param_args(call)))
+            (index[id(p)], a) for p, a in call_param_args(call)), call)
     if isinstance(call, TpyBinOp) and call.resolved_binop is not None:
         rb = call.resolved_binop
         fi = rb.method.root
         return CallParts(fi.name, fi,
                          call.right if rb.is_reverse else call.left,
-                         ((0, call.left if rb.is_reverse else call.right),))
+                         ((0, call.left if rb.is_reverse else call.right),),
+                         call)
     if isinstance(call, TpyBinOp) and call.resolved_contains is not None:
         fi = call.resolved_contains
-        return CallParts(fi.name, fi, call.right, ((0, call.left),))
+        return CallParts(fi.name, fi, call.right, ((0, call.left),), call)
     if isinstance(call, TpyUnaryOp) and call.resolved_unaryop is not None:
         fi = call.resolved_unaryop.method.root
-        return CallParts(fi.name, fi, call.operand)
+        return CallParts(fi.name, fi, call.operand, site=call)
     return None
 
 
@@ -722,7 +728,7 @@ def call_write(ctx: 'SemanticContext', parts: CallParts,
                     label = written(sub)
                     if label:
                         return CallWrite.OPERAND, label
-    if root.is_pure or declares_no_writes(fi):
+    if root.is_pure or declares_no_writes(fi, symbol_bindings_only=True):
         return None
     if not bodyless and globals_written:
         return CallWrite.GLOBAL, None
@@ -736,7 +742,7 @@ def call_write(ctx: 'SemanticContext', parts: CallParts,
     for i, arg in parts.args:
         param = fi.params[i] if i < len(fi.params) else None
         if (param is not None and param.type is not None
-                and _readonly_param(param.type)):
+                and readonly_param(param.type)):
             continue
         if mutated is not None and i not in mutated:
             continue
@@ -755,11 +761,6 @@ def _user_first(name: str) -> tuple[bool, str]:
 def _shown(name: str) -> str:
     """A name for a diagnostic: a compiler temporary has no source spelling."""
     return "a temporary" if name.startswith("__") else f"'{name}'"
-
-
-def _readonly_param(t) -> bool:
-    return isinstance(t, ReadonlyType) or isinstance(
-        unwrap_ref_type(t), ReadonlyType)
 
 
 def _iterates_param(fi: 'FunctionInfo', i: int) -> bool:

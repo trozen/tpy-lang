@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     s.put(char("z"))           # tpyc: ok -- a ctor rvalue
 void feed(Sink& s, bool flag, char a, char b) {
     s.put(((flag) ? (a) : (b)));
-    s.put(::tpy::char_from_str("z"));
+    s.put(::tpy::char_from_str(std::string_view("z")));
 }
 
 // def main() -> None:
@@ -20,9 +20,9 @@ void feed(Sink& s, bool flag, char a, char b) {
 //     print(s.n, s.last)
 void main() {
     Sink s = Sink();
-    ::tpyapp::main::feed(s, true, ::tpy::char_from_str("a"), ::tpy::char_from_str("b"));
+    ::tpyapp::main::feed(s, true, ::tpy::char_from_str(std::string_view("a")), ::tpy::char_from_str(std::string_view("b")));
     std::cout << s.n << " " << s.last << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::feed(s, false, ::tpy::char_from_str("a"), ::tpy::char_from_str("b"));
+    ::tpyapp::main::feed(s, false, ::tpy::char_from_str(std::string_view("a")), ::tpy::char_from_str(std::string_view("b")));
     std::cout << s.n << " " << s.last << "\n" << ::tpy::check_signals;
 }
 

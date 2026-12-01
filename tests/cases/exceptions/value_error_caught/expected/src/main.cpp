@@ -160,21 +160,21 @@ void main() {
     }
     {
         try {
-            ::tpy::TextFile f = ::tpy::builtin_open_mode("anything", "z");
+            ::tpy::TextFile f = ::tpy::builtin_open_mode(std::string_view("anything"), std::string_view("z"));
         } catch (const ::tpy::ValueError& e) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
-            std::cout << ::tpy::print_float(::tpy::float_from_str("not_a_number")) << "\n" << ::tpy::check_signals;
+            std::cout << ::tpy::print_float(::tpy::float_from_str(std::string_view("not_a_number"))) << "\n" << ::tpy::check_signals;
         } catch (const ::tpy::ValueError& e) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
-            std::cout << ::tpy::BigInt::from_str("not_a_number") << "\n" << ::tpy::check_signals;
+            std::cout << ::tpy::BigInt::from_str(std::string_view("not_a_number")) << "\n" << ::tpy::check_signals;
         } catch (const ::tpy::ValueError& e) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
         }

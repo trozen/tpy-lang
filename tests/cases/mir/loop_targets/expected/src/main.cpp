@@ -126,7 +126,7 @@ std::string keys_after_pop(::tpy::ordered_map<std::string, int32_t>& d) {
         k += "?";
         last = k;
     }
-    ::tpy::dict_pop(d, "a");
+    ::tpy::dict_pop(d, std::string_view("a"));
     return last;
 }
 
@@ -422,7 +422,7 @@ void values_hazard(::tpy::ordered_map<std::string, int32_t>& d) {
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         int32_t v = *__beg_0;
-        ::tpy::dict_pop(d, "a");
+        ::tpy::dict_pop(d, std::string_view("a"));
     }
 }
 
@@ -656,7 +656,7 @@ int32_t values_list(::tpy::ordered_map<std::string, int32_t>& d) {
     for (; __beg_0 != __end_0; ++__beg_0) {
         int32_t v = *__beg_0;
         if ((d.contains("a"))) {
-            ::tpy::dict_pop(d, "a");
+            ::tpy::dict_pop(d, std::string_view("a"));
         }
         n = ::tpy::add_check<int32_t>(n, v);
     }

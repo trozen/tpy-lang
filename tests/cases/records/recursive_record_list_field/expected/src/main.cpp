@@ -7,7 +7,8 @@ namespace tpyapp::main {
 // def add(parent: Node, child: Node) -> None:
 //     parent.children.append(child)  # tpyc: warning(/copies Node into owned storage/)
 void add(Node& parent, const Node& child) {
-    parent.children.push_back(child);
+    Node __tmp_1 = child;
+    parent.children.push_back(std::move(__tmp_1));
 }
 
 // def main() -> None:

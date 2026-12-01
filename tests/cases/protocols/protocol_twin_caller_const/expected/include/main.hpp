@@ -164,7 +164,7 @@ int32_t k_ctor(const std::vector<int32_t>& xs);
 // def k_comp(xs: list[int32]) -> int32:
 int32_t k_comp(const std::vector<int32_t>& xs);
 // def k_closure(xs: list[int32]) -> int32:
-int32_t k_closure(std::vector<int32_t>& xs);
+int32_t k_closure(const std::vector<int32_t>& xs);
 // def main() -> None:
 void main();
 

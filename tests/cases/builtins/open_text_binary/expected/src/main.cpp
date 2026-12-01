@@ -42,13 +42,13 @@ namespace tpyapp::main {
 void main() {
     std::string_view tpath = "tpy_test_open_text_binary.txt";
     std::string_view bpath = "tpy_test_open_text_binary.bin";
-    ::tpy::TextFile w = ::tpy::builtin_open_mode(tpath, "w");
+    ::tpy::TextFile w = ::tpy::builtin_open_mode(tpath, std::string_view("w"));
     w.write("hello");
     w.close();
     ::tpy::TextFile r = ::tpy::builtin_open(tpath);
     std::cout << r.read(-1) << "\n" << ::tpy::check_signals;
     r.close();
-    ::tpy::BinaryFile bw = ::tpy::builtin_open_binary(bpath, "wb");
+    ::tpy::BinaryFile bw = ::tpy::builtin_open_binary(bpath, std::string_view("wb"));
     bw.write(::tpy::bytes_literal("\x01\x02\x03", 3));
     bw.close();
     ::tpy::BinaryFile br = ::tpy::builtin_open_binary(bpath);

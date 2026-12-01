@@ -151,7 +151,7 @@ void try_body() {
 void with_body() {
     __gen_counter g = ::tpyapp::main::counter(0);
     __gen_counter* h;
-    auto __ctx_1 = ::tpy::builtin_open_mode("frame_alias.txt", "w");
+    auto __ctx_1 = ::tpy::builtin_open_mode(std::string_view("frame_alias.txt"), std::string_view("w"));
     auto& f = __ctx_1.__enter__();
     try {
         h = &(g);
@@ -471,7 +471,7 @@ void loop_closes_each() {
 //     print("with_first_bound", first(g), first(g))
 void with_first_bound() {
     std::optional<__gen_counter> g;
-    auto __ctx_2 = ::tpy::builtin_open_mode("frame_alias.txt", "w");
+    auto __ctx_2 = ::tpy::builtin_open_mode(std::string_view("frame_alias.txt"), std::string_view("w"));
     auto& f = __ctx_2.__enter__();
     try {
         f.write("y");

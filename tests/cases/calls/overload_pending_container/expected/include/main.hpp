@@ -188,7 +188,7 @@ std::string view_first_big__int__list_int64(const ::tpy::BigInt& n, const std::v
 // @dispatch
 // def joint_views(a: Iterable[int32], b: Iterable[int32]) -> str:
 template<::tpystd::typing::Iterable<int32_t> T_a, ::tpystd::typing::Iterable<int32_t> T_b>
-std::string joint_views__Iterable_int32__Iterable_int32(const T_a& a, const T_b& b);
+std::string joint_views__Iterable_int32__Iterable_int32(T_a&& a, T_b&& b);
 // @dispatch
 // def joint_views(a: list[int32], b: list[int64]) -> str:
 std::string joint_views__list_int32__list_int64(const std::vector<int32_t>& a, const std::vector<int64_t>& b);
@@ -612,7 +612,7 @@ std::string view_first_big__int__Iterable_int64(const ::tpy::BigInt& n, const T_
 // def joint_views(a: Iterable[int32], b: Iterable[int32]) -> str:
 //     return f"views {sum(a)} {sum(b)}"
 template<::tpystd::typing::Iterable<int32_t> T_a, ::tpystd::typing::Iterable<int32_t> T_b>
-std::string joint_views__Iterable_int32__Iterable_int32(const T_a& a, const T_b& b) {
+std::string joint_views__Iterable_int32__Iterable_int32(T_a&& a, T_b&& b) {
     return std::format("views {} {}", ::tpy::builtin_sum<int32_t>(a), ::tpy::builtin_sum<int32_t>(b));
 }
 // @dispatch

@@ -48,7 +48,7 @@ void dump_to_stringio() {
 void file_roundtrip() {
     ::tpystd::json::JsonValue v = ::tpystd::json::loads("{\"list\": [10, 20], \"flag\": false, \"label\": \"x\"}");
     std::string_view path = "tpy_test_json_load_dump.json";
-    auto __ctx_1 = ::tpy::builtin_open_mode(path, "w");
+    auto __ctx_1 = ::tpy::builtin_open_mode(path, std::string_view("w"));
     ::tpy::TextFile* f = &(__ctx_1.__enter__());
     try {
         ::tpystd::json::dump(v, (*f), 0, true);

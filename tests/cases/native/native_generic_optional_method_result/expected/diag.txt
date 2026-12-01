@@ -1,0 +1,3 @@
+main.py:37: warning: Mutation of 'hc' while borrowed ('get' may invalidate references)
+main.py:42: warning: Mutation of 'hc' while borrowed ('clear' may invalidate references)
+main.py:43: warning: Passing borrowed container 'hc' to non-readonly parameter 'h' (function may invalidate references)

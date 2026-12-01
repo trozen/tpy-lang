@@ -385,7 +385,8 @@ void reference_args(bool c) {
     ::tpyapp::main::grow(::tpyapp::main::mk_gh().items());
     std::cout << "property_temp_receiver" << " " << ::tpy::__len__((*G)) << "\n" << ::tpy::check_signals;
     std::vector<std::vector<int32_t>> rows = std::vector<std::vector<int32_t>>{};
-    rows.push_back(::tpyapp::main::mk_gh().items());
+    std::vector<int32_t> __tmp_7 = ::tpyapp::main::mk_gh().items();
+    rows.push_back(std::move(__tmp_7));
     std::cout << "property_temp_receiver_insert" << " " << ::tpy::__len__(rows) << "\n" << ::tpy::check_signals;
     std::cout << "generic_dict_literal" << " " << ::tpyapp::main::take_dict<int32_t>(1, ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int32_t>({{"b", 2}}))) << "\n" << ::tpy::check_signals;
     double y = 0.5;

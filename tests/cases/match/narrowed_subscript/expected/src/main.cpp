@@ -609,7 +609,7 @@ void main() {
     ::tpy::Union<int32_t, std::string> text = static_cast<std::string>("abc");
     ::tpy::Union<::tpy::ByteArray, int32_t> __slot_1 = ::tpyapp::main::make_buffer();
     ::tpy::Union<::tpy::ByteArray*, int32_t*> buffer = ::tpy::union_convert<::tpy::Union<::tpy::ByteArray*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
-    ::tpy::BigInt index = ::tpy::BigInt::from_str("1");
+    ::tpy::BigInt index = ::tpy::BigInt::from_str(std::string_view("1"));
     ::tpyapp::main::string_reads(text, index);
     ::tpyapp::main::bytes_reads(::tpy::Union<const Indexed*, const ::tpy::Bytes*>{&(::tpy::as_mut_lvalue(::tpy::bytes_literal_owned("abc", 3)))}, index);
     ::tpyapp::main::bytearray_reads(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::int32_t*>, ::tpy::uc::pass_all>(buffer), index);

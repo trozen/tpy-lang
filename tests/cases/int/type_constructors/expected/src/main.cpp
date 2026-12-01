@@ -70,18 +70,18 @@ void __tpy_init() {
     std::cout << ::tpy::BigInt(static_cast<int32_t>(::tpy::chr(0))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float(static_cast<double>(true)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float(static_cast<double>(false)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_float(::tpy::float_from_str("3.14")) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_float(::tpy::float_from_str("-0.5")) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_float(::tpy::float_from_str(" 42 ")) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_float(::tpy::float_from_str("1e3")) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(::tpy::float_from_str(std::string_view("3.14"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(::tpy::float_from_str(std::string_view("-0.5"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(::tpy::float_from_str(std::string_view(" 42 "))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(::tpy::float_from_str(std::string_view("1e3"))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float(std::numeric_limits<double>::infinity()) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float(-std::numeric_limits<double>::infinity()) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(::tpy::__bool__(0.0)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(::tpy::__bool__(1.5)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(::tpy::__bool__(-(0.1))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(::tpy::__bool__("")) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(::tpy::__bool__("hello")) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(::tpy::__bool__(" ")) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpy::__bool__(-0.1)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpy::__bool__(std::string_view(""))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpy::__bool__(std::string_view("hello"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpy::__bool__(std::string_view(" "))) << "\n" << ::tpy::check_signals;
 }
 
 } // namespace tpyapp::main

@@ -25,7 +25,7 @@ void main() {
     std::string w = ::tpy::dict_setdefault(u, "b", "y");
     std::cout << "setdefault:" << " " << w << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<std::string>>(::tpy::dict_keys(u))) << "\n" << ::tpy::check_signals;
     ::tpy::dict_update(u, ::tpy::ordered_map<std::string, std::string>({{"c", "z"}}));
-    std::cout << "pop:" << " " << ::tpy::dict_pop(u, "a") << " " << ::tpy::__len__(u) << "\n" << ::tpy::check_signals;
+    std::cout << "pop:" << " " << ::tpy::dict_pop(u, std::string_view("a")) << " " << ::tpy::__len__(u) << "\n" << ::tpy::check_signals;
     auto __obj_0 = ::tpy::dict_items(u);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

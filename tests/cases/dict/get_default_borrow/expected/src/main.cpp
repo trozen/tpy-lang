@@ -19,9 +19,9 @@ namespace tpyapp::main {
 void hit_miss() {
     ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P> d = ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>({{"a", ::tpyapp::fixtures::P(1)}});
     ::tpyapp::fixtures::P fb = ::tpyapp::fixtures::P(9);
-    ::tpyapp::fixtures::P& m = ::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb));
+    ::tpyapp::fixtures::P& m = ::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb));
     m.n = ::tpy::add_check<int32_t>(m.n, 1);
-    ::tpyapp::fixtures::P& q = ::tpy::assert_lent(::tpy::dict_get_default(d, "zz", fb));
+    ::tpyapp::fixtures::P& q = ::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("zz"), fb));
     q.n = ::tpy::add_check<int32_t>(q.n, 1);
     std::cout << "hit_miss" << " " << ::tpy::__getitem__(d, "a").n << " " << fb.n << "\n" << ::tpy::check_signals;
 }
@@ -31,7 +31,7 @@ void hit_miss() {
 //     r = d.get("a", fb)  # tpyc: ok type(/readonly/)
 //     return r.n
 int32_t ro(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, const ::tpyapp::fixtures::P& fb) {
-    const ::tpyapp::fixtures::P& r = ::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb));
+    const ::tpyapp::fixtures::P& r = ::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb));
     return r.n;
 }
 
@@ -48,10 +48,10 @@ int32_t ro(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, cons
 //     print("temp_twice", t[0], t[1])
 void temp_default() {
     ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P> d = ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>({{"a", ::tpyapp::fixtures::P(1)}});
-    std::cout << "temp" << " " << ::tpy::dict_get_default(d, "zz", ::tpyapp::fixtures::P(5)).n << "\n" << ::tpy::check_signals;
-    ::tpyapp::fixtures::P m = ::tpy::dict_get_default(d, "a", ::tpyapp::fixtures::P(5));
+    std::cout << "temp" << " " << ::tpy::dict_get_default(d, std::string_view("zz"), ::tpyapp::fixtures::P(5)).n << "\n" << ::tpy::check_signals;
+    ::tpyapp::fixtures::P m = ::tpy::dict_get_default(d, std::string_view("a"), ::tpyapp::fixtures::P(5));
     std::cout << "temp_bound" << " " << m.n << "\n" << ::tpy::check_signals;
-    std::tuple<int32_t, int32_t> t = std::tuple<int32_t, int32_t>{::tpy::dict_get_default(d, "a", ::tpyapp::fixtures::P(6)).n, ::tpy::dict_get_default(d, "zz", ::tpyapp::fixtures::P(7)).n};
+    std::tuple<int32_t, int32_t> t = std::tuple<int32_t, int32_t>{::tpy::dict_get_default(d, std::string_view("a"), ::tpyapp::fixtures::P(6)).n, ::tpy::dict_get_default(d, std::string_view("zz"), ::tpyapp::fixtures::P(7)).n};
     std::cout << "temp_twice" << " " << std::get<0>(t) << " " << std::get<1>(t) << "\n" << ::tpy::check_signals;
 }
 
@@ -88,15 +88,15 @@ void comp(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::f
 void branches(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb, bool c) {
     ::tpyapp::fixtures::P* m;
     if (c) {
-        m = &(::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb)));
+        m = &(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb)));
     } else {
-        m = &(::tpy::assert_lent(::tpy::dict_get_default(d, "zz", fb)));
+        m = &(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("zz"), fb)));
     }
     m->n = ::tpy::add_check<int32_t>(m->n, 1);
     ::tpyapp::fixtures::P* t;
     {
         try {
-            t = &(::tpy::assert_lent(::tpy::dict_get_default(d, "zz", fb)));
+            t = &(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("zz"), fb)));
             t->n = ::tpy::add_check<int32_t>(t->n, 10);
         } catch (...) {
             std::cout << "branches" << " " << ::tpy::__getitem__(d, "a").n << " " << fb.n << "\n" << ::tpy::check_signals;
@@ -112,7 +112,7 @@ void branches(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyap
 //     c.n += 100
 //     print("copy", c.n, d["a"].n)
 void explicit_copy(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb) {
-    ::tpyapp::fixtures::P c = ::tpyapp::fixtures::P(::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb)));
+    ::tpyapp::fixtures::P c = ::tpyapp::fixtures::P(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb)));
     c.n = ::tpy::add_check<int32_t>(c.n, 100);
     std::cout << "copy" << " " << c.n << " " << ::tpy::__getitem__(d, "a").n << "\n" << ::tpy::check_signals;
 }
@@ -125,7 +125,7 @@ void explicit_copy(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::
 //     print("derived", q.n)
 void derived_default(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d) {
     ::tpyapp::fixtures::Q q = ::tpyapp::fixtures::Q(4);
-    ::tpyapp::fixtures::P& m = ::tpy::assert_lent(::tpy::dict_get_default(d, "zz", q));
+    ::tpyapp::fixtures::P& m = ::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("zz"), q));
     m.n = ::tpy::add_check<int32_t>(m.n, 1);
     std::cout << "derived" << " " << q.n << "\n" << ::tpy::check_signals;
 }
@@ -143,7 +143,7 @@ void derived_default(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d) 
 //     print("field", h.p.n)
 void field_store(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb) {
     Holder h = Holder(::tpyapp::fixtures::P(0));
-    h.p = ::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb));
+    h.p = ::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb));
     std::cout << "field" << " " << h.p.n << "\n" << ::tpy::check_signals;
 }
 
@@ -157,8 +157,8 @@ void field_store(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tp
 void list_values() {
     ::tpy::ordered_map<std::string, std::vector<int32_t>> d = ::tpy::ordered_map<std::string, std::vector<int32_t>>({{"a", {1}}});
     std::vector<int32_t> fb = std::vector<int32_t>{};
-    ::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb)).push_back(2);
-    ::tpy::assert_lent(::tpy::dict_get_default(d, "zz", fb)).push_back(3);
+    ::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb)).push_back(2);
+    ::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("zz"), fb)).push_back(3);
     std::cout << "list" << " " << ::tpy::__len__(::tpy::__getitem__(d, "a")) << " " << ::tpy::__len__(fb) << "\n" << ::tpy::check_signals;
 }
 
@@ -174,10 +174,10 @@ void list_values() {
 //     print("value_bound", n, c["a"])
 void values() {
     ::tpy::ordered_map<std::string, int32_t> c = ::tpy::ordered_map<std::string, int32_t>({{"a", 1}});
-    std::cout << "value" << " " << ::tpy::dict_get_default(c, "a", 7) << " " << ::tpy::dict_get_default(c, "z", 7) << "\n" << ::tpy::check_signals;
+    std::cout << "value" << " " << ::tpy::dict_get_default(c, std::string_view("a"), 7) << " " << ::tpy::dict_get_default(c, std::string_view("z"), 7) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, std::string> s = ::tpy::ordered_map<std::string, std::string>({{"a", "x"}});
-    std::cout << "str" << " " << ::tpy::dict_get_default(s, "a", "zz") << " " << ::tpy::dict_get_default(s, "z", "zz") << "\n" << ::tpy::check_signals;
-    int32_t n = ::tpy::dict_get_default(c, "a", 7);
+    std::cout << "str" << " " << ::tpy::dict_get_default(s, std::string_view("a"), std::string_view("zz")) << " " << ::tpy::dict_get_default(s, std::string_view("z"), std::string_view("zz")) << "\n" << ::tpy::check_signals;
+    int32_t n = ::tpy::dict_get_default(c, std::string_view("a"), 7);
     n = ::tpy::add_check<int32_t>(n, 1);
     std::cout << "value_bound" << " " << n << " " << ::tpy::__getitem__(c, "a") << "\n" << ::tpy::check_signals;
 }
@@ -191,11 +191,11 @@ void values() {
 //     print("walrus", d["a"].n, fb.n)
 void walrus(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb) {
     ::tpyapp::fixtures::P* w = nullptr;
-    if (((w = &(::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb))), *w).n > 0)) {
+    if (((w = &(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb))), *w).n > 0)) {
         w->n = ::tpy::add_check<int32_t>(w->n, 1);
     }
     ::tpyapp::fixtures::P* u = nullptr;
-    if (((u = &(::tpy::assert_lent(::tpy::dict_get_default(d, "zz", fb))), *u).n > 0)) {
+    if (((u = &(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("zz"), fb))), *u).n > 0)) {
         u->n = ::tpy::add_check<int32_t>(u->n, 1);
     }
     std::cout << "walrus" << " " << ::tpy::__getitem__(d, "a").n << " " << fb.n << "\n" << ::tpy::check_signals;
@@ -212,7 +212,7 @@ void try_hit(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp
     ::tpyapp::fixtures::P* t;
     {
         try {
-            t = &(::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb)));
+            t = &(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb)));
             t->n = ::tpy::add_check<int32_t>(t->n, 1);
         } catch (...) {
             std::cout << "try_hit" << " " << ::tpy::__getitem__(d, "a").n << "\n" << ::tpy::check_signals;
@@ -238,14 +238,14 @@ void try_hit(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp
 int32_t ro_branches(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, const ::tpyapp::fixtures::P& fb, bool c) {
     const ::tpyapp::fixtures::P* m;
     if (c) {
-        m = &(::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb)));
+        m = &(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb)));
     } else {
-        m = &(::tpy::assert_lent(::tpy::dict_get_default(d, "zz", fb)));
+        m = &(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("zz"), fb)));
     }
     const ::tpyapp::fixtures::P* t;
     {
         try {
-            t = &(::tpy::assert_lent(::tpy::dict_get_default(d, "zz", fb)));
+            t = &(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("zz"), fb)));
         } catch (...) {
             throw;
         }
@@ -261,9 +261,9 @@ int32_t ro_branches(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>
 //     y.n += 1
 //     print("field_hop", d["a"].c.n, fb.c.n)
 void field_hop(::tpy::ordered_map<std::string, R>& d, R& fb) {
-    C& x = ::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb)).c;
+    C& x = ::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb)).c;
     x.n = ::tpy::add_check<int32_t>(x.n, 1);
-    C& y = ::tpy::assert_lent(::tpy::dict_get_default(d, "zz", fb)).c;
+    C& y = ::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("zz"), fb)).c;
     y.n = ::tpy::add_check<int32_t>(y.n, 1);
     std::cout << "field_hop" << " " << ::tpy::__getitem__(d, "a").c.n << " " << fb.c.n << "\n" << ::tpy::check_signals;
 }
@@ -438,8 +438,8 @@ int32_t logged(std::vector<std::string>& log) {
 void default_in_place() {
     std::vector<std::string> log = std::vector<std::string>{};
     ::tpy::ordered_map<std::string, N> d = ::tpy::make_ordered_map<std::string, N>("a", N(1, log));
-    std::cout << "in_place" << " " << ::tpy::dict_pop_default(d, "zz", N(5, log)).n << " " << ::tpy::dict_get_default(d, "zz", N(6, log)).n << "\n" << ::tpy::check_signals;
-    std::cout << "in_place" << " " << ::tpyapp::main::logged(log) << " " << ::tpy::dict_get_default(d, "zz", N(2, log)).n << " " << ::tpy::ListPrinter(log) << "\n" << ::tpy::check_signals;
+    std::cout << "in_place" << " " << ::tpy::dict_pop_default(d, std::string_view("zz"), N(5, log)).n << " " << ::tpy::dict_get_default(d, std::string_view("zz"), N(6, log)).n << "\n" << ::tpy::check_signals;
+    std::cout << "in_place" << " " << ::tpyapp::main::logged(log) << " " << ::tpy::dict_get_default(d, std::string_view("zz"), N(2, log)).n << " " << ::tpy::ListPrinter(log) << "\n" << ::tpy::check_signals;
 }
 
 // # dict.get(key, default) over reference-type values hands back the stored

@@ -18,7 +18,8 @@ void main() {
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         auto&& x = *__beg_0;
-        result.push_back(x);
+        Item __tmp_1 = x;
+        result.push_back(std::move(__tmp_1));
     }
     std::cout << ::tpy::__len__(items) << "\n" << ::tpy::check_signals;
 }

@@ -29,7 +29,8 @@ void borrowed_sink(H& h) {
     A __slot_1 = A(0);
     A* x = &__slot_1;
     std::vector<A> l = std::vector<A>{};
-    l.push_back((x = &(h.a), (*x)));
+    A __tmp_1 = (x = &(h.a), (*x));
+    l.push_back(std::move(__tmp_1));
     h.a.n = 50;
     std::cout << "borrowed_sink" << " " << ::tpy::__getitem__(l, 0).n << " " << x->n << "\n" << ::tpy::check_signals;
 }
@@ -49,7 +50,8 @@ void old_alias() {
     A& y = (*x);
     std::vector<A> l = std::vector<A>{};
     std::optional<A> __slot_2;
-    l.push_back((x = &*(__slot_2 = A(7)), (*x)));
+    A __tmp_1 = (x = &*(__slot_2 = A(7)), (*x));
+    l.push_back(std::move(__tmp_1));
     y.n = 70;
     std::cout << "old_alias" << " " << y.n << " " << ::tpy::__getitem__(l, 0).n << "\n" << ::tpy::check_signals;
 }
@@ -77,7 +79,8 @@ void guard_alias(int32_t k) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
-        l.push_back((*x));
+        A __tmp_1 = (*x);
+        l.push_back(std::move(__tmp_1));
         break;
     }
     case 2: {

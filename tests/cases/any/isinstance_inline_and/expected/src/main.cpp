@@ -16,7 +16,7 @@ void main() {
         const ::tpy::BigInt& __a = std::any_cast<const ::tpy::BigInt&>(a.value);
         std::cout << "positive int" << "\n" << ::tpy::check_signals;
     }
-    if (((a.value.type() == typeid(std::string)) || (::tpy::__len__("x") > 0))) {
+    if (((a.value.type() == typeid(std::string)) || (::tpy::__len__(std::string_view("x")) > 0))) {
         std::cout << "either str or non-empty literal" << "\n" << ::tpy::check_signals;
     }
 }

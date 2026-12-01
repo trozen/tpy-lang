@@ -53,7 +53,7 @@ void test_literal_concat() {
 //     a += " end"
 //     print(a)  # hello end
 void test_cross_type_concat() {
-    std::string a = std::string(::tpy::__str__("hello"));
+    std::string a = std::string(::tpy::__str__(std::string_view("hello")));
     ::tpy::String b = ::tpy::String(" world");
     std::cout << (::tpy::str_concat(a, b)) << "\n" << ::tpy::check_signals;
     std::cout << (::tpy::str_concat(b, a)) << "\n" << ::tpy::check_signals;
@@ -78,7 +78,7 @@ void test_reassign_concat() {
     ::tpy::String s = ::tpy::String("hello");
     s += " world";
     std::cout << s << "\n" << ::tpy::check_signals;
-    std::string a = std::string(::tpy::__str__("a"));
+    std::string a = std::string(::tpy::__str__(std::string_view("a")));
     a += "b";
     std::cout << a << "\n" << ::tpy::check_signals;
     int32_t n = 42;

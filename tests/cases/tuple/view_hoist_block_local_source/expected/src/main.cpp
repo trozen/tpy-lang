@@ -222,7 +222,7 @@ void except_handler() {
     std::string a;
     {
         try {
-            ::tpy::BigInt n = ::tpy::BigInt::from_str("not-a-number");
+            ::tpy::BigInt n = ::tpy::BigInt::from_str(std::string_view("not-a-number"));
             a = (((n > 0)) ? (std::string_view("parsed")) : (std::string_view("negative")));
         } catch (const ::tpy::ValueError&) {
             std::tuple<std::string, ::tpy::BigInt> t = ::tpyapp::main::mk(::tpy::BigInt(2));

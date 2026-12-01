@@ -33,6 +33,7 @@ if TYPE_CHECKING:
     from ..typesys import TpyType
 from .nodes import (
     NON_CONSTANT_DEFAULT_MSG, name_path, ParseError, SourceLocation, ParseWarning, RecordLinkage, FunctionLinkage, OverloadForm,
+    binding_linkage,
     TpyTypeRef, TpyUnionRef, TpyCallableRef, TpyLiteralRef, TpyInferFromDefaultRef,
     ResolverInputNode, TypeRefNode, quoted_ref,
     TpyExpr, TpyIntLiteral, TpyFloatLiteral, TpyStrLiteral, TpyBytesLiteral,
@@ -213,7 +214,10 @@ def _validate_cpp_template(template: str, slots: list[str],
     all, so the call would silently drop the argument the TPy twin runs.
     `{self}` is one more slot when `needs_self`. Type placeholders (`{cpp}`,
     `{T}`) are inert -- resolved before argument expansion -- and may repeat.
+    An empty template binds no C++ at all.
     """
+    if not template.strip():
+        return "@cpp_template requires the template text"
     scan = scan_template_placeholders(template)
     if scan.malformed is not None:
         return f"@cpp_template: {scan.malformed}"
@@ -1765,7 +1769,7 @@ class Parser:
                 linkage = new_linkage
                 native_name = pos
                 for call_kw in ("transient", "checks_signals", "result",
-                                "args"):
+                                "args", "cpp_template"):
                     if call_kw in kw:
                         raise ParseError(
                             f"@{bare_name(qname)}({call_kw}=...) is only valid on a "
@@ -1929,7 +1933,8 @@ class Parser:
             elif isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 if is_typed_dict:
                     raise ParseError(f"Methods are not allowed on TypedDict '{node.name}'", item)
-                parsed = self._parse_method(item, node.name, type_param_scope, property_names)
+                parsed = self._parse_method(item, node.name, type_param_scope, property_names,
+                                            record_linkage=linkage)
                 self._check_element_access_twin_above(parsed, item, node.name, methods)
                 if parsed.is_property_getter:
                     property_names.add(parsed.name)
@@ -2515,6 +2520,30 @@ class Parser:
         return parsed
 
     @staticmethod
+    def _native_template_alias(qname: str, pos: object, kw: dict[str, object],
+                               dec: ast.expr) -> str | None:
+        """The template of `@native(cpp_template="...")`, the spelling
+        `@cpp_template("...")` is an alias of; None without one. A template
+        names no symbol, so a rename, `function=True`, a C binding or a
+        `cpp_return_type=` beside it is refused."""
+        tmpl = kw.get("cpp_template")
+        if tmpl is None:
+            return None
+        if not isinstance(tmpl, str):
+            raise ParseError(
+                f"@{bare_name(qname)}(cpp_template=...) requires the template text", dec)
+        for key in ("function", "binding", "cpp_return_type"):
+            if kw.get(key):
+                raise ParseError(
+                    f"@{bare_name(qname)}(cpp_template=...) cannot be combined "
+                    f"with {key}=: a template binds no symbol", dec)
+        if isinstance(pos, str) and pos:
+            raise ParseError(
+                f"@{bare_name(qname)}(\"{pos}\", cpp_template=...): a template binds "
+                f"no symbol, so it takes no name", dec)
+        return tmpl
+
+    @staticmethod
     def _reject_type_fact_kwargs(qname: str, kw: dict[str, object],
                                  dec: ast.expr) -> None:
         for key in ("borrowing_view", "elements", "_iter_yields_ref_tuple_proxies"):
@@ -2595,7 +2624,8 @@ class Parser:
         qnames.NATIVE: FunctionLinkage.NATIVE,
     }
 
-    def _parse_method(self, node: ast.FunctionDef, class_name: str, type_param_scope: dict[str, TypeParamKind] | None = None, property_names: set[str] | None = None) -> TpyFunction:
+    def _parse_method(self, node: ast.FunctionDef, class_name: str, type_param_scope: dict[str, TypeParamKind] | None = None, property_names: set[str] | None = None,
+                      record_linkage: RecordLinkage = RecordLinkage.DEFAULT) -> TpyFunction:
         """Parse a method definition."""
         genexprs_before = self._plain_genexpr_count
         # Check decorators (@staticmethod, @readonly, @native("cpp_name"), @override)
@@ -2704,6 +2734,9 @@ class Parser:
                         f"@{bare_name(qname)}(binding=...) only supports binding=\"C\"", dec)
                 native_name = pos
                 native_function = kw.get("function", False)
+                alias = self._native_template_alias(qname, pos, kw, dec)
+                if alias is not None:
+                    cpp_template, native_name = alias, None
                 self._reject_type_fact_kwargs(qname, kw, dec)
                 if kw.get("transient"):
                     transient_dec = dec
@@ -2722,6 +2755,12 @@ class Parser:
                 # if unregistered).
                 macro_kwargs = self._extract_decorator_kwargs(dec, arg, node.name)
                 pending_macros.append((qname, macro_kwargs))
+        decorated_linkage = method_linkage
+        if overload_form is not OverloadForm.OVERLOAD:
+            # A `typing.overload` stub declares a signature of the trailing
+            # implementation, which is the binding.
+            method_linkage = binding_linkage(method_linkage, record_linkage,
+                                             cpp_template)
         if is_classmethod:
             # Checked before the @property / @auto_readonly blocks below so a
             # bad combination reports the decorator rather than the `cls`
@@ -3004,6 +3043,7 @@ class Parser:
             overload_form=overload_form,
             is_stub=is_stub,
             linkage=method_linkage,
+            decorated_linkage=decorated_linkage,
             native_name=native_name,
             native_function=native_function,
             element_access=element_access,
@@ -3165,6 +3205,9 @@ class Parser:
                         f"(schema unavailable -- ensure _bootstrap._extern is imported "
                         f"before modules that use decorator kwargs)", dec)
                 native_name = pos
+                alias = self._native_template_alias(qname, pos, kw, dec)
+                if alias is not None:
+                    cpp_template, native_name = alias, None
                 self._reject_type_fact_kwargs(qname, kw, dec)
                 declared_result = self._parse_contract(
                     qname, kw, dec, method=False)[0]
@@ -3278,6 +3321,8 @@ class Parser:
         self._check_stub_only_kwarg(checks_signals_dec, node, "checks_signals")
         is_stub_body = self._is_stub_body(node.body)
         is_stub = False
+        decorated_linkage = linkage
+        linkage = binding_linkage(linkage, RecordLinkage.DEFAULT, cpp_template)
 
         if cpp_template is not None:
             if not is_stub_body:
@@ -3375,6 +3420,7 @@ class Parser:
             checks_signals=checks_signals_dec is not None,
             overload_form=overload_form,
             linkage=linkage,
+            decorated_linkage=decorated_linkage,
             exposed_to_host=exposed_to_host,
             native_name=native_name,
             native_cpp_return_type=native_cpp_return_type,

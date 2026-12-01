@@ -31,7 +31,7 @@ void setitem_store(std::vector<::tpy::ordered_map<std::string, int32_t>>& rows) 
 // def method_receiver(rows: list[dict[str, int32]]) -> int32:  # tpyc: mir(uncovered /order-sensitive eager operands/)
 //     return rows[0].pop("k", grow_maps(rows))
 int32_t method_receiver(std::vector<::tpy::ordered_map<std::string, int32_t>>& rows) {
-    return ::tpy::dict_pop_default(::tpy::__getitem__(rows, 0), "k", ::tpyapp::fixtures::grow_maps(rows));
+    return ::tpy::dict_pop_default(::tpy::__getitem__(rows, 0), std::string_view("k"), ::tpyapp::fixtures::grow_maps(rows));
 }
 
 // # slice_receiver: a field sliced into a Span whose bound replaces the field

@@ -70,7 +70,7 @@ void capture_union(Shelf& s) {
 //     print("capture_then_clear", len(d))
 void capture_then_clear(::tpy::ordered_map<std::string, Item>& d, Item& fallback) {
     Item* it;
-    auto& __match_subject_1 = ::tpy::assert_lent(::tpy::dict_get_default(d, "a", fallback));
+    auto& __match_subject_1 = ::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fallback));
     {
         it = &(__match_subject_1);
         std::cout << "capture_then_clear" << " " << it->n << "\n" << ::tpy::check_signals;

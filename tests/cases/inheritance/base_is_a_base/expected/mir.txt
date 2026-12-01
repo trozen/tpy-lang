@@ -117,7 +117,7 @@ part_init::seeded_multi@73:0: uncovered (unmodeled record), summary: opaque (unm
 part_init::seeded_kinds@96:0: uncovered (unsupported tuple scalar), summary: opaque (unsupported tuple scalar)
 part_init::main@114:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 part_init::NamedL.__repr__@49:4: covered (storage: no_proof_required)
-part_init::SupTop.append@110:4: uncovered (unsupported expression type)
+part_init::SupTop.append@110:4: uncovered (call needs resolved ordinary callee)
 part_init::LSeeded.__init__@34:4: uncovered (missing record layout)
 part_init::SSeeded.__init__@39:4: uncovered (missing record layout)
 part_init::LInit2.__init__@62:4: uncovered (missing record layout)

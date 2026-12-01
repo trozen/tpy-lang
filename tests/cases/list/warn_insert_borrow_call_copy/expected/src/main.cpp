@@ -15,8 +15,10 @@ namespace tpyapp::main {
 void main() {
     Holder h = Holder();
     std::vector<Payload> xs = std::vector<Payload>{};
-    xs.push_back(h.borrow());
-    ::tpy::list_insert(xs, 0, h.borrow());
+    Payload __tmp_1 = h.borrow();
+    xs.push_back(std::move(__tmp_1));
+    Payload __tmp_2 = h.borrow();
+    ::tpy::list_insert(xs, 0, std::move(__tmp_2));
     std::cout << ::tpy::__len__(xs) << " " << ::tpy::__getitem__(xs, 0).v << " " << ::tpy::__getitem__(xs, 1).v << "\n" << ::tpy::check_signals;
 }
 

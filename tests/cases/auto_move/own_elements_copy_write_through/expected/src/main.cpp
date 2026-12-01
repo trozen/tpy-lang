@@ -145,7 +145,8 @@ void explicit_type_arg(std::vector<Item>& items) {
         auto __r_11 = __itr_10.__next__();
         if (!__r_11.has_value()) break;
         auto&& w = ::tpy::unwrap_ref(*__r_11);
-        nkeep.push_back(w);
+        Item __tmp_4 = w;
+        nkeep.push_back(std::move(__tmp_4));
     }
     ::tpy::__getitem__(nkeep, 2).value = 44;
     std::cout << "named static method class type arg" << " " << ::tpy::__getitem__(items, 0).value << " " << ::tpy::__getitem__(nkeep, 2).value << "\n" << ::tpy::check_signals;

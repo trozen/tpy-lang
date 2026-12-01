@@ -27,7 +27,7 @@ from ...sema.alias_rebind import (bare_tuple, is_reference_leaf, leaves_at,
 from ...sema.context import ElemPath, paths_overlap
 from ...sema.dyn_erasure import dyn_forward_ok
 from ...sema.landings import landing_exempt, renders_as, union_members
-from ...codegen_cpp.int_literals import render_int_literal_value
+from ...codegen_cpp.numeric_literals import render_int_literal_value
 from ...type_def_registry import (is_big_int_type, is_fixed_int_type,
                                   record_info_of)
 from ...sema.own_copy import contains_reference_type
@@ -1570,7 +1570,6 @@ def _bare(t: 'TpyType | None') -> 'TpyType | None':
 def _member_value(v: THIRExpr, member: TpyType, types,
                   result_type: 'TpyType | None' = None, *,
                   in_place: bool = False, whole: 'str | None' = None,
-                  whole_name: str = UNION_MEMBER_COERCION,
                   implicit_move: bool = False) -> THIRExpr:
     """THE union step: `v`, a value of union member `member`, as the
     union's construction takes it, the result carrying the member.
@@ -1594,8 +1593,8 @@ def _member_value(v: THIRExpr, member: TpyType, types,
     temporary of the full expression, an overload pin), that explicit
     construction is the union's own in-place one, handed the member's
     constructor arguments (`std::in_place_type<M>, v`), so no member
-    temporary is built and moved. `whole` spells the union here (the pin),
-    as a conversion named `whole_name`."""
+    temporary is built and moved. `whole` spells the union here (an
+    overload pin's value-union parameter)."""
     value = _member_part(v, unwrap_readonly(member), types, result_type,
                          in_place=((in_place or whole is not None)
                                    and _builds_in_place(result_type)),
@@ -1603,7 +1602,7 @@ def _member_value(v: THIRExpr, member: TpyType, types,
     if whole is None:
         return value
     return THIRCoerce(result_type=result_type or value.result_type,
-                      expr=value, coercion_name=whole_name,
+                      expr=value, coercion_name=UNION_MEMBER_COERCION,
                       wrap=f"{whole}({{0}})", member=unwrap_readonly(member),
                       loc=v.loc)
 
@@ -2907,6 +2906,15 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
     if based is not None:
         return Plan(based, Effect.MOVE if moves else Effect.COPY,
                     copied=() if moves else tuple(leaves_at(member, ())))
+    if (isinstance(member, TypeParamRef) and not moves and value is expr
+            and slot.construct is not SlotConstruct.ASSIGN and under.prvalue):
+        # A call's result at an open `T` is a prvalue at one instantiation
+        # and a reference at another (`val_or_ref_t<T>`, a callable value's
+        # `returns_form<T>`): its decay-copy takes the prvalue as it is and
+        # copies the reference, as each concrete twin does.
+        return Plan(THIRDecayCopy(result_type=member, value=expr,
+                                  form=Form.STORAGE, loc=expr.loc),
+                    Effect.COPY, copied=tuple(leaves_at(member, ())))
     if isinstance(unwrap_qualifiers(member), UnionType):
         if s.union_borrowed is False:
             # A read of the union's own storage (a loop element, a field)

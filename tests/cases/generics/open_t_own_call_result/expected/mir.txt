@@ -1,0 +1,15 @@
+main::__tpy_init: uncovered (module initialization)
+main::mk@17:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::first@21:0: certified, summary: known
+main::mk_s@25:0: covered (storage: no_proof_required), summary: known
+main::mk_l@29:0: covered (storage: no_proof_required), summary: known
+main::put@33:0: uncovered (generic body)
+main::fill@37:0: uncovered (generic body)
+main::fill_fresh@43:0: uncovered (unsupported parameter type)
+main::fill_borrow@49:0: uncovered (unsupported parameter type)
+main::generic_borrow@55:0: uncovered (unsupported parameter type)
+main::front@59:0: uncovered (generic body)
+main::keep@64:0: uncovered (generic body)
+main::keep_s@69:0: uncovered (unsupported parameter type)
+main::main@74:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+main::P.__init__@12:4: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)

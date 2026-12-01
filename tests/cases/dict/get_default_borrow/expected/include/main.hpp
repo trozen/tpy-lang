@@ -186,7 +186,7 @@ inline H::H()
 //     v = self.d.get("k", self.fb)  # tpyc: ok
 //     v.n += 1
 inline void H::bump() {
-    ::tpyapp::fixtures::P& v = ::tpy::assert_lent(::tpy::dict_get_default(this->d, "k", this->fb));
+    ::tpyapp::fixtures::P& v = ::tpy::assert_lent(::tpy::dict_get_default(this->d, std::string_view("k"), this->fb));
     v.n = ::tpy::add_check<int32_t>(v.n, 1);
 }
 

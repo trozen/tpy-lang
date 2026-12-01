@@ -171,8 +171,9 @@ def test_callee_metadata_controls_call_reference(
         native: bool, method: bool, constructor: bool, expected: bool) -> None:
     linkage = FunctionLinkage.NATIVE if native else FunctionLinkage.DEFAULT
     fi = FunctionInfo(name="get", params=[], return_type=CELL,
-                      linkage=linkage, is_method=method,
-                      is_constructor=constructor)
+                      _linkage=linkage, is_method=method,
+                      is_constructor=constructor,
+                      constructs_native=native and constructor)
     # A native binding's result form is its signature's, as a TPy twin's.
     assert call_returns_cpp_ref(cast(ValueCategoryAnalyzer, None), fi) is expected
 
@@ -262,7 +263,7 @@ def _own_element_instance() -> FunctionInfo:
     pytest.param(FunctionInfo(name="Cell", params=[], return_type=CELL,
                               is_constructor=True), False, id="ctor"),
     pytest.param(FunctionInfo(name="get", params=[], return_type=CELL,
-                              linkage=FunctionLinkage.NATIVE),
+                              _linkage=FunctionLinkage.NATIVE),
                  True, id="undeclared-free-native"),
 ])
 def test_sync_call_convention_rows(fi: FunctionInfo, expected: bool) -> None:

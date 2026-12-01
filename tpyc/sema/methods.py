@@ -1596,7 +1596,6 @@ class MethodAnalyzer:
             type_params=all_type_params,
             type_param_bounds=all_bounds,
             cpp_template=method.cpp_template,
-            native_name=method.native_name,
             canonical_fi=method.root,
         )
         temp_call = TpyCall(func=TpyName(expr.method, loc=expr.loc),
@@ -1881,6 +1880,7 @@ class MethodAnalyzer:
             is_classmethod=method.is_classmethod,
             # The call unwraps an error return as its resolved twin does.
             error_return_type=method.error_return_type,
+            cpp_template=method.cpp_template,
             canonical_fi=method.root,
         )
         by_slot = dict(typed)
@@ -2215,6 +2215,7 @@ class MethodAnalyzer:
             type_params=new_params,
             type_param_bounds={k: v for k, v in method_info.type_param_bounds.items()
                                if k in new_params},
+            cpp_template=method_info.cpp_template,
             canonical_fi=method_info.root,
         )
 

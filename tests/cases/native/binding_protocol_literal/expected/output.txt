@@ -1,0 +1,18 @@
+free: 2 2
+method: 2 2
+in: True True True
+in members: True False True
+eq: True False True
+template: 2
+names: 3 2
+getitem: 2
+free member: True False
+delitem: 2 2
+twins: 2 True
+literals: 2 0 0
+view param: 2
+pos method: 2 2
+pos gen: 4
+pos async: 2 True
+pos comp: [2, 2]
+pos closure: 4

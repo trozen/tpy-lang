@@ -1,0 +1,9 @@
+generic_fresh: 2 1
+concrete_fresh: 4 2
+generic_borrow: 6 7
+concrete_borrow: 8 7
+generic_str: ['s3', 's3']
+generic_list: [[6, 6], [6, 6]]
+insert_fresh: 9 8
+insert_list: [[9, 9], [6, 6], [6, 6]]
+setdefault_str: {'0': 's4', '1': 's5'}

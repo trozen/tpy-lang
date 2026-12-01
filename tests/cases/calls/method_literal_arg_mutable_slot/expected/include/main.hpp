@@ -69,7 +69,7 @@ struct K {
     std::vector<int32_t>& pick(std::vector<int32_t>& xs) const;
 
     // def stash(self, xs: list[int32]) -> list[int32]:
-    std::vector<int32_t>& stash(std::vector<int32_t>& xs);
+    std::vector<int32_t>& stash(const std::vector<int32_t>& xs);
 
     // def total(self, xs: list[int32]) -> int32:
     int32_t total(const std::vector<int32_t>& xs) const;
@@ -157,7 +157,7 @@ inline std::vector<int32_t>& K::pick(std::vector<int32_t>& xs) const {
 // def stash(self, xs: list[int32]) -> list[int32]:
 //     self.items.extend(xs)
 //     return self.items
-inline std::vector<int32_t>& K::stash(std::vector<int32_t>& xs) {
+inline std::vector<int32_t>& K::stash(const std::vector<int32_t>& xs) {
     ::tpy::list_extend(this->items, xs);
     return this->items;
 }

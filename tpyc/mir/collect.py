@@ -14,7 +14,7 @@ from ..parse import SourceLocation, TpyFunction, TpyModule, TpyRecord
 from ..sema.analyzer import SemanticAnalyzer
 from ..thir.lower import iter_module_callables, iter_module_constructors
 from ..thir.nodes import THIRConstructor, THIRFunction, THIRFunctionIdentity, THIRResumableLeaves
-from ..thir.reject import is_bodyless_binding
+from ..typesys import has_body
 from ..typesys import TpyType
 from .call_contract import MIRAliasObligation, MIRSummaryResult, MIRSummaryState
 from .call_effects import MIRCallEffects, analyze_call_effects, dump_call_effects
@@ -396,7 +396,7 @@ def enumerate_body_sources(module: TpyModule, analyzer: SemanticAnalyzer, ctx: C
         return MIRRefusal(MIRRefusalKind.MIR_NOT_COVERED, reason)
 
     def missing(func: TpyFunction | TpyModule) -> MIRRefusal:
-        if isinstance(func, TpyFunction) and (is_bodyless_binding(func) or func.is_overload_stub):
+        if isinstance(func, TpyFunction) and (not has_body(func) or func.is_overload_stub):
             return MIRRefusal(MIRRefusalKind.NO_BODY, "no body to lower")
         if (why := reasons.get(func)) is not None:
             return MIRRefusal(MIRRefusalKind.THIR_REJECTED, f"THIR rejected: {why}")
@@ -414,7 +414,7 @@ def enumerate_body_sources(module: TpyModule, analyzer: SemanticAnalyzer, ctx: C
         fn = ctx.thir_functions.get(func)
         refusal: MIRRefusal | None = None
         source: THIRFunction | THIRResumableLeaves | None = fn
-        if is_bodyless_binding(func) or func.is_overload_stub:
+        if not has_body(func) or func.is_overload_stub:
             refusal = missing(func)
         elif func.is_async:
             refusal = refused("async body")

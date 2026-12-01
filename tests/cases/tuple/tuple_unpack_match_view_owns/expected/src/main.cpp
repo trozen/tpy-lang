@@ -22,7 +22,7 @@ std::tuple<std::string, std::string> make(std::string_view tag) {
 //     print(a)
 //     print(b)
 void main() {
-    int32_t n = ::tpy::__len__("ab");
+    int32_t n = ::tpy::__len__(std::string_view("ab"));
     std::string a;
     std::string b;
     auto& __match_subject_1 = n;

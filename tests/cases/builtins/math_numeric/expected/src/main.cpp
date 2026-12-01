@@ -207,12 +207,12 @@ void main() {
     std::cout << ::tpy::print_float(::tpystd::math::prod__Iterable_float__float(::tpy::as_mut_lvalue(std::vector<double>{}), 1.0)) << "\n" << ::tpy::check_signals;
     double t = ::tpystd::math::fsum(::tpy::as_mut_lvalue(std::array<double, 10>{0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1}));
     std::cout << ::tpy::print_bool(((t > 0.999999) && (t < 1.000001))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_float(::tpystd::math::sumprod(std::array<double, 3>{1.0, 2.0, 3.0}, std::array<double, 3>{4.0, 5.0, 6.0})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_float(::tpystd::math::dist(std::array<double, 2>{0.0, 0.0}, std::array<double, 2>{3.0, 4.0})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_float(::tpystd::math::dist(std::array<double, 3>{1.0, 2.0, 3.0}, std::array<double, 3>{4.0, 6.0, 3.0})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_float(::tpystd::math::dist(std::array<double, 1>{0.0}, std::array<double, 1>{0.0})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_float(::tpystd::math::dist(std::array<double, 1>{1.0}, std::array<double, 1>{3.0})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_float(::tpystd::math::dist(std::array<double, 2>{1e+200, 1e+200}, std::array<double, 2>{0.0, 0.0})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(::tpystd::math::sumprod(::tpy::as_mut_lvalue(std::array<double, 3>{1.0, 2.0, 3.0}), ::tpy::as_mut_lvalue(std::array<double, 3>{4.0, 5.0, 6.0}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(::tpystd::math::dist(::tpy::as_mut_lvalue(std::array<double, 2>{0.0, 0.0}), ::tpy::as_mut_lvalue(std::array<double, 2>{3.0, 4.0}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(::tpystd::math::dist(::tpy::as_mut_lvalue(std::array<double, 3>{1.0, 2.0, 3.0}), ::tpy::as_mut_lvalue(std::array<double, 3>{4.0, 6.0, 3.0}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(::tpystd::math::dist(::tpy::as_mut_lvalue(std::array<double, 1>{0.0}), ::tpy::as_mut_lvalue(std::array<double, 1>{0.0}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(::tpystd::math::dist(::tpy::as_mut_lvalue(std::array<double, 1>{1.0}), ::tpy::as_mut_lvalue(std::array<double, 1>{3.0}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(::tpystd::math::dist(::tpy::as_mut_lvalue(std::array<double, 2>{1e+200, 1e+200}), ::tpy::as_mut_lvalue(std::array<double, 2>{0.0, 0.0}))) << "\n" << ::tpy::check_signals;
 }
 
 // # math module: float predicates (isnan/isinf/isfinite), copysign, fmod,

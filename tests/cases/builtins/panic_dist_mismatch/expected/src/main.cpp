@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def main() -> None:
 //     math.dist([1.0, 2.0, 3.0], [4.0, 5.0])
 void main() {
-    ::tpystd::math::dist(std::array<double, 3>{1.0, 2.0, 3.0}, std::array<double, 2>{4.0, 5.0});
+    ::tpystd::math::dist(::tpy::as_mut_lvalue(std::array<double, 3>{1.0, 2.0, 3.0}), ::tpy::as_mut_lvalue(std::array<double, 2>{4.0, 5.0}));
 }
 
 // # dist raises ValueError on length mismatch. The seed-phase / main-loop

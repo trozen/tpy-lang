@@ -40,7 +40,7 @@ namespace tpyapp::main {
 //             print("readline on write-only:", str(e))
 void main() {
     std::string_view path = "tpy_test_os_error_caught.tmp";
-    auto __ctx_1 = ::tpy::builtin_open_mode(path, "w");
+    auto __ctx_1 = ::tpy::builtin_open_mode(path, std::string_view("w"));
     ::tpy::TextFile* f = &(__ctx_1.__enter__());
     try {
         f->write("seed content\n");
@@ -54,7 +54,7 @@ void main() {
     }
     __with_exit_1:
     __ctx_1.__exit__({}, nullptr, {});
-    auto __ctx_2 = ::tpy::builtin_open_mode(path, "w");
+    auto __ctx_2 = ::tpy::builtin_open_mode(path, std::string_view("w"));
     f = &(__ctx_2.__enter__());
     try {
         {
@@ -74,7 +74,7 @@ void main() {
     }
     __with_exit_2:
     __ctx_2.__exit__({}, nullptr, {});
-    auto __ctx_3 = ::tpy::builtin_open_mode(path, "r");
+    auto __ctx_3 = ::tpy::builtin_open_mode(path, std::string_view("r"));
     f = &(__ctx_3.__enter__());
     try {
         {
@@ -94,7 +94,7 @@ void main() {
     }
     __with_exit_3:
     __ctx_3.__exit__({}, nullptr, {});
-    auto __ctx_4 = ::tpy::builtin_open_mode(path, "w");
+    auto __ctx_4 = ::tpy::builtin_open_mode(path, std::string_view("w"));
     f = &(__ctx_4.__enter__());
     try {
         {

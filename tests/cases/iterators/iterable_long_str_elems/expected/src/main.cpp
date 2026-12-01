@@ -58,7 +58,8 @@ std::string NEEDLE;
 //         xs.append(NEEDLE)
 void append_needle(std::vector<std::string>* xs) {
     if ((xs != nullptr)) {
-        xs->push_back(NEEDLE);
+        std::string __tmp_1{NEEDLE};
+        xs->push_back(std::move(__tmp_1));
     }
 }
 

@@ -1,0 +1,55 @@
+protocols: list arg 4
+protocols: list arg after 3
+protocols: genexpr 5 2
+protocols: genexpr after 7
+protocols: narrowed 12 12
+protocols: plain 12 12
+protocols: narrowed opt 12
+protocols: rows after 2
+protocols: fresh 1 1
+protocols: maybe 0
+protocols: item after 5 1
+protocols: dyn 3 3
+protocols: opt 0
+protocols: either 0
+protocols: cup after 6 6
+value fields: native 11
+value fields: twin 12
+value fields: generic 13
+value fields: scalar 13 13
+value fields: own int 13 13
+loop frame: readonly [8, 1, 8, 1]
+loop frame: readonly after 2
+loop frame: subscript key [1, 2, 1, 3] 3
+loop frame: native ctor [8, 0, 8, 1] 1
+loop frame: drained 0 10
+dyn slot: undecorated 1
+dyn slot: 1 1 1
+dyn slot: loop bind [5, 1, 5, 1]
+dyn slot: loop twin [5, 1, 5, 1]
+dyn slot: after 2 2 2
+ro receiver: 2 2 2
+ro receiver: after 3 3 3
+closure: param 3 3
+closure: param after 4
+closure: self 3 3
+closure: loop 7
+closure: ro slot loop 3
+closure: forward 1 1
+closure: forward after 2 2
+ro borrow: writer 2 2
+ro borrow: reader 8 1
+ro borrow: protocol method 12
+ro borrow: protocol method after 3
+ro borrow: self 1 2 2
+ro borrow: self after 3
+recursive: chain 1
+recursive: self chain 2
+recursive: self chain after 2
+recursive: both 3
+recursive: both after 4
+recursive: siblings 2
+recursive: siblings after 2
+declared slot: fields 11 [1, 1] 5
+declared slot: marker 5
+declared slot: generic 2

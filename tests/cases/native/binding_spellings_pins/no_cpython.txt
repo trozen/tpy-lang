@@ -1,0 +1,1 @@
+The overload variants are @native C++ functions, operators and classes (stubs return Ellipsis under CPython).

@@ -46,7 +46,7 @@ void main() {
     std::cout << ::tpyapp::main::describe__lit_False(false) << "\n" << ::tpy::check_signals;
     bool val = true;
     std::cout << ::tpyapp::main::describe__lit_True(val) << "\n" << ::tpy::check_signals;
-    bool flag = (::tpy::__len__("ab") > 1);
+    bool flag = (::tpy::__len__(std::string_view("ab")) > 1);
     std::cout << ::tpyapp::main::describe__bool(flag) << "\n" << ::tpy::check_signals;
 }
 

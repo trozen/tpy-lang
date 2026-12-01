@@ -18,7 +18,7 @@ std::vector<R> take(T_xs&& xs);
 template<::tpystd::typing::Iterable<R> T_xs>
 std::vector<R> relay(T_xs&& xs);
 // def from_param(o: list[R] | None) -> int32:
-int32_t from_param(std::vector<R>* o);
+int32_t from_param(const std::vector<R>* o);
 // def from_walrus(n: int32) -> int32:
 int32_t from_walrus(int32_t n);
 // def from_local(n: int32) -> int32:

@@ -50,7 +50,8 @@ void main() {
     std::cout << "free own field" << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::Pt q = ::tpyapp::fixtures::Pt(1);
     PList pl = PList();
-    pl.push_back(q);
+    ::tpyapp::fixtures::Pt __tmp_3 = q;
+    pl.push_back(std::move(__tmp_3));
     ::tpyapp::fixtures::bump_pt(pl);
     std::cout << "free PList" << " " << q.v << "\n" << ::tpy::check_signals;
 }

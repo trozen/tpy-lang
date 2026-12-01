@@ -2313,11 +2313,14 @@ class TypeCompatibility:
                 return None
             # The owned elements the slot takes over: an owning element
             # slot's `Own` step (an ancestor's included), a concrete
-            # container's `Own` type arguments.
+            # container's `Own` type arguments -- none for a borrowing view,
+            # which lends what it views whatever its argument says.
             owned_elems = [t for t in (
                 [get_iterable_element_type(expected, self.ctx.registry,
                                            keep_own=True)]
-                if is_protocol_type(expected) else expected.inner_types())
+                if is_protocol_type(expected)
+                else () if is_borrowing_view_type(expected)
+                else expected.inner_types())
                 if isinstance(t, OwnType)]
             # Where `copy_iter()` does not conform (a `__len__`, a field) the
             # remedy is a copy of the whole container.

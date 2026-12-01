@@ -26,3 +26,6 @@ reach lookups: 6
 reach optional tuple: 7
 reach tuple beside number: 9 3
 reach base-part call: 2 3 4
+spellings: bound
+spellings: held 6 6
+spellings: operators

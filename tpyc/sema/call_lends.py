@@ -72,7 +72,7 @@ from ..typesys import (
     ReadonlyType, TpyType, TupleType, TypeParamRef, UnionType,
     body_open_type_params, contains_type_param, declares_no_writes,
     held_whole_borrow_sources,
-    is_bodyless_binding, is_bufferless_scalar, is_void_like_type,
+    has_body, is_binding, is_bufferless_scalar, is_void_like_type,
     is_dyn_protocol, is_open_type_param_return, is_protocol_type,
     recorded_return_borrow_sources, return_borrow_fact_pending,
     substitute_type_params_structural,
@@ -544,7 +544,7 @@ def _owned_at_instantiation(fi: FunctionInfo) -> bool:
             and declared.name in body_open_type_params(
                 root.type_params or (),
                 root.owning_type_qname if root.is_method else None)
-            and not is_bodyless_binding(root)
+            and not is_binding(root)
             and isinstance(unwrap_readonly(fi.return_type), OwnType))
 
 
@@ -836,9 +836,7 @@ def lends_by_signature(fi: FunctionInfo) -> bool:
     root = fi.root
     # A binding, not a protocol method's signature: the conforming type's
     # own method answers a protocol call.
-    binds = (root.native_name is not None or root.is_native
-             or root.cpp_template is not None)
-    return (binds and is_bodyless_binding(root) and not root.borrow_declared
+    return (is_binding(root) and not root.borrow_declared
             and not (root.is_generator or root.is_async)
             and not root.is_constructor
             and not (iterator_source_callee(root) and not root.is_method))
@@ -1072,9 +1070,9 @@ def _runs_binding(fi: FunctionInfo) -> bool:
     the callee decides, not the render: a user operator dunder carries its
     set's shared operator spelling as a `cpp_template`, yet runs its body."""
     body = fi.root.body
-    if body is not None and not is_bodyless_binding(body):
+    if body is not None and has_body(body):
         return False
-    if is_bodyless_binding(fi):
+    if is_binding(fi):
         return True
     if body is None:
         return False
@@ -1391,7 +1389,7 @@ def _stamped_as_frame(fi: FunctionInfo) -> bool:
     (`generator_borrow_param_indices`): a generator or coroutine, or a free
     body-less iterator source (`zip`, `enumerate`), whose C++ object keeps
     its arguments as a frame does."""
-    return _frame_callee(fi) or (is_bodyless_binding(fi) and not fi.is_method
+    return _frame_callee(fi) or (is_binding(fi) and not fi.is_method
                                  and iterator_source_callee(fi))
 
 

@@ -315,7 +315,8 @@ std::string commonpath(const std::vector<std::string>& paths) {
         if ((!(ok))) {
             break;
         }
-        common.push_back(comp);
+        std::string __tmp_1{comp};
+        common.push_back(std::move(__tmp_1));
         i = ::tpy::add_check<int32_t>(i, 1);
     }
     std::string_view prefix = ((has_abs) ? (std::string_view("/")) : (std::string_view("")));

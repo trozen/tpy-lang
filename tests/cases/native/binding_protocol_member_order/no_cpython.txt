@@ -1,0 +1,1 @@
+Binds hand-written C++ that reports whether its argument is const (@native mut_of, Probe.m and the @cpp_template readers): CPython has no implementation of them.

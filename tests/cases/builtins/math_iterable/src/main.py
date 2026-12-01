@@ -4,6 +4,19 @@
 import math
 
 
+def one() -> float:
+    return 1.0
+
+
+def guarded(flag: bool) -> None:
+    # a fresh list with a computed element at sumprod's protocol parameter,
+    # inside a short-circuit guard
+    if flag and math.sumprod([one(), 1.0], [1.0, 2.0]) > 0.0:  # tpyc: ok
+        print("guarded", "yes")
+    else:
+        print("guarded", "no")
+
+
 def main() -> None:
     # List literal passed directly -- previously failed codegen with
     # std::vector<1.0>{...} garbage.
@@ -44,6 +57,8 @@ def main() -> None:
     print(math.prod([], start=1.0))   # 1.0 (start)
     print(math.fsum([]))              # 0.0
     print(math.dist([], []))          # 0.0
+    guarded(True)
+    guarded(False)
 
 
 main()

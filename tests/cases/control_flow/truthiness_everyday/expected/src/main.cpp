@@ -251,7 +251,7 @@ void main() {
     rows.push_back(std::vector<int32_t>{1});
     std::vector<int32_t> blank = std::vector<int32_t>{};
     rows.push_back(std::move(blank));
-    std::cout << "scalar" << " " << ::tpyapp::main::scalar_shapes(h, xs, ::tpy::char_from_str("x")) << "\n" << ::tpy::check_signals;
+    std::cout << "scalar" << " " << ::tpyapp::main::scalar_shapes(h, xs, ::tpy::char_from_str(std::string_view("x"))) << "\n" << ::tpy::check_signals;
     std::cout << "moded" << " " << ::tpyapp::main::moded_shapes(h, names, rows) << "\n" << ::tpy::check_signals;
     std::cout << "operands" << " " << ::tpyapp::main::operand_positions(xs, 1) << "\n" << ::tpy::check_signals;
     std::cout << "guards" << " " << ::tpyapp::main::guard_shapes(h, xs, names) << "\n" << ::tpy::check_signals;

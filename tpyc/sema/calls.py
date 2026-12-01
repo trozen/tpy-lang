@@ -16,8 +16,8 @@ from ..typesys import (
     contains_reference_type, lands_in_indirection, make_readonly,
     substitute_type_params_structural,
     substitute_cpp_ret, expand_type_placeholders, ArgPos, bound_as_spelled,
-    declares_no_writes, param_may_be_written, readonly_elements,
-    is_dyn_protocol,
+    CallArgWrites, declares_no_writes, param_may_be_written,
+    readonly_elements,
     default_emittable_at,
     TpyType, NominalType, AliasRef, OwnType, OptionalType, TupleType, param_takes_ownership, make_list, PendingListType, PendingViewType, PendingNumType,
     is_polymorphic_class_type, is_dynamic_dispatch_inner, polymorphic_source_inner,
@@ -39,7 +39,7 @@ from ..typesys import (
     unwrap_send_sync,
     param_has_mutable_borrow_surface, contains_type_param,
     del_suppresses_default_ctor, owned_tuple_storage_type, peel_slot,
-    is_bodyless_binding, recorded_return_borrow_sources)
+    is_binding, recorded_return_borrow_sources)
 from ..parse import (
     ResultForm,
     TpyCall, TpyCallLike, TpyMethodCall, TpyFieldAccess, TpyStrLiteral, TpyName, TpyFunction, TpyExpr,
@@ -77,10 +77,10 @@ from ..parse.nodes import bound_callee, name_path
 from .literal_utils import (enriched_literal, is_char_literal_init,
                             ranks_literals)
 from ..diagnostics import NOCOPY_REMEDIATION_HINT, SemanticError
-from ..value_category import (protocol_binding, declared_result_is_value, frame_factory_callee, is_rvalue_source,
+from ..value_category import (declared_result_is_value, frame_factory_callee, is_rvalue_source,
                               consuming_iter_of,
                               is_iterator_protocol,
-                              protocol_slot, protocol_twin_slot,
+                              protocol_slot,
                               peel_coerce, origin_shared)
 from .own_copy import (KIND_SLOT, copy_result_under_write,
                        lost_write_message,
@@ -97,7 +97,11 @@ from .overloads import (
     operand_param_type, typed_source, filter_receiver_overloads,
 )
 from .list_elem import without_mutable_twins
+from .mutation_propagation import (
+    caller_protocol_param, commit_call_writes, forwards_protocol_param,
+)
 from .context import CallOperands
+from .loop_frames import call_parts
 from .int_narrowing import proven_cast, same_type_conversion, site_value_range
 from .storage_walk import (Ask, MarkRequest, StorageKey, Use, mark_roots,
                            path_key, pointee_root, receiver_leaves,
@@ -134,7 +138,7 @@ from ..macro_api import MacroArg, MacroFStringPart, CallMacroContext, TypeInfo, 
 from ..macro_loader import expand_call_macro
 
 if TYPE_CHECKING:
-    from ..typesys import TypeAliasInfo
+    from ..typesys import TypeAliasInfo, TypeRegistry
     from .context import SemanticContext
     from .type_ops import TypeOperations
     from .protocols import ProtocolChecker
@@ -1073,7 +1077,7 @@ class CallAnalyzer:
             key=lambda e: ((e[3].line, e[3].column) if e[3] is not None
                            else (0, 0)))
         for fi, idx, message, loc, held in pending:
-            if param_may_be_written(fi, idx):
+            if param_may_be_written(fi, idx, symbol_bindings_only=True):
                 self.ctx.copy_warning(message, loc, held)
         self.pending_argument_copies.clear()
 
@@ -1466,6 +1470,7 @@ class CallAnalyzer:
             return_type=return_type,
             declared_readonly=False,
             is_constructor=True,
+            constructs_native=record.is_native,
             canonical_fi=cand.declared.root if has_init else None,
         )
 
@@ -1566,7 +1571,7 @@ class CallAnalyzer:
         fi = expr.resolved_function_info
         # Only a DECLARATION decides a form: a native method's receiver
         # borrow inferred from its signature keeps its own convention.
-        if (fi is None or not is_bodyless_binding(fi)
+        if (fi is None or not is_binding(fi)
                 or not fi.root.borrow_declared):
             return False
         sources = recorded_return_borrow_sources(fi)
@@ -1689,7 +1694,6 @@ class CallAnalyzer:
                             read_only, copies=own_iterator and not container)
 
     def analyze_call(self, expr: TpyCall) -> TpyType:
-        """Analyze a function or constructor call."""
         # Expression callees: callbacks[0](x), get_handler()(x), etc.
         if not isinstance(expr.func, TpyName):
             self.ctx.record_builtin_callee(expr, "")
@@ -4238,7 +4242,7 @@ class CallAnalyzer:
             ops = self.committed_operands(expr)
         fi = ops.fi if ops is not None else None
         # `@pure` on a body is trusted, not enforced: its facts answer.
-        if fi is None or declares_no_writes(fi):
+        if fi is None or declares_no_writes(fi, symbol_bindings_only=True):
             return
         # Use structural_mutated_params when available (precise); fall back to mutated_params.
         # structural_mutated_params is set for all locally-analyzed functions (None for builtins/imports).
@@ -4361,21 +4365,26 @@ class CallAnalyzer:
                             handle_bindings=False))
 
     def _record_mutation_call_edges(
-            self, expr: 'TpyExpr', ops: CallOperands | None = None) -> None:
+            self, expr: 'TpyExpr', ops: CallOperands | None,
+            writes: 'CallArgWrites | None') -> None:
         """Record parameter flow through call `expr` for Phase 2 mutation
-        propagation, its operands `ops` (by default its
-        `committed_operands`; an operator or subscript hands its own, and
-        credits its receiver itself)."""
+        propagation, its operands `ops` (an operator or subscript hands its
+        own, and credits its receiver itself) and what it writes through
+        each slot `writes` (`call_writes`)."""
         self.ctx.assert_slot_effect("a mutation call edge")
-        if ops is None:
-            ops = self.committed_operands(expr)
         fi = ops.fi if ops is not None else None
         if fi is None:
             return
+        assert writes is not None
         # Without the declaration the unknown-callee leg would conservatively
         # mark every flowing argument mutated; a bodied callee's `is_readonly`
         # is a receiver fact and does not stand for its arguments.
-        if declares_no_writes(fi):
+        if writes.declared:
+            # It writes nothing it is handed by declaration -- but iterating
+            # an argument through a protocol slot runs the argument's own
+            # members, which answer as for its TPy twin (`twin_members`).
+            if writes.twin_members:
+                self._record_call_edges(expr, ops, writes)
             return
         self._mark_writably_lent_args(expr, fi)
         # The mutable clone of an @auto_readonly accessor (dict.values/items,
@@ -4387,14 +4396,15 @@ class CallAnalyzer:
         consumer = self.ctx.handle_consumer(expr)
         if consumer_decides(consumer, fi):
             assert consumer is not None
-            consumer.credit(lambda: self._record_call_edges(expr, ops))
+            consumer.credit(lambda: self._record_call_edges(expr, ops,
+                                                            writes))
             return
         if fi.is_auto_readonly_mutable_clone and not call_mutates_receiver(fi):
             return
-        self._record_call_edges(expr, ops)
+        self._record_call_edges(expr, ops, writes)
 
-    def _record_call_edges(self, expr: 'TpyExpr',
-                           ops: CallOperands) -> None:
+    def _record_call_edges(self, expr: 'TpyExpr', ops: CallOperands,
+                           writes: 'CallArgWrites') -> None:
         """`_record_mutation_call_edges`' edges of the receiver and the
         arguments of `expr`, whose callee writes."""
         fi = ops.fi
@@ -4449,8 +4459,9 @@ class CallAnalyzer:
             the argument is a handle a call in argument position builds
             over the root."""
             reach = self.ctx.write_reach(root, handles=True)
-            self.ctx.defer_nested_writes(fi, i, reach.captured,
-                                         lent=through_handle)
+            self.ctx.defer_nested_writes(fi, i, reach.captured, writes,
+                                         lent=through_handle,
+                                         arg=ops.args[i])
             if reach.bindings:
                 slot = bindings.setdefault(i, [])
                 slot += [b for b in reach.bindings
@@ -4523,8 +4534,7 @@ class CallAnalyzer:
                         MarkRequest(loop_vars=True, through_field=True))
             sources = [s for s in sources
                        if s.grants_write and not s.binds_open_param]
-            if not sources or not param_has_mutable_borrow_surface(
-                    callee_param.type):
+            if not sources or i in writes.sealed:
                 continue
             # An argument read off a call lends what that call's result points
             # into (a lazy combinator, a generator factory, a view, a
@@ -4550,22 +4560,18 @@ class CallAnalyzer:
         callee = fi.root
         assert callee.canonical_fi is None, (
             f"non-collapsed canonical_fi chain on {callee.name}")
-        twin_members = {
-            i: self._protocol_twin_members(fi, i, ops.args[i])
-            for i in {*param_map, *(k[0] for k in extra_param_edges)}
-            if protocol_slot(fi.params[i].type) is not None}
         main_lent_slots = frozenset(
             i for i, is_lent in main_lent.items() if is_lent)
         edge = MutationCallEdge(
             callee_fi=callee, param_map=param_map,
-            lent=main_lent_slots,
+            lent=main_lent_slots, writes=writes,
             elem_step=frozenset(elem_step),
             bindings={i: tuple(b) for i, b in bindings.items()},
-            twin_members=twin_members,
             forward_slots=frozenset(
                 i for i, cidx in param_map.items()
                 if i not in elem_step and i not in main_lent_slots
-                and self._forwards_protocol_param(fi, i, ops.args[i], cidx)))
+                and forwards_protocol_param(self.ctx, fi, i, ops.args[i],
+                                            cidx)))
         # One edge carries one receiver: every other operand a select
         # receiver may pick gets an edge of its own.
         record_receiver_edges(
@@ -4579,81 +4585,19 @@ class CallAnalyzer:
         for (callee_idx, caller_idx, stepped), is_lent in (
                 extra_param_edges.items()):
             forwards = (not stepped and not is_lent
-                        and self._forwards_protocol_param(
-                            fi, callee_idx, ops.args[callee_idx], caller_idx))
+                        and forwards_protocol_param(
+                            self.ctx, fi, callee_idx, ops.args[callee_idx],
+                            caller_idx))
             self.ctx.func.current_call_edges.append(
                 MutationCallEdge(callee_fi=callee,
                                  param_map={callee_idx: caller_idx},
                                  lent=(frozenset((callee_idx,)) if is_lent
                                        else frozenset()),
+                                 writes=writes,
                                  elem_step=(frozenset((callee_idx,))
                                             if stepped else frozenset()),
-                                 twin_members={
-                                     k: v for k, v in twin_members.items()
-                                     if k == callee_idx},
                                  forward_slots=(frozenset((callee_idx,))
                                                 if forwards else frozenset())))
-
-    def _protocol_twin_members(self, fi: FunctionInfo, i: int,
-                               arg: 'TpyExpr | None',
-                               ) -> 'tuple[FunctionInfo, ...] | None':
-        """The members of argument `arg`'s twin a call through `fi`'s
-        structural-protocol slot `i` may run on it and that may write it
-        (`MutationCallEdge.twin_members`): the twin is the type the call's
-        C++ deduces (`protocol_twin_slot`); a member declared to write
-        nothing is left out, as its receiver edge would be. None: no twin
-        or a member that does not resolve."""
-        slot = fi.params[i].type
-        proto = protocol_slot(slot)
-        if proto is None or is_dyn_protocol(proto):
-            return None
-        # Asked as at a written parameter whatever the callee's facts say so
-        # far: they are not final here, and the answer must not depend on
-        # which body sema reached first.
-        twin = protocol_twin_slot(
-            slot, arg, self.ctx, self.ctx.declared_type,
-            frame=fi.is_async or frame_factory_callee(fi),
-            writes=True, binding=protocol_binding(fi))
-        if twin is slot or twin is None:
-            return None
-        members = self.protocols.protocol_members_on(
-            unwrap_qualifiers(twin), proto)
-        if members is None:
-            return None
-        return tuple(m for m in members if not declares_no_writes(m))
-
-    def _caller_protocol_param(self, idx: int) -> 'tuple[str, NominalType] | None':
-        """The name and declared structural protocol of the current
-        body's parameter `idx`, when it is one."""
-        fn = self.ctx.func
-        name = next((n for n, i in fn.current_param_name_to_idx.items()
-                     if i == idx), None)
-        if name is None or name in fn.current_rebound_params:
-            return None
-        proto = protocol_slot(self.ctx.declared_type(name))
-        if proto is None or is_dyn_protocol(proto):
-            return None
-        return name, proto
-
-    def _forwards_protocol_param(self, fi: FunctionInfo, i: int,
-                                 arg: 'TpyExpr | None', caller_idx: int,
-                                 ) -> bool:
-        """Argument `arg` of `fi`'s structural-protocol slot `i` is the
-        caller's own protocol parameter `caller_idx` (or a whole alias of
-        it, `protocol_alias_param`), whose declared
-        protocol statically conforms to the slot's: every member the
-        callee may call through the slot is one the caller's twin
-        resolves (`MutationCallEdge.forward_slots`)."""
-        proto = protocol_slot(fi.params[i].type)
-        caller = self._caller_protocol_param(caller_idx)
-        if proto is None or is_dyn_protocol(proto) or caller is None:
-            return False
-        name, caller_proto = caller
-        arg = peel_coerce(arg) if arg is not None else None
-        return (isinstance(arg, TpyName)
-                and self.ctx.protocol_alias_param(arg.name) == name
-                and self.protocols.type_conforms_to_protocol(caller_proto,
-                                                             proto))
 
     def _protocol_receiver_params(self, expr: 'TpyExpr') -> frozenset[int]:
         """The caller parameter a method call's receiver is, when the
@@ -4670,7 +4614,7 @@ class CallAnalyzer:
         param = self.ctx.protocol_alias_param(recv.name)
         idx = (self.ctx.func.current_param_name_to_idx.get(param)
                if param is not None else None)
-        caller = (self._caller_protocol_param(idx) if idx is not None
+        caller = (caller_protocol_param(self.ctx, idx) if idx is not None
                   else None)
         if caller is None:
             return frozenset()
@@ -7522,17 +7466,23 @@ class CallAnalyzer:
                      func: FunctionInfo | None,
                      ops: CallOperands | None = None, *,
                      receiver: TpyExpr | None = None,
-                     receiver_type: TpyType | None = None) -> None:
+                     receiver_type: TpyType | None = None,
+                     borrow_check: bool = True) -> None:
         """The facts a committed call `site` records once, at the step
-        that commits it: the borrow conflicts and mutation edges of its
-        operands `ops` (by default its `committed_operands`; an operator
-        or subscript dunder answering as its explicit call hands its own),
-        with `receiver` the receiver's own call effects
-        (`credit_implicit_receiver_call`) for a site that does not credit
-        them itself; and the `@error_return` duty of its callee `func`."""
+        that commits it: the borrow conflicts (unless `borrow_check` is
+        False) and mutation edges of its operands `ops` (by default its
+        `committed_operands`; an operator or subscript dunder answering as
+        its explicit call hands its own), with `receiver` the receiver's
+        own call effects (`credit_implicit_receiver_call`) for a site that
+        does not credit them itself; and the `@error_return` duty of its
+        callee `func`."""
         if self.ctx.slot_step_commits():
-            self._check_borrow_arg_conflicts(site, ops)
-            self._record_mutation_call_edges(site, ops)
+            if ops is None:
+                ops = self.committed_operands(site)
+            writes = commit_call_writes(self.ctx, site, ops)
+            if borrow_check:
+                self._check_borrow_arg_conflicts(site, ops)
+            self._record_mutation_call_edges(site, ops, writes)
             if receiver is not None and func is not None:
                 # The operator node is the call its walkers read; it
                 # records no implicit call beside it.
@@ -7541,6 +7491,22 @@ class CallAnalyzer:
                     site, record=False)
         if func is not None:
             self._check_error_return_handled(site, func)
+
+    def commit_unpicked_writes(self, node: 'TpyExpr | TpyStmt') -> None:
+        """A call no overload pick commits -- an operator's dunder (`a + b`,
+        `-a`, `a += b`), a builtin sema handles itself, a module function
+        -- commits what it writes (`call_writes`) where sema analyzes it;
+        one committed as an explicit call is not asked again."""
+        parts = call_parts(self.ctx, node)
+        if (parts is None or parts.fi is None
+                or self.ctx.call_arg_writes.get(parts.site) is not None):
+            return
+        args: list[TpyExpr | None] = [None] * len(parts.fi.params)
+        for i, arg in parts.args:
+            if 0 <= i < len(args):
+                args[i] = arg
+        commit_call_writes(self.ctx, parts.site,
+                           CallOperands(parts.fi, parts.receiver, args))
 
     def _check_error_return_handled(self, expr: TpyCall | TpyMethodCall, func: FunctionInfo) -> None:
         """Check that calls to @error_return functions are inside matching try/except."""
@@ -7859,9 +7825,7 @@ class CallAnalyzer:
         # record path below, which has the full arg-coercion surface.
         if record.builtin_type_key and not record.type_params:
             init_overloads = record.get_method_overloads("__init__")
-            if init_overloads and any(
-                    o.cpp_template or o.native_function or o.is_native
-                    for o in init_overloads):
+            if init_overloads and any(is_binding(o) for o in init_overloads):
                 return self._analyze_template_constructor(expr, record, init_overloads)
 
         # TypedDict: keyword-only construction (matches CPython)

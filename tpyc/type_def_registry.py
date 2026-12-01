@@ -1367,6 +1367,27 @@ def protocol_effective_methods(
     return list(by_name.values())
 
 
+def protocol_effective_fields(
+    info: "ProtocolInfo",
+    substitute: "Callable[[TpyType, dict[str, TpyType]], TpyType]",
+) -> "list[tuple[str, TpyType]]":
+    """The fields of protocol `info`, its ancestors' included: per name the
+    first declaration along `[info] + protocol_mro(info)`, an ancestor's
+    restated by `substitute` at its entry (spelled in `info`'s parameters),
+    as `protocol_effective_methods` does for methods."""
+    by_name: dict[str, tuple[str, TpyType]] = {
+        name: (name, t) for name, t in info.fields}
+    for ancestor in protocol_mro(info):
+        ancestor_info = protocol_info_of(ancestor)
+        if ancestor_info is None:
+            continue
+        subst = type_param_subst(ancestor, ancestor_info)
+        for name, t in ancestor_info.fields:
+            if name not in by_name:
+                by_name[name] = (name, substitute(t, subst) if subst else t)
+    return list(by_name.values())
+
+
 def protocol_ancestor_at(protocol: "NominalType", ancestor: "NominalType",
                          ) -> "NominalType | None":
     """`ancestor`'s class as protocol `protocol` (itself included) inherits

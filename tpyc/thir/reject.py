@@ -39,7 +39,6 @@ from dataclasses import fields as dataclass_fields, is_dataclass
 from typing import Literal, NoReturn, TYPE_CHECKING
 
 from ..compilation_context import get_current_compiler
-from ..typesys import is_bodyless_binding as _is_bodyless_binding
 from .faces import (begin_witness_journal, commit_witnesses,
                     rollback_witnesses)
 from ..parse.nodes import (
@@ -125,11 +124,6 @@ class ThirUnsupported(Exception):
         return ThirUnsupported(reason, loc=self.loc, message=self.message,
                                no_flush=self.no_flush)
 
-
-# One rule for a FunctionInfo and the TpyFunction it came from; shared with
-# `--dump-thir`, which must tell "never attempted" apart from "attempted and
-# rejected".
-is_bodyless_binding = _is_bodyless_binding
 
 
 def note(reason: str, loc: 'SourceLocation | None' = None,

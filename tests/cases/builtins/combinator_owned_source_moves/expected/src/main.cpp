@@ -462,13 +462,14 @@ __genexpr_main_3_frame<std::invoke_result_t<F_make>> __genexpr_main_3(std::in_pl
 //     while rounds < len(list(map(dbl, Noisy(2)))):  # tpyc: ok
 //         rounds += 1
 //     print("while_head", rounds)
+//     # short-circuit operand: the temp is built only where the operand runs
+//     if len(xs) > 1 and len(list(map(dbl, Quiet(2)))) == 2:  # tpyc: ok
+//         print("and_operand")
 //
 //     # positions with no statement-level slot: the temporary is owned in place
 //     print("nested_call", list(map(dbl, Quiet(2))))  # tpyc: ok
 //     print("nested_call_multi", "p", len(list(zip(Quiet(2), xs))))  # tpyc: ok
 //     print("genexpr_source", sum(a * b for a, b in zip(Quiet(2), xs)))  # tpyc: ok
-//     if len(xs) > 1 and len(list(map(dbl, Quiet(2)))) == 2:  # tpyc: ok
-//         print("and_operand")
 //     table = {1: len(list(zip(Quiet(2), xs)))}  # tpyc: ok
 //     print("dict_elem", table[1])
 //     print("module_level", module_count)
@@ -827,14 +828,15 @@ void main() {
         rounds = ::tpy::add_check<int32_t>(rounds, 1);
     }
     std::cout << "while_head" << " " << rounds << "\n" << ::tpy::check_signals;
-    Quiet __tmp_17 = Quiet(2);
-    std::cout << "nested_call" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpy::builtin_map<int32_t>(dbl, __tmp_17))) << "\n" << ::tpy::check_signals;
-    Quiet __tmp_18 = Quiet(2);
-    std::cout << "nested_call_multi" << " " << "p" << " " << ::tpy::__len__(::tpy::construct<std::vector<std::tuple<int32_t, int32_t>>>(::tpy::builtin_zip(__tmp_18, xs))) << "\n" << ::tpy::check_signals;
-    std::cout << "genexpr_source" << " " << ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_main_3(std::in_place, [&]() { return ::tpy::builtin_zip(Quiet(2), xs); })) << "\n" << ::tpy::check_signals;
-    if (((::tpy::__len__(xs) > 1) && (::tpy::__len__(::tpy::construct<std::vector<int32_t>>(::tpy::builtin_map<int32_t>(dbl, Quiet(2)))) == 2))) {
+    std::optional<Quiet> __tmp_17;
+    if (((::tpy::__len__(xs) > 1) && (__tmp_17.emplace(Quiet(2)), (::tpy::__len__(::tpy::construct<std::vector<int32_t>>(::tpy::builtin_map<int32_t>(dbl, (*__tmp_17)))) == 2)))) {
         std::cout << "and_operand" << "\n" << ::tpy::check_signals;
     }
+    Quiet __tmp_18 = Quiet(2);
+    std::cout << "nested_call" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpy::builtin_map<int32_t>(dbl, __tmp_18))) << "\n" << ::tpy::check_signals;
+    Quiet __tmp_19 = Quiet(2);
+    std::cout << "nested_call_multi" << " " << "p" << " " << ::tpy::__len__(::tpy::construct<std::vector<std::tuple<int32_t, int32_t>>>(::tpy::builtin_zip(__tmp_19, xs))) << "\n" << ::tpy::check_signals;
+    std::cout << "genexpr_source" << " " << ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_main_3(std::in_place, [&]() { return ::tpy::builtin_zip(Quiet(2), xs); })) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<int32_t, int32_t> table = ::tpy::ordered_map<int32_t, int32_t>({{1, ::tpy::__len__(::tpy::construct<std::vector<std::tuple<int32_t, int32_t>>>(::tpy::builtin_zip(Quiet(2), xs)))}});
     std::cout << "dict_elem" << " " << ::tpy::__getitem__(table, 1) << "\n" << ::tpy::check_signals;
     std::cout << "module_level" << " " << module_count << "\n" << ::tpy::check_signals;
@@ -878,29 +880,29 @@ void main() {
         }
     }
     auto inner_total = [&xs]() -> int32_t {
-        Quiet __tmp_19 = Quiet(2);
-        return ::tpy::__len__(::tpy::construct<std::vector<std::tuple<int32_t, int32_t>>>(::tpy::builtin_zip(__tmp_19, xs)));
+        Quiet __tmp_20 = Quiet(2);
+        return ::tpy::__len__(::tpy::construct<std::vector<std::tuple<int32_t, int32_t>>>(::tpy::builtin_zip(__tmp_20, xs)));
     };
     std::cout << "closure" << " " << inner_total() << "\n" << ::tpy::check_signals;
     int32_t tf;
     {
         try {
-            Quiet __tmp_20 = Quiet(2);
-            tf = ::tpy::__len__(::tpy::construct<std::vector<std::tuple<int32_t, int32_t>>>(::tpy::builtin_zip(__tmp_20, xs)));
+            Quiet __tmp_21 = Quiet(2);
+            tf = ::tpy::__len__(::tpy::construct<std::vector<std::tuple<int32_t, int32_t>>>(::tpy::builtin_zip(__tmp_21, xs)));
             std::cout << "try" << " " << tf << "\n" << ::tpy::check_signals;
         } catch (...) {
-            Quiet __tmp_21 = Quiet(1);
-            std::cout << "finally" << " " << ::tpy::__len__(::tpy::construct<std::vector<int32_t>>(::tpy::builtin_map<int32_t>(dbl, __tmp_21))) << "\n" << ::tpy::check_signals;
+            Quiet __tmp_22 = Quiet(1);
+            std::cout << "finally" << " " << ::tpy::__len__(::tpy::construct<std::vector<int32_t>>(::tpy::builtin_map<int32_t>(dbl, __tmp_22))) << "\n" << ::tpy::check_signals;
             throw;
         }
-        Quiet __tmp_22 = Quiet(1);
-        std::cout << "finally" << " " << ::tpy::__len__(::tpy::construct<std::vector<int32_t>>(::tpy::builtin_map<int32_t>(dbl, __tmp_22))) << "\n" << ::tpy::check_signals;
+        Quiet __tmp_23 = Quiet(1);
+        std::cout << "finally" << " " << ::tpy::__len__(::tpy::construct<std::vector<int32_t>>(::tpy::builtin_map<int32_t>(dbl, __tmp_23))) << "\n" << ::tpy::check_signals;
     }
     auto __ctx_1 = Scope();
     auto one = __ctx_1.__enter__();
     try {
-        Quiet __tmp_23 = Quiet(2);
-        std::cout << "with" << " " << (::tpy::add_check<int32_t>(one, ::tpy::__len__(::tpy::construct<std::vector<std::tuple<int32_t, int32_t>>>(::tpy::builtin_zip(__tmp_23, xs))))) << "\n" << ::tpy::check_signals;
+        Quiet __tmp_24 = Quiet(2);
+        std::cout << "with" << " " << (::tpy::add_check<int32_t>(one, ::tpy::__len__(::tpy::construct<std::vector<std::tuple<int32_t, int32_t>>>(::tpy::builtin_zip(__tmp_24, xs))))) << "\n" << ::tpy::check_signals;
         goto __with_exit_1;
     } catch (::tpy::BaseException& __exc_1) {
         __ctx_1.__exit__({}, &__exc_1, {});

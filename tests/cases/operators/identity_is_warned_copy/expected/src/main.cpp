@@ -13,7 +13,8 @@ namespace tpyapp::main {
 void main() {
     A a = A(::tpy::BigInt(1));
     std::vector<A> xs = {A(::tpy::BigInt(0))};
-    xs.push_back(a);
+    A __tmp_1 = a;
+    xs.push_back(std::move(__tmp_1));
     std::cout << "append" << " " << ::tpy::print_bool(::tpy::same_object(&(::tpy::__getitem__(xs, 1)), &(a))) << " " << ::tpy::print_bool(::tpy::same_object(&(::tpy::__getitem__(xs, 1)), &(::tpy::__getitem__(xs, 1)))) << "\n" << ::tpy::check_signals;
 }
 

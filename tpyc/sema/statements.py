@@ -127,6 +127,7 @@ from .receiver_calls import (
     record_implicit_call, record_receiver_edges,
 )
 from .aug_hold import aug_hold_parts
+from .mutation_propagation import forwards_protocol_param
 from .loop_frames import (binding_value, decide_copies_var, for_live_region,
                           worth_const_ref)
 from .binding_ownership import step_handover_paths
@@ -5098,20 +5099,29 @@ class StatementAnalyzer:
         nested def reached the capture through a loop binding."""
         assert mark.callee is not None
         callee = mark.callee.root
+        forwarded: frozenset[int] = frozenset()
         if mark.receiver:
             idx = self.ctx.self_receiver_index()
             sites: tuple[object, ...] = ()
-            targets = ([(idx, mark.via_element, False)] if idx is not None
-                       else [])
+            targets = ([(idx, mark.via_element, mark.lent)]
+                       if idx is not None else [])
         else:
+            name = mark.key.as_name()
             reach = self.ctx.write_reach(
-                mark.key.as_name(), stepped=mark.via_element,
-                handles=mark.slot >= 0)
+                name, stepped=mark.via_element, handles=mark.slot >= 0)
             sites = reach.bindings
             targets = [(i, elem, lent or mark.lent)
                        for i, elem, lent in reach.params]
+            # The nested call passed the capture itself: it forwards this
+            # function's protocol parameter as a call made here would.
+            if mark.whole and name is not None:
+                forwarded = frozenset(
+                    i for i, elem, lent in targets if not (elem or lent)
+                    and forwards_protocol_param(
+                        self.ctx, callee, mark.slot, TpyName(name=name), i))
         record_receiver_edges(self.ctx, callee, targets, sites,
-                              slot=mark.slot)
+                              slot=mark.slot, writes=mark.writes,
+                              forwarded=forwarded)
 
     def _nested_def_qualified_name(self, func: TpyFunction) -> str:
         """`module.outer.inner` (`module.Owner.method.inner` in a method):
@@ -5242,7 +5252,7 @@ class StatementAnalyzer:
                 NestedMutationMark(StorageKey.of_name("self"),
                                    through_field=False, structural=False,
                                    via_element=False, receiver=True,
-                                   callee=e.callee_fi)
+                                   callee=e.callee_fi, writes=e.writes)
                 for e in self.ctx.func.current_call_edges
                 if e.receiver_idx == -1]
         # After the scope restore: any later call in the enclosing function
@@ -9024,6 +9034,7 @@ class StatementAnalyzer:
                 loc_node=stmt), stmt)
             if result is not None:
                 stmt.resolved_inplace = result
+                self.expr.calls.commit_unpicked_writes(stmt)
 
         self.pend.when_elem_known(stmt, cell, record)
 
@@ -9380,6 +9391,7 @@ class StatementAnalyzer:
                 target_type, stmt.op, value_type, loc_node=stmt,
             ), stmt):
                 stmt.resolved_inplace = result
+                self.expr.calls.commit_unpicked_writes(stmt)
                 if inplace_cell is not None and contains_pending_leaf(
                         self.pend.tree_type(inplace_cell)):
                     self._resolve_inplace_later(stmt, target_type,

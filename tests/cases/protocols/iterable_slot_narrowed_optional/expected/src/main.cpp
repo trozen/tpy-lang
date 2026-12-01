@@ -30,7 +30,7 @@ int32_t local_name() {
 //     if maybe is None:
 //         return -1
 //     return total(maybe)  # tpyc: ok
-int32_t param_name(std::vector<int32_t>* maybe) {
+int32_t param_name(const std::vector<int32_t>* maybe) {
     if ((maybe == nullptr)) {
         return -1;
     }

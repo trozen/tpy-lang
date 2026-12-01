@@ -1,0 +1,4 @@
+main.py:33: warning: Own[Node] param 'n' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:59: warning: copies list[int32] into owned storage; use copy() to make this explicit
+main.py:105: warning: copies list[int32] into owned storage; use copy() to make this explicit
+main.py:115: warning: copies Node into owned storage; use copy() to make this explicit

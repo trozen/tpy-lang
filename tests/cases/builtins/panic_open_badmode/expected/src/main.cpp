@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     f = open("tpy_test_badmode.txt", "z")
 //     f.close()
 void main() {
-    ::tpy::TextFile f = ::tpy::builtin_open_mode("tpy_test_badmode.txt", "z");
+    ::tpy::TextFile f = ::tpy::builtin_open_mode(std::string_view("tpy_test_badmode.txt"), std::string_view("z"));
     f.close();
 }
 

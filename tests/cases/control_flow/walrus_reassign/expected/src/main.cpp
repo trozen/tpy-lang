@@ -236,7 +236,8 @@ __coro_async_opt async_opt(int32_t k) {
 // def take_own(s: Own[str], out: list[str]) -> None:
 //     out.append(s)
 void take_own(std::string s, std::vector<std::string>& out) {
-    out.push_back(s);
+    std::string __tmp_1{s};
+    out.push_back(std::move(__tmp_1));
 }
 
 // # free function: a str walrus local at an `Own[str]` argument.

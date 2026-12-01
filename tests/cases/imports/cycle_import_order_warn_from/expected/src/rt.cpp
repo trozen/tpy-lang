@@ -15,7 +15,7 @@ void __tpy_init() {
     if (initialized) return;
     initialized = true;
 
-    _ready = ::tpy::__len__("ready");
+    _ready = ::tpy::__len__(std::string_view("ready"));
 }
 
 } // namespace tpyapp::rt

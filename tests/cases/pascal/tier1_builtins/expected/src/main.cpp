@@ -38,7 +38,7 @@ void __tpy_init() {
         std::cout << "even" << "\n" << ::tpy::check_signals;
     }
     std::cout << ::std::abs(-42) << "\n" << ::tpy::check_signals;
-    c = ::tpy::char_from_str("A");
+    c = ::tpy::char_from_str(std::string_view("A"));
     std::cout << static_cast<int32_t>(static_cast<unsigned char>(c)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::chr(66) << "\n" << ::tpy::check_signals;
 }

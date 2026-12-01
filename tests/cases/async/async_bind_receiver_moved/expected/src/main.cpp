@@ -19,7 +19,8 @@ namespace tpyapp::main {
         lst.emplace(std::vector<Counter>{});
         w.emplace(Counter(::tpy::BigInt(40)));
         c.emplace((*w).bump(::tpy::BigInt(5)));
-        (*lst).push_back((*w));
+        Counter __tmp_1 = (*w);
+        (*lst).push_back(std::move(__tmp_1));
         __state = S_RESUME_0;
         continue;
     }

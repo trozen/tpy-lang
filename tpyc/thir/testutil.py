@@ -18,7 +18,7 @@ from .lower.bindings import BindingTable
 from .lower.context import _LowerCtx
 from .frame import THIRResumableFrame
 from .nodes import THIRResumableLeaves
-from .reject import is_bodyless_binding
+from ..typesys import has_body
 
 _STDLIB_DIRS = [get_lib_dir() / "tpy"]
 
@@ -131,7 +131,7 @@ def lower_bodies(source: str) -> tuple[dict[str, object],
             callables = list(iter_module_callables(entry.ast, entry.analyzer))
             for func, self_type in callables:
                 if (func.is_generator or func.is_async
-                        or is_bodyless_binding(func)):
+                        or not has_body(func)):
                     continue
                 key = _body_key(
                     self_type.name if self_type is not None else None, func)

@@ -74,9 +74,9 @@ void families() {
     std::string_view sv = "v";
     ::tpy::String st = ::tpy::String("");
     std::cout << "strs" << " " << ::tpy::print_bool(::tpyapp::main::gb<std::string_view>(s)) << " " << ::tpy::print_bool(::tpy::__bool__(s)) << " " << ::tpy::print_bool(::tpyapp::main::gb<std::string_view>(sv)) << " " << ::tpy::print_bool(::tpy::__bool__(sv)) << " " << ::tpy::print_bool(::tpyapp::main::gb<::tpy::String>(st)) << " " << ::tpy::print_bool(::tpy::__bool__(st)) << "\n" << ::tpy::check_signals;
-    char c = ::tpy::char_from_str("a");
+    char c = ::tpy::char_from_str(std::string_view("a"));
     std::cout << "char" << " " << ::tpy::print_bool((::tpy::__len__(c) != 0)) << "\n" << ::tpy::check_signals;
-    char nul = ::tpy::char_from_str(std::string_view{"\000", 1});
+    char nul = ::tpy::char_from_str(std::string_view(std::string_view{"\000", 1}));
     std::string_view text = std::string_view{"a\000", 2};
     std::cout << "char nul" << " " << ::tpy::print_bool((::tpy::__len__(nul) != 0)) << " " << ::tpy::print_bool((::tpy::__len__(::tpy::__getitem__(text, 1)) != 0)) << "\n" << ::tpy::check_signals;
 }
@@ -154,7 +154,7 @@ void user_classes() {
 //     # a wide literal at the Truthy parameter is passed as int (BigInt)
 //     print("lit", bool(5000000000))  # tpyc: warning(/passed as int \(BigInt\)/)
 void literals() {
-    std::cout << "lit" << " " << ::tpy::print_bool(::tpy::__bool__(0)) << " " << ::tpy::print_bool(::tpy::__bool__(7)) << " " << ::tpy::print_bool(::tpy::__bool__(-1)) << " " << ::tpy::print_bool(::tpy::__bool__(0.0)) << " " << ::tpy::print_bool(::tpy::__bool__("")) << " " << ::tpy::print_bool(::tpy::__bool__("x")) << "\n" << ::tpy::check_signals;
+    std::cout << "lit" << " " << ::tpy::print_bool(::tpy::__bool__(0)) << " " << ::tpy::print_bool(::tpy::__bool__(7)) << " " << ::tpy::print_bool(::tpy::__bool__(-1)) << " " << ::tpy::print_bool(::tpy::__bool__(0.0)) << " " << ::tpy::print_bool(::tpy::__bool__(std::string_view(""))) << " " << ::tpy::print_bool(::tpy::__bool__(std::string_view("x"))) << "\n" << ::tpy::check_signals;
     std::cout << "lit" << " " << ::tpy::print_bool(::tpy::__bool__(::tpy::BigInt(static_cast<int64_t>(5000000000LL)))) << "\n" << ::tpy::check_signals;
 }
 

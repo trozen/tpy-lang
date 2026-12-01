@@ -8,7 +8,8 @@ namespace tpyapp::main {
 // def collect_twin(h: Twin, xs: list[Cell]) -> None:
 //     xs.append(h.borrow())  # tpyc: warning(/copies Cell into owned storage/)
 void collect_twin(Twin& h, std::vector<Cell>& xs) {
-    xs.push_back(h.borrow());
+    Cell __tmp_1 = h.borrow();
+    xs.push_back(std::move(__tmp_1));
 }
 
 // # the return slot's twin: monomorphized, so the text names the type it copies.

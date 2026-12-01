@@ -159,7 +159,8 @@ __coro_total total(const Src& s) {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         __await_lift_0 = std::move(__r0).value();
         __sub_0 = nullptr;
-        (*out).push_back(__await_lift_0);
+        std::string __tmp_1{__await_lift_0};
+        (*out).push_back(std::move(__tmp_1));
         __state = S_JOIN_1;
         continue;
     }

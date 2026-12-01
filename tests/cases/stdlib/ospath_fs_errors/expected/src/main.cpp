@@ -56,7 +56,7 @@ void main() {
             std::cout << "chdir: FileNotFoundError" << "\n" << ::tpy::check_signals;
         }
     }
-    auto __ctx_1 = ::tpy::builtin_open_mode("tpy_fs_errors_file.txt", "w");
+    auto __ctx_1 = ::tpy::builtin_open_mode(std::string_view("tpy_fs_errors_file.txt"), std::string_view("w"));
     auto& fh = __ctx_1.__enter__();
     try {
         fh.write("x");

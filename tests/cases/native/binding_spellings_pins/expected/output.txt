@@ -1,0 +1,11 @@
+view: 3
+own: 4 2
+opt: 5 6 7 5
+chain: True True True
+chains: True True True True
+pins: ctor 1
+pins: free 1 1
+pins: method 1 1
+pins: keyword 1 1 1 1
+pins: lone ctor 4
+pins: template 2 7

@@ -7,7 +7,8 @@ namespace tpyapp::main {
 // def keep_scalar(b: readonly[Box], ys: list[Box]) -> None:
 //     ys.append(b)  # tpyc: warning(/copies Box into owned storage; use copy\(\)/)
 void keep_scalar(const Box& b, std::vector<Box>& ys) {
-    ys.push_back(b);
+    Box __tmp_1 = b;
+    ys.push_back(std::move(__tmp_1));
 }
 
 // def keep(t: readonly[tuple[Box, int32]], xs: list[tuple[Box, int32]]) -> None:

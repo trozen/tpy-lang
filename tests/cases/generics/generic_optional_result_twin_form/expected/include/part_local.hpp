@@ -279,7 +279,7 @@ template<typename T>
 //     return m
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> get_select(::tpy::ordered_map<std::string, ::tpy::storage_t<T>>& d, bool take) {
-    ::tpy::opt_val_or_ptr_t<T> m = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((take) ? (::tpy::dict_get(d, "k")) : (::tpy::opt_val_or_ptr_t<T>{})));
+    ::tpy::opt_val_or_ptr_t<T> m = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((take) ? (::tpy::dict_get(d, std::string_view("k"))) : (::tpy::opt_val_or_ptr_t<T>{})));
     return m;
 }
 // def bound_opt[T: Named](x: T) -> T | None:

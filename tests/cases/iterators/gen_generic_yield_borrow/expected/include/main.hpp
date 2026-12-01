@@ -953,7 +953,7 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_via_local<T>::
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
             ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> src = *__beg_0;
-            (*box).push_back(src);
+            (*box).push_back(::tpy::param_to_storage<T>(src));
         }
         auto& __for_obj_0 = (*box);
         __for_it_0.emplace((__for_obj_0).begin());

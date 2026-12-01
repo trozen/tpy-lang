@@ -57,14 +57,14 @@ namespace tpyapp::main {
 //     # inverse: str, print and a bare f-string of a char stay unquoted
 //     print("plain", str(c), c, f"{c}")
 void main() {
-    std::cout << std::string(::tpy::repr_of("a\nb")) << "\n" << ::tpy::check_signals;
-    std::cout << std::string(::tpy::repr_of("tab\there")) << "\n" << ::tpy::check_signals;
-    std::cout << std::string(::tpy::repr_of("cr\rfoo")) << "\n" << ::tpy::check_signals;
-    std::cout << std::string(::tpy::repr_of("back\\slash")) << "\n" << ::tpy::check_signals;
-    std::cout << std::string(::tpy::repr_of("plain")) << "\n" << ::tpy::check_signals;
-    std::cout << std::string(::tpy::repr_of("can't")) << "\n" << ::tpy::check_signals;
-    std::cout << std::string(::tpy::repr_of("dq\"x")) << "\n" << ::tpy::check_signals;
-    std::cout << std::string(::tpy::repr_of("'and\"")) << "\n" << ::tpy::check_signals;
+    std::cout << std::string(::tpy::repr_of(std::string_view("a\nb"))) << "\n" << ::tpy::check_signals;
+    std::cout << std::string(::tpy::repr_of(std::string_view("tab\there"))) << "\n" << ::tpy::check_signals;
+    std::cout << std::string(::tpy::repr_of(std::string_view("cr\rfoo"))) << "\n" << ::tpy::check_signals;
+    std::cout << std::string(::tpy::repr_of(std::string_view("back\\slash"))) << "\n" << ::tpy::check_signals;
+    std::cout << std::string(::tpy::repr_of(std::string_view("plain"))) << "\n" << ::tpy::check_signals;
+    std::cout << std::string(::tpy::repr_of(std::string_view("can't"))) << "\n" << ::tpy::check_signals;
+    std::cout << std::string(::tpy::repr_of(std::string_view("dq\"x"))) << "\n" << ::tpy::check_signals;
+    std::cout << std::string(::tpy::repr_of(std::string_view("'and\""))) << "\n" << ::tpy::check_signals;
     std::vector<std::string> items = std::vector<std::string>{};
     items.push_back("a\nb");
     items.push_back("c");
@@ -78,7 +78,7 @@ void main() {
     std::cout << ::tpy::SetPrinter(s) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::show_optional("a\nb");
     ::tpyapp::main::show_optional(std::nullopt);
-    std::cout << std::string(::tpy::repr_of("")) << "\n" << ::tpy::check_signals;
+    std::cout << std::string(::tpy::repr_of(std::string_view(""))) << "\n" << ::tpy::check_signals;
     std::string_view t = "ab'c\n\\";
     std::cout << "list" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<char>>(t)) << "\n" << ::tpy::check_signals;
     std::vector<char> comp = ({

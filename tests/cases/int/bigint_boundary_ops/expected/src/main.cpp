@@ -180,10 +180,10 @@ void __tpy_init() {
     std::cout << (in_i32_min).to_fixed_check<int32_t>() << "\n" << ::tpy::check_signals;
     std::cout << (in_i64_from_big).to_fixed_check<int64_t>() << "\n" << ::tpy::check_signals;
     std::cout << (-(in_i64_from_big)).to_fixed_check<int64_t>() << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::BigInt::from_str("  +123456789012345678901234567890  ") << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::BigInt::from_str(" -999999999999999999999999999999 ") << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::BigInt::from_str(std::string_view("  +123456789012345678901234567890  ")) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::BigInt::from_str(std::string_view(" -999999999999999999999999999999 ")) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::BigInt::from_float(1.9e+20) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::BigInt::from_float(-(1.9e+20)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::BigInt::from_float(-1.9e+20) << "\n" << ::tpy::check_signals;
 }
 
 } // namespace tpyapp::main

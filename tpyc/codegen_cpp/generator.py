@@ -11,7 +11,7 @@ import contextlib
 import heapq
 import io
 
-from ..typesys import TpyType, TypeRegistry, NominalType, qualify_shadowed_nominals, UnionType, OwnType, PendingListType, PtrType, NoneType, VoidType, BIGINT, RecordInfo, ProtocolInfo, clear_codegen_state, register_native_cpp_name, register_recursive_alias_cpp_name, register_union_alias, resolve_int_literals, is_void_like_type, bare_name
+from ..typesys import TpyType, TypeRegistry, NominalType, qualify_shadowed_nominals, UnionType, OwnType, PendingListType, PtrType, NoneType, VoidType, BIGINT, RecordInfo, ProtocolInfo, clear_codegen_state, register_native_cpp_name, register_recursive_alias_cpp_name, register_union_alias, resolve_int_literals, is_void_like_type, bare_name, has_body, is_binding
 from ..identity_map import IdentityMap
 from ..compilation_context import require_current_compiler
 from ..type_def_registry import type_def_of, enum_info_of, protocol_info_of
@@ -533,7 +533,6 @@ class CodeGenerator:
             module_native_globals as _thir_native_globals,
         )
         from ..thir.reject import (begin_attempt, commit_attempt,
-                                   is_bodyless_binding,
                                    raise_deferred_rejects,
                                    reject_or_defer)
         from ..thir.validate import validate_definitions as _thir_validate_definitions
@@ -566,7 +565,7 @@ class CodeGenerator:
             # A bodyless binding has no emit at all. A bodied `@dispatch`
             # variant does have one -- the function driver emits it standalone
             # -- so it is lowered like any other body.
-            if is_bodyless_binding(f):
+            if not has_body(f):
                 continue
             if f.is_async or f.is_generator:
                 # Resumable-frame bodies attempt at first frame emission
@@ -589,7 +588,7 @@ class CodeGenerator:
         _thir_validate_definitions(tuple(self.ctx.thir_functions.values()))
         self.ctx.thir_constructors = IdentityMap()
         for rec, init, self_type in _thir_ctors(module, self.analyzer):
-            if is_bodyless_binding(init):
+            if not has_body(init):
                 continue
             begin_attempt()
             with _shadow_ctx(rec):
@@ -2120,9 +2119,9 @@ class CodeGenerator:
                     self.functions.gen_extern_c_redecl(hpp, func_infos[0])
                     any_written = True
                     continue
-                # Skip decorator stubs and native/template functions
+                # Skip decorator stubs and bindings (no TPy definition to name)
                 if func_infos and all(
-                    fi.is_decorator_stub or fi.native_name or fi.cpp_template or fi.special_handling
+                    fi.is_decorator_stub or is_binding(fi) or fi.special_handling
                     for fi in func_infos
                 ):
                     continue

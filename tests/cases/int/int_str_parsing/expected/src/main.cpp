@@ -44,21 +44,21 @@ void __tpy_init() {
     if (initialized) return;
     initialized = true;
 
-    a = ::tpy::BigInt::from_str("42");
+    a = ::tpy::BigInt::from_str(std::string_view("42"));
     std::cout << a << "\n" << ::tpy::check_signals;
-    b = ::tpy::BigInt::from_str("-123");
+    b = ::tpy::BigInt::from_str(std::string_view("-123"));
     std::cout << b << "\n" << ::tpy::check_signals;
-    c = ::tpy::BigInt::from_str("+456");
+    c = ::tpy::BigInt::from_str(std::string_view("+456"));
     std::cout << c << "\n" << ::tpy::check_signals;
-    d = ::tpy::BigInt::from_str("0");
+    d = ::tpy::BigInt::from_str(std::string_view("0"));
     std::cout << d << "\n" << ::tpy::check_signals;
-    e = ::tpy::BigInt::from_str("  789  ");
+    e = ::tpy::BigInt::from_str(std::string_view("  789  "));
     std::cout << e << "\n" << ::tpy::check_signals;
-    f = ::tpy::BigInt::from_str("  -99  ");
+    f = ::tpy::BigInt::from_str(std::string_view("  -99  "));
     std::cout << f << "\n" << ::tpy::check_signals;
-    g = ::tpy::BigInt::from_str("12345678901234567890");
+    g = ::tpy::BigInt::from_str(std::string_view("12345678901234567890"));
     std::cout << g << "\n" << ::tpy::check_signals;
-    h = ::tpy::BigInt::from_str("-12345678901234567890");
+    h = ::tpy::BigInt::from_str(std::string_view("-12345678901234567890"));
     std::cout << h << "\n" << ::tpy::check_signals;
 }
 

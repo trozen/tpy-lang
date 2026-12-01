@@ -12,7 +12,8 @@ namespace tpyapp::main {
 //     return len(xs)
 int32_t free_slot_twin(const Cell& v) {
     std::vector<Cell> xs = std::vector<Cell>{};
-    xs.push_back(v);
+    Cell __tmp_1 = v;
+    xs.push_back(std::move(__tmp_1));
     return ::tpy::__len__(xs);
 }
 
@@ -69,7 +70,8 @@ __coro_async_driver async_driver(Cell& c) {
 //     return len(xs)
 int32_t boxed_bound_twin(const GBox<int32_t>& v) {
     std::vector<GBox<int32_t>> xs = std::vector<GBox<int32_t>>{};
-    xs.push_back(v);
+    GBox<int32_t> __tmp_1 = v;
+    xs.push_back(std::move(__tmp_1));
     return ::tpy::__len__(xs);
 }
 

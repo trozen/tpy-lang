@@ -85,7 +85,7 @@ void main() {
     ::tpy::TextFile* fh = nullptr;
     {
         ::tpy::String __tmp_1 = (::tpy::str_concat(base, "/f.txt"));
-        auto __ctx_1 = ::tpy::builtin_open_mode(__tmp_1, "w");
+        auto __ctx_1 = ::tpy::builtin_open_mode(__tmp_1, std::string_view("w"));
         fh = &(__ctx_1.__enter__());
         try {
             fh->write("x");
@@ -161,7 +161,7 @@ void main() {
     ::tpystd::os::makedirs((::tpy::str_concat(base, "/d1/d2")));
     {
         ::tpy::String __tmp_2 = (::tpy::str_concat(base, "/d1/keep.txt"));
-        auto __ctx_2 = ::tpy::builtin_open_mode(__tmp_2, "w");
+        auto __ctx_2 = ::tpy::builtin_open_mode(__tmp_2, std::string_view("w"));
         fh = &(__ctx_2.__enter__());
         try {
             fh->write("k");

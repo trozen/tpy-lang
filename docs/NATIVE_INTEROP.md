@@ -24,6 +24,8 @@ from tpy.extern import native, export
 | `@native(binding="C")` -- import C struct | **Done** |
 | `@native(cpp_return_type=T)` -- declare wider C++ return for narrowing cast | **Done** |
 | `@native` class -- import C++ class (fields, stub methods) | **Done** |
+| Every method of a `@native` class is a binding, decorated or not | **Done** |
+| `@native(cpp_template="...")` -- bind a C++ template; `@cpp_template("...")` is its alias (respelling the stubs and dropping the alias: TODO.md "One binding decorator") | **Done** |
 | `@native("factory", function=True)` on `__init__` -- factory-style constructor | **Done** |
 | `@native("MyArena", indirecting=True)` -- attest heap indirection for cycle detection | **Done** |
 | `@native("MyCursor", borrowing_view=True)` -- declare a value type's values borrow handles (lifetime-checked) | **Done** |
@@ -81,6 +83,8 @@ def global_func(x: int32) -> int32: ...
 
 Functions must have a `...` (stub) body. The optional string argument specifies the C/C++ symbol name. See [Rename resolution](#rename-resolution) below for how the string interacts with `cpp_namespace`.
 
+A `str` / `bytes` literal passed to a binding's structural protocol parameter (`def size(s: Sized)`) arrives as its view, as it would at the TPy function with the same signature: `std::string_view("xx")` / `::tpy::bytes_literal(...)`, at every spelling (call, method, operator, `in`, subscript, `del`), a `function=True` member's included. A C++ target that takes `const char*` or `std::string&` for that parameter does not build; declare it taking a view.
+
 ### Classes
 
 Import existing C++ classes or C structs. No struct definition is generated -- the compiler trusts the external type exists.
@@ -112,6 +116,88 @@ class Window: ...
 ```
 
 All methods on a `@native` class must be stubs (`...` body). Non-native methods on a native class are an error.
+
+Every method of a `@native` class is a binding, decorated or not: an
+undecorated method binds the C++ member of its own name, as a bare
+`@native` does, and every spelling -- undecorated, `@native`,
+`@native("name")`, `@native("fn", function=True)`, `@cpp_template(...)` --
+behaves as the TPy method with the same signature would; only how the call
+is spelled differs. The signature is the contract: a result lends from the
+operands the signature lets it point into (a temporary argument is
+warned), a parameter whose type lends writable storage (`Iterator[Cell]`,
+`Span[Cell]`, a reference type) may be written through, an `Own[T]` over a
+reference type is `T&&` (the caller copies a live argument and moves the
+copy in), and the call runs code unless the method is `@pure` -- except
+at two readers that still read the binding's spelling (TODO.md "one write
+record per executed call"): a membership test through a `__contains__`
+with a symbol name, `function=True` or a template keeps its narrowings
+(an undecorated or bare `@native` one ends them), and a comparison
+dunder (`__eq__`, `__lt__`, ...) spelled `function=True` or by a template
+is folded away in a test decided by `and False`
+(BUGS.md#template-operator-dunder-decided-test-folded). An explicit call
+in such a test still runs, whatever its spelling, and so do an
+undecorated or bare `@native` comparison dunder and every arithmetic
+dunder (`if (p + 1) and False` calls a templated `__add__`).
+Constructing the class (`C(...)`) binds its C++ constructor the same way;
+a TPy subclass inheriting a native `__init__` constructs the class TPy
+writes, whose inherited C++ constructors take the arguments as that
+`__init__` declares them (`Text("x")` for `class Text(str)` renders
+`Text(std::string_view("x"))`). What a binding may write through a parameter is read off its
+signature, as for the TPy function with that signature: a reference-type
+parameter is written unless it is spelled `readonly[...]` or the binding
+is `@readonly` / `@pure` (what the C++ declaration happens to say does not
+matter; spell `readonly[T]` for a parameter the binding does not modify).
+A value record -- a TPy one or a `@native` value class, by its declared
+fields and bases -- is read through its fields (a `Span[int32]` field lends
+writable storage) and a borrowing view through its type arguments. A
+protocol parameter not spelled `readonly[...]` is answered per call by
+the argument type's own members, as for the TPy twin -- at a `@readonly` /
+`@pure` binding too, whose declaration covers only what the binding does
+itself -- at the readers of the call's write record (the caller's
+const-ness, a loop or comprehension variable, a closure's capture). The
+borrowed-container warning, the loop-frame check and the argument-copy
+warning still read the callee's declaration and mutation facts: a binding
+writes every argument at a parameter not spelled `readonly[...]` unless it
+is `@readonly` / `@pure` and has a symbol name, `function=True` or a
+template, or is a bare `@native` free function or method. An
+undecorated method's `@readonly` silences none of the three; its `@pure`
+silences the loop-frame check (a `@pure` callee writes nothing there,
+whatever its spelling) but not the borrowed-container or argument-copy
+warning (BUGS.md#borrow-warning-binding-reads-signature; TODO.md "one
+write record per executed call" moves them onto the record); a TPy function
+writing a protocol parameter only through its protocol is answered the
+same way, so the binding and its twin agree. At a generic protocol slot
+(`Iterable[T]`) the members are still the argument type's own (a list's
+`__iter__` reads). A `@dynamic` protocol, one inside an Optional, tuple
+or union, a forwarded protocol parameter (also from a closure) and an
+argument whose members do not resolve (a protocol, a type parameter or
+`Any` arm of its declared union, a generator expression's frame) are
+taken as written. An `Own[...]` parameter over a handle
+still reaches what it views (`Own[Span[int32]]` writes the viewed list). A binding's C++ `const`
+follows its signature, while a bodied TPy twin may get a C++ `const` from
+what its body does: that is a C++-only optimization, not a difference
+between the twins (spell `readonly[T]` for a parameter the binding does
+not modify).
+`super().m()` / `Base.m(self)` into a member binding is the qualified base
+call (`this->Base::m()`), which bypasses a subclass's override of a C++
+virtual; a free-function or template binding takes the base part as its
+receiver, so a template that itself calls the member virtually still
+reaches the override -- the compiler cannot see the C++ it expands to.
+An operator dunder is reached by its operator, so a rename
+(`@native("add") def __add__`) is refused; bind it undecorated, with a bare
+`@native`, or as a free function.
+`x in b` is the call `b.__contains__(x)` for every spelling, with one
+exception: a `__contains__` bound to a C++ lookup of its own -- a free
+function or a member named other than the dunder -- taking a needle it
+does not own (`Own[T]`) compares the needle as written (TODO.md
+"Membership is the `__contains__` call"). A renamed member C++ picks
+among a `@dispatch` set again -- a member or a free function -- is the
+call, so its needle is pinned at the variant TPy picked, as
+`b.__contains__(x)` pins it.
+
+`@native(cpp_template="...")` binds a C++ template instead of a symbol (it
+takes no name, `function=`, `binding=` or `cpp_return_type=`);
+`@cpp_template("...")` is an alias of it.
 
 **Return convention -- `-> V` vs `-> Own[V]` (reference-type returns).** For a reference-type `V` (a class / container), the TPy return annotation declares the C++ return convention, and the compiler trusts it:
 
@@ -401,8 +487,8 @@ def pick2(a: Node, b: Node) -> Node: ...
 `"element"` names parameters the result is handed out by ITERATING. (These
 values replaced the `borrows=` / `element_of=` keywords, which replaced a
 separate decorator -- the facts belong to the binding they describe.
-`@cpp_template` is to fold into `@native` the same way: TODO.md,
-"`@cpp_template` folds into `@native`".)
+`@cpp_template` folds into `@native` the same way: it is an alias of
+`@native(cpp_template=...)`; TODO.md, "One binding decorator".)
 
 The call then behaves as the bodied twin `def pick(a, b): return a` does
 wherever every named argument LENDS: `n = pick(x, y)` binds `Node& n =
@@ -990,7 +1076,7 @@ def lambda_sum(a: int32, b: int32) -> int32: ...
 
 A lone unescaped brace, an empty `{}` and a `{N}` past the last parameter are refused at parse time.
 
-**Every runtime parameter appears exactly once.** Each runtime-value placeholder (`{self}` and every `{N}` of the signature) is the argument expression pasted in, with no evaluate-once binding, so the template decides how often the argument runs. The compiler refuses a template that repeats one -- the argument would run twice, and a repeated side-effecting receiver makes `std::stable_sort({self}.begin(), {self}.end())` undefined (the two evaluations can view different containers) -- and one that leaves one out, which would never run it, where the TPy function with the same signature does. A template that needs only the selection a parameter makes (`filter(None, xs)`) spells the discard: `(static_cast<void>({0}), ::tpy::builtin_filter_truthy({1}))`. Type placeholders (`{cpp}`, `{T}`) are inert and may repeat freely. When you need an evaluated argument more than once, bind a typed C++ helper with `@native` -- it evaluates each argument once by construction.
+**Every runtime parameter appears exactly once.** Each runtime-value placeholder (`{self}` and every `{N}` of the signature) is the argument expression pasted in, with no evaluate-once binding, so the template decides how often the argument runs. The compiler refuses a template that repeats one -- the argument would run twice, and a repeated side-effecting receiver makes `std::stable_sort({self}.begin(), {self}.end())` undefined (the two evaluations can view different containers) -- and one that leaves one out, which would never run it, where the TPy function with the same signature does. A template that needs only the selection a parameter makes (`filter(None, xs)`) spells the discard: `(static_cast<void>({0}), ::tpy::builtin_filter_truthy({1}))`. Type placeholders (`{cpp}`, `{T}`) are inert and may repeat freely. An empty (or all-blank) template is refused, in both spellings (*@cpp_template requires the template text*): it binds no C++ at all. When you need an evaluated argument more than once, bind a typed C++ helper with `@native` -- it evaluates each argument once by construction.
 
 The rule counts placeholders, not evaluations: a placeholder under `?:`, `&&` / `||`, `sizeof`, `decltype` or inside a C++ comment is the template's own statement of when (or whether) the argument runs, and the compiler takes it as written.
 
@@ -1325,6 +1411,9 @@ All `@native` function calls (C++ linkage) emit their symbol absolute-qualified 
 | Non-C-representable type in a `binding="C"` signature | `is not representable in the C ABI` (plus a per-family remedy) |
 | `*args` on a `binding="C"` function | `variadic parameters are not supported on a C-linkage function` |
 | Non-C-representable type on a `binding="C"` `native_global` | `is not representable in the C ABI` |
+| `@native("name")` on an operator dunder (`__add__`, `__eq__`, ...) | `cannot rename operator method '__add__': the operator calls it` |
+| `@native(cpp_template=...)` with a name, `function=`, `binding=` or `cpp_return_type=` | `a template binds no symbol` |
+| `@native(cpp_template=...)` on a class or enum | `only valid on a function or method stub` / `keyword arguments are not allowed on enum` |
 
 ## Supported types
 

@@ -580,7 +580,8 @@ int32_t via_closure(T_source&& source) {
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
             auto&& x = *__beg_0;
-            out.push_back(x);
+            std::vector<int32_t> __tmp_1 = x;
+            out.push_back(std::move(__tmp_1));
         }
     };
     inner();

@@ -4,12 +4,12 @@ part_owned_storage.py:57: warning: copies list[int32] elements; use copy_iter() 
 part_owned_storage.py:59: warning: copies list[int32] elements; use copy_iter() to make this explicit
 part_owned_storage.py:64: warning: copies Pt into owned storage; use copy() to make this explicit
 part_owned_storage.py:68: warning: copies Pt elements; use copy_iter() to make this explicit (or copy() to copy the entire container)
-part_step_member.py:98: warning: copies Cell elements; use copy_iter() to make this explicit
-part_step_member.py:99: warning: copies Cell elements; use copy_iter() to make this explicit
-part_step_member.py:104: warning: copies Cell elements; use copy_iter() to make this explicit (or copy() to copy the entire container)
-part_step_member.py:107: warning: copies Cell elements; use copy() to make this explicit
-part_step_member.py:109: warning: copies Cell elements; use copy() to make this explicit
-part_step_member.py:112: warning: copies tuple[Pt, int32] elements; use copy_iter() to make this explicit (or copy() to copy the entire container)
+part_step_member.py:119: warning: copies Cell elements; use copy_iter() to make this explicit
+part_step_member.py:120: warning: copies Cell elements; use copy_iter() to make this explicit
+part_step_member.py:125: warning: copies Cell elements; use copy_iter() to make this explicit (or copy() to copy the entire container)
+part_step_member.py:134: warning: copies Cell elements; use copy() to make this explicit
+part_step_member.py:136: warning: copies Cell elements; use copy() to make this explicit
+part_step_member.py:139: warning: copies tuple[Pt, int32] elements; use copy_iter() to make this explicit (or copy() to copy the entire container)
 main.py:218: warning: copies list[int32] elements; use copy_iter() to make this explicit
 main.py:131: warning: copies list[int32] elements; use copy_iter() to make this explicit
 main.py:133: warning: copies list[int32] elements; use copy_iter() to make this explicit

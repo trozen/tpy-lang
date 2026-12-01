@@ -1,0 +1,2 @@
+main.py:43: warning: Passing borrowed container 'xs' to non-readonly parameter 'p' (function may invalidate references)
+main.py:39: error: cannot keep 'g' open across passes of this loop: the loop calls 'look', which may write 'arg' while 'g' from the previous pass still borrows it; close it with 'del g' before the pass ends, or iterate it inside a helper function

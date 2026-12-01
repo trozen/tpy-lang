@@ -194,7 +194,8 @@ void append_arg(bool c) {
     std::vector<std::string> log = std::vector<std::string>{};
     C a = C(1);
     std::vector<C> xs = {C(0)};
-    xs.push_back(((c) ? (a) : (::tpyapp::main::make(log))));
+    C __tmp_1 = ((c) ? (a) : (::tpyapp::main::make(log)));
+    xs.push_back(std::move(__tmp_1));
     std::cout << "append" << " " << ::tpy::print_bool(c) << " " << ::tpy::__getitem__(xs, 1).n << " " << ::tpy::__len__(log) << "\n" << ::tpy::check_signals;
     xs.push_back(((c) ? (C(a)) : (::tpyapp::main::make(log))));
     ::tpy::__getitem__(xs, 2).bump();

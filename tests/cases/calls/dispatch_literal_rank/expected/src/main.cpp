@@ -545,7 +545,7 @@ void arg_positions() {
     std::cout << "await:" << " " << ::tpystd::asyncio::run<std::string>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::main::await_af())) << "\n" << ::tpy::check_signals;
     std::cout << "tuple:" << " " << ::tpyapp::main::tp__tuple_int_int(std::tuple<::tpy::BigInt, ::tpy::BigInt>{::tpy::BigInt(1), ::tpy::BigInt(2)}) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, std::tuple<int32_t, int32_t>> d = ::tpy::ordered_map<std::string, std::tuple<int32_t, int32_t>>({{"b", std::tuple<int32_t, int32_t>{1, 2}}});
-    std::cout << "tuple:" << " " << ::tpy::TuplePrinter(::tpy::dict_get_default(d, "a", std::tuple<int32_t, int32_t>{0, 0})) << " " << ::tpy::TuplePrinter(::tpy::dict_get_default(d, "b", std::tuple<int32_t, int32_t>{0, 0})) << "\n" << ::tpy::check_signals;
+    std::cout << "tuple:" << " " << ::tpy::TuplePrinter(::tpy::dict_get_default(d, std::string_view("a"), std::tuple<int32_t, int32_t>{0, 0})) << " " << ::tpy::TuplePrinter(::tpy::dict_get_default(d, std::string_view("b"), std::tuple<int32_t, int32_t>{0, 0})) << "\n" << ::tpy::check_signals;
 }
 
 

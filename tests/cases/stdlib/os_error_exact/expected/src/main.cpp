@@ -65,7 +65,7 @@ void main() {
     ::tpystd::os::mkdir((::tpy::str_concat(base, "/d")));
     {
         try {
-            ::tpy::builtin_open("definitely_missing_tpy_xyz.txt");
+            ::tpy::builtin_open(std::string_view("definitely_missing_tpy_xyz.txt"));
         } catch (const ::tpy::FileNotFoundError& e) {
             std::cout << e << "\n" << ::tpy::check_signals;
             std::cout << ::tpy::print_bool((e.error_number == ::tpy_const_enoent)) << " " << e.strerror_text << " " << e.filename << "\n" << ::tpy::check_signals;

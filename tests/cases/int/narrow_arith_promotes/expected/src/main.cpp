@@ -838,7 +838,7 @@ void bytes_widths(uint32_t u32, int64_t i64, uint64_t u64, const ::tpy::BigInt& 
     }
     {
         try {
-            std::cout << ::tpy::print_bool(::tpy::bytes_contains(bv, i64)) << "\n" << ::tpy::check_signals;
+            std::cout << ::tpy::print_bool(::tpy::bytes_contains(bv, ::tpy::BigInt(i64))) << "\n" << ::tpy::check_signals;
         } catch (const ::tpy::ValueError&) {
             std::cout << "bytes view contains ValueError" << "\n" << ::tpy::check_signals;
         }

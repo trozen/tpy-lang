@@ -245,7 +245,7 @@ int32_t k_comp(const std::vector<int32_t>& xs) {
 //     def inner() -> int32:
 //         return total(xs)
 //     return inner()
-int32_t k_closure(std::vector<int32_t>& xs) {
+int32_t k_closure(const std::vector<int32_t>& xs) {
     auto inner = [&xs]() -> int32_t {
         return ::tpyapp::main::total(xs);
     };

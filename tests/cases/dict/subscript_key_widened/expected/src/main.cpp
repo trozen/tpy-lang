@@ -65,7 +65,7 @@ void main() {
         int64_t x = *__beg_0;
         std::cout << "sub" << " " << ::tpy::__getitem__(d, ::tpy::int_cast_check<int32_t>(x)) << "\n" << ::tpy::check_signals;
         std::cout << "call" << " " << ::tpy::__getitem__(d, ::tpy::int_cast_check<int32_t>(x)) << "\n" << ::tpy::check_signals;
-        std::cout << "get" << " " << ::tpy::dict_get_default(d, ::tpy::int_cast_check<int32_t>(x), "none") << "\n" << ::tpy::check_signals;
+        std::cout << "get" << " " << ::tpy::dict_get_default(d, ::tpy::int_cast_check<int32_t>(x), std::string_view("none")) << "\n" << ::tpy::check_signals;
         std::cout << "free" << " " << ::tpyapp::main::take__int32(::tpy::int_cast_check<int32_t>(x)) << "\n" << ::tpy::check_signals;
         std::cout << "meth" << " " << t.take__int32(::tpy::int_cast_check<int32_t>(x)) << "\n" << ::tpy::check_signals;
         std::cout << "rec" << " " << tab.__getitem____int32(::tpy::int_cast_check<int32_t>(x)) << " " << tab.__getitem____str("a") << "\n" << ::tpy::check_signals;

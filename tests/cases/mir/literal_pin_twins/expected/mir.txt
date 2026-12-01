@@ -1,0 +1,43 @@
+main::__tpy_init: uncovered (module initialization)
+main::plain_key@10:0: covered (storage: no_proof_required), summary: known
+main::plain_get@14:0: covered (storage: no_proof_required), summary: known
+main::plain_char@18:0: covered (storage: no_proof_required), summary: known
+main::plain_f32@22:0: covered (storage: no_proof_required), summary: known
+main::plain_pop@26:0: covered (storage: no_proof_required), summary: known
+main::plain32@30:0: covered (storage: no_proof_required), summary: known
+main::plain16@34:0: covered (storage: no_proof_required), summary: known
+main::plainf32@38:0: covered (storage: no_proof_required), summary: known
+main::take_u@42:0: covered (storage: no_proof_required), summary: known
+main::str_key@46:0: covered (storage: no_proof_required), summary: known
+main::str_key_twin@50:0: covered (storage: no_proof_required), summary: known
+main::two_str@54:0: covered (storage: no_proof_required), summary: known
+main::two_str_twin@58:0: covered (storage: no_proof_required), summary: known
+main::binding_ctors@62:0: covered (storage: no_proof_required), summary: known
+main::binding_ctors_twin@69:0: covered (storage: no_proof_required), summary: known
+main::f32_lit@76:0: covered (storage: no_proof_required), summary: known
+main::f32_inf@80:0: covered (storage: no_proof_required), summary: known
+main::f32_inf_twin@84:0: covered (storage: no_proof_required), summary: known
+main::f32_lit_twin@88:0: covered (storage: no_proof_required), summary: known
+main::i16_cond@92:0: covered (storage: no_proof_required), summary: known
+main::i16_cond_twin@96:0: covered (storage: no_proof_required), summary: known
+main::f32_cond@100:0: covered (storage: no_proof_required), summary: known
+main::f32_cond_twin@108:0: uncovered (call scalar argument mismatch), summary: opaque (call scalar argument mismatch)
+main::walrus@112:0: uncovered (unsupported metadata: cpp_type), summary: opaque (unsupported metadata: cpp_type)
+main::walrus_twin@117:0: uncovered (unsupported metadata: cpp_type), summary: opaque (unsupported metadata: cpp_type)
+main::union_cond@122:0: covered (storage: no_proof_required), summary: known
+main::union_cond_twin@126:0: covered (storage: no_proof_required), summary: known
+main::main@130:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+part_deduced::__tpy_init: uncovered (module initialization)
+part_deduced::texts@10:0: uncovered (unsupported parameter type)
+part_deduced::size@14:0: uncovered (unsupported parameter type)
+part_deduced::make@18:0: covered (storage: no_proof_required), summary: known
+part_deduced::held_by_generator@23:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_deduced::temporary@32:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_deduced::owned_string@39:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_deduced::nul_literal@45:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_deduced::main@49:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::comp@16:0: covered (storage: no_proof_required), summary: known
+part_positions::gen@21:0: covered (storage: no_facts: storage facts have not been published)
+part_positions::main@25:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+part_positions::Holder.__init__@11:4: covered (storage: no_proof_required), summary: known

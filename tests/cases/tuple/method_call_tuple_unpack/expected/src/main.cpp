@@ -44,7 +44,7 @@ void pop0() {
 //     print("dict_pop", a, b, d)
 void dict_pop() {
     ::tpy::ordered_map<std::string, std::tuple<std::vector<std::string>, int32_t>> d = ::tpy::ordered_map<std::string, std::tuple<std::vector<std::string>, int32_t>>({{"k", std::tuple<std::vector<std::string>, int32_t>{{"x"}, 1}}, {"j", std::tuple<std::vector<std::string>, int32_t>{{"w"}, 2}}});
-    auto __tup_1 = ::tpy::dict_pop(d, "k");
+    auto __tup_1 = ::tpy::dict_pop(d, std::string_view("k"));
     auto&& a = std::move(std::get<0>(__tup_1));
     int32_t b = std::get<1>(__tup_1);
     a.push_back("y");

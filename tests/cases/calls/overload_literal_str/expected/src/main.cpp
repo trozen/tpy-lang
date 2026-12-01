@@ -32,18 +32,18 @@ namespace tpyapp::main {
 //
 //     print("ok")
 void main() {
-    ::tpy::TextFile f1 = ::tpy::builtin_open_mode("tpy_literal_test.txt", "w");
+    ::tpy::TextFile f1 = ::tpy::builtin_open_mode(std::string_view("tpy_literal_test.txt"), std::string_view("w"));
     f1.write("hello");
     f1.close();
-    ::tpy::TextFile f2 = ::tpy::builtin_open_mode("tpy_literal_test.txt", "r");
+    ::tpy::TextFile f2 = ::tpy::builtin_open_mode(std::string_view("tpy_literal_test.txt"), std::string_view("r"));
     std::cout << f2.read(-1) << "\n" << ::tpy::check_signals;
     f2.close();
-    ::tpy::BinaryFile f3 = ::tpy::builtin_open_binary("tpy_literal_test.bin", "wb");
+    ::tpy::BinaryFile f3 = ::tpy::builtin_open_binary(std::string_view("tpy_literal_test.bin"), std::string_view("wb"));
     f3.close();
-    ::tpy::BinaryFile f4 = ::tpy::builtin_open_binary("tpy_literal_test.bin", "rb");
+    ::tpy::BinaryFile f4 = ::tpy::builtin_open_binary(std::string_view("tpy_literal_test.bin"), std::string_view("rb"));
     f4.close();
     std::string_view mode = "r";
-    ::tpy::TextFile f5 = ::tpy::builtin_open_mode("tpy_literal_test.txt", mode);
+    ::tpy::TextFile f5 = ::tpy::builtin_open_mode(std::string_view("tpy_literal_test.txt"), mode);
     f5.close();
     std::cout << "ok" << "\n" << ::tpy::check_signals;
 }

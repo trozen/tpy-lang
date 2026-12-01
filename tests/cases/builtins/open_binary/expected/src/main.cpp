@@ -54,15 +54,15 @@ namespace tpyapp::main {
 //     print(len(lines))
 void main() {
     std::string_view path = "tpy_test_open_binary.bin";
-    ::tpy::BinaryFile w = ::tpy::builtin_open_binary(path, "wb");
+    ::tpy::BinaryFile w = ::tpy::builtin_open_binary(path, std::string_view("wb"));
     w.write(::tpy::bytes_literal("\000\x01\x02\x03", 4));
     w.close();
-    ::tpy::BinaryFile r = ::tpy::builtin_open_binary(path, "rb");
+    ::tpy::BinaryFile r = ::tpy::builtin_open_binary(path, std::string_view("rb"));
     ::tpy::Bytes data = r.read(-1);
     r.close();
     std::cout << ::tpy::__len__(data) << "\n" << ::tpy::check_signals;
     std::cout << static_cast<int>(::tpy::bytes_getitem(data, 0)) << " " << static_cast<int>(::tpy::bytes_getitem(data, 1)) << " " << static_cast<int>(::tpy::bytes_getitem(data, 2)) << " " << static_cast<int>(::tpy::bytes_getitem(data, 3)) << "\n" << ::tpy::check_signals;
-    auto __ctx_1 = ::tpy::builtin_open_binary(path, "wb");
+    auto __ctx_1 = ::tpy::builtin_open_binary(path, std::string_view("wb"));
     auto& f1 = __ctx_1.__enter__();
     try {
         f1.write(::tpy::bytes_literal("\xaa\xbb", 2));
@@ -77,7 +77,7 @@ void main() {
     __with_exit_1:
     __ctx_1.__exit__({}, nullptr, {});
     ::tpy::Bytes data2;
-    auto __ctx_2 = ::tpy::builtin_open_binary(path, "rb");
+    auto __ctx_2 = ::tpy::builtin_open_binary(path, std::string_view("rb"));
     auto& f2 = __ctx_2.__enter__();
     try {
         data2 = f2.read(-1);
@@ -92,7 +92,7 @@ void main() {
     __with_exit_2:
     __ctx_2.__exit__({}, nullptr, {});
     std::cout << ::tpy::__len__(data2) << "\n" << ::tpy::check_signals;
-    auto __ctx_3 = ::tpy::builtin_open_binary(path, "ab");
+    auto __ctx_3 = ::tpy::builtin_open_binary(path, std::string_view("ab"));
     auto& f3 = __ctx_3.__enter__();
     try {
         f3.write(::tpy::bytes_literal("\xcc", 1));
@@ -107,7 +107,7 @@ void main() {
     __with_exit_3:
     __ctx_3.__exit__({}, nullptr, {});
     ::tpy::Bytes data3;
-    auto __ctx_4 = ::tpy::builtin_open_binary(path, "rb");
+    auto __ctx_4 = ::tpy::builtin_open_binary(path, std::string_view("rb"));
     auto& f4 = __ctx_4.__enter__();
     try {
         data3 = f4.read(-1);
@@ -122,7 +122,7 @@ void main() {
     __with_exit_4:
     __ctx_4.__exit__({}, nullptr, {});
     std::cout << ::tpy::__len__(data3) << "\n" << ::tpy::check_signals;
-    auto __ctx_5 = ::tpy::builtin_open_binary(path, "wb");
+    auto __ctx_5 = ::tpy::builtin_open_binary(path, std::string_view("wb"));
     auto& f5 = __ctx_5.__enter__();
     try {
         f5.write(::tpy::bytes_literal("alpha\nbeta\ngamma", 16));
@@ -136,13 +136,13 @@ void main() {
     }
     __with_exit_5:
     __ctx_5.__exit__({}, nullptr, {});
-    ::tpy::BinaryFile r2 = ::tpy::builtin_open_binary(path, "rb");
+    ::tpy::BinaryFile r2 = ::tpy::builtin_open_binary(path, std::string_view("rb"));
     ::tpy::Bytes first = r2.readline();
     ::tpy::Bytes second = r2.readline();
     ::tpy::Bytes third = r2.readline();
     r2.close();
     std::cout << ::tpy::__len__(first) << " " << ::tpy::__len__(second) << " " << ::tpy::__len__(third) << "\n" << ::tpy::check_signals;
-    ::tpy::BinaryFile r3 = ::tpy::builtin_open_binary(path, "rb");
+    ::tpy::BinaryFile r3 = ::tpy::builtin_open_binary(path, std::string_view("rb"));
     std::vector<::tpy::Bytes> lines = r3.readlines();
     r3.close();
     std::cout << ::tpy::__len__(lines) << "\n" << ::tpy::check_signals;

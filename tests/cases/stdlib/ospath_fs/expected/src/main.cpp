@@ -28,7 +28,7 @@ namespace tpyapp::main {
 void main() {
     std::string tmp = ::tpy::stdlib::os::getcwd();
     ::tpy::String f = (::tpy::str_concat(tmp, "/tpy_ospath_fs.txt"));
-    auto __ctx_1 = ::tpy::builtin_open_mode(f, "w");
+    auto __ctx_1 = ::tpy::builtin_open_mode(f, std::string_view("w"));
     auto& fh = __ctx_1.__enter__();
     try {
         fh.write("abcde");

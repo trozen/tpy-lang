@@ -377,7 +377,7 @@ inline std::string Base::to_json(int32_t indent) const {
 }
 
 inline void Base::save_json(std::string_view __path, int32_t indent) const {
-    auto __ctx_1 = ::tpy::builtin_open_mode(__path, "w");
+    auto __ctx_1 = ::tpy::builtin_open_mode(__path, std::string_view("w"));
     auto& __f = __ctx_1.__enter__();
     try {
         __f.write(this->to_json(indent));
@@ -395,7 +395,7 @@ inline void Base::save_json(std::string_view __path, int32_t indent) const {
 
 inline Base Base::load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_2 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_2 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_2.__enter__();
     try {
         __data = __f.read(-1);
@@ -414,7 +414,7 @@ inline Base Base::load_json(std::string_view __path) {
 
 inline std::expected<Base, ::tpystd::tplib::json::parser::JsonError> Base::try_load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_3 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_3 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_3.__enter__();
     try {
         __data = __f.read(-1);
@@ -488,7 +488,7 @@ inline std::string WithDefaults::to_json(int32_t indent) const {
 }
 
 inline void WithDefaults::save_json(std::string_view __path, int32_t indent) const {
-    auto __ctx_4 = ::tpy::builtin_open_mode(__path, "w");
+    auto __ctx_4 = ::tpy::builtin_open_mode(__path, std::string_view("w"));
     auto& __f = __ctx_4.__enter__();
     try {
         __f.write(this->to_json(indent));
@@ -506,7 +506,7 @@ inline void WithDefaults::save_json(std::string_view __path, int32_t indent) con
 
 inline WithDefaults WithDefaults::load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_5 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_5 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_5.__enter__();
     try {
         __data = __f.read(-1);
@@ -525,7 +525,7 @@ inline WithDefaults WithDefaults::load_json(std::string_view __path) {
 
 inline std::expected<WithDefaults, ::tpystd::tplib::json::parser::JsonError> WithDefaults::try_load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_6 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_6 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_6.__enter__();
     try {
         __data = __f.read(-1);
@@ -590,7 +590,7 @@ inline std::string Tagged::to_json(int32_t indent) const {
 }
 
 inline void Tagged::save_json(std::string_view __path, int32_t indent) const {
-    auto __ctx_7 = ::tpy::builtin_open_mode(__path, "w");
+    auto __ctx_7 = ::tpy::builtin_open_mode(__path, std::string_view("w"));
     auto& __f = __ctx_7.__enter__();
     try {
         __f.write(this->to_json(indent));
@@ -608,7 +608,7 @@ inline void Tagged::save_json(std::string_view __path, int32_t indent) const {
 
 inline Tagged Tagged::load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_8 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_8 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_8.__enter__();
     try {
         __data = __f.read(-1);
@@ -627,7 +627,7 @@ inline Tagged Tagged::load_json(std::string_view __path) {
 
 inline std::expected<Tagged, ::tpystd::tplib::json::parser::JsonError> Tagged::try_load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_9 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_9 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_9.__enter__();
     try {
         __data = __f.read(-1);
@@ -692,7 +692,7 @@ inline std::string User::to_json(int32_t indent) const {
 }
 
 inline void User::save_json(std::string_view __path, int32_t indent) const {
-    auto __ctx_10 = ::tpy::builtin_open_mode(__path, "w");
+    auto __ctx_10 = ::tpy::builtin_open_mode(__path, std::string_view("w"));
     auto& __f = __ctx_10.__enter__();
     try {
         __f.write(this->to_json(indent));
@@ -710,7 +710,7 @@ inline void User::save_json(std::string_view __path, int32_t indent) const {
 
 inline User User::load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_11 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_11 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_11.__enter__();
     try {
         __data = __f.read(-1);
@@ -729,7 +729,7 @@ inline User User::load_json(std::string_view __path) {
 
 inline std::expected<User, ::tpystd::tplib::json::parser::JsonError> User::try_load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_12 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_12 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_12.__enter__();
     try {
         __data = __f.read(-1);
@@ -794,7 +794,7 @@ inline std::string Extended::to_json(int32_t indent) const {
 }
 
 inline void Extended::save_json(std::string_view __path, int32_t indent) const {
-    auto __ctx_13 = ::tpy::builtin_open_mode(__path, "w");
+    auto __ctx_13 = ::tpy::builtin_open_mode(__path, std::string_view("w"));
     auto& __f = __ctx_13.__enter__();
     try {
         __f.write(this->to_json(indent));
@@ -812,7 +812,7 @@ inline void Extended::save_json(std::string_view __path, int32_t indent) const {
 
 inline Extended Extended::load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_14 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_14 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_14.__enter__();
     try {
         __data = __f.read(-1);
@@ -831,7 +831,7 @@ inline Extended Extended::load_json(std::string_view __path) {
 
 inline std::expected<Extended, ::tpystd::tplib::json::parser::JsonError> Extended::try_load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_15 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_15 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_15.__enter__();
     try {
         __data = __f.read(-1);
@@ -896,7 +896,7 @@ inline std::string Scored::to_json(int32_t indent) const {
 }
 
 inline void Scored::save_json(std::string_view __path, int32_t indent) const {
-    auto __ctx_16 = ::tpy::builtin_open_mode(__path, "w");
+    auto __ctx_16 = ::tpy::builtin_open_mode(__path, std::string_view("w"));
     auto& __f = __ctx_16.__enter__();
     try {
         __f.write(this->to_json(indent));
@@ -914,7 +914,7 @@ inline void Scored::save_json(std::string_view __path, int32_t indent) const {
 
 inline Scored Scored::load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_17 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_17 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_17.__enter__();
     try {
         __data = __f.read(-1);
@@ -933,7 +933,7 @@ inline Scored Scored::load_json(std::string_view __path) {
 
 inline std::expected<Scored, ::tpystd::tplib::json::parser::JsonError> Scored::try_load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_18 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_18 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_18.__enter__();
     try {
         __data = __f.read(-1);
@@ -998,7 +998,7 @@ inline std::string Admin::to_json(int32_t indent) const {
 }
 
 inline void Admin::save_json(std::string_view __path, int32_t indent) const {
-    auto __ctx_19 = ::tpy::builtin_open_mode(__path, "w");
+    auto __ctx_19 = ::tpy::builtin_open_mode(__path, std::string_view("w"));
     auto& __f = __ctx_19.__enter__();
     try {
         __f.write(this->to_json(indent));
@@ -1016,7 +1016,7 @@ inline void Admin::save_json(std::string_view __path, int32_t indent) const {
 
 inline Admin Admin::load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_20 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_20 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_20.__enter__();
     try {
         __data = __f.read(-1);
@@ -1035,7 +1035,7 @@ inline Admin Admin::load_json(std::string_view __path) {
 
 inline std::expected<Admin, ::tpystd::tplib::json::parser::JsonError> Admin::try_load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_21 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_21 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_21.__enter__();
     try {
         __data = __f.read(-1);

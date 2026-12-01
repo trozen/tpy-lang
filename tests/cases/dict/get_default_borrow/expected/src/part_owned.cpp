@@ -40,11 +40,11 @@ namespace tpyapp::part_owned {
 //     ack = [copy(d.get(k, fb)) for k in ["a", "zz"]]  # tpyc: ok
 //     print("own_ack", ack[0].n, ack[1].n)
 void owned_elements(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb) {
-    auto t = std::tuple<::tpyapp::fixtures::P, int32_t>{::tpyapp::fixtures::P(::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb))), 1};
+    auto t = std::tuple<::tpyapp::fixtures::P, int32_t>{::tpyapp::fixtures::P(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb))), 1};
     std::cout << "own_tuple" << " " << std::get<0>(t).n << " " << std::get<1>(t) << "\n" << ::tpy::check_signals;
-    std::array<::tpyapp::fixtures::P, 1> xs = {::tpyapp::fixtures::P(::tpy::assert_lent(::tpy::dict_get_default(d, "zz", fb)))};
+    std::array<::tpyapp::fixtures::P, 1> xs = {::tpyapp::fixtures::P(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("zz"), fb)))};
     std::cout << "own_list" << " " << ::tpy::__getitem__(xs, 0).n << "\n" << ::tpy::check_signals;
-    ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P> dl = ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>({{"q", ::tpyapp::fixtures::P(::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb)))}});
+    ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P> dl = ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>({{"q", ::tpyapp::fixtures::P(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb)))}});
     std::cout << "own_dict" << " " << ::tpy::__getitem__(dl, "q").n << "\n" << ::tpy::check_signals;
     std::vector<::tpyapp::fixtures::P> lc = ({
         std::vector<::tpyapp::fixtures::P> __result;
@@ -72,10 +72,10 @@ void owned_elements(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, :
     });
     std::cout << "own_dcomp" << " " << ::tpy::__getitem__(dc, "a").n << " " << ::tpy::__getitem__(dc, "zz").n << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P> st = ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>();
-    ::tpy::__setitem__(st, "k", ::tpy::assert_lent(::tpy::dict_get_default(d, "zz", fb)));
+    ::tpy::__setitem__(st, "k", ::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("zz"), fb)));
     std::cout << "own_setitem" << " " << ::tpy::__getitem__(st, "k").n << "\n" << ::tpy::check_signals;
-    std::array<std::tuple<::tpyapp::fixtures::P, int32_t>, 1> tl = {std::tuple<::tpyapp::fixtures::P, int32_t>{::tpyapp::fixtures::P(::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb))), 1}};
-    ::tpy::ordered_map<std::string, std::tuple<::tpyapp::fixtures::P, int32_t>> td = ::tpy::make_ordered_map<std::string, std::tuple<::tpyapp::fixtures::P, int32_t>>("q", std::tuple<::tpyapp::fixtures::P, int32_t>{::tpyapp::fixtures::P(::tpy::assert_lent(::tpy::dict_get_default(d, "zz", fb))), 2});
+    std::array<std::tuple<::tpyapp::fixtures::P, int32_t>, 1> tl = {std::tuple<::tpyapp::fixtures::P, int32_t>{::tpyapp::fixtures::P(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb))), 1}};
+    ::tpy::ordered_map<std::string, std::tuple<::tpyapp::fixtures::P, int32_t>> td = ::tpy::make_ordered_map<std::string, std::tuple<::tpyapp::fixtures::P, int32_t>>("q", std::tuple<::tpyapp::fixtures::P, int32_t>{::tpyapp::fixtures::P(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("zz"), fb))), 2});
     auto&& t0 = ::tpy::__getitem__(tl, 0);
     auto&& t1 = ::tpy::__getitem__(td, "q");
     std::cout << "own_tuple_member" << " " << std::get<0>(t0).n << " " << std::get<1>(t0) << " " << std::get<0>(t1).n << " " << std::get<1>(t1) << "\n" << ::tpy::check_signals;
@@ -116,7 +116,7 @@ void owned_elements(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, :
 void owned_list_values() {
     ::tpy::ordered_map<std::string, std::vector<int32_t>> dl = ::tpy::ordered_map<std::string, std::vector<int32_t>>({{"a", {1}}});
     std::vector<int32_t> lfb = {7, 8};
-    std::array<std::vector<int32_t>, 1> ll = {{std::vector<int32_t>(::tpy::assert_lent(::tpy::dict_get_default(dl, "a", lfb)))}};
+    std::array<std::vector<int32_t>, 1> ll = {{std::vector<int32_t>(::tpy::assert_lent(::tpy::dict_get_default(dl, std::string_view("a"), lfb)))}};
     std::cout << "own_lv_list" << " " << ::tpy::__len__(::tpy::__getitem__(ll, 0)) << "\n" << ::tpy::check_signals;
     std::vector<std::vector<int32_t>> lc = ({
         std::vector<std::vector<int32_t>> __result;
@@ -144,7 +144,7 @@ void owned_list_values() {
     });
     std::cout << "own_lv_dcomp" << " " << ::tpy::__len__(::tpy::__getitem__(dc, "a")) << " " << ::tpy::__len__(::tpy::__getitem__(dc, "zz")) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, std::vector<int32_t>> st = ::tpy::ordered_map<std::string, std::vector<int32_t>>();
-    ::tpy::__setitem__(st, "k", std::vector<int32_t>(::tpy::assert_lent(::tpy::dict_get_default(dl, "zz", lfb))));
+    ::tpy::__setitem__(st, "k", std::vector<int32_t>(::tpy::assert_lent(::tpy::dict_get_default(dl, std::string_view("zz"), lfb))));
     std::cout << "own_lv_setitem" << " " << ::tpy::__len__(::tpy::__getitem__(st, "k")) << "\n" << ::tpy::check_signals;
 }
 
@@ -155,7 +155,7 @@ void owned_list_values() {
 //     if x is not None:
 //         print("own_opt", x.n, xs[1] is None)
 void owned_optional(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb) {
-    std::vector<std::optional<::tpyapp::fixtures::P>> xs = {::tpyapp::fixtures::P(::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb))), std::nullopt};
+    std::vector<std::optional<::tpyapp::fixtures::P>> xs = {::tpyapp::fixtures::P(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb))), std::nullopt};
     ::tpyapp::fixtures::P* x = ::tpy::optional_to_ptr(::tpy::__getitem__(xs, 0));
     if ((x != nullptr)) {
         std::cout << "own_opt" << " " << x->n << " " << ::tpy::print_bool((!::tpy::__getitem__(xs, 1).has_value())) << "\n" << ::tpy::check_signals;
@@ -174,10 +174,10 @@ void owned_optional(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, :
 //     t[0].n += 100
 //     print("reseat_miss", t[0].n, t[1], fb.n)
 void reseated_tuple(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb) {
-    ::tpyapp::fixtures::P& x = ::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb));
+    ::tpyapp::fixtures::P& x = ::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb));
     std::tuple<::tpyapp::fixtures::P*, int32_t> t = std::tuple<::tpyapp::fixtures::P*, int32_t>{&(x), 1};
     std::cout << "reseat_hit" << " " << std::get<0>(t)->n << " " << std::get<1>(t) << "\n" << ::tpy::check_signals;
-    ::tpyapp::fixtures::P& y = ::tpy::assert_lent(::tpy::dict_get_default(d, "zz", fb));
+    ::tpyapp::fixtures::P& y = ::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("zz"), fb));
     t = std::tuple<::tpyapp::fixtures::P*, int32_t>{&(y), 0};
     std::get<0>(t)->n = ::tpy::add_check<int32_t>(std::get<0>(t)->n, 100);
     std::cout << "reseat_miss" << " " << std::get<0>(t)->n << " " << std::get<1>(t) << " " << fb.n << "\n" << ::tpy::check_signals;
@@ -192,7 +192,7 @@ void reseated_tuple(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, :
 void owned_set() {
     ::tpy::ordered_map<std::string, ::tpyapp::fixtures::K> kd = ::tpy::ordered_map<std::string, ::tpyapp::fixtures::K>({{"a", ::tpyapp::fixtures::K(1)}});
     ::tpyapp::fixtures::K kfb = ::tpyapp::fixtures::K(2);
-    ::tpy::ordered_set<::tpyapp::fixtures::K> s = ::tpy::ordered_set<::tpyapp::fixtures::K>({::tpyapp::fixtures::K(::tpy::assert_lent(::tpy::dict_get_default(kd, "a", kfb))), ::tpyapp::fixtures::K(::tpy::assert_lent(::tpy::dict_get_default(kd, "zz", kfb)))});
+    ::tpy::ordered_set<::tpyapp::fixtures::K> s = ::tpy::ordered_set<::tpyapp::fixtures::K>({::tpyapp::fixtures::K(::tpy::assert_lent(::tpy::dict_get_default(kd, std::string_view("a"), kfb))), ::tpyapp::fixtures::K(::tpy::assert_lent(::tpy::dict_get_default(kd, std::string_view("zz"), kfb)))});
     std::cout << "own_set" << " " << ::tpy::__len__(s) << "\n" << ::tpy::check_signals;
 }
 
@@ -226,21 +226,22 @@ void owned_set() {
 //     print("own_empty_add", len(s))
 void owned_empty(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb, ::tpy::ordered_map<std::string, ::tpyapp::fixtures::W>& wd) {
     ::tpy::ordered_map<std::string, ::tpyapp::fixtures::W> e = ::tpy::ordered_map<std::string, ::tpyapp::fixtures::W>();
-    ::tpy::__setitem__(e, "k", ::tpy::dict_get_default(wd, "zz", ::tpyapp::fixtures::W(3)));
+    ::tpy::__setitem__(e, "k", ::tpy::dict_get_default(wd, std::string_view("zz"), ::tpyapp::fixtures::W(3)));
     std::array<::tpyapp::fixtures::W, 2> junk = {::tpyapp::fixtures::W(77), ::tpyapp::fixtures::W(88)};
     std::cout << "own_empty_temp" << " " << ::tpy::__getitem__(e, "k").n << " " << ::tpy::ListPrinter(::tpy::__getitem__(e, "k").pad) << " " << ::tpy::__len__(junk) << "\n" << ::tpy::check_signals;
     ::tpy::__setitem__(e, "j", ::tpyapp::fixtures::W(4));
     ::tpy::__setitem__(e, "k", ::tpyapp::fixtures::W(7));
     std::cout << "own_empty_second" << " " << ::tpy::__getitem__(e, "k").n << " " << ::tpy::__getitem__(e, "j").n << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P> h = ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>();
-    ::tpy::__setitem__(h, "k", ::tpy::assert_lent(::tpy::dict_get_default(d, "a", fb)));
+    ::tpy::__setitem__(h, "k", ::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb)));
     std::cout << "own_empty_hit" << " " << ::tpy::__getitem__(h, "k").n << "\n" << ::tpy::check_signals;
     std::vector<::tpyapp::fixtures::P> xs = std::vector<::tpyapp::fixtures::P>{};
-    xs.push_back(::tpy::assert_lent(::tpy::dict_get_default(d, "zz", fb)));
+    ::tpyapp::fixtures::P __tmp_1 = ::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("zz"), fb));
+    xs.push_back(std::move(__tmp_1));
     std::cout << "own_empty_append" << " " << ::tpy::__getitem__(xs, 0).n << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, ::tpyapp::fixtures::K> kd = ::tpy::ordered_map<std::string, ::tpyapp::fixtures::K>({{"a", ::tpyapp::fixtures::K(1)}});
     ::tpy::ordered_set<::tpyapp::fixtures::K> s = ::tpy::ordered_set<::tpyapp::fixtures::K>();
-    s.insert(::tpy::dict_get_default(kd, "a", ::tpyapp::fixtures::K(2)));
+    s.insert(::tpy::dict_get_default(kd, std::string_view("a"), ::tpyapp::fixtures::K(2)));
     s.insert(::tpyapp::fixtures::K(3));
     std::cout << "own_empty_add" << " " << ::tpy::__len__(s) << "\n" << ::tpy::check_signals;
 }
@@ -256,10 +257,10 @@ void owned_empty(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tp
 //     xs.append(b)  # tpyc: ok
 //     print("bound_stored", e["k"].n, xs[1].n)
 void bound_then_stored(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d) {
-    ::tpyapp::fixtures::P a = ::tpy::dict_get_default(d, "zz", ::tpyapp::fixtures::P(3));
+    ::tpyapp::fixtures::P a = ::tpy::dict_get_default(d, std::string_view("zz"), ::tpyapp::fixtures::P(3));
     ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P> e = ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>({{"x", ::tpyapp::fixtures::P(0)}});
     ::tpy::__setitem__(e, "k", std::move(a));
-    ::tpyapp::fixtures::P b = ::tpy::dict_get_default(d, "zz", ::tpyapp::fixtures::P(4));
+    ::tpyapp::fixtures::P b = ::tpy::dict_get_default(d, std::string_view("zz"), ::tpyapp::fixtures::P(4));
     std::vector<::tpyapp::fixtures::P> xs = {::tpyapp::fixtures::P(0)};
     xs.push_back(std::move(b));
     std::cout << "bound_stored" << " " << ::tpy::__getitem__(e, "k").n << " " << ::tpy::__getitem__(xs, 1).n << "\n" << ::tpy::check_signals;
@@ -276,7 +277,7 @@ void bound_then_stored(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d
 //     print("ro_copy", xs[0].n, ys[0].n)
 void ro_copy(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, const ::tpyapp::fixtures::P& a) {
     std::vector<::tpyapp::fixtures::P> xs = std::vector<::tpyapp::fixtures::P>{};
-    xs.push_back(::tpy::dict_get_default(d, "zz", ::tpyapp::fixtures::P(4)));
+    xs.push_back(::tpy::dict_get_default(d, std::string_view("zz"), ::tpyapp::fixtures::P(4)));
     ::tpy::__getitem__(xs, 0).n = 9;
     std::array<::tpyapp::fixtures::P, 1> ys = {a};
     ::tpy::__getitem__(ys, 0).n = 8;

@@ -45,7 +45,7 @@ void test_expressions() {
     ::tpy::BigInt a = ::tpy::BigInt(10);
     ::tpy::BigInt b = ::tpy::BigInt(20);
     std::cout << std::format("{} + {} = {}", (a).to_string(), (b).to_string(), (((a) + (b))).to_string()) << "\n" << ::tpy::check_signals;
-    std::cout << std::format("len({}) = {}", "hello", ::tpy::__len__("hello")) << "\n" << ::tpy::check_signals;
+    std::cout << std::format("len({}) = {}", "hello", ::tpy::__len__(std::string_view("hello"))) << "\n" << ::tpy::check_signals;
 }
 
 // def test_format_spec() -> None:

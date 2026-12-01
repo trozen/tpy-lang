@@ -32,8 +32,8 @@ from ..sema.landings import literal_token_type
 from ..sema.int_narrowing import renders_its_argument
 from ..typesys import (
     FloatLiteralType, IntLiteralType, NominalType, OptionalType, OwnType,
-    RecursiveAliasInstanceType, UnionType, Representation, ResolvedBinop, ResolvedUnaryop, TpyType,
-    TupleType, unwrap_qualifiers,
+    RecursiveAliasInstanceType, UnionType, Representation, ResolvedBinop, ResolvedUnaryop, STRVIEW,
+    TpyType, TupleType, unwrap_qualifiers,
     certified_primitive_comparison, certified_primitive_conversion, certified_primitive_op,
     certified_primitive_promotion, certified_primitive_subscript, is_inert_leaf, is_owned_leaf,
     return_representation, unwrap_own, unwrap_readonly, unwrap_ref_type, view_family_of,
@@ -428,11 +428,13 @@ class THIRStmt(THIRNode):
 
 @dataclass(frozen=True)
 class THIRLiteral(THIRExpr):
-    """Scalar literal. Source integer spelling is fixed during lowering."""
+    """Scalar literal. A numeric literal's C++ token is fixed during
+    lowering, where its slot is known (`static_cast<int16_t>(3)`,
+    `::tpy::BigInt(3)`, `static_cast<float>(0.1)`)."""
     value: object  # int | float | bool | None
-    # Synthetic small integers (tuple indices and direct unit-test nodes) may
-    # omit this because their decimal spelling is position-independent.
-    int_cpp: str | None = None
+    # None keeps the target-less token: synthetic small integers (tuple
+    # indices, unit-test nodes) and a float the emitter spells off its type.
+    spelling: str | None = None
     # A None literal's pre-spelled render for slots whose spelling the
     # form/type split cannot derive (the base-init target-typed row:
     # `none_default_cpp_spelling` decides `{}` vs `std::nullopt` vs
@@ -441,7 +443,8 @@ class THIRLiteral(THIRExpr):
 
     @property
     def rendered_type(self) -> 'TpyType | None':
-        # A float32-typed float literal renders as its double converted (`emit`).
+        # A float32-typed float literal renders as its double converted
+        # (`emit`, or the pin's `spelling`); a float32 either way.
         return literal_token_type(
             self.value, float32=self.result_type is not None
             and is_float32_type(self.result_type))
@@ -458,7 +461,7 @@ class THIRLiteral(THIRExpr):
                           spell: 'Callable[[int], str]') -> 'THIRExpr | None':
         if not isinstance(self.value, int) or isinstance(self.value, bool):
             return None
-        return replace(self, result_type=member, int_cpp=spell(self.value))
+        return replace(self, result_type=member, spelling=spell(self.value))
 
 
 @dataclass(frozen=True)
@@ -475,9 +478,11 @@ class THIRStrLiteral(THIRExpr):
     quoting/escaping helper. Its render is picked once, by the literal arm,
     from the slot it is lowered under (literal construction), and `form`
     carries it: BORROW is the view over its static storage
-    (`std::string_view(...)`), for the one slot that needs the literal to
-    HAVE a type of its own -- a frame's `for` source, whose fields are
-    spelled off `decltype` of the render. Otherwise VALUE, the const
+    (`std::string_view(...)`), for the slots that need the literal to HAVE
+    a type of its own -- a frame's `for` source, whose fields are spelled
+    off `decltype` of the render, and an overload set's view parameter C++
+    picks a variant at by the argument's type (`_pinned_literal_arg`: a
+    const char[N] would bind a `bool` variant). Otherwise VALUE, the const
     char[N], which converts implicitly to both string_view and string
     slots, so a literal is never wrapped by the owned-sink view->owned
     copy."""
@@ -486,7 +491,8 @@ class THIRStrLiteral(THIRExpr):
 
     @property
     def rendered_type(self) -> 'TpyType | None':
-        return None
+        # The const char[N] is no TPy type; the static view is a `StrView`.
+        return STRVIEW if self.static_view else None
 
     @property
     def spells_literal(self) -> bool:
@@ -2273,9 +2279,10 @@ class THIRCoerce(THIRExpr):
       `_coerce_disposition`), so the inner expression renders directly in the
       target type.
     * TEMPLATE (`wrap` set): the scalar-cast family (`static_cast<float>({0})`
-      and friends) -- the coercion rendered as a positional
-      `{0}` template computed at lowering, where the target type's C++
-      spelling is at hand.
+      and friends), and the overload pin's spelled forms (`optional_engage`,
+      a `str_to_strview` view of an evaluated str) -- the coercion rendered
+      as a positional `{0}` template computed at lowering, where the target
+      type's C++ spelling is at hand.
 
     A MATERIALIZING position (`std::string(x)`) never reaches this node -- it
     lowers to the view->owned `THIRFormConvert` instead. `form` is the wrapped

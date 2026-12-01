@@ -37,7 +37,7 @@ void returns() {
     ::tpyapp::fixtures::DSub d = ::tpyapp::fixtures::DSub();
     ::tpy::ordered_map<std::string, int32_t>& m = ::tpyapp::main::as_dict(d);
     ::tpy::__setitem__(m, "r", 6);
-    std::cout << "return" << " " << ::tpy::__len__(s) << " " << s[std::string_view("r")] << " " << ::tpy::__len__(d) << " " << ::tpy::__getitem__(d, "r") << "\n" << ::tpy::check_signals;
+    std::cout << "return" << " " << ::tpy::__len__(s) << " " << s[std::string_view("r")] << " " << ::tpy::__len__(d) << " " << ::tpy::__getitem__(d, std::string_view("r")) << "\n" << ::tpy::check_signals;
 }
 
 // def put_base(m: Base[str, int32], k: str) -> int32:
@@ -143,7 +143,7 @@ void builtin() {
         std::string_view k = *__beg_0;
         out += k;
     }
-    std::cout << "dict" << " " << n << " " << ::tpy::__getitem__(d, "d") << " " << ::tpy::__len__(d) << " " << out << "\n" << ::tpy::check_signals;
+    std::cout << "dict" << " " << n << " " << ::tpy::__getitem__(d, std::string_view("d")) << " " << ::tpy::__len__(d) << " " << out << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::LSub xs = ::tpyapp::fixtures::LSub();
     xs.push_back(1);
     std::cout << "list" << " " << ::tpyapp::fixtures::put_list(xs) << " " << ::tpy::__getitem__(xs, 1) << " " << ::tpy::__len__(xs) << "\n" << ::tpy::check_signals;
@@ -271,7 +271,7 @@ void bounds() {
 //     print("generic-user", u["u"], len(u))
 void generic_builtin() {
     GDict<std::string, int32_t> g = GDict<std::string, int32_t>();
-    std::cout << "generic" << " " << ::tpy::print_bool(g.put("a", 1)) << " " << ::tpyapp::fixtures::put_dict(g, "b") << " " << ::tpy::__len__(g) << " " << ::tpy::__getitem__(g, "b") << "\n" << ::tpy::check_signals;
+    std::cout << "generic" << " " << ::tpy::print_bool(g.put("a", 1)) << " " << ::tpyapp::fixtures::put_dict(g, "b") << " " << ::tpy::__len__(g) << " " << ::tpy::__getitem__(g, std::string_view("b")) << "\n" << ::tpy::check_signals;
     GSub<std::string, int32_t> u = GSub<std::string, int32_t>();
     u.put("u", 4);
     std::cout << "generic-user" << " " << u[std::string_view("u")] << " " << ::tpy::__len__(u) << "\n" << ::tpy::check_signals;

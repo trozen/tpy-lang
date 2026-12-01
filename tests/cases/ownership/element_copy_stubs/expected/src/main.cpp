@@ -129,7 +129,8 @@ void dicts() {
     ::tpy::ordered_map<K, A> e = ::tpy::ordered_map<K, A>({{k0, A(1)}});
     ::tpy::dict_update(d, e);
     A a = A(9);
-    A v = ::tpy::dict_pop_default(d, K(5), a);
+    A __tmp_1 = a;
+    A v = ::tpy::dict_pop_default(d, K(5), std::move(__tmp_1));
     std::cout << "dicts:" << " " << ::tpy::__len__(d) << " " << v.v << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<K, A> d2 = ::tpy::ordered_map<K, A>();
     ::tpy::dict_update(d2, ::tpy::ordered_map<K, A>(e));

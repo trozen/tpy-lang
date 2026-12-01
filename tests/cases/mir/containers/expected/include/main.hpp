@@ -108,7 +108,7 @@ int32_t holds(const std::vector<std::string_view>& vs);
 // def comp(xs: list[int32]) -> Own[list[int32]]:  # tpyc: mir(covered)
 std::vector<int32_t> comp(const std::vector<int32_t>& xs);
 // def extend_it(xs: list[int32], ys: list[int32]) -> None:  # tpyc: mir(uncovered /^stub declares no contract$/)
-void extend_it(std::vector<int32_t>& xs, std::vector<int32_t>& ys);
+void extend_it(std::vector<int32_t>& xs, const std::vector<int32_t>& ys);
 // def nested(xss: list[list[int32]]) -> int32:  # tpyc: mir(covered)
 int32_t nested(const std::vector<std::vector<int32_t>>& xss);
 // def rack_items(r: Rack, flag: bool) -> int32:  # tpyc: mir(conflict /replacement/)

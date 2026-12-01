@@ -11,6 +11,7 @@ from .parse.imports import (
 from .parse.nodes import AllUpdate
 from . import get_lib_dir
 from .parse.parser import _TEMPLATE_STRING_NODES, _validate_cpp_template
+from .parse.nodes import FunctionLinkage
 
 
 class TestRelativeImportKey:
@@ -124,6 +125,57 @@ class TestTransientKwarg:
         with pytest.raises(ParseError, match=r"@native\(transient=\.\.\.\) is only valid on a function or method stub"):
             extern_parser().parse("from tpy.extern import native\n"
                                   "@native(\"K\", transient=True)\nclass K:\n    pass\n",
+                                  module_name="main")
+
+
+class TestCppTemplateAlias:
+    """`@native(cpp_template="...")` is the template binding `@cpp_template`
+    spells: linkage NATIVE with the template call form, no symbol. A name,
+    a C binding, a return cast or a class beside it is refused (`function=`
+    on a method: tests/cases/native/error_native_template_function)."""
+
+    PRELUDE = "from tpy import int32\nfrom tpy.extern import native, cpp_template\n"
+
+    def test_alias_and_old_spelling_parse_alike(self, extern_parser: Callable[[], Parser]) -> None:
+        module = extern_parser().parse(
+            self.PRELUDE
+            + "@native(cpp_template=\"({0} * 3)\")\ndef thrice(n: int32) -> int32: ...\n"
+            + "@cpp_template(\"({0} * 2)\")\ndef twice(n: int32) -> int32: ...\n"
+            + "@native\nclass K:\n"
+            + "    @native(cpp_template=\"{self}.v\")\n    def v(self) -> int32: ...\n"
+            + "    def u(self) -> int32: ...\n",
+            module_name="main")
+        forms = {f.name: (f.linkage, f.native_name, f.cpp_template)
+                 for f in (*module.functions, *module.records[0].methods)}
+        assert forms == {
+            "thrice": (FunctionLinkage.NATIVE, None, "({0} * 3)"),
+            "twice": (FunctionLinkage.NATIVE, None, "({0} * 2)"),
+            "v": (FunctionLinkage.NATIVE, None, "{self}.v"),
+            # an undecorated method of a native class binds its member
+            "u": (FunctionLinkage.NATIVE, None, None),
+        }
+
+    @pytest.mark.parametrize("decorator, message", [
+        ('@native("f", cpp_template="({0})")', r"a template binds no symbol, so it takes no name"),
+        ('@native(cpp_template="({0})", binding="C")', r"cannot be combined with binding="),
+        ('@native(cpp_template="({0})", cpp_return_type=int32)', r"cannot be combined with cpp_return_type="),
+        ('@native(cpp_template="")', r"requires the template text"),
+    ])
+    def test_conflicts_on_a_function_are_refused(self, extern_parser: Callable[[], Parser],
+                                                 decorator: str, message: str) -> None:
+        with pytest.raises(ParseError, match=message):
+            extern_parser().parse(self.PRELUDE + decorator + "\ndef f(n: int32) -> int32: ...\n",
+                                  module_name="main")
+
+    def test_refused_on_an_enum(self, extern_parser: Callable[[], Parser]) -> None:
+        with pytest.raises(ParseError, match=r"@native keyword arguments are not allowed on enum 'E'"):
+            extern_parser().parse("from enum import Enum\nfrom tpy.extern import native\n"
+                                  "@native(cpp_template=\"E\")\nclass E(Enum):\n    A = 1\n",
+                                  module_name="main")
+
+    def test_refused_on_a_class(self, extern_parser: Callable[[], Parser]) -> None:
+        with pytest.raises(ParseError, match=r"@native\(cpp_template=\.\.\.\) is only valid on a function or method stub"):
+            extern_parser().parse(self.PRELUDE + "@native(cpp_template=\"K\")\nclass K:\n    pass\n",
                                   module_name="main")
 
 

@@ -232,7 +232,7 @@ void branching_bindings(int32_t flag) {
     }
     }
     std::cout << "branch" << " " << (::tpy::__getitem__(callbacks, 0))(1) << "\n" << ::tpy::check_signals;
-    auto __ctx_1 = ::tpy::builtin_open_mode("callbacks.txt", "w");
+    auto __ctx_1 = ::tpy::builtin_open_mode(std::string_view("callbacks.txt"), std::string_view("w"));
     auto& stream = __ctx_1.__enter__();
     try {
         callbacks.push_back([](int32_t x) -> int32_t { return (::tpy::add_check<int32_t>(x, 80)); });

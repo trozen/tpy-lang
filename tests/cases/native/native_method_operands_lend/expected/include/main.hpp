@@ -11,6 +11,7 @@
 #include "part_generic.hpp"
 #include "part_lend_reach.hpp"
 #include "part_mem.hpp"
+#include "part_spellings.hpp"
 #include "part_twin.hpp"
 
 namespace tpyapp::main {
@@ -20,6 +21,7 @@ inline auto& frames_main = ::tpyapp::part_frames::main;
 inline auto& generic_main = ::tpyapp::part_generic::main;
 inline auto& mem_main = ::tpyapp::part_mem::main;
 inline auto& reach_main = ::tpyapp::part_lend_reach::main;
+inline auto& spellings_main = ::tpyapp::part_spellings::main;
 inline auto& twin_main = ::tpyapp::part_twin::main;
 
 struct User;

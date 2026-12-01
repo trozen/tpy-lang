@@ -23,11 +23,12 @@ void arg_sink() {
     ::tpyapp::fixtures::A* x = &__slot_1;
     std::vector<::tpyapp::fixtures::A> l = std::vector<::tpyapp::fixtures::A>{};
     std::optional<::tpyapp::fixtures::A> __slot_2;
-    l.push_back((x = &*(__slot_2 = ::tpyapp::fixtures::A(2)), (*x)));
+    ::tpyapp::fixtures::A __tmp_1 = (x = &*(__slot_2 = ::tpyapp::fixtures::A(2)), (*x));
+    l.push_back(std::move(__tmp_1));
     std::cout << "arg_sink" << " " << ::tpy::__getitem__(l, 0).n << " " << x->n << "\n" << ::tpy::check_signals;
     std::optional<::tpyapp::fixtures::A> __slot_3;
-    ::tpyapp::fixtures::A __tmp_1 = (x = &*(__slot_3 = ::tpyapp::fixtures::A(3)), (*x));
-    ::tpyapp::fixtures::W w = ::tpyapp::fixtures::W(std::move(__tmp_1));
+    ::tpyapp::fixtures::A __tmp_2 = (x = &*(__slot_3 = ::tpyapp::fixtures::A(3)), (*x));
+    ::tpyapp::fixtures::W w = ::tpyapp::fixtures::W(std::move(__tmp_2));
     std::cout << "arg_sink" << " " << w.a.n << " " << x->n << "\n" << ::tpy::check_signals;
     std::optional<::tpyapp::fixtures::A> __slot_4;
     l.push_back(std::move((x = &*(__slot_4 = ::tpyapp::fixtures::A(5)), (*x))));
@@ -79,7 +80,8 @@ void borrowed_sink(::tpyapp::fixtures::H& h) {
     ::tpyapp::fixtures::A __slot_1 = ::tpyapp::fixtures::A(0);
     ::tpyapp::fixtures::A* x = &__slot_1;
     std::vector<::tpyapp::fixtures::A> l = std::vector<::tpyapp::fixtures::A>{};
-    l.push_back((x = &(h.a), (*x)));
+    ::tpyapp::fixtures::A __tmp_1 = (x = &(h.a), (*x));
+    l.push_back(std::move(__tmp_1));
     std::cout << "borrowed_sink" << " " << ::tpy::__getitem__(l, 0).n << " " << x->n << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::A r = ::tpyapp::part_sinks_returns::borrowed_return(h);
     std::cout << "borrowed_sink" << " " << r.n << "\n" << ::tpy::check_signals;

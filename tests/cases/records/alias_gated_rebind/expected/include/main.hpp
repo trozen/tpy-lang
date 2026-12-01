@@ -441,7 +441,8 @@ inline Counted& Counted::operator=(Counted&& other) noexcept {
 //     DROPS.append(self.name)
 inline Counted::~Counted() {
     if (!this->__tpy_owned_) return;
-    DROPS->push_back(this->name);
+    std::string __tmp_1{this->name};
+    DROPS->push_back(std::move(__tmp_1));
 }
 
 // def __init__(self, p: Ptr[Point]) -> None:

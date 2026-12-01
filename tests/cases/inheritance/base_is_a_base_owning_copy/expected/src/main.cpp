@@ -53,7 +53,8 @@ void main() {
     h.m = static_cast<const ::tpy::ordered_map<std::string, int32_t>&>(d);
     ::tpy::__setitem__(h.m, "b", 2);
     std::vector<::tpy::ordered_map<std::string, int32_t>> ms = std::vector<::tpy::ordered_map<std::string, int32_t>>{};
-    ms.push_back(d);
+    ::tpy::ordered_map<std::string, int32_t> __tmp_1 = static_cast<const ::tpy::ordered_map<std::string, int32_t>&>(d);
+    ms.push_back(std::move(__tmp_1));
     ::tpy::__setitem__(::tpy::__getitem__(ms, 0), "c", 3);
     std::cout << "dict" << " " << ::tpy::__len__(d) << " " << ::tpy::__len__(h.m) << " " << ::tpy::__len__(::tpy::__getitem__(ms, 0)) << "\n" << ::tpy::check_signals;
     LSub xs = LSub();
@@ -61,7 +62,8 @@ void main() {
     h.l = static_cast<const std::vector<int32_t>&>(xs);
     h.l.push_back(2);
     std::vector<std::vector<int32_t>> ls = std::vector<std::vector<int32_t>>{};
-    ls.push_back(xs);
+    std::vector<int32_t> __tmp_2 = static_cast<const std::vector<int32_t>&>(xs);
+    ls.push_back(std::move(__tmp_2));
     ::tpy::__getitem__(ls, 0).push_back(3);
     std::cout << "list" << " " << ::tpy::__len__(xs) << " " << ::tpy::__len__(h.l) << " " << ::tpy::__len__(::tpy::__getitem__(ls, 0)) << "\n" << ::tpy::check_signals;
     SSub ss = SSub();
@@ -69,14 +71,16 @@ void main() {
     h.s = static_cast<const ::tpy::ordered_set<int32_t>&>(ss);
     h.s.insert(2);
     std::vector<::tpy::ordered_set<int32_t>> sl = std::vector<::tpy::ordered_set<int32_t>>{};
-    sl.push_back(ss);
+    ::tpy::ordered_set<int32_t> __tmp_3 = static_cast<const ::tpy::ordered_set<int32_t>&>(ss);
+    sl.push_back(std::move(__tmp_3));
     ::tpy::__getitem__(sl, 0).insert(3);
     std::cout << "set" << " " << ::tpy::__len__(ss) << " " << ::tpy::__len__(h.s) << " " << ::tpy::__len__(::tpy::__getitem__(sl, 0)) << "\n" << ::tpy::check_signals;
     Sub s = Sub();
     h.b = static_cast<const Base&>(s);
     h.b.n = 2;
     std::vector<Base> bs = std::vector<Base>{};
-    bs.push_back(s);
+    Base __tmp_4 = static_cast<const Base&>(s);
+    bs.push_back(std::move(__tmp_4));
     ::tpy::__getitem__(bs, 0).n = 3;
     std::cout << "record" << " " << s.n << " " << h.b.n << " " << ::tpy::__getitem__(bs, 0).n << "\n" << ::tpy::check_signals;
     DSub d2 = DSub();

@@ -52,7 +52,7 @@ from .param_const import decide_param_const, ParamConstDecision, signature_passi
 from ..typesys import declared_param_consts
 from .type_resolution import (resolve_global_binding_type,
                               resolve_stmt_type_cascade)
-from .int_literals import render_int_literal_value
+from .numeric_literals import render_int_literal_value
 from ..sema.literal_utils import (fixed_int_literal_value_from_expr,
                                   literal_value_from_expr)
 from ..sema.landings import (default_boundary, landing_exempt,

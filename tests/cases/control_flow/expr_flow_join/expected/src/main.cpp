@@ -1604,7 +1604,7 @@ void __tpy_init() {
 
     o_glob = 5;
     dm = 1;
-    static ::tpy::TextFile __global_slot_1 = ::tpy::builtin_open_mode("expr_flow_join_native.txt", "w");
+    static ::tpy::TextFile __global_slot_1 = ::tpy::builtin_open_mode(std::string_view("expr_flow_join_native.txt"), std::string_view("w"));
     nm = &__global_slot_1;
     nm->close();
     gi = 0;

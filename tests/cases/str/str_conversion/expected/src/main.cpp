@@ -39,7 +39,7 @@ void __tpy_init() {
     initialized = true;
 
     std::cout << std::string() << "\n" << ::tpy::check_signals;
-    std::cout << std::string(::tpy::__str__("hello")) << "\n" << ::tpy::check_signals;
+    std::cout << std::string(::tpy::__str__(std::string_view("hello"))) << "\n" << ::tpy::check_signals;
     std::cout << std::string(::tpy::__str__(true)) << "\n" << ::tpy::check_signals;
     std::cout << std::string(::tpy::__str__(false)) << "\n" << ::tpy::check_signals;
     c = 'A';

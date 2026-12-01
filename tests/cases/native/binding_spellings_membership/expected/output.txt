@@ -1,0 +1,28 @@
+own: take 5 5
+own: keep 5 6
+own: int 3 3
+own: str 4 abcd
+contains: True False True False
+contains: own True 3
+contains: narrowed 6
+contains: own free True 3
+contains: own free call True 3
+contains: own generic True 3
+contains: own template True 3
+contains: optional True False
+contains: widened True False
+contains: unnamed free True
+contains: needle write True 77 True 77
+contains: protocol needle True 1
+contains: readonly True True
+pin needle: True True
+pin needle: free True True
+pin needle: undecorated 5
+pin needle: twin 5
+pin needle: pure 6
+pin needle: after True
+narrowing: protocol 6
+narrowing: record 6
+narrowing: readonly protocol 6
+narrowing: native iterator 6
+narrowing: native iterator 7

@@ -580,7 +580,7 @@ void __tpy_init() {
     ::tpystd::asyncio::__tpy_init();
     ::tpyapp::main::main();
     int64_t mod_if;
-    if ((::tpy::__len__("ab") == 2)) {
+    if ((::tpy::__len__(std::string_view("ab")) == 2)) {
         mod_if = ::tpyapp::main::big_value();
     } else {
         mod_if = 3;
@@ -590,7 +590,7 @@ void __tpy_init() {
     {
         try {
             mod_try = ::tpyapp::main::big_value();
-            (void)(::tpy::BigInt::from_str("1"));
+            (void)(::tpy::BigInt::from_str(std::string_view("1")));
         } catch (const ::tpy::ValueError&) {
             mod_try = 3;
         }

@@ -15,7 +15,7 @@ main::pairs@210:0: uncovered (unsupported hoisted value)
 main::main@221:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::<genexpr>@251:61: uncovered (unsupported parameter type)
 main::<genexpr>@251:33: uncovered (unsupported parameter type)
-main::<genexpr>@339:31: uncovered (unsupported parameter type)
+main::<genexpr>@342:31: uncovered (unsupported parameter type)
 main::Cur.__iter__@21:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
 main::Cur.__next__@25:4: uncovered (error-return body)
 main::Deleg.__iter__@47:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known

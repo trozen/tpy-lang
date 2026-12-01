@@ -227,16 +227,19 @@ void dict_update(ordered_map<K, V>& m, const ordered_map<K2, V2>& other) {
 
 // d.setdefault(key, default) -> V& into the map (CPython returns the stored
 // object; the borrow makes `d.setdefault(k, []).append(x)` reach the dict).
-// Unlike its siblings this one STORES the default, so it builds the owned V
-// once, on the miss path, and moves it into the node -- but V is deduced from
-// the map either way, so a default in borrow form (a `str` view, a `bytes`
-// span) reaches it like any other.
+// Unlike its siblings this one STORES the default, so it converts the
+// default to V only on the miss path and moves it into the node; a
+// reference-type or owned-`str` default arrives as the caller's copy
+// (`Own[T]`), made before the call whether or not it is stored. V is
+// deduced from the map, so a default in borrow form (a `str` view, a
+// `bytes` span) reaches it like any other.
 template<typename K, typename V, typename KeyArg, typename DefArg>
 V& dict_setdefault(ordered_map<K, V>& m, const KeyArg& key, DefArg&& def) {
     TPY_DICT_DEFAULT_ASSERT(V, DefArg);
     auto it = m.find(key);
     if (it != m.items_end()) return (*it).second;
-    // Only the MISS path stores, so only it builds the key and the value.
+    // Only the MISS path stores, so only it builds the key and converts
+    // the value.
     K k(key);
     m.insert_or_assign(k, V(std::forward<DefArg>(def)));
     return (*m.find(k)).second;

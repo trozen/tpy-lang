@@ -45,7 +45,7 @@ from .protocols import (
     record_emission,
 )
 from ..emitted_members import EmittedMember, MemberKind, MemberSignature
-from .int_literals import render_int_literal_value
+from .numeric_literals import render_int_literal_value
 from ..resumable_shape import ResumableShape
 from ..sema.literal_utils import fixed_int_literal_value_from_expr
 from ..type_def_registry import (

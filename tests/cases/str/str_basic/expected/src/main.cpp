@@ -34,7 +34,7 @@ void __tpy_init() {
     initialized = true;
 
     std::cout << ::tpyapp::main::count_char("xoxox", 'x') << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::__len__("hello") << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::__len__(std::string_view("hello")) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::chr(65) << "\n" << ::tpy::check_signals;
 }
 

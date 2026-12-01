@@ -390,7 +390,7 @@ intact during coexistence. Measured against that:
   `Form` sits on `THIRExpr` and `THIRFormConvert` is the one conversion
   node, as designed. But several leaves also carry a sink-decided render:
   `THIRBytesLiteral.form` is chosen per sink (`nodes.py:126-139`),
-  `THIRLiteral.int_cpp` / `none_cpp` are pre-spelled per slot
+  `THIRLiteral.spelling` / `none_cpp` are pre-spelled per slot
   (`nodes.py:95-105`), `THIROptViewArg` / `THIROwnOptRebuild` are
   arg-boundary conversions modelled as leaf nodes rather than converts
   (`nodes.py:426-457`). The design's "conversion inserted at each CONSUMER

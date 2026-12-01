@@ -15,7 +15,7 @@ namespace tpyapp::main {
 void main() {
     int64_t e = ::tpy::builtin_sum<int64_t>(std::vector<int64_t>{});
     std::cout << e << "\n" << ::tpy::check_signals;
-    int64_t s = ::tpy::builtin_sum_start<int64_t>(std::vector<int64_t>{}, 5);
+    int64_t s = ::tpy::builtin_sum_start<int64_t>(std::vector<int64_t>{}, static_cast<int64_t>(5));
     std::cout << s << "\n" << ::tpy::check_signals;
 }
 

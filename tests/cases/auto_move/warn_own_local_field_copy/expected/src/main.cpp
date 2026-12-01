@@ -34,7 +34,8 @@ void test_last_use() {
 void test_container_non_last_use() {
     Item x = Item(3);
     std::vector<Item> items = std::vector<Item>{};
-    items.push_back(x);
+    Item __tmp_1 = x;
+    items.push_back(std::move(__tmp_1));
     std::cout << x.value << "\n" << ::tpy::check_signals;
 }
 

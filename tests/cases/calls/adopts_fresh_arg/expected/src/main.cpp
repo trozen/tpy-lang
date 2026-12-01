@@ -316,7 +316,7 @@ void main() {
     std::string d1 = ::tpy::next_or(di, "");
     std::cout << "dict_iter" << " " << d1 << " " << ::tpy::next_or(di, "") << "\n" << ::tpy::check_signals;
     auto wi = ::tpy::__iter__(::tpyapp::main::word(17));
-    char w1 = ::tpy::next_or(wi, ::tpy::char_from_str(" "));
+    char w1 = ::tpy::next_or(wi, ::tpy::char_from_str(std::string_view(" ")));
     std::string pad = ::tpyapp::main::word(30);
     std::cout << "str_iter" << " " << w1 << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<char>>(wi)) << " " << ::tpy::__len__(pad) << "\n" << ::tpy::check_signals;
     auto bi = ::tpy::__iter__(::tpyapp::main::mk_ba());

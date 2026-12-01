@@ -31,7 +31,7 @@ namespace tpyapp::main {
 void main() {
     {
         try {
-            ::tpy::TextFile f = ::tpy::builtin_open("/nonexistent/path/file.txt");
+            ::tpy::TextFile f = ::tpy::builtin_open(std::string_view("/nonexistent/path/file.txt"));
             f.close();
         } catch (const ::tpy::FileNotFoundError&) {
             std::cout << "caught FileNotFoundError" << "\n" << ::tpy::check_signals;
@@ -39,7 +39,7 @@ void main() {
     }
     {
         try {
-            ::tpy::TextFile f2 = ::tpy::builtin_open("/nonexistent/path/file2.txt");
+            ::tpy::TextFile f2 = ::tpy::builtin_open(std::string_view("/nonexistent/path/file2.txt"));
             f2.close();
         } catch (const ::tpy::OSError&) {
             std::cout << "caught OSError" << "\n" << ::tpy::check_signals;
@@ -47,7 +47,7 @@ void main() {
     }
     {
         try {
-            ::tpy::BinaryFile f3 = ::tpy::builtin_open_binary("/nonexistent/path/file3.bin", "rb");
+            ::tpy::BinaryFile f3 = ::tpy::builtin_open_binary(std::string_view("/nonexistent/path/file3.bin"), std::string_view("rb"));
             f3.close();
         } catch (const ::tpy::FileNotFoundError&) {
             std::cout << "caught binary FileNotFoundError" << "\n" << ::tpy::check_signals;

@@ -8,7 +8,7 @@ from enum import Enum
 from typing import AbstractSet, Callable, NamedTuple, Optional
 
 from .typesys import (
-    TpyType, IntLiteralType, FloatLiteralType, LiteralType,
+    TpyType, IntLiteralType, FloatLiteralType, LiteralType, repr_shape,
     NominalType, PtrType, OptionalType, OwnType, is_readonly_ptr,
     is_readonly_span, PendingListType, TypeParamRef, TypeParamKind, ReadonlyType,
     is_integer_type, unwrap_readonly, AnyType, same_base_type,
@@ -119,9 +119,9 @@ def literal_values_fit(lit: TpyType, target: TpyType) -> bool:
 
 
 def _literal_value_cast(e: str, lit: TpyType, target: TpyType) -> str:
-    """An int `Literal` value every value of which the target holds, at
-    that width: a cast of its fixed-width storage, an unchecked extract of
-    its `BigInt` one."""
+    """A value sema proved one of a literal's, every one of which the
+    target holds at its width: a cast of its fixed-width or float storage,
+    an unchecked extract of its `BigInt` one."""
     if is_big_int_type(lit):
         return f"({e}).to_fixed_trunc<{target.to_cpp()}>()"
     return f"static_cast<{target.to_cpp()}>({e})"
@@ -320,6 +320,10 @@ class Coercion:
     # (`str_to_string`'s literal test, the optional-view statement expression)
     # must stay out.
     context_free_wrap: bool = False
+    # The result is a view of the operand's buffer, rendered as the bare
+    # operand (C++ converts it to the view at the slot), so the operand's own
+    # render is all the position sees.
+    view_of_bare_operand: bool = False
     codegen: Callable[[str, TpyType, TpyType, CoercionContext], str] = lambda expr, _a, _e, _c: expr
     # THE pass-through fact (`OperandStorage`), as the rule states it; a
     # rule that builds a value or widens a number copies (`operand_storage`).
@@ -624,6 +628,7 @@ COERCIONS: list[Coercion] = [
         operand=OperandStorage.READS,
         from_type=is_string_type,
         to_type=is_str_view_type,
+        view_of_bare_operand=True,
     ),
     # str -> StrView (safe implicit, C++ handles std::string -> string_view)
     Coercion(
@@ -631,6 +636,7 @@ COERCIONS: list[Coercion] = [
         operand=OperandStorage.READS,
         from_type=is_str_type,
         to_type=is_str_view_type,
+        view_of_bare_operand=True,
     ),
 
     # StrView -> String (allocates)
@@ -797,6 +803,45 @@ BIGINT_NARROW = Coercion(
 )
 
 
+def _proven_value_pair(a: TpyType, b: TpyType) -> bool:
+    """A fixed width into a fixed width, a float into a float: the pairs a
+    value sema proved is one of a literal's casts between."""
+    return ((is_fixed_int_type(a) and is_fixed_int_type(b))
+            or (is_float_category(a) and is_float_category(b)))
+
+
+def _proven_value_fits(lit: TpyType, target: TpyType) -> bool:
+    """The licence of `proven_value_cast`: sema's literal type knows the
+    value, and the target holds it (a fixed width) or rounds Python's
+    binary64 value (a float). An unknown value proves nothing."""
+    if not isinstance(lit, (IntLiteralType, FloatLiteralType)) or lit.value is None:
+        return False
+    return (int_literal_fits_fixed_int(lit, target)
+            or float_literal_fits_float(lit, target))
+
+
+# An overload pin's evaluated literal-typed argument (`3 if c else 3`) cast
+# to its variant's parameter, unchecked because sema's literal type proves
+# the value fits (`check_range`). Lowering-only.
+PROVEN_VALUE_CAST = Coercion(
+    name="proven_value_cast",
+    from_type=lambda t: is_fixed_int_type(t) or is_float_category(t),
+    to_type=lambda t: is_fixed_int_type(t) or is_float_category(t),
+    type_match=_proven_value_pair,
+    check_range=_proven_value_fits,
+    context_free_wrap=True,
+    codegen=lambda e, a, b, _c: _literal_value_cast(e, a, b),
+)
+
+# An overload pin's argument built into its variant's Optional parameter, so
+# C++ binds that variant rather than a plain one (`std::optional<double>(0.1)`).
+# Lowering-only; the parameter may be `Own[...]` or `readonly[...]`.
+OPTIONAL_ENGAGE = Coercion(
+    name="optional_engage",
+    from_type=lambda t: not isinstance(repr_shape(t), OptionalType),
+    to_type=lambda t: isinstance(repr_shape(t), OptionalType),
+)
+
 
 def coercion_rule(name: str) -> Optional[Coercion]:
     """The declared rule a lowered coercion names, or None for a tag no rule
@@ -806,16 +851,13 @@ def coercion_rule(name: str) -> Optional[Coercion]:
 
 STRING_TO_STR_COERCION = "string_to_str"
 
-# Str-family coercions whose target is a VIEW: the result borrows the source's
-# buffer, so the coerce renders its inner bare at every position.
-VIEW_TARGET_STR_COERCIONS = frozenset({"str_to_strview", "string_to_strview"})
-
 # Str-family coercions that are identity in EVERY position (no codegen lambda):
 # both sides of string_to_str spell std::string (`String` derives from it); the
-# two *_to_strview arms feed a std::string_view slot every source converts into
-# implicitly.
+# view-target arms (`view_of_bare_operand`) feed a std::string_view slot every
+# source converts into implicitly.
 IDENTITY_STR_COERCIONS = (frozenset({STRING_TO_STR_COERCION})
-                          | VIEW_TARGET_STR_COERCIONS)
+                          | frozenset(rule.name for rule in COERCIONS
+                                      if rule.view_of_bare_operand))
 
 
 def peel_identity_coercions(expr: TpyExpr,
@@ -1563,4 +1605,4 @@ FROM_ANY = Coercion(
 
 
 _RULES_BY_NAME = {rule.name: rule for rule in (
-    *COERCIONS, BIGINT_NARROW, *DYN_ERASURES)}
+    *COERCIONS, BIGINT_NARROW, PROVEN_VALUE_CAST, OPTIONAL_ENGAGE, *DYN_ERASURES)}

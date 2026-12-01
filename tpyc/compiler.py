@@ -59,7 +59,7 @@ from .codegen_cpp.context import (
 )
 from .compilation_context import activate_compiler
 from .facts import FactError, FactState, note_seal, provides
-from .typesys import (
+from .typesys import (CallSpellingKind, call_spelling, is_binding,
     TpyType, INT32, INT64, BIGINT, VOID, NominalType,
     RecordInfo, FunctionInfo, ModuleInfo, ProtocolInfo, TypeAliasInfo,
     OwnType, OptionalType, UnionType, TupleType, PtrType, RefType, ReadonlyType,
@@ -4516,10 +4516,9 @@ class Compiler:
                             f"'{compiled.name}' is declaration-only",
                             compiled.name, compiled.path,
                             lineno=func.loc.line if func.loc else None)
-                    if (func.linkage == FL.DEFAULT
+                    if (not is_binding(func)
                             and not func.builtin_function_key
-                            and not func.builtin_decorator_key
-                            and not func.cpp_template):
+                            and not func.builtin_decorator_key):
                         raise CompileError(
                             f"non-native function '{func.name}' not allowed "
                             f"in {_NATIVE_MODULE}: '{compiled.name}' is declaration-only",
@@ -4545,7 +4544,9 @@ class Compiler:
             if not ns:
                 continue
             for func in compiled.ast.functions:
-                if func.linkage == FL.NATIVE and _needs_prefix(func.native_name):
+                if (func.linkage == FL.NATIVE
+                        and call_spelling(func).kind is not CallSpellingKind.TEMPLATE
+                        and _needs_prefix(func.native_name)):
                     func.native_name = f"{ns}::{func.native_name or func.name}"
             for record in compiled.ast.records:
                 if (record.linkage == RL.NATIVE

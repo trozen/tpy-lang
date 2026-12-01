@@ -11,7 +11,7 @@ main::opt_big@109:0: uncovered (unsupported return type), summary: opaque (unsup
 main::gen_opt_big@116:0: uncovered (unsupported hoisted value)
 main::gen_stmt_opt@124:0: uncovered (unsupported hoisted value)
 main::async_opt@134:0: uncovered (async body)
-main::take_own@142:0: covered (storage: no_proof_required), summary: known
+main::take_own@142:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
 main::own_arg@147:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
 main::own_append@153:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
 main::make_big@163:0: uncovered (error-return body)

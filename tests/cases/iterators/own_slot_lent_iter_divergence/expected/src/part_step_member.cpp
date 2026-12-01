@@ -17,6 +17,12 @@ Cell* G{};
 //     # an `Own` type argument on a lending native iterator hands nothing over
 //     sb = SpanBag()
 //     print("step member SpanIter Own arg", take(sb), sb.cells[0].v)  # tpyc: warning(/copies Cell elements/)
+//     # a method returning the lending view of @nocopy elements
+//     pb = PinnedBag()
+//     pv = pb.view()
+//     for p in pv:
+//         p.v += 1
+//     print("step member SpanIter Own view", pb.cells[0].v)
 //     # a defaulted parameter leaves `__iter__` / `__next__` the step
 //     G.v = 7
 //     print("step member defaulted __iter__", take(DefaultIter()), G.v)  # tpyc: warning(/copies Cell elements/)
@@ -36,6 +42,16 @@ void main() {
     std::cout << "step member required arg list()" << " " << ::tpy::__getitem__(xs, 0).v << " " << G->v << "\n" << ::tpy::check_signals;
     SpanBag sb = SpanBag();
     std::cout << "step member SpanIter Own arg" << " " << ::tpyapp::part_step_member::take(sb) << " " << sb.cells.__getitem____int32(0).v << "\n" << ::tpy::check_signals;
+    PinnedBag pb = PinnedBag();
+    ::tpy::SpanIter<Pinned> pv = pb.view();
+    auto& __obj_0 = pv;
+    auto __beg_0 = __obj_0.begin();
+    auto __end_0 = __obj_0.end();
+    for (; __beg_0 != __end_0; ++__beg_0) {
+        auto&& p = *__beg_0;
+        p.v = ::tpy::add_check<int32_t>(p.v, 1);
+    }
+    std::cout << "step member SpanIter Own view" << " " << pb.cells.__getitem____int32(0).v << "\n" << ::tpy::check_signals;
     G->v = 7;
     auto __tmp_2 = DefaultIter();
     std::cout << "step member defaulted __iter__" << " " << ::tpyapp::part_step_member::take(__tmp_2) << " " << G->v << "\n" << ::tpy::check_signals;

@@ -1,0 +1,1 @@
+main.py:12: error: @native("add") cannot rename operator method '__add__': the operator calls it; bind it undecorated or with a bare @native

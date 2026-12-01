@@ -130,7 +130,8 @@ void rebound_for(Bag& p) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
         auto&& r = ::tpy::unwrap_ref(*__r_1);
-        out.push_back(r);
+        R __tmp_1 = r;
+        out.push_back(std::move(__tmp_1));
     }
     b = &(p);
     std::cout << "comp_lent for" << " " << ::tpy::__len__(out) << " " << ::tpy::__len__(b->items) << "\n" << ::tpy::check_signals;

@@ -76,7 +76,8 @@ void free_loop() {
                 p->n = 11;
             }
             std::cout << "free tuple" << " " << (*x).n << " " << k << "\n" << ::tpy::check_signals;
-            ys.push_back((*x));
+            R __tmp_1 = (*x);
+            ys.push_back(std::move(__tmp_1));
             int32_t n;
             auto& __match_subject_1 = (*x);
             {
@@ -120,7 +121,7 @@ void comprehension() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            auto&& x = *__beg_0;
+            const auto& x = *__beg_0;
             if ((x.has_value())) {
                 __result.push_back(::tpyapp::main::plain((*x)));
             }

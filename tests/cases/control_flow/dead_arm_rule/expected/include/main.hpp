@@ -1223,7 +1223,8 @@ inline Truth::Truth(std::string_view tag) : tag(tag) {}
 //     calls.append(self.tag)
 //     return True
 inline bool Truth::__bool__() const {
-    calls->push_back(this->tag);
+    std::string __tmp_1{this->tag};
+    calls->push_back(std::move(__tmp_1));
     return true;
 }
 
@@ -1280,7 +1281,8 @@ inline Gate::Gate(std::string_view tag, bool val)
 //     calls.append(self.tag)
 //     return self.val
 inline bool Gate::__bool__() const {
-    calls->push_back(this->tag);
+    std::string __tmp_1{this->tag};
+    calls->push_back(std::move(__tmp_1));
     return this->val;
 }
 

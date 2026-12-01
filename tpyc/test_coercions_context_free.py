@@ -10,11 +10,16 @@ wrongly everywhere else, with nothing to catch it.
 import pytest
 
 from tpyc.coercions import (
-    COERCIONS, Coercion, CoercionContext, context_free_wrap_template,
+    BIGINT_NARROW, COERCIONS, OPTIONAL_ENGAGE, PROVEN_VALUE_CAST, Coercion,
+    CoercionContext, context_free_wrap_template,
 )
 from tpyc.typesys import INT32
 
-_FLAGGED: list[Coercion] = [c for c in COERCIONS if c.context_free_wrap]
+# The rules only the lowering builds are flagged under the same contract.
+_LOWERING_ONLY: tuple[Coercion, ...] = (BIGINT_NARROW, PROVEN_VALUE_CAST,
+                                        OPTIONAL_ENGAGE)
+_FLAGGED: list[Coercion] = [c for c in (*COERCIONS, *_LOWERING_ONLY)
+                            if c.context_free_wrap]
 _OPERANDS: tuple[str, ...] = ("x", "f(a, b)", "(*p)", "")
 
 

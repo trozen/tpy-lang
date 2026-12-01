@@ -272,7 +272,7 @@ void main() {
     std::cout << "gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<uint8_t>>(::tpyapp::main::bytes_of(3))) << "\n" << ::tpy::check_signals;
     double f = 2.5;
     std::cout << "float64" << " " << ::tpy::print_float(f) << "\n" << ::tpy::check_signals;
-    std::cout << "char" << " " << ::tpy::char_from_str("x") << "\n" << ::tpy::check_signals;
+    std::cout << "char" << " " << ::tpy::char_from_str(std::string_view("x")) << "\n" << ::tpy::check_signals;
     std::cout << "shadow-param" << " " << static_cast<int>(::tpyapp::main::shadowed(9)) << "\n" << ::tpy::check_signals;
     std::cout << "shadow-local" << " " << ::tpyapp::main::shadowed_local("abc") << "\n" << ::tpy::check_signals;
     std::cout << "shadow-unpack" << " " << ::tpyapp::main::shadowed_unpack(std::tuple<int32_t, int32_t>{1, 2}) << "\n" << ::tpy::check_signals;

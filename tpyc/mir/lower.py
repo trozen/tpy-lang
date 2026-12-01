@@ -2847,8 +2847,8 @@ class _Lowering:
                     _require(expr, member.cls is MIRClass.OWNED_LEAF and member.type == typ, reason)
             case th.THIRStrLiteral():
                 _plain(expr, {"value"})
-                _require(expr, expr.form is th.Form.VALUE and owned_constant(typ, expr.value),
-                         "unsupported literal value")
+                _require(expr, expr.form in (th.Form.VALUE, th.Form.BORROW)
+                         and owned_constant(typ, expr.value), "unsupported literal value")
                 self.literal_use(f, typ, expr)
             case th.THIRBytesLiteral():
                 _plain(expr, {"value"})
@@ -2856,7 +2856,7 @@ class _Lowering:
                 _require(expr, expr.form in (th.Form.STORAGE, th.Form.BORROW), "borrowed bytes literal at an owning sink")
                 self.literal_use(f, typ, expr)
             case th.THIRLiteral():
-                _plain(expr, {"value", "int_cpp"})
+                _plain(expr, {"value", "spelling"})
                 _require(expr, owned_constant(typ, expr.value), "unsupported literal value")
                 self.literal_use(f, typ, expr)
             case th.THIRBinOp():
@@ -3790,7 +3790,7 @@ class _Lowering:
                          "union literal fact disagrees with its member")
                 expr = expr.expr
             _require(expr, isinstance(expr, th.THIRLiteral), "union literal fact needs literal source")
-            _plain(expr, {"value", "int_cpp", "none_cpp"})
+            _plain(expr, {"value", "spelling", "none_cpp"})
             member = members[literal.alternative]
             _require(expr, type(expr.value) is type(literal.value) and expr.value == literal.value
                      and (member is None and literal.value is None
@@ -4075,7 +4075,7 @@ class _Lowering:
         _require(expr, isinstance(expr.index, th.THIRLiteral)
                  and type(expr.index.value) is int and expr.index.value == index,
                  "tuple index disagreement")
-        _plain(expr.index, {"value", "int_cpp"})
+        _plain(expr.index, {"value", "spelling"})
         # The render's pointer fact must agree with the layout MIR reads.
         _require(expr, expr.elem_pointer == member.pointer_element,
                  "tuple element pointer disagreement")
@@ -4356,7 +4356,7 @@ class _Lowering:
                 raises = place.value.raises
                 result = f.leaf(typ, MIRRead(f.splice(place), raises), loc)
             case th.THIRLiteral():
-                _plain(expr, {"value", "int_cpp"})
+                _plain(expr, {"value", "spelling"})
                 value = converted_literal(typ, expr.value)
                 _require(expr, value is not None, "unsupported literal value")
                 result = f.leaf(typ, MIRConstant(value), loc)

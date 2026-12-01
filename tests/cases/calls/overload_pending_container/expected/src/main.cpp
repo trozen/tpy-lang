@@ -1077,7 +1077,7 @@ void main() {
     std::vector<int64_t> hc = {1, 2};
     std::cout << "nested call hoisted:" << " " << ::tpyapp::main::outer__int32__list_int64(t, hc) << " " << ::tpy::ListPrinter(hc) << "\n" << ::tpy::check_signals;
     std::vector<int64_t> bc = {1, 2};
-    std::cout << "nested builtin:" << " " << ::tpyapp::main::outer__int32__list_int64(::tpy::__len__("ab"), bc) << " " << ::tpy::ListPrinter(bc) << "\n" << ::tpy::check_signals;
+    std::cout << "nested builtin:" << " " << ::tpyapp::main::outer__int32__list_int64(::tpy::__len__(std::string_view("ab")), bc) << " " << ::tpy::ListPrinter(bc) << "\n" << ::tpy::check_signals;
     std::cout << "lose array:" << " " << ::tpyapp::main::lose_array__list_int32__int32(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), 0) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> ls = {1, 2};
     std::cout << "lose span:" << " " << ::tpyapp::main::lose_span__list_int32__int32(ls, 0) << " " << ::tpy::ListPrinter(ls) << "\n" << ::tpy::check_signals;

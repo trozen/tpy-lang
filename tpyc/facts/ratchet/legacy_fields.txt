@@ -28,7 +28,10 @@ FunctionInfo._elem_mutated_params
 FunctionInfo._emits_const
 FunctionInfo._emits_cpp_defaults
 FunctionInfo._family_frame_names
+FunctionInfo._linkage
 FunctionInfo._mutated_params
+FunctionInfo._native_function
+FunctionInfo._native_name
 FunctionInfo._overloaded
 FunctionInfo._pack_inferred_const
 FunctionInfo._protocol_only_mutated_params
@@ -47,10 +50,12 @@ FunctionInfo.callable_type
 FunctionInfo.canonical_fi
 FunctionInfo.checks_signals
 FunctionInfo.const_withheld
+FunctionInfo.constructs_native
 FunctionInfo.cpp_template
 FunctionInfo.declaration
 FunctionInfo.declared_readonly
 FunctionInfo.declaring_module
+FunctionInfo.decorated_linkage
 FunctionInfo.direct_self_mutated
 FunctionInfo.element_access
 FunctionInfo.element_borrows_from
@@ -83,13 +88,10 @@ FunctionInfo.is_staticmethod
 FunctionInfo.is_transient
 FunctionInfo.keeps_no_argument
 FunctionInfo.kwarg_name
-FunctionInfo.linkage
 FunctionInfo.name
 FunctionInfo.native_cpp_return_type
 FunctionInfo.native_element_effect
-FunctionInfo.native_function
 FunctionInfo.native_mutates
-FunctionInfo.native_name
 FunctionInfo.opt_trait_slots
 FunctionInfo.originating_module
 FunctionInfo.own_copy_forwards

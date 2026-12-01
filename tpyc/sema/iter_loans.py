@@ -36,7 +36,7 @@ from ..storage_trace import StepKind
 from ..coercions import OperandStorage
 from ..type_def_registry import (get_type_def, is_borrowing_view_type,
                                  iter_view_overloads, protocol_info_of)
-from ..typesys import (
+from ..typesys import (is_binding,
     contains_reference_type, FunctionInfo, GenExprType, NominalType,
     PendingDictType, PendingListType, ReadonlyType, PendingSetType, RecordInfo,
     TpyType, TupleType, TypeParamRef, make_dict,
@@ -203,7 +203,7 @@ def _operand_runs_code(ctx: 'SemanticContext', operand: TpyExpr) -> bool:
 
 
 def _is_user_code(fi: FunctionInfo) -> bool:
-    return not (fi.native_function or fi.cpp_template or fi.is_stub)
+    return not is_binding(fi)
 
 
 def user_record(ctx: 'SemanticContext', t: TpyType) -> RecordInfo | None:
@@ -1341,7 +1341,7 @@ def register_iteration_loans(
             # protocol's methods all promise not to write it. A concrete
             # type gets the same verdict from the call itself. A protocol's
             # write is one only where the argument's own members write
-            # (`MutationCallEdge.twin_members`).
+            # (`CallArgWrites.twin_members`).
             inner = unwrap_ref_type(unwrap_readonly(iterable_type))
             if isinstance(inner, TypeParamRef):
                 mark_roots(ctx, [StorageKey.of_name(iterable.name)], MarkRequest())

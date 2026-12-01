@@ -49,7 +49,7 @@ std::vector<::tpy::storage_t<T>> to_list(T_items&& items) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
         ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
-        result.push_back(x);
+        result.push_back(::tpy::param_to_storage<T>(x));
     }
     return result;
 }

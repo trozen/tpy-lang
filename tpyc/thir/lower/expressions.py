@@ -47,6 +47,7 @@ from ...parse.nodes import (
     TpyDictComprehension,
     TpyDictLiteral,
     TpyExpr,
+    TpyStmt,
     TpyGeneratorExpression,
     TpyFieldAccess,
     TpyFloatLiteral,
@@ -73,7 +74,7 @@ from ...parse.nodes import (
     TpyVarargPack,
 )
 from ...emitted_members import frame_struct_is_template
-from ...typesys import ANY, binds_runtime_symbol, generic_opt_trait_type, open_type_param, indirection_referent_readonly, is_readonly_result_type, pointer_repr_optional, union_borrow_form, union_storage_cpp, repr_shape, ResolvedBinop, without_readonly
+from ...typesys import ANY, CallSpellingKind, call_spelling, is_binding, generic_opt_trait_type, open_type_param, indirection_referent_readonly, is_readonly_result_type, pointer_repr_optional, union_borrow_form, union_storage_cpp, repr_shape, ResolvedBinop, without_readonly
 from ...typesys import (
     drop_own_marker, dyn_protocol_borrow_result, make_readonly,
     param_takes_ownership, template_args_cpp)
@@ -195,7 +196,7 @@ from ...coercions import (wrap_into_any, CoercionContext, coercion_rule,
                           OPTIONAL_STRVIEW_TO_STR,
                           DYN_ERASURES, INTO_DYN_FACTORY, INTO_DYN_HANDLE,
                           INTO_DYN_INHERIT,
-                          VIEW_TARGET_STR_COERCIONS,
+                          OPTIONAL_ENGAGE, PROVEN_VALUE_CAST,
                           context_free_wrap_template, resolve_coercion)
 from ...compilation_context import get_current_compiler
 from ...value_category import (
@@ -212,13 +213,14 @@ from ...value_category import (
 )
 from ..reject import (ThirUnsupported, call_reject_reason, current_detail,
                       expr_kind_tag, replace_detail,
-                      is_bodyless_binding, note_detail)
+                      note_detail)
 from ..faces import witness as _witness
 from .arg_table import (_ArgReq, _ArgRow, _ArgSink, arg_ok, register_sink)
 from ...sema.literal_utils import numeric_literal_truth
 from ..param_contract import (Adapts, HandleUse, Materializer, ParamContract, arg_retention, const_ref_slot, frame_captured, operand_retention,
                               instantiation_storage, pack_element_contract, param_const, param_contract,
-                              instantiated_param, protocol_slot)
+                              instantiated_param, protocol_slot, deduced_literal)
+from ...sema.mutation_propagation import structural_protocol_slot
 from ...sema.call_lends import (Retention, TempLend, callee_retains_arg,
                                 fresh_receiver_root, peel_reading_coercions,
                                 fresh_operand_roots)
@@ -243,8 +245,9 @@ from ...sema.source_records import (Disposition, LeafPermission, NO_RECORD,
                                     verdict)
 from ...identity_map import IdentityMap
 from ...codegen_cpp.functions import NULL_PROTOCOL_ARG_CPP
-from ...codegen_cpp.int_literals import (render_int_literal_value,
-                                         target_less_int_literal_type)
+from ...codegen_cpp.numeric_literals import (render_float_literal_value,
+                                             render_int_literal_value,
+                                             target_less_int_literal_type)
 from ..source import (BindingConstruct, BindingForm, BindingRepr, Held,
                       elem_borrow_form_differs, element_source, tuple_elems,
                       SelectResult, Source, TraitAbi)
@@ -693,10 +696,6 @@ from .convert import (Effect, Refuse, StorageRequest, _existing_object, _lendabl
 if TYPE_CHECKING:
     from ...sema.analyzer import SemanticAnalyzer
 
-
-# The coercion tag of a literal pinned at its overload's slot
-# (`_pinned_literal_arg`), which `_frame_temp_argtemp` reads back.
-_LITERAL_OVERLOAD_PIN = "literal_overload_pin"
 
 _NESTED_ARG_USE = _ExprUse(record_ctor=_RecordCtorUse.NESTED_ARG)
 _RECORD_TEMP_USE = _ExprUse(record_ctor=_RecordCtorUse.RECORD_TEMP)
@@ -1890,6 +1889,12 @@ def _lower_method_arg(call: MethodCallFacts, a: TpyExpr,
                            arg_index=index, recv=call.recv,
                            signature=signature,
                            boundary=call.boundary_at(index),
+                           # An operator or subscript keeps its record at
+                           # the node its boundary is held by.
+                           record_site=(call.call if call.call is not None
+                                        else call.boundary.holder
+                                        if call.boundary is not None
+                                        else None),
                            temps=temp_args,
                            lifetime_checked=True,
                            declared_ptype=(
@@ -2162,7 +2167,8 @@ def _bytes_membership_ok(e, declared: dict[str, TpyType], analyzer) -> bool:
         return False
     fi = e.resolved_contains
     if (fi is None or e.typed_dict_in_field is not None
-            or not fi.native_function or not fi.native_name):
+            or e.contains_by_call
+            or call_spelling(fi).kind is not CallSpellingKind.FREE):
         return False
     rt = _declared_type(e.right, declared, analyzer)
     if rt is None or _resolved_bytes_value(rt, analyzer) is None:
@@ -2361,7 +2367,7 @@ def _record_read_fields(e: TpySubscript, rec_fi: 'FunctionInfo',
     `operator[]`. No unchecked twin: sema proves no index of a record
     receiver in range."""
     read = (_getitem_render(e, use, lc, declared)
-            if (is_bodyless_binding(rec_fi.root)
+            if (is_binding(rec_fi.root)
                 or rec_fi.variant_cpp_name is not None) else None)
     if read is None:
         return {"record_getitem": True}
@@ -3742,8 +3748,8 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
                         use=_operand_use_of(e, e.right, analyzer)),
                     resolved=None, loc=loc)
             if (rb is None or e.op not in ("+", "*", "|", "&", "-", "^")
-                    or not rb.method.native_function
-                    or not rb.method.native_name):
+                    or call_spelling(rb.method).kind
+                    is not CallSpellingKind.FREE):
                 reject()
             bt = _resolved_bytes_value(rtype, analyzer)
             lt = _declared_type(e.left, declared, analyzer)
@@ -3767,7 +3773,7 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
                 # set_symmetric_difference. A NAME reads bare, a list
                 # LITERAL takes the typed-brace prefix (applied at the
                 # operand render below, the is_list(receiver) arm).
-                native_tail = rb.method.native_name.rsplit("::", 1)[-1]
+                native_tail = call_spelling(rb.method).text.rsplit("::", 1)[-1]
                 if not ((e.op == "+" and native_tail == "list_concat")
                         or (e.op in ("|", "&", "-", "^")
                             and native_tail in (
@@ -3921,8 +3927,8 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
         if (ptr_tuple_pair is None
                 and rb is not None
                 and not getattr(rb.method, "cpp_template", None)
-                and not (rb.method.native_function
-                         and rb.method.native_name)):
+                and call_spelling(rb.method).kind
+                is not CallSpellingKind.FREE):
             reject()
         lt = _narrowed_opt_operand(
             e.left, _declared_type(e.left, declared, analyzer), lc, analyzer)
@@ -4168,7 +4174,15 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
                 or (record_like(lt_bare, analyzer)
                     and _witness("binop.contains_record_needle")))
 
-        if fi is None or fi.native_function:
+        if fi is not None and e.contains_by_call:
+            # Sema recorded the call `h.__contains__(x)` the test is (a TPy
+            # body, a binding without a C++ lookup of its own, a template),
+            # lowered below by the method-call arm (which copies a live
+            # owned argument and expands a template).
+            if e.contains_call is None:
+                reject()
+            user_contains = True
+        elif fi is None or call_spelling(fi).kind is CallSpellingKind.FREE:
             # A runtime FREE-function `__contains__` (list / Array / Span
             # declare `::tpy::seq_contains`), inherited or not, renders
             # `name(recv, x)` with the sequence helper's needle rule; the
@@ -4219,15 +4233,8 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
                 iter_loop = True
             else:
                 reject()
-        elif e.typed_dict_in_field is not None or fi.cpp_template:
+        elif e.typed_dict_in_field is not None:
             reject()
-        elif not binds_runtime_symbol(fi):
-            # A plain USER `__contains__` (record / generic record): sema
-            # recorded the call `h.__contains__(x)` the test is, lowered
-            # below by the method-call arm.
-            if e.contains_call is None:
-                reject()
-            user_contains = True
         elif (isinstance(e.right, (TpyName, TpySetLiteral))
               # A container FIELD haystack (`Tag("a", 1) in si.tags` on a
               # `set[Tag]` field): the bare member read composes into the
@@ -4323,8 +4330,10 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
             is not None else None)
         # Each element is compared in place; a needle bound to its temp is
         # held by it, so only an unbound one is an operand.
-        needle_use = (_ExprUse(slot_target=member_slot) if need_temp
+        needle_use = (_ExprUse(allow_temps=temps_ok,
+                               slot_target=member_slot) if need_temp
                       else _operand_use_of(e, e.left, analyzer,
+                                           allow_temps=temps_ok,
                                            slot_target=member_slot))
         # The needle's binding reads the fresh object it is reached
         # through, bound just before it (`seated_operand`).
@@ -4360,7 +4369,7 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
                                use=_operand_use_of(
                                    e, e.left, analyzer,
                                    result=_ExprResultUse.STORAGE)),
-            method_cpp=e.resolved_contains.native_name,
+            method_cpp=call_spelling(e.resolved_contains).text,
             negate=e.op == "not in",
             free_function=True,
             loc=loc)
@@ -4376,11 +4385,13 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
             result_type=rtype,
             receiver=_lower_expr(
                 e.right, lc, declared,
-                use=_operand_use_of(e, e.right, analyzer),
+                use=_operand_use_of(e, e.right, analyzer,
+                                    allow_temps=temps_ok),
                 field_owned_str_ok=isinstance(e.right, TpyFieldAccess)),
             needle=_lower_expr(
                 e.left, lc, declared,
-                use=_operand_use_of(e, e.left, analyzer),
+                use=_operand_use_of(e, e.left, analyzer,
+                                    allow_temps=temps_ok),
                 field_owned_str_ok=isinstance(e.left, TpyFieldAccess)),
             negate=e.op == "not in",
             wrap_receiver_sv=isinstance(e.right, TpyStrLiteral),
@@ -4407,12 +4418,15 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
             _witness("binop.tuple_ptr_needle")
             needle: THIRExpr = _tuple_literal_copy(e.left, needle_tu, lc,
                                                    declared, loc)
+        elif (protocol_needle := _protocol_lookup_needle(
+                e, lc, declared, temps_ok)) is not None:
+            needle = protocol_needle
         else:
             # A bytes needle renders against the view: the element compare
             # reads through `::tpy::BytesView` (a str literal is bare for the
             # same reason).
             needle = _lower_expr(e.left, lc, declared, use=_operand_use_of(
-                e, e.left, analyzer,
+                e, e.left, analyzer, allow_temps=temps_ok,
                 slot_target=_bytes_read_view_slot(e.left, analyzer)))
             hay_t = analyzer.get_expr_type(e.right)
             elem_t = (get_iterable_element_type(
@@ -4443,7 +4457,7 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
             result_type=rtype,
             receiver=receiver,
             needle=needle,
-            method_cpp=(e.resolved_contains.native_name
+            method_cpp=(call_spelling(e.resolved_contains).text
                         if e.resolved_contains is not None else ""),
             negate=e.op == "not in",
             free_function=True,
@@ -4515,18 +4529,20 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
         # (`::tpy::bytes_literal("hello", 5)`): the container's transparent
         # lookup reads it through `::tpy::BytesView`, so the owned render
         # would build a buffer per lookup that nothing keeps.
-        needle = _lower_expr(
-            e.left, lc, declared,
-            use=_operand_use_of(
-                e, e.left, analyzer,
-                slot_target=_bytes_read_view_slot(e.left, analyzer)),
-            field_owned_str_ok=isinstance(e.left, TpyFieldAccess))
+        needle = _protocol_lookup_needle(e, lc, declared, temps_ok)
+        if needle is None:
+            needle = _lower_expr(
+                e.left, lc, declared,
+                use=_operand_use_of(
+                    e, e.left, analyzer, allow_temps=temps_ok,
+                    slot_target=_bytes_read_view_slot(e.left, analyzer)),
+                field_owned_str_ok=isinstance(e.left, TpyFieldAccess))
         return THIRMembership(
             result_type=rtype,
             receiver=_lower_expr(e.right, lc, declared, use=recv_use,
                                  field_prechecked=recv_prechecked),
             needle=needle,
-            method_cpp=e.resolved_contains.native_name,
+            method_cpp=call_spelling(e.resolved_contains).text,
             negate=e.op == "not in",
             loc=loc)
     if e.op in _IS_OPS:
@@ -8738,6 +8754,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 # gives a call-shaped part (an accessor read) the sink's
                 # transient admission.
                 part_use = _ExprUse(
+                    allow_temps=use.allow_temps,
                     pos=SinkPos.FSTRING_INTERP,
                     forms=(None if isinstance(part.expr, TpyFieldAccess)
                            else _ONLY_TRANSIENT))
@@ -8852,7 +8869,8 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
         return THIRUnaryNot(result_type=rtype,
                             operand=_lower_truthy(
                                 e.operand, lc, declared,
-                                unary_operand=True),
+                                unary_operand=True,
+                                temps_ok=use.allow_temps),
                             loc=loc)
     if isinstance(e, TpyChainedCompare):
         if e.pairs is None:
@@ -8865,8 +8883,8 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
             # Each pair is a full TpyBinOp (sema-analyzed), so it lowers like any
             # comparison. Pairs past the first evaluate CONDITIONALLY (the
             # fold short-circuits): the eager-only right, like a logical RHS.
-            folded = _lower_expr(e.pairs[0], lc, declared)
             _pair_use = _ExprUse(allow_temps=use.allow_temps)
+            folded = _lower_expr(e.pairs[0], lc, declared, use=_pair_use)
             for pair in e.pairs[1:]:
                 folded = THIRBinOp(result_type=rtype, left=folded, op="&&",
                                    right=_lower_expr(pair, lc, declared,
@@ -11347,7 +11365,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 note_detail("method.arity_defaults")
                 raise ThirUnsupported(call_reject_reason("expr.method_call"))
 
-            if (fi.native_function and fi.native_name and not fi.cpp_template
+            if (call_spelling(fi).kind is CallSpellingKind.FREE
                     and not e.args and not fi.is_consuming
                     and isinstance(e.obj, TpyName)
                     and e.obj.name in declared
@@ -11368,8 +11386,9 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                     result_type=rtype,
                     callee=e.method,
                     args=(_lower_expr(e.obj, lc, declared),),
-                    cpp_template=(f"{qualify_native_name(fi.native_name)}"
-                                  "({0})"),
+                    cpp_template=(
+                        f"{qualify_native_name(call_spelling(fi).text)}"
+                        "({0})"),
                     loc=loc)
 
             recv_type = _call_receiver_type(e, declared, analyzer)
@@ -11631,7 +11650,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                     lc.analyzer) is not None)
             view_str_field = (
                 str_field_inner
-                and e.coercion.name in VIEW_TARGET_STR_COERCIONS
+                and e.coercion.view_of_bare_operand
                 and _witness("coerce.str_field_view"))
             inner = _lower_expr(
                 e.expr, lc, declared,
@@ -11647,10 +11666,16 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 # A coercion to the bytes view reads its inner through it
                 # (`bv: BytesView = b"hello"` -- a literal takes the static
                 # span).
+                # A view-target str coercion renders its inner bare, so a
+                # position that needs the value typed (SELF_TYPED) needs its
+                # literal typed.
                 use=_ExprUse(pos=SinkPos.COERCE_INNER,
                              forms=(
                                  None
                                  if _derefs_indirect_inner(e.coercion)
+                                 else _ONLY_TRANSIENT | _ONLY_SELF_TYPED
+                                 if (e.coercion.view_of_bare_operand
+                                     and use.admits(SinkForm.SELF_TYPED))
                                  else _ONLY_TRANSIENT),
                              allow_temps=use.allow_temps,
                              slot_target=(
@@ -14621,9 +14646,8 @@ def _lower_chained_compare_stmtexpr(e, rtype, lc: '_LowerCtx',
             for j, p in enumerate(e.pairs):
                 lc.lowered_capture = IdentityMap(
                     (o, []) for o in (operands[j], operands[j + 1]))
-                pairs.append(_lower_expr(p, lc, declared) if j == 0 else
-                             _lower_expr(p, lc, declared, use=_pair_use,
-                                         cond_eager=temps_ok))
+                pairs.append(_lower_expr(p, lc, declared, use=_pair_use,
+                                         cond_eager=temps_ok and j > 0))
                 written.append(lc.lowered_capture)
         finally:
             lc.lowered_capture = saved_capture
@@ -15743,17 +15767,6 @@ def _frame_temp_argtemp(lowered: THIRExpr,
     if _already_hoisted(lowered):
         return lowered
     _witness("argtemp.frame_temp")
-    if (isinstance(lowered, THIRCoerce)
-            and lowered.coercion_name == _LITERAL_OVERLOAD_PIN
-            and unwrap_readonly(unwrap_ref_type(lowered.result_type)) == slot):
-        # A literal pinned at its slot (`_pinned_literal_arg`) already yields
-        # the local's type, so it is the local's whole init: re-applying the
-        # pin to the local would convert a value of the slot's type again.
-        return held_temp(THIRArgTemp(result_type=slot,
-                                    cpp_type=lc.render_type(slot),
-                                    init=lowered,
-                                    movable=unwrap_ref_type(slot).is_movable(),
-                                    loc=loc), lc, source)
     if isinstance(lowered, THIRCoerce):
         temp = held_temp(THIRArgTemp(result_type=slot, cpp_type=lc.render_type(slot),
                                     init=lowered.expr, form=Form.BORROW,
@@ -16251,19 +16264,21 @@ def arg_contract(fi: 'FunctionInfo | None', index: int,
                  signature: 'CallSignature | None' = None,
                  call: 'TpyExpr | None' = None,
                  arg: 'TpyExpr | None' = None,
-                 recv: 'TpyExpr | None' = None) -> ParamContract:
+                 recv: 'TpyExpr | None' = None,
+                 record_site: TpyExpr | TpyStmt | None = None) -> ParamContract:
     """What callee `fi` promises about its parameter `index` of declared
     type `ptype`, read off the `signature` its call resolved where it
     publishes one; its retention of argument `arg` is asked of `call` (or
     receiver `recv`). The signature is the one the call's node carries
     (`call_callees`, `method_callees`); the passing derived from `ptype` is
-    for a callee that publishes none."""
+    for a callee that publishes none. `record_site` as for
+    `param_contract`."""
     an = lc.analyzer
     return param_contract(
         fi, index, ptype,
         published=(signature.passing(index) if signature is not None
                    else None),
-        call=call, analyzer=an, arg=arg, recv=recv)
+        call=call, analyzer=an, arg=arg, recv=recv, record_site=record_site)
 
 
 def _tuple_param(t: TpyType) -> bool:
@@ -16374,6 +16389,7 @@ def _converted_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
                   signature: 'CallSignature | None' = None,
                   boundary: 'Boundary | None' = None,
                   free_call: bool = False,
+                  record_site: TpyExpr | TpyStmt | None = None,
                   targs: 'CallTargs | None' = None
                   ) -> 'THIRExpr | None':
     """THE argument at a parameter holding its own value, a view or an open
@@ -16398,9 +16414,10 @@ def _converted_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
     (`_lower_call_arg`) asks it of a callee it does not hand as the slot's.
     `lifetime_checked` says the site already asked the view-slot gate
     under it (`_refuse_dying_arg`). `signature` is the one the call's
-    callee publishes, resolved where its node is built. `targs` are the
-    template arguments the call emits for the callee's type parameters
-    (`call_targs`)."""
+    callee publishes, resolved where its node is built. `record_site` is
+    the node a call with no `call` node here keeps its write record at
+    (`param_contract`). `targs` are the template arguments the call emits
+    for the callee's type parameters (`call_targs`)."""
     if (not isinstance(ptype, TpyType) or isinstance(a, TpyVarargPack)
             or _tuple_param(ptype)):
         return None
@@ -16421,7 +16438,8 @@ def _converted_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
     if contract is None:
         contract = arg_contract(callee_fi, arg_index, ptype, lc,
                                 signature=signature,
-                                call=call, arg=a, recv=recv)
+                                call=call, arg=a, recv=recv,
+                                record_site=record_site)
     if site_retention is not None:
         contract = replace(contract, retention=site_retention[0])
     structural = _structural_protocol_slot(a, ptype, contract, callee_fi, lc,
@@ -16441,7 +16459,7 @@ def _converted_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
         if contract.materializes is Materializer.DEDUCED:
             twin = param_contract(callee_fi, arg_index, structural,
                                   call=call, analyzer=lc.analyzer,
-                                  arg=a, recv=recv)
+                                  arg=a, recv=recv, record_site=record_site)
             if (isinstance(_peel_coerce(a), TpyTupleLiteral)
                     and _tuple_param(structural)):
                 # A tuple literal is built as at its concrete twin's tuple
@@ -16510,8 +16528,9 @@ def _converted_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
     at = boundary if boundary is not None else arg_boundary(call, arg_index)
 
     def lower() -> THIRExpr:
-        pinned = _pinned_literal_arg(
-            a, inst, callee_fi, lc, declared, boundary=at)
+        pinned = _literal_pin(
+            a, inst, callee_fi, lc, declared, boundary=at, index=arg_index,
+            contract=contract)
         if pinned is not None:
             return pinned
         # A callee frame that keeps the argument holds it already
@@ -16579,7 +16598,7 @@ def _structural_protocol_slot(a: TpyExpr, ptype: TpyType,
             # through a protocol receiver) keeps the
             # rows (BUGS.md#protocol-param-structural-protocol-concept).
             or (contract.declared_only
-                and not binds_runtime_symbol(callee_fi))):
+                and not is_binding(callee_fi))):
         return None
     an = lc.analyzer
     twin = protocol_twin_slot(ptype, a, an, declared.get,
@@ -16748,9 +16767,9 @@ def _container_literal_at_slot(a: TpyExpr, slot: Slot, ptype: TpyType,
                                      slot.materializer
                                      is Materializer.DEDUCED))
     # A deduced parameter deduces no type from a braced list: the literal
-    # spells its resolved container, as a runtime symbol's slot takes it.
+    # spells its resolved container, as a binding's slot takes it.
     if (slot.materializer in (Materializer.CALLEE, Materializer.DEDUCED)
-            or (callee_fi is not None and binds_runtime_symbol(callee_fi))):
+            or (callee_fi is not None and is_binding(callee_fi))):
         return _spell_brace(lowered, st, lc)
     return lowered
 
@@ -16975,10 +16994,9 @@ def member_receiver(e: TpyMethodCall, lc: '_LowerCtx',
                         (deref_check
                          and isinstance(e.obj, (TpyCall, TpyMethodCall))),
                         (fi is not None
-                         and (fi.cpp_template is not None
-                              or enum_wrap is not None
-                              or bool(fi.native_function
-                                      and fi.native_name)))),
+                         and (enum_wrap is not None
+                              or call_spelling(fi).kind
+                              is not CallSpellingKind.MEMBER))),
                     prechecked=enum_wrap is None)
             if enum_wrap is not None:
                 recv = THIRCoerce(
@@ -17377,8 +17395,8 @@ def _arg_converted(a: TpyExpr, slot: Slot, ptype: TpyType, inst: TpyType,
         expr = replace(expr, typed_brace_cpp=lc.render_type(slot.type))
     if (slot.materializer is Materializer.CALLEE and plan.effect is Effect.PASS
             and isinstance(a, TpyName) and _moves_here(a, lc)):
-        # A local at its last use the insert's own overload would copy is
-        # moved in: its storage is the body's (a generic local's bound
+        # A local at its last use a binding's owned value-type parameter
+        # would copy is moved in: its storage is the body's (a generic local's bound
         # copy the record holds as borrowed,
         # BUGS.md#generic-lending-local-copies-unwarned).
         _witness("move.callee_insert_last_use")
@@ -17703,6 +17721,14 @@ def _literal_at_slot(a: TpyExpr, slot: Slot, ptype: TpyType,
     if view_slot is not None and isinstance(lit, TpyBytesLiteral):
         return _lower_expr(lit, lc, declared,
                            use=_ExprUse(slot_target=view_slot))
+    if (isinstance(lit, TpyStrLiteral)
+            and slot.materializer is Materializer.DEDUCED
+            and slot.representation is Representation.VIEW
+            and slot.construct is not SlotConstruct.DIRECT_INIT):
+        # C++ deduces the parameter off the literal: the twin's view over
+        # its static storage, never the char array.
+        return _lower_expr(lit, lc, declared,
+                           use=_ExprUse(forms=_ONLY_SELF_TYPED))
     if not isinstance(_peel_coerce(a), (TpyIntLiteral, TpyFloatLiteral,
                                         TpyUnaryOp, TpyBinOp)):
         return None
@@ -17855,7 +17881,11 @@ def _lower_call_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
                     signature: 'CallSignature | None' = None,
                     # The place sema received the argument at
                     # (`sema.landings`), where the site knows it.
-                    boundary: 'Boundary | None' = None) -> THIRExpr:
+                    boundary: 'Boundary | None' = None,
+                    # The node a call with no call node here keeps its
+                    # write record at (`param_contract`).
+                    record_site: 'TpyExpr | TpyStmt | None' = None
+                    ) -> THIRExpr:
     """Lower one call argument against its param slot. A str literal into a
     char slot renders as a target-typed char literal (via
     `_lower_char_targeted`); a bytes literal into a bytes/BytesView slot
@@ -17894,11 +17924,13 @@ def _lower_call_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
                            reason=("expr.method_call" if method_arg
                                    else "expr.call"),
                            family_note=("method.arg_shape" if method_arg
-                                        else None))
+                                        else None),
+                           record_site=record_site)
     if routed is not None:
         return routed
     pinned = _pinned_literal_arg(
-        a, ptype, callee_fi, lc, declared, boundary=boundary)
+        a, ptype, callee_fi, lc, declared, boundary=boundary,
+        index=arg_index, signature=signature, record_site=record_site)
     if pinned is not None:
         return pinned
     if (method_arg and not method_arg_stub and not temp_args
@@ -18476,8 +18508,8 @@ def _lower_call_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
         lowered = _lower_literal_arg(
             a, slot, lc, declared,
             "container-literal arg on the make_vector path")
-        if callee_fi is not None and binds_runtime_symbol(callee_fi):
-            # A runtime symbol's C++ signature is its own: it may deduce the
+        if callee_fi is not None and is_binding(callee_fi):
+            # A binding's C++ signature is its own: it may deduce the
             # slot (`list_index`'s `const U&`, `dict_pop_default`'s
             # `DefArg`), which a bare `{..}` cannot bind. The spelled brace
             # is the same prvalue.
@@ -19453,7 +19485,8 @@ def _record_key(sub: TpySubscript, key: TpyExpr, fi: 'FunctionInfo',
              compiler._thir_reject_detail_loc) = detail
     at = subscript_boundary(sub, fi.name, 0)
     return (_pinned_literal_arg(
-                key, fi.params[0].type, fi, lc, declared, boundary=at)
+                key, fi.params[0].type, fi, lc, declared, boundary=at,
+                signature=signature)
             or landed_value_at(_lower_expr(key, lc, declared, use=_ExprUse(
                 slot_target=bytes_literal_view_slot(fi, instantiated_param(
                     fi.params[0].type, key, lc.analyzer)))),
@@ -19884,7 +19917,7 @@ def _lower_truth_tested_ternary(e: TpyIfExpr, lc: '_LowerCtx',
     def arm(x: TpyExpr) -> THIRExpr:
         # Only an arm whose truth test is its own value render (a scalar)
         # is not already a bool.
-        t = _lower_truthy(x, lc, declared)
+        t = _lower_conditional_truthy(x, lc, declared, temps_ok)
         if is_bool_type(t.result_type):
             return t
         return THIRCoerce(result_type=BOOL, expr=t,
@@ -19902,15 +19935,28 @@ def _lower_truth_tested_ternary(e: TpyIfExpr, lc: '_LowerCtx',
                       loc=getattr(e, "loc", None))
 
 
+def _lower_conditional_truthy(e: TpyExpr, lc: '_LowerCtx',
+                              declared: dict[str, TpyType],
+                              temps_ok: bool) -> THIRExpr:
+    """The truth test of an operand evaluated only on one path (a logical
+    right operand, a truth-tested arm): its temps bank into that path's
+    region, never ahead of the guard (`_check_cond_eager_temps`)."""
+    lowered = _lower_truthy(e, lc, declared, temps_ok=temps_ok)
+    if temps_ok:
+        _check_cond_eager_temps(lowered)
+    return lowered
+
+
 def _lower_truthy(e: TpyExpr, lc: '_LowerCtx',
                   declared: dict[str, TpyType], *,
                   unary_operand: bool = False,
                   temps_ok: bool = False) -> THIRExpr:
     """Lower one Python-truthiness position. `temps_ok` marks the cond
     positions whose emit places condition temps (the restructured while
-    head, the pre-`if` flush, the nested-elif block); logical-op
-    OPERANDS never thread it (a short-circuit RHS temp would hoist
-    eagerly)."""
+    head, the pre-`if` flush, the nested-elif block). A logical operand
+    or a truth-tested arm keeps it: an operand evaluated only on one
+    path banks its temps into that path's region (the conditional-operand
+    exit check), as the value-position logical and select do."""
     if isinstance(e, (TpyStrLiteral, TpyBytesLiteral, TpyNoneLiteral)):
         # A NUMERIC literal condition (`if 1:`) folds just below. The
         # str/bytes/None literals keep rejecting: their render in this
@@ -19943,9 +19989,9 @@ def _lower_truthy(e: TpyExpr, lc: '_LowerCtx',
     if isinstance(e, TpyBinOp) and e.op in _LOGICAL_OPS:
         return THIRBinOp(
             result_type=BOOL,
-            left=_lower_truthy(e.left, lc, declared),
+            left=_lower_truthy(e.left, lc, declared, temps_ok=temps_ok),
             op=e.op,
-            right=_lower_truthy(e.right, lc, declared),
+            right=_lower_conditional_truthy(e.right, lc, declared, temps_ok),
             resolved=None,
             loc=getattr(e, "loc", None),
         )
@@ -21523,7 +21569,7 @@ def _lower_int_literal(value: int, result_type: TpyType, lc: '_LowerCtx',
                        loc) -> THIRLiteral:
     return THIRLiteral(
         result_type=result_type, value=value,
-        int_cpp=render_int_literal_value(
+        spelling=render_int_literal_value(
             value, None,
             default_int_type=lc.analyzer.ctx.default_int_type,
             type_to_cpp=lambda t: lc.render_type(t)),
@@ -21561,7 +21607,7 @@ def _retarget_int_literal(v: THIRLiteral, slot: TpyType,
                               loc=v.loc)
     return replace(
         v, result_type=st,
-        int_cpp=render_int_literal_value(
+        spelling=render_int_literal_value(
             v.value, st,
             default_int_type=lc.analyzer.ctx.default_int_type,
             type_to_cpp=lambda t: lc.render_type(t),
@@ -21573,27 +21619,61 @@ def _pinned_literal_arg(a: TpyExpr, ptype: 'TpyType | None', fi,
                         declared: dict[str, TpyType], *,
                         evaluated: 'THIRExpr | None' = None,
                         boundary: 'Boundary | None' = None,
+                        index: int = 0,
+                        contract: 'ParamContract | None' = None,
+                        signature: 'CallSignature | None' = None,
+                        record_site: 'TpyExpr | TpyStmt | None' = None,
                         ) -> 'THIRExpr | None':
-    """ONE literal argument of an overloaded TPy callee rendered as a value
-    of its parameter's own type (`_literal_pin_slot`), or None when it takes
-    no pin. Several variants of a method share one C++ name, so C++ picks
-    among them again by its own rules: a bare `"x"` binds a `bool` variant,
-    a bare `3` a `bool` or narrower one; a free call names its variant and
+    """A literal argument of an operator, subscript or call as its
+    explicit call takes it: the overload pin (`_literal_pin`), else a
+    `str` / `bytes` literal at a structural protocol parameter converted
+    as the explicit call's argument (a binding's: its view), its write
+    record kept at `record_site`. None for any other argument."""
+    pinned = _literal_pin(a, ptype, fi, lc, declared, evaluated=evaluated,
+                          boundary=boundary, index=index, contract=contract,
+                          signature=signature)
+    if (pinned is None and evaluated is None and deduced_literal(a)
+            and isinstance(ptype, TpyType)
+            and structural_protocol_slot(ptype) is not None):
+        pinned = converted_arg(a, ptype, lc, declared, callee_fi=fi,
+                               arg_index=index, boundary=boundary,
+                               record_site=record_site, temps=False,
+                               reason="expr.method_call",
+                               family_note="method.arg_shape")
+    return pinned
+
+
+def _literal_pin(a: TpyExpr, ptype: 'TpyType | None', fi,
+                 lc: '_LowerCtx',
+                 declared: dict[str, TpyType], *,
+                 evaluated: 'THIRExpr | None' = None,
+                 boundary: 'Boundary | None' = None,
+                 index: int = 0,
+                 contract: 'ParamContract | None' = None,
+                 signature: 'CallSignature | None' = None,
+                 ) -> 'THIRExpr | None':
+    """ONE literal argument of an overload set (a TPy one or an `@native`
+    binding set) rendered as a value of its parameter's own type
+    (`_literal_pin_slot`), or None when it takes no pin. Several variants
+    of a method share one C++ name, so C++ picks among them again by its
+    own rules: a bare `"x"` binds a `bool` variant, a bare `3` a `bool` or
+    narrower one; a free call names its variant and
     takes no pin, except at a value-union member the bare literal may not
-    reach. A str
-    literal takes its slot's view form (`std::string_view("x")`); a numeric
-    literal renders from the value sema folded (`1 + 2` is `3`): an int at
-    an int slot the typed render (`static_cast<int16_t>(3)`,
-    `::tpy::BigInt(3)`), any other its target-less render converted to the
-    slot's type (`_pinned_literal_conversion`: `static_cast<double>(3)`;
-    a float at a `float32` slot `static_cast<float>(0.1)`, the binary64
-    value rounded to float32 as Python does); an Optional slot the
-    optional type itself (`std::optional<double>(0.1)`), since a payload
-    value loses to a plain variant's standard conversion; a value-union
-    slot the union over the member sema chose
-    (`::tpy::Union<int64_t, std::string>(static_cast<int64_t>(1))`). An argument that
-    keeps a literal's type without being a constant (a walrus, an
-    equal-branch conditional) renders as itself, converted to the slot's
+    reach. The result is the literal at its parameter, and every other step
+    a declared node: a str literal as its parameter takes it
+    (`_pinned_str_literal`); a numeric literal from the value sema folded
+    (`1 + 2` is `3`): an int at an int slot the typed literal
+    (`static_cast<int16_t>(3)`, `::tpy::BigInt(3)`), a float at a `float32`
+    slot the float32 literal `static_cast<float>(0.1)`, the binary64 value
+    rounded to float32 as Python does -- any other its target-less render
+    converted to the slot's type (`_pinned_literal_conversion`:
+    `static_cast<double>(3)`); an Optional
+    slot the optional type engaged around it (`std::optional<double>(0.1)`),
+    since a payload value loses to a plain variant's standard conversion; a
+    value-union slot the union over the member sema chose
+    (`::tpy::Union<int64_t, std::string>(static_cast<int64_t>(1))`). An
+    argument that keeps a literal's type without being a constant (a walrus,
+    an equal-branch conditional) renders as itself, converted to the slot's
     type (`_pinned_literal_conversion`), so it is evaluated once.
     `evaluated` is `a` already lowered where it is evaluated once elsewhere
     (a chained comparison's temp): it is converted as such an argument is,
@@ -21610,16 +21690,14 @@ def _pinned_literal_arg(a: TpyExpr, ptype: 'TpyType | None', fi,
     loc = getattr(a, "loc", None)
     lit_t = _numeric_literal_type(a, lc.analyzer)
     if lit_t is None:
-        pinned = evaluated or _lower_expr(a, lc, declared)
-        if member is None:
-            return THIRCoerce(
-                result_type=ptype, expr=pinned,
-                coercion_name=_LITERAL_OVERLOAD_PIN,
-                wrap=f"{slot.to_cpp_param_type()}({{0}})",
-                loc=loc)
-        # A str literal at a value union is the member sema landed it in,
-        # built as that alternative.
-        return _member_pin(pinned, member, slot, ptype, lc)
+        if member is not None:
+            # A str literal at a value union is the member sema landed it
+            # in, built as that alternative.
+            return _member_pin(evaluated or _lower_expr(a, lc, declared),
+                               member, slot, ptype, lc)
+        return _pinned_str_literal(a, slot, ptype, payload, fi, index,
+                                   contract, signature, lc, declared,
+                                   evaluated, loc)
     value = (None if evaluated is not None
              else _numeric_literal_value(a, lc.analyzer))
     if evaluated is not None:
@@ -21636,15 +21714,68 @@ def _pinned_literal_arg(a: TpyExpr, ptype: 'TpyType | None', fi,
         # any other value through its conversion row first (a checked
         # narrowing stays checked), built into the union.
         if member_int_literal(pinned, member, lc.analyzer) is None:
-            pinned = _pinned_literal_conversion(pinned, payload, lc, loc)
+            pinned = _pinned_literal_conversion(pinned, payload, lit_t, lc, loc)
         return _member_pin(pinned, member, slot, ptype, lc)
     if (value is not None and isinstance(pinned, THIRLiteral)
             and isinstance(lit_t, IntLiteralType)
             and (is_fixed_int_type(payload) or is_big_int_type(payload))):
         pinned = _retarget_int_literal(pinned, payload, lc, exact_type=True)
     else:
-        pinned = _pinned_literal_conversion(pinned, payload, lc, loc)
+        pinned = _pinned_literal_conversion(pinned, payload, lit_t, lc, loc)
     return _whole_slot_pin(pinned, slot, ptype, payload, lc, loc)
+
+
+def _pinned_str_literal(a: TpyExpr, slot: TpyType, ptype: TpyType,
+                        payload: TpyType, fi, index: int,
+                        contract: 'ParamContract | None',
+                        signature: 'CallSignature | None', lc: '_LowerCtx',
+                        declared: dict[str, TpyType],
+                        evaluated: 'THIRExpr | None', loc) -> 'THIRExpr':
+    """A pinned str argument as its parameter takes it, so C++ binds the
+    variant sema picked: an Optional parameter engaged around the value
+    (`std::optional<std::string_view>("k")`); a view-typed parameter
+    (`StrView`) the view, typed so (`std::string_view("k")`,
+    `std::string_view(_cmp1)` of an `evaluated` value); otherwise the value
+    converted at the parameter's deduced slot -- the owned string at a
+    parameter owning its buffer (`std::string("k")`), the view at a `str`
+    parameter."""
+    if isinstance(repr_shape(slot), OptionalType):
+        return _whole_slot_pin(
+            evaluated if evaluated is not None
+            else _lower_expr(a, lc, declared), slot, ptype, payload, lc, loc)
+    # At a view parameter the argument is sema's own view coerce, plain
+    # literal and chained-comparison operand alike: its row views the value.
+    view_row = (a.coercion if isinstance(a, TpyCoerce)
+                and a.coercion.view_of_bare_operand else None)
+    # The literal is typed (its static view) at a parameter that takes it
+    # as it is; an owning parameter builds its string from the literal.
+    value = (evaluated if evaluated is not None
+             else _lower_expr(a, lc, declared)
+             if param_takes_ownership(ptype) and view_row is None
+             else _lower_expr(a, lc, declared,
+                              use=_ExprUse(forms=_ONLY_SELF_TYPED)))
+    # The overload set is re-resolved on the argument's exact type, so the
+    # pinned value must arrive already at the slot's type.
+    if view_row is not None:
+        if evaluated is None:
+            # Sema's view coerce over the literal's static view.
+            return value
+        # The evaluated str spelled as the view under the declared row.
+        return stamped(THIRCoerce(
+            result_type=payload, expr=evaluated,
+            coercion_name=view_row.name,
+            wrap=f"{payload.to_cpp_param_type()}({{0}})",
+            form=Form.BORROW, loc=loc), lc)
+    # The callee's contract, its argument deduced: the slot takes the
+    # argument's own type. A site with no contract passes the call's
+    # signature; an operator's operand has neither (its dunder is resolved
+    # without a call signature), so its contract is the declared one.
+    deduced = replace(contract if contract is not None
+                      else arg_contract(fi, index, ptype, lc,
+                                        signature=signature),
+                      materializes=Materializer.DEDUCED)
+    pslot = param_slot(ptype, deduced, lc.analyzer, placement=lc.placement)
+    return stamped(converted(value, pslot, lc.analyzer).expr, lc)
 
 
 def _member_pin(pinned: 'THIRExpr', member: TpyType, slot: TpyType,
@@ -21658,22 +21789,22 @@ def _member_pin(pinned: 'THIRExpr', member: TpyType, slot: TpyType,
         # The slot the pin names is the member itself: nothing to spell.
         return _member_value(pinned, member, lc.analyzer)
     return _member_value(pinned, member, lc.analyzer, result_type=ptype,
-                         whole=lc.render_type(whole),
-                         whole_name=_LITERAL_OVERLOAD_PIN)
+                         whole=lc.render_type(whole))
 
 
 def _whole_slot_pin(pinned: 'THIRExpr', slot: TpyType, ptype: TpyType,
                     payload: TpyType, lc: '_LowerCtx', loc) -> 'THIRExpr':
     """A pinned literal rendered as its payload (an Optional's inner) built
-    into the whole slot type, the variant C++ picks among a set's variants
-    by an exact match."""
+    into the whole slot type as the parameter spells it, the variant C++
+    picks among a set's variants by an exact match: the Optional engaged
+    with its payload member (`std::optional<double>(0.1)`,
+    `std::optional<std::string_view>("k")`)."""
     whole = repr_shape(slot)
     if payload == whole:
         return pinned
     return THIRCoerce(
-        result_type=ptype, expr=pinned,
-        coercion_name=_LITERAL_OVERLOAD_PIN,
-        wrap=f"{lc.render_type(whole)}({{0}})", loc=loc)
+        result_type=ptype, expr=pinned, coercion_name=OPTIONAL_ENGAGE.name,
+        wrap=f"{slot.to_cpp_param_type()}({{0}})", loc=loc)
 
 
 def _literal_render_type(v: 'THIRExpr', lc: '_LowerCtx') -> TpyType:
@@ -21693,7 +21824,8 @@ def _lowered_int_literal_value(v: 'THIRExpr') -> int | None:
 
 
 def _pinned_literal_conversion(v: 'THIRExpr', payload: TpyType,
-                               lc: '_LowerCtx', loc) -> 'THIRExpr':
+                               lit_t: TpyType, lc: '_LowerCtx',
+                               loc) -> 'THIRExpr':
     """A pinned literal-typed argument `v` converted to its slot's scalar
     `payload` from the C++ type `v` renders as -- its own type, a literal's
     target-less render (`target_less_int_literal_type`, `float`) -- through
@@ -21703,23 +21835,42 @@ def _pinned_literal_conversion(v: 'THIRExpr', payload: TpyType,
     THIR type does not record. A rendered literal value of the slot's type
     and a BigInt value at a BigInt slot stay bare (the latter binds without
     a copy).
-    Two pairs have no row, since a typed value never converts implicitly
-    that way: a narrower fixed width and `float` -> `float32`; sema's
-    literal type proves the value fits the first and Python rounds the
-    binary64 value for the second, so both take a plain cast."""
+    Two pairs take no row's wrap: a narrower fixed width, whose row
+    (`fixed_int_narrowing`) checks at its use site and has no context-free
+    wrap, and `float` -> `float32`, which has none; sema's literal type
+    proves the value fits the first and Python rounds the binary64 value
+    for the second, so both take the unchecked `proven_value_cast`."""
     source = _literal_render_type(v, lc)
     if source == payload and (isinstance(v, THIRLiteral)
                               or is_big_int_type(payload)):
         return v
+    if (isinstance(v, THIRLiteral) and isinstance(v.value, float)
+            and is_float32_type(payload)):
+        # A constant is the literal at its slot's type, spelled exactly.
+        return replace(v, result_type=payload,
+                       spelling=render_float_literal_value(v.value, payload))
     row = (resolve_coercion(source, payload, CoercionContext.ARG)
            if source != payload else None)
     wrap = (context_free_wrap_template(row, source, payload)
             if row is not None else None)
     if wrap is None:
+        # Sema's literal type licenses the unchecked cast: the value is one
+        # of the literal's, which the parameter holds.
+        rule = PROVEN_VALUE_CAST
+        if not (rule.from_type(source) and rule.to_type(payload)
+                and rule.type_match(source, payload)
+                and rule.check_range(lit_t, payload)):
+            # A guard: sema refuses a literal its parameter cannot hold
+            # before the lowering, so no source reaches it. If it fires,
+            # sema and the lowering disagree -- fix that, never keep the
+            # refusal.
+            raise ThirUnsupported("call.pinned_cast_unproven", detail=True,
+                                  loc=loc)
         return THIRCoerce(
             result_type=payload, expr=v,
-            coercion_name=_LITERAL_OVERLOAD_PIN,
-            wrap=f"static_cast<{lc.render_type(payload)}>({{0}})",
+            coercion_name=PROVEN_VALUE_CAST.name,
+            wrap=context_free_wrap_template(PROVEN_VALUE_CAST, source,
+                                            payload),
             loc=loc)
     return THIRCoerce(result_type=payload, expr=v, coercion_name=row.name,
                       wrap=wrap, loc=loc)
@@ -21799,6 +21950,27 @@ def _rb_operand_slots(rb) -> 'tuple[TpyType | None, TpyType | None]':
 _SIDES = ("left", "right")
 
 
+def _protocol_lookup_needle(e: TpyBinOp, lc: '_LowerCtx',
+                            declared: dict[str, TpyType],
+                            temps: bool) -> 'THIRExpr | None':
+    """The needle of a binding's own C++ lookup whose parameter is a
+    structural protocol, converted as the argument of the `__contains__`
+    call the test is (`TpyBinOp.contains_call`), whose record sema shares:
+    the explicit dunder call's form (a `str` literal its view). None for a
+    lookup whose parameter is no structural protocol, which compares the
+    needle as written."""
+    call = e.contains_call
+    fi = call.resolved_function_info if call is not None else None
+    if (fi is None or not fi.params
+            or structural_protocol_slot(fi.params[0].type) is None):
+        return None
+    return converted_arg(e.left, fi.params[0].type, lc, declared,
+                         callee_fi=fi, arg_index=0, call=call,
+                         record_site=call, temps=temps,
+                         reason="expr.method_call",
+                         family_note="method.arg_shape")
+
+
 def _operator_literal_pins(rb: 'ResolvedBinop | None', left: 'TpyExpr | None',
                            right: TpyExpr, lc: '_LowerCtx',
                            declared: dict[str, TpyType], *,
@@ -21820,11 +21992,11 @@ def _operator_literal_pins(rb: 'ResolvedBinop | None', left: 'TpyExpr | None',
         return (None, None)
     # An in-place operator's value sits at its statement's `value`.
     role = "value" if left is None else _SIDES[side]
+    boundary = boundary_of(holder, role) if holder is not None else None
+    param_t = rb.method.params[0].type
     pinned = _pinned_literal_arg(
-        operand, rb.method.params[0].type, rb.method, lc, declared,
-        evaluated=evaluated,
-        boundary=(boundary_of(holder, role) if holder is not None
-                  else None))
+        operand, param_t, rb.method, lc, declared,
+        evaluated=evaluated, boundary=boundary, record_site=holder)
     return (pinned, None) if side == 0 else (None, pinned)
 
 

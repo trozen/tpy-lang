@@ -756,7 +756,8 @@ int32_t value_bound_readonly(::tpy::param_val_or_ref_t<T> v) {
 template<::tpy::ValueType T>
 int32_t boxed_bound(const GBox<::tpy::class_arg_t<T>>& v) {
     std::vector<GBox<::tpy::class_arg_t<T>>> xs = std::vector<GBox<::tpy::class_arg_t<T>>>{};
-    xs.push_back(v);
+    GBox<::tpy::class_arg_t<T>> __tmp_1 = v;
+    xs.push_back(std::move(__tmp_1));
     return ::tpy::__len__(xs);
 }
 // # container-conversion ELEMENTS, tuple-nested: `tuple[str, T]` is a value type

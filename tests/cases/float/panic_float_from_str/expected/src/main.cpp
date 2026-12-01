@@ -13,7 +13,7 @@ void __tpy_init() {
     if (initialized) return;
     initialized = true;
 
-    x = ::tpy::float_from_str("not_a_number");
+    x = ::tpy::float_from_str(std::string_view("not_a_number"));
     std::cout << ::tpy::print_float(x) << "\n" << ::tpy::check_signals;
 }
 

@@ -33,7 +33,8 @@ void main() {
     std::get<0>(::tpy::__getitem__(ys, 0)).n = 6;
     std::cout << "scalar" << " " << r.item.n << " " << ::tpy::__getitem__(xs, 0).n << "\n" << ::tpy::check_signals;
     std::cout << "tuple" << " " << std::get<0>(r.pair).n << " " << std::get<0>(::tpy::__getitem__(ys, 0)).n << "\n" << ::tpy::check_signals;
-    xs.push_back(::nb::same_of(r).item);
+    A __tmp_1 = ::nb::same_of(r).item;
+    xs.push_back(std::move(__tmp_1));
     ys.push_back(::nb::same_of(r).pair);
     ::tpy::__getitem__(xs, 1).n = 7;
     std::get<0>(::tpy::__getitem__(ys, 1)).n = 8;

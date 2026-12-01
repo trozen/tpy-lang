@@ -22,7 +22,7 @@ std::string tls_ver(std::string_view v) {
 //     with open(KEY_PATH, "w") as f:
 //         f.write(KEY_PEM)
 void write_fixtures() {
-    auto __ctx_1 = ::tpy::builtin_open_mode(CERT_PATH, "w");
+    auto __ctx_1 = ::tpy::builtin_open_mode(CERT_PATH, std::string_view("w"));
     ::tpy::TextFile* f = &(__ctx_1.__enter__());
     try {
         f->write(CERT_PEM);
@@ -36,7 +36,7 @@ void write_fixtures() {
     }
     __with_exit_1:
     __ctx_1.__exit__({}, nullptr, {});
-    auto __ctx_2 = ::tpy::builtin_open_mode(KEY_PATH, "w");
+    auto __ctx_2 = ::tpy::builtin_open_mode(KEY_PATH, std::string_view("w"));
     f = &(__ctx_2.__enter__());
     try {
         f->write(KEY_PEM);
@@ -177,7 +177,7 @@ void missing_cert_chain() {
 //     except ssl.SSLError:
 //         print("malformed cert rejected")
 void malformed_cert() {
-    auto __ctx_3 = ::tpy::builtin_open_mode(BAD_CERT_PATH, "w");
+    auto __ctx_3 = ::tpy::builtin_open_mode(BAD_CERT_PATH, std::string_view("w"));
     auto& f = __ctx_3.__enter__();
     try {
         f.write("not a certificate\n");

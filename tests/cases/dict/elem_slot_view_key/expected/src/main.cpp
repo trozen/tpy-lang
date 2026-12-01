@@ -39,7 +39,7 @@ void push_literal(::tpy::ordered_map<std::string, std::vector<int32_t>>& d) {
 // def pop_literal(d: dict[str, list[int32]]) -> int32:
 //     return d.pop("b")[0]  # tpyc: ok -- the free-template callee takes it bare
 int32_t pop_literal(::tpy::ordered_map<std::string, std::vector<int32_t>>& d) {
-    return ::tpy::__getitem__(::tpy::dict_pop(d, "b"), 0);
+    return ::tpy::__getitem__(::tpy::dict_pop(d, std::string_view("b")), 0);
 }
 
 // def empty_key(d: dict[str, int32], k: str) -> int32:

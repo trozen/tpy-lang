@@ -1,0 +1,1 @@
+Binds hand-written C++ readers of a `Sized` argument (@native ext_len, Reader, Bag, ...): CPython has no implementation of them.

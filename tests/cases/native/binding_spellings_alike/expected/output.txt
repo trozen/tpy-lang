@@ -1,0 +1,50 @@
+base: area 11
+base: renamed 22
+base: frame 1
+base: frame 2
+base: builtin 101 102 2
+static: 0 0 0 0 0
+static: qualified 0 0 0 0 0
+static: generic 6 8 10
+static: generic qualified 6 8 10
+static: unnamed free 600 700 -1 True
+lent: owned span 9 2
+lent: owned span after 3
+lent: iterator 7 2
+lent: span 8 8
+lent: ints 3
+lent: float 2
+lent: span int 9 9
+lent: readonly span 2
+lent2: 2 0 1 5 4 4
+lent2: iter 1 floats 1
+effects: pure body raised
+effects: pure body after False
+effects: pure binding raised
+effects: match raised
+effects: eq calls 2
+effects: deref 4 4
+effects: dispatch 5 3
+writes: 9 99
+writes: pure 3
+writes: extend 4 -1
+writes: forwarded 4 0 0 6
+writes: borrowed 10 1
+alias: method 5 5
+alias: free 6
+alias: reexport 10
+members: ctor 3 2
+members: ctor own 6 5
+members: subclass boom
+members: unnamed eq True True
+members: unnamed iter 6
+members: ro init 3
+members: prop 2
+members: inferred ro 4 4
+members: twin peek 1 10
+members: opaque view 99
+members: same name 0 0
+members: iter protocol 99
+members: inherited view field 4 4
+members: generic base field 5
+members: own field 77

@@ -362,13 +362,14 @@ void typed_slots() {
     std::vector<std::vector<int64_t>> outer = std::vector<std::vector<int64_t>>{};
     std::vector<int64_t> ws = {1, 2};
     int64_t j = ::tpy::__getitem__(ws, 1);
-    outer.push_back(ws);
+    std::vector<int64_t> __tmp_1 = ws;
+    outer.push_back(std::move(__tmp_1));
     ::tpy::__getitem__(outer, 0).push_back(static_cast<int64_t>(5000000000));
     std::cout << "fn.nested" << " " << ::tpy::ListPrinter(outer) << " " << j << "\n" << ::tpy::check_signals;
     std::vector<int64_t> ys = {1};
     int64_t n = ::tpy::__getitem__(ys, 0);
-    std::array<std::vector<int64_t>*, 2> __tmp_1{&ys, &ys};
-    ::tpyapp::main::grow(::tpy::varargs<std::vector<int64_t>>(__tmp_1));
+    std::array<std::vector<int64_t>*, 2> __tmp_2{&ys, &ys};
+    ::tpyapp::main::grow(::tpy::varargs<std::vector<int64_t>>(__tmp_2));
     ys.push_back(7);
     std::cout << "fn.star_args" << " " << ::tpy::ListPrinter(ys) << " " << n << "\n" << ::tpy::check_signals;
 }

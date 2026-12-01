@@ -37,7 +37,7 @@ void main() {
     if (::tpy::stdlib::os::path_exists(p)) {
         ::tpy::stdlib::os::remove(p);
     }
-    auto __ctx_1 = ::tpy::builtin_open_mode(p, "w");
+    auto __ctx_1 = ::tpy::builtin_open_mode(p, std::string_view("w"));
     auto& fh = __ctx_1.__enter__();
     try {
         fh.write("hello world");

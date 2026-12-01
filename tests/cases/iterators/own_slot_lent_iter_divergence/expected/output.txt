@@ -37,6 +37,7 @@ free PList 1
 step member required arg 8 7
 step member required arg list() 17 7
 step member SpanIter Own arg 8 7
+step member SpanIter Own view 4
 step member defaulted __iter__ 8 7
 step member defaulted __next__ 8 7
 step member SpanIter tuple 9 7

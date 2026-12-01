@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     d.pop("missing")
 void main() {
     ::tpy::ordered_map<std::string, int32_t> d = ::tpy::ordered_map<std::string, int32_t>({{"x", 1}});
-    ::tpy::dict_pop(d, "missing");
+    ::tpy::dict_pop(d, std::string_view("missing"));
 }
 
 // main()

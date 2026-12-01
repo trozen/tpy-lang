@@ -42,7 +42,7 @@ inline std::ostream& operator<<(std::ostream& os, const Sink& obj) {
 //     self.last = char("?")
 inline Sink::Sink()
     : n(0),
-      last(::tpy::char_from_str("?")) {}
+      last(::tpy::char_from_str(std::string_view("?"))) {}
 
 // def put(self, c: Own[char]) -> None:
 //     self.n += 1

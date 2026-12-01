@@ -38,8 +38,10 @@ void main() {
     p.x = 1;
     p.y = 2;
     std::vector<Point> items = std::vector<Point>{};
-    items.push_back(p);
-    ::tpy::list_insert(items, 0, p);
+    Point __tmp_1 = p;
+    items.push_back(std::move(__tmp_1));
+    Point __tmp_2 = p;
+    ::tpy::list_insert(items, 0, std::move(__tmp_2));
     ::tpy::__setitem__(items, 0, p);
     items.push_back(Point(p));
     ::tpy::__setitem__(items, 0, Point(p));

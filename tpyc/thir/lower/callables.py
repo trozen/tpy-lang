@@ -9,7 +9,7 @@ from ...sema.int_narrowing import renders_its_argument
 from ...sema.call_lends import call_result_lenders
 from ...symbol_binding import SymbolKind
 from ...type_def_registry import ParamPassing, get_type_def
-from ...typesys import (
+from ...typesys import (is_binding,
     AnyType, FunctionInfo, FunctionLinkage, NominalType, ReadonlyType,
     RecordInfo, RefType, TpyType, VoidType, contains_pending_leaf, contains_type_param, is_fn_type, is_protocol_type,
     accessor_role, body_method_info, declares_whole_result_following, property_getter_returns_storage_ref,
@@ -67,7 +67,7 @@ def _bound_by_body(fi: FunctionInfo, root: FunctionInfo, arity: int | None) -> b
                 or root.is_staticmethod or root.is_classmethod
                 or root.is_constructor or root.is_callable_value or root.frame_captures is not None
                 or root.is_async or root.is_generator or root.error_return_type is not None
-                or root.native_name is not None or root.cpp_template is not None
+                or is_binding(root) or root.cpp_template is not None
                 or root.linkage is not FunctionLinkage.DEFAULT or root.is_builtin_function
                 or root.special_handling or root.kwarg_name is not None
                 or any(p.is_variadic or p.is_kwargs for p in root.params)
@@ -357,7 +357,7 @@ def _not_a_stub(fi: FunctionInfo, arity: int) -> bool:
     """The bindings a stub's declaration does not describe alone: no bound
     symbol or template, a consuming or resumable callee, a callable value,
     a wrapper or special form the call adds, variadics and keyword packs."""
-    return any((not (f.is_native_import or f.cpp_template is not None)
+    return any((not is_binding(f)
                 or f.is_constructor or f.is_callable_value or f.is_async or f.is_generator
                 or f.is_consuming or f.error_return_type is not None or f.special_handling
                 or f.is_builtin_function or f.kwarg_name is not None

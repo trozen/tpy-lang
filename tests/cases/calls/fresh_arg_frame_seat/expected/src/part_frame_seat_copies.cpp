@@ -210,14 +210,15 @@ __gen_tasks tasks(const Src& s) {
                 auto __r_2 = __itr_1.__next__();
                 if (!__r_2.has_value()) break;
                 auto&& x = ::tpy::unwrap_ref(*__r_2);
-                (*out).push_back(x);
+                Src __tmp_2 = x;
+                (*out).push_back(std::move(__tmp_2));
             }
         }
         ::tpy::list_extend((*out), ({
             std::vector<Src> __result;
             {
-                Src __tmp_2 = Src((::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(i, 10)), 1)));
-                auto __obj_3 = ::tpyapp::part_frame_seat_copies::gen_ref(__tmp_2);
+                Src __tmp_3 = Src((::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(i, 10)), 1)));
+                auto __obj_3 = ::tpyapp::part_frame_seat_copies::gen_ref(__tmp_3);
                 auto __beg_3 = __obj_3.begin();
                 auto __end_3 = __obj_3.end();
                 for (; __beg_3 != __end_3; ++__beg_3) {

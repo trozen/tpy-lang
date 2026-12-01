@@ -12,7 +12,8 @@ namespace tpyapp::main {
 void main() {
     Holder h = Holder();
     ::tpy::ordered_set<Key> ks = ::tpy::ordered_set<Key>();
-    ks.insert(h.borrow());
+    Key __tmp_1 = h.borrow();
+    ks.insert(std::move(__tmp_1));
     std::cout << ::tpy::__len__(ks) << "\n" << ::tpy::check_signals;
 }
 

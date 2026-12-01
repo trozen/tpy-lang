@@ -239,7 +239,7 @@ inline std::string Event::to_json(int32_t indent) const {
 }
 
 inline void Event::save_json(std::string_view __path, int32_t indent) const {
-    auto __ctx_1 = ::tpy::builtin_open_mode(__path, "w");
+    auto __ctx_1 = ::tpy::builtin_open_mode(__path, std::string_view("w"));
     auto& __f = __ctx_1.__enter__();
     try {
         __f.write(this->to_json(indent));
@@ -257,7 +257,7 @@ inline void Event::save_json(std::string_view __path, int32_t indent) const {
 
 inline Event Event::load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_2 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_2 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_2.__enter__();
     try {
         __data = __f.read(-1);
@@ -276,7 +276,7 @@ inline Event Event::load_json(std::string_view __path) {
 
 inline std::expected<Event, ::tpystd::tplib::json::parser::JsonError> Event::try_load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_3 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_3 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_3.__enter__();
     try {
         __data = __f.read(-1);
@@ -342,7 +342,7 @@ inline std::string Schedule::to_json(int32_t indent) const {
 }
 
 inline void Schedule::save_json(std::string_view __path, int32_t indent) const {
-    auto __ctx_4 = ::tpy::builtin_open_mode(__path, "w");
+    auto __ctx_4 = ::tpy::builtin_open_mode(__path, std::string_view("w"));
     auto& __f = __ctx_4.__enter__();
     try {
         __f.write(this->to_json(indent));
@@ -360,7 +360,7 @@ inline void Schedule::save_json(std::string_view __path, int32_t indent) const {
 
 inline Schedule Schedule::load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_5 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_5 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_5.__enter__();
     try {
         __data = __f.read(-1);
@@ -379,7 +379,7 @@ inline Schedule Schedule::load_json(std::string_view __path) {
 
 inline std::expected<Schedule, ::tpystd::tplib::json::parser::JsonError> Schedule::try_load_json(std::string_view __path) {
     std::string __data;
-    auto __ctx_6 = ::tpy::builtin_open_mode(__path, "r");
+    auto __ctx_6 = ::tpy::builtin_open_mode(__path, std::string_view("r"));
     auto& __f = __ctx_6.__enter__();
     try {
         __data = __f.read(-1);

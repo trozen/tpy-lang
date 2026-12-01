@@ -1852,7 +1852,8 @@ void head_call_iter_sink(const std::vector<B>& bs) {
             auto&& __for_tup_47 = ::tpy::unwrap_ref(*__r_1);
             int32_t i = std::get<0>(__for_tup_47);
             auto& b = ::tpy::unwrap_ref(::tpy::tuple_elem_ref(std::get<1>(__for_tup_47)));
-            keep.push_back(b);
+            B __tmp_1 = b;
+            keep.push_back(std::move(__tmp_1));
         }
     }
     std::cout << "head_call_iter_sink" << " " << ::tpy::ListPrinter(::tpy::__getitem__(bs, 0).items) << " " << ::tpy::ListPrinter(::tpy::__getitem__(keep, 0).items) << "\n" << ::tpy::check_signals;

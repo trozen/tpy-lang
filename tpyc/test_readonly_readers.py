@@ -75,7 +75,7 @@ READERS: dict[tuple[str, str], str] = {
     ("tpyc/sema/methods.py", "_analyze_unbound_self_method_call"): ACCEPTANCE,
     ("tpyc/sema/methods.py", "_build_protocol_method_info"): DECLARATION,
     ("tpyc/sema/methods.py", "_is_readonly_method"): EFFECT,
-    ("tpyc/sema/mutation_propagation.py", "_receiver_must_be_mutable"): EFFECT,
+    ("tpyc/sema/mutation_propagation.py", "receiver_must_be_mutable"): EFFECT,
     ("tpyc/sema/mutation_propagation.py", "infer_method_const"): EMISSION,
     ("tpyc/sema/overloads.py", "rank_overload_candidates"): SELECTION,
     ("tpyc/sema/overloads.py", "_receiver_ranked"): SELECTION,

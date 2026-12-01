@@ -21,6 +21,7 @@ from typing import (Callable, ContextManager, Iterator, Mapping,
 
 from ..temp_schedule import TempQueue
 from ..parse.nodes import NoneUseKind, ResultForm, TryTier
+from ..codegen_cpp.numeric_literals import render_float_literal_value
 from ..codegen_cpp.context import (
     INDENT, CondRegion, typed_init_expression,
     any_isinstance_check, cpp_bytes_literal_owned, cpp_bytes_literal_span,
@@ -34,10 +35,10 @@ from ..codegen_cpp.forms import LocalBinding, LoopBinding, is_plain_nonvalue
 from ..type_def_registry import (
     has_view_param_form,
     is_array, is_big_int_type, is_bytes_type, is_dict,
-    is_float32_type, is_list,
+    is_list,
     is_set, is_str_type, is_string_type, view_to_owned_conv,
 )
-from ..typesys import (NoneType, borrow_like_cpp, generic_opt_trait_cpp, qualify_shadowed_nominals, pointer_trait_cpp, substitute_cpp_ret, OptionalType, TpyType, TupleType,
+from ..typesys import (NoneType, borrow_like_cpp, call_spelling, generic_opt_trait_cpp, qualify_shadowed_nominals, pointer_trait_cpp, substitute_cpp_ret, OptionalType, TpyType, TupleType,
                        TypeParamRef, UnionType, VoidType, is_void_like_type,
                        unwrap_qualifiers, view_family_for_type)
 from .source import TraitAbi
@@ -609,30 +610,10 @@ def _emit_literal(lit: THIRLiteral) -> str:
                 return "std::monostate{}"
             return "nullptr"
         return "std::nullopt" if lit.form is Form.STORAGE else "nullptr"
+    if lit.spelling is not None:
+        return lit.spelling
     if isinstance(v, float):
-        # repr() is the shortest round-tripping form and a valid C++
-        # double literal. A float32-typed literal (retyped at its slot) is
-        # Python's `float32(float(L))`: the double converted, never the
-        # text rounded once to float (an `f` suffix rounds differently at
-        # a float32 midpoint).
-        rendered = repr(v)
-        f32 = is_float32_type(lit.result_type)
-        if rendered in ("inf", "-inf", "nan"):
-            # No C++ literal spells these, so they fold to the constexpr
-            # numeric_limits form, keyed on the `repr()` token. The `-inf`
-            # leg is unreachable from source (a negative float literal parses
-            # as a unary minus over the positive one, which renders through
-            # the operator).
-            base = "float" if f32 else "double"
-            lim = (f"std::numeric_limits<{base}>::quiet_NaN()"
-                   if rendered == "nan"
-                   else f"std::numeric_limits<{base}>::infinity()")
-            return f"(-{lim})" if rendered == "-inf" else lim
-        if f32:
-            return f"static_cast<float>({rendered})"
-        return rendered
-    if isinstance(v, int):
-        return lit.int_cpp if lit.int_cpp is not None else str(v)
+        return render_float_literal_value(v, lit.result_type)
     return str(v)
 
 
@@ -756,7 +737,7 @@ def _emit_binop(e: THIRBinOp, state: _EmitState) -> str:
         # A @native free-function dunder (list `+` -> `::tpy::list_concat`):
         # the free function takes both operands as arguments. The gate
         # admits a template-less rb only in this shape.
-        result = (f"{qualify_native_name(rb.method.native_name)}"
+        result = (f"{qualify_native_name(call_spelling(rb.method).text)}"
                   f"({wl}, {wr})")
     if e.divisor_non_zero:
         result = result.replace("div_check", "div_floor").replace("mod_check", "mod_floor")

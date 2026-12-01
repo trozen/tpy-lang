@@ -34,7 +34,8 @@ int32_t first_x(const std::vector<Point>& items) {
 //     """Mutates via append -- mutated_params = {0}."""
 //     items.append(p)
 void add_point(std::vector<Point>& items, const Point& p) {
-    items.push_back(p);
+    Point __tmp_1 = p;
+    items.push_back(std::move(__tmp_1));
 }
 
 // def replace_first(items: list[Point], p: Point) -> None:
@@ -289,7 +290,8 @@ int32_t forward_reader(const std::vector<Point>& items) {
 //         cycle_b(items, p)
 void cycle_a(std::vector<Point>& items, const Point& p) {
     if ((::tpy::__len__(items) < 5)) {
-        items.push_back(p);
+        Point __tmp_1 = p;
+        items.push_back(std::move(__tmp_1));
         ::tpyapp::main::cycle_b(items, p);
     }
 }

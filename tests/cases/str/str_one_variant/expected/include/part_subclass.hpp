@@ -276,7 +276,7 @@ inline std::string MutTextRepr::__repr__() const {
 // def __str__(self) -> char:
 //     return char("x")
 inline char LetterStr::__str__() const {
-    return ::tpy::char_from_str("x");
+    return ::tpy::char_from_str(std::string_view("x"));
 }
 
 // def __str__(self) -> Any:
@@ -288,7 +288,7 @@ inline ::tpy::Any AnyStr::__str__() const {
 // def __str__(self) -> char:
 //     return char("p")
 inline char PlainLetter::__str__() const {
-    return ::tpy::char_from_str("p");
+    return ::tpy::char_from_str(std::string_view("p"));
 }
 
 // def __repr__(self) -> Any:

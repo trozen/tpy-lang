@@ -20,7 +20,7 @@ from typing import Any, Iterable
 
 from ..diagnostics import Diagnostic, DiagnosticLevel
 from ..frontend_diagnostics import FrontendDiagnostic, FrontendDiagnosticCategory
-from ..parse.nodes import (
+from ..parse.nodes import (binding_linkage,
     FunctionLinkage,
     ModuleDirectives,
     OverloadForm,
@@ -898,6 +898,12 @@ def _lower_record(
             return None, None
         rec_linkage = RecordLinkage.NATIVE
         rec_native_name = native.symbol
+    for method in methods:
+        method.linkage = binding_linkage(method.linkage, rec_linkage,
+                                         method.cpp_template)
+        if method.linkage is not FunctionLinkage.DEFAULT and not method.body:
+            # The IR spells a declaration as an empty body, the source as `...`.
+            method.is_stub = True
     tpy_rec = TpyRecord(
         name=rec.name,
         fields=field_infos,
@@ -1007,6 +1013,7 @@ def _lower_function(
         body=body,
         pending_macros=pending_macros,
         linkage=linkage,
+        decorated_linkage=linkage,
         native_name=native_name,
         native_function=native_function,
         is_stub=is_stub,

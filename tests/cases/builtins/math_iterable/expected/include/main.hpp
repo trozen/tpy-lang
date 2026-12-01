@@ -10,6 +10,10 @@ namespace tpyapp::main {
 
 inline constexpr std::string_view __name__ = "__main__";
 
+// def one() -> float:
+double one();
+// def guarded(flag: bool) -> None:
+void guarded(bool flag);
 // def main() -> None:
 void main();
 

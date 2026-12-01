@@ -90,10 +90,10 @@ cond_built 2
   Noisy.__iter__ 2
   Noisy.__iter__ 2
 while_head 2
+and_operand
 nested_call [2, 4]
 nested_call_multi p 2
 genexpr_source 50
-and_operand
 dict_elem 2
 module_level 2
 async 2

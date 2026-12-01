@@ -24,6 +24,7 @@ from .value_range import ValueRange
 from .elem_paths import ElemPath
 from .landings import PublishedLandings, publish as publish_landings
 from .def_reach import Reach, def_reach, reach_at
+from .mutation_propagation import structural_protocol_slot
 from ..facts import FACT_CHECKS, Seal, check_trait_query, close_trait_window, open_trait_window
 
 if TYPE_CHECKING:
@@ -43,7 +44,7 @@ if TYPE_CHECKING:
 
 from ..typesys import (
     unwrap_send_sync,
-    body_open_type_params, is_value_type_bound, LiteralValue, contains_type_kind_param,
+    CallArgWrites, body_open_type_params, is_value_type_bound, LiteralValue, contains_type_kind_param,
     nests_pending_view, generic_opt_trait_type, open_type_param, NoneType, CallableType,
     global_tuple_binding_type, disambiguated_pair,
     TpyType, TypeRegistry, ContainerLiteralInfo, ListLiteralInfo, ViewTypeFamily, ViewVarInfo, TypeParamKind, IntLiteralType,
@@ -1692,7 +1693,9 @@ class NestedMutationMark(NamedTuple):
     the write happens only if that callee writes through its slot `slot`
     (-1: its receiver): it replays as a call edge on the enclosing
     function, element-stepped with `via_element`, and `lent` when the
-    argument is a handle over the name (`MutationCallEdge.lent`)."""
+    argument is a handle over the name (`MutationCallEdge.lent`), carrying
+    the call's record of what it writes through each slot (`writes`,
+    `CallArgWrites`)."""
     key: StorageKey
     through_field: bool
     structural: bool
@@ -1702,6 +1705,11 @@ class NestedMutationMark(NamedTuple):
     slot: int = -1
     lent: bool = False
     protocol_only: bool = False
+    writes: 'CallArgWrites | None' = None
+    # The call's argument is the captured name itself, so it forwards the
+    # enclosing function's protocol parameter where that name is one
+    # (`MutationCallEdge.forward_slots`).
+    whole: bool = False
 
 
 class LoopSources(NamedTuple):
@@ -3056,6 +3064,11 @@ class SemanticContext:
 
     # --- Type cache ---
     expr_types: IdentityMap = field(default_factory=IdentityMap)
+    # Per committed call site (a call, or an operator or subscript answering
+    # as one), what it writes through each callee slot (`CallArgWrites`),
+    # decided once where it is committed (`CallAnalyzer.call_writes`).
+    call_arg_writes: 'IdentityMap[object, CallArgWrites]' = field(
+        default_factory=IdentityMap)
     # Per expression, its one analysis (`AnalysisRecord`): a node met again
     # is not analyzed again -- it hands back what it returned, or, when its
     # analysis depends on the slot it meets, runs only that slot step
@@ -5552,21 +5565,29 @@ class SemanticContext:
             bool(bindings) and bindings_lent)
 
     def defer_nested_writes(self, callee: FunctionInfo, slot: int,
-                            names: 'Iterable[tuple[str, bool, bool]]', *,
-                            lent: bool = False) -> None:
+                            names: 'Iterable[tuple[str, bool, bool]]',
+                            writes: 'CallArgWrites | None', *,
+                            lent: bool = False,
+                            arg: 'TpyExpr | None' = None) -> None:
         """Inside a nested def: the enclosing function's storage `names`
         (`write_reach`'s captures, each with whether it was reached through
         an element step and only across a handle; `lent`: the argument is a
         handle over all of them) is written if `callee` writes through its
-        slot `slot` -- replayed onto the enclosing function as a call edge
-        (`_analyze_nested_def`). `write_reach` captures `self` only as the
-        receiver."""
+        slot `slot` as the call's record `writes` answers -- replayed onto
+        the enclosing function as a call edge (`_analyze_nested_def`).
+        `write_reach` captures `self` only as the receiver. `arg`: the
+        argument the call passes at the slot."""
+        named = peel_coerce(arg) if arg is not None else None
         for name, elem, crossed in names:
             self.func.nested_mutation_marks.append(NestedMutationMark(
                 StorageKey.of_name(name), through_field=False,
                 structural=False, via_element=elem,
                 receiver=name == "self",
-                callee=callee.root, slot=slot, lent=lent or crossed))
+                callee=callee.root, slot=slot, lent=lent or crossed,
+                writes=writes,
+                whole=(not (elem or lent or crossed)
+                       and isinstance(named, TpyName)
+                       and named.name == name)))
 
     def name_read(self, name: str) -> 'NameRead':
         """What a read of `name` here resolves to, in the order
@@ -6328,8 +6349,8 @@ class SemanticContext:
         parameter (however many times) and crosses no member path, loop binding or handle on
         the way. A write through the protocol of such a name is one through
         the parameter's protocol."""
-        proto = protocol_slot(self.declared_type(name))
-        if proto is None or is_dyn_protocol(proto):
+        proto = structural_protocol_slot(self.declared_type(name))
+        if proto is None:
             return None
         nodes = self.storage_climb(StorageKey.of_name(name), members=True)
         if any(n.key.members or n.loop_elem or n.handle for n in nodes):

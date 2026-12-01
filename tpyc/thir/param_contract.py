@@ -15,9 +15,10 @@ the argument or the call's kind:
 - pointer: a by-value `Ptr[T]` apart from a borrow pointer (the Optional /
   union borrow form), and whether the pointer's pointee is const.
 - materializes: who copies an lvalue into an owned parameter -- the
-  caller (a `T&&` parameter) or the callee (a native type's insert stub,
-  whose runtime overload takes `const T&`) -- or, at a structural protocol
-  parameter, that C++ deduces the destination from the argument.
+  caller (a `T&&` parameter, a binding's as a TPy function's) or the
+  callee (a binding's plain value-type payload, which its C++ takes by
+  value) -- or, at a structural protocol parameter, that C++ deduces the
+  destination from the argument.
 - retention: how the callee may keep the argument past the call -- sema's
   retention verdict (`retention_channel`), asked of the call the argument
   is passed through; None when it keeps nothing.
@@ -41,14 +42,16 @@ from enum import Enum, auto
 
 from ..codegen_cpp.param_const import decide_param_const
 from ..typesys import declared_param_consts
-from ..parse.nodes import TpyExpr, TpyTupleLiteral
+from ..parse.nodes import (TpyBytesLiteral, TpyExpr, TpyStmt, TpyStrLiteral,
+                           TpyTupleLiteral)
 from ..sema.call_lends import Retention, retention_channel
+from ..sema.mutation_propagation import call_param_written
 from ..type_def_registry import ParamPassing, has_view_param_form
 from ..typesys import (
     CONST_PARAMS_METHODS, FunctionInfo,
     PtrType, ReadonlyType, ResolvedBinop, ResolvedUnaryop,
     TpyType, TupleType, TypeParamRef, ValueForm, contains_type_param,
-    is_bodyless_binding, is_dyn_protocol,
+    is_binding, is_dyn_protocol,
     is_readonly_ptr, param_takes_ownership, pointer_repr_optional, union_borrow_form,
     signature_only,
     unwrap_own, unwrap_readonly, unwrap_ref_type, unwrap_send_sync,
@@ -77,12 +80,13 @@ class Materializer(Enum):
     # A `T&&` parameter binds no lvalue: the caller copies into a temporary
     # and moves it in.
     CALLER = auto()
-    # A native type's insert stub (`push_back`, `insert`, `__setitem__`):
-    # its runtime overload takes `const T&` and copies itself.
+    # A binding's value-type payload (`Own[int32]`), which its C++ takes by
+    # value and binds itself.
     CALLEE = auto()
-    # A structural protocol parameter: its type is deduced from the
-    # argument (`T_x&&`), so the call site hands a prvalue of the slot's type
-    # wherever the concrete twin's destination holds a value.
+    # C++ takes the argument at its own exact type -- a structural protocol
+    # parameter deduced from it (`T_x&&`), or an overload set C++ re-resolves
+    # on it (the literal pin) -- so the call site hands a prvalue of the
+    # slot's type wherever the concrete twin's destination holds a value.
     DEDUCED = auto()
 
 
@@ -171,7 +175,7 @@ def forced_param_const(fi: FunctionInfo | None, index: int, ptype: TpyType | Non
     if isinstance(unwrap_readonly(unwrap_ref_type(unwrap_send_sync(ptype))), TypeParamRef):
         forced = inplace or fi.initializes_type
     else:
-        forced = inplace and not is_bodyless_binding(fi)
+        forced = inplace and not is_binding(fi)
     if not forced:
         return None
     return decide_param_const(ptype, index=index, pname="", mutated_params=fi.mutated_params,
@@ -236,27 +240,24 @@ def const_pointee(ptype: TpyType | None, const_verdict: bool) -> bool:
 # --- materializes
 
 
-def native_insert_stub(fi: FunctionInfo | None) -> bool:
-    """A body-less method of a native type (list, dict, set, ...): its
-    `Own[T]` parameter is an insert whose runtime overload copies an
-    lvalue itself."""
-    return fi is not None and fi.is_method and fi.name != "__init__" and is_bodyless_binding(fi)
-
-
 def materializes(fi: FunctionInfo | None, ptype: TpyType | None,
                  arg: TpyExpr | None = None,
                  analyzer: ValueCategoryAnalyzer | None = None,
                  written: bool = False) -> Materializer | None:
     """Who copies an lvalue into parameter `ptype` when it takes ownership
-    (`param_takes_ownership`); None when it does not. A body-less binding's
-    expansion binds an lvalue of a plain value type itself (a `str` / `bytes`
-    buffer it may move from is the caller's copy). A TPy body's structural
+    (`param_takes_ownership`); None when it does not. A reference type's
+    `Own[T]` is `T&&` for a binding as for its TPy twin, so the caller
+    copies a live lvalue. A binding's expansion binds an lvalue of a plain
+    value type itself (a `str` / `bytes` buffer it may move from is the
+    caller's copy). A TPy body's structural
     protocol parameter is DEDUCED at an argument `arg` it holds as that
     argument's concrete twin (`protocol_twin_slot`, a builtin value at a
     call only where the callee does not write the parameter: `written`); a
     declared callee's (a runtime binding's) reads its argument within the
-    call."""
-    if (not declared_only(fi)
+    call -- but for a `str` / `bytes` literal (`deduced_literal`), which a
+    binding's is handed as its twin hands it."""
+    if ((not declared_only(fi)
+         or (is_binding(fi) and deduced_literal(arg)))
             # Whether there is a twin does not depend on the declared type a
             # name's twin is asked at.
             and protocol_twin_slot(ptype, arg, analyzer, None,
@@ -266,13 +267,20 @@ def materializes(fi: FunctionInfo | None, ptype: TpyType | None,
         return Materializer.DEDUCED
     if not isinstance(ptype, TpyType) or not param_takes_ownership(ptype):
         return None
-    if native_insert_stub(fi):
-        return Materializer.CALLEE
     payload = _bare(unwrap_own(_bare(ptype)))
-    if (fi is not None and is_bodyless_binding(fi) and payload.is_value_type()
+    if (fi is not None and is_binding(fi) and payload.is_value_type()
             and not has_view_param_form(payload)):
         return Materializer.CALLEE
     return Materializer.CALLER
+
+
+def deduced_literal(arg: TpyExpr | None) -> bool:
+    """A `str` / `bytes` literal: the one source a binding's structural
+    protocol parameter takes as its TPy twin does (its view over the
+    literal's static storage), since it has no storage a copy could
+    duplicate or a move could take."""
+    return isinstance(peel_coerce(arg) if arg is not None else None,
+                      (TpyStrLiteral, TpyBytesLiteral))
 
 
 # --- retention
@@ -478,7 +486,7 @@ def instantiation_storage(fi: FunctionInfo | None, index: int) -> bool:
     instantiation's storage. An inline template specialized for the call
     (a builtin stub with no declaration of its own, its protocol
     parameters already substituted) declares none it could convert to."""
-    if fi is None or not (is_bodyless_binding(fi) or fi.cpp_template is not None):
+    if fi is None or not is_binding(fi):
         return False
     root = fi.root
     if fi.cpp_template is not None:
@@ -495,7 +503,7 @@ def instantiation_storage(fi: FunctionInfo | None, index: int) -> bool:
 def declared_only(fi: FunctionInfo | None) -> bool:
     """The callee's signature is its declaration's: a binding, or a body
     sema did not analyze (no mutation verdicts)."""
-    return fi is not None and (is_bodyless_binding(fi) or fi.mutated_params is None)
+    return fi is not None and (is_binding(fi) or fi.mutated_params is None)
 
 
 # --- the contract
@@ -507,7 +515,8 @@ def param_contract(fi: FunctionInfo | None, index: int, ptype: TpyType | None, *
                    call: TpyExpr | None = None,
                    analyzer: ValueCategoryAnalyzer | None = None,
                    arg: TpyExpr | None = None,
-                   recv: TpyExpr | None = None) -> ParamContract:
+                   recv: TpyExpr | None = None,
+                   record_site: TpyExpr | TpyStmt | None = None) -> ParamContract:
     """Every fact for parameter `index` (of declared type `ptype`) of the
     resolved callee `fi`, whose published signature is `signature` when it
     has one, or whose body publishes `published` for it. Where nothing is
@@ -518,9 +527,20 @@ def param_contract(fi: FunctionInfo | None, index: int, ptype: TpyType | None, *
     whatever the verdict says: the signature is what the callee renders.
     The retention is asked of the call context: `call` (or the receiver
     `recv` where no call node states it), argument `arg`, typed by
-    `analyzer` (`retention`)."""
+    `analyzer` (`retention`). `record_site` is the node a call asked
+    without `call` (a method's) keeps its write record at."""
+    # The call's write record answers only where it grants a binding's
+    # structural slot the view form of a `str` / `bytes` literal (its
+    # argument's own members); every other contract, free or method, is
+    # the signature's.
+    site = ((call if call is not None else record_site)
+            if fi is not None and is_binding(fi) and deduced_literal(arg)
+            else None)
+    writes = (call_param_written(analyzer.call_arg_writes, site, fi, index)
+              if site is not None and analyzer is not None
+              else param_written(fi, index))
     verdict = param_const(fi, index) or bool(forced_param_const(fi, index, ptype)) or bool(
-        fi is not None and is_bodyless_binding(fi) and 0 <= index < len(fi.params)
+        fi is not None and is_binding(fi) and 0 <= index < len(fi.params)
         and stub_param_consts(fi)[index])
     passing = published if published is not None else published_passing(signature, index)
     if passing is None and isinstance(ptype, TpyType):
@@ -531,7 +551,6 @@ def param_contract(fi: FunctionInfo | None, index: int, ptype: TpyType | None, *
         # only where `readonly` says so): the const verdict never reaches
         # its signature.
         verdict = False
-    writes = param_written(fi, index)
     return ParamContract(
         passing=passing,
         const=const_ref_slot(ptype, verdict) or passing is ParamPassing.CONST_REF,

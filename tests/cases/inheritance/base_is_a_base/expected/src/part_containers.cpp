@@ -96,7 +96,7 @@ void alias() {
     ::tpyapp::fixtures::SSub ss = ::tpyapp::fixtures::SSub();
     ::tpy::ordered_set<int32_t>& s = ss;
     s.insert(6);
-    std::cout << "alias" << " " << ::tpy::__getitem__(d, "x") << " " << ::tpy::__getitem__(xs, 0) << " " << ::tpy::print_bool((ss.contains(6))) << "\n" << ::tpy::check_signals;
+    std::cout << "alias" << " " << ::tpy::__getitem__(d, std::string_view("x")) << " " << ::tpy::__getitem__(xs, 0) << " " << ::tpy::print_bool((ss.contains(6))) << "\n" << ::tpy::check_signals;
 }
 
 // # super().__init__() to a builtin base, and an inherited constructor

@@ -216,20 +216,28 @@ and two constrained templates over unrelated protocols are unordered).
   call's is (see "A literal's home"); one the ranking bound nothing for
   -- an argument that is itself an unbounded type parameter -- is checked
   against its own bounds.
-- A literal argument is pinned to the parameter sema picked: a call to a
-  TPy overload set (not generic, not `@native` / `@cpp_template`) renders a
+- A literal argument is pinned to the parameter sema picked: a call to an
+  overload set C++ resolves again -- every non-generic, non-template
+  binding set (`@native` free functions, members and constructors) and a
+  TPy dunder set, whose variants share one C++ name; not a generic set, not
+  a `@cpp_template`, whose text TPy picks per variant -- renders a
   str or numeric literal as a value of that parameter's own type, so the
   shared name binds the picked variant even where C++ alone would not (a
   bare `"x"` or `7` converts to a `bool` variant by a standard conversion,
   a bare `3` to every arithmetic variant alike). The pin recognizes a
   numeric literal by sema's type (an int or float literal type), so it
-  covers more than a literal token. A str literal takes the view form
-  (`std::string_view("x")`). A constant over literals (`3`, `1 + 2`, `+3`,
+  covers more than a literal token. The pinned argument is the literal at
+  its parameter, as an int literal at its slot is, and each other step of
+  the pin is a declared conversion node, so no node names the pin. A str
+  literal at a view parameter is its own view over its static storage
+  (`std::string_view("x")`, the self-typed render the literal arm builds);
+  at a parameter owning its buffer (`Own[str]`), the owned string
+  `view_to_owned` builds at that parameter (`std::string("x")`). A constant over literals (`3`, `1 + 2`, `+3`,
   `- -3`) renders by its value: an int at an int parameter its typed render
   (`static_cast<int16_t>(3)`, `::tpy::BigInt(7)`), any other the cast its
   coercion row spells (`static_cast<double>(3)`), a float at `float32` a
-  cast from its double value (`static_cast<float>(0.1)`, never the `f`
-  suffix, which rounds the decimal text to float once). Any other
+  cast from its double value (`static_cast<float>(0.1)`, as every float
+  literal at a `float32` slot renders, `render_float_literal_value`). Any other
   literal-typed argument -- a walrus, a conditional with equal branches --
   is evaluated once and converted from its own C++ type to the parameter's
   through the coercion table (`::tpy::BigInt((w = 3))`,
@@ -237,10 +245,16 @@ and two constrained templates over unrelated protocols are unordered).
   parameter always takes the cast, even from the same type, because a
   conditional's literal arms render at C++'s own literal types
   (`-2147483648` is a `long`), and only a BigInt value at an `int`
-  parameter stays bare; a narrower fixed width and `float` -> `float32`,
-  which have no row, take a plain cast. An Optional parameter wraps the result in the
-  optional type itself (`std::optional<double>(0.1)`, since a payload value
-  would lose to a plain variant's standard conversion). A value-union
+  parameter stays bare; a narrower fixed width and `float` -> `float32`
+  take a plain cast, the declared `proven_value_cast`, built only where
+  sema's literal type proves the value fits (the licence
+  `int_literal_value_to_fixed_int` rests on): the narrowing row
+  (`fixed_int_narrowing`) checks at its use site and has no context-free
+  wrap, `float` -> `float32` has no row, and the literal's proof allows the
+  unchecked cast. An Optional parameter
+  engages the optional type itself around the value
+  (`std::optional<double>(0.1)`, the declared `optional_engage`, since a
+  payload value would lose to a plain variant's standard conversion). A value-union
   parameter does the same at the member sema landed the argument in
   (the record at the argument's boundary, `sema/landings.py`, read by the
   lowering's `Slot.union_member`): `v.b(1)` at `b(x: int64 | str)` beside
@@ -262,8 +276,12 @@ and two constrained templates over unrelated protocols are unordered).
   pin is one step of the argument sink (`_lower_call_arg`), so every
   argument position takes it: a free or method call, a constructor, each
   `*args` element, an awaited coroutine call's frame. A parameter
-  DEFAULT takes the member sema recorded for it in its own width. `@native` / `@cpp_template` stubs (builtin `float`,
-  `float32`, ...) take no pin. At an operator the literal operand at the
+  DEFAULT takes the member sema recorded for it in its own width. A
+  binding set takes the pin as a TPy set does (`d.get("k", 0)` renders
+  `::tpy::dict_get_default(d, std::string_view("k"), 0)`, `float32("2.5")`
+  and `d.pop("k")` likewise). A generic binding set takes no pin today
+  (BUGS.md#generic-binding-set-no-literal-pin), nor a `String` slot
+  (BUGS.md#string-slot-literal-pin-missing). At an operator the literal operand at the
   dunder's parameter is pinned wherever sema resolves the dunder: `v * 3` at
   `__mul__(float)` / `__mul__(int)` renders `((v).__mul____int(::tpy::BigInt(3)))`,
   the reflected arithmetic `3 * v`, the in-place
@@ -276,7 +294,8 @@ and two constrained templates over unrelated protocols are unordered).
   as written and takes the pin where the pinned link compares it
   (`v > (t := 3) > 1` renders `({ auto&& _cmp1 = (t = 3);
   ((v).__gt____int(::tpy::BigInt(_cmp1))) && (_cmp1 > 1); })`), so the next link
-  compares the value sema typed. A str literal at an Optional str
+  compares the value sema typed; a bound str literal is viewed where a
+  pinned link compares it (`std::string_view(_cmp1)`). A str literal at an Optional str
   parameter takes the optional type (`std::optional<std::string_view>("x")`).
   An operand that needs a conversion and is not a literal is converted by
   sema itself at a record's dunder ("Operators" below), so the operator's

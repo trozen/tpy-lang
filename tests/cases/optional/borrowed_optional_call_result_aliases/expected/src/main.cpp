@@ -60,7 +60,7 @@ int32_t olen(const H& h) {
 //     print("dict_get", len(d["a"].xs))
 void s_dict_get() {
     ::tpy::ordered_map<std::string, R> d = ::tpy::ordered_map<std::string, R>({{"a", R()}});
-    R* q = ::tpy::dict_get(d, "a");
+    R* q = ::tpy::dict_get(d, std::string_view("a"));
     if ((q != nullptr)) {
         R& r = (*q);
         r.xs.push_back(4);
@@ -325,7 +325,8 @@ void s_ternary_sink(std::vector<R>& xs, bool c) {
     std::vector<R> ys = std::vector<R>{};
     R* y = ((c) ? (::tpyapp::main::first<R>(xs)) : (nullptr));
     if ((y != nullptr)) {
-        ys.push_back((*y));
+        R __tmp_1 = (*y);
+        ys.push_back(std::move(__tmp_1));
     }
     std::cout << "ternary_sink" << " " << ::tpy::__len__(ys) << " " << ::tpy::__len__(::tpy::__getitem__(xs, 0).xs) << "\n" << ::tpy::check_signals;
 }
@@ -341,7 +342,8 @@ void s_append(H& h) {
     std::vector<R> ys = std::vector<R>{};
     R* q = h.geto();
     if ((q != nullptr)) {
-        ys.push_back((*q));
+        R __tmp_1 = (*q);
+        ys.push_back(std::move(__tmp_1));
     }
     std::cout << "append" << " " << ::tpy::__len__(ys) << " " << ::tpyapp::main::olen(h) << "\n" << ::tpy::check_signals;
 }

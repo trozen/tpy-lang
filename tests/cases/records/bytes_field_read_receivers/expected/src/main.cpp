@@ -49,8 +49,10 @@ void sec_free() {
     std::cout << "free" << " " << ::tpy::BytesPrinter(tg) << " " << ::tpy::BytesPrinter(el) << " " << ::tpy::BytesPrinter(dv) << " " << ::tpy::BytesPrinter(hp) << " " << nm << "\n" << ::tpy::check_signals;
     std::cout << "free sinks" << " " << ::tpy::print_bool((o.inner.tag == ::tpy::bytes_literal("t1", 2))) << " " << ::tpyapp::main::take(::tpy::__getitem__(rows, 0).tag) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::Bytes> acc = std::vector<::tpy::Bytes>{};
-    acc.push_back(o.inner.tag);
-    ::tpy::list_insert(acc, 0, ::tpy::__getitem__(rows, 0).tag);
+    ::tpy::Bytes __tmp_1 = o.inner.tag;
+    acc.push_back(std::move(__tmp_1));
+    ::tpy::Bytes __tmp_2 = ::tpy::__getitem__(rows, 0).tag;
+    ::tpy::list_insert(acc, 0, std::move(__tmp_2));
     o.inner.tag = ::tpy::bytes_literal_owned("Z1", 2);
     std::cout << "free copy" << " " << ::tpy::BytesPrinter(o.inner.tag) << " " << ::tpy::BytesPrinter(tg) << " " << ::tpy::BytesPrinter(::tpy::__getitem__(acc, 0)) << " " << ::tpy::BytesPrinter(::tpy::__getitem__(acc, 1)) << "\n" << ::tpy::check_signals;
 }

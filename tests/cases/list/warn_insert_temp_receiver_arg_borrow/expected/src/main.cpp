@@ -13,7 +13,8 @@ namespace tpyapp::main {
 void main() {
     std::vector<Row> rows = {Row(1)};
     std::vector<Row> xs = std::vector<Row>{};
-    xs.push_back(Picker().pick(rows));
+    Row __tmp_1 = Picker().pick(rows);
+    xs.push_back(std::move(__tmp_1));
     std::cout << ::tpy::__getitem__(xs, 0).v << "\n" << ::tpy::check_signals;
 }
 

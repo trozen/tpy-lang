@@ -1,0 +1,19 @@
+main::__tpy_init: uncovered (module initialization)
+main::protocol@67:0: uncovered (missing or inconsistent optional read), summary: opaque (missing or inconsistent optional read)
+main::readonly_protocol@75:0: uncovered (missing or inconsistent optional read), summary: opaque (missing or inconsistent optional read)
+main::concrete@82:0: uncovered (missing or inconsistent optional read), summary: opaque (missing or inconsistent optional read)
+main::undecorated@89:0: uncovered (missing or inconsistent optional read), summary: opaque (missing or inconsistent optional read)
+main::element_eq@96:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::everyday@105:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::main@122:0: uncovered (optional destination mismatch), summary: opaque (optional destination mismatch)
+main::Needle.clear@21:4: uncovered (optional destination mismatch), summary: opaque (optional destination mismatch)
+main::Needle.__eq__@26:4: uncovered (optional destination mismatch)
+main::ProtoBag.__contains__@37:4: uncovered (unsupported parameter type)
+main::RoProtoBag.__contains__@46:4: uncovered (unsupported parameter type)
+main::NeedleBag.__contains__@55:4: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::PlainBag.__contains__@63:4: uncovered (unsupported parameter type)
+main::Needle.__init__@17:4: covered (storage: no_proof_required), summary: known
+main::ProtoBag.__init__@33:4: covered (storage: no_proof_required), summary: known
+main::RoProtoBag.__init__@42:4: covered (storage: no_proof_required), summary: known
+main::NeedleBag.__init__@51:4: covered (storage: no_proof_required), summary: known
+main::PlainBag.__init__@60:4: covered (storage: no_proof_required), summary: known

@@ -281,7 +281,7 @@ void main() {
     }
     default: break;
     }
-    auto __ctx_1 = ::tpy::builtin_open_mode("callbacks.txt", "w");
+    auto __ctx_1 = ::tpy::builtin_open_mode(std::string_view("callbacks.txt"), std::string_view("w"));
     auto& stream = __ctx_1.__enter__();
     try {
         stream.write("ok");

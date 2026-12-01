@@ -14,7 +14,8 @@ from ..typesys import (
     call_result_form,
     attach_type_param_bounds,
     same_class,
-    canonical_readonly, settled_substitution, inner_type_param_refs,
+    canonical_readonly, settled_substitution, substitute_self, substitute_types_unsettled,
+    inner_type_param_refs,
     named_class_types,
     TpyType, TypeParamRef, NominalType, RecursiveAliasInstanceType, PtrType, is_readonly_ptr, OwnType, ReadonlyType, AutoReadonlyType, AutoOwnType, InteriorMutableType,
     bound_as_spelled, make_array, make_list, PendingListType, PendingViewType, GenExprType, SelfType, OptionalType, UnionType,
@@ -111,7 +112,7 @@ def frame_yield_may_borrow(typ: TpyType) -> bool:
 def partial_substitute(typ: TpyType, subst: dict[str, TpyType]) -> TpyType:
     """Substitute known type params, preserve unknown TypeParamRefs as-is;
     the result is settled (`settled_substitution`)."""
-    return settled_substitution(typ, _substitute_types(typ, subst))
+    return settled_substitution(typ, substitute_types_unsettled(typ, subst))
 
 
 def _fills_none_arm(ptype: TpyType, arg_type: TpyType) -> bool:
@@ -120,21 +121,6 @@ def _fills_none_arm(ptype: TpyType, arg_type: TpyType) -> bool:
     (`TypeOperations._bind_none_arms`)."""
     return (isinstance(arg_type, NoneType)
             and isinstance(unwrap_ref_type(ptype), OptionalType))
-
-
-def _substitute_types(
-    typ: TpyType, subst: dict[str, TpyType],
-    rebuild: Callable[[TpyType, Callable[[TpyType], TpyType]], TpyType]
-        = substitute_inner_types,
-) -> TpyType:
-    # Keeps every inner readonly: a handle's referent (`Ptr[readonly[T]]`)
-    # is const storage whatever `T` is; only the caller's settled result
-    # drops a value-level one.
-    if isinstance(typ, SelfType) and "Self" in subst:
-        return subst["Self"]
-    if isinstance(typ, TypeParamRef):
-        return typ.substituted(subst[typ.name]) if typ.name in subst else typ
-    return rebuild(typ, lambda t: _substitute_types(t, subst, rebuild))
 
 
 # A merge of two exact constraints that disagree (`P` and `Own[P]`).
@@ -1346,6 +1332,13 @@ class TypeOperations:
             t = unowned(t)
         return canonical_readonly(t)
 
+    def field_type_of(self, field_type: TpyType, owner: NominalType,
+                      info: 'RecordInfo | ProtocolInfo') -> TpyType:
+        """A field `info` declares, read at `owner`, the type that
+        declares it as some asker restates it (`field_type_at` at the
+        owner's arguments, INT-kind ones included)."""
+        return self.field_type_at(field_type, self.record_subst(owner, info))
+
     def substitute_type_params(self, typ: TpyType, subst: dict[str, TpyType | int]) -> TpyType:
         """Substitute type parameters with concrete types.
 
@@ -1475,7 +1468,7 @@ class TypeOperations:
         Uses map_inner_types for generic traversal of wrapper types. The
         result is settled (`settled_substitution`).
         """
-        return settled_substitution(typ, _substitute_types(typ, subst))
+        return settled_substitution(typ, substitute_types_unsettled(typ, subst))
 
     def substitute_self(self, typ: TpyType, actual: TpyType) -> TpyType:
         """Recursively substitute SelfType with actual type throughout a type structure.
@@ -1483,10 +1476,7 @@ class TypeOperations:
         Handles nested types like Own[Self], Ptr[Self], list[Self], etc.
         Uses map_inner_types for generic traversal of wrapper types.
         """
-        # Structural: `Self` is substituted while the class is registered,
-        # before its records are solved, so a marker over it asks no trait.
-        return settled_substitution(
-            typ, _substitute_types(typ, {"Self": actual}, TpyType.map_inner_types))
+        return substitute_self(typ, actual)
 
     def is_forwarded_type_param(self, typ: TpyType, type_params: list[str]) -> bool:
         """Check if a type references one of the given type parameters.
@@ -3080,9 +3070,7 @@ class TypeOperations:
                          if tp not in shadowed],
             type_param_bounds={k: v for k, v in substituted_bounds.items()
                                if k not in shadowed},
-            linkage=method.linkage,
-            native_name=method.native_name,
-            native_function=method.native_function,
+            cpp_template=method.cpp_template,
             native_mutates=method.native_mutates,
             native_element_effect=method.native_element_effect,
             # The C++ return type is the binding's, not T's: without it a
@@ -3090,7 +3078,6 @@ class TypeOperations:
             # its call needs.
             native_cpp_return_type=method.native_cpp_return_type,
             element_access=method.element_access,
-            cpp_template=method.cpp_template,
             value_ptr_coercion=method.value_ptr_coercion,
             error_return_type=method.error_return_type,
             qualified_name=method.qualified_name,

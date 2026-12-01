@@ -144,7 +144,7 @@ from ..type_def_registry import (
     is_str_type, is_str_view_type, enum_info_of,
     protocol_info_of,
 )
-from ..typesys import (RefType, ProtocolInfo, ReadonlyCause, protocol_param_alternatives,
+from ..typesys import (RefType, ProtocolInfo, is_binding, ReadonlyCause, protocol_param_alternatives,
                       C3LinearizationError)
 from .macros import promote_macro_types
 from .builder_trace import BuilderTraceExpander
@@ -3440,9 +3440,9 @@ class SemanticAnalyzer:
             # Finalize nested def escape analysis (same as _analyze_function)
             self._finalize_nested_def_escapes()
 
-            # Warn if __next__ has no raise StopIteration (likely infinite loop)
-            # Skip for native methods (cpp_template set) -- StopIteration handled in C++
-            if (method.name == "__next__" and not method.cpp_template
+            # Warn if __next__ has no raise StopIteration (likely infinite loop);
+            # a binding's C++ handles StopIteration.
+            if (method.name == "__next__" and not is_binding(method)
                     and not _body_has_raise(method.body, "builtins.StopIteration")):
                 self.ctx.warning(
                     "__next__() has no 'raise StopIteration' -- "
@@ -3930,6 +3930,11 @@ class SemanticAnalyzer:
     def head_kept_args(self) -> 'IdentitySet':
         """The fresh arguments compound heads keep (`SemanticContext`)."""
         return self.ctx.head_kept_args
+
+    @property
+    def call_arg_writes(self) -> 'IdentityMap':
+        """Each committed call's write record (`SemanticContext`)."""
+        return self.ctx.call_arg_writes
 
     @property
     def head_kept_borrows(self) -> 'IdentitySet':

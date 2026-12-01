@@ -1,0 +1,1 @@
+Binds hand-written C++ that clears or sizes its argument (@native clear_native, size_of, @cpp_template clear_any): CPython has no implementation of them.

@@ -72,7 +72,8 @@ inline Point Wrapper::build_copy(int32_t n) const {
 //     # Element slot, same forward-declared callee.
 //     xs.append(Point(n).updated())  # tpyc: warning(/copies Point into owned storage/)
 inline void Wrapper::collect(int32_t n, std::vector<Point>& xs) const {
-    xs.push_back(Point(n).updated());
+    Point __tmp_1 = Point(n).updated();
+    xs.push_back(std::move(__tmp_1));
 }
 
 // def __init__(self, x: int32) -> None:

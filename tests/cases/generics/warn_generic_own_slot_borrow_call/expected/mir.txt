@@ -1,6 +1,6 @@
 main::__tpy_init: uncovered (module initialization)
 main::collect_generic@37:0: uncovered (generic body)
-main::collect_twin@42:0: uncovered (owned result from a borrowed call), summary: opaque (owned result from a borrowed call)
+main::collect_twin@42:0: uncovered (constructor argument type), summary: opaque (constructor argument type)
 main::dup_return@60:0: uncovered (generic body)
 main::dup_return_twin@65:0: covered (storage: no_proof_required), summary: known
 main::sec_own_param@91:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)

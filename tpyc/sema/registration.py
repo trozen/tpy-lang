@@ -62,7 +62,7 @@ from ..typesys import (ElementEffect, readonly_reason, param_readonly_as_declare
     contains_type_kind_param,
     unwrap_readonly,
     unwrap_ref_type,
-    is_bodyless_binding, emits_cpp_defaults, is_owned_leaf,
+    CallSpellingKind, call_spelling, has_body, is_binding, emits_cpp_defaults, is_owned_leaf,
     access_free, declared_result_readonly, strip_auto_readonly,
     twin_takes_variant_args, without_readonly,
 )
@@ -268,8 +268,7 @@ def _emits_own_variant(variant: TpyFunction) -> bool:
     of its own (a bodied `@dispatch` variant), so it can take its own name.
     A `@native` / `@cpp_template` member keeps its runtime symbol: C++
     chooses among the hand-written runtime overloads."""
-    return (_LINKAGE_MAP[variant.linkage.name] is FunctionLinkage.DEFAULT
-            and variant.cpp_template is None
+    return (not is_binding(variant) and not variant.is_export
             and variant.builtin_function_key is None)
 
 
@@ -2277,8 +2276,7 @@ class TypeRegistrar:
             method_has_type_params = bool(method.type_params)
             allow_tpref = is_generic or method_has_type_params
             if (method.name in OPERATOR_DUNDERS
-                    and not (method.cpp_template or method.native_name
-                             or method.native_function)
+                    and not is_binding(method)
                     and any(tp not in (record.type_params or ())
                             for tp in method.type_params)):
                 raise SemanticError(
@@ -2354,11 +2352,11 @@ class TypeRegistrar:
                 method_return = self.type_ops.check_spelled_type(
                     method_return, method.loc or record.loc, scope)
             # Protocol types cannot be used as method return types.
-            # Exceptions: @dynamic protocols, and @native/@cpp_template stub methods
-            # (C++ handles the actual return type).
+            # Exceptions: @dynamic protocols, and bindings (C++ handles the
+            # actual return type).
             if is_protocol_type(method_return):
                 pi = protocol_info_of(method_return)
-                is_native_stub = method.is_stub and (method.native_name or method.cpp_template)
+                is_native_stub = is_binding(method)
                 # __iter__ returns Iterator[T] which is a protocol -- allow it since
                 # C++ codegen uses auto return type (deduced from body).
                 is_iter_method = method.name == "__iter__" and isinstance(method_return, NominalType) and method_return.qualified_name() in (qnames.ITERATOR, qnames.ITERABLE)
@@ -2533,6 +2531,15 @@ class TypeRegistrar:
                     NONE if isinstance(method_return, VoidType) else method_return)
             else:
                 fi_method_return = method_return
+            if (method.name in DUNDER_CPP_TEMPLATES and method.native_name
+                    and not method.native_function):
+                # The operator reaches the method, so a rename would be
+                # silently ignored.
+                raise SemanticError(
+                    f"@native(\"{method.native_name}\") cannot rename operator "
+                    f"method '{method.name}': the operator calls it; bind it "
+                    f"undecorated or with a bare @native",
+                    method.loc or record.loc)
             shared_spelling = (DUNDER_CPP_TEMPLATES.get(method.name)
                                if not (method.cpp_template or method.native_function)
                                else None)
@@ -2561,9 +2568,10 @@ class TypeRegistrar:
                 is_property_getter=method.is_property_getter,
                 is_property_setter=method.is_property_setter,
                 property_name=method.property_name,
-                linkage=method.linkage,
-                native_name=method.native_name,
-                native_function=method.native_function,
+                _linkage=method.linkage,
+                decorated_linkage=method.decorated_linkage,
+                _native_name=method.native_name,
+                _native_function=method.native_function,
                 native_mutates=native_mutates,
                 native_element_effect=element_effect,
                 element_access=method.element_access,
@@ -4852,7 +4860,7 @@ class TypeRegistrar:
                     f"has no effect unless the map also declares a "
                     f"\"borrow\" or \"element\"", func.loc)
         if declares_borrow:
-            if not is_bodyless_binding(func):
+            if has_body(func):
                 raise SemanticError(
                     f"result= declares what the result borrows for a "
                     f"function without a body; {where} has one, and what it "
@@ -5248,7 +5256,7 @@ class TypeRegistrar:
             self._set_generator_yield_type(func, resolved_return)
         elif is_protocol_type(resolved_return):
             pi = protocol_info_of(resolved_return)
-            is_native_stub = func.is_stub and (func.native_name or func.cpp_template)
+            is_native_stub = is_binding(func)
             if not (pi and pi.is_dynamic) and not is_native_stub:
                 raise SemanticError(
                     f"Protocol type '{resolved_return.name}' cannot be used as a return type. "
@@ -5365,8 +5373,9 @@ class TypeRegistrar:
             is_generator=func.is_generator,
             send_override=func.send_override,
             sync_override=func.sync_override,
-            linkage=fi_linkage,
-            native_name=func.native_name,
+            _linkage=fi_linkage,
+            decorated_linkage=func.decorated_linkage,
+            _native_name=func.native_name,
             native_cpp_return_type=func.native_cpp_return_type,
             cpp_template=func.cpp_template,
             value_ptr_coercion=func.value_ptr_coercion,
@@ -5402,8 +5411,9 @@ class TypeRegistrar:
             func, declaration=func if unique_declaration else None)
         fi_linkage = info.linkage
 
-        # Check for duplicate extern symbol names
-        if fi_linkage != FunctionLinkage.DEFAULT:
+        # Check for duplicate extern symbol names (a template names none)
+        if ((is_binding(func) or func.is_export)
+                and call_spelling(func).kind is not CallSpellingKind.TEMPLATE):
             symbol = func.native_name or func.name
             if symbol in self.ctx.extern_symbols:
                 prev = self.ctx.extern_symbols[symbol]
@@ -5598,7 +5608,7 @@ class TypeRegistrar:
         first = next((m for m in inits if m.is_overload_stub), None)
         if first is None:
             return
-        if all(is_bodyless_binding(m) for m in inits
+        if all(not has_body(m) for m in inits
                if not m.is_typing_overload_stub):
             return
         name = f"'{record.display_name}.__init__'"
@@ -5919,7 +5929,7 @@ class TypeRegistrar:
             # A method's variants all keep a plain-name member, so two
             # whose C++ parameters coincide (`str` / `StrView`, both
             # `std::string_view`) clash there as identical types would.
-            cpp_form = is_method and not is_bodyless_binding(info)
+            cpp_form = is_method and not is_binding(info)
             key_parts: list = [
                 (_cpp_param_key(p.type) if cpp_form else p.type,
                  p.keyword_only)
@@ -5929,7 +5939,7 @@ class TypeRegistrar:
             if is_method:
                 key_parts.append(info.declared_readonly)
                 key_parts.append(info.is_consuming)
-            if is_bodyless_binding(info):
+            if is_binding(info):
                 # No C++ declaration is emitted for a binding, so two that
                 # differ only in a type parameter's bound (`T: ComparableValue`
                 # vs `T: ComparableRef`) cannot clash; the bound picks one.

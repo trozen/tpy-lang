@@ -27,7 +27,8 @@ std::expected<Dog, Fault> checked(std::string_view tag) {
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        calls->push_back(tag);
+        std::string __tmp_1{tag};
+        calls->push_back(std::move(__tmp_1));
         __state = S_DONE;
         Dog __tpy_async_ret = Dog(tag);
         return ::tpystd::tpy::Poll<Dog>::ready(std::move(__tpy_async_ret));

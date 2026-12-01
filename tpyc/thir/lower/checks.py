@@ -85,7 +85,6 @@ from ...typesys import (
     substitute_type_params_simple,
     CppDefaultInit, cpp_default_init,
     is_dyn_protocol,
-    is_bodyless_binding,
     is_any_bytes_type,
     is_any_int_type,
     is_any_str_type,
@@ -140,6 +139,7 @@ from ...type_def_registry import (
 from ...codegen_cpp import emit_prims
 from ...codegen_cpp.types import resolve_pending_container
 from ...typesys import make_list, ptr_text_pointee
+from ...typesys import CallSpellingKind, call_spelling, is_binding
 from ...codegen_cpp.forms import (LocalBinding, is_plain_nonvalue,
                                   reads_storage_form_optional)
 from ...sema.dyn_erasure import (DynSlotEntry, classify_dyn_own_arg,
@@ -322,7 +322,7 @@ from .predicates import (
     _owned_viewfam_elem,
     _peel_coerce,
     _plain_member_call_markers_ok,
-    call_dispatch_type,
+    base_part_receiver_type, call_dispatch_type,
     _plain_method_fi_ok,
     _plain_own_slot,
     _own_proto_container_slot,
@@ -2973,7 +2973,7 @@ def _bytes_aug_concat_ok(stmt: TpyAugAssign, declared: dict[str, TpyType],
     rb = stmt.resolved_binop
     if rb is None or getattr(rb.method, "cpp_template", None):
         return False
-    if not (rb.method.native_function and rb.method.native_name):
+    if call_spelling(rb.method).kind is not CallSpellingKind.FREE:
         return False
     target = stmt.target
     if not (isinstance(target, TpyName) and target.name in declared
@@ -3494,7 +3494,7 @@ def _container_aug_setitem_ok(
         # function for `bytes` (`::tpy::bytes_concat(<read>, v)`); the
         # resolved-binop render spells either.
         if not (getattr(rb.method, "cpp_template", None)
-                or (rb.method.native_function and rb.method.native_name)):
+                or call_spelling(rb.method).kind is CallSpellingKind.FREE):
             return note_detail("setitem.aug_binop")
         vt = analyzer.get_expr_type(stmt.value)
         concat_operand = (_str_concat_operand
@@ -4124,22 +4124,6 @@ def _call_arity_ok(e: 'TpyCall | TpyMethodCall', fi) -> bool:
     return True
 
 
-def _literal_overload_pin_fires(e: 'TpyCall', fi, analyzer) -> bool:
-    """Whether a literal arg to this call takes the overloaded pin
-    (`_literal_pin_slot`): a MULTI-overload, non-generic callee, plus the
-    per-arg firing test. Used to keep the native context-manager face from
-    over-rejecting an overloaded call whose pin never actually fires."""
-    if fi is None:
-        return False
-    params = fi.params
-    return any(i < len(params)
-               and _literal_pin_slot(
-                   a, params[i].type, fi, analyzer,
-                   peek_member(analyzer.ctx.union_landings,
-                             param_boundary(e, i))) is not None
-               for i, a in enumerate(e.args))
-
-
 def _literal_pin_slot(a: TpyExpr, ptype: 'TpyType | None',
                       fi, analyzer, member: 'TpyType | None' = None
                       ) -> 'tuple[TpyType, TpyType] | None':
@@ -4209,11 +4193,9 @@ def _native_ctx_manager_ok(e: TpyExpr, analyzer) -> bool:
     `::tpy::symbol(args)` -- the same render the stored `__ctx_N`
     manager gets. The plain/imported/ctor manager sources ride
     `_record_rvalue_source_shape`; this covers the native residue those two
-    reject. Guards the callee kind, arity, and the literal overloaded pin
-    (open's `Literal` mode arg does not pin: C++ does not re-resolve a native
-    callee). Args are
-    validated by the manager expr's own lowering arm (shallow, like
-    `_record_rvalue_source_shape`)."""
+    reject. Guards the callee kind and arity. Args, a pinned literal
+    included, are validated by the manager expr's own lowering arm
+    (shallow, like `_record_rvalue_source_shape`)."""
     if not isinstance(e, TpyCall):
         return False
     if e.kwargs or e.double_star_unpack is not None:
@@ -4222,16 +4204,14 @@ def _native_ctx_manager_ok(e: TpyExpr, analyzer) -> bool:
     if fi is None or fi.is_constructor or not _call_arity_ok(e, fi):
         return False
     k = _free_callee_kind(e, analyzer)
-    if k is None or k[0] != "native":
-        return False
-    return not _literal_overload_pin_fires(e, fi, analyzer)
+    return k is not None and k[0] == "native"
 
 
 def _native_record_rvalue_call_shape(e: TpyExpr, analyzer) -> bool:
     """A @native free call returning a by-value F1 record (`open(path)` ->
     `::tpy::TextFile f = ::tpy::builtin_open(path);`). The native residue of
     `_record_rvalue_call_shape`, whose `_plain_free_callee_ok` gate rejects
-    native callees. Reuses `_native_ctx_manager_ok`'s callee-kind/arity/pin
+    native callees. Reuses `_native_ctx_manager_ok`'s callee-kind/arity
     shape check and adds the record-rvalue return verdict, so the plain
     value-decl and the STORAGE value position admit the bare call. The record
     lands by value (an rvalue return, no `Own`/borrow lift) -- the plain
@@ -8564,7 +8544,7 @@ def _marker_reject(e: TpyMethodCall, analyzer) -> str:
             return base + ".generic"
         if fi.cpp_template:
             return base + ".template"
-        if fi.native_function or fi.native_name or fi.is_native_import or fi.is_extern_c:
+        if is_binding(fi) or fi.is_extern_c:
             return base + ".native"
         return base + ".plain"
     if e.is_static_call:
@@ -8573,9 +8553,10 @@ def _marker_reject(e: TpyMethodCall, analyzer) -> str:
             return "method.marker.static.unresolved"
         if e.type_args or e.inferred_type_args or fi.type_params:
             return _static_generic_reject(e, fi, analyzer)
-        if fi.cpp_template:
+        spelling = call_spelling(fi)
+        if spelling.kind is CallSpellingKind.TEMPLATE:
             return "method.marker.static.template"
-        if fi.native_function or fi.native_name:
+        if is_binding(fi):
             return "method.marker.static.native"
         return "method.marker.static.plain"
     if e.type_args or e.inferred_type_args:
@@ -8756,12 +8737,11 @@ def _marker_call_kind(e: TpyMethodCall, analyzer, *,
         # generic instance
         # (`Base<T>` inside a generic child) are both safe. The GENERIC
         # method form (`this->Base<T>::template m<U>(args)`) rides its own
-        # kind so lowering composes the targs via lc.render_type. A bodyless
-        # callee runs on the base part instead (`base_part_receiver_type`);
-        # a user operator dunder's shared spelling is no binding, so it
-        # takes the qualified call too.
-        if (is_bodyless_binding(fi)
-                or fi.linkage != FunctionLinkage.DEFAULT
+        # kind so lowering composes the targs via lc.render_type. A binding
+        # spelled as a free function or a template runs on the base part
+        # instead (`base_part_receiver_type`); a member binding is a member
+        # like a TPy body's, so it takes the qualified call too.
+        if (base_part_receiver_type(e) is not None
                 or not isinstance(parent, NominalType)):
             return None
         if fi.type_params or e.inferred_type_args:
@@ -8782,74 +8762,41 @@ def _marker_call_kind(e: TpyMethodCall, analyzer, *,
     if e.is_static_call:
         if e.builtin_module_call is not None:
             return None
-        if e.user_module_call is not None:
-            # The module-qualified static arm (`m.Cls.m(args)`): the GENERIC
-            # form is composed at lowering (`::tpyapp::m::Cls<CA>::template
-            # m<MA>(args)`); a template fi expands through the shared
-            # substitution; the PLAIN form renders the same qualified callee
-            # with no targs (`::tpyapp::m::Cls::m(args)` -- the same tail
-            # with empty targs/template_kw), so it rides the
-            # "qualified" kind. A cpp_template plain fi takes the
-            # native/template arm (different arg render) -- excluded.
-            if not isinstance(e.obj, TpyFieldAccess):
-                return None
-            if getattr(e, "representational_subst_params", None):
-                return None
-            if not e.inferred_type_args:
-                if (fi.cpp_template is not None or fi.native_function
-                        or fi.linkage != FunctionLinkage.DEFAULT):
-                    return None
-                cpp_class = module_static_class_cpp(
-                    analyzer.registry, e.user_module_call, e.obj.field,
-                    owner=e.static_call_owner)
-                return ("qualified",
-                        f"{cpp_class}::{_method_member_cpp(fi, e.method)}")
-            if fi.cpp_template is not None:
-                return _template_kind(fi, e)
-            if (fi.native_function
-                    or fi.linkage != FunctionLinkage.DEFAULT):
-                return None
-            return ("generic_module_static", "")
-        if not isinstance(e.obj, TpyName):
+        # One arm for every static, same-module (`Cls.m(args)`) or
+        # module-qualified (`m.Cls.m(args)`), keyed on its call spelling: a
+        # template binding expands, a free-function binding is its free
+        # function, a member of a native record is `NativeClass::name`
+        # (targ-blind: C++ deduces), a TPy static the qualified callee or,
+        # generic, the composed `Cls<CA>::template m<MA>(args)` spelling.
+        module_q = e.user_module_call is not None
+        if not isinstance(e.obj, TpyFieldAccess if module_q else TpyName):
             return None
-        # A @cpp_template static takes the builtins arm (the
-        # native/template block precedes the `Class::m` arm):
-        # the template expands over
-        # inline-template args; a GENERIC static template
-        # (`Poll.ready[T]`-style) substitutes its {T} placeholders through
-        # the shared expand_fi_template first. Positional-only results only.
-        if fi.cpp_template is not None:
+        if module_q and getattr(e, "representational_subst_params", None):
+            return None
+        spelling = call_spelling(fi)
+        if spelling.kind is CallSpellingKind.TEMPLATE:
             return _template_kind(fi, e)
+        if spelling.kind is CallSpellingKind.FREE:
+            return ("native", spelling.text)
+        if spelling.kind is not CallSpellingKind.MEMBER:
+            return None
+        owner = e.static_call_owner or (
+            None if module_q else analyzer.registry.get_record(e.obj.name))
+        if module_q:
+            cpp_class = module_static_class_cpp(
+                analyzer.registry, e.user_module_call, e.obj.field,
+                owner=e.static_call_owner)
+        if owner is not None and owner.is_native:
+            if not module_q:
+                cpp_class = owner.native_name
+            return ("qualified", f"{cpp_class}::{_method_member_cpp(fi, e.method)}")
         if e.inferred_type_args or fi.type_params:
-            # A generic static call spells the class/method targs split
-            # (`Cls<CA>::template m<MA>(args)`); the renders need the
-            # resolver, so lowering composes the spelling
-            # (_lower_generic_static_callee), including the repr-subst
-            # Adapter override on marked METHOD params
-            # (`Rc<Pet>::new_<::tpy::Adapter<Pet, Cat>>(...)` -- the
-            # `_static_repr_subst_cpp` spelling). A NATIVE record's static
-            # render is targ-blind (`cpp_class::method(args)`) and rides
-            # the plain qualified kind.
             if not e.inferred_type_args:
                 return None
-            ri = (analyzer.registry.get_record(e.obj.name)
-                  or e.static_call_owner)
-            if ri is not None and ri.is_native:
-                cpp_method = (fi.native_name if fi.native_name
-                              else escape_cpp_name(e.method))
-                return ("qualified", f"{ri.native_name}::{cpp_method}")
-            if fi.native_function or fi.native_name:
-                return None
-            if fi.linkage != FunctionLinkage.DEFAULT:
-                return None
-            return ("generic_static", "")
-        # A `function=True` static binds a free function: the
-        # receiver-threaded builtin arm. A renamed member of a native class
-        # is its `Class::name` static, the plain arm's own render.
-        if fi.native_function:
-            return None
-        if fi.linkage != FunctionLinkage.DEFAULT and not fi.native_name:
-            return None
+            return ("generic_module_static" if module_q else "generic_static", "")
+        if module_q:
+            return ("qualified",
+                    f"{cpp_class}::{_method_member_cpp(fi, e.method)}")
         compiler = get_current_compiler()
         implicit = (compiler._implicit_stdlib_set() if compiler is not None
                     else set())
@@ -9575,17 +9522,17 @@ def _native_record_recv(t: 'TpyType | None', analyzer) -> bool:
 
 def _binding_shape_ok(e: TpyMethodCall, fi) -> bool:
     """A `@cpp_template` or `@native(..., function=True)` method binding the
-    method-call render expands (`_emit_bound_call`): no `{cpp}` type slot
-    and no method type parameters, which the expansion does not spell; a
-    template that is not also a native symbol, since the emit would expand
-    the template and silently drop the symbol; a function-form native takes
-    positional arguments only."""
+    method-call render expands (`_emit_bound_call`, by its `call_spelling`):
+    no `{cpp}` type slot and no method type parameters, which the expansion
+    does not spell; a function-form native takes positional arguments
+    only."""
     if fi.type_params or e.inferred_type_args:
         return False
-    if fi.cpp_template is not None:
-        return ("{cpp}" not in fi.cpp_template
-                and not (fi.native_function or fi.native_name))
-    return bool(fi.native_function and fi.native_name and not e.kwargs)
+    spelling = call_spelling(fi)
+    if spelling.kind is CallSpellingKind.FREE:
+        return not e.kwargs
+    return (spelling.kind is not CallSpellingKind.MEMBER
+            and "{cpp}" not in fi.cpp_template)
 
 
 def _ptr_template_method_supported(
@@ -10149,7 +10096,7 @@ def _borrow_form_at_storage_slot(fi: 'FunctionInfo | None', index: int,
     that storage. A parameter the binding declares it lends is exempt: the
     declaration says the runtime takes it as a borrow."""
     root = fi.root if fi is not None else None
-    if (root is None or not is_bodyless_binding(root)
+    if (root is None or not is_binding(root)
             or not 0 <= index < len(root.params)
             or index in call_result_lenders(fi, analyzer.ctx.registry)):
         return False
@@ -12828,7 +12775,7 @@ def _native_iterator_callee(fi, result: 'TpyType | None') -> bool:
     that has begin()/end()."""
     if fi is None or fi.is_generator:
         return False
-    if not (fi.native_name or fi.native_function or fi.cpp_template):
+    if not is_binding(fi):
         return False
     if result is None:
         return False
@@ -12983,8 +12930,7 @@ def _member_gen_call_iterable_ok(e: TpyMethodCall, locals_: dict[str, TpyType],
         return False
     if not _plain_method_fi_ok(fi, generator_ok=True):
         return False
-    if (fi.cpp_template is not None or fi.native_function
-            or fi.native_name or fi.linkage != FunctionLinkage.DEFAULT):
+    if is_binding(fi):
         return False
     if fi.type_params and not (e.inferred_type_args
                                and not e.user_module_call
@@ -13177,8 +13123,8 @@ def _tparam_slot_temp_arg(a: TpyExpr, ptype: 'TpyType | None', idx: int,
     `_generic_arg_slot` is the verdict, the same one the free-callee seam
     takes."""
     if (method_fi is None or idx >= len(method_fi.params)
-            or is_bodyless_binding(method_fi)):
-        # A bodyless binding (@native / @cpp_template) spells its own C++
+            or is_binding(method_fi)):
+        # A binding (@native / @cpp_template) spells its own C++
         # signature by hand -- a key BY VIEW, a forwarding `DefArg&&` default
         # -- so its bare-T slot is NOT the emitted `param_val_or_ref_t<T>`
         # this temp is for: the argument renders in place, as written.

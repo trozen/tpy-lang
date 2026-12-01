@@ -133,7 +133,7 @@ void cross_needle() {
     ::tpy::bytearray_append(b, 66);
     ::tpy::ByteArray ba = ::tpy::ByteArray(::tpy::bytes_literal("hi", 2));
     std::cout << "cross-needle" << " " << ::tpy::print_bool(::tpy::seq_contains(g, 1.0)) << " " << ::tpy::print_bool(::tpy::seq_contains(g, 2.5)) << " " << ::tpy::print_bool(::tpy::seq_contains(f, 1.5)) << " " << ::tpy::print_bool(::tpy::seq_contains(f, 2)) << "\n" << ::tpy::check_signals;
-    std::cout << "bytearray-in" << " " << ::tpy::print_bool(::tpy::bytes_contains(b, 66)) << " " << ::tpy::print_bool(::tpy::bytes_contains(b, 67)) << " " << ::tpy::print_bool(::tpy::bytes_contains(ba, 104)) << " " << ::tpy::print_bool(!::tpy::bytes_contains(ba, 105)) << " " << ::tpy::print_bool(::tpy::bytes_contains_sub(ba, ::tpy::bytes_literal("h", 1))) << "\n" << ::tpy::check_signals;
+    std::cout << "bytearray-in" << " " << ::tpy::print_bool(::tpy::bytes_contains(b, 66)) << " " << ::tpy::print_bool(::tpy::bytes_contains(b, 67)) << " " << ::tpy::print_bool(::tpy::bytes_contains(ba, 104)) << " " << ::tpy::print_bool((!(::tpy::bytes_contains(ba, 105)))) << " " << ::tpy::print_bool(::tpy::bytes_contains_sub(ba, ::tpy::bytes_literal("h", 1))) << "\n" << ::tpy::check_signals;
 }
 
 // # the explicit `__contains__` call on a generic list subclass compares, as `in` does
@@ -162,7 +162,7 @@ void literal_args() {
     int32_t x = 1;
     std::string_view s = "a";
     std::vector<std::vector<int32_t>> nested = {{1}, {2}};
-    std::cout << "literal-args" << " " << ::tpy::ListPrinter(::tpy::dict_get_default(d, "x", std::vector<int32_t>{2})) << " " << ::tpy::ListPrinter(::tpy::dict_pop_default(d, "x", std::vector<int32_t>{3})) << " " << std::format("{}", ::tpy::list_to_str(std::array<Pr, 1>{std::move(p)})) << "\n" << ::tpy::check_signals;
+    std::cout << "literal-args" << " " << ::tpy::ListPrinter(::tpy::dict_get_default(d, std::string_view("x"), std::vector<int32_t>{2})) << " " << ::tpy::ListPrinter(::tpy::dict_pop_default(d, std::string_view("x"), std::vector<int32_t>{3})) << " " << std::format("{}", ::tpy::list_to_str(std::array<Pr, 1>{std::move(p)})) << "\n" << ::tpy::check_signals;
     std::cout << "literal-in" << " " << ::tpy::print_bool(::tpy::seq_contains(std::array<int32_t, 2>{1, 2}, x)) << " " << ::tpy::print_bool(::tpy::seq_contains(std::array<int32_t, 2>{1, 2}, 3)) << " " << ::tpy::print_bool(::tpy::seq_contains(std::array<std::string, 2>{"a", "b"}, s)) << " " << ::tpy::print_bool(::tpy::seq_contains(std::array<std::string, 2>{"a", "b"}, "c")) << " " << ::tpy::list_index(nested, std::vector<int32_t>{2}) << "\n" << ::tpy::check_signals;
 }
 

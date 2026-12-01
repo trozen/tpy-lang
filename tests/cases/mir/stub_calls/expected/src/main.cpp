@@ -92,7 +92,7 @@ int32_t both(std::string_view s, const ::tpy::BigInt& a, const ::tpy::BigInt& b)
 //     return d.get("a", 0) + v
 int32_t dict_get_value(const ::tpy::ordered_map<std::string, int32_t>& d, std::string_view k) {
     int32_t v = ::tpy::dict_get_default(d, k, 5);
-    return (::tpy::add_check<int32_t>(::tpy::dict_get_default(d, "a", 0), v));
+    return (::tpy::add_check<int32_t>(::tpy::dict_get_default(d, std::string_view("a"), 0), v));
 }
 
 // # free function: `len` on a record dispatches the record's own __len__

@@ -70,10 +70,10 @@ template <::tpystd::typing::Iterable<char> T_xs>
 __coro_collect<T_xs> collect(T_xs&& xs);
 // async def awaited_operands(h: Holder, xs: list[str], s: str, t: str,
 //                            n: int32) -> None:
-__coro_awaited_operands awaited_operands(Holder& h, std::vector<std::string>& xs, std::string_view s, std::string_view t, int32_t n);
+__coro_awaited_operands awaited_operands(const Holder& h, const std::vector<std::string>& xs, std::string_view s, std::string_view t, int32_t n);
 // async def method_operands(c: C, h: Holder, xs: list[str], s: str, t: str,
 //                           n: int32) -> None:
-__coro_method_operands method_operands(const C& c, Holder& h, std::vector<std::string>& xs, std::string_view s, std::string_view t, int32_t n);
+__coro_method_operands method_operands(const C& c, const Holder& h, const std::vector<std::string>& xs, std::string_view s, std::string_view t, int32_t n);
 // def main() -> None:
 void main();
 
@@ -408,8 +408,8 @@ __coro_collect<T_xs> collect(T_xs&& xs) {
 struct __coro_awaited_operands {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    Holder& h;
-    std::vector<std::string>& xs;
+    const Holder& h;
+    const std::vector<std::string>& xs;
     std::string s;
     std::string t;
     int32_t n;
@@ -453,7 +453,7 @@ struct __coro_awaited_operands {
         S_DONE = 10,
     };
 
-    __coro_awaited_operands(Holder& h, std::vector<std::string>& xs, std::string_view s_, std::string_view t_, int32_t n_)
+    __coro_awaited_operands(const Holder& h, const std::vector<std::string>& xs, std::string_view s_, std::string_view t_, int32_t n_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           h(h),
@@ -476,8 +476,8 @@ struct __coro_method_operands {
     ::tpy::frame_state __state;
     bool __cancel_pending;
     const C& c;
-    Holder& h;
-    std::vector<std::string>& xs;
+    const Holder& h;
+    const std::vector<std::string>& xs;
     std::string s;
     std::string t;
     int32_t n;
@@ -501,7 +501,7 @@ struct __coro_method_operands {
         S_DONE = 5,
     };
 
-    __coro_method_operands(const C& c, Holder& h, std::vector<std::string>& xs, std::string_view s_, std::string_view t_, int32_t n_)
+    __coro_method_operands(const C& c, const Holder& h, const std::vector<std::string>& xs, std::string_view s_, std::string_view t_, int32_t n_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           c(c),

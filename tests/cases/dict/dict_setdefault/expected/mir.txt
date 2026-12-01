@@ -1,2 +1,2 @@
 main::__tpy_init: uncovered (module initialization)
-main::main@8:0: uncovered (owned-leaf move), summary: opaque (owned-leaf move)
+main::main@8:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)

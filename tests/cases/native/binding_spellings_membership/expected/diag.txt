@@ -1,0 +1,11 @@
+part_own.py:39: warning: copies Node into owned storage; use copy() to make this explicit
+part_own.py:42: warning: copies Node into owned storage; use copy() to make this explicit
+part_contains.py:153: warning: copies Node into owned storage; use copy() to make this explicit
+part_contains.py:155: warning: copies Node into owned storage; use copy() to make this explicit
+part_contains.py:158: warning: copies Node into owned storage; use copy() to make this explicit
+part_contains.py:161: warning: copies Node into owned storage; use copy() to make this explicit
+part_contains.py:227: warning: copies Node into owned storage; use copy() to make this explicit
+part_narrowing.py:61: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
+part_narrowing.py:68: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
+part_narrowing.py:71: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
+part_narrowing.py:74: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.

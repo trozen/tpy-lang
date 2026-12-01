@@ -108,7 +108,8 @@ std::string to_big__Iterable_int64(const T_xs& xs) {
 //     return "generic"
 template<typename T>
 std::string tiers__list_T(std::vector<::tpy::storage_t<T>>& xs) {
-    xs.push_back(::tpy::__getitem__(xs, 0));
+    ::tpy::storage_t<T> __tmp_1 = ::tpy::__getitem__(xs, 0);
+    xs.push_back(std::move(__tmp_1));
     return "generic";
 }
 // @dispatch

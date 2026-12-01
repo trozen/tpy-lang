@@ -73,13 +73,13 @@ void main() {
     std::cout << "int32" << " " << ::tpy::print_optional_val(::tpyapp::main::opt<int32_t>(4)) << " " << ::tpy::print_bool(::tpyapp::main::held<int32_t>(4)) << "\n" << ::tpy::check_signals;
     std::cout << "str" << " " << ::tpy::print_optional_val(::tpyapp::main::opt<std::string>("s")) << " " << ::tpy::print_bool(::tpyapp::main::held<std::string>("s")) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, C> d = ::tpy::ordered_map<std::string, C>({{"a", C(1)}});
-    C* dc = ::tpy::dict_get(d, "a");
+    C* dc = ::tpy::dict_get(d, std::string_view("a"));
     if ((dc != nullptr)) {
         dc->n = 7;
     }
     std::cout << "dict.get class" << " " << ::tpy::__getitem__(d, "a").n << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, int32_t> di = ::tpy::ordered_map<std::string, int32_t>({{"a", 3}});
-    std::cout << "dict.get int32" << " " << ::tpy::print_optional_val(::tpy::dict_get(di, "a")) << " " << ::tpy::print_optional_val(::tpy::dict_get(di, "z")) << "\n" << ::tpy::check_signals;
+    std::cout << "dict.get int32" << " " << ::tpy::print_optional_val(::tpy::dict_get(di, std::string_view("a"))) << " " << ::tpy::print_optional_val(::tpy::dict_get(di, std::string_view("z"))) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_positions::main();
     ::tpyapp::part_unions::main();
     ::tpyapp::part_readonly::main();

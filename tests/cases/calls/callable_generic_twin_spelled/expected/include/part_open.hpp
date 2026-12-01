@@ -153,7 +153,7 @@ void each(__F0&& f, std::vector<::tpy::storage_t<T>>& xs, std::vector<::tpy::sto
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
-        out.push_back(f(::tpy::param_pass<T>(x)));
+        out.push_back(auto(f(::tpy::param_pass<T>(x))));
     }
 }
 // def fin[T](x: T) -> T:

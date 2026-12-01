@@ -80,7 +80,8 @@ void if_borrowed_arm(H& h, std::vector<A>& out, bool c) {
     } else {
         v = &*(__slot_1 = ::tpyapp::main::make(7));
     }
-    out.push_back((*v));
+    A __tmp_1 = (*v);
+    out.push_back(std::move(__tmp_1));
 }
 
 // def borrowed_arm_finally(h: H, k: int32) -> Own[A]:
@@ -804,7 +805,8 @@ void __tpy_init() {
             auto&& __own_1 = ::tpy::own_bind(*__r_1);
             A* ma = &__own_1;
             ma = mb;
-            mout->push_back((*ma));
+            A __tmp_1 = (*ma);
+            mout->push_back(std::move(__tmp_1));
         }
     }
     mb->items.push_back(9);

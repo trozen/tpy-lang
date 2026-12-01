@@ -76,7 +76,7 @@ void protocol_params() {
 //         print("bfile-eof:", br.read(3))          # b''
 void file_read_size() {
     std::string_view tpath = "tpy_test_io_read_size.txt";
-    auto __ctx_1 = ::tpy::builtin_open_mode(tpath, "w");
+    auto __ctx_1 = ::tpy::builtin_open_mode(tpath, std::string_view("w"));
     auto& f = __ctx_1.__enter__();
     try {
         f.write("abcdefghij");
@@ -109,7 +109,7 @@ void file_read_size() {
     __with_exit_2:
     __ctx_2.__exit__({}, nullptr, {});
     std::string_view bpath = "tpy_test_io_read_size.bin";
-    auto __ctx_3 = ::tpy::builtin_open_binary(bpath, "wb");
+    auto __ctx_3 = ::tpy::builtin_open_binary(bpath, std::string_view("wb"));
     auto& bf = __ctx_3.__enter__();
     try {
         bf.write(::tpy::bytes_literal("0123456789", 10));
@@ -123,7 +123,7 @@ void file_read_size() {
     }
     __with_exit_3:
     __ctx_3.__exit__({}, nullptr, {});
-    auto __ctx_4 = ::tpy::builtin_open_binary(bpath, "rb");
+    auto __ctx_4 = ::tpy::builtin_open_binary(bpath, std::string_view("rb"));
     auto& br = __ctx_4.__enter__();
     try {
         std::cout << "bfile-n4:" << " " << ::tpy::BytesPrinter(br.read(4)) << "\n" << ::tpy::check_signals;

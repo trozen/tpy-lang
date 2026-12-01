@@ -11,7 +11,7 @@ main::free_fn_arg@154:0: covered (storage: no_proof_required), summary: known
 main::method_arg@165:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::borrow_out@171:0: certified, summary: known
 main::return_pos@175:0: uncovered (unsupported metadata: held), summary: opaque (unsupported metadata: held)
-main::container_insert@183:0: uncovered (owned result from a borrowed call), summary: opaque (owned result from a borrowed call)
+main::container_insert@183:0: uncovered (constructor argument type), summary: opaque (constructor argument type)
 main::tuple_literal@194:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
 main::match_subject@200:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::main@218:0: uncovered (unknown reference source), summary: opaque (unknown reference source)

@@ -245,7 +245,7 @@ __genexpr_main_2_frame __genexpr_main_2(::tpy::TextFile& __src) {
 //             n += 100
 //     print("exhausted:", n)
 void main() {
-    auto __ctx_3 = ::tpy::builtin_open_mode("t.txt", "w");
+    auto __ctx_3 = ::tpy::builtin_open_mode(std::string_view("t.txt"), std::string_view("w"));
     ::tpy::TextFile* fh = &(__ctx_3.__enter__());
     try {
         fh->write("alpha\n\nbeta\nlast");
@@ -259,7 +259,7 @@ void main() {
     }
     __with_exit_3:
     __ctx_3.__exit__({}, nullptr, {});
-    auto __ctx_4 = ::tpy::builtin_open("t.txt");
+    auto __ctx_4 = ::tpy::builtin_open(std::string_view("t.txt"));
     fh = &(__ctx_4.__enter__());
     try {
         auto& __obj_0 = (*fh);
@@ -281,7 +281,7 @@ void main() {
     __ctx_4.__exit__({}, nullptr, {});
     std::vector<std::string> kept = std::vector<std::string>{};
     std::string first;
-    auto __ctx_5 = ::tpy::builtin_open("t.txt");
+    auto __ctx_5 = ::tpy::builtin_open(std::string_view("t.txt"));
     fh = &(__ctx_5.__enter__());
     try {
         first = fh->readline();
@@ -303,7 +303,7 @@ void main() {
     __with_exit_5:
     __ctx_5.__exit__({}, nullptr, {});
     std::cout << "resume:" << " " << ::tpy::str_strip(first) << " " << ::tpy::ListPrinter(kept) << "\n" << ::tpy::check_signals;
-    auto __ctx_6 = ::tpy::builtin_open("t.txt");
+    auto __ctx_6 = ::tpy::builtin_open(std::string_view("t.txt"));
     fh = &(__ctx_6.__enter__());
     try {
         std::cout << "comprehension:" << " " << ::tpy::ListPrinter(({
@@ -331,7 +331,7 @@ void main() {
     std::cout << "method:" << " " << Log("t.txt").count() << "\n" << ::tpy::check_signals;
     std::cout << "generator:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(::tpyapp::main::stripped("t.txt"))) << "\n" << ::tpy::check_signals;
     std::cout << "async:" << " " << ::tpystd::asyncio::run<::tpy::BigInt>(::tpy::make_adapter<::tpystd::coro::Cancellable<::tpy::BigInt>>(::tpyapp::main::total_length("t.txt"))) << "\n" << ::tpy::check_signals;
-    auto __ctx_7 = ::tpy::builtin_open("t.txt");
+    auto __ctx_7 = ::tpy::builtin_open(std::string_view("t.txt"));
     fh = &(__ctx_7.__enter__());
     try {
         std::cout << "list:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>((*fh))) << "\n" << ::tpy::check_signals;
@@ -345,7 +345,7 @@ void main() {
     }
     __with_exit_7:
     __ctx_7.__exit__({}, nullptr, {});
-    auto __ctx_8 = ::tpy::builtin_open("t.txt");
+    auto __ctx_8 = ::tpy::builtin_open(std::string_view("t.txt"));
     fh = &(__ctx_8.__enter__());
     try {
         {
@@ -370,7 +370,7 @@ void main() {
     }
     __with_exit_8:
     __ctx_8.__exit__({}, nullptr, {});
-    auto __ctx_9 = ::tpy::builtin_open("t.txt");
+    auto __ctx_9 = ::tpy::builtin_open(std::string_view("t.txt"));
     fh = &(__ctx_9.__enter__());
     try {
         std::cout << "genexpr:" << " " << ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_main_1((*fh))) << "\n" << ::tpy::check_signals;
@@ -385,10 +385,10 @@ void main() {
     __with_exit_9:
     __ctx_9.__exit__({}, nullptr, {});
     ::tpy::TextFile* right;
-    auto __ctx_10 = ::tpy::builtin_open("t.txt");
+    auto __ctx_10 = ::tpy::builtin_open(std::string_view("t.txt"));
     auto& left = __ctx_10.__enter__();
     try {
-        auto __ctx_11 = ::tpy::builtin_open("t.txt");
+        auto __ctx_11 = ::tpy::builtin_open(std::string_view("t.txt"));
         right = &(__ctx_11.__enter__());
         try {
             std::cout << "zip:" << " " << ::tpy::ListPrinter(({
@@ -424,7 +424,7 @@ void main() {
     }
     __with_exit_10:
     __ctx_10.__exit__({}, nullptr, {});
-    auto __ctx_12 = ::tpy::builtin_open("t.txt");
+    auto __ctx_12 = ::tpy::builtin_open(std::string_view("t.txt"));
     fh = &(__ctx_12.__enter__());
     try {
         {
@@ -452,7 +452,7 @@ void main() {
     }
     __with_exit_12:
     __ctx_12.__exit__({}, nullptr, {});
-    auto __ctx_13 = ::tpy::builtin_open("t.txt");
+    auto __ctx_13 = ::tpy::builtin_open(std::string_view("t.txt"));
     fh = &(__ctx_13.__enter__());
     try {
         std::cout << "zip_same_file:" << " " << ::tpy::ListPrinter(({
@@ -478,7 +478,7 @@ void main() {
     }
     __with_exit_13:
     __ctx_13.__exit__({}, nullptr, {});
-    auto __ctx_14 = ::tpy::builtin_open("t.txt");
+    auto __ctx_14 = ::tpy::builtin_open(std::string_view("t.txt"));
     fh = &(__ctx_14.__enter__());
     try {
         std::cout << "any:" << " " << ::tpy::print_bool(::tpy::builtin_any(::tpyapp::main::__genexpr_main_2((*fh)))) << " " << std::string(::tpy::repr_of(fh->readline())) << "\n" << ::tpy::check_signals;
@@ -492,7 +492,7 @@ void main() {
     }
     __with_exit_14:
     __ctx_14.__exit__({}, nullptr, {});
-    auto __ctx_15 = ::tpy::builtin_open_mode("empty.txt", "w");
+    auto __ctx_15 = ::tpy::builtin_open_mode(std::string_view("empty.txt"), std::string_view("w"));
     fh = &(__ctx_15.__enter__());
     try {
         goto __with_exit_15;
@@ -505,7 +505,7 @@ void main() {
     }
     __with_exit_15:
     __ctx_15.__exit__({}, nullptr, {});
-    auto __ctx_16 = ::tpy::builtin_open("empty.txt");
+    auto __ctx_16 = ::tpy::builtin_open(std::string_view("empty.txt"));
     fh = &(__ctx_16.__enter__());
     try {
         auto& __obj_9 = (*fh);
@@ -526,7 +526,7 @@ void main() {
     __with_exit_16:
     __ctx_16.__exit__({}, nullptr, {});
     int32_t n;
-    auto __ctx_17 = ::tpy::builtin_open("t.txt");
+    auto __ctx_17 = ::tpy::builtin_open(std::string_view("t.txt"));
     fh = &(__ctx_17.__enter__());
     try {
         n = 0;
@@ -577,7 +577,7 @@ void __tpy_init() {
 
     ::tpystd::asyncio::__tpy_init();
     ::tpyapp::main::main();
-    auto __ctx_18 = ::tpy::builtin_open("t.txt");
+    auto __ctx_18 = ::tpy::builtin_open(std::string_view("t.txt"));
     auto& top = __ctx_18.__enter__();
     try {
         auto& __obj_0 = top;

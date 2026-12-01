@@ -394,9 +394,13 @@ class TpyBinOp(TpyExpr):
     resolved_contains: 'FunctionInfo | None' = None  # Set by sema for 'in'/'not in' with __contains__
     # Set by sema with `resolved_contains`: the call `right.__contains__(left)`
     # the test is, carrying the winner substituted at the receiver as an
-    # explicit call does (a runtime-bound winner's needle unconverted). Not a
-    # child: its operands are this node's.
+    # explicit call does; its write and lend facts are committed either way.
+    # Not a child: its operands are this node's.
     contains_call: 'TpyMethodCall | None' = None
+    # Set by sema with `contains_call`: the test lowers as that call (the
+    # needle received as its argument), else as the binding's own lookup
+    # (the needle passed as written, unconverted).
+    contains_by_call: bool = False
     typed_dict_in_field: str | None = None  # Set by sema: "key" in TypedDict -> field presence check
     typed_dict_in_always_true: bool = False  # Set by sema: total=True field, fold to True
     optional_safe_eq: bool = False  # Set by sema: ==/!= with Optional value-type operand(s)
@@ -2245,6 +2249,22 @@ class RecordLinkage(Enum):
     NATIVE_C = "native_c"    # C struct import (fields only)
 
 
+def binding_linkage(declared: FunctionLinkage, record: RecordLinkage,
+                    cpp_template: str | None) -> FunctionLinkage:
+    """The linkage of a def from its own decorator, the record it is a
+    method of (DEFAULT for a free function) and its template: every method
+    of a `@native` / `@native_c` record binds the C++ class's member,
+    decorated or not, and a `@cpp_template` binds its template -- a
+    binding as `@native` is (`is_binding`)."""
+    if declared is not FunctionLinkage.DEFAULT:
+        return declared
+    if record is RecordLinkage.NATIVE_C:
+        return FunctionLinkage.NATIVE_C
+    if record is RecordLinkage.NATIVE or cpp_template is not None:
+        return FunctionLinkage.NATIVE
+    return declared
+
+
 class OverloadForm(Enum):
     """The two overload decorators.
 
@@ -2383,6 +2403,7 @@ class TpyFunction:
     # as two separate callables rather than one shared impl.
     is_auto_own_consuming_clone: bool = False
     linkage: FunctionLinkage = FunctionLinkage.DEFAULT
+    decorated_linkage: FunctionLinkage | None = None
     native_name: str | None = None
     native_function: bool = False
     # @native / @cpp_template(result={...}) / (args={...}): the binding's

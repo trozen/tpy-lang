@@ -19,7 +19,8 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_sec_gen::__next__() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         acc.emplace(std::vector<::tpy::Bytes>{});
-        (*acc).push_back(o.inner.tag);
+        ::tpy::Bytes __tmp_1 = o.inner.tag;
+        (*acc).push_back(std::move(__tmp_1));
         lit.emplace(std::vector<std::string>{o.inner.name});
         d.emplace(::tpy::ordered_map<std::string, int32_t>());
         ::tpy::__setitem__((*d), o.inner.name, 7);

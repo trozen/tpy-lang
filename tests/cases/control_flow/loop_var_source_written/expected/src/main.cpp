@@ -331,7 +331,8 @@ void alias_target(std::vector<std::string>& xs) {
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         std::string p = *__beg_0;
-        merged.push_back(p);
+        std::string __tmp_1{p};
+        merged.push_back(std::move(__tmp_1));
         std::cout << "alias_target:" << " " << p << "\n" << ::tpy::check_signals;
         break;
     }

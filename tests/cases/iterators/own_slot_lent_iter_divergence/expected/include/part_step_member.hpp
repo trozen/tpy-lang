@@ -14,6 +14,8 @@ using ::tpystd::tplib::array_list::ArrayList;
 struct Cell;
 struct ArgBag;
 struct SpanBag;
+struct Pinned;
+struct PinnedBag;
 struct DefaultIter;
 struct DefaultNext;
 struct Pt;
@@ -83,6 +85,46 @@ struct SpanBag {
 
 inline std::ostream& operator<<(std::ostream& os, const SpanBag& obj) {
     ::tpy::print_object_default(os, SpanBag::__tpy_class_name__, obj);
+    return os;
+}
+
+// @nocopy
+// class Pinned:
+struct Pinned {
+    // v: int32
+    int32_t v;
+
+    // def __init__(self, v: int32) -> None:
+    Pinned() = default;
+    explicit Pinned(int32_t v);
+    // non-copyable (@nocopy)
+    Pinned(const Pinned&) = delete;
+    Pinned& operator=(const Pinned&) = delete;
+    Pinned(Pinned&&) = default;
+    Pinned& operator=(Pinned&&) = default;
+    static constexpr std::string_view __tpy_class_name__ = "part_step_member.Pinned";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const Pinned& obj) {
+    ::tpy::print_object_default(os, Pinned::__tpy_class_name__, obj);
+    return os;
+}
+
+// class PinnedBag:
+struct PinnedBag {
+    // cells: ArrayList[Pinned, 4]
+    ::tpystd::tplib::array_list::ArrayList<Pinned, 4> cells;
+
+    // def __init__(self) -> None:
+    PinnedBag();
+
+    // def view(self) -> SpanIter[Own[Pinned]]:
+    ::tpy::SpanIter<Pinned> view();
+    static constexpr std::string_view __tpy_class_name__ = "part_step_member.PinnedBag";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const PinnedBag& obj) {
+    ::tpy::print_object_default(os, PinnedBag::__tpy_class_name__, obj);
     return os;
 }
 
@@ -264,6 +306,25 @@ inline SpanBag::SpanBag() : cells(::tpystd::tplib::array_list::ArrayList<Cell, 4
 // def __iter__(self) -> SpanIter[Own[Cell]]:
 //     return self.cells.__iter__()
 inline ::tpy::SpanIter<Cell> SpanBag::__iter__() {
+    return this->cells.__iter__();
+}
+
+// def __init__(self, v: int32) -> None:
+//     self.v = v
+inline Pinned::Pinned(int32_t v) : v(v) {}
+
+// def __init__(self) -> None:
+//     self.cells = ArrayList[Pinned, 4]()
+//     self.cells.append(Pinned(3))
+inline PinnedBag::PinnedBag() : cells(::tpystd::tplib::array_list::ArrayList<Pinned, 4>()) {
+    this->cells.append(Pinned(3));
+}
+
+// def view(self) -> SpanIter[Own[Pinned]]:
+//     # a borrowing view's `Own` argument hands nothing over: the view is
+//     # returned, no `Pinned` copied
+//     return self.cells.__iter__()  # tpyc: ok
+inline ::tpy::SpanIter<Pinned> PinnedBag::view() {
     return this->cells.__iter__();
 }
 

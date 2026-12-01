@@ -274,7 +274,7 @@ void main() {
     std::cout << "generic-ctor" << " " << ::nb::GBox<int32_t>(3, 0).get() << "\n" << ::tpy::check_signals;
     std::cout << "generic-method" << " " << ::nb::GM().pick<int32_t>(2, 0) << "\n" << ::tpy::check_signals;
     ::nb::DM dm = ::nb::DM();
-    std::cout << "dispatch-method" << " " << dm.f(1, 5) << " " << dm.f("ab", 6) << "\n" << ::tpy::check_signals;
+    std::cout << "dispatch-method" << " " << dm.f(1, 5) << " " << dm.f(std::string_view("ab"), 6) << "\n" << ::tpy::check_signals;
     std::cout << "overload-stub" << " " << ::nb::OV().f(5) << "\n" << ::tpy::check_signals;
     ::nb::PBag<int32_t> pb = ::nb::PBag<int32_t>(5);
     pb.push(1);

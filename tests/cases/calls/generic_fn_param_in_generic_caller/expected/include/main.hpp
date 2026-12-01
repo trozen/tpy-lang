@@ -47,7 +47,7 @@ std::vector<::tpy::storage_t<K>> map_keys(std::vector<::tpy::storage_t<T>>& xs, 
     std::vector<::tpy::storage_t<K>> out = std::vector<::tpy::storage_t<K>>{};
     int32_t i = 0;
     while ((i < ::tpy::__len__(xs))) {
-        out.push_back(f(::tpy::param_pass<T>(xs[static_cast<std::size_t>(i)])));
+        out.push_back(auto(f(::tpy::param_pass<T>(xs[static_cast<std::size_t>(i)]))));
         i = ::tpy::add_check<int32_t>(i, 1);
     }
     return out;
@@ -73,7 +73,8 @@ std::vector<::tpy::storage_t<T>> above_first(std::vector<::tpy::storage_t<T>>& x
     int32_t i = 0;
     while ((i < ::tpy::__len__(xs))) {
         if ((!((f(::tpy::param_pass<T>(xs[static_cast<std::size_t>(i)])) < threshold)))) {
-            out.push_back(xs[static_cast<std::size_t>(i)]);
+            ::tpy::storage_t<T> __tmp_1 = xs[static_cast<std::size_t>(i)];
+            out.push_back(std::move(__tmp_1));
         }
         i = ::tpy::add_check<int32_t>(i, 1);
     }

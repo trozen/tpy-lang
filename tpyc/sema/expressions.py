@@ -17,7 +17,8 @@ from ..typesys import canonical_readonly, inner_type_param_names, make_iterable,
 from ..typesys import none_identity_of, pointer_repr_optional, readonly_access, repr_shape
 from ..typesys import (own_tuple_target, pending_view_of, strip_own_type_args,
                        view_family_for_type, ViewTypeFamily, bare_protocol_param)
-from ..typesys import binds_runtime_symbol, body_function_info
+from ..typesys import binds_runtime_symbol, body_function_info, param_takes_ownership
+from ..typesys import call_spelling, CallSpellingKind
 from ..typesys import contains_reference_type, loan_class, Loan, classify_result_representation, ResultPosition, ResultRepresentation, bound_as_spelled, is_void_like_type
 from ..typesys import answers_as_call, element_access_getitem, store_slot_type, store_takes_elements
 from ..typesys import (frame_module_qual,
@@ -526,6 +527,25 @@ def _temp_root_spelling(root: TpyExpr) -> str | None:
         obj = storage_spelling(root.obj)
         return f"{obj}.{root.method}(...)" if obj is not None else None
     return None
+
+
+def membership_is_call(contains: FunctionInfo) -> bool:
+    """Whether `x in h` is the call `h.__contains__(x)` to the resolved
+    (instantiated) `contains`, rather than the membership render of a
+    binding with a C++ lookup of its own -- a free function, or a member
+    spelled other than the dunder is named -- which compares the needle as
+    written. A lookup that takes the needle over (`Own[T]`) is the call
+    too: the caller copies a live needle, as for the explicit call; so is
+    a member or free function C++ picks among its set again
+    (`reresolved_by_cpp`), whose variant only the needle received as the
+    call's argument pins."""
+    if contains.reresolved_by_cpp:
+        return True
+    spelling = call_spelling(contains)
+    return (not (spelling.kind is CallSpellingKind.FREE
+                 or (spelling.kind is CallSpellingKind.MEMBER
+                     and spelling.text != contains.name))
+            or param_takes_ownership(contains.params[0].type))
 
 
 class FunctionRefMatch(NamedTuple):
@@ -1692,11 +1712,13 @@ class ExpressionAnalyzer:
             expr.result_form = ResultForm.NOT_DECLARED
             typ = self._call_result(expr, self.calls.analyze_call(expr))
             self._settle_unreceived_args(expr)
+            self.calls.commit_unpicked_writes(expr)
         elif isinstance(expr, TpyMethodCall):
             expr.result_form = ResultForm.NOT_DECLARED
             typ = self._method_call_result(
                 expr, self.methods.analyze_method_call(expr))
             self._settle_unreceived_args(expr)
+            self.calls.commit_unpicked_writes(expr)
         elif isinstance(expr, TpyFieldAccess):
             typ = self._analyze_field_access(expr)
         elif isinstance(expr, TpyArrayLiteral):
@@ -3496,26 +3518,32 @@ class ExpressionAnalyzer:
                                 loc=expr.loc, source_expr=expr.left,
                                 boundary=boundary_of(expr, "left"))
                             return BOOL
-                        runtime = binds_runtime_symbol(original_method)
-                        if not runtime:
-                            # A TPy `__contains__` receives the needle as
-                            # the explicit `h.__contains__(x)` call does, so
-                            # its conversion to the parameter is the one C++
-                            # sees. A native container's lookup compares the
-                            # needle by value (an out-of-range `int` is
-                            # simply absent), so it is not converted.
-                            needle_args = [expr.left]
+                        expr.contains_by_call = membership_is_call(matched)
+                        needle_args = [expr.left]
+                        if expr.contains_by_call:
+                            # The test is the explicit `h.__contains__(x)`
+                            # call, so the needle is received as its
+                            # argument and C++ sees that conversion. A
+                            # binding's own lookup compares the needle by
+                            # value (an out-of-range `int` is simply
+                            # absent), so it is not converted.
                             self.calls.receive_winner_args(
                                 None, needle_args, [left_type],
                                 matched.params[:1], original_method,
                                 boundaries=[boundary_of(expr, "left")])
                             expr.left = needle_args[0]
-                            self.calls.commit_facts(
-                                expr, matched,
-                                CallOperands(matched, expr.right,
-                                             needle_args))
                         else:
                             self._needle_landing(expr, left_type, right_type)
+                        # Either way it is the `h.__contains__(x)` call:
+                        # what the callee writes or keeps of its operands
+                        # is that call's. A runtime symbol's lookup is not
+                        # checked for borrowed-container arguments
+                        # (TODO.md "one write record per executed call").
+                        runtime = binds_runtime_symbol(original_method)
+                        self.calls.commit_facts(
+                            expr, matched,
+                            CallOperands(matched, expr.right, needle_args),
+                            borrow_check=not runtime)
                         expr.contains_call = TpyMethodCall(
                             obj=expr.right, method="__contains__",
                             args=[expr.left], resolved_function_info=matched,
@@ -3524,6 +3552,11 @@ class ExpressionAnalyzer:
                             loc=expr.loc)
                         self.ctx.set_expr_type(expr.contains_call,
                                                matched.return_type)
+                        # The synthesized call is the committed one: it
+                        # reads the record the test committed.
+                        writes = self.ctx.call_arg_writes.get(expr)
+                        if writes is not None:
+                            self.ctx.call_arg_writes[expr.contains_call] = writes
                         # The needle is converted as the synthesized call's
                         # argument.
                         move_holder(self.ctx, expr, ("left", None),
@@ -3689,6 +3722,7 @@ class ExpressionAnalyzer:
                 if result := self.decide_operator(self.operators.resolve_binop(
                         BIGINT, expr.op, BIGINT, loc_node=expr), expr):
                     expr.resolved_binop = result
+                    self.calls.commit_unpicked_writes(expr)
                     return result.method.return_type
                 return FLOAT
             literal_result = fold_int_constant(expr.op, left_effective.value, right_effective.value)
@@ -3698,6 +3732,7 @@ class ExpressionAnalyzer:
                 if result := self.decide_operator(self.operators.resolve_binop(
                         BIGINT, expr.op, BIGINT, loc_node=expr), expr):
                     expr.resolved_binop = result
+                    self.calls.commit_unpicked_writes(expr)
                 return BIGINT
             resolved_int = (
                 self.ctx.default_int_for_literal(IntLiteralType(literal_result))
@@ -3708,6 +3743,7 @@ class ExpressionAnalyzer:
             if result := self.decide_operator(self.operators.resolve_binop(
                     resolved_int, expr.op, resolved_int, loc_node=expr), expr):
                 expr.resolved_binop = result
+                self.calls.commit_unpicked_writes(expr)
             return IntLiteralType(literal_result)
 
         # Protocol-typed operands - look up the dunder method in the protocol
@@ -3727,6 +3763,7 @@ class ExpressionAnalyzer:
         if result := self.decide_operator(self.operators.resolve_binop(
                 left_effective, expr.op, right_effective, loc_node=expr), expr):
             expr.resolved_binop = result
+            self.calls.commit_unpicked_writes(expr)
             if not (expr.none_left or expr.none_right):
                 scope = (dunder_scope[0] if dunder_scope is not None
                          and any(result.method.root is d.root
@@ -3828,6 +3865,7 @@ class ExpressionAnalyzer:
                     or result.method.reresolved_by_cpp):
                 return
         expr.resolved_binop = result
+        self.calls.commit_unpicked_writes(expr)
 
     def _needle_landing(self, expr: TpyBinOp, left_type: TpyType,
                         haystack: TpyType) -> None:
@@ -4051,6 +4089,7 @@ class ExpressionAnalyzer:
         self.pend.check_late_result(expr, f"'{op_spelling(expr.op)}'",
                                     result.method.return_type, typed)
         expr.resolved_binop = result
+        self.calls.commit_unpicked_writes(expr)
         self.ctx.expr_types[expr] = result.method.return_type
 
     def _check_subscript_bounds_safe(self, expr: TpySubscript) -> None:
@@ -4185,6 +4224,7 @@ class ExpressionAnalyzer:
             if expr.op in ("-", "+"):
                 if result := self.operators.resolve_unaryop(effective_type, expr.op, loc_node=expr):
                     expr.resolved_unaryop = result
+                    self.calls.commit_unpicked_writes(expr)
                 # A negated literal is the negative literal, so a range check
                 # judges and names the value as written.
                 if (expr.op == "-" and isinstance(effective_type, FloatLiteralType)
@@ -4207,22 +4247,26 @@ class ExpressionAnalyzer:
                 # Still resolve for codegen (needs cpp template)
                 if result := self.operators.resolve_unaryop(effective_type, expr.op, loc_node=expr):
                     expr.resolved_unaryop = result
+                    self.calls.commit_unpicked_writes(expr)
                 neg = -effective_type.value if effective_type.value is not None else None
                 return IntLiteralType(neg)
             if expr.op == "+":
                 if result := self.operators.resolve_unaryop(effective_type, expr.op, loc_node=expr):
                     expr.resolved_unaryop = result
+                    self.calls.commit_unpicked_writes(expr)
                 return effective_type
             if expr.op == "~":
                 # Still resolve for codegen (needs cpp template)
                 if result := self.operators.resolve_unaryop(effective_type, expr.op, loc_node=expr):
                     expr.resolved_unaryop = result
+                    self.calls.commit_unpicked_writes(expr)
                 inv = ~effective_type.value if effective_type.value is not None else None
                 return IntLiteralType(inv)
 
         # Use registry for unary operators
         if result := self.operators.resolve_unaryop(effective_type, expr.op, loc_node=expr):
             expr.resolved_unaryop = result
+            self.calls.commit_unpicked_writes(expr)
             return result.method.return_type
 
         raise self.ctx.error(f"Invalid operand type for unary '{op_spelling(expr.op)}': {operand_type}", expr)
@@ -4237,6 +4281,7 @@ class ExpressionAnalyzer:
         self.pend.check_late_result(expr, f"unary '{op_spelling(expr.op)}'",
                                     result.method.return_type, typed)
         expr.resolved_unaryop = result
+        self.calls.commit_unpicked_writes(expr)
         self.ctx.expr_types[expr] = result.method.return_type
 
     def _validate_comparison(self, expr: TpyBinOp, left_type: TpyType,

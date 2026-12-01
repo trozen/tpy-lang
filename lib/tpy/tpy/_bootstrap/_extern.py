@@ -91,13 +91,17 @@ def native(name: str = "", function: bool = False, binding: str = "",
            checks_signals: bool = False,
            elements: bool = False,
            element_access: bool | Callable[[], None] = False,
-           _iter_yields_ref_tuple_proxies: bool = False, *,
+           _iter_yields_ref_tuple_proxies: bool = False,
+           cpp_template: str = "", *,
            result: dict[str, str], args: dict[str, str]): ...
 
 @builtin_decorator("tpy.extern.export")
 def export(name: str = "", binding: str = ""): ...
 
-# Prefer @native over @cpp_template -- use only when @native can't express the
+# `@native(cpp_template="...")` binds a C++ template instead of a symbol; it
+# takes no name, `function=`, `binding=` or `cpp_return_type=`.
+# `@cpp_template("...")` is an alias of `@native(cpp_template="...")`.
+# Prefer a symbol binding -- use a template only when @native can't express the
 # call (e.g. wrapping in a constructor, type cast, or non-trivial expression).
 @builtin_decorator("tpy.extern.cpp_template")
 def cpp_template(template: str, transient: bool = False,

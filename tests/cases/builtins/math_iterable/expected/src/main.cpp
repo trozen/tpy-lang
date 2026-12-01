@@ -4,6 +4,27 @@
 namespace tpyapp::main {
 
 
+// def one() -> float:
+//     return 1.0
+double one() {
+    return 1.0;
+}
+
+// def guarded(flag: bool) -> None:
+//     # a fresh list with a computed element at sumprod's protocol parameter,
+//     # inside a short-circuit guard
+//     if flag and math.sumprod([one(), 1.0], [1.0, 2.0]) > 0.0:  # tpyc: ok
+//         print("guarded", "yes")
+//     else:
+//         print("guarded", "no")
+void guarded(bool flag) {
+    if ((flag && (::tpystd::math::sumprod(::tpy::as_mut_lvalue(std::array<double, 2>{::tpyapp::main::one(), 1.0}), ::tpy::as_mut_lvalue(std::array<double, 2>{1.0, 2.0})) > 0.0))) {
+        std::cout << "guarded" << " " << "yes" << "\n" << ::tpy::check_signals;
+    } else {
+        std::cout << "guarded" << " " << "no" << "\n" << ::tpy::check_signals;
+    }
+}
+
 // def main() -> None:
 //     # List literal passed directly -- previously failed codegen with
 //     # std::vector<1.0>{...} garbage.
@@ -44,6 +65,8 @@ namespace tpyapp::main {
 //     print(math.prod([], start=1.0))   # 1.0 (start)
 //     print(math.fsum([]))              # 0.0
 //     print(math.dist([], []))          # 0.0
+//     guarded(True)
+//     guarded(False)
 void main() {
     std::cout << ::tpy::print_float(::tpystd::math::prod__Iterable_float__float(::tpy::as_mut_lvalue(std::array<double, 3>{2.0, 3.0, 4.0}), 1.0)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float(::tpystd::math::fsum(::tpy::as_mut_lvalue(std::array<double, 5>{0.1, 0.1, 0.1, 0.1, 0.1}))) << "\n" << ::tpy::check_signals;
@@ -52,12 +75,14 @@ void main() {
     std::vector<double> xs = {1.0, 2.0, 3.0, 4.0};
     std::cout << ::tpy::print_float(::tpystd::math::prod__Iterable_float__float(xs, 1.0)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float(::tpystd::math::fsum(xs)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_float(::tpystd::math::sumprod(std::array<double, 3>{1.0, 2.0, 3.0}, std::array<double, 3>{4.0, 5.0, 6.0})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_float(::tpystd::math::sumprod(std::array<double, 4>{1.0, 2.0, 3.0, 4.0}, auto(::tpy::Range<int32_t>(1, 5)))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_float(::tpystd::math::dist(std::array<double, 2>{0.0, 0.0}, std::array<double, 2>{3.0, 4.0})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(::tpystd::math::sumprod(::tpy::as_mut_lvalue(std::array<double, 3>{1.0, 2.0, 3.0}), ::tpy::as_mut_lvalue(std::array<double, 3>{4.0, 5.0, 6.0}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(::tpystd::math::sumprod(::tpy::as_mut_lvalue(std::array<double, 4>{1.0, 2.0, 3.0, 4.0}), auto(::tpy::Range<int32_t>(1, 5)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(::tpystd::math::dist(::tpy::as_mut_lvalue(std::array<double, 2>{0.0, 0.0}), ::tpy::as_mut_lvalue(std::array<double, 2>{3.0, 4.0}))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float(::tpystd::math::prod__Iterable_float__float(::tpy::as_mut_lvalue(std::vector<double>{}), 1.0)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float(::tpystd::math::fsum(::tpy::as_mut_lvalue(std::vector<double>{}))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_float(::tpystd::math::dist(std::vector<double>{}, std::vector<double>{})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(::tpystd::math::dist(::tpy::as_mut_lvalue(std::vector<double>{}), ::tpy::as_mut_lvalue(std::vector<double>{}))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::main::guarded(true);
+    ::tpyapp::main::guarded(false);
 }
 
 // # math.prod / fsum / sumprod / dist accept Iterable[float] (not just list[float]).

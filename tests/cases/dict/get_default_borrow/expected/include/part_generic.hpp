@@ -57,11 +57,11 @@ template<typename K, typename V>
 template<typename V>
 int32_t generic_opt(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read) {
     ::tpy::opt_val_or_cptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_cptr_t<V>>(::tpy::__getitem__(d, fk));
-    std::optional<::tpy::storage_t<V>> __slot_1 = ::tpy::dict_get_default(d, "q", dflt);
+    std::optional<::tpy::storage_t<V>> __slot_1 = ::tpy::dict_get_default(d, std::string_view("q"), dflt);
     ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<V>>(__slot_1);
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_2;
     ::tpy::opt_write_fresh(m, __slot_2, ::tpy::dict_get_default(d, k, dflt));
-    std::optional<::tpy::storage_t<V>> __slot_3 = ::tpy::dict_get_default(d, "zz", ::tpy::opt_val_or_cptr_t<V>{});
+    std::optional<::tpy::storage_t<V>> __slot_3 = ::tpy::dict_get_default(d, std::string_view("zz"), ::tpy::opt_val_or_cptr_t<V>{});
     ::tpy::opt_val_or_ptr_t<V> w = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<V>>(__slot_3);
     if ((::tpy::opt_has_value(w))) {
         return -2;

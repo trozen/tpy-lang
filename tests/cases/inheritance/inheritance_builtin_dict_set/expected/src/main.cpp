@@ -28,7 +28,7 @@ void add_tag(Tags& t, int32_t tag) {
 void missing(const Counter& c) {
     {
         try {
-            std::cout << ::tpy::__getitem__(c, "zz") << "\n" << ::tpy::check_signals;
+            std::cout << ::tpy::__getitem__(c, std::string_view("zz")) << "\n" << ::tpy::check_signals;
         } catch (const ::tpy::KeyError&) {
             std::cout << "missing:" << " " << ::tpy::__len__(c) << "\n" << ::tpy::check_signals;
         }
@@ -45,7 +45,7 @@ void missing(const Counter& c) {
 void missing_elem(const std::vector<Counter>& cs) {
     {
         try {
-            std::cout << ::tpy::__getitem__(::tpy::__getitem__(cs, 0), "zz") << "\n" << ::tpy::check_signals;
+            std::cout << ::tpy::__getitem__(::tpy::__getitem__(cs, 0), std::string_view("zz")) << "\n" << ::tpy::check_signals;
         } catch (const ::tpy::KeyError&) {
             std::cout << "missing_elem: KeyError" << "\n" << ::tpy::check_signals;
         }
@@ -75,7 +75,7 @@ void main() {
     ::tpy::__setitem__(c, "a", 1);
     ::tpyapp::main::bump(c, "a");
     ::tpyapp::main::bump(c, "b");
-    std::cout << c.label << " " << ::tpy::__len__(c) << " " << ::tpy::__getitem__(c, "a") << " " << ::tpy::__getitem__(c, "b") << "\n" << ::tpy::check_signals;
+    std::cout << c.label << " " << ::tpy::__len__(c) << " " << ::tpy::__getitem__(c, std::string_view("a")) << " " << ::tpy::__getitem__(c, std::string_view("b")) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::missing(c);
     std::vector<Counter> cs = std::vector<Counter>{};
     cs.push_back(Counter("elems"));

@@ -17,7 +17,8 @@ std::tuple<Box*, Box*> make_borrow(Box& b) {
 //     return b.n
 int32_t singleton_append(const Box& b) {
     std::vector<Box> xs = std::vector<Box>{};
-    xs.push_back(b);
+    Box __tmp_1 = b;
+    xs.push_back(std::move(__tmp_1));
     ::tpy::__getitem__(xs, 0).n = 21;
     return b.n;
 }

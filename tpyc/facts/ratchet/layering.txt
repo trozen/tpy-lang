@@ -62,6 +62,7 @@ thir/emit -> codegen_cpp [pkg] <package>
 thir/emit -> codegen_cpp/context [top] CondRegion,INDENT,any_isinstance_check,cpp_bytes_literal_owned,cpp_bytes_literal_span,cpp_string_literal_expr,escape_cpp_char,escape_cpp_name,escape_cpp_string,expand_cpp_template,loop_var_binding,owned_storage_binding,qualify_native_name,typed_init_expression
 thir/emit -> codegen_cpp/emit_prims [top] *
 thir/emit -> codegen_cpp/forms [top] LocalBinding,LoopBinding,is_plain_nonvalue
+thir/emit -> codegen_cpp/numeric_literals [top] render_float_literal_value
 thir/lower/arg_table -> compiler [tc] Compiler
 thir/lower/bindings -> codegen_cpp [pkg] <package>
 thir/lower/bindings -> codegen_cpp/forms [top] LocalBinding,LoopBinding,is_plain_nonvalue,is_storage_tuple_alias_decl,reads_storage_form_optional
@@ -79,14 +80,14 @@ thir/lower/comprehensions -> codegen_cpp/types [top] resolve_pending_container
 thir/lower/context -> codegen_cpp [pkg] <package>
 thir/lower/context -> codegen_cpp/forms [top] is_plain_nonvalue
 thir/lower/convert -> codegen_cpp [pkg] <package>
-thir/lower/convert -> codegen_cpp/int_literals [top] render_int_literal_value
+thir/lower/convert -> codegen_cpp/numeric_literals [top] render_int_literal_value
 thir/lower/expressions -> codegen_cpp [pkg] <package>
 thir/lower/expressions -> codegen_cpp/context [top] enum_companion_cpp,enum_cpp_name,escape_cpp_name,free_callee_cpp,module_static_class_cpp,qualified_cpp_name,qualify_native_name,static_class_cpp,view_key_target
 thir/lower/expressions -> codegen_cpp/emit_prims [top] *
 thir/lower/expressions -> codegen_cpp/forms [top] is_plain_nonvalue,reads_storage_form_optional
 thir/lower/expressions -> codegen_cpp/frame_names [top] frame_struct_qualname,frame_targs_cpp
 thir/lower/expressions -> codegen_cpp/functions [top] NULL_PROTOCOL_ARG_CPP
-thir/lower/expressions -> codegen_cpp/int_literals [top] render_int_literal_value,target_less_int_literal_type
+thir/lower/expressions -> codegen_cpp/numeric_literals [top] render_float_literal_value,render_int_literal_value,target_less_int_literal_type
 thir/lower/expressions -> codegen_cpp/protocols [top] dyn_slot_cpp,dynamic_adapter_type,dynamic_base_name,narrow_cast_member,narrow_cast_rhs
 thir/lower/expressions -> codegen_cpp/types [top] resolve_pending_container,resolve_tuple_pending
 thir/lower/frame -> codegen_cpp [pkg] <package>
@@ -110,7 +111,7 @@ thir/lower/predicates -> codegen_cpp [pkg] <package>
 thir/lower/predicates -> codegen_cpp/context [top] enum_cpp_name,escape_cpp_name,local_class_cpp,module_variable_cpp,qualified_cpp_name
 thir/lower/predicates -> codegen_cpp/emit_prims [top] *
 thir/lower/predicates -> codegen_cpp/forms [top] reads_storage_form_optional
-thir/lower/predicates -> codegen_cpp/int_literals [top] target_less_int_literal_type
+thir/lower/predicates -> codegen_cpp/numeric_literals [top] target_less_int_literal_type
 thir/lower/predicates -> codegen_cpp/param_const [top] decide_param_const
 thir/lower/predicates -> codegen_cpp/protocols [top] dyn_slot_cpp,dynamic_base_name
 thir/lower/predicates -> codegen_cpp/types [top] resolve_pending_container,resolve_tuple_pending,resolve_view_storage
@@ -201,8 +202,8 @@ codegen_cpp/generator -> sema/landings [top] Boundary,PublishedLandings
 codegen_cpp/generator -> thir/lower [func] iter_inherited_constructors,iter_module_callables,iter_module_constructors,lower_constructor,lower_function,lower_top_level,module_native_globals
 codegen_cpp/generator -> thir/lower [pkg] <package>
 codegen_cpp/generator -> thir/lower/frame [top] frame_name_of
-codegen_cpp/int_literals -> sema [pkg] <package>
-codegen_cpp/int_literals -> sema/numeric_lattice [top] fixed_int_range_contains
+codegen_cpp/numeric_literals -> sema [pkg] <package>
+codegen_cpp/numeric_literals -> sema/numeric_lattice [top] fixed_int_range_contains
 codegen_cpp/protocols -> emitted_members [top] EmittedMember,MemberKind,MemberSignature,ProtocolParamInfo,protocol_return,record_emitted_members,resolve_protocol_type,return_is_deduced,static_protocol_params
 codegen_cpp/protocols -> parse [top] TpyCall,TpyFunction,TpyMethodCall,TpyProtocol,TpyRecord
 codegen_cpp/protocols -> sema [pkg] <package>

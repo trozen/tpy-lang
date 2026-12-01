@@ -74,8 +74,8 @@ void main() {
     b.push_back(4);
     ::tpy::__setitem__(e, "k", 9);
     t.insert(5);
-    std::cout << "cpy subclass source:" << " " << ::tpy::__len__(a) << " " << ::tpy::__getitem__(d, "k") << " " << ::tpy::__len__(s) << "\n" << ::tpy::check_signals;
-    std::cout << "cpy subclass copy:" << " " << ::tpy::__len__(b) << " " << ::tpy::__getitem__(e, "k") << " " << ::tpy::__len__(t) << "\n" << ::tpy::check_signals;
+    std::cout << "cpy subclass source:" << " " << ::tpy::__len__(a) << " " << ::tpy::__getitem__(d, std::string_view("k")) << " " << ::tpy::__len__(s) << "\n" << ::tpy::check_signals;
+    std::cout << "cpy subclass copy:" << " " << ::tpy::__len__(b) << " " << ::tpy::__getitem__(e, std::string_view("k")) << " " << ::tpy::__len__(t) << "\n" << ::tpy::check_signals;
     CodeErr err = CodeErr(7, "boom");
     CodeErr f = CodeErr(err);
     f.code = 8;

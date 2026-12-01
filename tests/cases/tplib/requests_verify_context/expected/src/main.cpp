@@ -26,7 +26,7 @@ void main() {
     std::cout << ::tpy::print_bool((secure.verify_mode == ::tpystd::ssl::CERT_REQUIRED)) << " " << ::tpy::print_bool(secure.check_hostname) << "\n" << ::tpy::check_signals;
     ::tpystd::ssl::SSLContext insecure = ::tpystd::tplib::requests::_ssl_context_for(::tpy::Union<bool, std::string>(false));
     std::cout << ::tpy::print_bool((insecure.verify_mode == ::tpystd::ssl::CERT_NONE)) << " " << ::tpy::print_bool(insecure.check_hostname) << "\n" << ::tpy::check_signals;
-    auto __ctx_1 = ::tpy::builtin_open_mode(CA_PATH, "w");
+    auto __ctx_1 = ::tpy::builtin_open_mode(CA_PATH, std::string_view("w"));
     auto& f = __ctx_1.__enter__();
     try {
         f.write(CERT_PEM);

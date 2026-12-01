@@ -1,0 +1,33 @@
+main::__tpy_init: uncovered (module initialization)
+main::take@37:0: covered (storage: no_proof_required), summary: known
+main::mk@41:0: covered (storage: no_proof_required), summary: known
+main::binding_if_and@45:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+main::binding_list_value@54:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+main::binding_while_and@64:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+main::binding_or_skips@74:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+main::function_lhs@83:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+main::function_last_use@92:0: uncovered (owned-leaf move), summary: opaque (owned-leaf move)
+main::method_nested@101:0: uncovered (constructor argument type), summary: opaque (constructor argument type)
+main::membership_while@110:0: uncovered (constructor argument type), summary: opaque (constructor argument type)
+main::main@120:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::K.put@14:4: covered (storage: no_proof_required), summary: known
+main::NodeBag.__contains__@33:4: covered (storage: no_proof_required), summary: known
+main::K.__init__@11:4: covered (storage: no_proof_required), summary: known
+main::Node.__init__@23:4: covered (storage: no_proof_required), summary: known
+main::NodeBag.__init__@28:4: covered (storage: no_proof_required), summary: known
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::take@7:0: covered (storage: no_proof_required), summary: known
+part_positions::mk@11:0: covered (storage: no_proof_required), summary: known
+part_positions::comprehension_if@15:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_positions::generator_body@22:0: uncovered (unsupported hoisted value)
+part_positions::async_body@32:0: uncovered (async body)
+part_positions::match_guard@41:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::truth_tested_arms@51:0: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+part_positions::value_and@60:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_positions::not_operand@68:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_positions::chain_first@79:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_positions::main@89:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_positions::needle_part@114:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_positions::fstring_part@125:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_positions::last_use_part@136:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_positions::container_needle@143:0: uncovered (unsupported expression), summary: opaque (unsupported expression)

@@ -1049,7 +1049,8 @@ void same_call_borrower() {
         xs.emplace(std::vector<int32_t>{1, 2, 3});
         holder.emplace(std::vector<std::vector<int32_t>>{});
         c.emplace(::tpyapp::main::work((*xs)));
-        (*holder).push_back((*xs));
+        std::vector<int32_t> __tmp_1 = (*xs);
+        (*holder).push_back(std::move(__tmp_1));
         __state = S_RESUME_0;
         continue;
     }

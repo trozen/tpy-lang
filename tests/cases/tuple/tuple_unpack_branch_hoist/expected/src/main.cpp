@@ -19,7 +19,7 @@ std::tuple<int32_t, int32_t> pair(int32_t n) {
 //     print(a)
 //     print(b)
 void main() {
-    bool flag = (::tpy::__len__("ab") > 1);
+    bool flag = (::tpy::__len__(std::string_view("ab")) > 1);
     int32_t a;
     int32_t b;
     if (flag) {

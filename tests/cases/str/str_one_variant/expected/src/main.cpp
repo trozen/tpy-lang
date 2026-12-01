@@ -80,7 +80,7 @@ void families() {
     std::cout << "float32" << " " << ::tpyapp::main::gs<float>(f32) << " " << std::string(::tpy::__str__(f32)) << "\n" << ::tpy::check_signals;
     bool b = true;
     std::cout << "bool" << " " << ::tpyapp::main::gs<bool>(b) << " " << std::string(::tpy::__str__(b)) << " " << std::string(::tpy::__str__(false)) << "\n" << ::tpy::check_signals;
-    char c = ::tpy::char_from_str("c");
+    char c = ::tpy::char_from_str(std::string_view("c"));
     std::cout << "char" << " " << ::tpyapp::main::gs<char>(c) << " " << std::string(::tpy::__str__(c)) << "\n" << ::tpy::check_signals;
     std::string_view s = "hi";
     std::string_view sv = s;
@@ -167,7 +167,7 @@ void temporaries() {
 //     print("lit", str(int64(-2 ** 63)))  # tpyc: ok
 void literals() {
     std::cout << "lit" << " " << std::string(::tpy::__str__(7)) << " " << std::string(::tpy::__str__(-1)) << " " << std::string(::tpy::__str__(-5)) << " " << std::string(::tpy::__str__(static_cast<uint32_t>(4000000000))) << "\n" << ::tpy::check_signals;
-    std::cout << "lit" << " " << std::string(::tpy::__str__(::tpy::BigInt::from_str("1180591620717411303424"))) << " " << std::string(::tpy::__str__(1.5)) << " " << std::string(::tpy::__str__(static_cast<float>(1.5))) << " " << std::string(::tpy::__str__(true)) << " " << std::string(::tpy::__str__("lit")) << "\n" << ::tpy::check_signals;
+    std::cout << "lit" << " " << std::string(::tpy::__str__(::tpy::BigInt::from_str("1180591620717411303424"))) << " " << std::string(::tpy::__str__(1.5)) << " " << std::string(::tpy::__str__(static_cast<float>(1.5))) << " " << std::string(::tpy::__str__(true)) << " " << std::string(::tpy::__str__(std::string_view("lit"))) << "\n" << ::tpy::check_signals;
     std::cout << "lit" << " " << std::string(::tpy::__str__(static_cast<int64_t>((-9223372036854775807LL - 1)))) << "\n" << ::tpy::check_signals;
 }
 

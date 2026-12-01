@@ -81,6 +81,9 @@ def maybe_read(b: A, flag: bool) -> int32:
 @native("probe_peek")
 def probe_peek(a: readonly[A]) -> int32: ...
 
+@native("probe_keep")
+def probe_keep(n: Own[int32]) -> None: ...
+
 def main() -> None:
     xs: list[A] = []
     a = A(1)
@@ -122,9 +125,15 @@ def test_body_own_parameter_is_materialized_by_the_caller(registry) -> None:
     assert c.retention is None and not c.frame_captured
 
 
-def test_native_insert_is_materialized_by_the_callee(registry) -> None:
-    # `xs.append(a)` stays `xs.push_back(a)`: the runtime overload copies the lvalue.
+def test_binding_own_reference_is_materialized_by_the_caller(registry) -> None:
+    # `xs.append(a)` binds `T&&` as the TPy twin's `Own[T]` does: the caller copies `a`.
     fi = _list_append(registry)
+    assert param_contract(fi, 0, fi.params[0].type).materializes is Materializer.CALLER
+
+
+def test_binding_own_value_is_materialized_by_the_callee(registry) -> None:
+    # A binding's `Own[int32]` takes the value itself: the callee binds the lvalue.
+    fi = _fn(registry, "probe_keep")
     assert param_contract(fi, 0, fi.params[0].type).materializes is Materializer.CALLEE
 
 

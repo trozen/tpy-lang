@@ -12,7 +12,7 @@ void __tpy_init() {
     if (initialized) return;
     initialized = true;
 
-    x = ::tpy::BigInt::from_str("abc");
+    x = ::tpy::BigInt::from_str(std::string_view("abc"));
     std::cout << x << "\n" << ::tpy::check_signals;
 }
 

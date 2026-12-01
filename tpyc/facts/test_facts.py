@@ -28,7 +28,7 @@ from tpyc.parse.nodes import TpyRecord
 from tpyc.parse.parser import Parser
 from tpyc.parse.resolve_refs import resolve_refs
 from tpyc.sema.analyzer import SemanticAnalyzer
-from tpyc.typesys import INT32, FunctionInfo, NominalType, PtrType, RecordInfo, is_bodyless_binding
+from tpyc.typesys import INT32, FunctionInfo, NominalType, PtrType, RecordInfo, has_body
 
 _STDLIB_DIRS = [get_lib_dir() / "tpy"]
 
@@ -408,7 +408,7 @@ def test_may_interrupt_covers_live_functions(entry: Path | None, tmp_path: Path)
         live = [o for o in gc.get_objects()
                 if isinstance(o, FunctionInfo) and o not in before]
         bodied = [fi for fi in live if fi.root is fi and fi.body is not None
-                  and not is_bodyless_binding(fi.body)
+                  and has_body(fi.body)
                   and fi.originating_module in finished]
         # A nested def's info holds no body but its captures; its body was
         # analyzed with the enclosing one.

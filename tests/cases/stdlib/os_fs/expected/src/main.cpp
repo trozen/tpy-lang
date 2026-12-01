@@ -35,7 +35,7 @@ void main() {
         std::string_view i = *__beg_0;
         {
             ::tpy::String __tmp_1 = (::tpy::str_concat((::tpy::str_concat((::tpy::str_concat(tmp, "/tpy_os_fs_")), i)), ".txt"));
-            auto __ctx_1 = ::tpy::builtin_open_mode(__tmp_1, "w");
+            auto __ctx_1 = ::tpy::builtin_open_mode(__tmp_1, std::string_view("w"));
             auto& f = __ctx_1.__enter__();
             try {
                 f.write(i);

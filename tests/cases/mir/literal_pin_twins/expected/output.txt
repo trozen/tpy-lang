@@ -1,0 +1,12 @@
+free: 5 5 v v
+ctors: 4.5 4.5
+f32: True True
+f32 inf: inf inf
+i16: 3 3
+walrus: 6 6
+union: 2 2
+positions: 3 0.5 [3, 3] [0.5]
+generator: abab ababab
+temporary: ab
+owned: 5
+nul: 3

@@ -22,8 +22,6 @@ class Key:
 class SubPicker:
     def __init__(self) -> None: ...
 
-    # Undecorated, it would lend from no operand
-    # (BUGS.md#native-class-plain-method-lends-no-operand).
     @native("pick1")
     def pick1(self, x: Child) -> Base: ...
 

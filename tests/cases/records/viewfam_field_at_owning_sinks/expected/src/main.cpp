@@ -27,10 +27,14 @@ void sec_insert() {
     std::array<Inner, 1> rows = {Inner(::tpy::bytes_literal_owned("b3", 2), "s3", "v3", 3)};
     std::vector<::tpy::Bytes> accb = std::vector<::tpy::Bytes>{};
     std::vector<std::string> accs = std::vector<std::string>{};
-    accb.push_back(i.tag);
-    accb.push_back(o.inner.tag);
-    ::tpy::list_insert(accb, 0, ::tpy::__getitem__(rows, 0).tag);
-    accs.push_back(i.name);
+    ::tpy::Bytes __tmp_1 = i.tag;
+    accb.push_back(std::move(__tmp_1));
+    ::tpy::Bytes __tmp_2 = o.inner.tag;
+    accb.push_back(std::move(__tmp_2));
+    ::tpy::Bytes __tmp_3 = ::tpy::__getitem__(rows, 0).tag;
+    ::tpy::list_insert(accb, 0, std::move(__tmp_3));
+    std::string __tmp_4{i.name};
+    accs.push_back(std::move(__tmp_4));
     ::tpy::list_insert(accs, 0, std::string(o.inner.sv));
     i.tag = ::tpy::bytes_literal_owned("ZZ", 2);
     i.name = "ZZ";

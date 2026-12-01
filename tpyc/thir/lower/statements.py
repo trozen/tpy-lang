@@ -82,7 +82,7 @@ from ...parse.nodes import (
     read_names,
 )
 from ...typesys import (
-    dyn_protocol_borrow_result,peel_binding, peel_slot, pointer_repr_optional,
+    CallSpellingKind, call_spelling, dyn_protocol_borrow_result,peel_binding, peel_slot, pointer_repr_optional,
                        returns_cpp_reference_shape, store_takes_elements, without_readonly)
 from ...typesys import (
     CallableType,
@@ -6377,7 +6377,7 @@ def _lower_slice_assign(stmt: TpyAssign, lc: _LowerCtx,
     fi = sub.slice_function_info
     # A user record's own slice `__setitem__` is a method, not the free
     # function this node renders.
-    if not (fi.native_function and fi.native_name
+    if not (call_spelling(fi).kind is CallSpellingKind.FREE
             and _slice_recv_ok(sub, None, lc, declared, write=True)
             and _slice_index_ok(sl, declared, analyzer)):
         note_detail("setitem.slice")
@@ -6427,7 +6427,7 @@ def _lower_slice_assign(stmt: TpyAssign, lc: _LowerCtx,
     _witness("setitem.slice")
     return THIRSliceAssign(
         receiver=recv,
-        native_name=fi.native_name,
+        native_name=call_spelling(fi).text,
         value=value,
         lower=_lower_slice_bound(sl.lower, lc, declared, loc),
         upper=_lower_slice_bound(sl.upper, lc, declared, loc),
@@ -13063,7 +13063,8 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                     arg_index=0, signature=method_signature(call),
                     retention=arg_retention(
                         deleter, 0, None, analyzer, sub.index,
-                        recv=sub.obj))
+                        recv=sub.obj),
+                    record_site=sub)
                 calls.append(_flush_witness(
                     "flush.expr_stmt", replace(call, args=(key,))))
                 continue

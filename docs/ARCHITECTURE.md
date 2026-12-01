@@ -590,16 +590,20 @@ only that way and whose protocol it statically conforms to
 `protocol_only_mutated_params`, a subset of `mutated_params` seeded from
 `direct_protocol_only_mutated_params`; `_Facts` folds "written" and
 "written directly" as two monotone sets and stores the difference. For
-such a callee slot an edge carries the members of the argument's twin type
-(`protocol_twin_slot`) the protocol's methods resolve to
-(`MutationCallEdge.twin_members`, from
-`ProtocolChecker.protocol_members_on`, which reads the conformance walk's
-requirements and takes every non-consuming same-name overload, since C++
-re-resolves the call inside the protocol's template), and the slot writes the argument iff one of them needs a
-mutable receiver (`_receiver_must_be_mutable`), re-read every pass. Those
-members are fixpoint dependencies like the callee: they join the
-component's Kahn adjacency and its cycle iteration. Readers of a callee's
-own verdict (`param_written`, the argument's form) keep the union.
+such a callee slot an edge carries the call's record of what it writes
+through each slot (`CallArgWrites`, built once where the call is
+committed and read by every edge of the call and a nested def's replay),
+whose twin members are the members of the argument's twin type
+(`protocol_twin_slot`, else the argument's own type) the protocol's
+methods resolve to (`CallArgWrites.twin_members`, from
+`ProtocolChecker.protocol_members_on`, which reads the conformance
+walk's requirements and takes every non-consuming same-name overload,
+since C++ re-resolves the call inside the protocol's template), and the
+slot writes the argument iff one of them needs a mutable receiver
+(`receiver_must_be_mutable`), re-read every pass. Those members are
+fixpoint dependencies like the callee: they join the component's Kahn
+adjacency and its cycle iteration. Readers of a callee's own verdict
+(`param_written`, the argument's form) keep the union.
 
 A write through an alias of a member path (`q = p.cell; bump(q)`) reaches
 the owner only when a write through that member writes the owner's own

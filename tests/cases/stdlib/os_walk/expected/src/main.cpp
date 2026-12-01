@@ -32,7 +32,7 @@ void build(std::string_view root) {
     ::tpy::TextFile* f = nullptr;
     {
         ::tpy::String __tmp_1 = (::tpy::str_concat(root, "/top.txt"));
-        auto __ctx_1 = ::tpy::builtin_open_mode(__tmp_1, "w");
+        auto __ctx_1 = ::tpy::builtin_open_mode(__tmp_1, std::string_view("w"));
         f = &(__ctx_1.__enter__());
         try {
             f->write("t");
@@ -49,7 +49,7 @@ void build(std::string_view root) {
     }
     {
         ::tpy::String __tmp_2 = (::tpy::str_concat(root, "/sub1/a.txt"));
-        auto __ctx_2 = ::tpy::builtin_open_mode(__tmp_2, "w");
+        auto __ctx_2 = ::tpy::builtin_open_mode(__tmp_2, std::string_view("w"));
         f = &(__ctx_2.__enter__());
         try {
             f->write("a");
@@ -66,7 +66,7 @@ void build(std::string_view root) {
     }
     {
         ::tpy::String __tmp_3 = (::tpy::str_concat(root, "/sub1/deep/b.txt"));
-        auto __ctx_3 = ::tpy::builtin_open_mode(__tmp_3, "w");
+        auto __ctx_3 = ::tpy::builtin_open_mode(__tmp_3, std::string_view("w"));
         f = &(__ctx_3.__enter__());
         try {
             f->write("b");
@@ -83,7 +83,7 @@ void build(std::string_view root) {
     }
     {
         ::tpy::String __tmp_4 = (::tpy::str_concat(root, "/skip/junk.txt"));
-        auto __ctx_4 = ::tpy::builtin_open_mode(__tmp_4, "w");
+        auto __ctx_4 = ::tpy::builtin_open_mode(__tmp_4, std::string_view("w"));
         f = &(__ctx_4.__enter__());
         try {
             f->write("j");

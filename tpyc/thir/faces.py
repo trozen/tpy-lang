@@ -126,7 +126,7 @@ THIR_FACES: frozenset[str] = frozenset({
                                     # record slot -> inline `r.__deref__()`
     "argtemp.ctor_mut_rvalue",      # record rvalue into a MUTATED ctor slot
     "move.callee_insert_last_use",  # a local at its last use moved into a
-                                    # native insert's owned parameter
+                                    # binding's owned value-type parameter
     "coerce.into_dyn_handle",       # a bound coroutine handle erased into
                                     # `make_adapter<Base>(std::move(*(c)))`
     "arg.inline_lend",              # a fresh arg bound inline for a `T&` / pointer

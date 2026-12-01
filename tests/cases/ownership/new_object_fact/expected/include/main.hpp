@@ -751,7 +751,8 @@ inline Keeper::Keeper() : xs(std::vector<Item>{}) {}
 //     self.xs.append(cast(Item, it))  # tpyc: warning(/copies Item into owned storage/)
 inline void Keeper::keep_lent(Item& it) {
     this->xs.push_back(Item((*std::get<1>(::tpyapp::main::pair(it)))));
-    this->xs.push_back(it);
+    Item __tmp_1 = it;
+    this->xs.push_back(std::move(__tmp_1));
 }
 
 // def __init__(self, legs: int32) -> None:

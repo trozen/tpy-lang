@@ -262,13 +262,13 @@ std::string _format_time(int32_t hh, int32_t mm, int32_t ss, int32_t us, std::st
 std::string _offset_str(const ::tpy::BigInt& off_us, std::string_view sep) {
     std::string_view sign = (((off_us >= 0)) ? (std::string_view("+")) : (std::string_view("-")));
     int64_t a = ((((off_us >= 0)) ? (off_us) : (-(off_us)))).to_fixed_check<int64_t>();
-    auto __tup_1 = ::tpy::divmod_fixed<int64_t>(a, 1000000);
+    auto __tup_1 = ::tpy::divmod_fixed<int64_t>(a, static_cast<int64_t>(1000000));
     int64_t total_s = std::get<0>(__tup_1);
     int64_t us = std::get<1>(__tup_1);
-    auto __tup_2 = ::tpy::divmod_fixed<int64_t>(total_s, 3600);
+    auto __tup_2 = ::tpy::divmod_fixed<int64_t>(total_s, static_cast<int64_t>(3600));
     int64_t hh = std::get<0>(__tup_2);
     int64_t rem = std::get<1>(__tup_2);
-    auto __tup_3 = ::tpy::divmod_fixed<int64_t>(rem, 60);
+    auto __tup_3 = ::tpy::divmod_fixed<int64_t>(rem, static_cast<int64_t>(60));
     int64_t mm = std::get<0>(__tup_3);
     int64_t ss = std::get<1>(__tup_3);
     std::string out = std::format("{}{:02d}{}{:02d}", sign, hh, sep, mm);

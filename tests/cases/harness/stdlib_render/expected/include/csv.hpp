@@ -350,7 +350,8 @@ std::expected<std::vector<std::string>, ::tpy::StopIteration> __gen__parse_rows<
                 if (in_quotes) {
                     if ((c == quotechar)) {
                         if (((doublequote && ((::tpy::add_check<int32_t>(i, 1)) < n)) && (::tpy::str_slice(line, ::tpy::BasicSlice{(::tpy::add_check<int32_t>(i, 1)), (::tpy::add_check<int32_t>(i, 2))}) == quotechar))) {
-                            parts->push_back(quotechar);
+                            std::string __tmp_1{quotechar};
+                            parts->push_back(std::move(__tmp_1));
                             i = ::tpy::add_check<int32_t>(i, 2);
                             continue;
                         }
@@ -585,7 +586,8 @@ std::expected<std::vector<std::string>, ::tpy::StopIteration> __gen_reader<T_fp>
                 if (in_quotes) {
                     if ((c == quotechar)) {
                         if (((doublequote && ((::tpy::add_check<int32_t>(i, 1)) < n)) && (::tpy::str_slice(line, ::tpy::BasicSlice{(::tpy::add_check<int32_t>(i, 1)), (::tpy::add_check<int32_t>(i, 2))}) == quotechar))) {
-                            parts->push_back(quotechar);
+                            std::string __tmp_1{quotechar};
+                            parts->push_back(std::move(__tmp_1));
                             i = ::tpy::add_check<int32_t>(i, 2);
                             continue;
                         }
