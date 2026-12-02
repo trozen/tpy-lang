@@ -64,11 +64,6 @@ inline __gen_Seq___iter__ Seq::__iter__() const {
     return __gen_Seq___iter__(*this);
 }
 
-
-// def __init__(self) -> None:
-//     pass
-inline Seq::Seq() {
-}
 struct Js {
     using variant_type = ::tpy::Union<std::monostate, bool, ::tpy::ordered_map<std::string, Js>, ::tpy::BigInt, std::vector<Js>, std::string>;
     variant_type value;
@@ -114,5 +109,10 @@ struct Tr {
     }
 };
 
+
+// def __init__(self) -> None:
+//     pass
+inline Seq::Seq() {
+}
 void __tpy_init();
 } // namespace tpyapp::part_containers

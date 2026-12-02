@@ -54,10 +54,6 @@ inline std::ostream& operator<<(std::ostream& os, const BinOp& obj) {
     return os;
 }
 
-
-// def __init__(self, value: int) -> None:
-//     self.value = value
-inline Lit::Lit(const ::tpy::BigInt& value) : value(value) {}
 struct Expr {
     using variant_type = ::tpy::Union<BinOp, Lit>;
     variant_type value;
@@ -81,5 +77,9 @@ struct Expr {
     }
 };
 
+
+// def __init__(self, value: int) -> None:
+//     self.value = value
+inline Lit::Lit(const ::tpy::BigInt& value) : value(value) {}
 void __tpy_init();
 } // namespace tpyapp::main

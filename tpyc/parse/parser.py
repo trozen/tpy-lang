@@ -58,7 +58,7 @@ from .nodes import (
 from .imports import (
     ImportProcessor, _PRIVATE_MODULE_PUBLIC_NAMES, _IMPLICIT_MODULES,
     get_builtins_exports, get_typing_exports, get_tpy_exports, module_all_run,
-    NonLiteralAllError,
+    NonLiteralAllError, EvalKind,
 )
 from .module_settings import (
     SETTINGS_NAME, find_settings_header, read_module_settings,
@@ -554,8 +554,9 @@ class Parser:
         # Top-level type alias names pre-scanned, for forward references
         # (e.g. Box[Expr] in a record field before `type Expr = ...` is parsed)
         self._module_type_alias_names: frozenset[str] = frozenset()
-        # Union aliases detected as recursive (self- or mutually-referencing)
+        # Union aliases detected as recursive (self-referencing)
         self._recursive_union_names: set[str] = set()
+        self._alias_eval_kinds: dict[str, EvalKind] = {}
         # All module-level definitions (def, class, assignment) pre-scanned
         # to detect when local names shadow imports for parser keyword resolution.
         self._local_defs: frozenset[str] = frozenset()
@@ -1063,9 +1064,11 @@ class Parser:
                     node.name.id, node.value, type_aliases,
                     type_params=tp_names, type_param_kinds=tp_kinds,
                 )
+                self._alias_eval_kinds[node.name.id] = EvalKind.LAZY
                 run_node = node.name.id
             elif isinstance(node, ast.Assign) and self._is_type_alias_assign(node):
                 self._register_type_alias(node.targets[0].id, node.value, type_aliases)
+                self._alias_eval_kinds[node.targets[0].id] = EvalKind.EAGER
                 run_node = node.targets[0].id
             elif self._is_module_metadata_stmt(node):
                 run_node = all_update
@@ -1092,7 +1095,7 @@ class Parser:
             for method in record.methods:
                 desugar_suspension_positions(method)
 
-        return TpyModule(records=records, functions=functions, protocols=protocols, enums=enums, top_level_stmts=top_level_stmts, docstring=self._module_docstring, source_lines=self.source_lines, imports=imports, tpy_star_import=self._imports.tpy_star_import, star_imports=self._imports.star_imports, user_module_imports=user_module_imports, module_aliases=module_aliases, bare_module_imports=bare_module_imports, type_aliases=type_aliases, parse_warnings=self._warnings, recursive_union_names=self._recursive_union_names, has_header_genexpr=self._has_header_genexpr, run_statements=run_statements, future_annotations=self._imports.future_annotations)
+        return TpyModule(records=records, functions=functions, protocols=protocols, enums=enums, top_level_stmts=top_level_stmts, docstring=self._module_docstring, source_lines=self.source_lines, imports=imports, tpy_star_import=self._imports.tpy_star_import, star_imports=self._imports.star_imports, user_module_imports=user_module_imports, module_aliases=module_aliases, bare_module_imports=bare_module_imports, type_aliases=type_aliases, parse_warnings=self._warnings, recursive_union_names=self._recursive_union_names, alias_eval_kinds=self._alias_eval_kinds, has_header_genexpr=self._has_header_genexpr, run_statements=run_statements, future_annotations=self._imports.future_annotations)
 
     def _is_protocol_base(self, base: ast.expr) -> bool:
         """Check if a base class expression refers to typing.Protocol."""

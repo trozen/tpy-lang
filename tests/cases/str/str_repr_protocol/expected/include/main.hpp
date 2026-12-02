@@ -853,6 +853,29 @@ __gen_forward<T_it> forward(T_it&& it) {
     return __gen_forward<T_it>(std::forward<T_it>(it));
 }
 
+struct J {
+    using variant_type = ::tpy::Union<std::vector<J>, std::string>;
+    variant_type value;
+
+    J() = default;
+    template<typename T>
+        requires std::constructible_from<variant_type, T&&>
+    J(T&& v) : value(std::forward<T>(v)) {}
+
+    bool operator==(const J&) const = default;
+
+    std::string __str__() const {
+        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+    std::string __repr__() const {
+        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const J& v) {
+        return os << v.__str__();
+    }
+};
+
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n
@@ -985,29 +1008,6 @@ inline Sib::Sib(A* p)
       x(1),
       s("aaa"),
       raw(::tpy::bytes_literal_owned("r\x02", 2)) {}
-struct J {
-    using variant_type = ::tpy::Union<std::vector<J>, std::string>;
-    variant_type value;
-
-    J() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    J(T&& v) : value(std::forward<T>(v)) {}
-
-    bool operator==(const J&) const = default;
-
-    std::string __str__() const {
-        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
-    }
-    std::string __repr__() const {
-        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
-    }
-
-    friend std::ostream& operator<<(std::ostream& os, const J& v) {
-        return os << v.__str__();
-    }
-};
-
 // def text(v: Stringable) -> str:
 //     return str(v)
 template<::tpystd::tpy::Stringable T_v>

@@ -41,12 +41,6 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
     return os;
 }
 
-
-// def take(self, e: Expr) -> int32:
-//     return depth(e)
-inline int32_t Counter::take(const Expr& e) const {
-    return ::tpyapp::main::depth(e);
-}
 struct Expr {
     using variant_type = ::tpy::Union<int32_t, std::vector<Expr>>;
     variant_type value;
@@ -70,6 +64,12 @@ struct Expr {
     }
 };
 
+
+// def take(self, e: Expr) -> int32:
+//     return depth(e)
+inline int32_t Counter::take(const Expr& e) const {
+    return ::tpyapp::main::depth(e);
+}
 // def run(s: Sink, e: Expr) -> int32:
 //     return s.take(e)
 template<Sink T_s>

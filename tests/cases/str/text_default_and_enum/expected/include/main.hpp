@@ -223,20 +223,6 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, std::string> {
     }
 };
 
-
-// def __init__(self) -> None:
-//     self.c = Color.GREEN
-//     self.n = Num.TWO
-inline Holder::Holder()
-    : c(Color::GREEN),
-      n(Num::TWO) {}
-
-// def show(self) -> None:
-//     # method: enum fields through print, f-string and repr
-//     print("method", self.c, self.n, f"{self.c}|{self.n}", repr(self.c), repr(self.n))  # tpyc: ok
-inline void Holder::show() const {
-    std::cout << "method" << " " << this->c << " " << this->n << " " << std::format("{}|{}", ::tpy::__str__(this->c), static_cast<int>(this->n)) << " " << std::string(::tpy::repr_of(this->c)) << " " << std::string(::tpy::repr_of(this->n)) << "\n" << ::tpy::check_signals;
-}
 struct J {
     using variant_type = ::tpy::Union<std::vector<J>, std::string>;
     variant_type value;
@@ -260,5 +246,19 @@ struct J {
     }
 };
 
+
+// def __init__(self) -> None:
+//     self.c = Color.GREEN
+//     self.n = Num.TWO
+inline Holder::Holder()
+    : c(Color::GREEN),
+      n(Num::TWO) {}
+
+// def show(self) -> None:
+//     # method: enum fields through print, f-string and repr
+//     print("method", self.c, self.n, f"{self.c}|{self.n}", repr(self.c), repr(self.n))  # tpyc: ok
+inline void Holder::show() const {
+    std::cout << "method" << " " << this->c << " " << this->n << " " << std::format("{}|{}", ::tpy::__str__(this->c), static_cast<int>(this->n)) << " " << std::string(::tpy::repr_of(this->c)) << " " << std::string(::tpy::repr_of(this->n)) << "\n" << ::tpy::check_signals;
+}
 void __tpy_init();
 } // namespace tpyapp::main

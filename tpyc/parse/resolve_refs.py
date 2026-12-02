@@ -21,6 +21,7 @@ for record lookups, so no sema context is needed.
 """
 from __future__ import annotations
 
+import heapq
 from typing import TYPE_CHECKING
 
 from ..typesys import (
@@ -39,6 +40,7 @@ from .nodes import (
 from .type_resolver import _FIXED_INT_MAP
 from .imports import EvalKind
 from ..diagnostics import SemanticError
+from ..scc import strongly_connected_components
 
 if TYPE_CHECKING:
     from .nodes import TpyExpr, TpyFunction
@@ -342,15 +344,20 @@ def resolve_refs(module: TpyModule) -> None:
             return bounds
         return {name: _resolve(t, scope) for name, t in bounds.items()}
 
-    # Type alias RHS: resolve in declaration order, passing
-    # `pending_alias=alias_name` to the resolver so same-body self-
-    # references produce a `NominalType(name)` placeholder.  Register
-    # each resolved alias in the registry immediately so later alias
-    # bodies can find it by name.  Recursive unions are detected post-
+    # Type alias RHS: resolve each `type` statement after the aliases its
+    # body names (`_aliases_by_dependency`), passing `pending_alias=alias_name` to the
+    # resolver so same-body self-references produce a placeholder.
+    # Register each resolved alias in the registry immediately so the
+    # aliases resolved after it find it by name.  Recursive unions are detected post-
     # resolution.
+    resolver.local_alias_names = frozenset(module.type_aliases)
     if module.type_aliases:
         resolved_aliases: 'dict[str, tuple[TpyType, SourceLocation | None, list[str], list[TypeParamKind]]]' = {}
-        for alias_name, entry in module.type_aliases.items():
+        alias_names = list(module.type_aliases)
+        positions = {name: i for i, name in enumerate(alias_names)}
+        for alias_name in _aliases_by_dependency(
+                module.type_aliases, module.alias_eval_kinds):
+            entry = module.type_aliases[alias_name]
             alias_ref, alias_loc, alias_type_params, alias_type_param_kinds = entry
             # Generic-alias scope: bind `T` (etc.) so the body resolves
             # `T` to a TypeParamRef instead of failing with an
@@ -359,8 +366,14 @@ def resolve_refs(module: TpyModule) -> None:
                 dict(zip(alias_type_params, alias_type_param_kinds))
                 if alias_type_params else None
             )
-            alias_type = _resolve_value_position(
-                resolver, alias_ref, alias_scope, pending_alias=alias_name)
+            # An assignment alias's body is evaluated at once: the aliases
+            # declared after it are not visible to it, whatever the order.
+            later = (frozenset(alias_names[positions[alias_name] + 1:])
+                     if module.alias_eval_kinds.get(alias_name) is EvalKind.EAGER
+                     else frozenset())
+            with resolver.hiding_aliases(later):
+                alias_type = _resolve_value_position(
+                    resolver, alias_ref, alias_scope, pending_alias=alias_name)
             # Tag self-referential aliases as recursive; the indirection
             # check itself runs later in sema (`_validate_recursive_union_paths`)
             # so it can see same-module RecordInfo / TypeDef entries that
@@ -401,7 +414,8 @@ def resolve_refs(module: TpyModule) -> None:
                 alias_name, alias_type, info=alias_info,
             )
             resolved_aliases[alias_name] = (alias_type, alias_loc, alias_type_params, alias_type_param_kinds)
-        module.type_aliases = resolved_aliases
+        module.type_aliases = {name: resolved_aliases[name]
+                               for name in module.type_aliases}
 
     # Top-level functions (methods are resolved in the record loop
     # below; nested defs with the body walk at the end).
@@ -491,3 +505,64 @@ def resolve_refs(module: TpyModule) -> None:
         for method in record.methods:
             _walk_body(method.body, _merged_method_scope(rscope, method), resolver)
     _walk_body(module.top_level_stmts, None, resolver)
+
+
+def _alias_ref_names(ref: object) -> set[str]:
+    """The names a type alias body spells, at any depth."""
+    if isinstance(ref, TpyTypeRef):
+        names = {ref.name}
+        for arg in ref.args:
+            names |= _alias_ref_names(arg)
+        return names
+    if isinstance(ref, TpyUnionRef):
+        return set().union(*(_alias_ref_names(m) for m in ref.members))
+    if isinstance(ref, TpyCallableRef):
+        names = _alias_ref_names(ref.return_type)
+        for param in ref.params:
+            names |= _alias_ref_names(param)
+        return names
+    return set()
+
+
+def _aliases_by_dependency(aliases: dict,
+                           eval_kinds: 'dict[str, EvalKind]') -> list[str]:
+    """Alias names with each `type` statement after the aliases its body
+    names, so a body naming an alias declared after it gets that alias's
+    type (as one declared before it does) rather than a placeholder named
+    after it. An assignment alias, whose body CPython evaluates at once,
+    waits only for aliases declared before it (the resolve loop hides the
+    later ones from it). Declaration order otherwise, and within a cycle."""
+    position = {name: i for i, name in enumerate(aliases)}
+    eager = {name for name in aliases if eval_kinds.get(name) is EvalKind.EAGER}
+
+    def deps(name: str) -> list[str]:
+        ref, _loc, type_params, _kinds = aliases[name]
+        named = {d for d in _alias_ref_names(ref) - set(type_params)
+                 if d in position and d != name}
+        if name in eager:
+            named = {d for d in named if position[d] < position[name]}
+        return sorted(named, key=position.__getitem__)
+
+    # Condense the cycles, then take the earliest-declared ready component
+    # each time, so aliases that do not wait on each other keep declaration
+    # order (and so does the first error among them).
+    components = [sorted(c, key=position.__getitem__)
+                  for c in strongly_connected_components(aliases, deps)]
+    owner = {name: i for i, c in enumerate(components) for name in c}
+    waiting = [0] * len(components)
+    dependents: list[list[int]] = [[] for _ in components]
+    for i, component in enumerate(components):
+        for dep_owner in {owner[d] for name in component for d in deps(name)} - {i}:
+            waiting[i] += 1
+            dependents[dep_owner].append(i)
+    ready = [(position[c[0]], i) for i, c in enumerate(components) if not waiting[i]]
+    heapq.heapify(ready)
+    order: list[str] = []
+    while ready:
+        _, i = heapq.heappop(ready)
+        order.extend(components[i])
+        for j in dependents[i]:
+            waiting[j] -= 1
+            if not waiting[j]:
+                heapq.heappush(ready, (position[components[j][0]], j))
+    return order

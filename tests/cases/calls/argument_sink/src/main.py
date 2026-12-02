@@ -1136,9 +1136,6 @@ def tree_v(t: RTree) -> int32:
 
 
 class TreeSink:
-    # Forwards to a free function: a method body reading the union's
-    # alternatives renders before the wrapper is complete (BUGS.md, the
-    # non-generic recursive union by-value entry).
     def take(self, t: RTree) -> int32:
         return tree_v(t)
 

@@ -50,16 +50,6 @@ inline std::ostream& operator<<(std::ostream& os, const Leaf& obj) {
     return os;
 }
 
-
-inline Leaf::Leaf(int32_t value) : value(value) {}
-
-inline bool Leaf::__eq__(const Leaf& other) const {
-    return (this->value == other.value);
-}
-
-inline std::string Leaf::__repr__() const {
-    return std::format("Leaf(value={})", std::string(::tpy::repr_of(this->value)));
-}
 struct IntTree {
     using variant_type = ::tpy::Union<::tpy::BigInt, std::vector<IntTree>>;
     variant_type value;
@@ -127,5 +117,15 @@ struct Tree {
     }
 };
 
+
+inline Leaf::Leaf(int32_t value) : value(value) {}
+
+inline bool Leaf::__eq__(const Leaf& other) const {
+    return (this->value == other.value);
+}
+
+inline std::string Leaf::__repr__() const {
+    return std::format("Leaf(value={})", std::string(::tpy::repr_of(this->value)));
+}
 void __tpy_init();
 } // namespace tpyapp::main

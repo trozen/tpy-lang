@@ -448,6 +448,17 @@ struct __gen_walk : public ::tpy::next_iter_mixin<__gen_walk, int32_t> {
 };
 
 
+// # It does not mutate: declared readonly, so a readonly receiver may
+// # iterate it; iter() takes a mutable iterable, so it gets a readonly view.
+// @readonly
+// def __iter__(self) -> Iterator[int32]:
+//     xs: Span[readonly[int32]] = self.xs
+//     return iter(xs)
+inline auto Pair::__iter__() const {
+    std::span<const int32_t> xs = ::tpy::as_span(this->xs);
+    return ::tpy::__iter__(xs);
+}
+
 // def __init__(self) -> None:
 //     self.d = {}
 inline Counts::Counts() : d(::tpy::ordered_map<std::string, int32_t>()) {}
@@ -647,17 +658,6 @@ inline std::expected<int32_t, ::tpy::StopIteration> Bag::__next__() {
 // def __init__(self) -> None:
 //     self.xs = [1, 2]
 inline Pair::Pair() : xs(std::vector<int32_t>{1, 2}) {}
-
-// # It does not mutate: declared readonly, so a readonly receiver may
-// # iterate it; iter() takes a mutable iterable, so it gets a readonly view.
-// @readonly
-// def __iter__(self) -> Iterator[int32]:
-//     xs: Span[readonly[int32]] = self.xs
-//     return iter(xs)
-inline auto Pair::__iter__() const {
-    std::span<const int32_t> xs = ::tpy::as_span(this->xs);
-    return ::tpy::__iter__(xs);
-}
 
 // def __init__(self) -> None:
 //     self.c = Counts()

@@ -286,6 +286,29 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, std::string> {
     }
 };
 
+struct Tree {
+    using variant_type = ::tpy::Union<int32_t, std::vector<Tree>>;
+    variant_type value;
+
+    Tree() = default;
+    template<typename T>
+        requires std::constructible_from<variant_type, T&&>
+    Tree(T&& v) : value(std::forward<T>(v)) {}
+
+    bool operator==(const Tree&) const = default;
+
+    std::string __str__() const {
+        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+    std::string __repr__() const {
+        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const Tree& v) {
+        return os << v.__str__();
+    }
+};
+
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n
@@ -350,29 +373,6 @@ inline void Holder::show() const {
     std::cout << std::format("method: {} {} {}", ::tpy::__str__(this->x), ::tpy::__str__(this->p), ::tpy::repr_of(this->x)) << "\n" << ::tpy::check_signals;
     std::cout << "method:" << " " << ::tpy::print_optional_val(this->x) << " " << ::tpy::print_optional(this->p) << "\n" << ::tpy::check_signals;
 }
-struct Tree {
-    using variant_type = ::tpy::Union<int32_t, std::vector<Tree>>;
-    variant_type value;
-
-    Tree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Tree(T&& v) : value(std::forward<T>(v)) {}
-
-    bool operator==(const Tree&) const = default;
-
-    std::string __str__() const {
-        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
-    }
-    std::string __repr__() const {
-        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
-    }
-
-    friend std::ostream& operator<<(std::ostream& os, const Tree& v) {
-        return os << v.__str__();
-    }
-};
-
 // def generic_print[T](p: Ptr[T], o: T | None) -> None:
 //     # A generic Ptr / Optional prints its payload as Python does.
 //     print("generic print:", p, o)  # tpyc: ok

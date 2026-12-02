@@ -1387,6 +1387,29 @@ struct __gen_gen_args : public ::tpy::next_iter_mixin<__gen_gen_args, int32_t> {
     }
 };
 
+struct RTree {
+    using variant_type = ::tpy::Union<A, int32_t, std::vector<RTree>, std::string>;
+    variant_type value;
+
+    RTree() = default;
+    template<typename T>
+        requires std::constructible_from<variant_type, T&&>
+    RTree(T&& v) : value(std::forward<T>(v)) {}
+
+    bool operator==(const RTree&) const = default;
+
+    std::string __str__() const {
+        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+    std::string __repr__() const {
+        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const RTree& v) {
+        return os << v.__str__();
+    }
+};
+
 
 // def __init__(self, v: int32) -> None:
 //     self.v = v
@@ -1782,9 +1805,6 @@ inline int32_t ApplyS::apply(std::function<int32_t(int32_t)> f) const {
     return f(2);
 }
 
-// # Forwards to a free function: a method body reading the union's
-// # alternatives renders before the wrapper is complete (BUGS.md, the
-// # non-generic recursive union by-value entry).
 // def take(self, t: RTree) -> int32:
 //     return tree_v(t)
 inline int32_t TreeSink::take(const RTree& t) const {
@@ -1846,29 +1866,6 @@ inline FreshViewChild::FreshViewChild(int32_t n) : Viewer(::tpy::as_span(::tpyap
 //     # base only reads binds for the initializer
 //     super().__init__(bytearray(b"xy"))  # tpyc: ok
 inline FreshBufChild::FreshBufChild() : BufBase(::tpy::ByteArray(::tpy::bytes_literal("xy", 2))) {}
-struct RTree {
-    using variant_type = ::tpy::Union<A, int32_t, std::vector<RTree>, std::string>;
-    variant_type value;
-
-    RTree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    RTree(T&& v) : value(std::forward<T>(v)) {}
-
-    bool operator==(const RTree&) const = default;
-
-    std::string __str__() const {
-        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
-    }
-    std::string __repr__() const {
-        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
-    }
-
-    friend std::ostream& operator<<(std::ostream& os, const RTree& v) {
-        return os << v.__str__();
-    }
-};
-
 
 // def __init__(self, first: Own[T]) -> None:
 //     self.first = first

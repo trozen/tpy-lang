@@ -83,6 +83,12 @@ inline std::ostream& operator<<(std::ostream& os, const _Environ& obj) {
 }
 
 
+// def __iter__(self) -> Iterator[str]:
+//     return iter(self._data)
+inline auto _Environ::__iter__() const {
+    return ::tpy::__iter__(this->_data);
+}
+
 // def __init__(self) -> None:
 //     self._data = {}
 //     for k in environ_keys():
@@ -141,12 +147,6 @@ inline bool _Environ::__contains__(std::string_view key) const {
 //     return len(self._data)
 inline int32_t _Environ::__len__() const {
     return ::tpy::__len__(this->_data);
-}
-
-// def __iter__(self) -> Iterator[str]:
-//     return iter(self._data)
-inline auto _Environ::__iter__() const {
-    return ::tpy::__iter__(this->_data);
 }
 
 // # keys/values/items return owned snapshot lists, not CPython's live set-like

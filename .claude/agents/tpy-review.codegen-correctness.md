@@ -83,13 +83,14 @@ When the prompt says `DESIGN MODE` (the prompt carries the protocol), ask these 
 - `generic-equals-monomorphic-twin` -- for a changed rule a generic body can reach, compile the monomorphic twin at the case's instantiation and diff the emit for the subject; a different form is the finding.
 - `const-source-const-loop-var` -- for a changed iteration whose source is `readonly`, a `self` field under a const receiver, or an unmutated `*args` pack, the loop var's frame field is `const T*`; an owning `frame_slot<T>` or a non-const `T*` is the finding.
 - `generated-cpp-readability` -- every `#include` sits in the top block of the generated file; calls past the column width render one item per line (a one-line member-init list is a tracked TODO, not a finding).
+- `clang-accepts-what-gcc-accepts` -- when the diff touches `tpyc/codegen_cpp/`, `tpyc/thir/emit.py` or `runtime/cpp/`, build with clang only what the change can break -- each case whose generated C++ changed or is new, and your probes of the changed shapes -- with `uv run tpy --cxx clang-19 --rebuild <file>.py`, one at a time, never the whole suite; a clang error or warning is a finding even where gcc builds. Read for the three known classes in any case: a definition needing a type complete before its definition, an unused internal-linkage function or friend, a constant in a condition.
 
 ## False-positive discipline
 
 Before surfacing a finding, rule out these false positives -- do NOT flag:
 - **Pre-existing** -- not introduced by this diff. Confirm with `git blame -- <file>` or `git show <BASE>:<file>`; if the problematic line predates the diff, omit it, unless the diff materially worsens it (then note it once, plainly).
 - **Intentional** -- a behavior shift that is clearly part of this change's purpose.
-- **Toolchain-caught** -- anything the C++ build or `uv run pytest` would surface as a hard failure (compile error, type error, mismatched snapshot). Assume the suite runs; the developer runs it before review. UB, miscompiles, and semantic drift are NOT toolchain-caught and stay in scope.
+- **Toolchain-caught** -- anything the C++ build or `uv run pytest` would surface as a hard failure (compile error, type error, mismatched snapshot). Assume the suite runs; the developer runs it before review. UB, miscompiles, and semantic drift are NOT toolchain-caught and stay in scope, and so is a clang-only failure: the suite builds with gcc (`clang-accepts-what-gcc-accepts`).
 - **Nitpicks** -- pedantic style a senior compiler engineer would not raise.
 - **Out of scope** -- lines another specialist owns (see Scope).
 

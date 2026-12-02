@@ -43,27 +43,27 @@ part_kinds::__tpy_init: uncovered (module initialization)
 part_kinds::leaf_tree@21:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
 part_kinds::leaf_twin@26:0: covered (storage: no_proof_required), summary: known
 part_kinds::count@31:0: uncovered (unsupported parameter type), summary: opaque (recursive or recursion-dependent call)
-part_kinds::v2_len@60:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-part_kinds::v2_narrowed@66:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-part_kinds::proto_union@99:0: uncovered (unsupported parameter type)
-part_kinds::proto_twin@105:0: uncovered (unsupported parameter type)
-part_kinds::ro_union@110:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-part_kinds::ro_twin@116:0: covered (storage: no_proof_required), summary: known
-part_kinds::opt_union@123:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-part_kinds::opt_arg@130:0: covered (storage: no_proof_required), summary: known
-part_kinds::mk_u@150:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-part_kinds::mk_opt@154:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-part_kinds::wrap_u@163:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-part_kinds::wrap_opt@167:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-part_kinds::main@171:0: uncovered (call needs finalized known summary), summary: opaque (recursive or recursion-dependent call)
-part_kinds::Acc.__iadd__@55:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-part_kinds::A.get_n@87:4: covered (storage: no_proof_required), summary: known
-part_kinds::Slot.put@143:4: covered (storage: no_proof_required), summary: known
+part_kinds::v2_len@57:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_kinds::v2_narrowed@63:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_kinds::proto_union@96:0: uncovered (unsupported parameter type)
+part_kinds::proto_twin@102:0: uncovered (unsupported parameter type)
+part_kinds::ro_union@107:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_kinds::ro_twin@113:0: covered (storage: no_proof_required), summary: known
+part_kinds::opt_union@120:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_kinds::opt_arg@127:0: covered (storage: no_proof_required), summary: known
+part_kinds::mk_u@147:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_kinds::mk_opt@151:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_kinds::wrap_u@160:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_kinds::wrap_opt@164:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_kinds::main@168:0: uncovered (call needs finalized known summary), summary: opaque (recursive or recursion-dependent call)
+part_kinds::Acc.__iadd__@52:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_kinds::A.get_n@84:4: covered (storage: no_proof_required), summary: known
+part_kinds::Slot.put@140:4: covered (storage: no_proof_required), summary: known
 part_kinds::Leaf.__init__@12:4: covered (storage: no_proof_required), summary: known
 part_kinds::Acc.__init__@49:4: covered (storage: no_proof_required), summary: known
-part_kinds::A.__init__@84:4: covered (storage: no_proof_required), summary: known
-part_kinds::B.__init__@94:4: covered (storage: no_proof_required), summary: known
-part_kinds::Slot.__init__@140:4: covered (storage: no_proof_required), summary: known
+part_kinds::A.__init__@81:4: covered (storage: no_proof_required), summary: known
+part_kinds::B.__init__@91:4: covered (storage: no_proof_required), summary: known
+part_kinds::Slot.__init__@137:4: covered (storage: no_proof_required), summary: known
 part_moves::__tpy_init: uncovered (module initialization)
 part_moves::ptr_union@39:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 part_moves::lend_narrowed@45:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)

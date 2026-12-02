@@ -1967,12 +1967,32 @@ class CodeGenerator:
         # that touches a cycle peer's type would need that peer's
         # complete header included from .hpp, which `<peer>_fwd.hpp`
         # doesn't carry.
-        if not self.ctx.cycle_peers:
+        #
+        # A non-generic recursive-union wrapper stores its member records by
+        # value, so it follows the records; a constraint it spells
+        # (`Checked[Stream]`) may need a frame or a deduced body complete, and
+        # the other bodies may need the wrapper complete (a `list[Expr]`
+        # member initializer), so it sits between the two kinds of body.
+        inline_bodies = not self.ctx.cycle_peers
+        if inline_bodies:
+            for record in sorted_records:
+                self.records.gen_record_method_defs(
+                    hpp, record, mode="def_hpp", deduced=True)
+
+        emitted_wrapper = False
+        for name, entry in sorted(module.type_aliases.items()):
+            typ, _loc, type_params, _kinds = entry
+            if name in module.recursive_union_names and not type_params:
+                self._gen_recursive_union_struct(hpp, name, typ, type_params, _kinds)
+                emitted_wrapper = True
+        if emitted_wrapper:
+            hpp.write("\n")
+        if inline_bodies:
             for record in sorted_records:
                 self.records.gen_record_method_defs(hpp, record, mode="def_hpp")
 
-        # Module-local type alias definitions (after record definitions
-        # so member types are complete for std::variant).
+        # Plain aliases come last: one may spell a constraint over a wrapper
+        # or a deduced body (`Checked[Holder[Tree]]`).
         #
         # Non-recursive generic aliases (`type Pair[T] = ...`) are
         # expanded at use sites by the parser-resolver (Phase 1 of
@@ -1985,10 +2005,7 @@ class CodeGenerator:
         for name, entry in sorted(module.type_aliases.items()):
             typ, _loc, type_params, _kinds = entry
             if name in module.recursive_union_names:
-                if type_params:
-                    continue  # generic recursive wrapper emitted before records
-                self._gen_recursive_union_struct(
-                    hpp, name, typ, type_params, _kinds)
+                continue  # wrapper emitted before records or above
             elif type_params:
                 continue  # generic non-recursive alias: no C++ emission
             else:

@@ -143,25 +143,6 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
     return os;
 }
 
-
-// def __init__(self, v: int32) -> None:
-//     self.v = v
-inline Cell::Cell(int32_t v) : v(v) {}
-
-// def __init__(self, v: int32) -> None:
-//     self.v = v
-inline new_::new_(int32_t v) : v(v) {}
-
-// def __init__(self, xs: list[Cell | int32], Cell: int32) -> None:
-//     self.n = bump(xs[0]) + Cell  # constructor
-inline Box::Box(std::vector<::tpy::Union<Cell, int32_t>>& xs, int32_t Cell) : n((::tpy::add_check<int32_t>(::tpyapp::part_shadow::bump(::tpy::union_convert<::tpy::Union<::tpyapp::part_shadow::Cell*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))), Cell))) {}
-
-// def get(self, xs: list[Cell | int32], Cell: int32) -> int32:
-//     return bump(xs[0]) + Cell  # method
-inline int32_t Box::get(std::vector<::tpy::Union<Cell, int32_t>>& xs, int32_t Cell) const {
-    return (::tpy::add_check<int32_t>(::tpyapp::part_shadow::bump(::tpy::union_convert<::tpy::Union<::tpyapp::part_shadow::Cell*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))), Cell));
-}
-using Item = ::tpy::Union<Cell, int32_t>;
 struct Tree {
     using variant_type = ::tpy::Union<int32_t, std::vector<Tree>>;
     variant_type value;
@@ -184,6 +165,26 @@ struct Tree {
         return os << v.__str__();
     }
 };
+
+
+// def __init__(self, v: int32) -> None:
+//     self.v = v
+inline Cell::Cell(int32_t v) : v(v) {}
+
+// def __init__(self, v: int32) -> None:
+//     self.v = v
+inline new_::new_(int32_t v) : v(v) {}
+
+// def __init__(self, xs: list[Cell | int32], Cell: int32) -> None:
+//     self.n = bump(xs[0]) + Cell  # constructor
+inline Box::Box(std::vector<::tpy::Union<Cell, int32_t>>& xs, int32_t Cell) : n((::tpy::add_check<int32_t>(::tpyapp::part_shadow::bump(::tpy::union_convert<::tpy::Union<::tpyapp::part_shadow::Cell*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))), Cell))) {}
+
+// def get(self, xs: list[Cell | int32], Cell: int32) -> int32:
+//     return bump(xs[0]) + Cell  # method
+inline int32_t Box::get(std::vector<::tpy::Union<Cell, int32_t>>& xs, int32_t Cell) const {
+    return (::tpy::add_check<int32_t>(::tpyapp::part_shadow::bump(::tpy::union_convert<::tpy::Union<::tpyapp::part_shadow::Cell*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))), Cell));
+}
+using Item = ::tpy::Union<Cell, int32_t>;
 
 // def std_param[std](x: std) -> int32:
 //     # A type parameter named `std`: the target roots every standard type

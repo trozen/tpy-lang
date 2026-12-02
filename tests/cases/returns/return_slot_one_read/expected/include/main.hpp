@@ -600,6 +600,29 @@ struct tpy::RefAdapter<tpyapp::main::Shape, T> : tpyapp::main::Shape {
 
 namespace tpyapp::main {
 
+struct Json {
+    using variant_type = ::tpy::Union<std::monostate, bool, int32_t, std::vector<Json>, std::string>;
+    variant_type value;
+
+    Json() = default;
+    template<typename T>
+        requires std::constructible_from<variant_type, T&&>
+    Json(T&& v) : value(std::forward<T>(v)) {}
+
+    bool operator==(const Json&) const = default;
+
+    std::string __str__() const {
+        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+    std::string __repr__() const {
+        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const Json& v) {
+        return os << v.__str__();
+    }
+};
+
 
 // def __init__(self, x: int32) -> None:
 //     self.x = x
@@ -837,29 +860,6 @@ inline ::tpy::SpanIter<A> SR::__iter__() {
 inline ::tpy::SpanIter<const A> SR::__iter__() const {
     return ::tpy::SpanIter<const A>(this->__span__());
 }
-struct Json {
-    using variant_type = ::tpy::Union<std::monostate, bool, int32_t, std::vector<Json>, std::string>;
-    variant_type value;
-
-    Json() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Json(T&& v) : value(std::forward<T>(v)) {}
-
-    bool operator==(const Json&) const = default;
-
-    std::string __str__() const {
-        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
-    }
-    std::string __repr__() const {
-        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
-    }
-
-    friend std::ostream& operator<<(std::ostream& os, const Json& v) {
-        return os << v.__str__();
-    }
-};
-
 // def through(f: Fn[[A], Own[A]], a: A) -> int32:
 //     return f(a).x
 template<typename __F0>

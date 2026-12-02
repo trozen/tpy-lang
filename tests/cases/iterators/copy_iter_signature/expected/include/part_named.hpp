@@ -116,15 +116,15 @@ __gen_passthru<T, T_src> passthru(T_src&& src) {
 }
 
 
-// def __init__(self) -> None:
-//     self.cells = [Cell(1), Cell(2)]
-inline View::View() : cells(std::vector<::tpyapp::fixtures::Cell>{::tpyapp::fixtures::Cell(1), ::tpyapp::fixtures::Cell(2)}) {}
-
 // def __iter__(self) -> Iterator[Cell]:
 //     return iter(self.cells)
 inline auto View::__iter__() {
     return ::tpy::__iter__(this->cells);
 }
+
+// def __init__(self) -> None:
+//     self.cells = [Cell(1), Cell(2)]
+inline View::View() : cells(std::vector<::tpyapp::fixtures::Cell>{::tpyapp::fixtures::Cell(1), ::tpyapp::fixtures::Cell(2)}) {}
 // def total(xs: Iterable[Own[Cell]]) -> int32:
 //     t = 0
 //     for c in xs:

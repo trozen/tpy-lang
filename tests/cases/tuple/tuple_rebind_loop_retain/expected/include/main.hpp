@@ -248,6 +248,12 @@ struct __gen_gen_nested_loop_rebind : public ::tpy::next_iter_mixin<__gen_gen_ne
 };
 
 
+// def __iter__(self) -> Iterator[int32]:
+//     return iter(self.xs)
+inline auto Bag::__iter__() const {
+    return ::tpy::__iter__(this->xs);
+}
+
 // def __init__(self, n: int32) -> None:
 //     self.n = n
 inline Box::Box(int32_t n) : n(n) {}
@@ -272,12 +278,6 @@ inline Bag::Bag(const N& n) : xs(std::vector<int32_t>{}) {
         int32_t x = *__beg_0;
         this->xs.push_back((::tpy::mul_check<int32_t>(x, 2)));
     }
-}
-
-// def __iter__(self) -> Iterator[int32]:
-//     return iter(self.xs)
-inline auto Bag::__iter__() const {
-    return ::tpy::__iter__(this->xs);
 }
 void __tpy_init();
 } // namespace tpyapp::main

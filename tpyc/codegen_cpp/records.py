@@ -1100,14 +1100,15 @@ class RecordGenerator:
 
     def gen_record_method_defs(self, out: TextIO, record: TpyRecord,
                                 *, mode: MethodEmitMode,
-                                template: bool = False) -> None:
+                                template: bool = False,
+                                deduced: bool = False) -> None:
         if not self._is_native(record) and self._record_shadows_local_type(record):
             with qualify_shadowed_nominals():
                 self._gen_record_method_defs(out, record, mode=mode,
-                                             template=template)
+                                             template=template, deduced=deduced)
         else:
             self._gen_record_method_defs(out, record, mode=mode,
-                                         template=template)
+                                         template=template, deduced=deduced)
 
     def gen_record_template_defs(self, out: TextIO, record: TpyRecord) -> None:
         """The out-of-class definitions of `record`'s template members, for
@@ -1115,12 +1116,14 @@ class RecordGenerator:
         self.gen_record_method_defs(out, record, mode="def_hpp", template=True)
 
     def _gen_record_method_defs(self, out: TextIO, record: TpyRecord,
-                                *, mode: MethodEmitMode, template: bool) -> None:
+                                *, mode: MethodEmitMode, template: bool,
+                                deduced: bool = False) -> None:
         """Emit the out-of-line member definitions of ``record`` at namespace
-        scope whose plan entry is ``(mode, template)``: ``"def_hpp"`` bodies
+        scope whose plan entry is ``(mode, template, deduced)``: ``"def_hpp"`` bodies
         are ``inline`` in the header, ``"def_cpp"`` ones are in the source;
         ``template`` selects the template members (the end-of-header pass)
-        over the rest.
+        over the rest, ``deduced`` the def_hpp bodies whose return C++
+        deduces.
         """
         plan = self._def_plan(record)
         if plan is None:
@@ -1129,8 +1132,9 @@ class RecordGenerator:
         # to its outer container's defs in the file (matches struct emission
         # order).
         for nested in record.nested_records:
-            self.gen_record_method_defs(out, nested, mode=mode, template=template)
-        want = MemberDef(mode, template)
+            self.gen_record_method_defs(out, nested, mode=mode, template=template,
+                                        deduced=deduced)
+        want = MemberDef(mode, template, deduced)
         # Out-of-line ctor + special-member definitions (declared in-struct by
         # gen_record_decl) come before the record's method defs, mirroring the
         # in-struct declaration order.

@@ -48,6 +48,12 @@ inline std::ostream& operator<<(std::ostream& os, const Env& obj) {
 }
 
 
+// def __iter__(self) -> Iterator[str]:
+//     return iter(self.data)
+inline auto Env::__iter__() const {
+    return ::tpy::__iter__(this->data);
+}
+
 // def __init__(self) -> None:
 //     self.data = {}
 inline Env::Env() : data(::tpy::ordered_map<std::string, std::string>()) {}
@@ -68,12 +74,6 @@ inline void Env::__setitem__(std::string_view key, std::string_view value) {
 //     del self.data[key]
 inline void Env::__delitem__(std::string_view key) {
     ::tpy::__delitem__(this->data, key);
-}
-
-// def __iter__(self) -> Iterator[str]:
-//     return iter(self.data)
-inline auto Env::__iter__() const {
-    return ::tpy::__iter__(this->data);
 }
 
 inline std::string Env::operator[](std::string_view key) const {

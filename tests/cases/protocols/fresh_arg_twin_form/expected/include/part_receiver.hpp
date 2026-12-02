@@ -83,25 +83,25 @@ inline std::ostream& operator<<(std::ostream& os, const RI& obj) {
 }
 
 
-// def __init__(self) -> None:
-//     self.held = [Acc(0)]
-inline R::R() : held(std::vector<::tpyapp::fixtures::Acc>{::tpyapp::fixtures::Acc(0)}) {}
-
 // def __iter__(self) -> Iterator[Acc]:
 //     return iter(self.held)
 inline auto R::__iter__() {
     return ::tpy::__iter__(this->held);
 }
 
-// def __init__(self) -> None:
-//     self.held = [0]
-inline RI::RI() : held(std::vector<int32_t>{0}) {}
-
 // def __iter__(self) -> Iterator[int32]:
 //     return iter(self.held)
 inline auto RI::__iter__() const {
     return ::tpy::__iter__(this->held);
 }
+
+// def __init__(self) -> None:
+//     self.held = [Acc(0)]
+inline R::R() : held(std::vector<::tpyapp::fixtures::Acc>{::tpyapp::fixtures::Acc(0)}) {}
+
+// def __init__(self) -> None:
+//     self.held = [0]
+inline RI::RI() : held(std::vector<int32_t>{0}) {}
 
 // def read(self, xs: Iterable[Acc]) -> int32:
 //     s = 0

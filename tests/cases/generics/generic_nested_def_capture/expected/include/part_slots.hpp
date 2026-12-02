@@ -84,16 +84,6 @@ inline std::ostream& operator<<(std::ostream& os, const A& obj) {
     return os;
 }
 
-
-// def __init__(self, n: int32) -> None:
-//     self.n = n
-inline A::A(int32_t n) : n(n) {}
-
-// def get(self) -> int32:
-//     return self.n
-inline int32_t A::get() const {
-    return this->n;
-}
 struct Tree {
     using variant_type = ::tpy::Union<::tpy::BigInt, std::vector<Tree>>;
     variant_type value;
@@ -117,6 +107,16 @@ struct Tree {
     }
 };
 
+
+// def __init__(self, n: int32) -> None:
+//     self.n = n
+inline A::A(int32_t n) : n(n) {}
+
+// def get(self) -> int32:
+//     return self.n
+inline int32_t A::get() const {
+    return this->n;
+}
 // def mko[T](x: T | None) -> Callable[[], None]:
 //     def g() -> None:  # tpyc: ok
 //         print("opt.T", x)  # the trait's slot is copied, not referenced

@@ -95,20 +95,6 @@ inline std::ostream& operator<<(std::ostream& os, const M& obj) {
     return os;
 }
 
-
-// def __init__(self, n: int32) -> None:
-//     self.n = n
-inline A::A(int32_t n) : n(n) {}
-
-// def __init__(self) -> None:
-//     self.k = 0
-inline M::M() : k(0) {}
-
-// def bump(self, t: Tree) -> int32:
-//     return bump(t)
-inline int32_t M::bump(Tree& t) const {
-    return ::tpyapp::fixtures::bump(t);
-}
 struct Tree {
     using variant_type = ::tpy::Union<A, int32_t, std::vector<Tree>>;
     variant_type value;
@@ -132,6 +118,20 @@ struct Tree {
     }
 };
 
+
+// def __init__(self, n: int32) -> None:
+//     self.n = n
+inline A::A(int32_t n) : n(n) {}
+
+// def __init__(self) -> None:
+//     self.k = 0
+inline M::M() : k(0) {}
+
+// def bump(self, t: Tree) -> int32:
+//     return bump(t)
+inline int32_t M::bump(Tree& t) const {
+    return ::tpyapp::fixtures::bump(t);
+}
 
 // def __init__(self) -> None:
 //     self.items = []

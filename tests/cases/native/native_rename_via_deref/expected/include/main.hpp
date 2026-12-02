@@ -62,6 +62,29 @@ inline std::ostream& operator<<(std::ostream& os, const WRef& obj) {
     return os;
 }
 
+struct Tree {
+    using variant_type = ::tpy::Union<A, int32_t, std::vector<Tree>>;
+    variant_type value;
+
+    Tree() = default;
+    template<typename T>
+        requires std::constructible_from<variant_type, T&&>
+    Tree(T&& v) : value(std::forward<T>(v)) {}
+
+    bool operator==(const Tree&) const = default;
+
+    std::string __str__() const {
+        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+    std::string __repr__() const {
+        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const Tree& v) {
+        return os << v.__str__();
+    }
+};
+
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n
@@ -92,28 +115,5 @@ inline auto WRef::operator*() -> decltype(__deref__()) {
 inline auto WRef::operator*() const -> decltype(__deref__()) {
     return __deref__();
 }
-struct Tree {
-    using variant_type = ::tpy::Union<A, int32_t, std::vector<Tree>>;
-    variant_type value;
-
-    Tree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Tree(T&& v) : value(std::forward<T>(v)) {}
-
-    bool operator==(const Tree&) const = default;
-
-    std::string __str__() const {
-        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
-    }
-    std::string __repr__() const {
-        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
-    }
-
-    friend std::ostream& operator<<(std::ostream& os, const Tree& v) {
-        return os << v.__str__();
-    }
-};
-
 void __tpy_init();
 } // namespace tpyapp::main

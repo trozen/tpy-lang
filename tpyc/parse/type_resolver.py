@@ -28,7 +28,7 @@ from ..typesys import (
     INT32, VOID, NONE, STR, STRING, STRVIEW, CHAR, BYTES, BYTEARRAY, BYTESVIEW,
     BOOL, FLOAT, FLOAT32, BIGINT, SELF, BASIC_SLICE, SLICE, ANY, AnyType,
     ALL_FIXED_INTS,
-    substitute_type_params_structural,
+    substitute_type_params_structural, TypeAliasInfo,
 )
 from .. import qnames
 from ..compilation_context import get_current_compiler
@@ -130,6 +130,11 @@ class TypeResolver:
         # produce a NominalType(name) placeholder rather than an "Unknown
         # type" error.  Recursive calls inside resolve() inherit this naturally.
         self._pending_alias: str | None = None
+        # Aliases an assignment alias being resolved cannot see yet: CPython
+        # evaluates its body at once, before the aliases declared after it.
+        self._hidden_aliases: frozenset[str] = frozenset()
+        # The aliases the module being resolved declares (`resolve_refs`).
+        self.local_alias_names: frozenset[str] = frozenset()
         # Set by `attach_module_tables`.
         self._module_tables = None
         self._current_module: str | None = None
@@ -480,7 +485,8 @@ class TypeResolver:
                     return path_type
                 if resolved_q:
                     registered = self._resolve_registered_type(
-                        resolved_q[1], loc=ref.loc, resolved=resolved_q)
+                        resolved_q[1], loc=ref.loc, resolved=resolved_q,
+                        spelled=name)
                     if registered is not None:
                         return self._upgrade_from_type_def(
                             registered, resolved_q, loc=ref.loc)
@@ -508,7 +514,7 @@ class TypeResolver:
                     return primitive
             resolved_name = resolved[1] if resolved else name
             registered = self._resolve_registered_type(
-                resolved_name, loc=ref.loc, resolved=resolved)
+                resolved_name, loc=ref.loc, resolved=resolved, spelled=name)
             if registered is not None:
                 # Mint _module_qname for cross-module user refs.  The
                 # builtin path handles type-factory-backed names (list,
@@ -696,7 +702,7 @@ class TypeResolver:
     def _lookup_generic_alias_info(
         self, name: str, resolved_container: str,
         resolved: 'tuple[str, str] | None',
-    ) -> 'TypeAliasInfo | None':
+    ) -> TypeAliasInfo | None:
         """Find a generic alias's TypeAliasInfo across local + imported forms.
 
         Handles:
@@ -711,7 +717,8 @@ class TypeResolver:
         parser = self._parser
         # Local registry first -- covers same-module aliases and aliases
         # whose import was already materialised into the parser registry.
-        local = parser.registry.get_type_alias_info(name)
+        local = (None if name in self._hidden_aliases
+                 else parser.registry.get_type_alias_info(name))
         if local is not None:
             return local
         # Cross-module: consult the source module's ModuleInfo for the
@@ -927,6 +934,7 @@ class TypeResolver:
         self, name: str, node: ast.expr | None = None,
         *, resolved: tuple[str, str] | None = None,
         loc: SourceLocation | None = None,
+        spelled: str | None = None,
     ) -> TpyType | None:
         """Look up a name in the type registry (protocols, aliases, records).
 
@@ -976,7 +984,7 @@ class TypeResolver:
             if resolved is not None:
                 return NominalType(name, _module_qname=f"{resolved[0]}.{name}")
             return enum_type
-        elif (alias_info := parser.registry.get_type_alias_info(name)) is not None:
+        elif (alias_info := self._visible_alias(name, resolved, spelled)) is not None:
             if alias_info.type_params:
                 # Bare reference to a generic alias -- mirror the protocol
                 # arm above: require type arguments at the use site rather
@@ -1008,6 +1016,24 @@ class TypeResolver:
                 return NominalType(name, _module_qname=f"{module}.{name}")
             return NominalType(name)
         return None
+
+    def _visible_alias(
+        self, name: str, resolved: tuple[str, str] | None,
+        spelled: str | None = None,
+    ) -> TypeAliasInfo | None:
+        """The alias `name` denotes here. The registry's alias table is keyed
+        by short name, so an alias this module declares must not answer for
+        a name spelled through another module under a different name
+        (`Item as Foreign`, `m.Item`): the import's module is authoritative,
+        as for an enum or a record. An alias `hiding_aliases` hides is not
+        declared yet."""
+        if name in self._hidden_aliases:
+            return None
+        if (resolved is not None and resolved[0] != self._current_module
+                and spelled is not None and spelled != resolved[1]
+                and name in self.local_alias_names):
+            return None
+        return self._parser.registry.get_type_alias_info(name)
 
     def _named_protocol(
         self, name: str, resolved: tuple[str, str] | None,
@@ -1129,6 +1155,15 @@ class TypeResolver:
         """Give the resolver the peers still being imported while this
         module runs (`ImportOrder.reader`), or None when there are none."""
         self._import_view = view
+
+    @contextmanager
+    def hiding_aliases(self, names: frozenset[str]) -> Iterator[None]:
+        """Resolve as though the aliases `names` were not declared yet."""
+        prev, self._hidden_aliases = self._hidden_aliases, names
+        try:
+            yield
+        finally:
+            self._hidden_aliases = prev
 
     @contextmanager
     def evaluated(self, kind: EvalKind) -> Iterator[None]:

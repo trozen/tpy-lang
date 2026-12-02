@@ -213,6 +213,29 @@ struct tpy::RefAdapter<tpyapp::part_protocols::Lit, T> : tpyapp::part_protocols:
 
 namespace tpyapp::part_protocols {
 
+struct Tree {
+    using variant_type = ::tpy::Union<int32_t, std::vector<Tree>>;
+    variant_type value;
+
+    Tree() = default;
+    template<typename T>
+        requires std::constructible_from<variant_type, T&&>
+    Tree(T&& v) : value(std::forward<T>(v)) {}
+
+    bool operator==(const Tree&) const = default;
+
+    std::string __str__() const {
+        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+    std::string __repr__() const {
+        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const Tree& v) {
+        return os << v.__str__();
+    }
+};
+
 
 // def __init__(self, on: bool) -> None:
 //     self.on = on
@@ -262,29 +285,6 @@ inline size_t Empty::size() const {
     if (len < 0) ::tpy::raise<::tpy::ValueError>("__len__() should return >= 0");
     return static_cast<size_t>(len);
 }
-struct Tree {
-    using variant_type = ::tpy::Union<int32_t, std::vector<Tree>>;
-    variant_type value;
-
-    Tree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Tree(T&& v) : value(std::forward<T>(v)) {}
-
-    bool operator==(const Tree&) const = default;
-
-    std::string __str__() const {
-        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
-    }
-    std::string __repr__() const {
-        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
-    }
-
-    friend std::ostream& operator<<(std::ostream& os, const Tree& v) {
-        return os << v.__str__();
-    }
-};
-
 // def sized_truthy(x: Sized) -> bool:
 //     if isinstance(x, Truthy):
 //         return True

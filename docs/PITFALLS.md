@@ -470,6 +470,32 @@ single line of more than 200 columns.
 columns, and one-line multi-item lists the change introduces (a long call or braced list on one
 line is the tracked TODO, not a finding against the change).
 
+### `clang-accepts-what-gcc-accepts`
+
+**Rule.** Generated C++ builds with every supported toolchain, clang 19 included, without
+warnings. The suite builds with gcc only (the build hosts have no clang), and the nightly's
+clang rows are the first place a clang-only failure shows -- a day after the merge. gcc accepts
+what clang rejects in three known ways: a definition that needs a type complete before the
+type's definition (gcc instantiates templates at the end of the translation unit, clang at the
+point of use: a defaulted special member, a by-value return, a member access); an unused
+function or friend with internal linkage (`-Wunused-function`, under `-Werror`); a constant or
+literal in a condition (`-Wliteral-conversion`, `-Wconstant-logical-operand`).
+
+**Example.** `class Add: children: list[Expr]` with `def __init__(self): self.children = []`,
+then `type Expr = Lit | Add`. Wrong: the header defines `inline Add::Add() :
+children(std::vector<Expr>{}) {}` before `struct Expr { ... };` -- gcc builds and runs it,
+clang 19 fails with *arithmetic on a pointer to an incomplete type 'Expr'*. Right: the wrapper
+struct precedes the inline bodies that need it complete. Earlier hits: a generator expression's
+frame in the `.cpp` anonymous namespace with an in-class friend `operator<<` nothing called
+(clang `-Wunused-function`), and a numeric literal in a truth test rendered bare, `(a || 2.5)`.
+
+**Check.** When the change touches emit order or emitted text (`tpyc/codegen_cpp/`,
+`tpyc/thir/emit.py`, `runtime/cpp/`), build with clang 19 only what the change can break: each
+case whose generated C++ it alters or adds, and the review's own probes of the changed shapes --
+`uv run tpy --cxx clang-19 --rebuild <case>/src/main.py`, one at a time, never the whole suite.
+A clang error or warning there is a finding, even where gcc builds it. A change that touches
+none of those paths needs no build.
+
 ## Diagnostics
 
 ### `no-cpp-in-diagnostics`

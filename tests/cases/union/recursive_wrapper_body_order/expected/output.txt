@@ -1,0 +1,20 @@
+ctor: 2
+method: 3
+borrow: 30
+by value: 6
+nested: 8
+bound: True
+deduced: 3
+later class: 3
+alias: 1
+alias chain: 2
+alias generic: 3
+alias wrapper: 4
+alias wrapper list: 0
+alias before: 5
+alias callable: 12
+alias param: 2
+alias import: 43 44
+alias constraint: 0
+rebind: hi
+rebind chain: 2

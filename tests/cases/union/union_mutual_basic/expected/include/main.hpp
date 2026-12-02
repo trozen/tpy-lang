@@ -85,23 +85,6 @@ inline std::ostream& operator<<(std::ostream& os, const ExprBox& obj) {
     return os;
 }
 
-
-// def __init__(self, value: int) -> None:
-//     self.value = value
-inline Lit::Lit(const ::tpy::BigInt& value) : value(value) {}
-
-// def __init__(self, left: Own[Box[Expr]], op: str, right: Own[Box[Expr]]) -> None:
-//     self.left = left
-//     self.op = op
-//     self.right = right
-inline BinOp::BinOp(::tpystd::tplib::box::Box<Expr>&& left, std::string_view op, ::tpystd::tplib::box::Box<Expr>&& right)
-    : left(std::move(left)),
-      op(op),
-      right(std::move(right)) {}
-
-// def __init__(self, expr: Own[Box[Expr]]) -> None:
-//     self.expr = expr
-inline ExprBox::ExprBox(::tpystd::tplib::box::Box<Expr>&& expr) : expr(std::move(expr)) {}
 struct Expr {
     using variant_type = ::tpy::Union<BinOp, Lit>;
     variant_type value;
@@ -125,5 +108,22 @@ struct Expr {
     }
 };
 
+
+// def __init__(self, value: int) -> None:
+//     self.value = value
+inline Lit::Lit(const ::tpy::BigInt& value) : value(value) {}
+
+// def __init__(self, left: Own[Box[Expr]], op: str, right: Own[Box[Expr]]) -> None:
+//     self.left = left
+//     self.op = op
+//     self.right = right
+inline BinOp::BinOp(::tpystd::tplib::box::Box<Expr>&& left, std::string_view op, ::tpystd::tplib::box::Box<Expr>&& right)
+    : left(std::move(left)),
+      op(op),
+      right(std::move(right)) {}
+
+// def __init__(self, expr: Own[Box[Expr]]) -> None:
+//     self.expr = expr
+inline ExprBox::ExprBox(::tpystd::tplib::box::Box<Expr>&& expr) : expr(std::move(expr)) {}
 void __tpy_init();
 } // namespace tpyapp::main

@@ -51,10 +51,6 @@ inline std::ostream& operator<<(std::ostream& os, const Pet& obj) {
     return os;
 }
 
-
-// def __init__(self, n: int32) -> None:
-//     self.n = n
-inline Pet::Pet(int32_t n) : n(n) {}
 struct Tree {
     using variant_type = ::tpy::Union<::tpy::BigInt, std::vector<Tree>>;
     variant_type value;
@@ -78,6 +74,10 @@ struct Tree {
     }
 };
 
+
+// def __init__(self, n: int32) -> None:
+//     self.n = n
+inline Pet::Pet(int32_t n) : n(n) {}
 // def show_tree(x: Show) -> int:
 //     return 1
 template<Show T_x>

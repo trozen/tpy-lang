@@ -76,26 +76,6 @@ inline std::ostream& operator<<(std::ostream& os, const Leaf& obj) {
     return os;
 }
 
-
-// def __init__(self, v: int32) -> None:
-//     self.v = v
-inline Node::Node(int32_t v) : v(v) {}
-
-// def __init__(self, u: Node | int32) -> None:
-//     # The borrowed argument is copied into the field: no copy() spells it.
-//     self.u = u  # tpyc: warning(/copies/)
-inline Holder::Holder(::tpy::Union<const Node*, const int32_t*> u) : u(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t>, ::tpy::uc::deref_all>(u)) {}
-
-// def set(self, x: Node | int32) -> None:
-//     # A field write from a borrowed parameter copies, as in __init__.
-//     self.u = x  # tpyc: warning(/copies/)
-inline void Holder::set(::tpy::Union<const Node*, const int32_t*> x) {
-    this->u = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t>, ::tpy::uc::deref_all>(x);
-}
-
-// def __init__(self, v: int32) -> None:
-//     self.v = v
-inline Leaf::Leaf(int32_t v) : v(v) {}
 struct Json {
     using variant_type = ::tpy::Union<std::monostate, bool, int32_t, std::vector<Json>, std::string>;
     variant_type value;
@@ -118,6 +98,27 @@ struct Json {
         return os << v.__str__();
     }
 };
+
+
+// def __init__(self, v: int32) -> None:
+//     self.v = v
+inline Node::Node(int32_t v) : v(v) {}
+
+// def __init__(self, u: Node | int32) -> None:
+//     # The borrowed argument is copied into the field: no copy() spells it.
+//     self.u = u  # tpyc: warning(/copies/)
+inline Holder::Holder(::tpy::Union<const Node*, const int32_t*> u) : u(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t>, ::tpy::uc::deref_all>(u)) {}
+
+// def set(self, x: Node | int32) -> None:
+//     # A field write from a borrowed parameter copies, as in __init__.
+//     self.u = x  # tpyc: warning(/copies/)
+inline void Holder::set(::tpy::Union<const Node*, const int32_t*> x) {
+    this->u = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t>, ::tpy::uc::deref_all>(x);
+}
+
+// def __init__(self, v: int32) -> None:
+//     self.v = v
+inline Leaf::Leaf(int32_t v) : v(v) {}
 using Num = ::tpy::Union<double, int32_t>;
 
 void __tpy_init();

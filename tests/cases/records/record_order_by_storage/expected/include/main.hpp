@@ -1548,6 +1548,12 @@ inline __gen_GenmHolder_values GenmHolder::values(const GenmOuter::Inner& value)
 }
 
 
+// def __iter__(self) -> Iterator[DedOuter.Inner]:  # tpyc: ok
+//     return iter(ded_owner.items)
+inline auto DedFirst::__iter__() const {
+    return ::tpy::__iter__(ded_owner->items);
+}
+
 // def __init__(self, n: int32) -> None:
 //     self.n = n
 inline PlainB::PlainB(int32_t n) : n(n) {}
@@ -1721,12 +1727,6 @@ inline int32_t ParamUser::read(const ParamOuter::Inner& x) const {
 //     return RetOuter.Inner()
 inline RetOuter::Inner RetUser::make() const {
     return RetOuter::Inner();
-}
-
-// def __iter__(self) -> Iterator[DedOuter.Inner]:  # tpyc: ok
-//     return iter(ded_owner.items)
-inline auto DedFirst::__iter__() const {
-    return ::tpy::__iter__(ded_owner->items);
 }
 
 // def __init__(self) -> None:

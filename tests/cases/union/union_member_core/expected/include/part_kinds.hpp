@@ -179,49 +179,6 @@ inline std::ostream& operator<<(std::ostream& os, const Slot& obj) {
     return os;
 }
 
-
-// def __init__(self, v: int32) -> None:
-//     self.v = v
-inline Leaf::Leaf(int32_t v) : v(v) {}
-
-// def __init__(self, n: int32) -> None:
-//     self.n = n
-inline Acc::Acc(int32_t n) : n(n) {}
-
-// # it counts calls: a method reading the wrapper's alternative is
-// # ill-formed C++ today, the wrapper still incomplete in the class
-// # (BUGS.md#nongeneric-recursive-union-incomplete-in-method)
-// def __iadd__(self, o: V2) -> "Acc":
-//     self.n += 1
-//     return self
-inline Acc& Acc::__iadd__(const V2& o) {
-    this->n = ::tpy::add_check<int32_t>(this->n, 1);
-    return (*this);
-}
-
-// def __init__(self, n: int32) -> None:
-//     self.n = n
-inline A::A(int32_t n) : n(n) {}
-
-// def get_n(self) -> int32:
-//     return self.n
-inline int32_t A::get_n() const {
-    return this->n;
-}
-
-// def __init__(self) -> None:
-//     self.m = 0
-inline B::B() : m(0) {}
-
-// def __init__(self) -> None:
-//     self.u = None
-inline Slot::Slot() : u(std::monostate{}) {}
-
-// def put(self, a: Own[A]) -> None:
-//     self.u = a  # tpyc: ok
-inline void Slot::put(A&& a) {
-    this->u = std::move(a);
-}
 struct Tree {
     using variant_type = ::tpy::Union<Leaf, std::vector<Tree>>;
     variant_type value;
@@ -267,6 +224,46 @@ struct V2 {
     }
 };
 
+
+// def __init__(self, v: int32) -> None:
+//     self.v = v
+inline Leaf::Leaf(int32_t v) : v(v) {}
+
+// def __init__(self, n: int32) -> None:
+//     self.n = n
+inline Acc::Acc(int32_t n) : n(n) {}
+
+// def __iadd__(self, o: V2) -> "Acc":
+//     self.n += 1
+//     return self
+inline Acc& Acc::__iadd__(const V2& o) {
+    this->n = ::tpy::add_check<int32_t>(this->n, 1);
+    return (*this);
+}
+
+// def __init__(self, n: int32) -> None:
+//     self.n = n
+inline A::A(int32_t n) : n(n) {}
+
+// def get_n(self) -> int32:
+//     return self.n
+inline int32_t A::get_n() const {
+    return this->n;
+}
+
+// def __init__(self) -> None:
+//     self.m = 0
+inline B::B() : m(0) {}
+
+// def __init__(self) -> None:
+//     self.u = None
+inline Slot::Slot() : u(std::monostate{}) {}
+
+// def put(self, a: Own[A]) -> None:
+//     self.u = a  # tpyc: ok
+inline void Slot::put(A&& a) {
+    this->u = std::move(a);
+}
 // # structural protocol member: the conforming object itself
 // def proto_union(x: HasN | HasM) -> int32:
 //     if isinstance(x, HasN):

@@ -42,6 +42,12 @@ inline std::ostream& operator<<(std::ostream& os, const NumberList& obj) {
 }
 
 
+// def __iter__(self) -> Iterator[int32]:
+//     return iter(self._items)
+inline auto NumberList::__iter__() const {
+    return ::tpy::__iter__(this->_items);
+}
+
 // def __init__(self, label: str) -> None:
 //     self._items = []
 //     self._label = label
@@ -59,12 +65,6 @@ inline void NumberList::add(int32_t val) {
 //     self._label = label
 inline void NumberList::set_label(std::string_view label) {
     this->_label = label;
-}
-
-// def __iter__(self) -> Iterator[int32]:
-//     return iter(self._items)
-inline auto NumberList::__iter__() const {
-    return ::tpy::__iter__(this->_items);
 }
 void __tpy_init();
 } // namespace tpyapp::main

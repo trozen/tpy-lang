@@ -49,9 +49,6 @@ class Acc:
     def __init__(self, n: int32) -> None:
         self.n = n
 
-    # it counts calls: a method reading the wrapper's alternative is
-    # ill-formed C++ today, the wrapper still incomplete in the class
-    # (BUGS.md#nongeneric-recursive-union-incomplete-in-method)
     def __iadd__(self, o: V2) -> "Acc":
         self.n += 1
         return self

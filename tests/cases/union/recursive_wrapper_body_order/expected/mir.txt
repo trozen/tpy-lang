@@ -1,0 +1,33 @@
+main::__tpy_init: uncovered (module initialization)
+main::main@80:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::Add.first@28:4: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::Add.make@32:4: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::Add.take@41:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::Add.Cursor.make@37:8: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::Summer.total@53:4: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::Stream.__iter__@67:4: uncovered (unsupported return type)
+main::Lit.__init__@16:4: covered (storage: no_proof_required), summary: known
+main::Add.__init__@24:4: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::Stream.__init__@63:4: covered (storage: no_proof_required), summary: known
+main::Checked.__init__@72:4: uncovered (generic constructor)
+part_aliases::__tpy_init: uncovered (module initialization)
+part_aliases::count@76:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_aliases::deep@80:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_aliases::generic@84:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_aliases::before@88:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_aliases::outer@92:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_aliases::double@98:0: covered (storage: no_proof_required), summary: known
+part_aliases::call@102:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_aliases::size@106:0: covered (storage: no_proof_required), summary: known
+part_aliases::take@110:0: covered (storage: no_proof_required), summary: known
+part_aliases::take_late@114:0: covered (storage: no_proof_required), summary: known
+part_aliases::main@118:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_aliases::Holder.size@69:4: uncovered (generic body)
+part_aliases::Checked.__init__@59:4: uncovered (generic constructor)
+part_aliases::Holder.__init__@66:4: uncovered (generic constructor)
+part_item::__tpy_init: uncovered (module initialization)
+part_item::Item.__init__@9:4: covered (storage: no_proof_required), summary: known
+part_rebind::__tpy_init: uncovered (module initialization)
+part_rebind::echo@18:0: covered (storage: no_proof_required), summary: known
+part_rebind::width@22:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_rebind::main@28:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

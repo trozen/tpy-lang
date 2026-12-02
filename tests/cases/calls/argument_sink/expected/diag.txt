@@ -18,4 +18,4 @@ main.py:486: warning: copies list[int32] into owned storage; use copy() to make 
 main.py:769: warning: Own[A] param 'a' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
 main.py:813: warning: copies A into owned storage; use copy() to make this explicit
 main.py:1111: warning: copies A into owned storage; use copy() to make this explicit
-main.py:1201: warning: copies A into owned storage; use copy() to make this explicit
+main.py:1198: warning: copies A into owned storage; use copy() to make this explicit

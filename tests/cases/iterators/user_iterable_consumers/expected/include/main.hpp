@@ -556,10 +556,6 @@ inline __gen_Letters___iter__ Letters::__iter__() const {
 }
 
 
-// def __init__(self) -> None:
-//     self.items = ["b", "a"]
-inline Bag::Bag() : items(std::vector<std::string>{"b", "a"}) {}
-
 // # A readonly receiver reaches iter() through a readonly view: iter() takes
 // # a mutable iterable, and the view costs no copy.
 // @readonly
@@ -570,6 +566,40 @@ inline auto Bag::__iter__() const {
     std::span<const std::string> items = ::tpy::as_span(this->items);
     return ::tpy::__iter__(items);
 }
+
+// def __iter__(self) -> Iterator[Rec]:
+//     return iter(self.items)
+inline auto RBag::__iter__() {
+    return ::tpy::__iter__(this->items);
+}
+
+// def __iter__(self) -> Iterator[tuple[str, int32]]:
+//     return iter(self.items)
+inline auto PBag::__iter__() const {
+    return ::tpy::__iter__(this->items);
+}
+
+// def __iter__(self) -> Iterator[str]:
+//     return iter(self.names)
+inline auto Tx::__iter__() const {
+    return ::tpy::__iter__(this->names);
+}
+
+// def __iter__(self) -> Iterator[str]:
+//     return iter(self.names)
+inline auto Window::__iter__() const {
+    return ::tpy::__iter__(this->names);
+}
+
+// def __iter__(self) -> Iterator[int32]:
+//     return iter(self.items)
+inline auto Ints::__iter__() const {
+    return ::tpy::__iter__(this->items);
+}
+
+// def __init__(self) -> None:
+//     self.items = ["b", "a"]
+inline Bag::Bag() : items(std::vector<std::string>{"b", "a"}) {}
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n
@@ -614,21 +644,9 @@ inline int32_t Rec::bump() {
 //     self.items = [Rec(1), Rec(2)]
 inline RBag::RBag() : items(std::vector<Rec>{Rec(1), Rec(2)}) {}
 
-// def __iter__(self) -> Iterator[Rec]:
-//     return iter(self.items)
-inline auto RBag::__iter__() {
-    return ::tpy::__iter__(this->items);
-}
-
 // def __init__(self) -> None:
 //     self.items = [("a", 1), ("b", 2)]
 inline PBag::PBag() : items(std::vector<std::tuple<std::string, int32_t>>{std::tuple<std::string, int32_t>{"a", 1}, std::tuple<std::string, int32_t>{"b", 2}}) {}
-
-// def __iter__(self) -> Iterator[tuple[str, int32]]:
-//     return iter(self.items)
-inline auto PBag::__iter__() const {
-    return ::tpy::__iter__(this->items);
-}
 
 // def __init__(self) -> None:
 //     self.it = Cnt(3)
@@ -661,12 +679,6 @@ inline void Tx::end() {
     this->started = ::tpy::sub_check<int32_t>(this->started, 1);
 }
 
-// def __iter__(self) -> Iterator[str]:
-//     return iter(self.names)
-inline auto Tx::__iter__() const {
-    return ::tpy::__iter__(this->names);
-}
-
 // def __init__(self) -> None:
 //     self.lo = 1
 //     self.names = ["p", "q"]
@@ -687,21 +699,9 @@ inline std::optional<int32_t> Window::end() const {
     return std::nullopt;
 }
 
-// def __iter__(self) -> Iterator[str]:
-//     return iter(self.names)
-inline auto Window::__iter__() const {
-    return ::tpy::__iter__(this->names);
-}
-
 // def __init__(self) -> None:
 //     self.items = [104, 105]
 inline Ints::Ints() : items(std::vector<int32_t>{104, 105}) {}
-
-// def __iter__(self) -> Iterator[int32]:
-//     return iter(self.items)
-inline auto Ints::__iter__() const {
-    return ::tpy::__iter__(this->items);
-}
 
 // def __init__(self) -> None:
 //     self.bag = Bag()

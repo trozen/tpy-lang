@@ -150,6 +150,12 @@ inline std::ostream& operator<<(std::ostream& os, const Acc& obj) {
 }
 
 
+// def __iter__(self) -> Iterator[R]:
+//     return iter(self.items)
+inline auto Bag::__iter__() {
+    return ::tpy::__iter__(this->items);
+}
+
 // def __init__(self, v: int32) -> None:
 //     self.v = v
 inline R::R(int32_t v) : v(v) {}
@@ -160,12 +166,6 @@ inline R::R(int32_t v) : v(v) {}
 inline Bag::Bag()
     : tag(7),
       items(std::vector<R>{R(1), R(2)}) {}
-
-// def __iter__(self) -> Iterator[R]:
-//     return iter(self.items)
-inline auto Bag::__iter__() {
-    return ::tpy::__iter__(this->items);
-}
 
 // def __init__(self, rs: FixedRows) -> None:
 //     self.v = 0

@@ -48,6 +48,7 @@ struct V {
         return os << v.__str__();
     }
 };
+
 using W = ::tpy::Union<std::monostate, ::tpy::BigInt, std::string>;
 
 void __tpy_init();

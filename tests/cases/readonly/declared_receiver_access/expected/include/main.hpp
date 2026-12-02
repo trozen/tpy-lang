@@ -188,6 +188,17 @@ inline std::ostream& operator<<(std::ostream& os, const Child& obj) {
 }
 
 
+// # iter() takes a mutable iterable: a readonly receiver hands it a
+// # readonly view of the list (no copy).
+// @readonly
+// def __iter__(self) -> Iterator[int32]:
+//     items: Span[readonly[int32]] = self.items
+//     return iter(items)  # tpyc: ok
+inline auto Bag::__iter__() const {
+    std::span<const int32_t> items = ::tpy::as_span(this->items);
+    return ::tpy::__iter__(items);
+}
+
 // def __init__(self) -> None:
 //     self.items = [3, 4]
 inline Bag::Bag() : items(std::vector<int32_t>{3, 4}) {}
@@ -204,17 +215,6 @@ inline int32_t Bag::total() const {
 //     return self.total()  # tpyc: ok
 inline ::tpy::BigInt Bag::__len__() const {
     return ::tpy::BigInt(this->total());
-}
-
-// # iter() takes a mutable iterable: a readonly receiver hands it a
-// # readonly view of the list (no copy).
-// @readonly
-// def __iter__(self) -> Iterator[int32]:
-//     items: Span[readonly[int32]] = self.items
-//     return iter(items)  # tpyc: ok
-inline auto Bag::__iter__() const {
-    std::span<const int32_t> items = ::tpy::as_span(this->items);
-    return ::tpy::__iter__(items);
 }
 
 inline size_t Bag::size() const {

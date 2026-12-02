@@ -37,10 +37,6 @@ inline std::ostream& operator<<(std::ostream& os, const IntList& obj) {
 }
 
 
-// def __init__(self, vals: list[int32]) -> None:
-//     self.items = vals
-inline IntList::IntList(const std::vector<int32_t>& vals) : items(vals) {}
-
 // def __iter__(self: auto_own[Self]) -> auto_own[Iterator[int32]]:
 //     return iter(self.items)
 inline auto IntList::__iter__() const & {
@@ -52,5 +48,9 @@ inline auto IntList::__iter__() const & {
 inline auto IntList::__iter__() && {
     return ::tpy::__iter__(this->items);
 }
+
+// def __init__(self, vals: list[int32]) -> None:
+//     self.items = vals
+inline IntList::IntList(const std::vector<int32_t>& vals) : items(vals) {}
 void __tpy_init();
 } // namespace tpyapp::main

@@ -102,20 +102,6 @@ inline std::ostream& operator<<(std::ostream& os, const NarrowField& obj) {
     return os;
 }
 
-
-// def __init__(self, n: int) -> None:
-//     self.n = n
-inline Ref::Ref(const ::tpy::BigInt& n) : n(n) {}
-
-// def __repr__(self) -> str:
-//     return f"Ref({self.n})"
-inline std::string Ref::__repr__() const {
-    return std::format("Ref({})", (this->n).to_string());
-}
-
-// def __init__(self) -> None:
-//     self.x = 3  # tpyc: ok
-inline NarrowField::NarrowField() : x(static_cast<int8_t>(3)) {}
 struct N {
     using variant_type = ::tpy::Union<int8_t, std::vector<N>, std::string>;
     variant_type value;
@@ -183,5 +169,19 @@ struct W {
     }
 };
 
+
+// def __init__(self, n: int) -> None:
+//     self.n = n
+inline Ref::Ref(const ::tpy::BigInt& n) : n(n) {}
+
+// def __repr__(self) -> str:
+//     return f"Ref({self.n})"
+inline std::string Ref::__repr__() const {
+    return std::format("Ref({})", (this->n).to_string());
+}
+
+// def __init__(self) -> None:
+//     self.x = 3  # tpyc: ok
+inline NarrowField::NarrowField() : x(static_cast<int8_t>(3)) {}
 void __tpy_init();
 } // namespace tpyapp::part_shapes

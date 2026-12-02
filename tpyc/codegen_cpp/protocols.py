@@ -318,9 +318,13 @@ class MemberDef:
     for a body kept in the struct, else its out-of-line partition.
     ``template``: the member has a C++ template head (its class's, its own,
     or both), so its definition goes to the end of the header
-    (`gen_record_template_defs`) rather than the def_hpp pass."""
+    (`gen_record_template_defs`) rather than the def_hpp pass.
+    ``deduced``: a def_hpp body whose return C++ deduces, defined before the
+    module's recursive-union wrappers (a constraint the wrapper spells may
+    need it), where the other def_hpp bodies follow them."""
     mode: MethodEmitMode
     template: bool
+    deduced: bool = False
 
 
 def member_def(sig: MemberSignature, *, cycle_member: bool,
@@ -344,7 +348,7 @@ def member_def(sig: MemberSignature, *, cycle_member: bool,
         return MemberDef("def_hpp", True)
     if cycle_member or not (small or sig.deduced):
         return MemberDef("def_cpp", False)
-    return MemberDef("def_hpp", False)
+    return MemberDef("def_hpp", False, sig.deduced)
 
 
 DUNDER_TO_UNARY_OP = {method: op for op, method in UNARYOP_TO_METHOD.items()}

@@ -47,10 +47,6 @@ inline std::ostream& operator<<(std::ostream& os, const Unit& obj) {
 }
 
 
-// def __init__(self) -> None:
-//     self.items = [3, 4]
-inline Stock::Stock() : items(std::vector<int32_t>{3, 4}) {}
-
 // # A plain class's `-> Iterator[...]` body building a later class; it is
 // # long enough that other members of this size go to the .cpp, yet another
 // # module's loop deduces its return, so it is defined in the header.
@@ -75,6 +71,10 @@ inline auto Stock::__iter__() {
     this->items.push_back(g);
     return ::tpy::__iter__(this->items);
 }
+
+// def __init__(self) -> None:
+//     self.items = [3, 4]
+inline Stock::Stock() : items(std::vector<int32_t>{3, 4}) {}
 
 // def __init__(self, k: int32) -> None:
 //     self.k = k

@@ -74,6 +74,12 @@ inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
 }
 
 
+// def __iter__(self) -> Iterator[int32]:
+//     return iter(self.items)
+inline auto Bag::__iter__() const {
+    return ::tpy::__iter__(this->items);
+}
+
 // def __init__(self, n: int32) -> None:
 //     self.n = n
 inline Acc::Acc(int32_t n) : n(n) {}
@@ -101,12 +107,6 @@ inline Bag::Bag(int32_t n) : items(({
     }
     std::move(__result);
 })) {}
-
-// def __iter__(self) -> Iterator[int32]:
-//     return iter(self.items)
-inline auto Bag::__iter__() const {
-    return ::tpy::__iter__(this->items);
-}
 // def total(it: Iterable[int32]) -> int32:
 //     s = 0
 //     for x in it:

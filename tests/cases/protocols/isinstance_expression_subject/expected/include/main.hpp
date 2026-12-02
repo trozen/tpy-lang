@@ -605,6 +605,29 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, bool> {
     }
 };
 
+struct Tree {
+    using variant_type = ::tpy::Union<::tpy::BigInt, std::vector<Tree>>;
+    variant_type value;
+
+    Tree() = default;
+    template<typename T>
+        requires std::constructible_from<variant_type, T&&>
+    Tree(T&& v) : value(std::forward<T>(v)) {}
+
+    bool operator==(const Tree&) const = default;
+
+    std::string __str__() const {
+        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+    std::string __repr__() const {
+        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const Tree& v) {
+        return os << v.__str__();
+    }
+};
+
 
 // def __init__(self) -> None:
 //     self.n = 0
@@ -733,29 +756,6 @@ inline Wolf::Wolf() : Animal() {}
 // def __init__(self) -> None:
 //     super().__init__()
 inline Square::Square() : Shape() {}
-struct Tree {
-    using variant_type = ::tpy::Union<::tpy::BigInt, std::vector<Tree>>;
-    variant_type value;
-
-    Tree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Tree(T&& v) : value(std::forward<T>(v)) {}
-
-    bool operator==(const Tree&) const = default;
-
-    std::string __str__() const {
-        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
-    }
-    std::string __repr__() const {
-        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
-    }
-
-    friend std::ostream& operator<<(std::ostream& os, const Tree& v) {
-        return os << v.__str__();
-    }
-};
-
 // def same[T](x: T) -> T:
 //     return x
 template<typename T>

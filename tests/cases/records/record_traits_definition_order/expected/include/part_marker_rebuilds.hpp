@@ -343,6 +343,29 @@ struct tpy::RefAdapter<tpyapp::part_marker_rebuilds::DynGetter, T> : tpyapp::par
 
 namespace tpyapp::part_marker_rebuilds {
 
+struct Expr {
+    using variant_type = ::tpy::Union<Add, Lit>;
+    variant_type value;
+
+    Expr() = default;
+    template<typename T>
+        requires std::constructible_from<variant_type, T&&>
+    Expr(T&& v) : value(std::forward<T>(v)) {}
+
+    bool operator==(const Expr&) const = default;
+
+    std::string __str__() const {
+        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+    std::string __repr__() const {
+        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const Expr& v) {
+        return os << v.__str__();
+    }
+};
+
 
 // def __init__(self, x: int32) -> None:
 //     self.x = x
@@ -392,29 +415,6 @@ inline int32_t LaterGetter::get(const Later& x) const {
 // def __init__(self) -> None:
 //     self.n = 1
 inline Tok::Tok() : n(1) {}
-struct Expr {
-    using variant_type = ::tpy::Union<Add, Lit>;
-    variant_type value;
-
-    Expr() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Expr(T&& v) : value(std::forward<T>(v)) {}
-
-    bool operator==(const Expr&) const = default;
-
-    std::string __str__() const {
-        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
-    }
-    std::string __repr__() const {
-        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
-    }
-
-    friend std::ostream& operator<<(std::ostream& os, const Expr& v) {
-        return os << v.__str__();
-    }
-};
-
 
 // def __init__(self, x: T) -> None:
 //     # The field stores its own copy of a reference-type T (CPython

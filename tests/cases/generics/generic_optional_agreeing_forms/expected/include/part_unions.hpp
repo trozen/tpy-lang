@@ -346,14 +346,6 @@ __gen_gen_decl_bump<T> gen_decl_bump(::tpy::opt_val_or_ptr_t<T> o, std::function
     return __gen_gen_decl_bump<T>(o, bump);
 }
 
-
-// def __init__(self, n: int32) -> None:
-//     self.n = n
-inline C::C(int32_t n) : n(n) {}
-
-// def __init__(self, n: int32) -> None:
-//     self.n = n
-inline D::D(int32_t n) : n(n) {}
 struct Tree {
     using variant_type = ::tpy::Union<int32_t, std::vector<Tree>>;
     variant_type value;
@@ -377,6 +369,14 @@ struct Tree {
     }
 };
 
+
+// def __init__(self, n: int32) -> None:
+//     self.n = n
+inline C::C(int32_t n) : n(n) {}
+
+// def __init__(self, n: int32) -> None:
+//     self.n = n
+inline D::D(int32_t n) : n(n) {}
 // def first[T](xs: list[T]) -> T | None:
 //     if len(xs) == 0:
 //         return None

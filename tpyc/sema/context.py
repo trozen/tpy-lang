@@ -3310,7 +3310,7 @@ class SemanticContext:
     # --- Macro dep modules (populated after macros run) ---
     macro_dep_modules: set[str] = field(default_factory=set)
 
-    # --- Recursive union aliases (self- or mutually-referencing) ---
+    # --- Recursive union aliases (self-referencing) ---
     recursive_union_names: set[str] = field(default_factory=set)
 
     # --- Module resolver (parser-owned) ---

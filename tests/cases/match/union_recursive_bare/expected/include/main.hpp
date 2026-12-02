@@ -33,10 +33,6 @@ inline std::ostream& operator<<(std::ostream& os, const Leaf& obj) {
     return os;
 }
 
-
-// def __init__(self, v: int32) -> None:
-//     self.v = v
-inline Leaf::Leaf(int32_t v) : v(v) {}
 struct Tree {
     using variant_type = ::tpy::Union<Leaf, std::vector<Tree>>;
     variant_type value;
@@ -60,5 +56,9 @@ struct Tree {
     }
 };
 
+
+// def __init__(self, v: int32) -> None:
+//     self.v = v
+inline Leaf::Leaf(int32_t v) : v(v) {}
 void __tpy_init();
 } // namespace tpyapp::main

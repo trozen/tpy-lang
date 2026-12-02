@@ -73,14 +73,6 @@ inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
     return os;
 }
 
-
-// def __init__(self, name: str) -> None:
-//     self.name = name
-inline Cat::Cat(std::string_view name) : name(name) {}
-
-// def __init__(self, name: str) -> None:
-//     self.name = name
-inline Dog::Dog(std::string_view name) : name(name) {}
 struct Tree {
     using variant_type = ::tpy::Union<int32_t, std::vector<Tree>>;
     variant_type value;
@@ -104,6 +96,14 @@ struct Tree {
     }
 };
 
+
+// def __init__(self, name: str) -> None:
+//     self.name = name
+inline Cat::Cat(std::string_view name) : name(name) {}
+
+// def __init__(self, name: str) -> None:
+//     self.name = name
+inline Dog::Dog(std::string_view name) : name(name) {}
 
 // def __init__(self, value: Own[T]) -> None:
 //     self.value = value

@@ -3068,8 +3068,13 @@ class TpyModule:
     parse_warnings: list[ParseWarning] = field(default_factory=list)
     # Module-level `__tpy__` settings
     directives: ModuleDirectives = field(default_factory=ModuleDirectives)
-    # Union type aliases that need wrapper-struct representation (self- or mutually-recursive)
+    # Union type aliases that need wrapper-struct representation (self-recursive)
     recursive_union_names: set[str] = field(default_factory=set)
+    # When CPython evaluates each alias body: EAGER for an assignment
+    # (`Shape = Circle | Rect`), which may then name only aliases declared
+    # before it; LAZY for a `type` statement (`parse.imports.EvalKind`, which
+    # this module sits below)
+    alias_eval_kinds: dict[str, Enum] = field(default_factory=dict)
     # Parser resolver: a TypeResolver instance attached at end-of-parse
     # that resolves a TypeRefNode (emitted by the walker at annotation
     # sites) to a TpyType.  Sema invokes `resolver.resolve(ref, scope)`
