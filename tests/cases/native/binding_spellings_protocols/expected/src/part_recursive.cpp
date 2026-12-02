@@ -41,6 +41,7 @@ int32_t both(Pair& p) {
 //     print("recursive: siblings", siblings(a, b))
 //     b.xs.append(2)
 //     print("recursive: siblings after", len(b.xs))
+//     print("recursive: cycle through generic", forward_root(ConcreteRoot()))
 void main() {
     std::cout << "recursive: chain" << " " << 1 << "\n" << ::tpy::check_signals;
     ChainNode c = ChainNode();
@@ -56,6 +57,7 @@ void main() {
     std::cout << "recursive: siblings" << " " << ::tpyapp::part_recursive::siblings(a, b) << "\n" << ::tpy::check_signals;
     b.xs.push_back(2);
     std::cout << "recursive: siblings after" << " " << ::tpy::__len__(b.xs) << "\n" << ::tpy::check_signals;
+    std::cout << "recursive: cycle through generic" << " " << ::tpyapp::part_recursive::forward_root(::tpy::as_mut_lvalue(ConcreteRoot())) << "\n" << ::tpy::check_signals;
 }
 
 // from tpy.extern import cpp_template

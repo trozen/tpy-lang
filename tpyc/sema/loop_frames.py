@@ -105,7 +105,7 @@ from .context import (
     _stable_loop_source, call_param_args, frame_binding_calls,
 )
 from .may_interrupt import InertWalk, NotInert, is_inert_type
-from .mutation_propagation import readonly_param
+from .call_writes import readonly_param
 from .storage_walk import (StorageKey, Use, container_path_key, holder_root,
                            path_key, storage_roots)
 

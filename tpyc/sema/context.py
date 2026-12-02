@@ -24,7 +24,7 @@ from .value_range import ValueRange
 from .elem_paths import ElemPath
 from .landings import PublishedLandings, publish as publish_landings
 from .def_reach import Reach, def_reach, reach_at
-from .mutation_propagation import structural_protocol_slot
+from .call_writes import structural_protocol_slot
 from ..facts import FACT_CHECKS, Seal, check_trait_query, close_trait_window, open_trait_window
 
 if TYPE_CHECKING:

@@ -98,7 +98,7 @@ from .overloads import (
     operand_param_type, typed_source, filter_receiver_overloads,
 )
 from .list_elem import without_mutable_twins
-from .mutation_propagation import (
+from .call_writes import (
     caller_protocol_param, commit_call_writes, forwards_protocol_param,
 )
 from .context import CallOperands

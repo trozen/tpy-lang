@@ -1393,11 +1393,17 @@ Top-level analyzers (one module each):
 `operators`, `expressions`, `calls`, `methods`, `statements`,
 `match`, `registration`, `list_literals`, `local_deduction`,
 `init_tracker`, `scope_tracker`, `iter_loans`, `flow_facts`, `value_range`,
-`numeric_lattice`, `mutation_propagation`, `method_expansion`,
+`numeric_lattice`, `call_writes`, `mutation_propagation`, `method_expansion`,
 `macros`, `builder_trace`, `function_macros`, `reach_analysis`,
 `frame_traits`, `frame_close`, `loop_frames`, `own_copy`, `slot_hint`,
 `storage_policy`, `pending_num`, `call_lends`, `dyn_erasure`,
 `source_records`, `landings`, `context`.
+`call_writes` builds, in Phase 1, the record of what one committed call
+writes through each callee slot (`commit_call_writes` -> `CallArgWrites`)
+and the signature walk a binding's record reads (`param_signature_writes`);
+`mutation_propagation` is the Phase-2 fold of those records into the
+callers' mutation facts, and the readers that ask a record once the facts
+are final (`slot_written`, `call_param_written`).
 `landings` records the union member a committing check lands a value in,
 keyed by the boundary that receives it (a declaration's `init`, an argument
 by its callee's parameter index, a default expression, ...) plus the

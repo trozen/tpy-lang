@@ -7,7 +7,7 @@
 # other's stays read.
 __tpy__ = {"includes": ["native_types.hpp"]}
 from typing import Protocol
-from tpy import Own, int32, readonly
+from tpy import Own, ValueType, int32, readonly
 from tpy.extern import cpp_template
 
 
@@ -118,6 +118,75 @@ def both(p: Pair) -> int32:
     return use_both(p)  # tpyc: ok
 
 
+# A same-argument cycle through a generic protocol (`Root` -> `Cell[Head]` ->
+# `Head` -> `Cell[int32]`) reads conservatively: BUGS.md#signature-walk-order-dependent.
+class Cell[T](Protocol):
+    @readonly
+    def get(self) -> T: ...
+    @readonly
+    def link(self) -> "Head": ...
+
+
+class Head(Protocol):
+    @readonly
+    def read(self) -> Cell[int32]: ...
+
+
+class Root(Protocol):
+    @readonly
+    def prime(self) -> Head: ...
+    @readonly
+    def later(self) -> Cell[Head]: ...
+
+
+@cpp_template("int32_t(std::is_const_v<std::remove_reference_t<decltype(({0}))>>)")
+def check_root(a: Root) -> int32: ...
+
+
+def forward_root(a: Root) -> int32:
+    # every member reads, yet `a` is passed mutable: the template sees 0
+    return check_root(a)  # tpyc: ok
+
+
+class IntCell(ValueType):
+    def __init__(self) -> None:
+        pass
+    @readonly
+    def get(self) -> int32:
+        return 1
+    @readonly
+    def link(self) -> "ConcreteHead":
+        return ConcreteHead()
+
+
+class ConcreteHead(ValueType):
+    def __init__(self) -> None:
+        pass
+    @readonly
+    def read(self) -> IntCell:
+        return IntCell()
+
+
+class HeadCell(ValueType):
+    def __init__(self) -> None:
+        pass
+    @readonly
+    def get(self) -> ConcreteHead:
+        return ConcreteHead()
+    @readonly
+    def link(self) -> ConcreteHead:
+        return ConcreteHead()
+
+
+class ConcreteRoot:
+    @readonly
+    def prime(self) -> ConcreteHead:
+        return ConcreteHead()
+    @readonly
+    def later(self) -> HeadCell:
+        return HeadCell()
+
+
 def main() -> None:
     print("recursive: chain", 1)
     c = ChainNode()
@@ -133,3 +202,4 @@ def main() -> None:
     print("recursive: siblings", siblings(a, b))
     b.xs.append(2)
     print("recursive: siblings after", len(b.xs))
+    print("recursive: cycle through generic", forward_root(ConcreteRoot()))

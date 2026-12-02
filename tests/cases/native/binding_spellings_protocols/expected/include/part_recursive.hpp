@@ -34,10 +34,34 @@ concept Both = requires(const ::tpy::storage_t<T>& t) {
     t.right();
 };
 
+// class Cell[T](Protocol):
+template<typename T, typename _T0>
+concept Cell = requires(const ::tpy::storage_t<T>& t) {
+    { t.get() } -> ::tpy::proto_result<_T0>;
+    t.link();
+};
+
+// class Head(Protocol):
+template<typename T>
+concept Head = requires(const ::tpy::storage_t<T>& t) {
+    t.read();
+};
+
+// class Root(Protocol):
+template<typename T>
+concept Root = requires(const ::tpy::storage_t<T>& t) {
+    t.prime();
+    t.later();
+};
+
 struct ChainNode;
 struct IntPeer;
 struct ListPeer;
 struct Pair;
+struct IntCell;
+struct ConcreteHead;
+struct HeadCell;
+struct ConcreteRoot;
 
 inline constexpr std::string_view __name__ = "part_recursive";
 
@@ -50,6 +74,9 @@ int32_t self_chain(const ChainNode& c);
 int32_t siblings(const IntPeer& a, ListPeer& b);
 // def both(p: Pair) -> int32:
 int32_t both(Pair& p);
+// def forward_root(a: Root) -> int32:
+template<::tpyapp::part_recursive::Root T_a>
+int32_t forward_root(T_a&& a);
 // def main() -> None:
 void main();
 
@@ -132,6 +159,102 @@ inline std::ostream& operator<<(std::ostream& os, const Pair& obj) {
     return os;
 }
 
+// class IntCell(ValueType):
+struct IntCell {
+
+    // def __init__(self) -> None:
+    IntCell();
+
+    // @readonly
+    // def get(self) -> int32:
+    int32_t get() const;
+
+    // @readonly
+    // def link(self) -> "ConcreteHead":
+    ConcreteHead link() const;
+    static constexpr std::string_view __tpy_class_name__ = "part_recursive.IntCell";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const IntCell& obj) {
+    ::tpy::print_object_default(os, IntCell::__tpy_class_name__, obj);
+    return os;
+}
+} // namespace tpyapp::part_recursive
+
+template<> struct tpy::is_value_type<::tpyapp::part_recursive::IntCell> : std::true_type {};
+
+namespace tpyapp::part_recursive {
+
+
+// class ConcreteHead(ValueType):
+struct ConcreteHead {
+
+    // def __init__(self) -> None:
+    ConcreteHead();
+
+    // @readonly
+    // def read(self) -> IntCell:
+    IntCell read() const;
+    static constexpr std::string_view __tpy_class_name__ = "part_recursive.ConcreteHead";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const ConcreteHead& obj) {
+    ::tpy::print_object_default(os, ConcreteHead::__tpy_class_name__, obj);
+    return os;
+}
+} // namespace tpyapp::part_recursive
+
+template<> struct tpy::is_value_type<::tpyapp::part_recursive::ConcreteHead> : std::true_type {};
+
+namespace tpyapp::part_recursive {
+
+
+// class HeadCell(ValueType):
+struct HeadCell {
+
+    // def __init__(self) -> None:
+    HeadCell();
+
+    // @readonly
+    // def get(self) -> ConcreteHead:
+    ConcreteHead get() const;
+
+    // @readonly
+    // def link(self) -> ConcreteHead:
+    ConcreteHead link() const;
+    static constexpr std::string_view __tpy_class_name__ = "part_recursive.HeadCell";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const HeadCell& obj) {
+    ::tpy::print_object_default(os, HeadCell::__tpy_class_name__, obj);
+    return os;
+}
+} // namespace tpyapp::part_recursive
+
+template<> struct tpy::is_value_type<::tpyapp::part_recursive::HeadCell> : std::true_type {};
+
+namespace tpyapp::part_recursive {
+
+
+// class ConcreteRoot:
+struct ConcreteRoot {
+
+
+    // @readonly
+    // def prime(self) -> ConcreteHead:
+    ConcreteHead prime() const;
+
+    // @readonly
+    // def later(self) -> HeadCell:
+    HeadCell later() const;
+    static constexpr std::string_view __tpy_class_name__ = "part_recursive.ConcreteRoot";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const ConcreteRoot& obj) {
+    ::tpy::print_object_default(os, ConcreteRoot::__tpy_class_name__, obj);
+    return os;
+}
+
 
 // def __init__(self) -> None:
 //     self.n = 1
@@ -184,12 +307,83 @@ inline IntPeer Pair::left() const {
 inline ListPeer Pair::right() const {
     return ListPeer();
 }
+
+// def __init__(self) -> None:
+//     pass
+inline IntCell::IntCell() {
+}
+
+// @readonly
+// def get(self) -> int32:
+//     return 1
+inline int32_t IntCell::get() const {
+    return 1;
+}
+
+// @readonly
+// def link(self) -> "ConcreteHead":
+//     return ConcreteHead()
+inline ConcreteHead IntCell::link() const {
+    return ConcreteHead();
+}
+
+// def __init__(self) -> None:
+//     pass
+inline ConcreteHead::ConcreteHead() {
+}
+
+// @readonly
+// def read(self) -> IntCell:
+//     return IntCell()
+inline IntCell ConcreteHead::read() const {
+    return IntCell();
+}
+
+// def __init__(self) -> None:
+//     pass
+inline HeadCell::HeadCell() {
+}
+
+// @readonly
+// def get(self) -> ConcreteHead:
+//     return ConcreteHead()
+inline ConcreteHead HeadCell::get() const {
+    return ConcreteHead();
+}
+
+// @readonly
+// def link(self) -> ConcreteHead:
+//     return ConcreteHead()
+inline ConcreteHead HeadCell::link() const {
+    return ConcreteHead();
+}
+
+// @readonly
+// def prime(self) -> ConcreteHead:
+//     return ConcreteHead()
+inline ConcreteHead ConcreteRoot::prime() const {
+    return ConcreteHead();
+}
+
+// @readonly
+// def later(self) -> HeadCell:
+//     return HeadCell()
+inline HeadCell ConcreteRoot::later() const {
+    return HeadCell();
+}
 // def forward(p: Chain[int32]) -> int32:
 //     # polymorphic recursion: answered written, the walk stops
 //     return use(p)  # tpyc: ok
 template<::tpyapp::part_recursive::Chain<int32_t> T_p>
 int32_t forward(T_p&& p) {
     return (static_cast<void>(p), 1);
+}
+// def forward_root(a: Root) -> int32:
+//     # every member reads, yet `a` is passed mutable: the template sees 0
+//     return check_root(a)  # tpyc: ok
+template<::tpyapp::part_recursive::Root T_a>
+int32_t forward_root(T_a&& a) {
+    return int32_t(std::is_const_v<std::remove_reference_t<decltype((a))>>);
 }
 
 void __tpy_init();

@@ -127,7 +127,7 @@ from .receiver_calls import (
     record_implicit_call, record_receiver_edges,
 )
 from .aug_hold import aug_hold_parts
-from .mutation_propagation import forwards_protocol_param
+from .call_writes import forwards_protocol_param
 from .loop_frames import (binding_value, decide_copies_var, for_live_region,
                           worth_const_ref)
 from .binding_ownership import step_handover_paths

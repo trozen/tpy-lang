@@ -50,6 +50,7 @@ recursive: both 3
 recursive: both after 4
 recursive: siblings 2
 recursive: siblings after 2
+recursive: cycle through generic 0
 declared slot: fields 11 [1, 1] 5
 declared slot: marker 5
 declared slot: generic 2

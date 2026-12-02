@@ -109,16 +109,28 @@ part_recursive::pair@58:0: uncovered (no body to lower)
 part_recursive::siblings@83:0: uncovered (stub declares no contract), summary: opaque (stub declares no contract)
 part_recursive::use_both@97:0: uncovered (no body to lower)
 part_recursive::both@115:0: uncovered (stub declares no contract), summary: opaque (stub declares no contract)
-part_recursive::main@121:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_recursive::check_root@143:0: uncovered (no body to lower)
+part_recursive::forward_root@146:0: uncovered (unsupported parameter type)
+part_recursive::main@190:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 part_recursive::ChainNode.again@44:4: covered (storage: no_proof_required), summary: known
 part_recursive::IntPeer.get@68:4: covered (storage: no_proof_required), summary: known
 part_recursive::ListPeer.get@78:4: covered (storage: no_proof_required), summary: known
 part_recursive::Pair.left@107:4: covered (storage: no_proof_required), summary: known
 part_recursive::Pair.right@111:4: covered (storage: no_proof_required), summary: known
+part_recursive::IntCell.get@155:4: covered (storage: no_proof_required)
+part_recursive::IntCell.link@158:4: uncovered (unsupported return type)
+part_recursive::ConcreteHead.read@166:4: uncovered (unsupported return type)
+part_recursive::HeadCell.get@174:4: uncovered (unsupported return type)
+part_recursive::HeadCell.link@177:4: uncovered (unsupported return type)
+part_recursive::ConcreteRoot.prime@183:4: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_recursive::ConcreteRoot.later@186:4: uncovered (unsupported return type), summary: opaque (unsupported return type)
 part_recursive::ChainNode.__init__@40:4: covered (storage: no_proof_required), summary: known
 part_recursive::IntPeer.__init__@64:4: covered (storage: no_proof_required), summary: known
 part_recursive::ListPeer.__init__@75:4: covered (storage: no_proof_required), summary: known
 part_recursive::Pair.__init__@103:4: covered (storage: no_proof_required), summary: known
+part_recursive::IntCell.__init__@152:4: uncovered (missing record layout)
+part_recursive::ConcreteHead.__init__@163:4: uncovered (missing record layout)
+part_recursive::HeadCell.__init__@171:4: uncovered (missing record layout)
 part_ro_borrow::__tpy_init: uncovered (module initialization)
 part_ro_borrow::borrow_writer@21:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
 part_ro_borrow::borrow_reader@31:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
