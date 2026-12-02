@@ -50,7 +50,9 @@ void main() {
             }
         }
         // else:
-        std::cout << idx << "\n" << ::tpy::check_signals;
+        {
+            std::cout << idx << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_1;
         // except NotFound:
         __except_1:;

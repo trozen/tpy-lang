@@ -64,7 +64,9 @@ void main() {
             a = ::tpy::unwrap_ref_move(*__try_tmp_5);
         }
         // else:
-        std::cout << a->v << "\n" << ::tpy::check_signals;
+        {
+            std::cout << a->v << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_4;
         // except E:
         __except_4:;
@@ -79,7 +81,9 @@ void main() {
             b = ::tpy::unwrap_ref_move(*__try_tmp_7);
         }
         // else:
-        std::cout << b->v << "\n" << ::tpy::check_signals;
+        {
+            std::cout << b->v << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_6;
         // except E:
         __except_6:;

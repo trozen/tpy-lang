@@ -39,7 +39,9 @@ void main() {
             goto __after_else_1;
         }
         // else:
-        std::cout << "else 1" << "\n" << ::tpy::check_signals;
+        {
+            std::cout << "else 1" << "\n" << ::tpy::check_signals;
+        }
         __after_else_1:;
     }
     {
@@ -50,7 +52,9 @@ void main() {
             goto __after_else_2;
         }
         // else:
-        std::cout << "else 2" << "\n" << ::tpy::check_signals;
+        {
+            std::cout << "else 2" << "\n" << ::tpy::check_signals;
+        }
         __after_else_2:;
     }
 }

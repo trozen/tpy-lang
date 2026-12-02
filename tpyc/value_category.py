@@ -666,12 +666,26 @@ def call_hands_back_value(call: TpyExpr) -> bool:
     (which sema strips off the call's type), or sema stamped a by-value
     form on the call (`ResultForm.by_value`). Either way a pointer-repr
     Optional result is the STORAGE `std::optional<T>`, not a `T*`. The one
-    question lowering and codegen ask of a call node."""
+    question lowering and codegen ask of a call node; an operator or a
+    subscript asks `link_hands_back_value`."""
     if not isinstance(call, (TpyCall, TpyMethodCall)):
         return False
     if call.result_form.by_value:
         return True
-    return _declares_own_return(call.resolved_function_info)
+    fi = call.resolved_function_info
+    ct = getattr(fi, "callable_type", None)
+    if isinstance(ct, CallableType) and ct.hands_storage():
+        return True
+    return _declares_own_return(fi)
+
+
+def link_hands_back_value(expr: TpyExpr) -> bool:
+    """`call_hands_back_value` asked of any call link: an operator or a
+    `__getitem__` subscript answers through its dunder's declared return."""
+    if isinstance(expr, (TpyCall, TpyMethodCall)):
+        return call_hands_back_value(expr)
+    link = _borrow_link(expr)
+    return link is not None and _declares_own_return(link[0])
 
 
 def _declares_own_return(fi: 'FunctionInfo | None') -> bool:
@@ -706,9 +720,7 @@ def lends_pointer_form_result(analyzer: 'ValueCategoryAnalyzer',
     if link is None:
         return False
     fi = link[0]
-    if (call_hands_back_value(expr)
-            if isinstance(expr, (TpyCall, TpyMethodCall))
-            else _declares_own_return(fi)):
+    if link_hands_back_value(expr):
         return False
     if fi is not None and fi.is_constructor:
         return False

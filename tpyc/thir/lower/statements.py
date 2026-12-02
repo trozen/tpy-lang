@@ -9002,8 +9002,7 @@ def _lower_no_init_decl(stmt: TpyVarDecl, scope: '_LowerScope',
     lc, declared = scope.lc, scope.declared
     construct = (lc.declaring(stmt.name).construct
                  if stmt.name not in declared else None)
-    if (construct is BindingConstruct.NO_INIT_OPT_PTR
-            and not scope.in_branch):
+    if construct is BindingConstruct.NO_INIT_OPT_PTR:
         rec = lc.declaring(stmt.name)
         node = _lower_opt_ptr_slot_decl(stmt, rec.type, rec, lc, declared,
                                         loc)

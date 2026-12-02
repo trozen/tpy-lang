@@ -56,7 +56,9 @@ void main() {
             v = ::tpy::unwrap_ref_move(*__try_tmp_2);
         }
         // else:
-        std::cout << v << "\n" << ::tpy::check_signals;
+        {
+            std::cout << v << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_1;
         // except NotFound:
         __except_1:;
@@ -71,7 +73,9 @@ void main() {
             v2 = ::tpy::unwrap_ref_move(*__try_tmp_4);
         }
         // else:
-        std::cout << v2 << "\n" << ::tpy::check_signals;
+        {
+            std::cout << v2 << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_3;
         // except NotFound:
         __except_3:;

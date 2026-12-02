@@ -54,8 +54,10 @@ void main() {
             result = &(::tpy::unwrap_ref(*__try_tmp_3));
         }
         // else:
-        std::cout << result->x << "\n" << ::tpy::check_signals;
-        std::cout << result->y << "\n" << ::tpy::check_signals;
+        {
+            std::cout << result->x << "\n" << ::tpy::check_signals;
+            std::cout << result->y << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_2;
         // except E:
         __except_2:;

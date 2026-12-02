@@ -20,55 +20,55 @@ main.py:251: warning: copies P into owned storage (argument 't' tuple element 0)
 main.py:251: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
 main.py:263: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
 main.py:263: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
-main.py:278: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
-main.py:278: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
-main.py:283: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
-main.py:283: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
-main.py:293: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
-main.py:293: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
-main.py:323: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
-main.py:323: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
-main.py:331: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
-main.py:331: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
-main.py:349: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
-main.py:349: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
-main.py:359: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
-main.py:359: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
-main.py:365: warning: copies H into owned storage (argument 't' tuple element 0); use copy() to make this explicit
-main.py:372: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
-main.py:372: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
-main.py:378: warning: copies P into owned storage; use copy() to make this explicit
-main.py:385: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
-main.py:385: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
-main.py:392: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
-main.py:392: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
-main.py:397: warning: copies P into owned storage; use copy() to make this explicit
-main.py:401: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
-main.py:401: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
-main.py:420: warning: copies P into owned storage; use copy() to make this explicit
-main.py:426: warning: copies P into owned storage; use copy() to make this explicit
-main.py:432: warning: copies P into owned storage; use copy() to make this explicit
-main.py:439: warning: copies P into owned storage; use copy() to make this explicit
-main.py:446: warning: copies P into owned storage; use copy() to make this explicit
-main.py:451: warning: copies P into owned storage; use copy() to make this explicit, or move it at the last use of `self`
-main.py:457: warning: copies P into owned storage; use copy() to make this explicit
-main.py:472: warning: copies P into owned storage; use copy() to make this explicit
-main.py:487: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit
-main.py:487: warning: copies P into owned storage (tuple element 1); use copy() to make this explicit
-main.py:494: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit
-main.py:494: warning: copies P into owned storage (tuple element 1); use copy() to make this explicit
-main.py:501: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit
-main.py:501: warning: copies P into owned storage (tuple element 1); use copy() to make this explicit
-main.py:511: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit, or move it at the last use of `self`
-main.py:511: warning: copies P into owned storage (tuple element 1); use copy() to make this explicit, or move it at the last use of `self`
-main.py:534: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
-main.py:534: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
-main.py:555: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
-main.py:555: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
-main.py:559: warning: copies P into owned storage; use copy() to make this explicit
-main.py:563: warning: copies P into owned storage; use copy() to make this explicit, or move it at the last use of `self`
-main.py:569: warning: copies P into owned storage; use copy() to make this explicit
-main.py:575: warning: copies P into owned storage; use copy() to make this explicit, or move it at the last use of `self`
-main.py:583: warning: copies P into owned storage; use copy() to make this explicit, or move it at the last use of `self`
-main.py:589: warning: copies Sub into owned storage; use copy() to make this explicit
-main.py:607: warning: copies P into owned storage; use copy() to make this explicit
+main.py:277: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
+main.py:277: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
+main.py:282: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
+main.py:282: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
+main.py:292: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
+main.py:292: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
+main.py:322: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
+main.py:322: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
+main.py:330: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
+main.py:330: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
+main.py:348: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
+main.py:348: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
+main.py:358: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
+main.py:358: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
+main.py:364: warning: copies H into owned storage (argument 't' tuple element 0); use copy() to make this explicit
+main.py:371: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
+main.py:371: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
+main.py:377: warning: copies P into owned storage; use copy() to make this explicit
+main.py:384: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
+main.py:384: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
+main.py:391: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
+main.py:391: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
+main.py:396: warning: copies P into owned storage; use copy() to make this explicit
+main.py:400: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
+main.py:400: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
+main.py:419: warning: copies P into owned storage; use copy() to make this explicit
+main.py:425: warning: copies P into owned storage; use copy() to make this explicit
+main.py:431: warning: copies P into owned storage; use copy() to make this explicit
+main.py:438: warning: copies P into owned storage; use copy() to make this explicit
+main.py:445: warning: copies P into owned storage; use copy() to make this explicit
+main.py:450: warning: copies P into owned storage; use copy() to make this explicit, or move it at the last use of `self`
+main.py:456: warning: copies P into owned storage; use copy() to make this explicit
+main.py:471: warning: copies P into owned storage; use copy() to make this explicit
+main.py:486: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit
+main.py:486: warning: copies P into owned storage (tuple element 1); use copy() to make this explicit
+main.py:493: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit
+main.py:493: warning: copies P into owned storage (tuple element 1); use copy() to make this explicit
+main.py:500: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit
+main.py:500: warning: copies P into owned storage (tuple element 1); use copy() to make this explicit
+main.py:510: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit, or move it at the last use of `self`
+main.py:510: warning: copies P into owned storage (tuple element 1); use copy() to make this explicit, or move it at the last use of `self`
+main.py:533: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
+main.py:533: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
+main.py:554: warning: copies P into owned storage (argument 't' tuple element 0); use copy() to make this explicit
+main.py:554: warning: copies P into owned storage (argument 't' tuple element 1); use copy() to make this explicit
+main.py:558: warning: copies P into owned storage; use copy() to make this explicit
+main.py:562: warning: copies P into owned storage; use copy() to make this explicit, or move it at the last use of `self`
+main.py:568: warning: copies P into owned storage; use copy() to make this explicit
+main.py:574: warning: copies P into owned storage; use copy() to make this explicit, or move it at the last use of `self`
+main.py:582: warning: copies P into owned storage; use copy() to make this explicit, or move it at the last use of `self`
+main.py:588: warning: copies Sub into owned storage; use copy() to make this explicit
+main.py:606: warning: copies P into owned storage; use copy() to make this explicit

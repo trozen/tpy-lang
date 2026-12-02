@@ -910,7 +910,9 @@ void error_returns() {
             v = ::tpy::unwrap_ref_move(*__try_tmp_2);
         }
         // else:
-        std::cout << "error_return:" << " " << v << "\n" << ::tpy::check_signals;
+        {
+            std::cout << "error_return:" << " " << v << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_1;
         // except m.RErr:
         __except_1:;

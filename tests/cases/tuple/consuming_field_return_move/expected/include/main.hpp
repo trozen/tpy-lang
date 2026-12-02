@@ -1052,10 +1052,9 @@ inline int32_t H::try_handler_return() && {
 }
 
 // # try_else_return: a return in a try's `else` is inside the `try`, and
-// # any enclosing `try` keeps the copy -- the same guard and TODO entry (a
-// # `finally` reading the field after it is
-// # BUGS.md#try-else-body-decl-crossed-by-goto; the trailing return works
-// # around the return-path analysis not crediting the `else`)
+// # any enclosing `try` keeps the copy -- the same guard and TODO entry
+// # (the trailing return works around the return-path analysis not
+// # crediting the `else`)
 // def try_else_return(self: Own[Self]) -> int32:
 //     try:
 //         print("try_else_return body")
@@ -1073,7 +1072,9 @@ inline int32_t H::try_else_return() && {
             goto __after_else_1;
         }
         // else:
-        return ::tpyapp::main::take_ro(std::tuple<P, P>{P(this->a), P(this->b)});
+        {
+            return ::tpyapp::main::take_ro(std::tuple<P, P>{P(this->a), P(this->b)});
+        }
         __after_else_1:;
     }
     return -1;

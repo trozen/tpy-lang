@@ -261,7 +261,9 @@ void try_else_break() {
                 goto __after_else_1;
             }
             // else:
-            break;
+            {
+                break;
+            }
             __after_else_1:;
         }
         P __tmp_1 = p;

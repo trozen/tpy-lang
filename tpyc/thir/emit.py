@@ -3373,8 +3373,11 @@ def _emit_try_except(out: TextIO, stmt: THIRTry, level: int,
         out.write(f"{ind}}}")
     out.write("\n")
     if stmt.else_body:
+        # Braced so the handlers' goto past it crosses no declaration.
         out.write(f"{ind}// else:\n")
-        _emit_stmts(out, stmt.else_body, level, state)
+        out.write(f"{ind}{{\n")
+        _emit_stmts(out, stmt.else_body, level + 1, state)
+        out.write(f"{ind}}}\n")
         out.write(f"{ind}{label}:;\n")
 
 
@@ -3407,8 +3410,12 @@ def _emit_try_return(out: TextIO, stmt: THIRTry, inner_level: int,
         _emit_stmts(o, stmt.try_body, level, state)
         state.try_except_label = prev_label
         if stmt.else_body:
+            # Braced so the try body's goto to the handler crosses no
+            # declaration.
             o.write(f"{body_indent}// else:\n")
-            _emit_stmts(o, stmt.else_body, level, state)
+            o.write(f"{body_indent}{{\n")
+            _emit_stmts(o, stmt.else_body, level + 1, state)
+            o.write(f"{body_indent}}}\n")
         o.write(f"{body_indent}goto {after_label};\n")
         exc_display = h.source_display or "..."
         o.write(f"{body_indent}// except {exc_display}:\n")

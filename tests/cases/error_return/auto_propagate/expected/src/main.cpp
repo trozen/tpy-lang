@@ -81,7 +81,9 @@ void main() {
             v = ::tpy::unwrap_ref_move(*__try_tmp_5);
         }
         // else:
-        std::cout << v << "\n" << ::tpy::check_signals;
+        {
+            std::cout << v << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_4;
         // except ParseError:
         __except_4:;
@@ -96,7 +98,9 @@ void main() {
             v2 = ::tpy::unwrap_ref_move(*__try_tmp_7);
         }
         // else:
-        std::cout << v2 << "\n" << ::tpy::check_signals;
+        {
+            std::cout << v2 << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_6;
         // except ParseError:
         __except_6:;

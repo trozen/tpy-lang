@@ -7601,6 +7601,15 @@ class CallableType(TpyType):
         return (not self.returns_open()
                 and _sync_result_is_reference(self.contract_return(), None))
 
+    def hands_storage(self) -> bool:
+        """Whether a call through this callable hands its result out in its
+        storage form: a named function's or a `__call__`'s own return
+        (`returns_storage_form`) for a `Fn`, a std::function's result unless
+        its contract is a borrow."""
+        if self.is_template:
+            return returns_storage_form(self.contract_return())
+        return not self.returns_borrow()
+
     def returns_owned_object(self) -> bool:
         """A call through this callable hands back a fresh object of a
         reference type by value (`Own[R]`)."""

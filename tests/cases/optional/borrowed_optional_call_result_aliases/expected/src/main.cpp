@@ -633,7 +633,9 @@ void main() {
             n = ::tpy::unwrap_ref_move(*__try_tmp_2);
         }
         // else:
-        std::cout << "error_return" << " " << n << "\n" << ::tpy::check_signals;
+        {
+            std::cout << "error_return" << " " << n << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_1;
         // except NotFound:
         __except_1:;

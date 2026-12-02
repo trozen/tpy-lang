@@ -93,7 +93,9 @@ namespace tpyapp::main {
             goto __after_else_1;
         }
         // else:
-        std::cout << "else" << " " << r << "\n" << ::tpy::check_signals;
+        {
+            std::cout << "else" << " " << r << "\n" << ::tpy::check_signals;
+        }
         __after_else_1:;
     }
     return r;

@@ -74,8 +74,10 @@ void main() {
             idx = ::tpy::unwrap_ref_move(*__try_tmp_3);
         }
         // else:
-        std::cout << v << "\n" << ::tpy::check_signals;
-        std::cout << idx << "\n" << ::tpy::check_signals;
+        {
+            std::cout << v << "\n" << ::tpy::check_signals;
+            std::cout << idx << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_1;
         // except ReturnException:
         __except_1:;

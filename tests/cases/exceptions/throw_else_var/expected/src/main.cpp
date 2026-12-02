@@ -32,7 +32,9 @@ void main() {
             goto __after_else_1;
         }
         // else:
-        std::cout << result << "\n" << ::tpy::check_signals;
+        {
+            std::cout << result << "\n" << ::tpy::check_signals;
+        }
         __after_else_1:;
     }
 }

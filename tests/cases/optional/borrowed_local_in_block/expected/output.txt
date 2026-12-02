@@ -1,0 +1,42 @@
+top_level 9
+if 2
+for 11 12
+while 7
+mutate_after_bind local 40
+mutate_after_bind owner 41
+escape_if 8
+else 3
+try 4
+except 5
+try_else def 12
+try_else 6 60
+with 2
+match 6
+error_return 1 7
+nested_def 8
+generator 1 1
+generator 2 9
+free_call 11
+ternary 12
+annotated 13
+subscript 1 14
+dict_get 15
+container 4
+readonly_receiver 16
+readonly_receiver 17
+readonly_method_loop 0 18
+readonly_method_loop 1 18
+callable_value 19
+callable_value local False False
+generic_body False
+generic_body False
+concrete 21
+tuple_call 31 2
+tuple_scalar 42
+tuple_field 3 32
+tuple_none 33 4
+own_param_lift 8 8
+own_param_lift none
+annotation_only 34
+ctor_in_block 6
+module_if 30

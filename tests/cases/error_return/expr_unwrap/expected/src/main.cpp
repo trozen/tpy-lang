@@ -157,7 +157,9 @@ void main() {
             v = ::tpy::unwrap_ref_move(*__try_tmp_10);
         }
         // else:
-        std::cout << v << "\n" << ::tpy::check_signals;
+        {
+            std::cout << v << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_9;
         // except E:
         __except_9:;
@@ -185,7 +187,9 @@ void main() {
             v3 = ::tpy::unwrap_ref_move(*__try_tmp_14);
         }
         // else:
-        std::cout << v3 << "\n" << ::tpy::check_signals;
+        {
+            std::cout << v3 << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_13;
         // except E:
         __except_13:;
@@ -200,7 +204,9 @@ void main() {
             v4 = ::tpy::unwrap_ref_move(*__try_tmp_16);
         }
         // else:
-        std::cout << v4 << "\n" << ::tpy::check_signals;
+        {
+            std::cout << v4 << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_15;
         // except E:
         __except_15:;
@@ -215,7 +221,9 @@ void main() {
             v5 = ::tpy::unwrap_ref_move(*__try_tmp_18);
         }
         // else:
-        std::cout << v5 << "\n" << ::tpy::check_signals;
+        {
+            std::cout << v5 << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_17;
         // except E:
         __except_17:;
@@ -243,8 +251,10 @@ void main() {
             v7 = ::tpy::unwrap_ref_move(*__try_tmp_22);
         }
         // else:
-        std::cout << v7->x << "\n" << ::tpy::check_signals;
-        std::cout << v7->y << "\n" << ::tpy::check_signals;
+        {
+            std::cout << v7->x << "\n" << ::tpy::check_signals;
+            std::cout << v7->y << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_21;
         // except E:
         __except_21:;
@@ -334,7 +344,9 @@ void test_as_binding() {
             v = ::tpy::unwrap_ref_move(*__try_tmp_32);
         }
         // else:
-        std::cout << v << "\n" << ::tpy::check_signals;
+        {
+            std::cout << v << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_31;
         // except ParseErr:
         __except_31:;

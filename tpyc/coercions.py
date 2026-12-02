@@ -1308,25 +1308,15 @@ def callable_fit(
     # value; either other pairing would copy where the caller sees the
     # original, or fail the C++ build.
     if expected.returns_borrow():
-        if not actual.returns_borrow() and _hands_storage(actual):
+        if not actual.returns_borrow() and actual.hands_storage():
             return CallableFit(CallableMisfit(None, ret, slot_return,
                                               fresh=True))
         return fits
     slot_owns = (not expected.is_template
                  or isinstance(_logical(slot_return), OwnType))
-    if slot_owns and not _hands_storage(actual):
+    if slot_owns and not actual.hands_storage():
         return CallableFit(CallableMisfit(None, ret, slot_return, borrowed=True))
     return fits
-
-
-def _hands_storage(callable_type: CallableType) -> bool:
-    """Whether a call through `callable_type` hands its result out in its
-    storage form: a named function's or a `__call__`'s own return
-    (`returns_storage_form`), a std::function's result unless its
-    contract is a borrow."""
-    if callable_type.is_template:
-        return returns_storage_form(callable_type.contract_return())
-    return not callable_type.returns_borrow()
 
 
 def callable_fits(

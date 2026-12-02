@@ -88,7 +88,7 @@ from ...typesys import (ConcreteGenType, FloatLiteralType, IntLiteralType,
                         unwrap_ref_type, unwrap_send_sync, ValueForm,
                         view_family_for_type)
 from ...value_category import (call_hands_back_value, call_returns_cpp_ref,
-                               is_rvalue_source)
+                               is_rvalue_source, link_hands_back_value)
 from ..nodes import Form
 from ..reject import ThirUnsupported, note_detail, stmt_reject_reason
 from ..source import UNBOUND, BindingRepr, Held, SlotKey, slot_key
@@ -1738,9 +1738,16 @@ def _decl_value_rows(site, name, typ, inp: 'PlanInputs', visible, bind):
     if rec is not None:
         return rec
     # The nullable borrow tuple.
-    if (not site.in_branch and _p._optional_borrow_tuple(vtype, an) is not None
+    nbt_decl = _p._optional_borrow_tuple(vtype, an)
+    # In a block the local holds only pointers and bufferless scalars: a
+    # by-value element would live in the local, which an outer alias of it
+    # could outlive unwarned
+    # (BUGS.md#block-nullable-tuple-value-element-refused).
+    if (nbt_decl is not None
             and name not in pre.hoisted and name not in pre.move_through
-            and not (fn.is_generator or fn.is_async)):
+            and not (fn.is_generator or fn.is_async)
+            and not (site.in_branch
+                     and not nbt_decl.has_copy_free_borrow_form())):
         # A nullable-tuple call binds whatever its const-ness; past it a
         # const binding, and an init its builder cannot lower, take the
         # rows below.
@@ -1749,7 +1756,8 @@ def _decl_value_rows(site, name, typ, inp: 'PlanInputs', visible, bind):
                 and name not in pre.reassigned):
             return opt
         if not _slot_const(opt, ctx.const_slots, an):
-            own_call = _p._btuple_owning_call_init(init, an)
+            own_call = (_p._btuple_owning_call_init(init, an)
+                        and not site.in_branch)
             if (isinstance(init, TpyNoneLiteral) or own_call
                     or (isinstance(init, (TpyFieldAccess, TpySubscript))
                         and _st._borrow_tuple_source_ok(init, ctx))):
@@ -1770,7 +1778,7 @@ def _decl_value_rows(site, name, typ, inp: 'PlanInputs', visible, bind):
                    move_exception=M.ALIAS if ref else None,
                    const=ref and _p._walrus_src_is_const(init, ctx),
                    rebind_slot=not ref and site.storage.pointer)
-    if (not site.in_branch and isinstance(init, TpyName)
+    if (isinstance(init, TpyName)
             and pointer_repr_optional(vtype) is not None
             and name not in pre.reassigned):
         # `decl.opt_own_param_lift`: `y = x` off an `Own[P | None]` param
@@ -2130,10 +2138,8 @@ def _opt_ptr_slot_decl(site, name, typ, inp: 'PlanInputs', ctx
     rvalue-reassigned)."""
     an, pre, init = inp.analyzer, inp.prescan, site.init
     vtype = typ
-    calls = (TpyCall, TpyMethodCall)
-    if (not site.in_branch
-            and isinstance(init, (TpyCall, TpyMethodCall, TpyIfExpr,
-                                  TpySubscript))
+    if (isinstance(init, (TpyCall, TpyMethodCall, TpyIfExpr,
+                         TpySubscript))
             and not (isinstance(init, TpySubscript)
                      and isinstance(init.index, TpySlice))
             and name not in pre.reassigned
@@ -2141,9 +2147,11 @@ def _opt_ptr_slot_decl(site, name, typ, inp: 'PlanInputs', ctx
             and _optional_ptr_borrow_wide(an.get_expr_type(init), an)
             is not None
             and not reads_storage_form_optional(an, init)
-            and not (isinstance(init, calls)
-                     and call_hands_back_value(init))):
-        # The lent `T*` is a borrow, never a move source.
+            and not link_hands_back_value(init)):
+        # The lent `T*` is a borrow, never a move source. It owns no
+        # storage a block could scope, so it binds at any position; block
+        # position matters only where a slot is built
+        # (`_opt_fresh_decl_row`).
         return _mk(site, name, typ, F.POINTER, BC.OPT_CALL_PASSTHROUGH,
                    pointer=True, move_exception=M.ALIAS)
     row = _opt_fresh_decl_row(site, vtype, an)

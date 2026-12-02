@@ -289,7 +289,9 @@ void use_error_return(std::optional<std::tuple<double, int32_t>> r) {
             a = ::tpy::unwrap_ref_move(*__try_tmp_2);
         }
         // else:
-        std::cout << "error_return" << " " << ::tpy::print_float(a) << "\n" << ::tpy::check_signals;
+        {
+            std::cout << "error_return" << " " << ::tpy::print_float(a) << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_1;
         // except Missing:
         __except_1:;

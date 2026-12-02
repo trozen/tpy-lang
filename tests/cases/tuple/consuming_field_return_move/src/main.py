@@ -265,10 +265,9 @@ class H:
             print("try_handler_return finally", len(self.a.xs))
 
     # try_else_return: a return in a try's `else` is inside the `try`, and
-    # any enclosing `try` keeps the copy -- the same guard and TODO entry (a
-    # `finally` reading the field after it is
-    # BUGS.md#try-else-body-decl-crossed-by-goto; the trailing return works
-    # around the return-path analysis not crediting the `else`)
+    # any enclosing `try` keeps the copy -- the same guard and TODO entry
+    # (the trailing return works around the return-path analysis not
+    # crediting the `else`)
     def try_else_return(self: Own[Self]) -> int32:
         try:
             print("try_else_return body")

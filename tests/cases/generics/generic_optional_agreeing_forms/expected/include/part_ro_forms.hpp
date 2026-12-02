@@ -345,7 +345,8 @@ bool cb_direct(::tpy::param_val_or_ref_t<T> x) {
 template<typename T>
 bool cb_bound(::tpy::param_val_or_ref_t<T> x) {
     std::function<std::optional<::tpy::storage_t<T>>()> f = [x]() -> std::optional<::tpy::storage_t<T>> { return ::tpy::param_to_storage<T>(x); };
-    ::tpy::opt_val_or_ptr_t<T> g = f();
+    std::optional<::tpy::storage_t<T>> __slot_1 = f();
+    ::tpy::opt_val_or_ptr_t<T> g = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<T>>(__slot_1);
     return (!::tpy::opt_has_value(g));
 }
 // def make[T](x: T) -> Callable[[], T | None]:

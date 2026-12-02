@@ -568,7 +568,9 @@ void main() {
             r = ::tpy::unwrap_ref_move(*__try_tmp_2);
         }
         // else:
-        std::cout << "errret" << " " << r << "\n" << ::tpy::check_signals;
+        {
+            std::cout << "errret" << " " << r << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_1;
         // except Bad:
         __except_1:;

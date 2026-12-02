@@ -4611,7 +4611,8 @@ def _nullable_borrow_tuple_call(e: TpyExpr, analyzer) -> 'TupleType | None':
     if not isinstance(e, (TpyCall, TpyMethodCall)):
         return None
     fi = e.resolved_function_info
-    if fi is None or call_returns_cpp_ref(analyzer, fi):
+    if (fi is None or call_returns_cpp_ref(analyzer, fi)
+            or call_hands_back_value(e)):
         return None
     return _optional_borrow_tuple(fi.return_type, analyzer)
 
@@ -9068,8 +9069,9 @@ def _call_storage_optional_return(call: 'TpyCall | TpyMethodCall',
     """The storage `std::optional<T>` a call hands back WHOLE, or None: an
     Own-declared optional return (`_storage_optional_return_wide` over the
     declared return, which sema strips off the call's type), or the
-    pointer-repr Optional a borrow-declared callee hands back by value
-    (`call_value_optional` under a by-value stamp). The latter's payload may
+    pointer-repr Optional any other call hands back by value
+    (`call_value_optional`: a by-value stamp, a callable value's
+    `std::function`). The latter's payload may
     be an open `T`: the by-value result is the same `std::optional<T>` at
     every instantiation, so it needs no record witness."""
     fi = getattr(call, "resolved_function_info", None)
@@ -9077,9 +9079,7 @@ def _call_storage_optional_return(call: 'TpyCall | TpyMethodCall',
         return None
     own = (_storage_optional_return_wide(fi.return_type, analyzer)
            or _owned_open_optional_return(fi.return_type))
-    if own is not None or not call.result_form.by_value:
-        return own
-    return call_value_optional(call)
+    return own if own is not None else call_value_optional(call)
 
 
 class OptSlotRow(Enum):

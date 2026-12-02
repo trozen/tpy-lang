@@ -226,7 +226,9 @@ void error_return_body() {
             got = ::tpy::unwrap_ref_move(*__try_tmp_2);
         }
         // else:
-        std::cout << "error_return_body" << " " << got << "\n" << ::tpy::check_signals;
+        {
+            std::cout << "error_return_body" << " " << got << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_1;
         // except Missing:
         __except_1:;

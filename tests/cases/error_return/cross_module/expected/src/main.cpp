@@ -27,7 +27,9 @@ void main() {
             idx = ::tpy::unwrap_ref_move(*__try_tmp_2);
         }
         // else:
-        std::cout << idx << "\n" << ::tpy::check_signals;
+        {
+            std::cout << idx << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_1;
         // except NotFound:
         __except_1:;
@@ -42,7 +44,9 @@ void main() {
             idx2 = ::tpy::unwrap_ref_move(*__try_tmp_4);
         }
         // else:
-        std::cout << idx2 << "\n" << ::tpy::check_signals;
+        {
+            std::cout << idx2 << "\n" << ::tpy::check_signals;
+        }
         goto __after_try_3;
         // except NotFound:
         __except_3:;
