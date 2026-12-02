@@ -112,6 +112,8 @@ A crisp readiness call -- no manufactured issues. The first word is the verdict,
 ```
 # /tpy-ready: <READY | NOT READY>
 
+Branch `<branch>` @ `<HEAD sha>` in worktree `<absolute worktree path>` (+ any agent worktree/branch still holding this unit's work, with its sha)
+
 <what now works: 1-3 bullets, each a 1-3 line Python example and the key generated C++ line>
 <diff --stat one-liner> | master: up to date | N commits behind (not blocking; /tpy-merge-master if wanted)
 
@@ -144,7 +146,8 @@ Distinct from "File as followup" above (which is the bookkeeping list of items t
 - **READY:** end with "Ready -- `/tpy-review-walk` walks you through the changes one at a time; run `/prep-merge` when you want to squash." Do NOT auto-run either -- the walk is the user's choice, and `/prep-merge` is a separate explicit step with its own suspicious-file gate.
 - After the verdict, record the unit's state in this worktree's `SESSION.md` (`SESSION_RULES.md`): READY keeps it at `reviewed` until `/prep-merge` squashes it (then `ready`); NOT READY notes the blockers beside the state.
 - **NOT READY:** list blockers. Offer to fix the "fix now" ones and file the followups (on approval). Any commits follow the branch-aware policy in CLAUDE.md (auto-commit on a temporary working branch; ask on master/main).
-- If the branch is clean, the report is the verdict line plus the what-now-works bullets: `# /tpy-ready: READY -- nothing outstanding.` The `## Process` section is never omitted -- a clean branch still reports its facts line.
+- The branch line under the headline is never omitted, READY or NOT READY: the user must know which branch and worktree `/prep-merge` will squash.
+- If the branch is clean, the report is the verdict line, the branch line and the what-now-works bullets: `# /tpy-ready: READY -- nothing outstanding.` The `## Process` section is never omitted -- a clean branch still reports its facts line.
 
 ## Important
 
