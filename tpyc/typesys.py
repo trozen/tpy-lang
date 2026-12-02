@@ -1777,7 +1777,7 @@ class NominalType(TpyType):
         _evaluating_send.add(self)
         try:
             for sub in _fields_and_parents_under_args(rec, self.type_args):
-                if not (sub.is_send() or contains_type_param(sub)):
+                if not (sub.is_send() or contains_type_kind_param(sub)):
                     return False
             return True
         finally:
@@ -1807,7 +1807,7 @@ class NominalType(TpyType):
         _evaluating_sync.add(self)
         try:
             for sub in _fields_and_parents_under_args(rec, self.type_args):
-                if not (sub.is_sync() or contains_type_param(sub)):
+                if not (sub.is_sync() or contains_type_kind_param(sub)):
                     return False
             return True
         finally:
@@ -1971,12 +1971,13 @@ def same_base_type(a: 'TpyType', b: 'TpyType') -> bool:
 
 
 def substitute_type_params_structural(
-    typ: TpyType, subst: dict[str, TpyType],
+    typ: TpyType, subst: dict[str, TpyType | int],
 ) -> TpyType:
     """Replace TypeParamRef nodes in `typ` with values from `subst`.
 
-    Structural walk: handles only TPy-type references; INT-kind
-    TypeParamRefs and Array's int slot pass through unchanged. The sema
+    Structural walk: an INT-kind parameter in a type-argument slot (`N` in
+    `Array[T, N]` or a record's `Inline[T, N]`) takes its integer from
+    `subst`; one missing from `subst` passes through unchanged. The sema
     layer has a more capable `TypeOps.substitute_type_params` in
     type_ops.py that handles representation choices (e.g. Optional
     pointer repr); this one is for typesys-internal callers that only
@@ -1986,7 +1987,7 @@ def substitute_type_params_structural(
     return settled_substitution(typ, _substitute_structural(typ, subst))
 
 
-def _substitute_structural(typ: TpyType, subst: dict[str, TpyType]) -> TpyType:
+def _substitute_structural(typ: TpyType, subst: dict[str, TpyType | int]) -> TpyType:
     # Keeps every inner readonly: a handle's referent stays const storage.
     if isinstance(typ, TypeParamRef):
         return typ.substituted(subst[typ.name]) if typ.name in subst else typ
@@ -2148,28 +2149,37 @@ def _fields_and_parents_under_args(
     `record.type_params -> type_args` substituted.
 
     Callers apply a Send/Sync predicate per yielded type. The
-    `contains_type_param` allowance at the call site keeps unresolved
-    type parameters conservative -- needed both when the query happens
-    during another generic's registration (so `type_args` is itself
+    `contains_type_kind_param` allowance at the call site defers a type
+    holding an open `T` -- needed both when the query happens during
+    another generic's registration (so `type_args` is itself
     `(TypeParamRef(...),)`) and when use-site `type_args` leaves some
-    parameters unbound (sema should reject these but this stays robust).
+    parameters unbound. An open extent `N` defers nothing: the element
+    it holds answers.
     """
-    for _fld, t in _labeled_fields_and_parents_under_args(record, type_args):
+    for _fld, t in labeled_fields_and_parents_under_args(record, type_args):
         yield t
 
 
-def _labeled_fields_and_parents_under_args(
+def record_type_arg_subst(record: 'RecordInfo', type_args: tuple) -> dict:
+    """`record.type_params -> type_args`, integer arguments included, so
+    `N` in a field `Array[T, N]` takes its extent rather than staying an
+    open type parameter."""
+    subst: dict = {}
+    if record.type_params and type_args:
+        for name, arg in zip(record.type_params, type_args):
+            if isinstance(arg, (TpyType, int)):
+                subst[name] = arg
+    return subst
+
+
+def labeled_fields_and_parents_under_args(
     record: 'RecordInfo', type_args: tuple, *,
     skip_initialized: bool = False,
 ) -> Iterator[tuple[Optional['FieldInfo'], TpyType]]:
     """`_fields_and_parents_under_args`, each type paired with its field
     (None for a parent). `skip_initialized` leaves out the fields with an
     in-class initializer (`n: int32 = 0`)."""
-    subst: dict[str, TpyType] = {}
-    if record.type_params and type_args:
-        for name, arg in zip(record.type_params, type_args):
-            if isinstance(arg, TpyType):
-                subst[name] = arg
+    subst = record_type_arg_subst(record, type_args)
     for f in record.fields:
         if skip_initialized and f.default_expr is not None:
             continue
@@ -2182,9 +2192,9 @@ def _conditional_override_holds(required_traits: tuple[str, ...], type_args: tup
     """Back `@unsafe_send`/`@unsafe_sync` with if_params_* kwargs: True iff every (resolved)
     type arg satisfies every listed marker trait (`tpy.Send` / `tpy.Sync`).
 
-    An arg that still contains a type parameter is treated as satisfying, so a
-    generic use (`Arc[T]` inside another generic) defers to the concrete
-    instantiation -- mirroring `_fields_and_parents_under_args`'s allowance.
+    An arg that still contains a type-kind parameter is treated as
+    satisfying, so a generic use (`Arc[T]` inside another generic) defers
+    to the concrete instantiation -- mirroring `_fields_and_parents_under_args`'s allowance.
     An empty `type_args` (the bare, uninstantiated record) does not grant the
     override; the caller falls through to the structural answer.
     """
@@ -2192,7 +2202,12 @@ def _conditional_override_holds(required_traits: tuple[str, ...], type_args: tup
     if not type_args:
         return False
     for ta in type_args:
-        if not isinstance(ta, TpyType) or contains_type_param(ta):
+        # An extent (`N`, or a bound int) is not a trait bearer; a type
+        # holding an open extent is answered now, only an open `T` defers.
+        if (not isinstance(ta, TpyType)
+                or (isinstance(ta, TypeParamRef)
+                    and ta.kind == TypeParamKind.INT)
+                or contains_type_kind_param(ta)):
             continue
         for trait in required_traits:
             if trait == qnames.SEND and not ta.is_send():
@@ -9092,7 +9107,7 @@ def _default_ctor_parts(rec: 'RecordInfo', type_args: tuple
     """What a defaulted default constructor constructs: every field without
     an in-class initializer, then every base class (a protocol base is no
     C++ subobject that needs arguments)."""
-    for fld, t in _labeled_fields_and_parents_under_args(rec, type_args):
+    for fld, t in labeled_fields_and_parents_under_args(rec, type_args):
         if fld is None and isinstance(t, NominalType) and t.is_protocol:
             continue
         if fld is None or fld.default_expr is None:
@@ -9114,8 +9129,9 @@ def _record_fact(rec: 'RecordInfo', type_args: tuple,
     """A record's fact at `type_args`: the user `__init__` when it
     is the default constructor (USER_INIT), else `X() = default;` over the
     fields and bases, whose meet it is -- at an OPEN instantiation (a
-    generic definition, or type args that still name a type parameter) the
-    template's own emission: C++ deletes it per instantiation. A `@native`
+    generic definition, or type args that still name a type-kind
+    parameter) the template's own emission: C++ deletes it per
+    instantiation. A `@native`
     record's stub `__init__` declares its C++ constructors; a stub without
     one declares an aggregate of its fields."""
     args = tuple(type_args)
@@ -9127,7 +9143,7 @@ def _record_fact(rec: 'RecordInfo', type_args: tuple,
     if key in visiting:
         return CppDefaultInit.INERT, True
     open_inst = bool(rec.type_params) and (
-        not args or any(contains_type_param(a) for a in args
+        not args or any(contains_type_kind_param(a) for a in args
                         if isinstance(a, TpyType)))
     cyclic = False
     if rec.is_native and rec.has_init:

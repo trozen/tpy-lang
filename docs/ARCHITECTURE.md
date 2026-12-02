@@ -381,7 +381,8 @@ group as one more layer, each holding the modules no earlier layer reached;
 `finish(entry)` discovers the program, analyzes the remaining modules as the
 last layer and runs `_finalize_workspace` once. The compile order is the
 concatenation of the per-layer orders (each layer puts its own implicit-stdlib
-modules first, so the order can differ between splits), a layer is closed under
+modules first, together with the modules they import, so the order stays
+topological and can differ between splits), a layer is closed under
 imports (an import cycle spanning layers asserts), and each module registers its
 own `ModuleInfo` at the end of its declaration pass. The invariant: a program's
 diagnostics and C++ do not depend on how its modules are split into

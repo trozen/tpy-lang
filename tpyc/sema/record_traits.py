@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from ..facts import provides, solving
-from ..typesys import NominalType, RecordInfo, contains_type_param
+from ..typesys import NominalType, RecordInfo, contains_type_kind_param
 from .context import PHASE_BIND_IMPORTS
 
 if TYPE_CHECKING:
@@ -41,8 +41,8 @@ def _rule(record: RecordInfo, ctx: 'SemanticContext') -> dict[str, Any]:
         if first is not None and first[0][0] == "field":
             cause = first[0][1]
     members = [f.type for f in record.fields] + list(record.parents)
-    send = all(t.is_send() or contains_type_param(t) for t in members)
-    sync = all(t.is_sync() or contains_type_param(t) for t in members)
+    send = all(t.is_send() or contains_type_kind_param(t) for t in members)
+    sync = all(t.is_sync() or contains_type_kind_param(t) for t in members)
     if record.send_override is not None:
         send = record.send_override
     if record.sync_override is not None:

@@ -1,0 +1,1 @@
+main.py:18: error: field 'a' of type 'Array[NoDefault, N]' has no default constructor and is not initialized before the constructor body

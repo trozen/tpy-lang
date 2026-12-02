@@ -3699,13 +3699,13 @@ class TypeRegistrar:
                 record, record_info, "Send",
                 record_info.send_override is None and record_info.is_send,
                 record_info.send_override, record_info.send_override_when,
-                lambda t: t.is_send() or contains_type_param(t))
+                lambda t: t.is_send() or contains_type_kind_param(t))
         else:
             self._check_marker_claim(
                 record, record_info, "Sync",
                 record_info.sync_override is None and record_info.is_sync,
                 record_info.sync_override, record_info.sync_override_when,
-                lambda t: t.is_sync() or contains_type_param(t))
+                lambda t: t.is_sync() or contains_type_kind_param(t))
 
     def _check_marker_claim(
         self, record: TpyRecord, record_info: 'RecordInfo', trait: str,

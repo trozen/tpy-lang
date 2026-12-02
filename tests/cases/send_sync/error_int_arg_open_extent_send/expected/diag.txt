@@ -1,0 +1,4 @@
+main.py:17: error: assert_send assertion failed: Inline[NS, N] is not Send
++-- field 'items: Array[NS, N]'
+    +-- NS
+        +-- field 'p: Ptr[int32]' is not Send (raw pointer, no ownership guarantee)

@@ -38,7 +38,7 @@ from ..typesys import (
     is_callable_type, is_float_type, is_readonly_span, varargs_is_readonly, unwrap_qualifiers,
     PendingContainerType,
     unwrap_send_sync,
-    param_has_mutable_borrow_surface, contains_type_param,
+    param_has_mutable_borrow_surface, contains_type_param, contains_type_kind_param,
     del_suppresses_default_ctor, owned_tuple_storage_type, peel_slot,
     is_binding, recorded_return_borrow_sources)
 from ..parse import (
@@ -8304,7 +8304,7 @@ class CallAnalyzer:
                         if field else
                         self.type_ops.substitute_type_params(typ, type_subst)
                         if type_subst else typ)
-            if contains_type_param(resolved):
+            if contains_type_kind_param(resolved):
                 return
             if not self.protocols._is_default_constructible(resolved):
                 raise self.ctx.error(

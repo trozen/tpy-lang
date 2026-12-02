@@ -13,7 +13,7 @@ from typing import Iterator, Optional
 
 from tpyc.typesys import (
     TpyType, NominalType, UnionType, TupleType, OptionalType,
-    OwnType, ReadonlyType, RefType, substitute_type_params_structural,
+    OwnType, ReadonlyType, RefType, labeled_fields_and_parents_under_args,
     unwrap_send_sync,
 )
 from .trait_chain import ChainNode, Part, build_chain, render_chain as _render_chain
@@ -42,17 +42,11 @@ def _parts(t: TpyType) -> Iterator[Part]:
         rec = td.record if td is not None else None
         if rec is None or rec.move_override is False:
             return
-        subst: dict[str, TpyType] = {}
-        if rec.type_params and t.type_args:
-            for name, arg in zip(rec.type_params, t.type_args):
-                if isinstance(arg, TpyType):
-                    subst[name] = arg
-        for f in rec.fields:
-            ft = substitute_type_params_structural(f.type, subst) if subst else f.type
-            yield ("field", f.name, ft), f"field '{f.name}: {ft}'", ft
-        for p in rec.parents:
-            pt = substitute_type_params_structural(p, subst) if subst else p
-            yield ("base", pt), f"base '{pt}'", pt
+        for f, ft in labeled_fields_and_parents_under_args(rec, t.type_args):
+            if f is not None:
+                yield ("field", f.name, ft), f"field '{f.name}: {ft}'", ft
+            else:
+                yield ("base", ft), f"base '{ft}'", ft
         return
 
     if isinstance(t, UnionType):

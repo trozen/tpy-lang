@@ -24,7 +24,7 @@ from ..typesys import (
     is_void_like_type,
     span_as_const, varargs_is_readonly,
     _contains_self_reference,
-    contains_type_param,
+    contains_type_param, contains_type_kind_param,
     BaseInitDuty,
     PendingListType, PendingDictType, PendingSetType, PendingViewType,
     PendingNumType,
@@ -3677,9 +3677,9 @@ class SemanticAnalyzer:
                 if field_info.default_value is not None or field_info.default_expr is not None:
                     continue
                 field_type = field_info.type
-                # In a generic record, fields whose type involves a type parameter
-                # cannot be checked here -- C++ handles the constraint at instantiation.
-                if record.type_params and contains_type_param(field_type):
+                # A field naming a TYPE parameter is decided per instantiation; an
+                # open extent alone holds its element, so the element is checked.
+                if record.type_params and contains_type_kind_param(field_type):
                     continue
                 if self.protocols._is_default_constructible(field_type):
                     self._warning(

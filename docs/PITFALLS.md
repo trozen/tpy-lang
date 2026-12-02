@@ -233,6 +233,33 @@ signature, a body returning what the C++ returns) and its `@cpp_template` twin, 
 emitted C++ at the call and the diagnostics; a copy, temporary or form the twin does not have
 is the defect.
 
+### `stdlib-type-is-an-ordinary-type`
+
+**Rule.** The compiler knows no stdlib type by name. What a type holds, constructs, moves, copies
+or sends comes from a general mechanism -- a TPy class's fields at its arguments, a native's stub
+declaration -- so the same type written by a user, as a TPy class or as a `@native` binding of
+the same C++, gets the identical answer. The only exception is a language rule that itself
+requires the knowledge: a list literal or a list comprehension produces a `list` (and a list
+literal may be demoted to `Array`), a dict literal a `dict` -- construction and pending-literal
+element-type resolution (CLAUDE.md "THIR and the codegen boundary"). A fact about the type once
+it exists (what it holds, whether it is Send, how it constructs or moves) is never one of them. An `is_array(t)` / `is_list(t)` arm in a
+fact, or a helper that knows one stdlib type's layout, is a special case its user-written twin
+cannot reach (PRINCIPLES #10, #11).
+
+**Example.** Send and default construction of `Array` are answered by per-name arms
+(`is_array` in the default-construction chains, Array's TypeDef Send/Sync entries). A user binding of the same C++ type, `@native("std::array") class MyArr[T, N: int]`,
+gets the opposite answers for `std::array<NS, 2>` with `NS` holding a `Ptr[int32]`:
+`assert_send[Array[NS, 2]]()` is refused (`field 'p: Ptr[int32]' is not Send`) while
+`assert_send[MyArr[NS, 2]]()` compiles; `class HoldA: a: Array[NoDefault, 2]` is refused at
+`HoldA()` while `class HoldM: m: MyArr[NoDefault, 2]` constructs. Right: both spellings answer
+from what the type declares it holds -- the stub states its inline parts, the TPy class has its
+fields -- and `Array` gets no arm of its own (BUGS.md#default-construction-rule-mirrors).
+
+**Check.** For a rule that asks what a type holds or can do, write the type twice -- a TPy class
+holding the same parts and a `@native` binding of the same C++ -- and diff the verdicts and the
+emitted C++ against the stdlib type; then grep the change for `is_<stdlib type>(` arms and
+helpers named after one stdlib type.
+
 ### `iterating-a-protocol-param-writes-it`
 
 **Rule.** Iterating a protocol-typed parameter calls the protocol's `__iter__`, and

@@ -1,0 +1,4 @@
+main.py:11: error: Class 'Ring' declares Send but field 'items: Array[NS, N]' is not Send
+Array[NS, N] is not Send
++-- NS
+    +-- field 'p: Ptr[int32]' is not Send (raw pointer, no ownership guarantee)

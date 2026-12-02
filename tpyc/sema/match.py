@@ -9,7 +9,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, Iterator
 
 from ..typesys import (
-    make_readonly,
+    make_readonly, record_type_arg_subst,
     TpyType,
     NominalType, AliasRef, RecursiveAliasInstanceType, ReadonlyType,
     NONE, NoneType, OptionalType, UnionType, PendingStrType, TupleType,
@@ -2189,16 +2189,11 @@ class MatchAnalyzer:
     @staticmethod
     def _build_type_subst(
         record: 'RecordInfo', resolved_type: TpyType | None,
-    ) -> dict[str, TpyType]:
+    ) -> dict[str, TpyType | int]:
         """Build type param substitution map from resolved_type's type_args."""
-        if (resolved_type is None or not isinstance(resolved_type, NominalType)
-                or not record.type_params or not resolved_type.type_args):
+        if not isinstance(resolved_type, NominalType):
             return {}
-        subst: dict[str, TpyType] = {}
-        for param_name, arg in zip(record.type_params, resolved_type.type_args):
-            if isinstance(arg, TpyType):
-                subst[param_name] = arg
-        return subst
+        return record_type_arg_subst(record, resolved_type.type_args)
 
     def _disambiguate_by_field_types(
         self, cls_name: str, record: 'RecordInfo', candidates: list[TpyType],

@@ -345,6 +345,51 @@ class TestImportComponentBodies:
             compiler.compile()
 
 
+class TestCompileOrder:
+    def test_implicit_stdlib_follows_its_imports(self, tmp_path):
+        """The implicit-stdlib front stays topological: a non-implicit
+        module an implicit one imports (`tplib.rc` for `tpy.channel`)
+        is compiled before it, and every import precedes its importer."""
+        # `aaa` imports nothing and sorts first: only the front puts the
+        # implicit-stdlib modules ahead of it.
+        (tmp_path / "aaa.py").write_text("X = 1\n")
+        entry = tmp_path / "main.py"
+        entry.write_text("import aaa\n"
+                         "from tpy.channel import Sender\n"
+                         "from tpy.thread import spawn\n")
+        compiler = Compiler(entry, lib_dirs=_STDLIB_DIRS)
+        compiler.compile()
+        order = compiler.compile_order
+        assert order.index("tpy.channel") < order.index("aaa")
+        assert order.index("tplib.rc") < order.index("tpy.channel")
+        assert order.index("_bindings.posix_signal") < order.index("tpy.thread")
+        position = {m: i for i, c in enumerate(compiler.compile_components)
+                    for m in c}
+        for name, compiled in compiler.modules.items():
+            for dep in compiled.ast.user_module_imports:
+                if dep in position:
+                    assert position[dep] <= position[name], (dep, name)
+
+    def test_implicit_stdlib_front_closes_transitively(self, tmp_path):
+        """A module reached from an implicit-stdlib one through another
+        import moves to the front too: `tpy.zz_order` imports `ord_a`,
+        which imports `ord_b`, so `ord_b` precedes `ord_a`."""
+        # No stdlib chain has a non-implicit module reached only at depth
+        # two, so an `-L` directory adds one under the `tpy.` prefix.
+        lib = tmp_path / "lib"
+        (lib / "tpy").mkdir(parents=True)
+        (lib / "tpy" / "zz_order.py").write_text("import ord_a\nY = ord_a.X\n")
+        (lib / "ord_a.py").write_text("import ord_b\nX = ord_b.Z\n")
+        (lib / "ord_b.py").write_text("Z = 1\n")
+        entry = tmp_path / "main.py"
+        entry.write_text("import tpy.zz_order\n")
+        compiler = Compiler(entry, lib_dirs=[lib, *_STDLIB_DIRS])
+        compiler.compile()
+        order = compiler.compile_order
+        assert (order.index("ord_b") < order.index("ord_a")
+                < order.index("tpy.zz_order"))
+
+
 class TestReexportedVariableEntry:
     @pytest.mark.parametrize(("mid", "peer"), [
         ("mid", None), ("a", "b"), ("z", "y")])

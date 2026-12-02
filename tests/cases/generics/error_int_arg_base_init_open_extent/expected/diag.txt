@@ -1,0 +1,1 @@
+main.py:25: error: 'Child.__init__' does not initialize base 'Outer', but 'Outer' cannot be constructed without arguments (field 'a' has type 'Array[NoDefault, N]' (array element type ('NoDefault' has '__del__' and required '__init__' parameters))), so the inherited fields are left uninitialized. Give 'Outer' field defaults, or an '__init__' for 'Child.__init__' to call.

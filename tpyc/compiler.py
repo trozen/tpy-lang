@@ -2166,19 +2166,27 @@ class Compiler:
                 self._cycle_import_component[member] = import_component
 
         # Move implicit stdlib modules (and their submodules) to the front
-        # so they're analyzed before any user code. The topological sort
-        # already respects inter-module dependencies (e.g. typing depending
-        # on tpy._typing), so we preserve that order -- just partition
-        # implicit modules to the front. The partition moves whole
-        # components, since body sema analyzes a component as one unit; one
-        # mixing implicit and other modules moves to the front with its
-        # implicit members, which cannot be analyzed without their peers.
+        # so they're analyzed before any user code. The front is closed
+        # under imports -- a module an implicit one imports (`tplib.rc` for
+        # `tpy.channel`) moves with it -- so the topological order holds.
+        # The partition moves whole components, since body sema analyzes a
+        # component as one unit; one mixing implicit and other modules moves
+        # to the front with its implicit members, which cannot be analyzed
+        # without their peers.
         components = [c for c in sccs if c[0] not in done]
         implicit_set = self._implicit_stdlib_set()
         if implicit_set:
-            front = [c for c in components if any(m in implicit_set for m in c)]
+            in_front: set[str] = set()
+            queue = [m for c in components for m in c if m in implicit_set]
+            while queue:
+                name = queue.pop()
+                if name in in_front or name in done:
+                    continue
+                in_front.add(name)
+                queue.extend(succ[name])
+            front = [c for c in components if c[0] in in_front]
             components = front + [c for c in components
-                                  if not any(m in implicit_set for m in c)]
+                                  if c[0] not in in_front]
         earlier = [c for c in self.compile_components if c[0] in done]
         assert sum(map(len, earlier)) == len(done)
         components = earlier + components
@@ -4052,10 +4060,12 @@ class Compiler:
 
         "stdlib consumer" is the exact reachable surface, not an arbitrary
         scope: `_compute_compile_order` partitions each layer's implicit-stdlib
-        modules ahead of that layer's other modules, and a layer imports only
-        itself and earlier layers, so by the time any non-implicit module
-        finalizes every builtin it can reach is already indexed -- only an
-        implicit-stdlib module can be finalized before a builtin it uses. (An
+        modules, with the modules they import, ahead of that layer's other
+        modules, and a layer imports only itself and earlier layers, so by
+        the time any module outside that front finalizes every builtin it
+        can reach is already indexed -- only a front module (an
+        implicit-stdlib one, or a module one imports, `tplib.rc` for
+        `tpy.channel`) can be finalized before a builtin it uses. (An
         implicit-stdlib module a later layer brings in -- `tpy.sync` reached by
         the program while `asyncio` was prepared -- is ordered after the
         earlier layers' non-implicit modules, none of which can import it.) And

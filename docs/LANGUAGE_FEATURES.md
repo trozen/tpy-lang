@@ -3539,13 +3539,15 @@ struct Handle {
 **`__del__` default ctor suppression:** When a record has `__del__`, the auto `ClassName() = default;` is suppressed in any of these cases:
   - `@nocopy + __del__` (the author's "no safe default" declaration: `Box`, `Rc`, `Weak`).
   - `__del__ + __init__` with any required parameter -- the user explicitly opted out of a zero-arg ctor.
-  - `__del__ + no __init__ + any own field that's indeterminate after C++ value-initialization` (raw `Ptr[T]`, primitive scalars like `int32`/`Bool`/`char`/floats without an in-class initializer). Such fields would be left in an indeterminate state by `T() = default;`, and the destructor would read them.
+  - `__del__ + no __init__ + any own field that's indeterminate after C++ value-initialization` (raw `Ptr[T]`, primitive scalars like `int32`/`Bool`/`char`/floats without an in-class initializer). Such fields would be left in an indeterminate state by `T() = default;`, and the destructor would read them. The suppression reads the fields as declared: an `Array[int32, N]` field reads its `int32` at every extent, `0` included, as the written-out `Array[int32, 0]` does.
 
 Empty-fields `__del__`-only records (the abstract-Base pattern: `class Base: def __del__(self): ...`) **do** keep their auto default ctor, so derived classes can value-init the base subobject via their member initializer list.
 
 Without the default ctor, such types can only be constructed via a parameterized ctor, and enclosing records that hold them as fields must MIL-initialize (the field appears in the member initializer list), not default-init-then-assign in the body. The suppression cascades: a record holding a field of a `__del__`-suppressed type automatically loses its own auto `= default;` too.
 
 **Default construction is one fact.** What C++ default construction of a type does is decided once, by `cpp_default_init` (`tpyc/typesys.py`): NONE (no default constructor), USER_INIT (it exists but is the record's own zero-argument or all-defaulted `__init__`) or INERT (it exists and runs no user code). A slot declared before its first value runs the type's C++ default constructor, a zero-argument `__init__` included (see "Placeholders run the default constructor" under `ValueType`). A record emits `ClassName() = default;` exactly when its fields and bases default-construct (a union default-constructs its FIRST alternative, `std::variant`'s rule; `str`, `bytes`, `bytearray`, containers, `Optional`, `Callable`, `Ptr`, enums and scalars always do; a `@native` stub's `__init__` declares its constructors, a stub without one an aggregate of its fields), and that emission and the demoted-field check read the same verdict. The super-init requirement ("Single class inheritance") keys on a class in the parent's ancestry, TPy or `@native`, defining `__init__`; this verdict answers only its two remaining arms -- a macro-synthesized child `__init__` (a `@dataclass` child) and a hand-written one over a parent with no `__init__` in its ancestry -- which are rejected when the parent's verdict is NONE. Field initializers whose RHS references a body-local variable cannot MIL-hoist and are rejected with a clean sema error; the recommended shape is a `@staticmethod` factory returning `Own[Self]` that bundles any multi-step or error-checked allocation. See `lib/tpy/re.py` (`_OwnedCode.make_compiled`, `_OwnedMatchContext.make_default`) for the canonical pattern.
+
+A class without `__init__` constructs with no arguments only when every field does (and every base). In a generic body an open extent `N` holds its element, so `Outer[N]()` over a field `Array[NoDefault, N]` is refused there. The same holds where a field or a base is default-constructed by an `__init__`: a generic `__init__` that leaves `a: Array[NoDefault, N]` unset is refused (*field 'a' of type 'Array[NoDefault, N]' has no default constructor ...*) as its written-out twin over `Array[NoDefault, 2]` is, a left-unset `Array[int32, N]` warns that it is default-constructed as `Array[int32, 2]` does, and a child `Child[N](Outer[N])` whose `__init__` does not initialize the base is refused. The default-construction rule is still decided at several sites (BUGS.md#default-construction-rule-mirrors).
 
 **Generator locals rebound under an alias:** a generator or `async def` body takes the same rebind slot model as a sync body (see "Rebinding under an alias: the rebind slot model" above): a rebound reference local is stored as a pointer over per-site frame fields, each declared right after the local's own field, and a local bound once keeps its owning frame slot. Which locals are pointer-form is the sync body's first-binding rule (rebound anywhere, whatever bound it first), and every binding site takes its own field, the first one included -- an assignment, a walrus (`(xs := [5, 6, 7])` -> `(xs = &*(__ptr_slot_f0 = {5, 6, 7}), *xs)`), a tuple-unpack target taking an owned element (`p, k = mk(3)` -> `p = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)))`), a `with ... as` target (`p = &*(__ptr_slot_f0 = (*__with_ctx_0).__enter__())`, or a pointer to the object a lending `__enter__` returns) -- and the local reads like any other frame-held name at a yield ternary, a `print` argument and a walrus alias. A `match` capture into a rebound local (`case P() as p`) is refused, and a capture of a fresh subject (`match mk(): case P() as p`) is itself a rebind, so it is refused where it is the local's only one too, alias or not (BUGS.md#frame-match-capture-rebind-rejects). A capture of a named subject into an earlier local (`match v: case P() as p`) is not refused yet: when the arm yields it copies the subject into the local's storage, otherwise the C++ build fails (BUGS.md#match-capture-reuses-alias-writes-through). A `nonlocal` rebind of an enclosing function's rebound local inside a nested def is rejected (the closure cannot give the new object storage that outlives the call); a `nonlocal` rebind of a plain enclosing local writes it in place -- see BUGS.md. A tuple unpack of an `Own[tuple[...]]` call result moves each reference element into the target's frame storage, as the scalar `p = mk()` does (`a, k = mk(1)` -> `a.emplace(std::move(std::get<0>(__tup_1)))`, or into the site's own field for a rebound local), so the target and any alias of it stay valid across the next resume.
 
@@ -5021,7 +5023,7 @@ The `Default` marker protocol declares that a type supports zero-argument defaul
 - `Ptr[T]` (default-constructs to `nullptr`)
 - `Array[T, N]` if element `T` satisfies `Default`
 - `tuple[T1, T2, ...]` if all element types satisfy `Default`
-- User records whose `__init__` has no required parameters; aggregates (no `__init__`) only when every parent and field type also satisfies `Default`. Records whose default ctor codegen suppresses are never `Default` (see `del_suppresses_default_ctor` in `tpyc/typesys.py`): `@nocopy + __del__` (e.g. `Box`, `Rc`), `__del__` with required-param `__init__`, and `__del__` with an indeterminate-init own field.
+- User records whose `__init__` has no required parameters; aggregates (no `__init__`) only when every parent and field type also satisfies `Default`. Records whose default ctor codegen suppresses are never `Default` (see `del_suppresses_default_ctor` in `tpyc/typesys.py`): `@nocopy + __del__` (e.g. `Box`, `Rc`), `__del__` with required-param `__init__`, and `__del__` with an indeterminate-init own field, read as declared (a `__del__` class over `a: Array[int32, N]` is not `Default` at `N = 0` either).
 
 **`make_default()`** is a portable function for default-constructing generic types:
 
@@ -6968,6 +6970,11 @@ Container<std::string, 10> c{};
 - A read of `N` in a constructor body, a generator method or a generator
   expression is not lowered yet (`BUGS.md#int-tparam-read-in-resumable-unlowered`).
 - Integer type arguments are literal integers in instantiations: `Container[str, 10]`
+- An integer type argument reaches the instance's fields, bases, a method's
+  return and a class-pattern capture (`Base[int32, 2]`'s `items: Array[T, N]`
+  is `Array[int32, 2]`); an inherited method's return or `__init__`
+  parameter, a loop variable over an iterator and an implicit `__span__`
+  still keep the open `N` (BUGS.md#type-arg-substitution-drops-int-args).
 
 **Forwarding integer type parameters in inheritance:**
 
@@ -9908,7 +9915,7 @@ Send/Sync rules for built-in types:
 | `Ptr[readonly[T]]` | No | Yes (if T Sync) | Read-only shared access |
 | `list[T]` | Yes (if T Send) | No | Mutable container |
 | `dict[K, V]` | Yes (if K,V Send) | No | Mutable container |
-| `Array[T, N]` | Yes (if T Send) | Yes (if T Sync) | Fixed-size |
+| `Array[T, N]` | Yes (if T Send) | Yes (if T Sync) | Fixed-size; an open extent `N` in a generic body holds its `T` |
 | `Span[T]` / `Span[readonly[T]]` | No | ReadOnly: Yes (if T Sync) | Non-owning view |
 | `StrView` | No | Yes | Non-owning read-only view |
 | `readonly[T]` | Same as T | Yes (if T Sync) | Borrow-side restriction, not a freeze |

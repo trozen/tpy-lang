@@ -1,0 +1,4 @@
+main.py:16: error: assert_sync assertion failed: Inline[NS, 2] is not Sync
++-- field 'items: Array[NS, 2]'
+    +-- NS
+        +-- field 'p: Ptr[int32]' is not Sync (raw pointer, no ownership guarantee)

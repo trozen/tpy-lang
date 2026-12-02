@@ -1157,7 +1157,8 @@ class ProtocolChecker:
                 subst = self.type_ops.build_type_substitution(actual)
                 for p in record.parents:
                     if not self._is_default_constructible(
-                            self.type_ops.substitute_types(p, subst)):
+                            self.type_ops.substitute_type_params(p, subst)
+                            if subst else p):
                         return False
                 for fld in record.fields:
                     # An in-class initializer makes the field

@@ -1,0 +1,5 @@
+main.py:21: error: assert_send assertion failed: Outer[NS, 2] is not Send
++-- field 'inner: Inline[NS, 2]'
+    +-- field 'items: Array[NS, 2]'
+        +-- NS
+            +-- field 'p: Ptr[int32]' is not Send (raw pointer, no ownership guarantee)

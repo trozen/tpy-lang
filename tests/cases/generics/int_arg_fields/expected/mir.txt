@@ -1,0 +1,17 @@
+main::__tpy_init: uncovered (module initialization)
+main::main@29:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+main::Holder.check@24:4: uncovered (generic body)
+main::S.__init__@9:4: covered (storage: no_proof_required), summary: known
+part_default::__tpy_init: uncovered (module initialization)
+part_default::check@34:0: uncovered (generic body)
+part_default::main@57:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+part_default::Runner.run@43:4: uncovered (generic body)
+part_default::RunT.run@52:4: uncovered (generic body)
+part_default::Unset.__init__@19:4: uncovered (generic constructor)
+part_members::__tpy_init: uncovered (module initialization)
+part_members::read@7:0: covered (storage: no_proof_required), summary: known
+part_members::write@19:0: covered (storage: no_proof_required), summary: known
+part_members::filled@23:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
+part_members::main@29:0: uncovered (call needs borrowed record name), summary: opaque (call needs borrowed record name)
+part_members::Base.get@15:4: uncovered (generic body)
+part_members::Base.__init__@12:4: uncovered (generic constructor)
