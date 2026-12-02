@@ -44,6 +44,7 @@ from .faces import (begin_witness_journal, commit_witnesses,
 from ..parse.nodes import (
     is_parse_node,
     SourceLocation,
+    TruthTest,
     TpyAwait,
     TpyDictComprehension,
     TpyExpr,
@@ -324,7 +325,9 @@ def _walk(root: object):
             v = getattr(node, f.name, None)
             if isinstance(v, (list, tuple)):
                 stack.extend(x for x in v if is_parse_node(x))
-            elif is_parse_node(v):
+            elif is_parse_node(v) and not isinstance(v, TruthTest):
+                # The truth test sema built holds no construct the user
+                # wrote.
                 stack.append(v)
 
 

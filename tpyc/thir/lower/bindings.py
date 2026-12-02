@@ -238,12 +238,15 @@ class BindingTable:
         # (`report_unentered`).
         self.entered: IdentitySet | None = None
 
-    def lambda_scope(self, lam: TpyLambda, parent: ScopeNode) -> ScopeNode:
+    def lambda_scope(self, lam: TpyLambda, parent: ScopeNode, *,
+                     fed: bool | None = None) -> ScopeNode:
         """The scope of a lambda the walk never met (one a lowering arm
-        builds in place of a callable name): its params over `parent`."""
+        builds in place of a callable name): its params over `parent`,
+        handed the form `fed` says (`fed_formal`)."""
         node = self.scope_at.get(lam)
         if node is None:
-            node = ScopeNode(parent, lambda_param_records(lam, self.inp),
+            node = ScopeNode(parent, lambda_param_records(lam, self.inp,
+                                                          fed=fed),
                              frozenset(lam.param_names), function=True)
             self.scope_at[lam] = node
         return node
@@ -763,6 +766,9 @@ class _Site:
     # targets, a lambda's or a nested def's parameters): no fact of a
     # same-named enclosing binding reaches it.
     own_scope: bool = False
+    # A lambda whose caller says what form it hands the parameters
+    # (`fed_formal`'s `fed`).
+    fed: bool | None = None
     # The storage policy's verdict for the name (`first_binding_storage`)
     # and what the binding owns (`sema.binding_ownership`), filled by
     # `classify_binding` before the rows run.
@@ -3320,9 +3326,34 @@ def _nested_param_row(site, name, typ, inp: 'PlanInputs', visible):
 
 def _lambda_param_row(site, name, typ, inp: 'PlanInputs', visible):
     """A lambda's parameter: no form of its own, its type the one the
-    lambda was analyzed at."""
-    return BindingRepr(name=name, site=site.node, type=typ, form=F.NONE,
-                       site_kind=site.kind, is_param=True, param_type=typ)
+    lambda was analyzed at. One fed the storage elements of the call's
+    iterable (`fed_formal`) is the variable a `for` loop over them binds:
+    an Optional's is its `storage_opt` record, const as its formal."""
+    lam = site.node
+    i = lam.param_names.index(name)
+    f: dict = {}
+    form = F.NONE
+    if (_p.fed_formal(lam, i, inp.analyzer, site.fed)
+            and _p._foreach_storage_opt_elem(typ, inp.analyzer)):
+        form = F.STORAGE_OPT
+        f["storage_opt"] = True
+        f["const_storage_opt"] = (lam.readonly_params
+                                  or lam.param_sites[i].const_loop_var)
+    elif lam.truth_callback:
+        # A truth test's callback holds the tested value as a parameter of
+        # its type does: a pointer-repr Optional's pointer, a union's
+        # pointer variant (a union element it is fed, as it is stored);
+        # const where nothing writes through it, as its formal spells.
+        fed = _p.fed_formal(lam, i, inp.analyzer, site.fed)
+        if not fed and _optional_ptr_borrow_wide(typ, inp.analyzer) is not None:
+            f["pointer"] = True
+        ptr_union = not fed and union_borrow_form(_uw(typ)) is not None
+        form = _seeded_form(f, ptr_union)
+        f["const"] = bool(lam.readonly_params or (
+            i < len(lam.param_sites) and lam.param_sites[i].const_loop_var))
+    return BindingRepr(name=name, site=site.node, type=typ, form=form,
+                       site_kind=site.kind, is_param=True, param_type=typ,
+                       **f)
 
 
 def _generator_frame(row):
@@ -3385,11 +3416,13 @@ _ROWS: dict[str, tuple] = {
 }
 
 
-def lambda_param_records(lam: TpyLambda,
-                         inp: PlanInputs) -> dict[str, BindingRepr]:
+def lambda_param_records(lam: TpyLambda, inp: PlanInputs, *,
+                         fed: bool | None = None
+                         ) -> dict[str, BindingRepr]:
     """A lambda's parameter records, at the types it was analyzed at."""
     types = list(lam.inferred_param_types)
-    return {n: classify_binding(_Site("lambda", lam, own_scope=True), n,
+    return {n: classify_binding(_Site("lambda", lam, own_scope=True,
+                                      fed=fed), n,
                                 types[i] if i < len(types) else None, inp,
                                 None)
             for i, n in enumerate(lam.param_names)}

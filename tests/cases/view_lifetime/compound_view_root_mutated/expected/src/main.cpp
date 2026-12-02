@@ -22,7 +22,7 @@ std::string ternary(std::vector<std::string>& c, std::vector<std::string>& d, bo
 //     return x
 std::string or_chain(std::vector<std::string>& c, const std::vector<std::string>& d) {
     auto&& __tmp_1 = ::tpy::__getitem__(c, 0);
-    std::string x = ((!__tmp_1.empty()) ? __tmp_1 : ::tpy::__getitem__(d, 0));
+    std::string x = (::tpy::truthy(__tmp_1) ? __tmp_1 : ::tpy::__getitem__(d, 0));
     c.push_back("padding long enough to force the backing vector to reallocate");
     return x;
 }
@@ -34,7 +34,7 @@ std::string or_chain(std::vector<std::string>& c, const std::vector<std::string>
 //     return x
 std::string and_chain(std::vector<std::string>& c, std::vector<std::string>& d) {
     auto&& __tmp_1 = ::tpy::__getitem__(c, 0);
-    std::string x = ((!__tmp_1.empty()) ? ::tpy::__getitem__(d, 0) : __tmp_1);
+    std::string x = (::tpy::truthy(__tmp_1) ? ::tpy::__getitem__(d, 0) : __tmp_1);
     c.push_back("padding long enough to force the backing vector to reallocate");
     d.push_back("padding long enough to force the backing vector to reallocate");
     return x;
@@ -46,7 +46,7 @@ std::string and_chain(std::vector<std::string>& c, std::vector<std::string>& d) 
 //     return x
 std::string nested(const std::vector<std::string>& c, std::vector<std::string>& d, const std::vector<std::string>& e, bool cond) {
     auto&& __tmp_1 = ((cond) ? (::tpy::__getitem__(c, 0)) : (::tpy::__getitem__(d, 0)));
-    std::string x = ((!__tmp_1.empty()) ? __tmp_1 : ::tpy::__getitem__(e, 0));
+    std::string x = (::tpy::truthy(__tmp_1) ? __tmp_1 : ::tpy::__getitem__(e, 0));
     d.push_back("padding long enough to force the backing vector to reallocate");
     return x;
 }

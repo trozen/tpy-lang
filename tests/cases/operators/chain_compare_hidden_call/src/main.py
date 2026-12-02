@@ -57,6 +57,12 @@ def main() -> None:
     short = 1 < 0 < p.mid
     print("short-circuit:", short, "calls:", calls)
 
+    # A bound later operand (held for two pairs) runs only once the pair
+    # before it holds: a false first pair leaves `bump(2, 3)` unevaluated.
+    order = 0
+    gated = 5 < bump(1, 1) < bump(2, 3) < 9
+    print("gated:", gated, "order:", order)
+
     # Inverse: no hidden call behind a plain field, so it stays inlined.
     calls = 0
     plain_range = 1 < p.plain < 10

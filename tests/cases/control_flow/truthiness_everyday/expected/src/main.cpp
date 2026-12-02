@@ -90,19 +90,19 @@ int32_t scalar_shapes(const Holder& h, const std::vector<int32_t>& xs, char c) {
 //     return seen
 int32_t moded_shapes(const Holder& h, const std::vector<std::string>& names, const std::vector<std::vector<int32_t>>& rows) {
     int32_t seen = 0;
-    if ((!h.tag.empty())) {
+    if (::tpy::truthy(h.tag)) {
         seen = ::tpy::add_check<int32_t>(seen, 16);
     }
-    if ((!::tpy::__getitem__(names, 0).empty())) {
+    if (::tpy::truthy(::tpy::__getitem__(names, 0))) {
         seen = ::tpy::add_check<int32_t>(seen, 1);
     }
-    if ((!::tpy::__getitem__(names, 1).empty())) {
+    if (::tpy::truthy(::tpy::__getitem__(names, 1))) {
         seen = ::tpy::add_check<int32_t>(seen, 2);
     }
-    if ((::tpy::__len__(::tpy::__getitem__(rows, 0)) != 0)) {
+    if (::tpy::truthy(::tpy::__getitem__(rows, 0))) {
         seen = ::tpy::add_check<int32_t>(seen, 4);
     }
-    if ((::tpy::__len__(::tpy::__getitem__(rows, 1)) != 0)) {
+    if (::tpy::truthy(::tpy::__getitem__(rows, 1))) {
         seen = ::tpy::add_check<int32_t>(seen, 8);
     }
     return seen;
@@ -182,7 +182,7 @@ int32_t guard_shapes(const Holder& h, const std::vector<int32_t>& xs, const std:
         break;
     }
     case 4: {
-        if ((!::tpy::__getitem__(names, 0).empty())) {
+        if (::tpy::truthy(::tpy::__getitem__(names, 0))) {
             return 4;
         } else {
             goto __match_default_2;
@@ -190,7 +190,7 @@ int32_t guard_shapes(const Holder& h, const std::vector<int32_t>& xs, const std:
         break;
     }
     default: __match_default_2: {
-        if ((!h.tag.empty())) {
+        if (::tpy::truthy(h.tag)) {
             return 5;
         } else {
             return 0;

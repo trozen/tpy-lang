@@ -240,6 +240,17 @@ def _deref_target(obj):
     return obj
 
 
+def _pointee(obj):
+    """What a non-null pointer to `obj` points at: the object a heap slot
+    holds, or element 0 of a multi-element backing (a heap array or its
+    offset view, an array storage), as the compiled pointer reads it."""
+    if getattr(type(obj), '__tpy_heap_slot__', False):
+        return object.__getattribute__(obj, '_value')
+    if getattr(type(obj), '__tpy_element_backing__', False):
+        return obj[0]
+    return obj
+
+
 def _type_param_namespace(func) -> dict:
     """The PEP 695 type parameters in scope of `func`: its own and those of
     the classes its qualified name nests it in (`Handle[T].get`)."""
@@ -332,6 +343,14 @@ class _Ptr(Generic[T]):
     def __deref__(self) -> T:
         return _deref_target(self._obj)
 
+    def __bool__(self, *args, **kwargs) -> bool:
+        # A pointer's truth is an Optional's: the pointee's (a null pointer
+        # is None itself). An explicit `p.__bool__(...)` with arguments is
+        # the pointee's own method.
+        if args or kwargs:
+            return _pointee(self._obj).__bool__(*args, **kwargs)
+        return bool(_pointee(self._obj))
+
     def span(self, length):
         """Ptr[T].span(n) -> Span[T] over the first n elements of the storage."""
         n = int(length)
@@ -410,6 +429,11 @@ class _ConstPtr(Generic[T]):
 
     def __deref__(self) -> T:
         return _deref_target(self._obj)
+
+    def __bool__(self, *args, **kwargs) -> bool:
+        if args or kwargs:
+            return _pointee(self._obj).__bool__(*args, **kwargs)
+        return bool(_pointee(self._obj))
 
     @property
     def value(self):

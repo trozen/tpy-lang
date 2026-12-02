@@ -50,7 +50,7 @@ inline bool Box::__bool__() const {
 //     return bool(x)
 template<::tpystd::tpy::Truthy T>
 bool check(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::__bool__(x);
+    return ::tpy::truthy(x);
 }
 
 void __tpy_init();

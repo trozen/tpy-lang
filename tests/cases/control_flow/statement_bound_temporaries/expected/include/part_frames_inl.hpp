@@ -44,7 +44,7 @@ inline std::expected<std::string_view, ::tpy::StopIteration> __gen_gen::__next__
     }
     case S_RESUME_0: {  // after: yield "start"
         auto&& __tmp_1 = ::tpy::str_strip(__head_arg_0.emplace((::tpy::str_repeat(name, 20))));
-        __for_src_0.emplace(::tpyapp::part_frames::sub(((!__tmp_1.empty()) ? __tmp_1 : fb)));
+        __for_src_0.emplace(::tpyapp::part_frames::sub((::tpy::truthy(__tmp_1) ? __tmp_1 : fb)));
         __state = S_JOIN_0;
         continue;
     }
@@ -76,7 +76,7 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_gen_opt::__next__(
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         if ((s.has_value())) {
-            __for_src_0.emplace(::tpyapp::part_frames::sub(((!(*s).empty()) ? (*s) : ::tpy::__getitem__(xs, 0))));
+            __for_src_0.emplace(::tpyapp::part_frames::sub((::tpy::truthy((*s)) ? (*s) : ::tpy::__getitem__(xs, 0))));
             __state = S_JOIN_1;
             continue;
         } else {
@@ -143,8 +143,8 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_nested::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        auto&& __tmp_1 = ((::tpy::__len__(a) != 0) ? a : b);
-        __for_src_0.emplace(::tpyapp::part_frames::items(((::tpy::__len__(__tmp_1) != 0) ? __tmp_1 : c)));
+        auto&& __tmp_1 = (::tpy::truthy(a) ? a : b);
+        __for_src_0.emplace(::tpyapp::part_frames::items((::tpy::truthy(__tmp_1) ? __tmp_1 : c)));
         __state = S_JOIN_0;
         continue;
     }

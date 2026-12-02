@@ -112,7 +112,7 @@ void compared() {
     ::Ring<int32_t> r = ::Ring<int32_t>();
     r.push(3);
     int64_t k = 3;
-    std::cout << "compared" << " " << ::tpy::print_bool(r.has(::tpy::int_cast_check<int32_t>(k))) << "\n" << ::tpy::check_signals;
+    std::cout << "compared" << " " << ::tpy::print_bool(static_cast<bool>(r.has(::tpy::int_cast_check<int32_t>(k)))) << "\n" << ::tpy::check_signals;
 }
 
 // # "stored": `list.append` holds its argument, so a list literal whose

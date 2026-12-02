@@ -26,6 +26,7 @@ map str [False, True]
 subclass False False False False
 subclass int False False True True
 subclass own True True
+subclass own as str True
 subclass full True True True True
 subclass ne True True False
 subclass empty False False True

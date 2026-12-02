@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def local_sink(flag: bool, label: str) -> bool:
 //     return flag if label else flag
 bool local_sink(bool flag, std::string_view label) {
-    return (((!label.empty())) ? (flag) : (flag));
+    return ((::tpy::truthy(label)) ? (flag) : (flag));
 }
 
 // @dispatch

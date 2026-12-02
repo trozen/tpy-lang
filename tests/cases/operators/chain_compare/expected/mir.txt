@@ -12,16 +12,18 @@ main::test_as_expression@53:0: covered (storage: no_proof_required), summary: kn
 main::get_mid@61:0: covered (storage: no_proof_required), summary: opaque (summary global access)
 main::get_high@66:0: covered (storage: no_proof_required), summary: opaque (summary global access)
 main::get_top@71:0: covered (storage: no_proof_required), summary: opaque (summary global access)
-main::test_single_eval@76:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
-main::test_short_circuit_operands@83:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
-main::test_triple_short_circuit@97:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+main::test_single_eval@76:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::test_short_circuit_operands@83:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::test_triple_short_circuit@97:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::consume_middle_free@144:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
 main::consume_middle_gen@155:0: uncovered (unsupported hoisted value)
 main::consume_middle_async@160:0: uncovered (async body)
 main::consume_middle_comp@165:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
 main::consume_middle_try@169:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
-main::walrus_middle@177:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
-main::test_evaluated_once@186:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::walrus_middle@177:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+main::bump_by@186:0: covered (storage: no_proof_required), summary: known
+main::shadow_name@190:0: covered (storage: no_proof_required), summary: known
+main::test_evaluated_once@195:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::P.__lt__@138:4: covered (storage: no_proof_required)
 main::Holder.check@150:4: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
 main::N.__init__@130:4: covered (storage: no_proof_required), summary: known

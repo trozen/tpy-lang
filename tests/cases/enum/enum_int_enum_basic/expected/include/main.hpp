@@ -19,6 +19,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::main::Priority> {
     static constexpr std::string_view type_name = "Priority";
     static constexpr bool str_is_value = true;
+    static constexpr bool int_valued = true;
     static std::string_view name(::tpyapp::main::Priority e);
     static const std::array<::tpyapp::main::Priority, 3> members;
     static ::tpyapp::main::Priority from_value(int32_t v);

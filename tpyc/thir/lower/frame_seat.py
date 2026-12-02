@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Callable, NamedTuple
 from ...codegen_cpp.context import CodeGenError
 from ...codegen_cpp.forms import LoopBinding, binds_handed_over_step, loop_binding_kind
 from ...parse.nodes import (
+    TpyTruthRaise, TpyTruthResult, TpyUnionTruth,
     TpyArrayLiteral, TpyAssert, TpyAssign, TpyAugAssign, TpyAwait,
     TpyBreak, TpyContinue, TpyDelAttr, TpyDelItem, TpyDelVar, TpyGlobal,
     TpyImport, TpyNonlocal, TpyPassStmt, TpyRaise, TpyReturn, TpyTry,
@@ -88,6 +89,10 @@ class Hand(NamedTuple):
     # handle built in it leaves the frame, which dies before it -- except
     # a direct operand of a call the value awaits (`walk_regions`).
     leaves: bool = False
+    # Inside the truth test spelled over this operand itself (the receiver
+    # of the test's call, `TruthTest.place`): the walk does not enter the
+    # operand again from its own test.
+    tested: object = None
 
 
 def walk_hands(roots: 'Iterable[Hand]', analyzer: 'ValueCategoryAnalyzer',
@@ -95,11 +100,23 @@ def walk_hands(roots: 'Iterable[Hand]', analyzer: 'ValueCategoryAnalyzer',
     """Every hand under `roots`, descending through `bound_rule` -- with
     `through`, only below a hand of that bound."""
     stack = list(roots)
+    seen: set[tuple] = set()
     while stack:
         hand = stack.pop()
+        if not _first_visit(hand, seen):
+            continue
         yield hand
         if through is None or hand.bound is through:
             stack.extend(operands_of(hand, analyzer))
+
+
+def _first_visit(hand: Hand, seen: 'set[tuple]') -> bool:
+    """Whether `hand` is met for the first time in one walk."""
+    key = (id(hand.node), hand.bound, hand.lives_on, hand.held)
+    if key in seen:
+        return False
+    seen.add(key)
+    return True
 
 
 class Keep(NamedTuple):
@@ -354,8 +371,11 @@ def walk_regions(roots: 'Iterable[Hand]', analyzer: 'ValueCategoryAnalyzer',
         (h, crosses, h.leaves, False) for h in roots]
     # Every call an `await` of the statement runs.
     run = IdentityMap()
+    seen: set[tuple] = set()
     while stack:
         hand, cross, leaves, direct = stack.pop()
+        if not _first_visit(hand, seen):
+            continue
         yield (hand, cross,
                leaves and not (direct and _direct_frame_operand(hand)), direct)
         n = hand.node
@@ -490,12 +510,28 @@ def operands_of(hand: 'Hand', analyzer: 'ValueCategoryAnalyzer'
     if not isinstance(n, TpyExpr):
         return []
     owned = _owned_leaves(n, taker)
+    tested = hand.tested
     return [Hand(c.node, HandleUse.ESCAPES, False,
-                 c.taker if c.taker is not None else taker)
+                 c.taker if c.taker is not None else taker, tested=tested)
             if any(c.node is o for o in owned)
             and not copied_out(c.node, analyzer)
-            else c._replace(taker=c.taker if c.taker is not None else taker)
-            for c in bound_rule(n, bound, lives_on, analyzer)]
+            else c._replace(taker=c.taker if c.taker is not None else taker,
+                            tested=tested)
+            for c in bound_rule(n, bound, lives_on, analyzer)
+            if c.node is not tested] + [
+        Hand(x, bound, lives_on, taker, True, tested=over)
+        for x, over in truth_parts(n)]
+
+
+def truth_parts(n: TpyExpr) -> 'list[tuple[TpyExpr, object]]':
+    """The code a truth test sema built for `n` runs where `n` is tested
+    (`TpyExpr.truth_test`) or boxed (`TpyExpr.boxed_truth`), each with the
+    operand it is spelled over itself (`TruthTest.place` when that is
+    `n`), else None."""
+    return [(x, n if tt.place is n else None)
+            for tt in (n.truth_test, n.boxed_truth) if tt is not None
+            for x in (tt.test, tt.callback, tt.index_callback)
+            if x is not None]
 
 
 def _owned_leaves(n: TpyExpr, taker: 'tuple | None') -> 'list[TpyExpr]':
@@ -732,6 +768,14 @@ def _unary(e: TpyExpr, bound: HandleUse, lives_on: bool,
     return (deliver(e, fi, -1, e.operand, bound, lives_on, analyzer),)
 
 
+def _tested(e: TpyExpr, bound: HandleUse, lives_on: bool,
+            analyzer: 'ValueCategoryAnalyzer') -> 'tuple[Hand, ...]':
+    # A truth test's parts (`sema.truth`) only answer a bool: each is
+    # consumed where the test runs.
+    return tuple(Hand(c, HandleUse.CONSUMED, False, None)
+                 for c in e.children())
+
+
 _SEVERITY = {HandleUse.CONSUMED: 0, HandleUse.KEPT_BY_RESULT: 1,
              HandleUse.ESCAPES: 2}
 
@@ -934,6 +978,7 @@ _BOUND_RULES: 'dict[type, Callable]' = {
     TpyStarUnpack: _pass,
     TpyNamedExpr: _walrus,
     TpyLambda: _lambda,
+    **dict.fromkeys((TpyTruthResult, TpyTruthRaise, TpyUnionTruth), _tested),
 }
 
 

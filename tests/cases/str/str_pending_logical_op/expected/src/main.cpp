@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     x = a or b  # tpyc: type(StrView)
 //     print(x)
 void test_or(std::string_view a, std::string_view b) {
-    std::string_view x = ((!a.empty()) ? a : b);
+    std::string_view x = (::tpy::truthy(a) ? a : b);
     std::cout << x << "\n" << ::tpy::check_signals;
 }
 
@@ -16,7 +16,7 @@ void test_or(std::string_view a, std::string_view b) {
 //     x = a and b  # tpyc: type(StrView)
 //     print(x)
 void test_and(std::string_view a, std::string_view b) {
-    std::string_view x = ((!a.empty()) ? b : a);
+    std::string_view x = (::tpy::truthy(a) ? b : a);
     std::cout << x << "\n" << ::tpy::check_signals;
 }
 
@@ -33,7 +33,7 @@ void test_ternary(std::string_view a, std::string_view b, bool cond) {
 //     print(x)
 void test_literal_or() {
     std::string_view __tmp_1 = "hello";
-    std::string_view x = ((!__tmp_1.empty()) ? __tmp_1 : std::string_view("world"));
+    std::string_view x = (::tpy::truthy(__tmp_1) ? __tmp_1 : std::string_view("world"));
     std::cout << x << "\n" << ::tpy::check_signals;
 }
 
@@ -46,7 +46,7 @@ void test_literal_or() {
 //     print(x)
 void test_or_right_promotes(std::string_view a) {
     std::string b = "world";
-    std::string x = ((!a.empty()) ? std::string(a) : b);
+    std::string x = (::tpy::truthy(a) ? std::string(a) : b);
     b += "!";
     std::cout << x << "\n" << ::tpy::check_signals;
 }
@@ -58,7 +58,7 @@ void test_or_right_promotes(std::string_view a) {
 //     print(x)
 void test_ternary_right_promotes(std::string_view a) {
     std::string b = "world";
-    std::string x = (((!a.empty())) ? (std::string(a)) : (b));
+    std::string x = ((::tpy::truthy(a)) ? (std::string(a)) : (b));
     b += "!";
     std::cout << x << "\n" << ::tpy::check_signals;
 }
@@ -68,8 +68,8 @@ void test_ternary_right_promotes(std::string_view a) {
 //     x = a or b or c  # tpyc: type(StrView)
 //     print(x)
 void test_or_chain(std::string_view a, std::string_view b, std::string_view c) {
-    auto&& __tmp_1 = ((!a.empty()) ? a : b);
-    std::string_view x = ((!__tmp_1.empty()) ? __tmp_1 : c);
+    auto&& __tmp_1 = (::tpy::truthy(a) ? a : b);
+    std::string_view x = (::tpy::truthy(__tmp_1) ? __tmp_1 : c);
     std::cout << x << "\n" << ::tpy::check_signals;
 }
 
@@ -78,8 +78,8 @@ void test_or_chain(std::string_view a, std::string_view b, std::string_view c) {
 //     print(x)
 void test_literal_or_chain() {
     std::string_view __tmp_1 = "foo";
-    auto&& __tmp_2 = ((!__tmp_1.empty()) ? __tmp_1 : std::string_view("bar"));
-    std::string_view x = ((!__tmp_2.empty()) ? __tmp_2 : std::string_view("baz"));
+    auto&& __tmp_2 = (::tpy::truthy(__tmp_1) ? __tmp_1 : std::string_view("bar"));
+    std::string_view x = (::tpy::truthy(__tmp_2) ? __tmp_2 : std::string_view("baz"));
     std::cout << x << "\n" << ::tpy::check_signals;
 }
 
@@ -93,8 +93,8 @@ void test_literal_or_chain() {
 void test_or_chain_third_promotes(std::string_view a) {
     std::string_view b = "world";
     std::string c = "!";
-    auto&& __tmp_1 = ((!a.empty()) ? a : b);
-    std::string x = ((!__tmp_1.empty()) ? std::string(__tmp_1) : c);
+    auto&& __tmp_1 = (::tpy::truthy(a) ? a : b);
+    std::string x = (::tpy::truthy(__tmp_1) ? std::string(__tmp_1) : c);
     c += "?";
     std::cout << x << "\n" << ::tpy::check_signals;
 }

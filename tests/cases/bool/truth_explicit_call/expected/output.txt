@@ -1,0 +1,61 @@
+global union False 0
+global union explicit False
+name 0 1
+borrowed opt 1
+storage field 0
+union 0
+call opt 0 4
+call own 1
+varargs False
+select False 6
+not select True 8
+any False 10
+filter 0 12
+any box True
+elem 0 13
+property TypeError
+union char True False
+union any True False 1
+union elem 0 True
+union call 1 False
+union readonly True False
+union kinds True False False
+union kinds False True True
+union recursive True False
+raising opt none False
+raising opt attr TypeError
+raising union ok True
+raising union attr TypeError
+raising opt prop none False
+raising prop getter
+raising opt prop TypeError
+raising void ran
+raising elems ValueError
+raising void ran
+raising box ValueError
+raising callable prop
+raising callable prop False
+select notnot True 1
+select trueand False 1
+select orfalse True
+select hetero False False
+select ifform 1 0 2
+select notnot False 1
+select trueand True 1
+select orfalse False
+select hetero False False
+select ifform 0 0 2
+select jump body
+select jump 2
+select grouped True 2
+select consuming 0 1
+nested 1 True 3
+nested decl 1 5
+box unused 7
+named iter True 7
+ptr True False 8
+consumed True False
+consumed sized False True
+fixed map [False, True] [False, True]
+fixed walrus out
+fixed elem False False True

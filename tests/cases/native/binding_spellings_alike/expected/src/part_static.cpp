@@ -16,7 +16,7 @@ int32_t take_plain(int32_t x) {
 //     return False
 bool has_through(::Ops* o) {
     if ((o != nullptr)) {
-        return ::ops_has((*o), 3);
+        return static_cast<bool>(::ops_has((*o), 3));
     }
     return false;
 }

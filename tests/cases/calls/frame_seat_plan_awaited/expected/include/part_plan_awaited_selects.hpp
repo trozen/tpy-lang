@@ -118,7 +118,7 @@ struct __coro_sel_awaited {
     std::optional<std::string> s;
     std::string t;
     bool flag;
-    std::optional<__coro_collect<::tpy::await_arg_capture_t<decltype((((flag) ? (((!(*s).empty()) ? (*s) : std::string(t))) : ("fallback"))))>>> __sub_0;
+    std::optional<__coro_collect<::tpy::await_arg_capture_t<decltype((((flag) ? ((::tpy::truthy((*s)) ? (*s) : std::string(t))) : ("fallback"))))>>> __sub_0;
 
     enum : int32_t {
         S_INITIAL = 0,

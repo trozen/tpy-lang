@@ -1052,7 +1052,7 @@ class RecordGenerator:
         methods: IdentityMap[TpyFunction, MemberDef] = IdentityMap()
         ctor = None
         destructor_small: bool | None = None
-        emission = record_emission(record)
+        emission = record_emission(record, self.ctx.analyzer.registry)
         for entry in emission.members:
             members[entry.func] = entry
             small = self._method_body_is_small(entry.func)

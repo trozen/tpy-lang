@@ -41,17 +41,17 @@ void walk_global(std::vector<int32_t>& xs) {
 void main() {
     Cell c = Cell();
     if ((c.n.has_value())) {
-        if (::PureBagP().__contains__(c)) {
+        if (static_cast<bool>(::PureBagP().__contains__(c))) {
             std::cout << "narrowing: protocol" << " " << (::tpy::add_check<int32_t>(::tpy::none_operand(c.n, "+", "int"), 1)) << "\n" << ::tpy::check_signals;
         }
     }
     if ((c.n.has_value())) {
-        if (::PureBagC().__contains__(c)) {
+        if (static_cast<bool>(::PureBagC().__contains__(c))) {
             std::cout << "narrowing: record" << " " << (::tpy::add_check<int32_t>(::tpy::none_operand(c.n, "+", "int"), 1)) << "\n" << ::tpy::check_signals;
         }
     }
     if ((c.n.has_value())) {
-        if (::PureBagR().__contains__(c)) {
+        if (static_cast<bool>(::PureBagR().__contains__(c))) {
             std::cout << "narrowing: readonly protocol" << " " << (::tpy::add_check<int32_t>(::tpy::none_operand(c.n, "+", "int"), 1)) << "\n" << ::tpy::check_signals;
         }
     }

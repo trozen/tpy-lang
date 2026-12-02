@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //         x = x - 1  # tpyc: ok
 //     return 0
 int32_t reduce_to_zero(std::optional<int32_t> x) {
-    while (::tpy::is_truthy(x)) {
+    while (::tpy::truthy(x)) {
         x = (::tpy::sub_check<int32_t>((*x), 1));
     }
     return 0;

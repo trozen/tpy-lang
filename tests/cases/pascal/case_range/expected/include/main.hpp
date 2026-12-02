@@ -23,6 +23,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::main::day> {
     static constexpr std::string_view type_name = "day";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::main::day e);
     static const std::array<::tpyapp::main::day, 7> members;
     static ::tpyapp::main::day from_value(int32_t v);

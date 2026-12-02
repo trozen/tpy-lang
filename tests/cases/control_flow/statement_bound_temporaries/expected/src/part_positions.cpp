@@ -26,7 +26,7 @@ void comprehensions(std::string_view name) {
         std::vector<int32_t> __result;
         if (3 > 0) __result.reserve(static_cast<size_t>(3));
         for (int32_t i = 0; i < 3; ++i) {
-            if (({ auto&& __r1 = ::tpyapp::fixtures::mk("comp", i); auto&& _cmp1 = __r1.p.n; (0 < _cmp1) && (_cmp1 < 2); })) {
+            if (({ auto&& __r_2 = ::tpyapp::fixtures::mk("comp", i); auto&& __cmp_3 = __r_2.p.n; (0 < __cmp_3) && (__cmp_3 < 2); })) {
                 __result.push_back(i);
             }
         }
@@ -84,7 +84,7 @@ std::expected<int32_t, E> checked(std::string_view name, int32_t n) {
     ::tpy::String __tmp_2 = (::tpy::str_concat(name, "-er-long-heap-string-0123456789"));
     std::array<const std::string_view, 2> __tmp_3{name, __tmp_2};
     int32_t t = ::tpyapp::fixtures::total(::tpy::varargs<const std::string_view>(__tmp_3));
-    if (({ auto&& __r1 = ::tpyapp::fixtures::mk("er", n); auto&& _cmp1 = __r1.p.n; (0 < _cmp1) && (_cmp1 < 9); })) {
+    if (({ auto&& __r_0 = ::tpyapp::fixtures::mk("er", n); auto&& __cmp_1 = __r_0.p.n; (0 < __cmp_1) && (__cmp_1 < 9); })) {
         return t;
     }
     return 0;
@@ -114,7 +114,7 @@ int32_t guard(int32_t q) {
         auto&& __tmp_2 = __tmp_1.p.n;
         if (((__tmp_2 ? __tmp_2 : 7) == x)) {
             return 2;
-        } else if (({ auto&& __r1 = ::tpyapp::fixtures::mk("guard-chain", 5); auto&& _cmp1 = __r1.p.n; (0 < _cmp1) && (_cmp1 < x); })) {
+        } else if (({ auto&& __r_0 = ::tpyapp::fixtures::mk("guard-chain", 5); auto&& __cmp_1 = __r_0.p.n; (0 < __cmp_1) && (__cmp_1 < x); })) {
             return 3;
         } else {
             return 4;
@@ -148,7 +148,7 @@ int32_t conditions(int32_t q, std::string_view name) {
             std::array<const std::string_view, 2> __tmp_4{name, __tmp_3};
             if ((::tpyapp::fixtures::total(::tpy::varargs<const std::string_view>(__tmp_4)) == q)) {
                 return 2;
-            } else if (({ auto&& __in_root = ::tpyapp::fixtures::mk("elif-in", 3); auto&& __in_lhs = ::tpy::str_strip(__in_root.name); (__in_lhs == "a") || (__in_lhs == "b"); })) {
+            } else if (({ auto&& __root_0 = ::tpyapp::fixtures::mk("elif-in", 3); auto&& __in_lhs_1 = ::tpy::str_strip(__root_0.name); ((__in_lhs_1 == "a") || (__in_lhs_1 == "b")); })) {
                 return 3;
             }
         }
@@ -312,13 +312,13 @@ void array_source(bool c) {
         ::tpy::array_from_index<bool, 2>([&](std::size_t __i_0) -> bool {
             int32_t i = __obj_0[__i_0];
             ::tpy::elided_slot<D> __tmp_1;
-            return ({ auto&& __in_lhs = ((c) ? (TPY_SLOT_FILL(__tmp_1, ::tpyapp::part_positions::mkd(i)), ::tpyapp::fixtures::head((*__tmp_1).s)) : (::tpyapp::fixtures::head(s))); (__in_lhs == "d-long-heap-string-0123456789abcdef") || (__in_lhs == "o"); });
+            return ({ auto&& __in_lhs_1 = ((c) ? (TPY_SLOT_FILL(__tmp_1, ::tpyapp::part_positions::mkd(i)), ::tpyapp::fixtures::head((*__tmp_1).s)) : (::tpyapp::fixtures::head(s))); ((__in_lhs_1 == "d-long-heap-string-0123456789abcdef") || (__in_lhs_1 == "o")); });
         });
     });
     std::array<int32_t, 2> zs = ({
-        auto& __obj_1 = arr;
-        ::tpy::array_from_index<int32_t, 2>([&](std::size_t __i_1) -> int32_t {
-            int32_t i = __obj_1[__i_1];
+        auto& __obj_2 = arr;
+        ::tpy::array_from_index<int32_t, 2>([&](std::size_t __i_2) -> int32_t {
+            int32_t i = __obj_2[__i_2];
             TPY_SLOT_TYPE(__tmp_2_d, (::tpy::add_check<int32_t>(i, 1)));
             ::tpy::elided_slot<__tmp_2_d> __tmp_2;
             return ((c) ? (TPY_SLOT_FILL(__tmp_2, (::tpy::add_check<int32_t>(i, 1))), ((*__tmp_2) ? (*__tmp_2) : 5)) : (0));
@@ -327,13 +327,13 @@ void array_source(bool c) {
     std::cout << "arrcomp" << " " << ::tpy::print_bool(c) << " " << ::tpy::ListPrinter(xs) << " " << ::tpy::ListPrinter(zs) << "\n" << ::tpy::check_signals;
     std::array<std::tuple<int32_t, int32_t>, 2> pairs = {std::tuple<int32_t, int32_t>{1, 2}, std::tuple<int32_t, int32_t>{3, 4}};
     std::array<bool, 2> us = ({
-        auto& __obj_2 = pairs;
-        ::tpy::array_from_index<bool, 2>([&](std::size_t __i_2) -> bool {
-            auto& __for_tup_0 = __obj_2[__i_2];
+        auto& __obj_3 = pairs;
+        ::tpy::array_from_index<bool, 2>([&](std::size_t __i_3) -> bool {
+            auto& __for_tup_0 = __obj_3[__i_3];
             int32_t a = std::get<0>(__for_tup_0);
             int32_t b = std::get<1>(__for_tup_0);
             ::tpy::elided_slot<D> __tmp_3;
-            return ({ auto&& __in_lhs = ((c) ? (TPY_SLOT_FILL(__tmp_3, ::tpyapp::part_positions::mkd((::tpy::add_check<int32_t>(a, b)))), ::tpyapp::fixtures::head((*__tmp_3).s)) : (::tpyapp::fixtures::head(s))); (__in_lhs == "d-long-heap-string-0123456789abcdef") || (__in_lhs == "o"); });
+            return ({ auto&& __in_lhs_4 = ((c) ? (TPY_SLOT_FILL(__tmp_3, ::tpyapp::part_positions::mkd((::tpy::add_check<int32_t>(a, b)))), ::tpyapp::fixtures::head((*__tmp_3).s)) : (::tpyapp::fixtures::head(s))); ((__in_lhs_4 == "d-long-heap-string-0123456789abcdef") || (__in_lhs_4 == "o")); });
         });
     });
     std::cout << "arrcomp-unpack" << " " << ::tpy::print_bool(c) << " " << ::tpy::ListPrinter(us) << "\n" << ::tpy::check_signals;

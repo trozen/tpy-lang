@@ -29,10 +29,10 @@ B mk() {
 //     return n
 int32_t truthy(B& b) {
     int32_t n = 0;
-    if ((::tpy::__len__(b.items_m()) != 0)) {
+    if (::tpy::truthy(b.items_m())) {
         n = ::tpy::add_check<int32_t>(n, 1);
     }
-    if ((::tpy::__len__(::tpyapp::main::free_items(b)) != 0)) {
+    if (::tpy::truthy(::tpyapp::main::free_items(b))) {
         n = ::tpy::add_check<int32_t>(n, 10);
     }
     return n;
@@ -48,7 +48,7 @@ int32_t truthy(B& b) {
 //     return n
 int32_t while_head(B& b) {
     int32_t n = 0;
-    while ((::tpy::__len__(b.items_m()) != 0)) {
+    while (::tpy::truthy(b.items_m())) {
         ::tpy::pop_back(b.items);
         n = ::tpy::add_check<int32_t>(n, 1);
     }
@@ -81,7 +81,7 @@ int32_t membership(B& b) {
 //         return 1
 //     return 0
 int32_t temp_receiver() {
-    if ((::tpy::__len__(::tpyapp::main::mk().items_m()) != 0)) {
+    if (::tpy::truthy(::tpyapp::main::mk().items_m())) {
         return 1;
     }
     return 0;

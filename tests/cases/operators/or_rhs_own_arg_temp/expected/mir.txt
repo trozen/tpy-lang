@@ -8,7 +8,7 @@ main::or_rhs@45:0: uncovered (constructor argument type), summary: opaque (const
 main::and_rhs@51:0: uncovered (constructor argument type), summary: opaque (constructor argument type)
 main::nested@56:0: uncovered (constructor argument type), summary: opaque (constructor argument type)
 main::ternary@62:0: uncovered (constructor argument type), summary: opaque (constructor argument type)
-main::chained@67:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+main::chained@67:0: uncovered (constructor argument type), summary: opaque (constructor argument type)
 main::value_select@72:0: uncovered (unsupported value select), summary: opaque (unsupported value select)
 main::record_payload@80:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::own_str_name@87:0: uncovered (owned-leaf move), summary: opaque (owned-leaf move)

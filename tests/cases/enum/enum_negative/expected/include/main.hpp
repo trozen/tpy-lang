@@ -19,6 +19,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::main::Signal> {
     static constexpr std::string_view type_name = "Signal";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::main::Signal e);
     static const std::array<::tpyapp::main::Signal, 3> members;
     static ::tpyapp::main::Signal from_value(int32_t v);

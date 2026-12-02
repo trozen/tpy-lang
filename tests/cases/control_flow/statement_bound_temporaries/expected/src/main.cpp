@@ -130,27 +130,27 @@ void guards(bool flag) {
 //     print("sel-head", v, len(v))
 void roots(std::string_view name) {
     std::string_view fb = name;
-    bool in_r = ({ auto&& __in_root = ::tpyapp::fixtures::mk("in", 1); auto&& __in_lhs = ::tpy::__getitem__(__in_root.ps, 0).n; (__in_lhs == 1) || (__in_lhs == 2); });
+    bool in_r = ({ auto&& __root_0 = ::tpyapp::fixtures::mk("in", 1); auto&& __in_lhs_1 = ::tpy::__getitem__(__root_0.ps, 0).n; ((__in_lhs_1 == 1) || (__in_lhs_1 == 2)); });
     std::cout << "in" << " " << ::tpy::print_bool(in_r) << "\n" << ::tpy::check_signals;
-    bool chain_r = ({ auto&& __r1 = ::tpyapp::fixtures::mk("chain", 5); auto&& _cmp1 = __r1.p.n; (0 < _cmp1) && (_cmp1 < 9); });
+    bool chain_r = ({ auto&& __r_2 = ::tpyapp::fixtures::mk("chain", 5); auto&& __cmp_3 = __r_2.p.n; (0 < __cmp_3) && (__cmp_3 < 9); });
     std::cout << "chain" << " " << ::tpy::print_bool(chain_r) << "\n" << ::tpy::check_signals;
-    bool chain3_r = ({ auto&& __r1 = ::tpyapp::fixtures::mk("c3", 1); auto&& _cmp1 = __r1.p.n; (9 < _cmp1) && (_cmp1 < ::tpyapp::fixtures::mk("c3-skipped", 2).p.n); });
+    bool chain3_r = ({ auto&& __r_4 = ::tpyapp::fixtures::mk("c3", 1); auto&& __cmp_5 = __r_4.p.n; (9 < __cmp_5) && (__cmp_5 < ::tpyapp::fixtures::mk("c3-skipped", 2).p.n); });
     std::cout << "chain3" << " " << ::tpy::print_bool(chain3_r) << "\n" << ::tpy::check_signals;
-    bool chain3_pass_r = ({ auto&& __r1 = ::tpyapp::fixtures::mk("c3a", 1); auto&& _cmp1 = __r1.p.n; (0 < _cmp1) && ({ auto&& __r2 = ::tpyapp::fixtures::mk("c3b", 2); auto&& _cmp2 = __r2.p.n; (_cmp1 < _cmp2) && (_cmp2 < 10); }); });
+    bool chain3_pass_r = ({ auto&& __r_6 = ::tpyapp::fixtures::mk("c3a", 1); auto&& __cmp_7 = __r_6.p.n; (0 < __cmp_7) && ({ auto&& __r_8 = ::tpyapp::fixtures::mk("c3b", 2); auto&& __cmp_9 = __r_8.p.n; (__cmp_7 < __cmp_9) && (__cmp_9 < 10); }); });
     std::cout << "chain3-pass" << " " << ::tpy::print_bool(chain3_pass_r) << "\n" << ::tpy::check_signals;
-    bool in_lent_r = ({ auto&& __in_root = ::tpyapp::fixtures::mk("same", 1); auto&& __in_lhs = ::tpyapp::fixtures::same(__in_root).p.n; (__in_lhs == 1) || (__in_lhs == 2); });
+    bool in_lent_r = ({ auto&& __root_10 = ::tpyapp::fixtures::mk("same", 1); auto&& __in_lhs_11 = ::tpyapp::fixtures::same(__root_10).p.n; ((__in_lhs_11 == 1) || (__in_lhs_11 == 2)); });
     std::cout << "in-lent" << " " << ::tpy::print_bool(in_lent_r) << "\n" << ::tpy::check_signals;
-    std::cout << "in-strip" << " " << ::tpy::print_bool(({ auto&& __in_root = (::tpy::str_concat(name, "  ")); auto&& __in_lhs = ::tpy::str_strip(__in_root); (__in_lhs == "ab") || (__in_lhs == "cd"); })) << "\n" << ::tpy::check_signals;
+    std::cout << "in-strip" << " " << ::tpy::print_bool(({ auto&& __root_12 = (::tpy::str_concat(name, "  ")); auto&& __in_lhs_13 = ::tpy::str_strip(__root_12); ((__in_lhs_13 == "ab") || (__in_lhs_13 == "cd")); })) << "\n" << ::tpy::check_signals;
     ::tpy::String __tmp_1 = (::tpy::str_concat(name, "-x"));
     auto&& __tmp_2 = ::tpy::str_strip(__tmp_1);
-    std::cout << "in-sel" << " " << ::tpy::print_bool(({ auto&& __in_lhs = ((!__tmp_2.empty()) ? __tmp_2 : fb); (__in_lhs == "ab-x") || (__in_lhs == "q"); })) << "\n" << ::tpy::check_signals;
+    std::cout << "in-sel" << " " << ::tpy::print_bool(({ auto&& __in_lhs_14 = (::tpy::truthy(__tmp_2) ? __tmp_2 : fb); ((__in_lhs_14 == "ab-x") || (__in_lhs_14 == "q")); })) << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::M __tmp_3 = ::tpyapp::fixtures::mk("first", 3);
     auto&& __tmp_4 = ::tpyapp::fixtures::first(::tpy::as_mut_lvalue(__tmp_3.ps)).n;
     int32_t sel_lent_r = (__tmp_4 ? __tmp_4 : 7);
     std::cout << "sel-lent" << " " << sel_lent_r << "\n" << ::tpy::check_signals;
     ::tpy::String __tmp_5 = (::tpy::str_concat(name, "-or-long-heap-string-0123456789"));
     auto&& __tmp_6 = ::tpyapp::fixtures::head(__tmp_5);
-    std::string v = std::string(((!__tmp_6.empty()) ? __tmp_6 : fb));
+    std::string v = std::string((::tpy::truthy(__tmp_6) ? __tmp_6 : fb));
     std::cout << "sel-head" << " " << v << " " << ::tpy::__len__(v) << "\n" << ::tpy::check_signals;
 }
 
@@ -214,7 +214,7 @@ void __tpy_init() {
     ::tpy::String __tmp_1 = (::tpy::str_concat(gname, "-tail-long-heap-string-0123456789"));
     std::array<const std::string_view, 2> __tmp_2{gname, __tmp_1};
     ::tpyapp::fixtures::show("module-pack", ::tpy::varargs<const std::string_view>(__tmp_2));
-    g_module_in_r = ({ auto&& __in_root = ::tpyapp::fixtures::mk("module", 1); auto&& __in_lhs = ::tpy::__getitem__(__in_root.ps, 0).n; (__in_lhs == 1) || (__in_lhs == 2); });
+    g_module_in_r = ({ auto&& __root_0 = ::tpyapp::fixtures::mk("module", 1); auto&& __in_lhs_1 = ::tpy::__getitem__(__root_0.ps, 0).n; ((__in_lhs_1 == 1) || (__in_lhs_1 == 2)); });
     std::cout << "module-in" << " " << ::tpy::print_bool(g_module_in_r) << "\n" << ::tpy::check_signals;
     ::tpy::elided_slot<::tpyapp::fixtures::P> __tmp_3;
     TPY_SLOT_TYPE(__tmp_4_d, (*__tmp_3).n);

@@ -27,6 +27,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::enums::Color> {
     static constexpr std::string_view type_name = "Color";
     static constexpr bool str_is_value = true;
+    static constexpr bool int_valued = true;
     static std::string_view name(::tpyapp::enums::Color e);
     static const std::array<::tpyapp::enums::Color, 4> members;
     static ::tpyapp::enums::Color from_value(int32_t v);
@@ -38,6 +39,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::enums::Direction> {
     static constexpr std::string_view type_name = "Direction";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::enums::Direction e);
     static const std::array<::tpyapp::enums::Direction, 4> members;
     static ::tpyapp::enums::Direction from_value(int32_t v);

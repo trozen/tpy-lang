@@ -228,13 +228,12 @@ bool is_none(const std::vector<std::optional<Rec>>* xs) {
 }
 
 // def truthy(xs: list[Rec | None] | None) -> int32:
-//     # truthiness of an element off the unproven receiver; parity holds only
-//     # because `Rec` has no `__bool__` (BUGS.md#optional-record-elem-truthiness-has-value)
+//     # truthiness of an element off the unproven receiver
 //     if xs[0]:  # tpyc: warning(/Potential None access/)
 //         return 1
 //     return 0
 int32_t truthy(const std::vector<std::optional<Rec>>* xs) {
-    if (::tpy::__getitem__(::tpy::none_item(xs), 0)) {
+    if (([](const std::optional<Rec>& __truth_1) -> bool { return (__truth_1.has_value()); })(::tpy::__getitem__(::tpy::none_item(xs), 0))) {
         return 1;
     }
     return 0;
@@ -363,7 +362,7 @@ int32_t bytearray_read(const ::tpy::ByteArray* b) {
 //     return trial(lambda d: d[0].x + len(d), rows)  # tpyc: ok
 int32_t overload_trial() {
     std::vector<std::vector<P>> rows = {{P(1)}};
-    return ::tpyapp::main::trial__Fn_T_U__list_T<std::vector<P>, int32_t>([](std::vector<P>& d) -> int32_t { return (::tpy::add_check<int32_t>(::tpy::__getitem__(d, 0).x, ::tpy::__len__(d))); }, rows);
+    return ::tpyapp::main::trial__Fn_T_U__list_T<std::vector<P>, int32_t>([](const std::vector<P>& d) -> int32_t { return (::tpy::add_check<int32_t>(::tpy::__getitem__(d, 0).x, ::tpy::__len__(d))); }, rows);
 }
 
 // def global_slot() -> int32:

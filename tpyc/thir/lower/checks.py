@@ -51,7 +51,8 @@ from ...parse.nodes import (
     TpyUnaryOp,
     TpyVarDecl,
 )
-from ...typesys import (generic_opt_trait_type, owned_payload, peel_binding, pointer_repr_optional,
+from ...typesys import (generic_opt_trait_type, owned_payload, peel_binding,
+                       pointer_param_form, pointer_repr_optional,
                        union_borrow_form, repr_shape)
 from ...typesys import (
     param_may_be_written,
@@ -184,6 +185,7 @@ from ..nodes import (
     THIRTupleLayout,
 )
 from .predicates import (
+    fed_formal,
     ord_fold_char,
     structural_protocol,
     _method_member_cpp,
@@ -4637,11 +4639,19 @@ def _lambda_reject_reason(a: TpyLambda, analyzer, *,
                             for be, re in zip(bt.element_types,
                                               ru.element_types))):
                 return "lambda.borrow_tuple_result"
-    for pt in a.inferred_param_types:
+    for i, pt in enumerate(a.inferred_param_types):
         if not isinstance(pt, TpyType):
             return "lambda.unresolved_parameter"
         pu = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(pt)))
+        if fed_formal(a, i, analyzer):
+            continue
         if not (_eligible_scalar(pu) or _eligible_char(pu)
+                # A truth test's callback binds the tested value as a
+                # function parameter of its type holds it (a pointer-repr
+                # Optional, a pointer-variant union, a `Ptr`).
+                or (a.truth_callback and (pointer_param_form(pu)
+                                          or isinstance(pu, (PtrType,
+                                                             UnionType))))
                 or _eligible_enum(pu, analyzer) is not None
                 or _resolved_str_value(pu, analyzer) is not None
                 or _resolved_bytes_value(pu, analyzer) is not None
@@ -12071,12 +12081,17 @@ def _record_method_call_supported(e: TpyMethodCall, fi, locals_: dict[str, TpyTy
     # plain member call. The `inline_template=is_native_stub`
     # threaded for these args only affects Own[T] slots (a
     # redundant-copy skip); the admitted arg rows carry none.
-    native_method = bool(fi.native_name) and ri.is_native and not fi.native_function
+    # The record the method is declared on decides: an inherited binding
+    # of a `@native` base keeps its render on a TPy subclass receiver.
+    owner = (analyzer.registry.find_record_by_qname(fi.owning_type_qname)
+             if fi.owning_type_qname else None)
+    binds_native = owner.is_native if owner is not None else ri.is_native
+    native_method = bool(fi.native_name) and binds_native and not fi.native_function
     # A @native record's `@cpp_template` / `@native(..., function=True)`
     # binding: the method call renders through that binding over the
     # receiver and the converted arguments, exactly as the subscript's
     # dunder call does, so the arguments and result take this gate's rows.
-    native_binding = ri.is_native and _binding_shape_ok(e, fi)
+    native_binding = binds_native and _binding_shape_ok(e, fi)
     # A generic method is a plain member call with the method_targs suffix
     # when sema inferred args (`b.transform<::tpy::BigInt>(42)`) and a bare
     # member call when it did not (`c.duplicate()` -- a class-T shadow bind,

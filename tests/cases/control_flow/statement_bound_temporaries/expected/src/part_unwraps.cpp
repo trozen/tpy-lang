@@ -62,7 +62,7 @@ std::expected<int32_t, E> b_int(bool g, int32_t n) {
 std::expected<std::string, E> b_str(bool g, int32_t n) {
     TPY_SLOT_TYPE(__tmp_1_d, ::tpy::unwrapped_t_of(::tpyapp::part_unwraps::er_s(n)));
     ::tpy::elided_slot<__tmp_1_d> __tmp_1;
-    return ((g) ? (TPY_SLOT_FILL(__tmp_1, ({ auto __er_2 = ::tpyapp::part_unwraps::er_s(n); if (!__er_2.has_value()) return ::tpy::make_unexpected(std::move(__er_2.error())); ::tpy::unwrap_ref_move(*__er_2); })), ((!(*__tmp_1).empty()) ? (*__tmp_1) : std::string(std::string_view("d")))) : ("e"));
+    return ((g) ? (TPY_SLOT_FILL(__tmp_1, ({ auto __er_2 = ::tpyapp::part_unwraps::er_s(n); if (!__er_2.has_value()) return ::tpy::make_unexpected(std::move(__er_2.error())); ::tpy::unwrap_ref_move(*__er_2); })), (::tpy::truthy((*__tmp_1)) ? (*__tmp_1) : std::string(std::string_view("d")))) : ("e"));
 }
 
 // @error_return(E)
@@ -87,7 +87,7 @@ std::expected<std::string, E> b_const(bool g, const H& h, int32_t n) {
     int32_t c = ((g) ? (TPY_SLOT_FILL(__tmp_1, ({ auto __er_4 = h.count(n); if (!__er_4.has_value()) return ::tpy::make_unexpected(std::move(__er_4.error())); ::tpy::unwrap_ref_move(*__er_4); })), ((*__tmp_1) ? (*__tmp_1) : 5)) : (0));
     TPY_SLOT_TYPE(__tmp_2_d, ::tpy::unwrapped_t_of(h.label(n)));
     ::tpy::elided_slot<__tmp_2_d> __tmp_2;
-    return (::tpy::str_concat((::tpy::str_concat(std::string(::tpy::__str__(c)), "/")), ((g) ? (TPY_SLOT_FILL(__tmp_2, ({ auto __er_5 = h.label(n); if (!__er_5.has_value()) return ::tpy::make_unexpected(std::move(__er_5.error())); ::tpy::unwrap_ref_move(*__er_5); })), ((!(*__tmp_2).empty()) ? (*__tmp_2) : std::string(std::string_view("d")))) : ("e"))));
+    return (::tpy::str_concat((::tpy::str_concat(std::string(::tpy::__str__(c)), "/")), ((g) ? (TPY_SLOT_FILL(__tmp_2, ({ auto __er_5 = h.label(n); if (!__er_5.has_value()) return ::tpy::make_unexpected(std::move(__er_5.error())); ::tpy::unwrap_ref_move(*__er_5); })), (::tpy::truthy((*__tmp_2)) ? (*__tmp_2) : std::string(std::string_view("d")))) : ("e"))));
 }
 
 // @error_return(E)
@@ -98,9 +98,9 @@ std::expected<std::string, E> b_const(bool g, const H& h, int32_t n) {
 std::expected<int32_t, E> b_arg(bool g, int32_t n) {
     TPY_SLOT_TYPE(__tmp_1_d, ::tpyapp::part_unwraps::word(n));
     ::tpy::elided_slot<__tmp_1_d> __tmp_1;
-    TPY_SLOT_TYPE(__tmp_2_d, ::tpy::unwrapped_t_of(::tpyapp::part_unwraps::er_i((::tpy::mul_check<int32_t>(n, ::tpy::__len__(((!(*__tmp_1).empty()) ? (*__tmp_1) : std::string(std::string_view("z")))))))));
+    TPY_SLOT_TYPE(__tmp_2_d, ::tpy::unwrapped_t_of(::tpyapp::part_unwraps::er_i((::tpy::mul_check<int32_t>(n, ::tpy::__len__((::tpy::truthy((*__tmp_1)) ? (*__tmp_1) : std::string(std::string_view("z")))))))));
     ::tpy::elided_slot<__tmp_2_d> __tmp_2;
-    return ((g) ? (TPY_SLOT_FILL(__tmp_1, ::tpyapp::part_unwraps::word(n)), TPY_SLOT_FILL(__tmp_2, ({ auto __er_6 = ::tpyapp::part_unwraps::er_i((::tpy::mul_check<int32_t>(n, ::tpy::__len__(((!(*__tmp_1).empty()) ? (*__tmp_1) : std::string(std::string_view("z"))))))); if (!__er_6.has_value()) return ::tpy::make_unexpected(std::move(__er_6.error())); ::tpy::unwrap_ref_move(*__er_6); })), ((*__tmp_2) ? (*__tmp_2) : 5)) : (0));
+    return ((g) ? (TPY_SLOT_FILL(__tmp_1, ::tpyapp::part_unwraps::word(n)), TPY_SLOT_FILL(__tmp_2, ({ auto __er_6 = ::tpyapp::part_unwraps::er_i((::tpy::mul_check<int32_t>(n, ::tpy::__len__((::tpy::truthy((*__tmp_1)) ? (*__tmp_1) : std::string(std::string_view("z"))))))); if (!__er_6.has_value()) return ::tpy::make_unexpected(std::move(__er_6.error())); ::tpy::unwrap_ref_move(*__er_6); })), ((*__tmp_2) ? (*__tmp_2) : 5)) : (0));
 }
 
 // def named_goto(g: bool, goto: int32) -> int32:

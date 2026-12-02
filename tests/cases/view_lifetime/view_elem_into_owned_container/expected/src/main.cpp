@@ -91,7 +91,7 @@ void bytes_optional_deref(std::optional<::tpy::BytesView> b) {
     if ((b.has_value())) {
         out.push_back(::tpy::Bytes((*b)));
     }
-    std::cout << ::tpy::__len__(out) << " " << (((::tpy::__len__(out) != 0)) ? (::tpy::__len__(::tpy::__getitem__(out, 0))) : (0)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::__len__(out) << " " << ((::tpy::truthy(out)) ? (::tpy::__len__(::tpy::__getitem__(out, 0))) : (0)) << "\n" << ::tpy::check_signals;
 }
 
 // def owned_source_inverse() -> None:

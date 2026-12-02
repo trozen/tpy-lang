@@ -23,7 +23,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_receiver::__next__
     case S_RESUME_0: {  // after: yield (a if c else make(log)).inc()  # tpyc: ok
         std::optional<C> __select_slot_2;
         __state = S_RESUME_1;
-        return (::tpy::__bool__(a) ? a : __select_slot_2.emplace(C(5))).inc();
+        return (a.__bool__() ? a : __select_slot_2.emplace(C(5))).inc();
     }
     case S_RESUME_1: {  // after: yield (a or C(5)).inc()  # tpyc: ok
         __state = S_DONE;

@@ -78,9 +78,10 @@ from ..parse import (
     TpyNestedDef,
     TpyGeneratorExpression, TpyForEach, TpyWhile,
     TpyComprehensionGenerator,
+    LambdaParamSite,
     is_parse_node,
 )
-from ..diagnostics import (Diagnostic, DiagnosticLevel, SemanticError, Scope,
+from ..diagnostics import (AmbiguousOverloadError, Diagnostic, DiagnosticLevel, SemanticError, Scope,
                            not_assigned_message)
 from ..value_category import (
     CallOperands, ExprTypeOf, binds_owned_value, is_rvalue_source,
@@ -1726,9 +1727,11 @@ class LoopSources(NamedTuple):
 
 
 def is_loop_site(site: object) -> bool:
-    """Whether a binding site binds a loop or comprehension variable, the
-    bindings whose constness `resolve_loop_bindings` decides."""
-    return isinstance(site, (TpyForEach, TpyComprehensionGenerator))
+    """Whether a binding site binds a loop or comprehension variable or a
+    lambda parameter, the bindings whose constness `resolve_loop_bindings`
+    decides."""
+    return isinstance(site, (TpyForEach, TpyComprehensionGenerator,
+                             LambdaParamSite))
 
 
 def _slot_sources(site: object, name: str, srcs: LoopSources,
@@ -3115,10 +3118,6 @@ class SemanticContext:
     function_states: IdentityMap = field(default_factory=IdentityMap)
     pending_pointer_tuple_rebinds: IdentityMap = field(
         default_factory=IdentityMap)
-    # The and/or and ternary nodes whose value is only tested for truth (a
-    # condition, a `not` operand, the argument of `bool(...)`), so each
-    # operand is tested on its own instead of the node needing one value type.
-    truth_test_selects: IdentitySet = field(default_factory=IdentitySet)
     # The fresh arguments a compound statement's head keeps until the
     # statement ends (`keep_head_arguments`): the one verdict the dangle
     # warnings, the frame builder and the THIR lowering read.
@@ -3130,9 +3129,6 @@ class SemanticContext:
     # of the chain it borrows from) a name the statement binds and reads
     # after it borrows: storage that must outlive the statement's scope.
     head_enclosed_roots: IdentitySet = field(default_factory=IdentitySet)
-    # The truth-tested ternaries whose arms share no value type: each arm is
-    # tested on its own and the ternary is a bool.
-    truth_tested_arms: IdentitySet = field(default_factory=IdentitySet)
 
     # --- Literal tracking (counters + registries persist across functions) ---
     literal_counter: int = 0
@@ -3168,6 +3164,15 @@ class SemanticContext:
     # the operands it distributes over): a container whose leaves are not
     # decided yet reaches them undecided (its truth is its size).
     truth_ok_node: tuple = ()
+    # The leaves of the condition under analysis whose truth test is built
+    # at their own analysis step, inside the narrowing their operands
+    # apply (`ExpressionAnalyzer.analyze_condition`).
+    truth_leaves: tuple = ()
+    # Set while `sema.truth` analyzes a test it built: the `bool(x)` leaves
+    # of that test are builtin, and build no test of their own.
+    truth_building: bool = False
+    # Numbers the formals `sema.truth` binds (`__truth_<n>`).
+    truth_formal_counter: int = 0
     # Innermost last: the calls under analysis whose arguments are scored
     # or inferred from before a parameter decides them (`OpenCallArgs`).
     open_call_args: list[OpenCallArgs] = field(default_factory=list)
@@ -3859,6 +3864,12 @@ class SemanticContext:
     def error(self, message: str, node: TpyExpr | TpyStmt | None = None) -> SemanticError:
         """Create a SemanticError with location from a node."""
         return SemanticError(message, self._resolve_loc(node))
+
+    def ambiguity_error(self, message: str,
+                        node: TpyExpr | TpyStmt | None = None
+                        ) -> AmbiguousOverloadError:
+        """`error` for an overload tie (`AmbiguousOverloadError`)."""
+        return AmbiguousOverloadError(message, self._resolve_loc(node))
 
     def error_from_loc(self, message: str,
                        loc: 'SourceLocation | None') -> SemanticError:

@@ -501,7 +501,7 @@ std::expected<void, Err> error_return_bind() {
 // def pick(xs: list[P]) -> P | None:
 //     return xs[0] if xs else None
 P* pick(std::vector<P>& xs) {
-    return (((::tpy::__len__(xs) != 0)) ? (&(::tpy::__getitem__(xs, 0))) : (nullptr));
+    return ((::tpy::truthy(xs)) ? (&(::tpy::__getitem__(xs, 0))) : (nullptr));
 }
 
 // def declarations(o: Outer) -> None:

@@ -88,7 +88,7 @@ int32_t opt_guard(int32_t k, std::optional<int32_t> v) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
-        if (::tpy::is_truthy(v)) {
+        if (::tpy::truthy(v)) {
             return 10;
         } else {
             goto __match_default_2;
@@ -112,7 +112,7 @@ int32_t str_guard(int32_t k, std::string_view t) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
-        if ((!t.empty())) {
+        if (::tpy::truthy(t)) {
             return 10;
         } else {
             goto __match_default_2;
@@ -136,7 +136,7 @@ int32_t list_guard(int32_t k, const std::vector<int32_t>& xs) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
-        if ((::tpy::__len__(xs) != 0)) {
+        if (::tpy::truthy(xs)) {
             return 10;
         } else {
             goto __match_default_2;
@@ -160,7 +160,7 @@ int32_t record_guard(int32_t k, const Bag& g) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
-        if ((::tpy::__len__(g) != 0)) {
+        if (::tpy::len_truth(g.__len__())) {
             return 10;
         } else {
             goto __match_default_2;
@@ -184,7 +184,7 @@ int32_t not_guard(int32_t k, std::string_view t) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
-        if ((!((!t.empty())))) {
+        if ((!(::tpy::truthy(t)))) {
             return 10;
         } else {
             goto __match_default_2;
@@ -280,7 +280,7 @@ int32_t any_guard(int32_t k, ::tpy::Any v) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
-        if (::tpy::to_bool(v)) {
+        if (::tpy::truthy(v)) {
             return 10;
         } else {
             goto __match_default_2;
@@ -304,7 +304,7 @@ int32_t and_guard(int32_t k, std::string_view t, const std::vector<int32_t>& xs)
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
-        if (((!t.empty()) && (::tpy::__len__(xs) != 0))) {
+        if ((::tpy::truthy(t) && ::tpy::truthy(xs))) {
             return 10;
         } else {
             goto __match_default_2;

@@ -1,0 +1,156 @@
+core plain True True False
+core dunder False True False True True
+core open True False False False
+core wide True
+core loud called
+core loud True
+core str False True True False True
+core str if
+core enum False True True False True
+core enum not
+core all True False False
+core all sub True True 2
+core any sub
+core range False True False True
+core neg len ValueError
+core huge len OverflowError
+core int bool TypeError
+bound bytes True
+bound len False
+bound plain True
+bound mixin True
+bound mixin base True
+bound len bool True
+dispatch sized truthy truthy
+dispatch none enum truthy truthy truthy other
+opt narrowed builtin False False True False True
+opt value False False True
+opt str False
+opt enum False
+opt value union False True False
+opt value union tests else True 0 if False 1w else True 0 if False 1w
+opt narrowed value union False False True
+opt borrowed False True False
+opt borrowed False False True
+opt borrowed False False
+opt union False True False
+opt borrowed later True
+opt if String empty
+opt if bytes
+opt if String empty
+opt if IntEnum f t f
+opt any falsy
+opt any False False
+opt plain enum True enum char 
+opt plain enum if
+opt any boxed False False True
+opt any all False True 1
+opt value result f t False False True 5
+opt value if [3]
+opt value gen [False, True, False] [3, 0, 4, -1]
+pos module True
+pos ctor False False
+pos gen [False, True]
+pos async True
+pos comprehension [False, True] [2]
+pos closure False
+pos with True
+pos try False
+pos finally True
+pos error_return True
+pos error_return raised
+pos match False
+gen map [False, True] [False, True]
+gen slot False True
+gen wide True
+open flag tft1 fft0
+open bag tft1 fft0
+open int tft1 fft0
+open str tft1 fft0
+twin flag False False True True
+twin bag False False True True
+twin plain True True True True
+twin str False False True True
+twin opt False False True True
+twin union False False True True
+twin nested False False True True
+twin shared True True True True
+twin lazy 2 2
+twin ptr False False False False
+twin ptr after True True True
+twin is_some 2 [True, False, True]
+ptr field [True, False, False] [True, False, False]
+ptr field after True True
+ptr boxed True True False
+ptr False False True
+ptr guarded False False True
+ptr plain True False
+ptr filter 1
+ptr not
+ptr if
+ptr none False
+ptr heap slot False
+ptr heap array False True
+ptr array storage True False
+ptr array storage add True
+ptr slot False
+ptr cstr False False True
+ptr cstr cast add False True False
+ptr explicit arg True
+ptr empty element False False
+ptr cstr load False True
+ptr int False True True
+ptr int filter 1
+ptr any False
+ptr any int False True
+ptr int if False True False
+ptr int not True False True
+ptr int ternary 0 1
+ptr opt base False
+res int sub True False False True
+res int sub if
+res int sub all False True 1
+res enum len True
+res any bool False True False True
+res idx len False True
+res char len TypeError
+res none bool TypeError
+res str len TypeError
+res none len TypeError
+res generic True False
+res generic int TypeError
+res two bools TypeError
+res nul 1 True True
+proto isinstance False False True True True False
+proto bound True False False
+proto user False True False False
+proto dynamic True False
+proto readonly not True False True
+proto not admits True False True False False True True False False
+proto tree False True True True
+proto send 1 1
+proto sized (False, 0) (True, 1)
+proto sized str (False, 0) (True, 1) (True, 1) (False, 0)
+proto union truth 1 0
+vals opt bool True False
+vals opt len True False
+vals union len True
+vals opt bool none TypeError True
+vals opt len none TypeError True
+vals union len str TypeError True
+vals any len none TypeError True
+vals enum len TypeError True
+vals none index TypeError True
+vals index called
+vals index ValueError
+vals enum index False True
+vals mutating index True
+vals overload True t False
+calls: required argument TypeError
+calls: __index__ ran
+calls: Any __index__ result False
+calls: Any IntEnum result False
+calls: boxed tying __index__ True
+calls: *args False 0
+calls: **kwargs False 0
+calls: auto_readonly True True True

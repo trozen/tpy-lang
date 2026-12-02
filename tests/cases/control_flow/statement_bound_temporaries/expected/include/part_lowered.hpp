@@ -142,7 +142,7 @@ struct __gen_gen_names : public ::tpy::next_iter_mixin<__gen_gen_names, std::str
     const std::vector<std::string>& ws;
     const std::vector<std::string>& zs;
     std::string_view x;
-    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_lowered::sub(((!std::declval<std::remove_reference_t<decltype((((!std::declval<std::remove_reference_t<decltype((::tpy::__getitem__(xs, 0)))>&>().empty()) ? std::declval<std::remove_reference_t<decltype((::tpy::__getitem__(xs, 0)))>&>() : ::tpy::__getitem__(ws, 0))))>&>().empty()) ? std::declval<std::remove_reference_t<decltype((((!std::declval<std::remove_reference_t<decltype((::tpy::__getitem__(xs, 0)))>&>().empty()) ? std::declval<std::remove_reference_t<decltype((::tpy::__getitem__(xs, 0)))>&>() : ::tpy::__getitem__(ws, 0))))>&>() : ::tpy::__getitem__(zs, 0)))))>;
+    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_lowered::sub((::tpy::truthy(std::declval<std::remove_reference_t<decltype(((::tpy::truthy(std::declval<std::remove_reference_t<decltype((::tpy::__getitem__(xs, 0)))>&>()) ? std::declval<std::remove_reference_t<decltype((::tpy::__getitem__(xs, 0)))>&>() : ::tpy::__getitem__(ws, 0))))>&>()) ? std::declval<std::remove_reference_t<decltype(((::tpy::truthy(std::declval<std::remove_reference_t<decltype((::tpy::__getitem__(xs, 0)))>&>()) ? std::declval<std::remove_reference_t<decltype((::tpy::__getitem__(xs, 0)))>&>() : ::tpy::__getitem__(ws, 0))))>&>() : ::tpy::__getitem__(zs, 0)))))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
 
@@ -175,7 +175,7 @@ struct __gen_gen_tern : public ::tpy::next_iter_mixin<__gen_gen_tern, std::strin
     bool f;
     std::string_view x;
     std::string j;
-    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_lowered::sub(((!std::declval<std::remove_reference_t<decltype((((f) ? (::tpy::__getitem__(xs, 0)) : (s))))>&>().empty()) ? std::declval<std::remove_reference_t<decltype((((f) ? (::tpy::__getitem__(xs, 0)) : (s))))>&>() : ::tpy::__getitem__(xs, 1)))))>;
+    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_lowered::sub((::tpy::truthy(std::declval<std::remove_reference_t<decltype((((f) ? (::tpy::__getitem__(xs, 0)) : (s))))>&>()) ? std::declval<std::remove_reference_t<decltype((((f) ? (::tpy::__getitem__(xs, 0)) : (s))))>&>() : ::tpy::__getitem__(xs, 1)))))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
 

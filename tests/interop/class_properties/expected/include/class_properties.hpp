@@ -19,6 +19,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::class_properties::Color> {
     static constexpr std::string_view type_name = "Color";
     static constexpr bool str_is_value = true;
+    static constexpr bool int_valued = true;
     static std::string_view name(::tpyapp::class_properties::Color e);
     static const std::array<::tpyapp::class_properties::Color, 3> members;
     static ::tpyapp::class_properties::Color from_value(int32_t v);

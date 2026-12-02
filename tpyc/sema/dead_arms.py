@@ -312,6 +312,13 @@ def truthy_operands(expr: TpyExpr,
             + truthy_operands(halves[1], selects, arms=arms))
 
 
+def is_truth_select(e: TpyExpr) -> bool:
+    """Whether `e` is an `and` / `or` / ternary: a truth test of it jumps
+    on its operands rather than testing one value."""
+    return (isinstance(e, TpyBinOp) and e.op in ("&&", "||")
+            or isinstance(e, TpyIfExpr))
+
+
 def _runs_user_code(fi: FunctionInfo | None) -> bool:
     return fi is None or not is_bodyless_binding(fi)
 

@@ -7,7 +7,7 @@ main::read_vs@213:0: uncovered (unsupported parameter type), summary: opaque (un
 main::any_print_section@217:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
 main::operator_section@236:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
 main::builtin_compare_section@261:0: uncovered (member definition: record member holds a borrow), summary: opaque (member definition: record member holds a borrow)
-main::chained_compare_section@279:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+main::chained_compare_section@279:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
 main::gen@314:0: uncovered (unsupported hoisted value)
 main::coro@323:0: uncovered (async body)
 main::bump@331:0: covered (storage: no_proof_required), summary: opaque (summary record: record member holds a borrow)

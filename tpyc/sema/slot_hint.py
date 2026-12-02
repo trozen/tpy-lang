@@ -63,11 +63,14 @@ class NodeBinding:
     the binding: the callee's type parameters the call is still inferring,
     the only slot positions any type fits at (an enclosing function's `T`
     is a type there), and the slot's parameter positions at which the call
-    hands over each element it passes (`element_fed_positions`)."""
+    hands over each element it passes (`element_fed_positions`). `fed`:
+    the parameter positions at which a truth test's callback is handed
+    the value in its storage form (`LambdaParamSite.element_fed`)."""
     node: TpyExpr | None
     fill: bool = False
     open_params: frozenset[str] = frozenset()
     owning: frozenset[int] = frozenset()
+    fed: frozenset[int] = frozenset()
 
 
 _NO_BINDING = NodeBinding(None)

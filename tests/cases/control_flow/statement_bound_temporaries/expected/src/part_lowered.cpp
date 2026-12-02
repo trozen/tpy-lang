@@ -35,7 +35,7 @@ __gen_gen_tern gen_tern(const std::vector<std::string>& xs, std::string_view s, 
 //     print("lowered-plain-tern", v)
 void plain_tern(const std::vector<std::string>& xs, std::string_view s, bool f) {
     auto&& __tmp_1 = ((f) ? (std::string(s)) : (::tpy::__getitem__(xs, 0)));
-    std::string v = ::tpyapp::part_lowered::asv_plain(((!__tmp_1.empty()) ? __tmp_1 : ::tpy::__getitem__(xs, 1)));
+    std::string v = ::tpyapp::part_lowered::asv_plain((::tpy::truthy(__tmp_1) ? __tmp_1 : ::tpy::__getitem__(xs, 1)));
     std::cout << "lowered-plain-tern" << " " << v << "\n" << ::tpy::check_signals;
 }
 
@@ -64,9 +64,9 @@ std::string captured(const std::vector<std::string>& xs, std::string_view s, con
     auto inner = [&guard, &s, &xs, &zs]() -> std::string {
         TPY_SLOT_TYPE(__tmp_1_d, ::tpy::__getitem__(xs, 0));
         ::tpy::elided_slot<__tmp_1_d> __tmp_1;
-        TPY_SLOT_TYPE(__tmp_2_d, ((!(*__tmp_1).empty()) ? (*__tmp_1) : std::string(s)));
+        TPY_SLOT_TYPE(__tmp_2_d, (::tpy::truthy((*__tmp_1)) ? (*__tmp_1) : std::string(s)));
         ::tpy::elided_slot<__tmp_2_d> __tmp_2;
-        return ((guard) ? (TPY_SLOT_FILL(__tmp_1, ::tpy::__getitem__(xs, 0)), TPY_SLOT_FILL(__tmp_2, ((!(*__tmp_1).empty()) ? (*__tmp_1) : std::string(s))), ((!(*__tmp_2).empty()) ? (*__tmp_2) : ::tpy::__getitem__(zs, 0))) : ("none"));
+        return ((guard) ? (TPY_SLOT_FILL(__tmp_1, ::tpy::__getitem__(xs, 0)), TPY_SLOT_FILL(__tmp_2, (::tpy::truthy((*__tmp_1)) ? (*__tmp_1) : std::string(s))), (::tpy::truthy((*__tmp_2)) ? (*__tmp_2) : ::tpy::__getitem__(zs, 0))) : ("none"));
     };
     return inner();
 }
@@ -79,9 +79,9 @@ void narrowed(const std::vector<std::string>& xs, std::optional<std::string_view
     if ((s.has_value())) {
         TPY_SLOT_TYPE(__tmp_1_d, ::tpy::__getitem__(xs, 0));
         ::tpy::elided_slot<__tmp_1_d> __tmp_1;
-        TPY_SLOT_TYPE(__tmp_2_d, ((!(*__tmp_1).empty()) ? (*__tmp_1) : (*s)));
+        TPY_SLOT_TYPE(__tmp_2_d, (::tpy::truthy((*__tmp_1)) ? (*__tmp_1) : (*s)));
         ::tpy::elided_slot<__tmp_2_d> __tmp_2;
-        std::cout << "lowered-narrowed" << " " << ((guard) ? (TPY_SLOT_FILL(__tmp_1, ::tpy::__getitem__(xs, 0)), TPY_SLOT_FILL(__tmp_2, ((!(*__tmp_1).empty()) ? (*__tmp_1) : (*s))), ((!(*__tmp_2).empty()) ? (*__tmp_2) : ::tpy::__getitem__(zs, 0))) : ("none")) << "\n" << ::tpy::check_signals;
+        std::cout << "lowered-narrowed" << " " << ((guard) ? (TPY_SLOT_FILL(__tmp_1, ::tpy::__getitem__(xs, 0)), TPY_SLOT_FILL(__tmp_2, (::tpy::truthy((*__tmp_1)) ? (*__tmp_1) : (*s))), (::tpy::truthy((*__tmp_2)) ? (*__tmp_2) : ::tpy::__getitem__(zs, 0))) : ("none")) << "\n" << ::tpy::check_signals;
     }
 }
 
@@ -175,7 +175,7 @@ std::expected<int32_t, ::tpyapp::part_unwraps::E> inner_or(bool g, int32_t n) {
 //     return (xs[er_i(n)] or "d") if g else "e"  # tpyc: ok
 std::expected<std::string, ::tpyapp::part_unwraps::E> elem(bool g, int32_t n, const std::vector<std::string>& xs) {
     auto&& __tmp_1 = ::tpy::__getitem__(xs, ({ auto __er_7 = ::tpyapp::part_unwraps::er_i(n); if (!__er_7.has_value()) return ::tpy::make_unexpected(std::move(__er_7.error())); ::tpy::unwrap_ref_move(*__er_7); }));
-    return ((g) ? (((!__tmp_1.empty()) ? __tmp_1 : std::string(std::string_view("d")))) : ("e"));
+    return ((g) ? ((::tpy::truthy(__tmp_1) ? __tmp_1 : std::string(std::string_view("d")))) : ("e"));
 }
 
 // @error_return(E)
@@ -196,7 +196,7 @@ std::expected<::tpy::BigInt, ::tpyapp::part_unwraps::E> pick_big(bool g, const :
 std::expected<int32_t, ::tpyapp::part_unwraps::E> opt_bytes(std::optional<::tpy::BytesView> a, std::optional<::tpy::BytesView> b, int32_t n, bool g) {
     if (((a.has_value()) && (b.has_value()))) {
         auto&& __tmp_1 = ((({ auto __er_9 = ::tpyapp::part_lowered::truth(n); if (!__er_9.has_value()) return ::tpy::make_unexpected(std::move(__er_9.error())); ::tpy::unwrap_ref_move(*__er_9); })) ? ((*a)) : ((*b)));
-        return ((g) ? (::tpy::__len__(((!__tmp_1.empty()) ? __tmp_1 : (*b)))) : (0));
+        return ((g) ? (::tpy::__len__((::tpy::truthy(__tmp_1) ? __tmp_1 : (*b)))) : (0));
     }
     return 0;
 }
@@ -249,7 +249,7 @@ std::expected<int32_t, ::tpyapp::part_unwraps::E> comp(bool g, int32_t n) {
 //     # Under a chained comparison's fresh root.
 //     return ((7 if 0 < mkq(er_i(n)).v < 9 else 8) or n) if g else 17  # tpyc: ok
 std::expected<int32_t, ::tpyapp::part_unwraps::E> chain(bool g, int32_t n) {
-    auto&& __tmp_1 = ((({ auto&& __r1 = ::tpyapp::part_lowered::mkq(({ auto __er_13 = ::tpyapp::part_unwraps::er_i(n); if (!__er_13.has_value()) return ::tpy::make_unexpected(std::move(__er_13.error())); ::tpy::unwrap_ref_move(*__er_13); })); auto&& _cmp1 = __r1.v; (0 < _cmp1) && (_cmp1 < 9); })) ? (7) : (8));
+    auto&& __tmp_1 = ((({ auto&& __r_0 = ::tpyapp::part_lowered::mkq(({ auto __er_13 = ::tpyapp::part_unwraps::er_i(n); if (!__er_13.has_value()) return ::tpy::make_unexpected(std::move(__er_13.error())); ::tpy::unwrap_ref_move(*__er_13); })); auto&& __cmp_1 = __r_0.v; (0 < __cmp_1) && (__cmp_1 < 9); })) ? (7) : (8));
     return ((g) ? ((__tmp_1 ? __tmp_1 : n)) : (17));
 }
 

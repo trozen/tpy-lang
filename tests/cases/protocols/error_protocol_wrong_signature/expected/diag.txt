@@ -1,1 +1,2 @@
+main.py:7: warning: 'WrongReturn.__len__' returns 'str', not an integer: CPython raises TypeError when a 'WrongReturn' is truth-tested
 main.py:15: error: Type WrongReturn does not conform to protocol Sized in argument 'items'

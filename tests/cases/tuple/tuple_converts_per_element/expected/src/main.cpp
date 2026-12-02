@@ -880,7 +880,7 @@ void nest_literal() {
         int32_t i = 1 + int32_t(__i_2);
         return ::tpyapp::main::read_nest([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<std::tuple<const A*, int32_t>, const A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<std::tuple<const A*, int32_t>, A>{std::tuple<const A*, int32_t>{&(a), 2}, A(i)}));
     })) << "\n" << ::tpy::check_signals;
-    std::function<int32_t(A&)> fn = [](A& x) -> int32_t { return ::tpyapp::main::read_nest([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<std::tuple<const A*, int32_t>, const A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<std::tuple<const A*, int32_t>, A>{std::tuple<const A*, int32_t>{&(x), 2}, A(6)})); };
+    std::function<int32_t(A&)> fn = [](const A& x) -> int32_t { return ::tpyapp::main::read_nest([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<std::tuple<const A*, int32_t>, const A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<std::tuple<const A*, int32_t>, A>{std::tuple<const A*, int32_t>{&(x), 2}, A(6)})); };
     std::cout << "nest.lambda" << " " << fn(a) << "\n" << ::tpy::check_signals;
 }
 

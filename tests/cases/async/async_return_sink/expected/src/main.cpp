@@ -988,7 +988,7 @@ Flag make_flag() {
         __sub_0.reset();
         __state = S_DONE;
         auto&& __tmp_1 = Flag(0);
-        Flag __tpy_async_ret = (::tpy::__bool__(__tmp_1) ? std::move(__tmp_1) : ::tpyapp::main::make_flag());
+        Flag __tpy_async_ret = (__tmp_1.__bool__() ? std::move(__tmp_1) : ::tpyapp::main::make_flag());
         return ::tpystd::tpy::Poll<Flag>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");

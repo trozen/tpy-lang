@@ -1531,13 +1531,24 @@ def _any_storage_form(
 
 def wrap_into_any(
     e: str, actual: TpyType,
-    ctx: CoercionContext = CoercionContext.INIT,
+    ctx: CoercionContext = CoercionContext.INIT, *,
+    truth: bool = False, index: bool = False,
 ) -> str:
     """Build the C++ expression that wraps `e` (typed `actual`) as a tpy::Any.
     Shared by the INTO_ANY coercion and by container-element codegen sites
     where the element slot type is Any (list[Any], dict[K, Any], ...).
+    `e` is the `{0}` placeholder of a `str.format` template. `truth`: the
+    payload's truth test (the call its class's test makes) goes to the
+    cell's truth slot at the next placeholder; `index`: its class's
+    `__index__` call, to its integer read, at the one after.
     """
-    return f"::tpy::make_any({_any_storage_form(e, actual, ctx)})"
+    stored = _any_storage_form(e, actual, ctx)
+    if not truth and not index:
+        return f"::tpy::make_any({stored})"
+    slots = ["{1}" if truth else "::tpy::truth_default"]
+    if index:
+        slots.append("{2}" if truth else "{1}")
+    return f"::tpy::make_any({stored}, {', '.join(slots)})"
 
 
 def _into_any_codegen(

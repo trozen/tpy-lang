@@ -21,6 +21,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::main::Code> {
     static constexpr std::string_view type_name = "Code";
     static constexpr bool str_is_value = true;
+    static constexpr bool int_valued = true;
     static std::string_view name(::tpyapp::main::Code e);
     static const std::array<::tpyapp::main::Code, 1> members;
     static ::tpyapp::main::Code from_value(int32_t v);
@@ -32,6 +33,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::main::Sign> {
     static constexpr std::string_view type_name = "Sign";
     static constexpr bool str_is_value = true;
+    static constexpr bool int_valued = true;
     static std::string_view name(::tpyapp::main::Sign e);
     static const std::array<::tpyapp::main::Sign, 1> members;
     static ::tpyapp::main::Sign from_value(int32_t v);

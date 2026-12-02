@@ -204,7 +204,7 @@ inline Poll<T> Poll<T>::ready(::tpy::own_param_t<T> value) {
 //     return self._slot.has()
 template<typename T>
 inline bool Poll<T>::is_ready() const {
-    return this->_slot.has();
+    return static_cast<bool>(this->_slot.has());
 }
 
 // @readonly
@@ -212,7 +212,7 @@ inline bool Poll<T>::is_ready() const {
 //     return not self._slot.has()
 template<typename T>
 inline bool Poll<T>::is_pending() const {
-    return (!(this->_slot.has()));
+    return (!(static_cast<bool>(this->_slot.has())));
 }
 
 // def value(self: Own[Self]) -> Own[T]:

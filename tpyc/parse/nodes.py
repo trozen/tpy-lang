@@ -193,10 +193,53 @@ class TpyExpr:
     # Set by sema (`iter_loans.record_iteration_pull`): a step of iterating
     # this source may run TPy code, a call no node kind shows.
     pull_runs_code: bool = field(default=False, kw_only=True)
+    # Set by sema (`sema.truth`) on a node that tests a value's truth: the
+    # TPy expression CPython's truth test of that value evaluates.
+    truth_test: 'TruthTest | None' = field(default=None, kw_only=True,
+                                           compare=False)
+    # Set by sema on a value boxed into an `Any`: the truth test the box
+    # runs on it when tested.
+    boxed_truth: 'TruthTest | None' = field(default=None, kw_only=True,
+                                            compare=False)
 
     def children(self) -> list['TpyExpr']:
         """Return child expression nodes for generic tree walking."""
         return []
+
+
+@dataclass(eq=False)
+class TruthTest:
+    """The truth test CPython runs on one use of a value, as the TPy
+    expression it evaluates (`sema.truth`): `test` over `subject`, a
+    compiler-bound name of the tested value's type at its declared access.
+    `place` is the operand itself where it is a stored place the test may
+    read again, and `test` is spelled over it. Any other value (an element,
+    a boxed payload, a value read once) is the parameter `subject` of
+    `callback`, the lambda whose body is `test`. The leaf dunder calls in
+    `test` are analyzed as the explicit calls they are; a TypeError CPython
+    raises is a `TpyTruthRaise` in the arm that raises it.
+
+    `always_true`: the class has no truth dunder, the value is true (its
+    operand still evaluated). `builtin_base`: the class derives a builtin
+    whose own operation is its truth, run by the runtime (`test` is
+    None)."""
+    subject: 'TpyName'
+    subject_type: 'TpyType'
+    test: 'TpyExpr | None'
+    # The node whose value is tested (None: an element of an iterable).
+    operand: 'TpyExpr | None' = None
+    # The operand's type the test was built for: a step met again at that
+    # type keeps the test.
+    source_type: 'TpyType | None' = None
+    place: 'TpyExpr | None' = None
+    callback: 'TpyLambda | None' = None
+    always_true: bool = False
+    builtin_base: 'TpyType | None' = None
+    # The builtin base's operation runs on the base's storage (a binding's
+    # host type has members of its own), not on the value as it is.
+    base_projected: bool = False
+    # A boxed payload's class's `__index__`, the box's integer read of it.
+    index_callback: 'TpyLambda | None' = None
 
 
 if TYPE_CHECKING:
@@ -345,6 +388,18 @@ def op_spelling(op: str) -> str:
     return _OP_SPELLINGS.get(op, op)
 
 
+class SelectUse(Enum):
+    """How a truth test reaches an `and` / `or` / ternary (sema, where the
+    test is analyzed)."""
+    # The test distributes over the operands (an `if` head, `bool(...)`, a
+    # `not` operand): each reached operand is tested once, and the node
+    # needs no one value type. A ternary keeps its value, tested once.
+    TRUTH = "truth"
+    # A ternary whose arms are tested each on its own (an arm with a truth
+    # test of its own, or arms with no one value type), the ternary a bool.
+    TESTED = "tested"
+
+
 class NoneUseKind(Enum):
     """The operation a runtime None check guards, which picks CPython's
     exception and message for a None value."""
@@ -417,6 +472,15 @@ class TpyBinOp(TpyExpr):
     # unproven value Optional consumed as its inner value.
     none_left: NoneUse | None = None
     none_right: NoneUse | None = None
+
+    # Set by the parser on an `and` / `or` whose left operand is the
+    # previous step of the same source chain (`a or b or c`, not
+    # `(a or b) or c`): CPython tests each operand of one chain once.
+    bool_group_cont: bool = False
+    # Set by sema on an `and` / `or` a truth test reaches (`SelectUse`);
+    # None: a value select.
+    select_use: 'SelectUse | None' = field(default=None, repr=False,
+                                           compare=False)
 
     def children(self) -> list[TpyExpr]:
         return [self.left, self.right]
@@ -677,6 +741,10 @@ class TpyMethodCall(TpyCallLike, NoneChecked):
     args: list[TpyExpr]
     kwargs: dict[str, TpyExpr] = field(default_factory=dict)
     double_star_unpack: 'TpyExpr | None' = None  # **expr unpacking at call site
+    # Set by `sema.truth`: the receiver's value is also what the enclosing
+    # `or` / `and` (the operator spelled) yields, so a consuming call on it
+    # is refused.
+    receiver_yielded: str | None = None
     resolved_import: tuple[str, str] | None = None  # Set by parser: (module, name) for resolved imports
     # May hold TypeRefNode pre-sema-pre-pass.
     type_args: 'tuple[TpyType | TypeRefNode | None, ...]' = ()  # Explicit type args for module.func[T](args) syntax
@@ -1079,6 +1147,20 @@ class TpyGeneratorExpression(TpyExpr):
         return comp_clause_children(self.generators) + [self.element_expr]
 
 
+@dataclass(eq=False)
+class LambdaParamSite:
+    """The binding site of one lambda parameter, which a read of it in the
+    body resolves to. Sema decides, once every write through it is known
+    (`resolve_loop_bindings`), whether the C++ formal binds const: the
+    parameter's declared type keeps deciding everything else.
+
+    `element_fed`: a truth test's callback is handed the tested value in
+    its storage form here (an element of a container of Optionals, a boxed
+    payload)."""
+    const_loop_var: bool = False
+    element_fed: bool = False
+
+
 @dataclass
 class TpyLambda(TpyExpr):
     """Lambda expression: lambda x, y: x + y.
@@ -1098,6 +1180,12 @@ class TpyLambda(TpyExpr):
     # own of (`capture_copies.CaptureCopy` DEFINITE or COST).
     owned_captures: frozenset[str] = frozenset()
     readonly_params: bool = False  # True when params should be const (key functions)
+    # Set by sema: each parameter's binding site (`LambdaParamSite`).
+    param_sites: list[LambdaParamSite] = field(default_factory=list)
+    # Set by sema on the callback of a truth test (`TruthTest.callback`):
+    # its parameter is the tested value as the test holds it, in the form a
+    # function parameter of its type has.
+    truth_callback: bool = False
     # Set by sema: capture-list FrameType for Send/Sync conversion checks
     frame_type: 'TpyType | None' = None
 
@@ -1105,6 +1193,57 @@ class TpyLambda(TpyExpr):
         # Lambda creates its own scope; outer walks should not recurse into
         # the body. Lambda analysis in sema recurses into body explicitly.
         return []
+
+
+@dataclass(eq=False)
+class TpyTruthRaise(TpyExpr):
+    """Built by `sema.truth`: the TypeError a truth test raises where
+    CPython's does -- after `evaluated`, the code CPython runs first (a
+    `__bool__` returning None is called, a property `__bool__` is read;
+    None: nothing), `raise_call` raises it. Typed bool."""
+    evaluated: TpyExpr | None
+    raise_call: TpyExpr
+
+    def children(self) -> list[TpyExpr]:
+        return ([self.evaluated] if self.evaluated is not None
+                else []) + [self.raise_call]
+
+
+@dataclass(eq=False)
+class TpyTruthResult(TpyExpr):
+    """Built by `sema.truth`: the truth of dunder call `call`'s result, as
+    CPython checks it for `dunder` (`__bool__`: a bool; `__len__` /
+    `__index__`: an integer). Sema analyzes `call` and spells the check
+    from the resolved call's result type (`checked`), which lowering
+    renders."""
+    call: TpyExpr
+    dunder: str
+    checked: 'TpyExpr | None' = None
+
+    def children(self) -> list[TpyExpr]:
+        return [self.checked if self.checked is not None else self.call]
+
+
+@dataclass(eq=False)
+class TruthArm:
+    """One alternative of a union's truth test (`TpyUnionTruth`): `test`,
+    over `formal` bound to the alternative `member` of the subject."""
+    formal: 'TpyName'
+    member: 'TpyType'
+    test: TpyExpr
+
+
+@dataclass(eq=False)
+class TpyUnionTruth(TpyExpr):
+    """Built by `sema.truth`: a union value's truth, its active
+    alternative's -- each arm the test of one member, over that member of
+    `subject` (a name). Typed bool."""
+    subject: TpyExpr
+    union: 'TpyType'
+    arms: list[TruthArm]
+
+    def children(self) -> list[TpyExpr]:
+        return [self.subject] + [a.test for a in self.arms]
 
 
 @dataclass
@@ -1255,6 +1394,10 @@ class TpyIfExpr(TpyExpr):
     condition: TpyExpr
     then_expr: TpyExpr
     else_expr: TpyExpr
+    # Set by sema on a ternary a truth test reaches (`SelectUse`); None: a
+    # value.
+    select_use: 'SelectUse | None' = field(default=None, repr=False,
+                                           compare=False)
 
     def children(self) -> list[TpyExpr]:
         return [self.condition, self.then_expr, self.else_expr]

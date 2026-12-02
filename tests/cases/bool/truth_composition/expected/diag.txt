@@ -1,0 +1,11 @@
+part_results.py:60: warning: 'NoneBool.__bool__' returns 'None', not bool: CPython raises TypeError when a 'NoneBool' is truth-tested
+part_results.py:14: warning: may copy T into field if not a value type; use copy() to make this explicit
+part_results.py:76: warning: copies Item into owned storage; use copy() to make this explicit
+part_results.py:78: warning: copies Item into owned storage; use copy() to make this explicit
+part_results.py:80: warning: copies Item into owned storage; use copy() to make this explicit
+part_results.py:82: warning: copies Item into owned storage; use copy() to make this explicit
+part_value_chains.py:57: warning: copies list[int32] into field; use copy() to make this explicit
+part_value_chains.py:26: warning: copies list[int32] into owned storage; use copy() to make this explicit
+part_value_chains.py:32: warning: copies list[int32] into owned storage; use copy() to make this explicit
+part_value_chains.py:39: warning: copies list[int32] into owned storage; use copy() to make this explicit
+part_value_chains.py:45: warning: copies C into owned storage; use copy() to make this explicit

@@ -251,6 +251,13 @@ template<class Target, class Plan, class Src>
              && (Plan::borrows && !std::is_lvalue_reference_v<Src>)
 Target union_convert(Src&& src) = delete;
 
+// A mutable borrow union's read-borrow sibling: the same pointers, const.
+template <typename T> struct read_borrow_union : std::false_type {};
+template <typename... Ts> requires (std::is_pointer_v<Ts> && ...)
+struct read_borrow_union<::tpy::Union<Ts...>> : std::true_type {
+    using type = ::tpy::Union<const std::remove_pointer_t<Ts>*...>;
+};
+
 namespace detail {
 
 // The trait answers generated code relies on, pinned in-header (compiled by

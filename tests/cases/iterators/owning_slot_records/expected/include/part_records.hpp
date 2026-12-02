@@ -514,7 +514,7 @@ inline BagIter& BagIter::__iter__() {
 //         raise StopIteration
 //     return self.items.pop(0)
 inline std::expected<R, ::tpy::StopIteration> BagIter::__next__() {
-    if ((!((::tpy::__len__(this->items) != 0)))) {
+    if ((!(::tpy::truthy(this->items)))) {
         return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
     return ::tpy::list_pop_at(this->items, 0);

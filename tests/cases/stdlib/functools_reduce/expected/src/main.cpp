@@ -61,7 +61,7 @@ void main() {
     std::cout << total_len << "\n" << ::tpy::check_signals;
     std::vector<int32_t> init = {100};
     std::vector<int32_t> nums = {1, 2, 3};
-    std::vector<int32_t> built = ::tpystd::functools::reduce__Fn_U_T_Own_U__Iterable_T__U<int32_t, std::vector<int32_t>>([](std::vector<int32_t>& acc, int32_t x) -> std::vector<int32_t> { return (::tpy::list_concat(acc, std::vector<int32_t>{x})); }, nums, init);
+    std::vector<int32_t> built = ::tpystd::functools::reduce__Fn_U_T_Own_U__Iterable_T__U<int32_t, std::vector<int32_t>>([](const std::vector<int32_t>& acc, int32_t x) -> std::vector<int32_t> { return (::tpy::list_concat(acc, std::vector<int32_t>{x})); }, nums, init);
     std::cout << ::tpy::ListPrinter(built) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::ListPrinter(init) << "\n" << ::tpy::check_signals;
     std::cout << ::tpystd::functools::reduce__Fn_U_T_Own_U__Iterable_T__U<int32_t, int32_t>(add, ::tpy::as_mut_lvalue(std::array<int32_t, 3>{1, 2, 3}), 0) << "\n" << ::tpy::check_signals;

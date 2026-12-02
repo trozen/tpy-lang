@@ -26,6 +26,7 @@ template<>
 struct tpy::EnumUtil<::tpystd::tplib::json::parser::JsonToken> {
     static constexpr std::string_view type_name = "JsonToken";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpystd::tplib::json::parser::JsonToken e);
     static const std::array<::tpystd::tplib::json::parser::JsonToken, 10> members;
     static ::tpystd::tplib::json::parser::JsonToken from_value(int32_t v);

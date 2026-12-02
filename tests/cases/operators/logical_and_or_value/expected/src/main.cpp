@@ -252,9 +252,9 @@ void test_condition_context() {
 void test_record_with_bool() {
     Counter zero = Counter(0);
     Counter five = Counter(5);
-    Counter& x = (::tpy::__bool__(zero) ? zero : five);
+    Counter& x = (zero.__bool__() ? zero : five);
     std::cout << x.count << "\n" << ::tpy::check_signals;
-    Counter& y = (::tpy::__bool__(five) ? zero : five);
+    Counter& y = (five.__bool__() ? zero : five);
     std::cout << y.count << "\n" << ::tpy::check_signals;
     x.count = 99;
     std::cout << five.count << "\n" << ::tpy::check_signals;
@@ -299,11 +299,11 @@ void test_record_without_bool() {
 void test_record_or_constructor() {
     Counter zero = Counter(0);
     std::optional<Counter> __select_slot_1;
-    Counter& x = (::tpy::__bool__(zero) ? zero : __select_slot_1.emplace(Counter(5)));
+    Counter& x = (zero.__bool__() ? zero : __select_slot_1.emplace(Counter(5)));
     std::cout << x.count << "\n" << ::tpy::check_signals;
     Counter five = Counter(5);
     std::optional<Counter> __select_slot_2;
-    Counter& y = (::tpy::__bool__(five) ? __select_slot_2.emplace(Counter(0)) : five);
+    Counter& y = (five.__bool__() ? __select_slot_2.emplace(Counter(0)) : five);
     std::cout << y.count << "\n" << ::tpy::check_signals;
 }
 

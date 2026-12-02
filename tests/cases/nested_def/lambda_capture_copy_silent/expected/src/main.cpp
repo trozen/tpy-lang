@@ -46,7 +46,7 @@ void fn() {
 //     print("typed_arg:", read(xs))
 void typed_arg() {
     std::vector<int32_t> xs = {1};
-    std::function<int32_t(std::vector<int32_t>&)> read = [](std::vector<int32_t>& ys) -> int32_t { return ::tpy::__len__(ys); };
+    std::function<int32_t(std::vector<int32_t>&)> read = [](const std::vector<int32_t>& ys) -> int32_t { return ::tpy::__len__(ys); };
     xs.push_back(2);
     std::cout << "typed_arg:" << " " << read(xs) << "\n" << ::tpy::check_signals;
 }

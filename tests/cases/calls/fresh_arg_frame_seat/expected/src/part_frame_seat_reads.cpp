@@ -149,7 +149,7 @@ __coro_solo solo(int32_t x) {
         if (__r2.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         __await_lift_2 = std::move(__r2).value();
         __sub_2.reset();
-        std::cout << "reads not" << " " << ::tpy::print_bool((!((!__await_lift_2.empty())))) << "\n" << ::tpy::check_signals;
+        std::cout << "reads not" << " " << ::tpy::print_bool((!(::tpy::truthy(__await_lift_2)))) << "\n" << ::tpy::check_signals;
         __sub_3.emplace(__head_arg_3.emplace(Src(i)));
         __state = S_RESUME_3;
         continue;

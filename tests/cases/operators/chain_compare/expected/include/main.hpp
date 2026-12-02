@@ -67,6 +67,10 @@ void consume_middle_comp();
 void consume_middle_try();
 // def walrus_middle() -> None:
 void walrus_middle();
+// def bump_by(x: int32) -> int32:
+int32_t bump_by(int32_t x);
+// def shadow_name(_cmp_0: int32, _cmp1: int32) -> bool:
+bool shadow_name(int32_t _cmp_0, int32_t _cmp1);
 // def test_evaluated_once() -> None:
 void test_evaluated_once();
 
@@ -187,7 +191,7 @@ inline bool P::__lt__(const P& other) const {
 //     return 0 < b.take().v < 10  # tpyc: ok
 inline bool Holder::check() const {
     ::tpystd::tplib::box::Box<N> b = ::tpystd::tplib::box::Box<N>(N(4));
-    return ({ auto&& __r1 = std::move(b).take(); auto&& _cmp1 = __r1.v; (0 < _cmp1) && (_cmp1 < 10); });
+    return ({ auto&& __r_0 = std::move(b).take(); auto&& __cmp_1 = __r_0.v; (0 < __cmp_1) && (__cmp_1 < 10); });
 }
 void __tpy_init();
 } // namespace tpyapp::main

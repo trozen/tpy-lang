@@ -507,12 +507,12 @@ void main() {
         std::cout << "none" << "\n" << ::tpy::check_signals;
     }
     std::string s = "asd";
-    if ((!(s += "!", s).empty())) {
+    if (::tpy::truthy((s += "!", s))) {
         std::cout << s << "\n" << ::tpy::check_signals;
     }
     std::cout << s << "\n" << ::tpy::check_signals;
     ::tpy::Bytes b = ::tpy::bytes_literal_owned("hi", 2);
-    if ((!(b = (::tpy::bytes_concat(b, ::tpy::bytes_literal("!", 1)))).empty())) {
+    if (::tpy::truthy((b = (::tpy::bytes_concat(b, ::tpy::bytes_literal("!", 1)))))) {
         std::cout << ::tpy::__len__(b) << "\n" << ::tpy::check_signals;
     }
     int32_t m = 10;

@@ -15,7 +15,7 @@ main::int_key@268:0: uncovered (uncertified element read), summary: opaque (unce
 main::mono_key@274:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
 main::generic_key@279:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 main::readonly_iteration@285:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::in_by_iteration@293:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+main::in_by_iteration@293:0: uncovered (unsupported metadata: cpp_type), summary: opaque (unsupported metadata: cpp_type)
 main::async_read@298:0: uncovered (async body)
 main::match_arm@304:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::guarded@313:0: uncovered (unsupported statement), summary: opaque (unsupported statement)

@@ -764,8 +764,8 @@ int32_t ptr_range() {
 //         return "or"
 //     return "unreached"
 std::string user_bool(const Truth& t) {
-    (void)((::tpy::__bool__(t) && false));
-    (void)((::tpy::__bool__(t) || true));
+    (void)((t.__bool__() && false));
+    (void)((t.__bool__() || true));
     {
         return "or";
     }
@@ -1178,7 +1178,7 @@ std::string protocol_arg() {
 //         return a_name_that_is_missing
 //     return "F"
 std::string kept_and(const Gate& t, const Gate& u) {
-    (void)(((::tpy::__bool__(t) && ::tpy::__bool__(u)) && false));
+    (void)(((t.__bool__() && u.__bool__()) && false));
     return "F";
 }
 
@@ -1187,7 +1187,7 @@ std::string kept_and(const Gate& t, const Gate& u) {
 //         return a_name_that_is_missing
 //     return "F"
 std::string kept_ternary(const Gate& t, const Gate& u, bool k) {
-    (void)((::tpy::__bool__(((k) ? (t) : (u))) && false));
+    (void)((((k) ? (t.__bool__()) : (u.__bool__())) && false));
     return "F";
 }
 
@@ -1196,7 +1196,7 @@ std::string kept_ternary(const Gate& t, const Gate& u, bool k) {
 //         return "T"
 //     return a_name_that_is_missing
 std::string kept_or(const Gate& t, const Gate& u) {
-    (void)(((::tpy::__bool__(t) || ::tpy::__bool__(u)) || true));
+    (void)(((t.__bool__() || u.__bool__()) || true));
     {
         return "T";
     }
@@ -1207,7 +1207,7 @@ std::string kept_or(const Gate& t, const Gate& u) {
 //         return a_name_that_is_missing
 //     return "W"
 std::string kept_while(const Gate& t, const Gate& u) {
-    while (((::tpy::__bool__(t) || ::tpy::__bool__(u)) && false)) {
+    while (((t.__bool__() || u.__bool__()) && false)) {
     }
     return "W";
 }
@@ -1218,8 +1218,8 @@ std::string kept_while(const Gate& t, const Gate& u) {
 //     assert (t or u) or True  # tpyc: ok
 //     return "N"
 std::string kept_not(const Gate& t, const Gate& u) {
-    (void)(((!((::tpy::__bool__(t) && ::tpy::__bool__(u)))) && false));
-    if (!(((::tpy::__bool__(t) || ::tpy::__bool__(u)) || true))) ::tpy::raise_assertion_error();
+    (void)(((!((t.__bool__() && u.__bool__()))) && false));
+    if (!(((t.__bool__() || u.__bool__()) || true))) ::tpy::raise_assertion_error();
     return "N";
 }
 
@@ -1229,7 +1229,7 @@ std::string kept_not(const Gate& t, const Gate& u) {
 //         return a_name_that_is_missing
 //     return "L"
 std::string kept_len(const Pouch& p) {
-    (void)(((::tpy::__len__(p) != 0) && false));
+    (void)((::tpy::len_truth(p.__len__()) && false));
     return "L";
 }
 
@@ -1364,7 +1364,7 @@ std::vector<int32_t> nums(std::string_view tag) {
 //         return a_name_that_is_missing
 //     return "g"
 std::string builtin_truth() {
-    (void)(((::tpy::__len__(::tpyapp::main::nums("g")) != 0) && false));
+    (void)((::tpy::truthy(::tpyapp::main::nums("g")) && false));
     return "g";
 }
 
@@ -1705,7 +1705,7 @@ int32_t while_impure(int32_t n) {
 //         return "W"
 std::string while_true_return(const Gate& t) {
     while (true) {
-        (void)((::tpy::__bool__(t) || true));
+        (void)((t.__bool__() || true));
         return "W";
     }
 }
@@ -2127,7 +2127,7 @@ std::string capture_rebind(const Animal& a, std::string_view s) {
 //     return "no"
 std::string ternary_arm_value(bool k, std::string_view y) {
     std::string_view x = "yes";
-    if ((!((k) ? (x) : (y)).empty())) {
+    if (::tpy::truthy(((k) ? (x) : (y)))) {
         return "yes";
     }
     return "no";

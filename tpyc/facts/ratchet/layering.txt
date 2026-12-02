@@ -165,7 +165,7 @@ codegen_cpp/emit_prims -> sema/registration [top] receiver_self_type
 codegen_cpp/emit_prims -> value_category [top] const_indirect_local,unpack_source_const_slots
 codegen_cpp/forms -> parse [pkg] <package>
 codegen_cpp/forms -> parse/nodes [top] TpyExpr,TpyFieldAccess,TpyForEach,TpyName,TpySubscript,is_property_getter_read
-codegen_cpp/forms -> value_category [top] call_returns_cpp_ref,getitem_call_of,storage_ref_getter_read
+codegen_cpp/forms -> value_category [top] call_returns_cpp_ref,getitem_call_of,reads_storage_form_optional
 codegen_cpp/frame_fields -> parse [pkg] <package>
 codegen_cpp/frame_fields -> parse/nodes [tc] SourceLocation
 codegen_cpp/frame_names -> parse [pkg] <package>
@@ -207,6 +207,7 @@ codegen_cpp/numeric_literals -> sema/numeric_lattice [top] fixed_int_range_conta
 codegen_cpp/protocols -> emitted_members [top] EmittedMember,MemberKind,MemberSignature,ProtocolParamInfo,protocol_return,record_emitted_members,resolve_protocol_type,return_is_deduced,static_protocol_params
 codegen_cpp/protocols -> parse [top] TpyCall,TpyFunction,TpyMethodCall,TpyProtocol,TpyRecord
 codegen_cpp/protocols -> sema [pkg] <package>
+codegen_cpp/protocols -> sema/arg_binding [top] callable_with_no_argument
 codegen_cpp/protocols -> sema/dyn_erasure [top] DynEntry,DynSlotEntry,dyn_forward_ok,record_inherits_dynamic
 codegen_cpp/protocols -> sema/protocols [top] Vtable,protocol_is_const
 codegen_cpp/records -> emitted_members [top] EmittedMember,MemberKind,MemberSignature

@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //         return 1
 //     return 0
 int32_t field_test(const Holder& h) {
-    if (h.node) {
+    if ((h.node.has_value())) {
         return 1;
     }
     return 0;
@@ -25,7 +25,7 @@ int32_t field_test(const Holder& h) {
 //     return n
 int32_t while_test(Holder& h) {
     int32_t n = 0;
-    while (h.node) {
+    while ((h.node.has_value())) {
         n = ::tpy::add_check<int32_t>(n, 1);
         h.node = std::nullopt;
     }
@@ -38,7 +38,7 @@ int32_t while_test(Holder& h) {
 //         return 1
 //     return 0
 int32_t chain_test(const Outer& o) {
-    if (o.inner.node) {
+    if ((o.inner.node.has_value())) {
         return 1;
     }
     return 0;
@@ -50,7 +50,7 @@ int32_t chain_test(const Outer& o) {
 //         return 1
 //     return 0
 int32_t elem_test(const std::vector<std::optional<Node>>& xs) {
-    if (::tpy::__getitem__(xs, 0)) {
+    if (([](const std::optional<Node>& __truth_5) -> bool { return (__truth_5.has_value()); })(::tpy::__getitem__(xs, 0))) {
         return 1;
     }
     return 0;
@@ -62,7 +62,7 @@ int32_t elem_test(const std::vector<std::optional<Node>>& xs) {
 //         return 1
 //     return 0
 int32_t subscript_recv_test(const std::vector<Scalar>& hs) {
-    if (::tpy::is_truthy(::tpy::__getitem__(hs, 0).opt)) {
+    if (::tpy::truthy(::tpy::__getitem__(hs, 0).opt)) {
         return 1;
     }
     return 0;

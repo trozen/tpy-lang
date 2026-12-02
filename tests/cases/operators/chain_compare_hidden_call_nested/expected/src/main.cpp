@@ -33,16 +33,16 @@ int32_t calls{};
 void main() {
     P p = P();
     calls = 0;
-    bool coerced = ({ auto&& _cmp1 = p.narrow(); (1 < _cmp1) && (_cmp1 < 10); });
+    bool coerced = ({ auto&& __cmp_0 = p.narrow(); (1 < __cmp_0) && (__cmp_0 < 10); });
     std::cout << "coerced:" << " " << ::tpy::print_bool(coerced) << " " << "calls:" << " " << calls << "\n" << ::tpy::check_signals;
     calls = 0;
-    bool nested = ({ auto&& __r1 = p.deep(); auto&& _cmp1 = __r1.v; (::tpy::BigInt(1) < _cmp1) && (_cmp1 < 10); });
+    bool nested = ({ auto&& __r_1 = p.deep(); auto&& __cmp_2 = __r_1.v; (::tpy::BigInt(1) < __cmp_2) && (__cmp_2 < 10); });
     std::cout << "nested receiver:" << " " << ::tpy::print_bool(nested) << " " << "calls:" << " " << calls << "\n" << ::tpy::check_signals;
     calls = 0;
-    bool both = ({ auto&& _cmp0 = p.narrow(); auto&& _cmp1 = ((p.deep().v) + (::tpy::BigInt(1))); (::tpy::BigInt(_cmp0) < _cmp1) && (_cmp1 < 100); });
+    bool both = ({ auto&& __cmp_3 = p.narrow(); auto&& __cmp_4 = ((p.deep().v) + (::tpy::BigInt(1))); (::tpy::BigInt(__cmp_3) < __cmp_4) && (__cmp_4 < 100); });
     std::cout << "two hidden calls:" << " " << ::tpy::print_bool(both) << " " << "calls:" << " " << calls << "\n" << ::tpy::check_signals;
     calls = 0;
-    bool member = ({ auto&& __in_root = p.deep(); auto&& __in_lhs = __in_root.v; (__in_lhs == 5) || (__in_lhs == 9); });
+    bool member = ({ auto&& __root_5 = p.deep(); auto&& __in_lhs_6 = __root_5.v; ((__in_lhs_6 == 5) || (__in_lhs_6 == 9)); });
     std::cout << "nested needle:" << " " << ::tpy::print_bool(member) << " " << "calls:" << " " << calls << "\n" << ::tpy::check_signals;
 }
 

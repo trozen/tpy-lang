@@ -181,6 +181,16 @@ class CachedLookup:
         return self._data[idx]
 ```
 
+`__bool__` and `__len__` are the exception: an overload the truth test can
+call (a call with no argument binds to it) cannot opt out -- *__bool__
+must not modify the object: __bool__ and __len__ are always readonly;
+move the state change into a named method*, on a class, a `@native` stub
+or a protocol requirement. An `@auto_readonly` one is legal: its mutable
+half runs the readonly half's body. A consuming `self: Own[Self]` one is no exception:
+its readonly form is legal, its `@readonly(False)` form refused. An
+overload that needs an argument (a `**kw: Unpack[TD]` with a required key
+included) may still write.
+
 The implicit call a dunder stands for (`c[i]`, `k in c`, `for x in c:`,
 `async for x in c:`, `with c:` in a plain body, `c(x)`, `if c:`, `abs(c)`, a
 member reached through `c`'s `__deref__`, `c` passed where a span is taken

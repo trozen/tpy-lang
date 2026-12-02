@@ -544,7 +544,7 @@ void rebind_pos() {
 void sinks_pos() {
     ::tpy::ordered_map<std::string, int64_t> d = ::tpy::ordered_map<std::string, int64_t>({{"a", 1}});
     ::tpy::ordered_set<int64_t> s = ::tpy::ordered_set<int64_t>({1});
-    if (((::tpy::__len__(d) != 0) && (!(s.contains(2))))) {
+    if ((::tpy::truthy(d) && (!(s.contains(2))))) {
         std::cout << "sinks:" << " " << ::tpy::__len__(d) << " " << ::tpy::DictPrinter(d) << " " << ::tpy::print_bool((s.contains(1))) << "\n" << ::tpy::check_signals;
     }
     ::tpy::__setitem__(d, "b", ::tpyapp::main::wide());

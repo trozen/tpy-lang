@@ -33,13 +33,13 @@ namespace tpyapp::part_pin_needle {
 //     print("pin needle: after", SLOT.n is None)
 void main() {
     ::PinBag pb = ::PinBag();
-    std::cout << "pin needle:" << " " << ::tpy::print_bool(pb.pin_has(std::string_view("x"))) << " " << ::tpy::print_bool(pb.pin_has(std::string_view("x"))) << "\n" << ::tpy::check_signals;
+    std::cout << "pin needle:" << " " << ::tpy::print_bool(static_cast<bool>(pb.pin_has(std::string_view("x")))) << " " << ::tpy::print_bool(static_cast<bool>(pb.pin_has(std::string_view("x")))) << "\n" << ::tpy::check_signals;
     ::FreePinBag fb = ::FreePinBag();
-    std::cout << "pin needle: free" << " " << ::tpy::print_bool(::free_pin_has(fb, std::string_view("x"))) << " " << ::tpy::print_bool(::free_pin_has(fb, std::string_view("x"))) << "\n" << ::tpy::check_signals;
+    std::cout << "pin needle: free" << " " << ::tpy::print_bool(static_cast<bool>(::free_pin_has(fb, std::string_view("x")))) << " " << ::tpy::print_bool(static_cast<bool>(::free_pin_has(fb, std::string_view("x")))) << "\n" << ::tpy::check_signals;
     ::Bag b1 = ::Bag();
     ::BareBag b2 = ::BareBag();
     if ((SLOT->n.has_value())) {
-        if (b1.__contains__(1)) {
+        if (static_cast<bool>(b1.__contains__(1))) {
             int32_t v = (*SLOT->n);
             std::cout << "pin needle: undecorated" << " " << v << "\n" << ::tpy::check_signals;
         }
@@ -51,7 +51,7 @@ void main() {
         }
     }
     if ((SLOT->n.has_value())) {
-        if (b2.__contains__(1)) {
+        if (static_cast<bool>(b2.__contains__(1))) {
             int32_t w = (*SLOT->n);
             std::cout << "pin needle: pure" << " " << (::tpy::add_check<int32_t>(w, 1)) << "\n" << ::tpy::check_signals;
         }

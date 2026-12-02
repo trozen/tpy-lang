@@ -57,7 +57,7 @@ __coro_co_repeat co_repeat(int32_t k) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto&& __tmp_1 = std::vector<int32_t>{k, 2};
-        __sub_0.emplace(__head_arg_0.emplace(((::tpy::__len__(__tmp_1) != 0) ? std::move(__tmp_1) : std::vector<int32_t>{3, 4})));
+        __sub_0.emplace(__head_arg_0.emplace((::tpy::truthy(__tmp_1) ? std::move(__tmp_1) : std::vector<int32_t>{3, 4})));
         __state = S_RESUME_0;
         continue;
     }
@@ -67,7 +67,7 @@ __coro_co_repeat co_repeat(int32_t k) {
         a = std::move(__r0).value();
         __sub_0.reset();
         auto&& __tmp_2 = std::vector<int32_t>{k};
-        __sub_1.emplace(__head_arg_1.emplace(((::tpy::__len__(__tmp_2) != 0) ? std::vector<int32_t>{k, k, k} : std::move(__tmp_2))));
+        __sub_1.emplace(__head_arg_1.emplace((::tpy::truthy(__tmp_2) ? std::vector<int32_t>{k, k, k} : std::move(__tmp_2))));
         __state = S_RESUME_1;
         continue;
     }

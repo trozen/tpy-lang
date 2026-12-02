@@ -28,9 +28,9 @@ int32_t counted(int32_t n) {
 std::string rebound(std::string_view __param_s, std::string_view t, bool guard) {
     std::string s = std::string(__param_s);
     s = (::tpy::str_concat(t, "-rebound-long-heap-string-0123456789"));
-    TPY_SLOT_TYPE(__tmp_1_d, ((!s.empty()) ? s : t));
+    TPY_SLOT_TYPE(__tmp_1_d, (::tpy::truthy(s) ? s : t));
     ::tpy::elided_slot<__tmp_1_d> __tmp_1;
-    return std::string(((guard) ? (TPY_SLOT_FILL(__tmp_1, ((!s.empty()) ? s : t)), ((!(*__tmp_1).empty()) ? (*__tmp_1) : t)) : (std::string_view("z"))));
+    return std::string(((guard) ? (TPY_SLOT_FILL(__tmp_1, (::tpy::truthy(s) ? s : t)), (::tpy::truthy((*__tmp_1)) ? (*__tmp_1) : t)) : (std::string_view("z"))));
 }
 
 // def captured(s: str, t: str, guard: bool) -> str:
@@ -44,9 +44,9 @@ std::string captured(std::string_view __param_s, std::string_view t, bool guard)
     std::string s = std::string(__param_s);
     s = (::tpy::str_concat(t, "-captured-long-heap-string-0123456789"));
     auto read = [&guard, &s, &t]() -> std::string {
-        TPY_SLOT_TYPE(__tmp_1_d, ((!s.empty()) ? s : t));
+        TPY_SLOT_TYPE(__tmp_1_d, (::tpy::truthy(s) ? s : t));
         ::tpy::elided_slot<__tmp_1_d> __tmp_1;
-        return std::string(((guard) ? (TPY_SLOT_FILL(__tmp_1, ((!s.empty()) ? s : t)), ((!(*__tmp_1).empty()) ? (*__tmp_1) : t)) : (std::string_view("skipped"))));
+        return std::string(((guard) ? (TPY_SLOT_FILL(__tmp_1, (::tpy::truthy(s) ? s : t)), (::tpy::truthy((*__tmp_1)) ? (*__tmp_1) : t)) : (std::string_view("skipped"))));
     };
     return read();
 }
@@ -129,12 +129,12 @@ double widen_float(int32_t a, double b, double c, bool flag, bool guard) {
 //     return a_r + "|" + b_r
 std::string literals(std::string_view s, std::string_view u, bool guard) {
     std::optional<std::string_view> __tmp_1;
-    TPY_SLOT_TYPE(__tmp_2_d, ((!(*__tmp_1).empty()) ? (*__tmp_1) : s));
+    TPY_SLOT_TYPE(__tmp_2_d, (::tpy::truthy((*__tmp_1)) ? (*__tmp_1) : s));
     ::tpy::elided_slot<__tmp_2_d> __tmp_2;
-    std::string_view a_r = ((guard) ? (__tmp_1.emplace(""), TPY_SLOT_FILL(__tmp_2, ((!(*__tmp_1).empty()) ? (*__tmp_1) : s)), ((!(*__tmp_2).empty()) ? (*__tmp_2) : u)) : (std::string_view("z")));
-    TPY_SLOT_TYPE(__tmp_3_d, ((!s.empty()) ? s : std::string_view("lit")));
+    std::string_view a_r = ((guard) ? (__tmp_1.emplace(""), TPY_SLOT_FILL(__tmp_2, (::tpy::truthy((*__tmp_1)) ? (*__tmp_1) : s)), (::tpy::truthy((*__tmp_2)) ? (*__tmp_2) : u)) : (std::string_view("z")));
+    TPY_SLOT_TYPE(__tmp_3_d, (::tpy::truthy(s) ? s : std::string_view("lit")));
     ::tpy::elided_slot<__tmp_3_d> __tmp_3;
-    std::string_view b_r = ((guard) ? (TPY_SLOT_FILL(__tmp_3, ((!s.empty()) ? s : std::string_view("lit"))), ((!(*__tmp_3).empty()) ? (*__tmp_3) : u)) : (std::string_view("z")));
+    std::string_view b_r = ((guard) ? (TPY_SLOT_FILL(__tmp_3, (::tpy::truthy(s) ? s : std::string_view("lit"))), (::tpy::truthy((*__tmp_3)) ? (*__tmp_3) : u)) : (std::string_view("z")));
     return (::tpy::str_concat((::tpy::str_concat(a_r, "|")), b_r));
 }
 
@@ -188,9 +188,9 @@ void guards(bool g, const ::tpy::ordered_map<std::string, int32_t>& d) {
 void constants(std::string_view t, const ::tpy::BigInt& n, bool guard) {
     TPY_SLOT_TYPE(__tmp_1_d, ({ static_cast<void>(::tpyapp::part_held::mkk()); K::NAME; }));
     ::tpy::elided_slot<__tmp_1_d> __tmp_1;
-    TPY_SLOT_TYPE(__tmp_2_d, ((!(*__tmp_1).empty()) ? (*__tmp_1) : t));
+    TPY_SLOT_TYPE(__tmp_2_d, (::tpy::truthy((*__tmp_1)) ? (*__tmp_1) : t));
     ::tpy::elided_slot<__tmp_2_d> __tmp_2;
-    std::string r = std::string(((guard) ? (TPY_SLOT_FILL(__tmp_1, ({ static_cast<void>(::tpyapp::part_held::mkk()); K::NAME; })), TPY_SLOT_FILL(__tmp_2, ((!(*__tmp_1).empty()) ? (*__tmp_1) : t)), ((!(*__tmp_2).empty()) ? (*__tmp_2) : t)) : (t)));
+    std::string r = std::string(((guard) ? (TPY_SLOT_FILL(__tmp_1, ({ static_cast<void>(::tpyapp::part_held::mkk()); K::NAME; })), TPY_SLOT_FILL(__tmp_2, (::tpy::truthy((*__tmp_1)) ? (*__tmp_1) : t)), (::tpy::truthy((*__tmp_2)) ? (*__tmp_2) : t)) : (t)));
     TPY_SLOT_TYPE(__tmp_3_d, ({ static_cast<void>(::tpyapp::part_held::mkk()); K::LIM; }));
     ::tpy::elided_slot<__tmp_3_d> __tmp_3;
     TPY_SLOT_TYPE(__tmp_4_d, ((*__tmp_3) ? (*__tmp_3) : n));
@@ -211,9 +211,9 @@ void bump(std::vector<int32_t>& items) {
 //     bump(((a or b) or c) if guard else c)  # tpyc: ok
 //     print("held-mutate", a, b, c)
 void mutate(std::vector<int32_t>& a, std::vector<int32_t>& b, std::vector<int32_t>& c, bool guard) {
-    TPY_SLOT_TYPE(__tmp_1_d, ((::tpy::__len__(a) != 0) ? a : b));
+    TPY_SLOT_TYPE(__tmp_1_d, (::tpy::truthy(a) ? a : b));
     ::tpy::elided_slot<__tmp_1_d> __tmp_1;
-    ::tpyapp::part_held::bump(((guard) ? (TPY_SLOT_FILL(__tmp_1, ((::tpy::__len__(a) != 0) ? a : b)), ((::tpy::__len__((*__tmp_1)) != 0) ? (*__tmp_1) : c)) : (c)));
+    ::tpyapp::part_held::bump(((guard) ? (TPY_SLOT_FILL(__tmp_1, (::tpy::truthy(a) ? a : b)), (::tpy::truthy((*__tmp_1)) ? (*__tmp_1) : c)) : (c)));
     std::cout << "held-mutate" << " " << ::tpy::ListPrinter(a) << " " << ::tpy::ListPrinter(b) << " " << ::tpy::ListPrinter(c) << "\n" << ::tpy::check_signals;
 }
 
@@ -236,7 +236,7 @@ void xvalues(const ::tpy::BigInt& x, std::string_view t, bool g) {
     ::tpy::BigInt r = ((g) ? (TPY_SLOT_FILL(__tmp_1, std::move(n)), ((*__tmp_1) ? (*__tmp_1) : ::tpy::BigInt(2))) : (::tpy::BigInt(2)));
     TPY_SLOT_TYPE(__tmp_2_d, std::move(s));
     ::tpy::elided_slot<__tmp_2_d> __tmp_2;
-    std::string q = ((g) ? (TPY_SLOT_FILL(__tmp_2, std::move(s)), ((!(*__tmp_2).empty()) ? (*__tmp_2) : std::string(std::string_view("d")))) : ("e"));
+    std::string q = ((g) ? (TPY_SLOT_FILL(__tmp_2, std::move(s)), (::tpy::truthy((*__tmp_2)) ? (*__tmp_2) : std::string(std::string_view("d")))) : ("e"));
     std::cout << "held-xvalue" << " " << ::tpy::print_bool((r > 0)) << " " << ::tpy::print_bool((::tpy::__len__(q) > 0)) << " " << n << " " << s << "\n" << ::tpy::check_signals;
 }
 

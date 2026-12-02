@@ -13,7 +13,7 @@ inline std::expected<bool, ::tpy::StopIteration> __gen_g_body::__next__() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ({ int32_t __in_lhs_0 = ::tpyapp::main::needle(); auto&& __itr = ::tpy::__iter__(nn); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; });
+        return ({ int32_t __in_lhs_0 = ::tpyapp::main::needle(); ({ auto&& __itr = ::tpy::__iter__(nn); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; }); });
     }
     case S_RESUME_0: {  // after: yield needle() in nn  # tpyc: ok
         __state = S_DONE;

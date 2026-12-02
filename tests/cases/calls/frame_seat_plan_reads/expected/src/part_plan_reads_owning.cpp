@@ -531,7 +531,7 @@ __coro_awaited_select_local awaited_select_local(int32_t n) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto&& __tmp_1 = std::format("cdefghijklmnop_{}", n);
-        __sub_0.emplace(__head_arg_0.emplace(((!__tmp_1.empty()) ? __tmp_1 : std::string(std::string_view("w")))));
+        __sub_0.emplace(__head_arg_0.emplace((::tpy::truthy(__tmp_1) ? __tmp_1 : std::string(std::string_view("w")))));
         __state = S_RESUME_0;
         continue;
     }
@@ -567,7 +567,7 @@ __coro_awaited_select_ret awaited_select_ret(int32_t n) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __sub_0.emplace(__head_arg_0.emplace(((!s.empty()) ? std::string(s) : std::format("defghijklmnop_{}", n))));
+        __sub_0.emplace(__head_arg_0.emplace((::tpy::truthy(s) ? std::string(s) : std::format("defghijklmnop_{}", n))));
         __state = S_RESUME_0;
         continue;
     }
@@ -576,7 +576,7 @@ __coro_awaited_select_ret awaited_select_ret(int32_t n) {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::string>::pending();
         a = std::move(__r0).value();
         __sub_0.reset();
-        __sub_1.emplace(__head_arg_1.emplace(((!s.empty()) ? std::format("efghijklmnop_{}", n) : std::string(s))));
+        __sub_1.emplace(__head_arg_1.emplace((::tpy::truthy(s) ? std::format("efghijklmnop_{}", n) : std::string(s))));
         __state = S_RESUME_1;
         continue;
     }
@@ -585,7 +585,7 @@ __coro_awaited_select_ret awaited_select_ret(int32_t n) {
         if (__r1.is_pending()) return ::tpystd::tpy::Poll<std::string>::pending();
         b = std::move(__r1).value();
         __sub_1.reset();
-        __sub_2.emplace(((!s.empty()) ? s : std::string_view("fallback")));
+        __sub_2.emplace((::tpy::truthy(s) ? s : std::string_view("fallback")));
         __state = S_RESUME_2;
         continue;
     }

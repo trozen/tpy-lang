@@ -16,7 +16,7 @@ void main() {
     Point p = Point(::tpy::BigInt(1), ::tpy::BigInt(2));
     ::tpy::Any a = ::tpy::make_any(p);
     std::cout << a << "\n" << ::tpy::check_signals;
-    if (::tpy::to_bool(a)) {
+    if (::tpy::truthy(a)) {
         std::cout << "truthy" << "\n" << ::tpy::check_signals;
     }
     if ((a.value.type() == typeid(Point))) {

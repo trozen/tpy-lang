@@ -26,7 +26,7 @@ void main() {
     ::ScaleNative n = ::ScaleNative();
     int32_t x = 3;
     std::cout << (n.mul_i(static_cast<int64_t>(x))) << " " << n.mul_i(static_cast<int64_t>(x)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(({ auto&& _cmp1 = ::tpyapp::main::tick(); (::scale_less(n, ::tpy::BigInt(_cmp1))) && (_cmp1 < 5); })) << " " << calls << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(({ auto&& __cmp_0 = ::tpyapp::main::tick(); (::scale_less(n, ::tpy::BigInt(__cmp_0))) && (__cmp_0 < 5); })) << " " << calls << "\n" << ::tpy::check_signals;
 }
 
 // from tpy.extern import native, cpp_template

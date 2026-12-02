@@ -449,6 +449,7 @@ class SemanticAnalyzer:
         self.compat.init = self.stmts.init
         self.expr.init = self.stmts.init
         self.expr.set_scopes(self.stmts.scopes)
+        self.compat.truth = self.expr.truth
 
         # Per-function/method pre-scan results (shared with codegen)
         self.function_scan_results: IdentityMap = IdentityMap()

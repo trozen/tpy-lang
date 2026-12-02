@@ -1,0 +1,1 @@
+Binds hand-written C++ classes (native_types.hpp) through @native; their stub methods have no body for CPython to run.

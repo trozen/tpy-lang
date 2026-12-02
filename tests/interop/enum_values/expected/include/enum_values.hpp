@@ -29,6 +29,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::enum_values::Color> {
     static constexpr std::string_view type_name = "Color";
     static constexpr bool str_is_value = true;
+    static constexpr bool int_valued = true;
     static std::string_view name(::tpyapp::enum_values::Color e);
     static const std::array<::tpyapp::enum_values::Color, 3> members;
     static ::tpyapp::enum_values::Color from_value(int32_t v);
@@ -40,6 +41,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::enum_values::Shape> {
     static constexpr std::string_view type_name = "Shape";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::enum_values::Shape e);
     static const std::array<::tpyapp::enum_values::Shape, 2> members;
     static ::tpyapp::enum_values::Shape from_value(int32_t v);
@@ -51,6 +53,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::enum_values::Big> {
     static constexpr std::string_view type_name = "Big";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = true;
     static std::string_view name(::tpyapp::enum_values::Big e);
     static const std::array<::tpyapp::enum_values::Big, 2> members;
     static ::tpyapp::enum_values::Big from_value(uint64_t v);

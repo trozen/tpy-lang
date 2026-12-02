@@ -128,8 +128,10 @@ def check_records(lc: _LowerCtx, table: BindingTable) -> None:
     declaration's and walrus's form fact against its ladder record, each
     pointer record's `fresh_only` against its ownership."""
     for rec in table.records():
+        # A lambda's parameter is a parameter: it owns nothing it is handed.
         if rec.reads_as_pointer and rec.site_kind not in (
-                "param", "receiver", "global", "module_global", "const"):
+                "param", "lambda", "receiver", "global", "module_global",
+                "const"):
             _check_fresh_only(lc, rec)
         if rec.site_kind in FORM_SITES and not rec.refinements:
             _check_form(lc, rec)

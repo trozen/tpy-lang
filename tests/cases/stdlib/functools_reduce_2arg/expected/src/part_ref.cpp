@@ -57,7 +57,7 @@ void own2() {
 //     print("ref-lambda", s.n, ps[0].n)
 void fresh_lambda() {
     std::vector<P> ps = {P(1), P(5), P(3)};
-    P s = ::tpystd::functools::reduce__Fn_T_T_Own_T__list_T<P>([](P& a, P& b) -> P { return P((::tpy::add_check<int32_t>(a.n, b.n))); }, ps);
+    P s = ::tpystd::functools::reduce__Fn_T_T_Own_T__list_T<P>([](const P& a, const P& b) -> P { return P((::tpy::add_check<int32_t>(a.n, b.n))); }, ps);
     s.n = ::tpy::add_check<int32_t>(s.n, 1);
     std::cout << "ref-lambda" << " " << s.n << " " << ::tpy::__getitem__(ps, 0).n << "\n" << ::tpy::check_signals;
 }

@@ -20,6 +20,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::main::Direction> {
     static constexpr std::string_view type_name = "Direction";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::main::Direction e);
     static const std::array<::tpyapp::main::Direction, 4> members;
     static ::tpyapp::main::Direction from_value(int32_t v);

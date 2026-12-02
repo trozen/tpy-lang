@@ -30,7 +30,7 @@ void run(const Vec& v, const Adder& a, const Guard& g, const Sized3& s, const To
     }
     __with_exit_1:
     __ctx_1.__exit__({}, nullptr, {});
-    if ((::tpy::__len__(s) != 0)) {
+    if (::tpy::len_truth(s.__len__())) {
         std::cout << "dunders truth" << " " << ::tpy::__len__(s) << "\n" << ::tpy::check_signals;
     }
     std::cout << "dunders static" << " " << tool.twice(4) << " " << tool.eight() << "\n" << ::tpy::check_signals;

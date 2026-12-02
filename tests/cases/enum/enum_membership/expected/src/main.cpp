@@ -175,15 +175,15 @@ void main() {
     std::cout << "dict_keys" << " " << ::tpy::print_bool((::tpy::dict_keys(d).contains(Color::Red))) << "\n" << ::tpy::check_signals;
     Color c = Color::Blue;
     std::cout << "tuple_name" << " " << ::tpy::print_bool(((c == Color::Red) || (c == Color::Green))) << "\n" << ::tpy::check_signals;
-    std::cout << "tuple_member" << " " << ::tpy::print_bool(({ auto&& __in_lhs = Color::Green; (__in_lhs == Color::Red) || (__in_lhs == Color::Green); })) << "\n" << ::tpy::check_signals;
+    std::cout << "tuple_member" << " " << ::tpy::print_bool(({ auto&& __in_lhs_0 = Color::Green; ((__in_lhs_0 == Color::Red) || (__in_lhs_0 == Color::Green)); })) << "\n" << ::tpy::check_signals;
     Bag b = Bag();
     std::cout << "user_contains" << " " << ::tpy::print_bool(b.__contains__(Color::Green)) << " " << ::tpy::print_bool(b.__contains__(Color::Red)) << "\n" << ::tpy::check_signals;
     ColorIter it = ColorIter();
-    std::cout << "user_iter" << " " << ::tpy::print_bool(({ Color __in_lhs_0 = Color::Green; auto&& __itr = ::tpy::__iter__(it); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; })) << "\n" << ::tpy::check_signals;
+    std::cout << "user_iter" << " " << ::tpy::print_bool(({ Color __in_lhs_1 = Color::Green; ({ auto&& __itr = ::tpy::__iter__(it); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_1) { __found = true; break; } } __found; }); })) << "\n" << ::tpy::check_signals;
     std::cout << "not_in" << " " << ::tpy::print_bool(!::tpy::seq_contains(xs, Color::Green)) << " " << ::tpy::print_bool(!::tpy::seq_contains(xs, Color::Red)) << "\n" << ::tpy::check_signals;
     std::cout << "intenum" << " " << ::tpy::print_bool(::tpy::seq_contains(std::array<Prio, 2>{Prio::Low, Prio::High}, Prio::Low)) << "\n" << ::tpy::check_signals;
     std::cout << "call_list" << " " << ::tpy::print_bool(::tpy::seq_contains(xs, ::tpyapp::main::get_color())) << "\n" << ::tpy::check_signals;
-    std::cout << "call_tuple" << " " << ::tpy::print_bool(({ auto&& __in_lhs = ::tpyapp::main::get_color(); (__in_lhs == Color::Red) || (__in_lhs == Color::Green); })) << "\n" << ::tpy::check_signals;
+    std::cout << "call_tuple" << " " << ::tpy::print_bool(({ auto&& __in_lhs_2 = ::tpyapp::main::get_color(); ((__in_lhs_2 == Color::Red) || (__in_lhs_2 == Color::Green)); })) << "\n" << ::tpy::check_signals;
     std::cout << "field_needle" << " " << ::tpy::print_bool(::tpy::seq_contains(p.colors, p.main)) << "\n" << ::tpy::check_signals;
     std::array<::tpyapp::shades::Shade, 1> shs = {::tpyapp::shades::Shade::Dark};
     std::cout << "imported" << " " << ::tpy::print_bool(::tpy::seq_contains(shs, ::tpyapp::shades::Shade::Dark)) << " " << ::tpy::print_bool(::tpy::seq_contains(shs, ::tpyapp::shades::Shade::Light)) << "\n" << ::tpy::check_signals;
@@ -191,12 +191,12 @@ void main() {
     std::cout << "nested" << " " << ::tpy::print_bool(::tpy::seq_contains(ks, Outer::Kind::B)) << " " << ::tpy::print_bool(::tpy::seq_contains(ks, Outer::Kind::A)) << "\n" << ::tpy::check_signals;
     std::cout << "comprehension" << " " << ::tpy::ListPrinter(({
         std::vector<bool> __result;
-        auto __obj_1 = {Color::Red, Color::Green};
-        __result.reserve(static_cast<std::size_t>(__obj_1.size()));
-        auto __beg_1 = __obj_1.begin();
-        auto __end_1 = __obj_1.end();
-        for (; __beg_1 != __end_1; ++__beg_1) {
-            Color k = *__beg_1;
+        auto __obj_3 = {Color::Red, Color::Green};
+        __result.reserve(static_cast<std::size_t>(__obj_3.size()));
+        auto __beg_3 = __obj_3.begin();
+        auto __end_3 = __obj_3.end();
+        for (; __beg_3 != __end_3; ++__beg_3) {
+            Color k = *__beg_3;
             __result.push_back(::tpy::seq_contains(xs, k));
         }
         std::move(__result);

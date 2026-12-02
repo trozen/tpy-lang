@@ -954,7 +954,7 @@ template<typename T>
 inline TaskState<T>::~TaskState() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
-    if (this->result.has()) {
+    if (static_cast<bool>(this->result.has())) {
         this->result.reset();
     }
 }
@@ -998,7 +998,7 @@ inline ::tpystd::tpy::Poll<T> TaskState<T>::__poll__(::tpystd::coro::Waker w) {
         if ((exc != nullptr)) {
             (*exc).__deref__().__raise__();
         }
-        if ((!(this->result.has()))) {
+        if ((!(static_cast<bool>(this->result.has())))) {
             throw ::tpy::RuntimeError("Task: __poll__ after Ready was already consumed");
         }
         return ::tpystd::coro::poll_ready<::tpy::unowned_t<T>>(this->result.take());

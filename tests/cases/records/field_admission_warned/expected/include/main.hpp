@@ -573,7 +573,7 @@ inline Q::Q(int32_t w) : w(w) {}
 //     self.items = None
 //     self.byval = None
 inline Holder::Holder(const std::vector<int32_t>& xs)
-    : xs(((::tpy::__len__(xs) != 0) ? xs : std::vector<int32_t>{0})),
+    : xs((::tpy::truthy(xs) ? xs : std::vector<int32_t>{0})),
       ys(std::vector<int32_t>{}),
       p(P(0)),
       items(std::nullopt),

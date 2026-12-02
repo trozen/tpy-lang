@@ -48,7 +48,7 @@ void constructions() {
 void spellings() {
     ::UnnamedEq a = ::UnnamedEq(1);
     ::UnnamedEq b = ::UnnamedEq(1);
-    std::cout << "members: unnamed eq" << " " << ::tpy::print_bool((::__eq__(a, b))) << " " << ::tpy::print_bool(::__eq__(a, b)) << "\n" << ::tpy::check_signals;
+    std::cout << "members: unnamed eq" << " " << ::tpy::print_bool((::__eq__(a, b))) << " " << ::tpy::print_bool(static_cast<bool>(::__eq__(a, b))) << "\n" << ::tpy::check_signals;
     ::IntBag bag = ::IntBag();
     std::cout << "members: unnamed iter" << " " << ::sum_it(::bag_iter(bag)) << "\n" << ::tpy::check_signals;
 }

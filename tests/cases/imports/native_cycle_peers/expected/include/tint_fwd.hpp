@@ -13,6 +13,7 @@ template<>
 struct tpy::EnumUtil<::tints::Col> {
     static constexpr std::string_view type_name = "Col";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tints::Col e);
     static const std::array<::tints::Col, 2> members;
     static ::tints::Col from_value(int32_t v);

@@ -26,9 +26,9 @@ void main() {
     (void)(Holder());
     std::cout << "storage" << " " << 4 << "\n" << ::tpy::check_signals;
     ::Bag<Node> bag = ::Bag<Node>();
-    std::cout << "user storage" << " " << ::tpy::print_bool(bag.empty()) << "\n" << ::tpy::check_signals;
+    std::cout << "user storage" << " " << ::tpy::print_bool(static_cast<bool>(bag.empty())) << "\n" << ::tpy::check_signals;
     ::Window<const Node> w = ::Window<const Node>();
-    std::cout << "user view" << " " << ::tpy::print_bool(w.empty()) << "\n" << ::tpy::check_signals;
+    std::cout << "user view" << " " << ::tpy::print_bool(static_cast<bool>(w.empty())) << "\n" << ::tpy::check_signals;
     ::Buffer b = ::Buffer();
     std::cout << "function" << " " << ::tpyapp::main::cursor_of(b).get() << "\n" << ::tpy::check_signals;
     Doc d = Doc();

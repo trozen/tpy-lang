@@ -138,7 +138,7 @@ inline Reader::Reader(const Node* slot) : slot(::tpy::ptr_to_optional(slot)) {}
 //         return 1
 //     return 0
 inline int32_t Reader::has() const {
-    if (this->slot) {
+    if ((this->slot.has_value())) {
         return 1;
     }
     return 0;

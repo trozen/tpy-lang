@@ -249,6 +249,7 @@ TypeAliasInfo.is_recursive
 TypeAliasInfo.loc
 TypeAliasInfo.type_param_kinds
 TypeAliasInfo.type_params
+TypeDef.binding_result_cast
 TypeDef.boundary_marshal
 TypeDef.category
 TypeDef.compares_fixed_ints

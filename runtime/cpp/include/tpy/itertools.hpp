@@ -9,6 +9,7 @@
 
 #include "next_iter.hpp"
 #include "dunder.hpp"
+#include "truthy.hpp"
 #include "type_traits.hpp"
 
 #include <concepts>
@@ -1268,18 +1269,18 @@ auto builtin_filter(Fn&& fn, Iterable&& iterable) {
     }
 }
 
-// -- filter(None, ...) -- truthy filtering via to_bool
+// -- filter(None, ...) -- each element's `::tpy::truthy`, with its own access
 
 template<typename Iterable>
 auto builtin_filter_truthy(Iterable& iterable) {
-    auto pred = [](const auto& x) -> bool { return to_bool(x); };
+    auto pred = [](auto&& x) -> bool { return ::tpy::truthy(x); };
     return builtin_filter(pred, iterable);
 }
 
 template<typename Iterable>
     requires (!std::is_lvalue_reference_v<Iterable&&>)
 auto builtin_filter_truthy(Iterable&& iterable) {
-    auto pred = [](const auto& x) -> bool { return to_bool(x); };
+    auto pred = [](auto&& x) -> bool { return ::tpy::truthy(x); };
     return builtin_filter(pred, std::move(iterable));
 }
 

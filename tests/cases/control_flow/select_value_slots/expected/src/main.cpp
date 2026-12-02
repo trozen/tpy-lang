@@ -172,13 +172,13 @@ void own_return(bool c, std::vector<std::string>& log) {
 //     print("or_local", z.n, y.n, len(s), len(log))
 void or_local(std::vector<std::string>& log) {
     auto&& __tmp_1 = C(0);
-    C z = (::tpy::__bool__(__tmp_1) ? std::move(__tmp_1) : ::tpyapp::main::make(log));
+    C z = (__tmp_1.__bool__() ? std::move(__tmp_1) : ::tpyapp::main::make(log));
     z.n = ::tpy::add_check<int32_t>(z.n, 1);
     auto&& __tmp_2 = C(7);
-    C y = (::tpy::__bool__(__tmp_2) ? std::move(__tmp_2) : ::tpyapp::main::make(log));
+    C y = (__tmp_2.__bool__() ? std::move(__tmp_2) : ::tpyapp::main::make(log));
     y.n = ::tpy::add_check<int32_t>(y.n, 1);
     auto&& __tmp_3 = ::tpy::ordered_set<int32_t>({1, 2});
-    ::tpy::ordered_set<int32_t> s = ((::tpy::__len__(__tmp_3) != 0) ? std::move(__tmp_3) : ::tpy::ordered_set<int32_t>({3, 4}));
+    ::tpy::ordered_set<int32_t> s = (::tpy::truthy(__tmp_3) ? std::move(__tmp_3) : ::tpy::ordered_set<int32_t>({3, 4}));
     s.insert(5);
     std::cout << "or_local" << " " << z.n << " " << y.n << " " << ::tpy::__len__(s) << " " << ::tpy::__len__(log) << "\n" << ::tpy::check_signals;
 }
@@ -187,7 +187,7 @@ void or_local(std::vector<std::string>& log) {
 //     # A name LHS is copied into the owned result, and warned.
 //     return a or C(2)  # tpyc: warning(/copies C into owned storage/)
 C give_or_name(const C& a) {
-    return C((::tpy::__bool__(a) ? a : C(2)));
+    return C((a.__bool__() ? a : C(2)));
 }
 
 // def give_or_fresh(log: list[str]) -> Own[C]:
@@ -195,7 +195,7 @@ C give_or_name(const C& a) {
 //     return C(0) or make(log)  # tpyc: ok
 C give_or_fresh(std::vector<std::string>& log) {
     auto&& __tmp_1 = C(0);
-    return (::tpy::__bool__(__tmp_1) ? std::move(__tmp_1) : ::tpyapp::main::make(log));
+    return (__tmp_1.__bool__() ? std::move(__tmp_1) : ::tpyapp::main::make(log));
 }
 
 // def give_or_list() -> Own[list[int32]]:
@@ -203,7 +203,7 @@ C give_or_fresh(std::vector<std::string>& log) {
 //     return [] or [2]  # tpyc: ok
 std::vector<int32_t> give_or_list() {
     auto&& __tmp_1 = std::vector<int32_t>{};
-    return ((::tpy::__len__(__tmp_1) != 0) ? std::move(__tmp_1) : std::vector<int32_t>{2});
+    return (::tpy::truthy(__tmp_1) ? std::move(__tmp_1) : std::vector<int32_t>{2});
 }
 
 // def or_return(log: list[str]) -> None:
@@ -239,8 +239,8 @@ void member_init(bool c, std::vector<std::string>& log) {
 //     # A nested name select LHS is copied into the owned result, and warned.
 //     return (a or b) or C(3)  # tpyc: warning(/copies C into owned storage/)
 C give_chain(const C& a, const C& b) {
-    auto&& __tmp_1 = (::tpy::__bool__(a) ? a : b);
-    return C((::tpy::__bool__(__tmp_1) ? __tmp_1 : C(3)));
+    auto&& __tmp_1 = (a.__bool__() ? a : b);
+    return C((__tmp_1.__bool__() ? __tmp_1 : C(3)));
 }
 
 // def or_chain() -> None:
@@ -267,7 +267,7 @@ void own_arg(bool c, bool d, std::vector<std::string>& log) {
     C a = C(1);
     std::cout << "own_arg" << " " << ::tpy::print_bool(c) << " " << ::tpyapp::main::take(((c) ? (C(a)) : (::tpyapp::main::make(log)))).n << " " << a.n << "\n" << ::tpy::check_signals;
     std::cout << "own_arg_nested" << " " << ::tpy::print_bool(c) << " " << ::tpy::print_bool(d) << " " << ::tpyapp::main::take(((c) ? (C(1)) : (((d) ? (C(2)) : (::tpyapp::main::make(log)))))).n << "\n" << ::tpy::check_signals;
-    C __tmp_1 = (::tpy::__bool__(a) ? a : C(5));
+    C __tmp_1 = (a.__bool__() ? a : C(5));
     std::cout << "own_arg_or" << " " << ::tpy::print_bool(c) << " " << ::tpyapp::main::take(std::move(__tmp_1)).n << "\n" << ::tpy::check_signals;
 }
 

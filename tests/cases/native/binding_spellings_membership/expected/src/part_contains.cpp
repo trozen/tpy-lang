@@ -22,18 +22,18 @@ void own_spellings() {
     ::OwnFreeBag fb = ::OwnFreeBag();
     ::Node n1 = ::Node(3);
     ::Node __tmp_1 = n1;
-    std::cout << "contains: own free" << " " << ::tpy::print_bool(::own_bag_has(fb, std::move(__tmp_1))) << " " << n1.v << "\n" << ::tpy::check_signals;
+    std::cout << "contains: own free" << " " << ::tpy::print_bool(static_cast<bool>(::own_bag_has(fb, std::move(__tmp_1)))) << " " << n1.v << "\n" << ::tpy::check_signals;
     ::Node n2 = ::Node(3);
     ::Node __tmp_2 = n2;
-    std::cout << "contains: own free call" << " " << ::tpy::print_bool(::own_bag_has(fb, std::move(__tmp_2))) << " " << n2.v << "\n" << ::tpy::check_signals;
+    std::cout << "contains: own free call" << " " << ::tpy::print_bool(static_cast<bool>(::own_bag_has(fb, std::move(__tmp_2)))) << " " << n2.v << "\n" << ::tpy::check_signals;
     ::OwnGenBag<::Node> gb = ::OwnGenBag<::Node>();
     ::Node n3 = ::Node(3);
     ::Node __tmp_3 = n3;
-    std::cout << "contains: own generic" << " " << ::tpy::print_bool(gb.has(std::move(__tmp_3))) << " " << n3.v << "\n" << ::tpy::check_signals;
+    std::cout << "contains: own generic" << " " << ::tpy::print_bool(static_cast<bool>(gb.has(std::move(__tmp_3)))) << " " << n3.v << "\n" << ::tpy::check_signals;
     ::OwnTmplBag tb = ::OwnTmplBag();
     ::Node n4 = ::Node(3);
     ::Node __tmp_4 = n4;
-    std::cout << "contains: own template" << " " << ::tpy::print_bool(own_tmpl_has(tb, std::move(__tmp_4))) << " " << n4.v << "\n" << ::tpy::check_signals;
+    std::cout << "contains: own template" << " " << ::tpy::print_bool(static_cast<bool>(own_tmpl_has(tb, std::move(__tmp_4)))) << " " << n4.v << "\n" << ::tpy::check_signals;
 }
 
 // def needle_forms() -> None:
@@ -46,9 +46,9 @@ void own_spellings() {
 //     print("contains: unnamed free", 3 in UnnamedFreeBag())  # tpyc: ok
 void needle_forms() {
     ::Node n = ::Node(3);
-    std::cout << "contains: optional" << " " << ::tpy::print_bool(::OptBag().__contains__(&(n))) << " " << ::tpy::print_bool(::OptBag().__contains__(nullptr)) << "\n" << ::tpy::check_signals;
+    std::cout << "contains: optional" << " " << ::tpy::print_bool(static_cast<bool>(::OptBag().__contains__(&(n)))) << " " << ::tpy::print_bool(static_cast<bool>(::OptBag().__contains__(nullptr))) << "\n" << ::tpy::check_signals;
     int32_t k = 3;
-    std::cout << "contains: widened" << " " << ::tpy::print_bool(::WideBag().__contains__(static_cast<int64_t>(k))) << " " << ::tpy::print_bool(::WideBag().__contains__(4)) << "\n" << ::tpy::check_signals;
+    std::cout << "contains: widened" << " " << ::tpy::print_bool(static_cast<bool>(::WideBag().__contains__(static_cast<int64_t>(k)))) << " " << ::tpy::print_bool(static_cast<bool>(::WideBag().__contains__(4))) << "\n" << ::tpy::check_signals;
     std::cout << "contains: unnamed free" << " " << ::tpy::print_bool(::__contains__(::UnnamedFreeBag(), 3)) << "\n" << ::tpy::check_signals;
 }
 
@@ -63,7 +63,7 @@ bool mut_in(::Node& n, ::MutBag& b) {
 // def mut_call(n: Node, b: MutBag) -> bool:
 //     return b.__contains__(n)  # tpyc: ok
 bool mut_call(::Node& n, ::MutBag& b) {
-    return ::mut_has(b, n);
+    return static_cast<bool>(::mut_has(b, n));
 }
 
 // def bump_in(t: Ticker, b: BumpBag) -> bool:
@@ -131,15 +131,15 @@ void main() {
     ::BareBag b2 = ::BareBag();
     ::NamedBag b3 = ::NamedBag();
     ::TmplBag b4 = ::TmplBag();
-    std::cout << "contains:" << " " << ::tpy::print_bool(b1.__contains__(1)) << " " << ::tpy::print_bool(b2.__contains__(2)) << " " << ::tpy::print_bool((b3.has(1))) << " " << ::tpy::print_bool(b4.has(3)) << "\n" << ::tpy::check_signals;
+    std::cout << "contains:" << " " << ::tpy::print_bool(static_cast<bool>(b1.__contains__(1))) << " " << ::tpy::print_bool(static_cast<bool>(b2.__contains__(2))) << " " << ::tpy::print_bool((b3.has(1))) << " " << ::tpy::print_bool(static_cast<bool>(b4.has(3))) << "\n" << ::tpy::check_signals;
     ::Node n = ::Node(3);
     ::OwnBag ob = ::OwnBag();
     ::Node __tmp_1 = n;
-    std::cout << "contains: own" << " " << ::tpy::print_bool(ob.__contains__(std::move(__tmp_1))) << " " << n.v << "\n" << ::tpy::check_signals;
+    std::cout << "contains: own" << " " << ::tpy::print_bool(static_cast<bool>(ob.__contains__(std::move(__tmp_1)))) << " " << n.v << "\n" << ::tpy::check_signals;
     Slot s = Slot();
     std::array<int32_t, 2> xs = {1, 2};
     if ((s.n.has_value())) {
-        if ((b2.__contains__(1) && ::tpy::seq_contains(xs, 1))) {
+        if ((static_cast<bool>(b2.__contains__(1)) && ::tpy::seq_contains(xs, 1))) {
             std::cout << "contains: narrowed" << " " << (::tpy::add_check<int32_t>((*s.n), 1)) << "\n" << ::tpy::check_signals;
         }
     }

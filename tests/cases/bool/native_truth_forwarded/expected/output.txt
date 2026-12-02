@@ -1,0 +1,93 @@
+bool: False False
+if: not b
+not: True True
+ternary: 0 0
+while: 0
+match guard: empty
+bool: True True
+if: b
+not: False False
+ternary: 1 1
+while: 3
+match guard: other
+and: False or: True
+comprehension filter: 0 1
+optional: False else True
+optional: True if False
+optional: False else True
+union: False
+union: True
+union: False
+ptr: False else
+ptr: True if
+ptr: False else
+subclass: False else False True
+filter(None): 2
+any / all: True True True True
+map(bool): [False, True]
+Any: False else
+cpp_template: False True True 1 True False 1 False False False True True 2 False
+  map(bool): [False, True]
+function=True: False True True 1 True False 1 False False False True True 2 False
+  map(bool): [False, True]
+namespace: False True True 1 True False 1 False False False True True 2 False
+  map(bool): [False, True]
+defaulted arg: False True True 1 True False 1 False False False True True 2 False
+  map(bool): [False, True]
+C int -> bool: False True True 1 True False 1 False False False True True 2 False
+  explicit: False True True
+  map(bool) over a parameter: [False, True]
+  map(bool): [False, True]
+undecorated: False True
+std: False True True 1 True False 1 False False False True False 1 False
+  map(bool): [False, True]
+template-id: False True True 1 True False 1 False False False True True 2 False
+  map(bool): [False, True]
+typedef: False True True 1 True False 1 False False False True True 2 False
+  map(bool): [False, True]
+two bindings, on: False True True 1 True False 1 False False True True 2 False
+  map(bool): [False, True]
+two bindings, off: False True True 1 True False 1 False False True True 2 False
+  map(bool): [False, True]
+own C++ truth: False True True 1 True False 1 False False False True False 1 False
+  map(bool): [False, True]
+nested: True
+open T: False True False True
+open T operator bool: False False
+generic filter(None): 1 2
+generic filter(None), second binding: 1
+Any boxed in a generic: 0
+open T, no dunder: True False True False
+Any boxed in a generic, no dunder: else
+Truthy bound: False True
+generic any / all: True True True True
+dynamic adapter: False True
+generic filter(None), operator bool: 0
+generic filter(None), free C int __bool__: 1
+opaque handle: True 1 1
+void free __bool__: 1
+wrapper-named host: 1
+variant-named host: 1
+float __len__ size(): 3
+char __len__ size(): 65
+final default: False False True
+float __len__: TypeError
+shadowed binding: True True False True
+shadowed explicit: True True
+generic subclass explicit: False 0
+generic binding: True True 1
+TPy __len__ over a binding: False 0 True
+bound __index__ of a __len__ result: False
+Any of a binding: 0
+Any of a host with an unrelated __index__: 1
+std::string binding: True
+one-argument builtin_any: True
+inherited op: True 1 True True
+list base: 0 False 0
+C int result template: True True
+C int result function: True
+enum union member: False True
+folded select: False True False
+shared C++ type union: False True
+fresh binding select: 0
+size() over a plain __len__: 3

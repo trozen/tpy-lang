@@ -266,31 +266,31 @@ class Box(Mat):
     # readonly: the filler must opt out too.
     "implicit_readonly_dunder": ("""
 @dynamic
-class Sized(Protocol):
+class Negates(Protocol):
     @readonly(False)
-    def __len__(self) -> int32: ...
-class Bag(Sized):
+    def __neg__(self) -> int32: ...
+class Bag(Negates):
     def __init__(self) -> None:
         pass
-    def __len__(self) -> int32:
+    def __neg__(self) -> int32:
         return 3
-""", r"'Bag\.__len__' is implicitly readonly, but the '__len__' it fills "
-     r"in @dynamic protocol 'Sized' is not readonly -- mark it "
+""", r"'Bag\.__neg__' is implicitly readonly, but the '__neg__' it fills "
+     r"in @dynamic protocol 'Negates' is not readonly -- mark it "
      r"@readonly\(False\)$"),
     # Spelled @readonly too: dropping it would leave the dunder readonly,
     # so the remedy is the dunder's own.
     "readonly_spelled_implicit_dunder": ("""
 @dynamic
-class Sized(Protocol):
+class Negates(Protocol):
     @readonly(False)
-    def __len__(self) -> int32: ...
-class Bag(Sized):
+    def __neg__(self) -> int32: ...
+class Bag(Negates):
     def __init__(self) -> None:
         pass
     @readonly
-    def __len__(self) -> int32:
+    def __neg__(self) -> int32:
         return 3
-""", r"'Bag\.__len__' takes a readonly receiver, .* -- mark it "
+""", r"'Bag\.__neg__' takes a readonly receiver, .* -- mark it "
      r"@readonly\(False\)$"),
     # A frozen class's methods are readonly; no decorator to drop.
     "frozen_on_mutable_slot": ("""

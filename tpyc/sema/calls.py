@@ -14,6 +14,7 @@ from ..compilation_context import require_current_compiler
 
 from ..typesys import (
     contains_reference_type, lands_in_indirection, make_readonly,
+    pointer_param_form,
     substitute_type_params_structural,
     substitute_cpp_ret, expand_type_placeholders, ArgPos, bound_as_spelled,
     CallArgWrites, declares_no_writes, param_may_be_written,
@@ -26,7 +27,7 @@ from ..typesys import (
     PtrType, is_readonly_ptr, VoidType, is_void_like_type, ParamInfo, ReadonlyType,
     strip_auto_readonly, apply_auto_readonly,
     UNKNOWN_ELEMENT, UnknownElementType, PendingDictType, DictLiteralInfo, PendingSetType, SetLiteralInfo,
-    UnionType, VOID, BIGINT, BOOL, AnyType, ANY, is_protocol_type, bare_protocol_param, unwrap_readonly, unwrap_own, unwrap_optional_own, make_union, ensure_qualified,
+    UnionType, FunctionLinkage, VOID, BIGINT, BOOL, AnyType, ANY, is_protocol_type, bare_protocol_param, unwrap_readonly, unwrap_own, unwrap_optional_own, make_union, ensure_qualified,
     ConcreteCoroType,
     is_any_str_type, error_return_matches,
     is_protocol_union, protocol_union_protocols,
@@ -63,7 +64,7 @@ from . import own_copy
 from .arg_binding import (
     ArgBinding, BindReject, CallSource, Candidate, bind, candidate_of,
     committed, adopt_temp_call, positional_param_index, relaid_copy,
-    relayout, source_view, temp_call_args,
+    relayout, source_view, temp_call_args, typed_dict_params,
 )
 from .call_lends import (
     LendSource, MayLend, borrow_declared_sources,
@@ -113,7 +114,7 @@ from .receiver_calls import (call_mutates_receiver, consumer_decides,
                              credit_implicit_receiver_call,
                              receiver_is_readonly,
                              record_receiver_edges,
-                             record_truth_calls)
+                             check_erased_truth_leaves)
 from .match import peel_match_qualifiers
 from .scope_tracker import lend_places
 from .elem_paths import owned_slot_paths
@@ -1279,8 +1280,7 @@ class CallAnalyzer:
 
     def _build_td_call(self, record: RecordInfo, td_kwargs: dict, func_name: str, expr) -> TpyCall:
         """Build a TypedDict constructor call from kwargs, with type-checking."""
-        params = [ParamInfo(fld.name, fld.type, default_expr=fld.default_expr,
-                            keyword_only=True) for fld in record.fields]
+        params = typed_dict_params(record)
         td_type = NominalType(record.name, _module_qname=record.qualified_name())
         td_call = TpyCall(TpyName(record.name, loc=expr.loc), [], loc=expr.loc)
         binding = self.bind_args(
@@ -4742,28 +4742,71 @@ class CallAnalyzer:
         return resolve_cpp_template_type_params(ctor, result_type=target,
                                                  ctx=self.ctx)
 
+    def _composite_truth_test(self, expr: TpyCall, written: CallSource,
+                              arg_types: list[TpyType],
+                              init_overloads: list[FunctionInfo]
+                              ) -> TpyType | None:
+        """`bool(x)` of a borrowed Optional or a reference union: the stub's
+        generic variant's runtime truth test bound at the argument's own
+        type, which passes that form as it is (`B*`, `Union<A*, B*>`) where
+        the generic parameter would take its storage form, with the
+        argument's own mutability. Scalars and literals keep the generic
+        variant, its constant fold and its wide-literal warning. A class
+        payload's test is the call (`TpyExpr.truth_test`), which lowering
+        renders in place of the callee. A user generic twin fails the C++
+        build (BUGS.md#open-t-borrowed-optional-arg-ill-formed)."""
+        if (len(arg_types) != 1 or written.keywords
+                or written.double_star is not None):
+            return None
+        arg = arg_types[0]
+        bare = unwrap_readonly(arg)
+        if not ((isinstance(bare, OptionalType) and bare.uses_pointer_repr())
+                or (isinstance(bare, UnionType) and not bare.is_value_type())):
+            return None
+        generic = next((fi for fi in init_overloads
+                        if fi.type_params and fi.native_name), None)
+        if generic is None:
+            return None
+        expr.resolved_function_info = FunctionInfo(
+            name=generic.native_name.rsplit("::", 1)[-1],
+            params=[ParamInfo(generic.params[0].name, arg)], return_type=BOOL,
+            _native_name=generic.native_name, _linkage=FunctionLinkage.NATIVE)
+        return BOOL
+
     def _analyze_template_constructor(self, expr: TpyCall, record: RecordInfo,
                                       init_overloads: list[FunctionInfo]) -> TpyType:
         """Analyze a constructor call for types with @cpp_template or @native __init__ overloads.
 
         Matches args against __init__ overloads using numeric compatibility and
-        protocol-aware resolution. Handles special fallbacks for bool(__len__)
-        and str(container).
+        protocol-aware resolution. Handles the str(container) fallback.
         """
         written = source_view(expr)
         operands = [e for e in written.operands if e is not written.double_star]
         td = get_type_def(record.builtin_type_key)
+        tested: 'TpyExpr | None' = None
+        tested_type: 'TpyType | None' = None
         if td is not None and td.ctor_arg_truth_test:
+            if len(operands) == 1 and not written.keywords:
+                # The argument's value is tested: an and/or selects it,
+                # as under a used `not`. Its analysis is the argument's.
+                tested = operands[0]
+                tested_type = self.expr.analyze_condition(
+                    tested, selected_by=expr)
             for arg in operands:
                 self.expr.mark_truth_test(arg)
         typed = written.mapped(lambda _, arg: unwrap_own(unwrap_ref_type(
-            self.expr.analyze_expr(arg))))
+            tested_type if arg is tested and tested_type is not None
+            else self.expr.analyze_expr(arg))))
         # The operand types in written order; once a variant is picked, in
         # the order of the parameters they bind.
         arg_types = [*typed.positional, *(t for _, t in typed.keywords)]
         if td is not None and td.ctor_arg_truth_test:
-            record_truth_calls(self.ctx, [leaf for arg in operands
-                                          for leaf in truthy_operands(arg)])
+            check_erased_truth_leaves(self.ctx, [
+                leaf for arg in operands for leaf in truthy_operands(arg)])
+            composite = self._composite_truth_test(expr, written, arg_types,
+                                                   init_overloads)
+            if composite is not None:
+                return composite
 
         # Resolve the concrete type (e.g. FLOAT32 singleton). __init__ returns None
         # in Python, so we look up the actual type via the type factory.
@@ -4798,9 +4841,11 @@ class CallAnalyzer:
                 # The written operands were analyzed before the pick; the
                 # filled defaults took the receive, which warns of them.
                 at = layout.binding.at
-                for k, p in enumerate(init_overloads[pick.winner].params):
+                variant = init_overloads[pick.winner]
+                for k, p in enumerate(variant.params):
                     if k not in layout.filled and at[k] is not None:
-                        self.warn_wide_literal_arg(layout.args[at[k]], p.type)
+                        self.warn_wide_literal_arg(layout.args[at[k]], p.type,
+                                                   conversion=variant)
             ret = record_type or ctor.return_type
             expr.resolved_function_info = resolve_cpp_template_type_params(ctor, result_type=ret, ctx=self.ctx)
             self._check_cast_safe(expr, ctor, arg_types, ret)
@@ -4812,38 +4857,7 @@ class CallAnalyzer:
                 expr.call_type = ret
             return ret
 
-        # A fallback converts the one operand of a one-argument variant, so a
-        # keyword must name that variant's parameter, which it is bound to.
         keyed = bool(written.keywords) or written.double_star is not None
-        pname = "x"
-        if keyed:
-            lone = next((o.params[0].name for o in init_overloads
-                         if len(o.params) == 1 and not isinstance(
-                             bound_evidence(o, typed), BindReject)), None)
-            if lone is None:
-                self.raise_no_match(expr.func_name, init_overloads, typed,
-                                    written, expr)
-            pname = lone
-        # bool(obj) __len__ fallback: types with __len__ but no __bool__
-        if record.builtin_type_key == qnames.BOOL and len(arg_types) == 1:
-            arg_type = arg_types[0]
-            if isinstance(arg_type, NominalType):
-                arg_record = self.ctx.registry.get_record_for_type(arg_type)
-                mro_definer = self.ctx.registry.mro_method_definer
-                if (arg_record and mro_definer(arg_record, "__bool__") is None
-                        and mro_definer(arg_record, "__len__") is not None):
-                    expr.resolved_function_info = FunctionInfo(
-                        name="__len__",
-                        params=[ParamInfo(pname, arg_type)],
-                        return_type=BOOL,
-                        cpp_template="(::tpy::__len__({0}) != 0)",
-                        declared_readonly=True,
-                    )
-                    if keyed:
-                        self.fill_positional_call(
-                            expr, expr.resolved_function_info, {}, written)
-                    return BOOL
-
         # No matching overload found
         type_name = expr.func_name
         if not init_overloads:
@@ -6041,7 +6055,7 @@ class CallAnalyzer:
             pick = self.ranking().rank(takers, enriched,
                                        is_readonly_receiver=readonly_receiver)
         except OverloadAmbiguityError as e:
-            raise self.ctx.error(self.compat.ambiguous_overload_text(
+            raise self.ctx.ambiguity_error(self.compat.ambiguous_overload_text(
                 name, e.candidates), loc)
         if pick.winner is None:
             return None, False
@@ -6517,6 +6531,37 @@ class CallAnalyzer:
                              if i in inferred_slots}
                             if inferred_slots else None),
             param_indices=order)
+        decl = cand.origin
+        if decl is not None and not self.ctx.trial_depth:
+            bound = [decl.params[i] for i, _ in cand.evidence]
+            for j, i in enumerate(order):
+                for k in element_fed_positions(bound, decl.params[i].type):
+                    self._refuse_fed_function(layout.args[j], k, matched.name)
+
+    def _refuse_fed_function(self, arg: TpyExpr, k: int,
+                             callee: str) -> None:
+        """A function named at a callable parameter the call hands the
+        elements of an iterable argument (`element_fed_positions`) is
+        called with each element as the iterable holds it, which a
+        parameter taking an Optional or union of records does not take
+        (BUGS.md#callback-formal-storage-element-form)."""
+        ref = arg.function_ref_info if isinstance(arg, TpyName) else None
+        if ref is None or k >= len(ref.params):
+            return
+        param = ref.params[k]
+        ptype = param.type
+        # A generic callback is tested at the instantiation the reference
+        # commits (`is_some[T](x: T | None)` over `int32 | None` takes the
+        # stored `std::optional<int32_t>`).
+        if ref.type_params and arg.function_ref_type_args:
+            ptype = self.type_ops.substitute_types(
+                ptype, dict(zip(ref.type_params, arg.function_ref_type_args)))
+        if not contains_type_param(ptype) and pointer_param_form(ptype):
+            raise self.ctx.error(
+                f"passing function '{arg.name}' to '{callee}' is not "
+                f"supported yet: '{callee}' calls it with each element of "
+                f"an iterable, which its parameter '{param.name}: "
+                f"{ptype}' does not take", arg)
 
     def param_label(self, declared: FunctionInfo | None,
                     pname: str) -> str:
@@ -6647,14 +6692,21 @@ class CallAnalyzer:
             self.mark_pending_slot_context(arg, arg_type, ptype)
         return arg_type
 
-    def warn_wide_literal_arg(self, arg: TpyExpr, ptype: TpyType) -> None:
+    def warn_wide_literal_arg(self, arg: TpyExpr, ptype: TpyType, *,
+                              conversion: FunctionInfo | None = None) -> None:
         """An int literal outside the default range settles at `int` by
         the default-int rule; at a parameter whose type does not fix the
-        argument's (a protocol without type arguments, e.g. `Stringable`)
-        nothing else states that, so each such literal leaf of `arg` warns
-        as a binding does."""
+        argument's (a protocol without type arguments, e.g. `Stringable`,
+        or a builtin `conversion`'s unbounded type parameter, `bool(x)`'s
+        `T`) nothing else states that, so each such literal leaf of `arg`
+        warns as a binding does."""
         if bare_protocol_param(ptype) is None:
-            return
+            open_t = unwrap_readonly(ptype)
+            if not (conversion is not None
+                    and isinstance(open_t, TypeParamRef)
+                    and open_t.name in conversion.type_params
+                    and open_t.name not in conversion.type_param_bounds):
+                return
         self._warn_wide_literal_leaves(arg)
 
     def _warn_wide_literal_leaves(self, node: TpyExpr,
@@ -7241,7 +7293,7 @@ class CallAnalyzer:
         Turns the exception-carried tied candidates into an actionable message
         anchored at the call site; callers ``raise`` the returned error.
         """
-        return self.ctx.error(
+        return self.ctx.ambiguity_error(
             self.compat.ambiguous_overload_text(func_name, err.candidates),
             expr)
 

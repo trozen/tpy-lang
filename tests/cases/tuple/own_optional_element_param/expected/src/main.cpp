@@ -457,7 +457,7 @@ int32_t shadowed(std::tuple<std::optional<P>, int32_t>&& t) {
     int32_t m = std::get<1>(t);
     std::optional<P> __slot_1;
     a = &*(__slot_1 = P(9));
-    std::function<std::function<int32_t()>(P&)> mk = [](P& a) -> std::function<int32_t()> { return [a]() -> int32_t { return a.x; }; };
+    std::function<std::function<int32_t()>(P&)> mk = [](const P& a) -> std::function<int32_t()> { return [a]() -> int32_t { return a.x; }; };
     P q = P(4);
     return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>((mk(q))(), a->x)), n));
 }

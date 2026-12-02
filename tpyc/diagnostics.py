@@ -193,6 +193,11 @@ class SemanticError(Exception):
         return f"{name}: error: {self.message}"
 
 
+class AmbiguousOverloadError(SemanticError):
+    """A call whose overloads tie (`ambiguous_overload_text`): refused at
+    every position, a box's test of the value included."""
+
+
 @dataclass
 class Scope:
     """A scope containing variable bindings. `namespace` is the namespace

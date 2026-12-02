@@ -53,7 +53,7 @@ void main() {
     }
     {
         try {
-            if ((::tpy::__len__(NegBig()) != 0)) {
+            if (::tpy::len_truth(NegBig().__len__())) {
                 std::cout << "neg truthy" << "\n" << ::tpy::check_signals;
             }
         } catch (const ::tpy::ValueError& e) {
@@ -62,7 +62,7 @@ void main() {
     }
     {
         try {
-            if ((::tpy::__len__(NegI32()) != 0)) {
+            if (::tpy::len_truth(NegI32().__len__())) {
                 std::cout << "neg truthy" << "\n" << ::tpy::check_signals;
             }
         } catch (const ::tpy::ValueError& e) {
@@ -70,13 +70,13 @@ void main() {
         }
     }
     std::cout << ::tpy::__len__(Empty()) << "\n" << ::tpy::check_signals;
-    if ((::tpy::__len__(Empty()) != 0)) {
+    if (::tpy::len_truth(Empty().__len__())) {
         std::cout << "empty truthy" << "\n" << ::tpy::check_signals;
     } else {
         std::cout << "empty falsy" << "\n" << ::tpy::check_signals;
     }
     std::cout << ::tpy::__len__(Full()) << "\n" << ::tpy::check_signals;
-    if ((::tpy::__len__(Full()) != 0)) {
+    if (::tpy::len_truth(Full().__len__())) {
         std::cout << "full truthy" << "\n" << ::tpy::check_signals;
     }
 }

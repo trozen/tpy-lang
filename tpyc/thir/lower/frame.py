@@ -1017,6 +1017,14 @@ class FrameBuilder:
             record = read_record(sema, await_node)
             if record is not None:
                 publish_source_record(sema, replacement, record)
+            for attr in ("truth_test", "boxed_truth"):
+                tested = getattr(await_node, attr)
+                if tested is not None and tested.operand is await_node:
+                    # A tested (or boxed) await's truth test is the
+                    # name's, over it.
+                    moved = dc_replace(tested)
+                    replace_child(moved, await_node, replacement)
+                    setattr(replacement, attr, moved)
             if replace_child(stmt, await_node, replacement):
                 # Lifts never nest (an await's own operand is lifted
                 # with its declaration), so the read stays in `stmt`.

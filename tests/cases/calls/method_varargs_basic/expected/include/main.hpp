@@ -24,7 +24,7 @@ struct Calculator {
     explicit Calculator(int32_t base);
 
     // def sum_with_base(self, *xs: int32) -> int32:
-    int32_t sum_with_base(::tpy::varargs<const int32_t> xs) const;
+    int32_t sum_with_base(::tpy::varargs<const int32_t> xs = {}) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Calculator";
 };
 

@@ -1169,13 +1169,13 @@ void regions() {
     ::tpy::ordered_map<std::string, int32_t> d = ::tpy::ordered_map<std::string, int32_t>({{long_y, 0}});
     {
         auto&& __tmp_11 = ::tpyapp::main::spell(rk, "y");
-        auto&& __tmp_12 = ((!__tmp_11.empty()) ? __tmp_11 : ::tpyapp::main::spell(rk, "n"));
+        auto&& __tmp_12 = (::tpy::truthy(__tmp_11) ? __tmp_11 : ::tpyapp::main::spell(rk, "n"));
         ::tpy::__setitem__(d, __tmp_12, ::tpy::add_check<int32_t>(::tpy::__getitem__(d, __tmp_12), 1));
     }
     std::cout << "region_or:" << " " << ::tpy::__getitem__(d, long_y) << " " << rk.calls << "\n" << ::tpy::check_signals;
     {
         auto&& __tmp_13 = ::tpyapp::main::spell(rk, "n");
-        auto&& __tmp_14 = ((!__tmp_13.empty()) ? ::tpyapp::main::spell(rk, "y") : __tmp_13);
+        auto&& __tmp_14 = (::tpy::truthy(__tmp_13) ? ::tpyapp::main::spell(rk, "y") : __tmp_13);
         ::tpy::__setitem__(d, __tmp_14, ::tpy::add_check<int32_t>(::tpy::__getitem__(d, __tmp_14), 1));
     }
     std::cout << "region_and:" << " " << ::tpy::__getitem__(d, long_y) << " " << rk.calls << "\n" << ::tpy::check_signals;
@@ -1705,7 +1705,7 @@ void facts() {
     Keys gk = Keys();
     __gen_counted g = ::tpyapp::main::counted(gk);
     {
-        auto __tmp_12 = ({ int32_t __in_lhs_0 = 1; auto&& __itr = ::tpy::__iter__(g); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; });
+        auto __tmp_12 = ({ int32_t __in_lhs_0 = 1; ({ auto&& __itr = ::tpy::__iter__(g); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; }); });
         ::tpy::__setitem__(xs, (::tpy::BigInt(static_cast<int32_t>(__tmp_12))).to_fixed_check<int32_t>(), ::tpy::add_check<int32_t>(::tpy::__getitem__(xs, (::tpy::BigInt(static_cast<int32_t>(__tmp_12))).to_fixed_check<int32_t>()), 1));
     }
     std::cout << "generator_in:" << " " << ::tpy::ListPrinter(xs) << " " << gk.calls << "\n" << ::tpy::check_signals;
@@ -1746,16 +1746,16 @@ void facts() {
     LOG->clear();
     ::tpy::ordered_map<int32_t, std::string> d = ::tpy::ordered_map<int32_t, std::string>({{1, ::tpyapp::main::long_label()}});
     auto&& __tmp_20 = ::tpy::dict_setdefault(d, 1, "");
-    std::string r1 = ((!__tmp_20.empty()) ? __tmp_20 : std::string(std::string_view("dflt")));
+    std::string r1 = (::tpy::truthy(__tmp_20) ? __tmp_20 : std::string(std::string_view("dflt")));
     auto&& __tmp_21 = ::tpy::min_key(::tpy::__getitem__(names, 0), ::tpy::__getitem__(names, 1), rank);
-    std::string r2 = ((!__tmp_21.empty()) ? __tmp_21 : std::string(std::string_view("z")));
+    std::string r2 = (::tpy::truthy(__tmp_21) ? __tmp_21 : std::string(std::string_view("z")));
     std::cout << "select_ref:" << " " << ::tpy::print_bool((r1 == ::tpy::__getitem__(d, 1))) << " " << ::tpy::print_bool((r2 == ::tpy::__getitem__(names, 0))) << " " << ::tpy::ListPrinter(names) << "\n" << ::tpy::check_signals;
     auto&& __tmp_22 = ::tpyapp::main::long_label();
-    std::string s = ((!__tmp_22.empty()) ? __tmp_22 : std::string(std::string_view("none")));
+    std::string s = (::tpy::truthy(__tmp_22) ? __tmp_22 : std::string(std::string_view("none")));
     std::cout << "select_local:" << " " << s << "\n" << ::tpy::check_signals;
     auto&& __tmp_23 = ::tpyapp::main::empty_label();
-    auto&& __tmp_24 = ((!__tmp_23.empty()) ? __tmp_23 : ::tpyapp::main::long_label());
-    std::string x = ((!__tmp_24.empty()) ? __tmp_24 : std::string(std::string_view("z")));
+    auto&& __tmp_24 = (::tpy::truthy(__tmp_23) ? __tmp_23 : ::tpyapp::main::long_label());
+    std::string x = (::tpy::truthy(__tmp_24) ? __tmp_24 : std::string(std::string_view("z")));
     std::cout << "select_chain:" << " " << x << "\n" << ::tpy::check_signals;
 }
 

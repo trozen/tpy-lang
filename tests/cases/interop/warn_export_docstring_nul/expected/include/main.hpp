@@ -17,6 +17,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::main::BadEnum> {
     static constexpr std::string_view type_name = "BadEnum";
     static constexpr bool str_is_value = true;
+    static constexpr bool int_valued = true;
     static std::string_view name(::tpyapp::main::BadEnum e);
     static const std::array<::tpyapp::main::BadEnum, 1> members;
     static ::tpyapp::main::BadEnum from_value(int32_t v);

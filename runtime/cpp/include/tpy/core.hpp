@@ -931,38 +931,6 @@ TPY_ALWAYS_INLINE const T& typed_dict_field_check(const std::optional<T>& opt) {
     return *opt;
 }
 
-template <typename T> bool to_bool(const T& x);
-
-/**
- * Optional truthiness helper - matches Python semantics for Optional[value]:
- * value is truthy only when engaged and contained value is truthy.
- */
-template <typename T>
-inline bool is_truthy(const std::optional<T>& opt) {
-    if constexpr (requires { static_cast<bool>(*opt); }) {
-        return opt.has_value() && static_cast<bool>(*opt);
-    } else {
-        // A record payload: its `__bool__` / `__len__`.
-        return opt.has_value() && to_bool(*opt);
-    }
-}
-
-// A tuple has no operator bool: a non-empty one is truthy, so an engaged
-// optional of one is truthy.
-template <typename... Ts>
-inline bool is_truthy(const std::optional<std::tuple<Ts...>>& opt) {
-    return opt.has_value() && sizeof...(Ts) > 0;
-}
-
-// String truthiness: non-empty is truthy (std::string has no operator bool)
-inline bool is_truthy(const std::optional<std::string>& opt) {
-    return opt.has_value() && !opt->empty();
-}
-
-inline bool is_truthy(const std::optional<std::string_view>& opt) {
-    return opt.has_value() && !opt->empty();
-}
-
 /**
  * Destroy an object at a pointer location.
  * No-op for trivially destructible types (scalars, PODs).

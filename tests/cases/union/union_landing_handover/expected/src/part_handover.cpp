@@ -46,7 +46,7 @@ void apply_r(const std::function<::tpy::Union<::tpyapp::part_values::RBase, int3
 //     show_v("handover-value-local", value_local())
 void owner() {
     ::tpyapp::part_values::RSub r = ::tpyapp::part_values::RSub();
-    ::tpyapp::part_handover::apply_r([](::tpyapp::part_values::RSub& x) -> ::tpy::Union<::tpyapp::part_values::RBase, int32_t> { return static_cast<const ::tpyapp::part_values::RBase&>(x); }, r);
+    ::tpyapp::part_handover::apply_r([](const ::tpyapp::part_values::RSub& x) -> ::tpy::Union<::tpyapp::part_values::RBase, int32_t> { return static_cast<const ::tpyapp::part_values::RBase&>(x); }, r);
     ::tpyapp::part_subclass::show_v("handover-own-param", ::tpyapp::part_handover::own_param(::tpyapp::part_subclass::VSub(L)));
     ::tpyapp::part_subclass::show_v("handover-value-local", ::tpyapp::part_handover::value_local());
 }

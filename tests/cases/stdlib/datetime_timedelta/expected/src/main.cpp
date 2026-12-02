@@ -58,7 +58,7 @@ void main() {
     std::cout << ::tpy::print_float(::tpystd::datetime::timedelta(::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(1)).total_seconds()) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(((::tpystd::datetime::timedelta(::tpy::BigInt(1))) > (::tpystd::datetime::timedelta(::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(23))))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(((::tpystd::datetime::timedelta(::tpy::BigInt(0))) == (::tpystd::datetime::timedelta(::tpy::BigInt(0), ::tpy::BigInt(0))))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(::tpy::__bool__(::tpystd::datetime::timedelta(::tpy::BigInt(0)))) << " " << ::tpy::print_bool(::tpy::__bool__(::tpystd::datetime::timedelta(::tpy::BigInt(0), ::tpy::BigInt(1)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpystd::datetime::timedelta(::tpy::BigInt(0)).__bool__()) << " " << ::tpy::print_bool(::tpystd::datetime::timedelta(::tpy::BigInt(0), ::tpy::BigInt(1)).__bool__()) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool((::tpy::ordered_set<::tpystd::datetime::timedelta>({::tpystd::datetime::timedelta(::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(1)), ::tpystd::datetime::timedelta(::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(30))}).contains(::tpystd::datetime::timedelta(::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(0), ::tpy::BigInt(60))))) << "\n" << ::tpy::check_signals;
     {
         try {

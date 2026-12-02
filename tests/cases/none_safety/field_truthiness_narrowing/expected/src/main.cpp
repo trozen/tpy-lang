@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //         return cfg.name  # tpyc: ok
 //     return "default"
 std::string get_name(const Config& cfg) {
-    if (::tpy::is_truthy(cfg.name)) {
+    if (::tpy::truthy(cfg.name)) {
         return (*cfg.name);
     }
     return "default";
@@ -20,7 +20,7 @@ std::string get_name(const Config& cfg) {
 //         return cfg.port  # tpyc: ok
 //     return 0
 ::tpy::BigInt get_port(const Config& cfg) {
-    if (::tpy::is_truthy(cfg.port)) {
+    if (::tpy::truthy(cfg.port)) {
         return (*cfg.port);
     }
     return ::tpy::BigInt(0);
@@ -31,7 +31,7 @@ std::string get_name(const Config& cfg) {
 //         return "missing"
 //     return cfg.name  # tpyc: ok
 std::string test_negated(const Config& cfg) {
-    if ((!(::tpy::is_truthy(cfg.name)))) {
+    if ((!(::tpy::truthy(cfg.name)))) {
         return "missing";
     }
     return (*cfg.name);

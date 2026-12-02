@@ -152,7 +152,7 @@ struct Bag {
     explicit Bag(int32_t n);
 
     // def fill(self: readonly[Self], *outs: list[int32]) -> None:
-    void fill(::tpy::varargs<std::vector<int32_t>> outs) const;
+    void fill(::tpy::varargs<std::vector<int32_t>> outs = {}) const;
     static constexpr std::string_view __tpy_class_name__ = "part_self_ro.Bag";
 };
 

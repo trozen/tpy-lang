@@ -1,0 +1,14 @@
+main::__tpy_init: uncovered (module initialization)
+main::pick@8:0: covered (storage: no_proof_required), summary: known
+main::apply@12:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::make@26:0: covered (storage: no_proof_required), summary: known
+main::one@35:0: covered (storage: no_facts: storage facts have not been published)
+main::pair@39:0: uncovered (unsupported pointer capture)
+main::ap@44:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::select_operand@48:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::ternary_slot@62:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::frame_args@70:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::main@77:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::C.get@22:4: covered (storage: no_proof_required), summary: known
+main::C.__init__@19:4: covered (storage: no_proof_required), summary: known
+main::A.__init__@31:4: covered (storage: no_proof_required), summary: known

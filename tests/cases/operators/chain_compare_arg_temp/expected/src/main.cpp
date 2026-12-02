@@ -24,14 +24,14 @@ bool inline_chain(Counter& c, int32_t a, int32_t b) {
 //     # render. The last comparator is still skipped when the first pair fails.
 //     return a < xs[0] < take(Probe(c, 2))
 bool stmtexpr_chain(Counter& c, int32_t a, const std::vector<int32_t>& xs) {
-    return ({ auto&& _cmp1 = ::tpy::__getitem__(xs, 0); (a < _cmp1) && (_cmp1 < ::tpyapp::main::take(&::tpy::as_mut_lvalue(Probe(c, 2)))); });
+    return ({ auto&& __cmp_0 = ::tpy::__getitem__(xs, 0); (a < __cmp_0) && (__cmp_0 < ::tpyapp::main::take(&::tpy::as_mut_lvalue(Probe(c, 2)))); });
 }
 
 // def stmtexpr_chain_long(c: Counter, a: int32, xs: list[int32]) -> bool:
 //     # Two bound intermediates: the middle comparator is itself conditional.
 //     return a < xs[0] < xs[1] < take(Probe(c, 3))
 bool stmtexpr_chain_long(Counter& c, int32_t a, const std::vector<int32_t>& xs) {
-    return ({ auto&& _cmp1 = ::tpy::__getitem__(xs, 0); (a < _cmp1) && ({ auto&& _cmp2 = ::tpy::__getitem__(xs, 1); (_cmp1 < _cmp2) && (_cmp2 < ::tpyapp::main::take(&::tpy::as_mut_lvalue(Probe(c, 3)))); }); });
+    return ({ auto&& __cmp_0 = ::tpy::__getitem__(xs, 0); (a < __cmp_0) && ({ auto&& __cmp_1 = ::tpy::__getitem__(xs, 1); (__cmp_0 < __cmp_1) && (__cmp_1 < ::tpyapp::main::take(&::tpy::as_mut_lvalue(Probe(c, 3)))); }); });
 }
 
 // def first_pair_only(c: Counter, a: int32, b: int32) -> bool:

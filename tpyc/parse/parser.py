@@ -4513,8 +4513,9 @@ class Parser:
             # Handle 'and' / 'or' - chain as binary ops
             op = "&&" if isinstance(node.op, ast.And) else "||"
             result = self._parse_expr(node.values[0])
-            for val in node.values[1:]:
-                result = TpyBinOp(result, op, self._parse_expr(val), loc=loc)
+            for i, val in enumerate(node.values[1:]):
+                result = TpyBinOp(result, op, self._parse_expr(val), loc=loc,
+                                  bool_group_cont=i > 0)
             return result
 
         elif isinstance(node, ast.Call):

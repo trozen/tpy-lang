@@ -19,7 +19,7 @@ int32_t test_reassign_renarrows(std::optional<int32_t> x) {
 //         return a + b
 //     return 0
 int32_t test_truthiness_short_circuit(std::optional<int32_t> a, std::optional<int32_t> b) {
-    if ((::tpy::is_truthy(a) && ::tpy::is_truthy(b))) {
+    if ((::tpy::truthy(a) && ::tpy::truthy(b))) {
         return (::tpy::add_check<int32_t>((*a), (*b)));
     }
     return 0;

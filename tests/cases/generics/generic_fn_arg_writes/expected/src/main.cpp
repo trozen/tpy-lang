@@ -75,11 +75,11 @@ int32_t add(int32_t a, int32_t b) {
 //         print("loop-r", r.n, red(combine, rs).n)  # tpyc: warning(/may invalidate references/)
 void main() {
     std::vector<R> rs = {R(1), R(2), R(3)};
-    std::cout << "lambda" << " " << ::tpyapp::main::red<R>([](R& a, R& b) -> R { return R((::tpy::add_check<int32_t>(a.n, b.n))); }, rs).n << "\n" << ::tpy::check_signals;
+    std::cout << "lambda" << " " << ::tpyapp::main::red<R>([](const R& a, const R& b) -> R { return R((::tpy::add_check<int32_t>(a.n, b.n))); }, rs).n << "\n" << ::tpy::check_signals;
     std::cout << "writes" << " " << ::tpyapp::main::red<R>(combine, rs).n << " " << ::tpy::__getitem__(rs, 1).n << " " << ::tpy::__getitem__(rs, 2).n << "\n" << ::tpy::check_signals;
-    std::cout << "app" << " " << ::tpyapp::main::app<R, int32_t>([](R& r) -> int32_t { return r.n; }, rs) << "\n" << ::tpy::check_signals;
+    std::cout << "app" << " " << ::tpyapp::main::app<R, int32_t>([](const R& r) -> int32_t { return r.n; }, rs) << "\n" << ::tpy::check_signals;
     std::vector<std::vector<P>> rows = {{P(7)}, {P(8)}};
-    std::cout << "rows" << " " << ::tpyapp::main::app<std::vector<P>, int32_t>([](std::vector<P>& d) -> int32_t { return ::tpy::__getitem__(d, 0).x; }, rows) << "\n" << ::tpy::check_signals;
+    std::cout << "rows" << " " << ::tpyapp::main::app<std::vector<P>, int32_t>([](const std::vector<P>& d) -> int32_t { return ::tpy::__getitem__(d, 0).x; }, rows) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::each<R>(bump, rs);
     std::cout << "each" << " " << ::tpy::__getitem__(rs, 0).n << " " << ::tpy::__getitem__(rs, 1).n << " " << ::tpy::__getitem__(rs, 2).n << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, R> d = ::tpy::ordered_map<std::string, R>({{"a", R(1)}});
@@ -104,7 +104,7 @@ void main() {
     run.invoke(::tpy::__getitem__(rs, 1));
     run.invoke_at(::tpy::__getitem__(rs, 2));
     std::cout << "method" << " " << ::tpy::__getitem__(rs, 0).n << " " << ::tpy::__getitem__(rs, 1).n << " " << ::tpy::__getitem__(rs, 2).n << "\n" << ::tpy::check_signals;
-    std::cout << "reduce" << " " << ::tpystd::functools::reduce__Fn_T_T_Own_T__list_T<R>([](R& a, R& b) -> R { return R((::tpy::add_check<int32_t>(a.n, b.n))); }, ::tpy::as_mut_lvalue(::tpyapp::main::mk())).n << "\n" << ::tpy::check_signals;
+    std::cout << "reduce" << " " << ::tpystd::functools::reduce__Fn_T_T_Own_T__list_T<R>([](const R& a, const R& b) -> R { return R((::tpy::add_check<int32_t>(a.n, b.n))); }, ::tpy::as_mut_lvalue(::tpyapp::main::mk())).n << "\n" << ::tpy::check_signals;
     std::cout << "ints" << " " << ::tpystd::functools::reduce__Fn_T_T_Own_T__list_T<int32_t>(add, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})) << " " << ::tpyapp::main::red<int32_t>(add, ::tpy::as_mut_lvalue(std::vector<int32_t>{4, 5})) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> vs = {1, 2};
     auto& __obj_2 = vs;

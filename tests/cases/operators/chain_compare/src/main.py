@@ -183,6 +183,15 @@ def walrus_middle() -> None:
     print("walrus literal", v > (c := 2147483648) > 0, c)  # tpyc: ok
 
 
+def bump_by(x: int32) -> int32:
+    return x + 1
+
+
+def shadow_name(_cmp_0: int32, _cmp1: int32) -> bool:
+    # a held middle's temp does not shadow a parameter named like it
+    return 0 < bump_by(_cmp_0) < 5 and 0 < bump_by(_cmp1) < 5  # tpyc: ok
+
+
 def test_evaluated_once() -> None:
     consume_middle_free()
     print("method", Holder().check())
@@ -191,6 +200,7 @@ def test_evaluated_once() -> None:
     consume_middle_comp()
     consume_middle_try()
     walrus_middle()
+    print("shadow", shadow_name(1, 2), shadow_name(9, 1))
 
 
 test_evaluated_once()

@@ -652,7 +652,7 @@ inline std::vector<std::string> StringIO::readlines() {
     std::vector<std::string> out = std::vector<std::string>{};
     while (true) {
         std::string line = this->readline();
-        if ((!((!line.empty())))) {
+        if ((!(::tpy::truthy(line)))) {
             break;
         }
         out.push_back(std::move(line));

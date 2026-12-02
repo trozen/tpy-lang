@@ -45,21 +45,21 @@ void __tpy_init() {
 
     b0 = false;
     std::cout << ::tpy::print_bool(b0) << "\n" << ::tpy::check_signals;
-    b1 = ::tpy::__bool__(true);
+    b1 = ::tpy::truthy(true);
     std::cout << ::tpy::print_bool(b1) << "\n" << ::tpy::check_signals;
-    b2 = ::tpy::__bool__(false);
+    b2 = ::tpy::truthy(false);
     std::cout << ::tpy::print_bool(b2) << "\n" << ::tpy::check_signals;
-    b3 = ::tpy::__bool__(0);
+    b3 = ::tpy::truthy(0);
     std::cout << ::tpy::print_bool(b3) << "\n" << ::tpy::check_signals;
-    b4 = ::tpy::__bool__(1);
+    b4 = ::tpy::truthy(1);
     std::cout << ::tpy::print_bool(b4) << "\n" << ::tpy::check_signals;
-    b5 = ::tpy::__bool__(-5);
+    b5 = ::tpy::truthy(-5);
     std::cout << ::tpy::print_bool(b5) << "\n" << ::tpy::check_signals;
-    b6 = ::tpy::__bool__(0);
+    b6 = ::tpy::truthy(0);
     std::cout << ::tpy::print_bool(b6) << "\n" << ::tpy::check_signals;
-    b7 = ::tpy::__bool__(42);
+    b7 = ::tpy::truthy(42);
     std::cout << ::tpy::print_bool(b7) << "\n" << ::tpy::check_signals;
-    b8 = ::tpy::__bool__(-100);
+    b8 = ::tpy::truthy(-100);
     std::cout << ::tpy::print_bool(b8) << "\n" << ::tpy::check_signals;
 }
 

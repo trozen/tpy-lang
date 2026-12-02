@@ -13,8 +13,8 @@ struct Bag;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-// def gb[T: Truthy](x: T) -> bool:
-template<::tpystd::tpy::Truthy T>
+// def gb[T](x: T) -> bool:
+template<typename T>
 bool gb(::tpy::param_val_or_ref_t<T> x);
 // def apply(f: Callable[[int32], bool], v: int32) -> bool:
 bool apply(const std::function<bool(int32_t)>& f, int32_t v);
@@ -101,12 +101,12 @@ inline size_t Bag::size() const {
     if (len < 0) ::tpy::raise<::tpy::ValueError>("__len__() should return >= 0");
     return static_cast<size_t>(len);
 }
-// def gb[T: Truthy](x: T) -> bool:
+// def gb[T](x: T) -> bool:
 //     # The generic twin of every direct bool(x) below.
 //     return bool(x)  # tpyc: ok
-template<::tpystd::tpy::Truthy T>
+template<typename T>
 bool gb(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::__bool__(x);
+    return ::tpy::truthy(x);
 }
 
 void __tpy_init();

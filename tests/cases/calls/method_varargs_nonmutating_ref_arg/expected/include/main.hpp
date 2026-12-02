@@ -42,7 +42,7 @@ struct Pile {
 
 
     // def total(self, *boxes: Box) -> int32:
-    int32_t total(::tpy::varargs<const Box> boxes) const;
+    int32_t total(::tpy::varargs<const Box> boxes = {}) const;
 
     // def via_param(self, b: Box, c: Box) -> int32:
     int32_t via_param(const Box& b, const Box& c) const;

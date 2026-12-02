@@ -473,7 +473,7 @@ struct Va {
     Va();
 
     // def first(self, *args: A) -> int32:
-    int32_t first(::tpy::varargs<const A> args) const;
+    int32_t first(::tpy::varargs<const A> args = {}) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Va";
 };
 

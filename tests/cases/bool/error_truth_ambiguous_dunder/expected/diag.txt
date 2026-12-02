@@ -1,0 +1,3 @@
+main.py:20: error: Ambiguous overload for '__bool__': multiple candidates match equally:
+  __bool__(int32)
+  __bool__()

@@ -23,6 +23,11 @@ class Range[T](NativeIterable[T], Iterable[T]):
     @pure
     def __repr__(self) -> str: ...
 
+    @native("tpy::__bool__", function=True)
+    @readonly
+    @pure
+    def __bool__(self) -> bool: ...
+
 
 @dispatch
 @cpp_template("::tpy::Range<{T}>({0})")

@@ -82,7 +82,7 @@ inline Store::Store(::tpy::BytesView data) : data(::tpy::Bytes(data)) {}
 //     # argument buffers are gone.
 //     self.data = a or b  # tpyc: ok
 inline void Store::put(::tpy::BytesView a, ::tpy::BytesView b) {
-    this->data = ::tpy::Bytes(((!a.empty()) ? a : b));
+    this->data = ::tpy::Bytes((::tpy::truthy(a) ? a : b));
 }
 
 // def put_either(self, a: bytes, b: bytes, first: bool) -> None:
@@ -100,7 +100,7 @@ inline void Store::put_either(::tpy::BytesView a, ::tpy::BytesView b, bool first
 //     self.o = a or "lit"  # tpyc: ok
 inline StrStore::StrStore(std::string_view a, bool first)
     : u(std::string(((first) ? (a) : (std::string_view("lit"))))),
-      o(std::string(((!a.empty()) ? a : std::string_view("lit")))) {}
+      o(std::string((::tpy::truthy(a) ? a : std::string_view("lit")))) {}
 
 // def put(self, a: str, first: bool) -> None:
 //     # method: the ternary twin at body writes.
@@ -116,8 +116,8 @@ inline void StrStore::put(std::string_view a, bool first) {
 //     self.u = a or "lit"  # tpyc: ok
 //     self.o = a or "lit"  # tpyc: ok
 inline void StrStore::put_or(std::string_view a) {
-    this->u = std::string(((!a.empty()) ? a : std::string_view("lit")));
-    this->o = std::string(((!a.empty()) ? a : std::string_view("lit")));
+    this->u = std::string((::tpy::truthy(a) ? a : std::string_view("lit")));
+    this->o = std::string((::tpy::truthy(a) ? a : std::string_view("lit")));
 }
 void __tpy_init();
 } // namespace tpyapp::main

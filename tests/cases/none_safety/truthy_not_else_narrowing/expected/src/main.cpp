@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     else:
 //         return x + 1  # tpyc: ok
 int32_t use_else(std::optional<int32_t> x) {
-    if ((!(::tpy::is_truthy(x)))) {
+    if ((!(::tpy::truthy(x)))) {
         return 0;
     } else {
         return (::tpy::add_check<int32_t>((*x), 1));

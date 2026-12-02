@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //         raise ValueError("custom: empty input")
 //     return int(s)
 ::tpy::BigInt parse_positive(std::string_view s) {
-    if ((!((!s.empty())))) {
+    if ((!(::tpy::truthy(s)))) {
         throw ::tpy::ValueError("custom: empty input");
     }
     return ::tpy::BigInt::from_str(s);

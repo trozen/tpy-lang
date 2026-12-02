@@ -113,7 +113,7 @@ void main() {
     ::P p = ::P(1);
     ::P q = ::P(1);
     (void)((((p) == (q)) && false));
-    (void)((p.same(q) && false));
+    (void)((static_cast<bool>(p.same(q)) && false));
     if (false) {
     }
     std::cout << "effects: eq calls" << " " << ::calls() << "\n" << ::tpy::check_signals;

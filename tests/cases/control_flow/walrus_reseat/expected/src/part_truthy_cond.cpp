@@ -21,14 +21,14 @@ namespace tpyapp::part_truthy_cond {
 //             print("value_opt_truthy", "f", m)
 void value_opt_truthy(int32_t k) {
     std::optional<int32_t> x = std::nullopt;
-    if (::tpy::is_truthy((x = k))) {
+    if (::tpy::truthy((x = k))) {
         std::cout << "value_opt_truthy" << " " << "yes" << " " << ::tpy::print_optional_val(x) << "\n" << ::tpy::check_signals;
     } else {
         std::cout << "value_opt_truthy" << " " << "no" << " " << ::tpy::print_optional_val(x) << "\n" << ::tpy::check_signals;
     }
     std::optional<int32_t> m = 3;
     if ((m.has_value())) {
-        if (::tpy::is_truthy((m = 0))) {
+        if (::tpy::truthy((m = 0))) {
             std::cout << "value_opt_truthy" << " " << "t" << " " << ::tpy::print_optional_val(m) << "\n" << ::tpy::check_signals;
         } else {
             std::cout << "value_opt_truthy" << " " << "f" << " " << ::tpy::print_optional_val(m) << "\n" << ::tpy::check_signals;
@@ -50,12 +50,12 @@ void value_opt_truthy(int32_t k) {
 void truthy(::tpyapp::fixtures::T& b, ::tpyapp::fixtures::T* ob) {
     ::tpyapp::fixtures::T __slot_1 = ::tpyapp::fixtures::T(5);
     ::tpyapp::fixtures::T* x = &__slot_1;
-    if (::tpy::__bool__((*(x = &(b))))) {
+    if ((x = &(b))->__bool__()) {
         x->n = ::tpy::add_check<int32_t>(x->n, 10);
     }
     std::cout << "truthy" << " " << b.n << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::T* o = nullptr;
-    if (::tpy::ptr_truthy<::tpy::truthy_by_bool>((o = ob, o))) {
+    if (([](const ::tpyapp::fixtures::T* __truth_2) -> bool { return ((__truth_2 != nullptr) && __truth_2->__bool__()); })((o = ob, o))) {
         o->n = ::tpy::add_check<int32_t>(o->n, 10);
     }
     std::cout << "truthy" << " " << (((ob != nullptr)) ? (ob->n) : (-1)) << "\n" << ::tpy::check_signals;

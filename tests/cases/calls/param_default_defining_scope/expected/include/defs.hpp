@@ -25,6 +25,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::defs::E> {
     static constexpr std::string_view type_name = "E";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::defs::E e);
     static const std::array<::tpyapp::defs::E, 2> members;
     static ::tpyapp::defs::E from_value(int32_t v);
@@ -483,6 +484,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::defs::LateDotted::E> {
     static constexpr std::string_view type_name = "E";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::defs::LateDotted::E e);
     static const std::array<::tpyapp::defs::LateDotted::E, 2> members;
     static ::tpyapp::defs::LateDotted::E from_value(int32_t v);

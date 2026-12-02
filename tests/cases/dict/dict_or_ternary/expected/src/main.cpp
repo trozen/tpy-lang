@@ -14,7 +14,7 @@ namespace tpyapp::main {
 //     x = a or b  # tpyc: type(dict[str, int32])
 //     print(x)
 void test_or(::tpy::ordered_map<std::string, int32_t>& a, ::tpy::ordered_map<std::string, int32_t>& b) {
-    ::tpy::ordered_map<std::string, int32_t>& x = ((::tpy::__len__(a) != 0) ? a : b);
+    ::tpy::ordered_map<std::string, int32_t>& x = (::tpy::truthy(a) ? a : b);
     std::cout << ::tpy::DictPrinter(x) << "\n" << ::tpy::check_signals;
 }
 
@@ -22,7 +22,7 @@ void test_or(::tpy::ordered_map<std::string, int32_t>& a, ::tpy::ordered_map<std
 //     x = a and b  # tpyc: type(dict[str, int32])
 //     print(x)
 void test_and(::tpy::ordered_map<std::string, int32_t>& a, ::tpy::ordered_map<std::string, int32_t>& b) {
-    ::tpy::ordered_map<std::string, int32_t>& x = ((::tpy::__len__(a) != 0) ? b : a);
+    ::tpy::ordered_map<std::string, int32_t>& x = (::tpy::truthy(a) ? b : a);
     std::cout << ::tpy::DictPrinter(x) << "\n" << ::tpy::check_signals;
 }
 
@@ -39,7 +39,7 @@ void test_ternary(const ::tpy::ordered_map<std::string, int32_t>& a, const ::tpy
 //     print(x)
 void test_literal_or() {
     auto&& __tmp_1 = ::tpy::ordered_map<std::string, int32_t>({{"a", 1}});
-    ::tpy::ordered_map<std::string, int32_t> x = ((::tpy::__len__(__tmp_1) != 0) ? std::move(__tmp_1) : ::tpy::ordered_map<std::string, int32_t>({{"b", 2}}));
+    ::tpy::ordered_map<std::string, int32_t> x = (::tpy::truthy(__tmp_1) ? std::move(__tmp_1) : ::tpy::ordered_map<std::string, int32_t>({{"b", 2}}));
     std::cout << ::tpy::DictPrinter(x) << "\n" << ::tpy::check_signals;
 }
 

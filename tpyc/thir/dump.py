@@ -22,7 +22,6 @@ from ..typesys import has_body
 from .nodes import iter_children
 from .lower import iter_module_callables, iter_module_constructors
 from .nodes import (
-    bound_root_name,
     Form, body_header,
     TruthinessMode,
     THIRArgTemp,
@@ -62,7 +61,7 @@ from .nodes import (
     THIRDynIsinstance,
     THIRDynIsinstanceMulti,
     THIRDynCast,
-    THIREvalThen,
+    THIRHold,
     THIRExprStmt,
     THIRContainerLiteral,
     THIRContinue,
@@ -110,7 +109,6 @@ from .nodes import (
     THIRWith,
     THIRBorrowTupleLiteral,
     THIRConstructor,
-    THIRChainedCompareStmtExpr,
     THIRArrayComprehension,
     THIRComprehensionBlock,
     THIRCompInsert,
@@ -214,8 +212,10 @@ def _expr(e: THIRExpr) -> str:
         temp = (f" [lhs_held"
                 f"{', moved' if e.lhs_move else ''}]"
                 if e.lhs_held is not None else "")
+        test = (f" [test {_expr(e.truth)}]" if e.truth is not None
+                else " [true]" if e.always_true else "")
         return (f"value_select({_expr(e.lhs)}, {e.op}, {_expr(e.rhs)}"
-                f"{temp})")
+                f"{temp}{test})")
     if isinstance(e, THIRUnaryNot):
         return f"not({_expr(e.operand)})"
     if isinstance(e, THIRUnaryArith):
@@ -237,6 +237,8 @@ def _expr(e: THIRExpr) -> str:
         # The form tag is emit-relevant for a str-family result (the
         # owned-sink copy fires on BORROW), so surface it.
         tag = "" if e.form is Form.VALUE else f" [{e.form.name.lower()}]"
+        if e.select_use is not None:
+            tag += f" [{e.select_use.value}]"
         return (f"ifexpr({_expr(e.cond)} ? {_expr(e.then)}"
                 f" : {_expr(e.orelse)}){tag}")
     if isinstance(e, THIRCall):
@@ -363,9 +365,10 @@ def _expr(e: THIRExpr) -> str:
         return (f"union_convert[{cst}{e.form.name.lower()}; {steps}]"
                 f"({_expr(e.value)})")
     if isinstance(e, THIRIsinstance):
+        at = f" @{e.alt_index}" if e.alt_index is not None else ""
         return (f"isinstance({_expr(e.subject)}"
                 f"{'.value' if e.wrapper else ''}, "
-                f"[{', '.join(e.member_cpps)}])")
+                f"[{', '.join(e.member_cpps)}]{at})")
     if isinstance(e, THIRAnyIsinstance):
         return (f"any_isinstance({_expr(e.subject)}, "
                 f"[{', '.join(e.member_cpps)}])")
@@ -383,7 +386,8 @@ def _expr(e: THIRExpr) -> str:
         return f"print_chain({args})"
     if isinstance(e, THIRNarrowedRead):
         deref = "*" if e.member_pointer else ""
-        return f"({deref}get<{e.member_cpp}>(%{e.variant_cpp}))"
+        which = e.alt_index if e.alt_index is not None else e.member_cpp
+        return f"({deref}get<{which}>(%{e.variant_cpp}))"
     if isinstance(e, THIREnumMember):
         return f"enum_member({e.cpp})"
     if isinstance(e, THIRClassConstant):
@@ -436,17 +440,13 @@ def _expr(e: THIRExpr) -> str:
         return f"list_repeat([{_exprs(e.elements)}] * {count}){big}"
     if isinstance(e, (THIRMembership, THIRStrMembership, THIRTupleMembership)):
         return _membership(e)
-    if isinstance(e, THIRChainedCompareStmtExpr):
-        # The temps it binds, then the pairs over them.
-        binds = ["".join(f"{bound_root_name(f'__r{i}', k)} = {_expr(r)}; "
-                         for k, r in enumerate(e.roots[i] if e.roots else ()))
-                 + f"_cmp{i}{' [value]' if e.by_value and e.by_value[i] else ''}"
-                 + f" = {_expr(init)}" for i, init in enumerate(e.inits)
-                 if init is not None]
-        pairs = " && ".join(_expr(p) for p in e.pairs)
-        return f"chained_compare({'; '.join(binds + [pairs])})"
-    if isinstance(e, THIREvalThen):
-        return f"eval_then({_expr(e.init)}; {_expr(e.value)})"
+    if isinstance(e, THIRHold):
+        if e.read_id is None:
+            return f"eval_then({_expr(e.init)}; {_expr(e.body)})"
+        how = (f" {e.cpp_type}" if e.cpp_type is not None
+               else " [value]" if e.by_value else "")
+        return (f"hold[{e.stem}{how} #{e.read_id}]({_expr(e.init)}; "
+                f"{_expr(e.body)})")
     if isinstance(e, THIRErrorReturnUnwrap):
         form = "value" if e.value_form else "ptr"
         return f"er_unwrap[{form}]({_expr(e.call)})"
@@ -478,11 +478,7 @@ def _membership(e: THIRExpr) -> str:
         sv = " [sv]" if e.wrap_receiver_sv else ""
         return f"str_{neg}({_expr(e.needle)}, {_expr(e.receiver)}){sv}"
     if isinstance(e, THIRTupleMembership):
-        tmp = " [temp]" if e.need_temp else ""
-        root = "".join(f"{bound_root_name('__in_root', k)} = {_expr(r)}; "
-                       for k, r in enumerate(e.left_roots))
-        return (f"tuple_{neg}({root}{_expr(e.left)}, [{_exprs(e.elements)}])"
-                f"{tmp}")
+        return f"tuple_{neg}({_expr(e.left)}, [{_exprs(e.elements)}])"
     how = ("free" if e.free_function
            else "method")
     return (f"{neg}[{how}]({_expr(e.needle)}, {_expr(e.receiver)}"

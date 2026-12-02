@@ -358,7 +358,7 @@ void plain_int() {
 //     print("callable_result:", apply(rs, lambda r: r.n), rs[0].n)  # tpyc: ok
 void callable_result() {
     std::vector<Rec> rs = {Rec(2), Rec(1)};
-    std::cout << "callable_result:" << " " << ::tpyapp::main::apply__list_Rec__Callable_Rec_int32(rs, [](Rec& r) -> int32_t { return r.n; }) << " " << ::tpy::__getitem__(rs, 0).n << "\n" << ::tpy::check_signals;
+    std::cout << "callable_result:" << " " << ::tpyapp::main::apply__list_Rec__Callable_Rec_int32(rs, [](const Rec& r) -> int32_t { return r.n; }) << " " << ::tpy::__getitem__(rs, 0).n << "\n" << ::tpy::check_signals;
 }
 
 // # The coerce_* sections: an int8 / int / float literal converts at every
@@ -937,7 +937,7 @@ void operators() {
     OpWidth w = OpWidth();
     std::cout << "operators:" << " " << acc.n << " " << ((w).__add____int32(3)) << " " << ((w).__sub____float_None(std::optional<double>(3.0))) << "\n" << ::tpy::check_signals;
     int32_t t;
-    std::cout << "operators:" << " " << ::tpy::print_bool(({ auto&& _cmp1 = (t = 3); ((n).__gt____int(::tpy::BigInt(_cmp1))) && (_cmp1 > 1); })) << " " << t << "\n" << ::tpy::check_signals;
+    std::cout << "operators:" << " " << ::tpy::print_bool(({ auto&& __cmp_0 = (t = 3); ((n).__gt____int(::tpy::BigInt(__cmp_0))) && (__cmp_0 > 1); })) << " " << t << "\n" << ::tpy::check_signals;
     OpOptStr o = OpOptStr();
     std::cout << "operators:" << " " << ((o).__add____str_None("x")) << " " << o.m__str_None("y") << "\n" << ::tpy::check_signals;
     OpMixed mx = OpMixed();

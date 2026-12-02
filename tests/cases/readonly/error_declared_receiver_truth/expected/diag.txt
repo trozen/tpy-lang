@@ -1,1 +1,1 @@
-main.py:20: error: Cannot call non-readonly method '__bool__' on readonly reference: 'Flag.__bool__' is declared @readonly(False), so it does not run on a readonly receiver
+main.py:14: error: __bool__ must not modify the object: __bool__ and __len__ are always readonly; move the state change into a named method

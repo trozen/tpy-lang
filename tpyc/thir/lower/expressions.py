@@ -24,6 +24,8 @@ from .frame_seat import (
 from ... import qnames
 from ...parse.nodes import (
     RebindStorage,
+    SelectUse, TruthTest, TpyTruthRaise, TpyTruthResult, TpyUnionTruth,
+    walk_expr_tree,
     TpyForEach,
     TpyWhile,
     ResultForm,
@@ -74,7 +76,7 @@ from ...parse.nodes import (
     TpyVarargPack,
 )
 from ...emitted_members import frame_struct_is_template
-from ...typesys import ANY, CallSpellingKind, call_spelling, is_binding, generic_opt_trait_type, open_type_param, indirection_referent_readonly, is_readonly_result_type, pointer_repr_optional, union_borrow_form, union_storage_cpp, repr_shape, ResolvedBinop, without_readonly
+from ...typesys import ANY, CallSpellingKind, call_spelling, is_binding, is_binding_record, generic_opt_trait_type, open_type_param, indirection_referent_readonly, is_readonly_result_type, pointer_repr_optional, union_borrow_form, union_storage_cpp, repr_shape, ResolvedBinop, without_readonly
 from ...typesys import (
     drop_own_marker, dyn_protocol_borrow_result, make_readonly,
     param_takes_ownership, template_args_cpp)
@@ -132,7 +134,7 @@ from ...typesys import (
     unwrap_ref_type,
     unwrap_send_sync,
 )
-from ...type_def_registry import (ParamPassing, get_type_def,
+from ...type_def_registry import (type_def_of, ParamPassing, get_type_def,
     enum_info_of,
     has_view_param_form,
     is_array,
@@ -217,6 +219,7 @@ from ..reject import (ThirUnsupported, call_reject_reason, current_detail,
 from ..faces import witness as _witness
 from .arg_table import (_ArgReq, _ArgRow, _ArgSink, arg_ok, register_sink)
 from ...sema.literal_utils import numeric_literal_truth
+from ...sema.dead_arms import is_truth_select, truthy_operands
 from ..param_contract import (Adapts, HandleUse, Materializer, ParamContract, arg_retention, const_ref_slot, frame_captured, operand_retention,
                               instantiation_storage, pack_element_contract, param_const, param_contract,
                               instantiated_param, protocol_slot, deduced_literal)
@@ -273,8 +276,7 @@ from ..nodes import (
     THIRFieldIdentity,
     THIRNode,
     THIRBinOp,
-    THIRChainedCompareStmtExpr,
-    THIREvalThen,
+    THIRHold,
     THIRBytesLiteral,
     THIRPrintChain,
     THIRCall,
@@ -335,7 +337,7 @@ from ..nodes import (
     THIRUnaryNot,
     THIRUnaryArith,
     THIRUnionArgLift,
-    THIRVarargArray, THIRVarargPack, bound_root_name, may_leave_function,
+    THIRVarargArray, THIRVarargPack, may_leave_function,
     subtree_has,
     THIRAnyIsinstance,
     THIRArrayComprehension,
@@ -354,6 +356,8 @@ from . import bindings
 from .bindings import (_value_opt_kind, form_of, project_held,
                        walrus_owned_slot)
 from .predicates import (
+    _fresh_narrow_local,
+    fed_formal,
     ord_fold_char,
     _var_decl_type,
     _any_narrow_info,
@@ -434,10 +438,6 @@ from .predicates import (
     _enum_prop_wrap,
     _enum_truthy_wrap,
     _plain_enum_truthy,
-    _opt_record_dunder,
-    _opt_record_inner,
-    _ptr_truthy_source,
-    _storage_opt_record_truthy,
     _native_cond_scalar,
     _truthiness_mode,
     _f1_const_rooted_source,
@@ -709,6 +709,7 @@ _MEMBERSHIP_RECV = _ExprUse(pos=SinkPos.RECEIVER,
 
 from .checks import (
     BindingSource,
+    _value_opt_ret,
     _native_arg_reject,
     CallForm,
     _storage_field_ternary,
@@ -2449,6 +2450,9 @@ def _name_recv_is_arrow(obj: TpyExpr, lc: '_LowerCtx') -> bool:
     rebinding walrus receiver is the read of its name."""
     obj = as_name_read(obj)
     return (isinstance(obj, TpyName)
+            # A compound-condition read of a narrowed union is its member
+            # (`THIRNarrowedRead`), whatever slot holds the union.
+            and obj.name not in lc.inline_narrowed
             and (_ptr_read_derefs(obj.name, lc)
                  or (obj.name == lc.self_receiver and lc.self_is_pointer
                      and obj.name not in lc.narrow.spelled)))
@@ -2972,34 +2976,94 @@ def operand_roots(operand: TpyExpr, lc: '_LowerCtx', *,
     return tuple(roots)
 
 
+class HoldSpec(NamedTuple):
+    """One binding of a `THIRHold` (`hold_over`): its value, the id its
+    reads name it by, and how it binds."""
+    init: THIRExpr
+    read_id: int
+    stem: str
+    by_value: bool = False
+    cpp_type: 'str | None' = None
+
+
+def hold_over(specs: 'Sequence[HoldSpec]', body: THIRExpr,
+              lc: '_LowerCtx') -> THIRExpr:
+    """`body` under the bindings `specs`, the first outermost. Each stem is
+    clear of every name the body binds: the emitter numbers it
+    (`<stem>_N`), so no `<stem>_<digits>` of the program's may exist."""
+    numbered = frozenset(n.rsplit("_", 1)[0] for n in lc.alias_taken()
+                         if n.rsplit("_", 1)[-1].isdigit())
+    for spec in reversed(specs):
+        body = THIRHold(result_type=body.result_type, init=spec.init,
+                        body=body, read_id=spec.read_id,
+                        stem=_fresh_narrow_local(spec.stem, numbered),
+                        by_value=spec.by_value, cpp_type=spec.cpp_type,
+                        form=Form.VALUE, loc=body.loc)
+    return body
+
+
+def hold_read(value: THIRExpr, read_id: int, lc: '_LowerCtx', *,
+              form: 'Form | None' = None,
+              result_type: 'TpyType | None' = None,
+              record_of: 'TpyExpr | None' = None) -> THIRExpr:
+    """A read of the binding `read_id` names, holding `value`: a named
+    lvalue of the value's type and form, whatever the value's own
+    category."""
+    return stamped(THIRTempRead(
+        result_type=(value.result_type if result_type is None
+                     else result_type), read_id=read_id,
+        form=value.form if form is None else form, loc=value.loc), lc,
+        record_of=record_of)
+
+
+@contextmanager
+def bound_operand(operand: TpyExpr, lc: '_LowerCtx',
+                  declared: dict[str, TpyType], lower: Callable[[], THIRExpr],
+                  stem: str, *, by_value: bool = False,
+                  cpp_type: 'str | None' = None
+                  ) -> 'Iterator[tuple[list[HoldSpec], THIRExpr]]':
+    """An operand read more than once inside one evaluation of its
+    expression, held for that evaluation (`THIRHold`): the bindings --
+    the fresh objects it reads (`seated_operand`), then the operand
+    `lower()` builds -- and its read. The caller lowers the reads inside
+    the region and builds the hold with `hold_over`."""
+    with seated_operand(operand, lc, declared, by_value=by_value,
+                        bound_stem="__root") as roots:
+        value = stamped(lower(), lc)
+        read_id = next(lc.temp_read_ids)
+        specs = [*roots, HoldSpec(value, read_id, stem, by_value=by_value,
+                                  cpp_type=cpp_type)]
+        yield specs, hold_read(value, read_id, lc)
+
+
 @contextmanager
 def seated_operand(operand: TpyExpr, lc: '_LowerCtx',
                    declared: dict[str, TpyType], *, by_value: bool = False,
-                   bound_name: 'str | None' = None
-                   ) -> 'Iterator[tuple[THIRExpr, ...]]':
+                   bound_stem: 'str | None' = None
+                   ) -> 'Iterator[tuple[HoldSpec, ...]]':
     """Lower a statement-bound operand (inside the region) over the
     storage of the fresh objects it reads (`operand_roots`), in order: each
-    seated as an argument temp of its own (`seated_root`), or bound by name
-    in the statement expression that binds the operand (`bound_name`, then
-    `bound_name_1`, ...: `auto&& name = root;`, the values yielded for the
-    caller to bind) -- or, for a select reading none, the fresh objects
-    each arm reads, seated inside its arm where it is evaluated."""
+    seated as an argument temp of its own (`seated_root`), or held for the
+    expression that holds the operand (`bound_stem`: `auto&& name = root;`,
+    the bindings yielded for the caller to hold them, `hold_over`) -- or,
+    for a select reading none, the fresh objects each arm reads, seated
+    inside its arm where it is evaluated."""
     with ExitStack() as stack:
-        bound: list[THIRExpr] = []
+        bound: list[HoldSpec] = []
         found = operand_roots(operand, lc, by_value=by_value)
         for root in found:
-            if bound_name is not None:
+            if bound_stem is not None:
                 if _framed_by_plan(root, lc, by_value):
                     continue
-                value = root_value(root, lc, declared, as_value=True)
+                value = stamped(root_value(root, lc, declared, as_value=True),
+                                lc)
                 _witness("arg.head_kept")
-                name = bound_root_name(bound_name, len(bound))
                 recv_t = unwrap_readonly(lc.analyzer.get_expr_type(root))
-                stack.enter_context(lc.prelowering(root, stamped(THIRName(
-                    result_type=recv_t, name=name, cpp=name,
-                    form=root_read_form(recv_t, value), loc=value.loc), lc,
-                    record_of=root)))
-                bound.append(value)
+                read_id = next(lc.temp_read_ids)
+                stack.enter_context(lc.prelowering(root, hold_read(
+                    value, read_id, lc, form=root_read_form(recv_t, value),
+                    result_type=recv_t, record_of=root)))
+                bound.append(HoldSpec(value, read_id, bound_stem))
             else:
                 seats, source = _operand_root_seat(root, lc, by_value)
                 if seats:
@@ -3152,8 +3216,11 @@ def _lower_value_select(e: TpyBinOp, rtype: 'TpyType | None',
     # drift is what left `bytes`/`Span` operands with no admitted render).
     # A None mode is the operand's own value render, which only a scalar
     # has; the two whole-cell modes have no ValueSelect emit arm.
-    truthy_mode = _truthiness_mode(lt_res, analyzer)
-    if (truthy_mode in (TruthinessMode.TO_BOOL, TruthinessMode.IS_TRUTHY)
+    lhs_test = _select_lhs_test(e)
+    truthy_mode = (None if lhs_test is not None
+                   else _truthiness_mode(lt_res, analyzer))
+    if lhs_test is None and (
+            truthy_mode in (TruthinessMode.TO_BOOL, TruthinessMode.IS_TRUTHY)
             or (truthy_mode is None
                 and not _resolved_scalar(lt_res, analyzer))):
         rej("valuesel.lhs_truthy")
@@ -3191,9 +3258,11 @@ def _lower_value_select(e: TpyBinOp, rtype: 'TpyType | None',
     # flush right.
     lhs_use = _ExprUse(pos=SinkPos.OPERAND, allow_temps=temps_ok)
     lhs_held = None
-    # A name or a C++ number literal is read twice in place; any other
-    # operand (an `int` literal builds a BigInt) is held once.
+    # A name, a stored place the test reads again or a C++ number literal
+    # is read twice in place; any other operand (an `int` literal builds a
+    # BigInt) is held once.
     if (isinstance(e.left, TpyName)
+            or (lhs_test is not None and lhs_test.place is not None)
             or (isinstance(e.left, (TpyIntLiteral, TpyFloatLiteral,
                                     TpyBoolLiteral))
                 and not is_big_int_type(resolve_int_literals(
@@ -3256,12 +3325,53 @@ def _lower_value_select(e: TpyBinOp, rtype: 'TpyType | None',
         if res_span:
             _witness("binop.value_select_span")
     _witness("binop.value_select")
+    truth, always_true = _select_truth(e, lhs_test, truthy_mode, lowered_lhs,
+                                       lhs_held, lc, declared)
     return THIRValueSelect(
         result_type=rtype, lhs=lowered_lhs, rhs=lowered_rhs, op=e.op,
-        truthy_mode=truthy_mode, lhs_held=lhs_held,
+        truth=truth, always_true=always_true, lhs_held=lhs_held,
         lhs_cast=lhs_cast, rhs_cast=rhs_cast, rhs_sv=rhs_sv,
         form=form, normalized=_select_result(_held_of_form(form), e, lc),
         loc=loc)
+
+
+def _select_lhs_test(e: TpyBinOp) -> 'TruthTest | None':
+    """The truth test sema built for a value select's left operand (a
+    class's call); None where the runtime's own test answers."""
+    tt = e.truth_test
+    if tt is None or _always_true_test(tt):
+        return None
+    return tt
+
+
+def _always_true_test(tt: TruthTest) -> bool:
+    """A test that is True without a call (a class with no truth dunder),
+    whose operand is still evaluated."""
+    return tt.always_true
+
+
+def _select_truth(e: TpyBinOp, lhs_test: 'TruthTest | None',
+                  mode: 'TruthinessMode | None', lowered_lhs: THIRExpr,
+                  lhs_held: 'THIRExpr | None', lc: '_LowerCtx',
+                  declared: dict[str, TpyType]
+                  ) -> 'tuple[THIRExpr | None, bool]':
+    """A value select's test of its left operand, which renders the
+    operand's evaluation (`THIRValueSelect.truth`), and whether the operand
+    is always true: sema's test of a class value over the operand as the
+    select holds it, the runtime's test of a builtin one; none where the
+    operand is its own boolean."""
+    if lhs_test is not None:
+        return (_lower_truth_test(
+            lhs_test, e.left, lc, declared,
+            held=((lowered_lhs, lhs_held) if lhs_held is not None
+                  else None)), False)
+    if mode is TruthinessMode.ALWAYS_TRUE or (
+            e.truth_test is not None and _always_true_test(e.truth_test)):
+        return None, True
+    if mode is None:
+        return None, False
+    return THIRTruthy(result_type=BOOL, mode=mode, operand=lowered_lhs,
+                      loc=getattr(e, "loc", None)), False
 
 
 def _lower_container_select(e: TpyBinOp, rtu: 'TpyType', lc: '_LowerCtx',
@@ -3312,25 +3422,27 @@ def _lower_container_select(e: TpyBinOp, rtu: 'TpyType', lc: '_LowerCtx',
         return lowered
 
     lt = _ref_operand_type(e.left)
-    # The shared truthiness classifier, not a private dunder ladder: keying
-    # on the record's dunders alone spelled `bytearray` as the len test where
-    # a plain `if` spells `.empty()`.
-    truthy_mode = _truthiness_mode(lt, analyzer)
-    if truthy_mode not in (TruthinessMode.RECORD_BOOL,
-                           TruthinessMode.RECORD_LEN,
-                           TruthinessMode.NONEMPTY,
-                           TruthinessMode.ALWAYS_TRUE):
+    # A class's test is the one sema built (`_select_lhs_test`); a builtin
+    # takes the shared classifier, so the select and a plain `if` spell the
+    # same test.
+    lhs_test = _select_lhs_test(e)
+    truthy_mode = (None if lhs_test is not None
+                   else _truthiness_mode(lt, analyzer))
+    if lhs_test is None and truthy_mode not in (TruthinessMode.NONEMPTY,
+                                                TruthinessMode.ALWAYS_TRUE):
         rej("valuesel.ref_lhs")
 
     lhs_fresh = is_rvalue_source(analyzer, e.left)
     rhs_rvalue = is_rvalue_source(analyzer, e.right)
     if prvalue_ok and (lhs_fresh or rhs_rvalue):
         return _lower_container_select_prvalue(
-            e, rtu, lt, _ref_operand_type(e.right), truthy_mode, lc,
-            declared, loc, rej, lhs_fresh=lhs_fresh, rhs_fresh=rhs_rvalue,
-            temps_ok=temps_ok, lower_operand=_lower_operand)
+            e, rtu, lt, _ref_operand_type(e.right), lhs_test, truthy_mode,
+            lc, declared, loc, rej, lhs_fresh=lhs_fresh,
+            rhs_fresh=rhs_rvalue, temps_ok=temps_ok,
+            lower_operand=_lower_operand)
 
-    lhs_ok = (isinstance(e.left, TpyName)
+    lhs_place = lhs_test is not None and lhs_test.place is not None
+    lhs_ok = (isinstance(e.left, TpyName) or lhs_place
               or (isinstance(e.left, TpyBinOp) and e.left.op in ("&&", "||"))
               or isinstance(e.left, (TpyArrayLiteral, TpyDictLiteral,
                                      TpySetLiteral)))
@@ -3350,7 +3462,7 @@ def _lower_container_select(e: TpyBinOp, rtu: 'TpyType', lc: '_LowerCtx',
                 and lc.render_type(rt) != lc.render_type(rtu)):
         rej("valuesel.ref_mixed")
     lhs_held = None
-    if isinstance(e.left, TpyName):
+    if isinstance(e.left, TpyName) or lhs_place:
         lowered_lhs = _lower_operand(e.left, lt)
     else:
         lowered_lhs, lhs_held = held_operand(
@@ -3360,20 +3472,21 @@ def _lower_container_select(e: TpyBinOp, rtu: 'TpyType', lc: '_LowerCtx',
     if rhs_rvalue:
         lowered_rhs = _select_fresh_seat(e.right, lowered_rhs, rtu, lc, loc)
     _witness("binop.container_select")
-    if truthy_mode is TruthinessMode.RECORD_BOOL:
-        _witness("binop.select_bool_dunder")
+    truth, always_true = _select_truth(e, lhs_test, truthy_mode, lowered_lhs,
+                                       lhs_held, lc, declared)
     # An lvalue aliasing the chosen operand (or the slot a fresh RHS is
     # emplaced into).
     return THIRValueSelect(
         result_type=rtu, lhs=lowered_lhs, rhs=lowered_rhs, op=e.op,
-        truthy_mode=truthy_mode, lhs_held=lhs_held,
+        truth=truth, always_true=always_true, lhs_held=lhs_held,
         form=Form.BORROW,
         normalized=_select_result(Held.BORROWED, e, lc), loc=loc)
 
 
 def _lower_container_select_prvalue(e: TpyBinOp, rtu: 'TpyType',
                                     lt: 'TpyType', rt: 'TpyType',
-                                    truthy_mode: TruthinessMode,
+                                    lhs_test: 'TruthTest | None',
+                                    truthy_mode: 'TruthinessMode | None',
                                     lc: '_LowerCtx',
                                     declared: dict[str, TpyType], loc, rej, *,
                                     lhs_fresh: bool, rhs_fresh: bool,
@@ -3395,7 +3508,8 @@ def _lower_container_select_prvalue(e: TpyBinOp, rtu: 'TpyType',
         rej("valuesel.ref_mixed")
     lhs_move = False
     lhs_held = None
-    if isinstance(e.left, TpyName):
+    if isinstance(e.left, TpyName) or (lhs_test is not None
+                                       and lhs_test.place is not None):
         lowered_lhs = lower_operand(e.left, lt)
     elif lhs_fresh:
         if not temps_ok:
@@ -3432,15 +3546,15 @@ def _lower_container_select_prvalue(e: TpyBinOp, rtu: 'TpyType',
     else:
         rej("valuesel.ref_shape")
     _witness("binop.container_select_prvalue")
-    if truthy_mode is TruthinessMode.RECORD_BOOL:
-        _witness("binop.select_bool_dunder")
+    truth, always_true = _select_truth(e, lhs_test, truthy_mode, lowered_lhs,
+                                       lhs_held, lc, declared)
     # A prvalue `?:` built straight into the direct-init storage: the
     # object itself, read as a value that dies with the statement -- or,
     # with a NAME operand, a copy of that existing object, which the slot
     # takes through the copy sema declared for it (`copy_permitted`).
     return THIRValueSelect(
         result_type=rtu, lhs=lowered_lhs, rhs=lowered_rhs, op=e.op,
-        truthy_mode=truthy_mode, lhs_held=lhs_held,
+        truth=truth, always_true=always_true, lhs_held=lhs_held,
         lhs_move=lhs_move, form=Form.VALUE,
         normalized=(_select_result(Held.VALUE, e, lc, temporary=True)
                     if lhs_fresh and rhs_fresh
@@ -4039,7 +4153,7 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
         rt = _declared_type(e.right, declared, analyzer)
         if (lt is None or not is_bool_type(lt)
                 or rt is None or not is_bool_type(rt)):
-            if e in analyzer.ctx.truth_test_selects:
+            if e.select_use is not None:
                 # A truth test reached as a value (`bool(a or f)`): each
                 # operand is tested on its own, as in a condition.
                 return _lower_truthy(e, lc, declared)
@@ -4335,27 +4449,27 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
                       else _operand_use_of(e, e.left, analyzer,
                                            allow_temps=temps_ok,
                                            slot_target=member_slot))
-        # The needle's binding reads the fresh object it is reached
-        # through, bound just before it (`seated_operand`).
-        left_roots: tuple[THIRExpr, ...] = ()
-        if need_temp:
-            with seated_operand(e.left, lc, declared,
-                                bound_name="__in_root") as left_roots:
-                left = _lower_expr(e.left, lc, declared, use=needle_use)
-        else:
-            left = _lower_expr(e.left, lc, declared, use=needle_use)
-        return THIRTupleMembership(
-            result_type=rtype,
-            left=left,
-            left_roots=left_roots,
-            elements=tuple(_lower_expr(el, lc, declared,
-                                       use=_operand_use_of(
-                                           e, el, analyzer,
-                                           slot_target=member_slot))
-                           for el in elems),
-            negate=e.op == "not in",
-            need_temp=need_temp,
-            loc=loc)
+
+        def membership(left: THIRExpr) -> THIRExpr:
+            return THIRTupleMembership(
+                result_type=rtype,
+                left=left,
+                elements=tuple(_lower_expr(el, lc, declared,
+                                           use=_operand_use_of(
+                                               e, el, analyzer,
+                                               slot_target=member_slot))
+                               for el in elems),
+                negate=e.op == "not in",
+                loc=loc)
+        if not need_temp:
+            return membership(_lower_expr(e.left, lc, declared,
+                                          use=needle_use))
+        # The needle, and the fresh object it is reached through, held for
+        # the comparisons (`bound_operand`).
+        with bound_operand(e.left, lc, declared, lambda: _lower_expr(
+                e.left, lc, declared, use=needle_use),
+                "__in_lhs") as (specs, read):
+            return hold_over(specs, membership(read), lc)
     if e.op in _MEMBERSHIP_OPS and _bytes_membership_ok(e, declared, analyzer):
         # Bytes/BytesView membership -> the native free function
         # `::tpy::bytes_contains[_sub](recv, needle)`. The receiver reads bare;
@@ -4479,17 +4593,22 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
         needle_t = (member_at(analyzer.ctx.union_landings,
                               boundary_of(e, "left"))
                     or _literal_render_type(needle, lc))
-        needle = converted(needle, local_slot(needle_t, BindingForm.VALUE,
-                                              analyzer), analyzer).expr
-        return THIRMembership(
-            result_type=rtype,
-            receiver=_lower_expr(e.right, lc, declared, use=_MEMBERSHIP_RECV),
-            needle=needle,
-            method_cpp="",
-            negate=e.op == "not in",
-            iter_loop=True,
-            needle_local_cpp=lc.render_type(needle_t),
-            loc=loc)
+        needle = stamped(converted(
+            needle, local_slot(needle_t, BindingForm.VALUE, analyzer),
+            analyzer).expr, lc)
+        read_id = next(lc.temp_read_ids)
+        return hold_over(
+            (HoldSpec(needle, read_id, "__in_lhs",
+                      cpp_type=lc.render_type(needle_t)),),
+            THIRMembership(
+                result_type=rtype,
+                receiver=_lower_expr(e.right, lc, declared,
+                                     use=_MEMBERSHIP_RECV),
+                needle=hold_read(needle, read_id, lc),
+                method_cpp="",
+                negate=e.op == "not in",
+                iter_loop=True,
+                loc=loc), lc)
     if e.op in _MEMBERSHIP_OPS and user_contains:
         # `x in h` is the call `h.__contains__(x)`, so admission, receiver
         # and argument all come from the method-call arm and C++ runs the
@@ -5256,8 +5375,8 @@ def _isin_test(subj: _IsinSubject, test: THIRExpr) -> THIRExpr:
     """`test` over `subj`, after the walrus binding its key, if any."""
     if subj.init is None:
         return test
-    return THIREvalThen(
-        result_type=test.result_type, init=subj.init, value=test,
+    return THIRHold(
+        result_type=test.result_type, init=subj.init, body=test,
         loc=test.loc)
 
 
@@ -6221,7 +6340,7 @@ _HELD_BY_KIND: dict[type, Held] = {
         THIRAnyIsinstance, THIRDynIsinstance, THIRDynIsinstanceMulti, THIRDynCast,
         THIRConceptTest,
         THIRMembership, THIRStrMembership, THIRTupleMembership,
-        THIRChainedCompareStmtExpr, THIREvalThen, THIRTruthy, THIREnumMember,
+        THIRHold, THIRTruthy, THIREnumMember,
         THIREnumWrap, THIRClassConstant, THIRLambda, THIRDefaultConstruct,
         THIRPrintChain, THIRConsumingIter),
         Held.VALUE),
@@ -6878,6 +6997,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 error_return_raw: bool = False,
                 er_expr_unwrap: bool = False,
                 elem_storage: bool = False,
+                lambda_fed: 'bool | None' = None,
                 key_verdict: 'tuple[Retention | None] | None' = None,
                 store_signature: 'Callable[[THIRExpr], CallSignature | None] | None' = None
                 ) -> THIRExpr:
@@ -6916,6 +7036,19 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
     if lambda_of(e) is not e:
         # A class name at a callable slot lowers as the lambda it stands for.
         return _lower_expr(lambda_of(e), lc, declared, use=use)
+    if isinstance(e, TpyTruthResult):
+        assert e.checked is not None
+        return _lower_truthy(e.checked, lc, declared, temps_ok=temp_args)
+    if isinstance(e, TpyTruthRaise):
+        raised = _lower_expr(e.raise_call, lc, declared)
+        if e.evaluated is None:
+            return raised
+        return THIRHold(result_type=BOOL, init=_lower_expr(
+            e.evaluated, lc, declared, use=_ExprUse(
+                result=_ExprResultUse.DISCARD, allow_temps=temp_args)),
+            body=raised, loc=loc)
+    if isinstance(e, TpyUnionTruth):
+        return _lower_union_truth(e, lc, declared)
     if isinstance(e, TpyName):
         if (e.name in lc.forwarded_map
                 and not e.is_function_ref
@@ -7128,12 +7261,11 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
             # A compound-condition read of the narrowed subject: no alias
             # exists yet, so it lowers to the structural bare-get node.
             member_cpp, is_ptr, extraction = inr
-            return THIRNarrowedRead(
-                result_type=rtype, variant_cpp=e.name, member_cpp=member_cpp,
-                member_pointer=is_ptr,
-                union_extraction=extraction,
-                form=Form.BORROW if _is_borrow_form_name(rtype) else Form.VALUE,
-                loc=loc)
+            # A global's slot is read through (`(*u)`), as its test reads it.
+            variant = (f"(*{e.name})" if _narrow_variant_deref(e.name, lc)
+                       else e.name)
+            return _narrowed_read(rtype, variant, member_cpp, is_ptr,
+                                  extraction, loc)
         spelled = lc.narrow.spelled.get(e.name)
         if spelled is not None:
             # A polymorphic-isinstance-narrowed read: the pre-bound cast
@@ -8222,14 +8354,14 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 or (allow_whole_optional
                     and (_value_opt_scalar(rtype, analyzer) is not None
                          or _value_opt_callable(rtype, analyzer) is not None))
-                # A storage-form `Optional[record]` element under the bare
-                # truthy read (`if xs[0]:`): the whole `std::optional<T>`
-                # element tests its own bool conversion, so the checked read
-                # lands bare. TRUTHY-only -- every other consumer of that
-                # element needs the optional_to_ptr lift.
+                # A storage-form `Optional[record]` element handed to a
+                # truth test's callback as it is stored (`if xs[0]:`): the
+                # whole `std::optional<T>` element. TRUTHY-only -- every
+                # other consumer of that element needs the optional_to_ptr
+                # lift.
                 or (use.result is _ExprResultUse.TRUTHY
                     and allow_whole_optional
-                    and _opt_record_inner(rtype) is not None)
+                    and pointer_repr_optional(rtype) is not None)
                 # A VALUE-repr union element (`v = d2["z"]` off
                 # `dict[str, int32 | str]`): the whole `std::variant<...>`
                 # element copies bare into its same-union sink -- the F4 U1
@@ -8873,7 +9005,10 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                             operand=_lower_truthy(
                                 e.operand, lc, declared,
                                 unary_operand=True,
-                                temps_ok=use.allow_temps),
+                                temps_ok=use.allow_temps,
+                                truth=(e.truth_test
+                                       if e.truth_test is not None
+                                       else MISSING)),
                             loc=loc)
     if isinstance(e, TpyChainedCompare):
         if e.pairs is None:
@@ -9420,6 +9555,20 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                                                _ExprResultUse.TRUTHY))
             if isin is not None:
                 return isin
+        if (e.truth_test is not None and len(e.args) == 1
+                and e.truth_test.operand is e.args[0]):
+            # `bool(x)`: the truth test of `x`, as `if x:` runs it.
+            return _lower_truthy(e.args[0], lc, declared, truth=e.truth_test,
+                                 temps_ok=use.allow_temps)
+        if (len(e.args) == 1 and is_truth_select(e.args[0])
+                and e.args[0].select_use is not None
+                and (_tests_a_class(e.args[0]) or _tested(e.args[0]))):
+            # `bool(x or y)` over a class operand, or a ternary tested arm
+            # by arm: the test jumps on each operand, as `if` does. Builtin
+            # operands otherwise keep the builtin truth of the value the
+            # select yields.
+            return _truth_as_bool(_lower_truthy(
+                e.args[0], lc, declared, temps_ok=use.allow_temps), loc)
         if _is_range_call(e):
             # A `range(...)` call in OBJECT position (decl init, print arg):
             # the same `::tpy::Range<T>(...)` ctor render the instantiation-arg
@@ -11247,7 +11396,10 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 # The base part of `*this` (`_base_part_receiver`).
                 pass
             elif isinstance(e.obj, TpyName):
-                if e.obj.name not in declared:
+                # A receiver the lowering already holds (`lc.prelowered`)
+                # is read as it is.
+                if e.obj.name not in declared and not (
+                        lc.prelowered is not None and e.obj in lc.prelowered):
                     note_detail("method.recv.name_absent")
                     raise ThirUnsupported(call_reject_reason("expr.method_call"))
             elif not (
@@ -11545,7 +11697,8 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 signature=signature,
                 targs=call_targs(fi, e.inferred_type_args, method_targs))
             for i, a in enumerate(e.args)))
-        if (fi.native_cpp_return_type is not None
+        if ((fi.native_cpp_return_type is not None
+             or _binding_result_materialized(fi, analyzer))
                 and fi.return_type is not None
                 and fi.error_return_type is None):
             # Declared cpp_return_type wraps the member call in the
@@ -11771,7 +11924,8 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
             loc=loc,
         )
     if isinstance(e, TpyLambda):
-        return _lower_lambda(e, lc, declared)
+        # `lambda_fed`: the parameter form its caller hands it.
+        return _lower_lambda(e, lc, declared, fed=lambda_fed)
     if isinstance(e, TpyGeneratorExpression):
         # A genexpr at an ITERABLE-consuming position (`list(x * x for x in
         # xs)`, `items.extend(x * 10 for x in range(3))`): the frame
@@ -12262,12 +12416,70 @@ def _lower_into_any(e: TpyCoerce, lc: '_LowerCtx',
                                       form=Form.STORAGE, loc=loc)
     else:
         inner = _lower_expr(src, lc, declared)
-    wrap = e.coercion.codegen(
-        "{0}", e.actual_type, e.expected_type, e.context_kind)
+    truth, index = _box_tests(e.expr, lc, declared,
+                              fed=not _boxes_borrow_union(src, inner, lc))
+    wrap = wrap_into_any("{0}", e.actual_type, e.context_kind,
+                         truth=truth is not None, index=index is not None)
     _witness("coerce.into_any")
     return THIRCoerce(result_type=rtype, expr=inner,
                       coercion_name="into_any", wrap=wrap,
+                      operands=tuple(o for o in (truth, index)
+                                     if o is not None),
                       form=Form.VALUE, loc=loc)
+
+
+def _box_tests(boxed: TpyExpr, lc: '_LowerCtx',
+               declared: dict[str, TpyType], *, fed: bool
+               ) -> 'tuple[THIRExpr | None, THIRExpr | None]':
+    """The callbacks a box built of `boxed` runs on its payload
+    (`TpyExpr.boxed_truth`): its truth test -- the call its class's test
+    makes, or the TypeError a call the class refuses raises -- and its
+    class's `__index__`; None where the runtime's own answers. `fed`: the
+    box holds the payload in its storage form, which the callbacks' formal
+    takes (`_boxes_borrow_union`)."""
+    tt = boxed.boxed_truth
+    if tt is None:
+        return None, None
+    return _box_tests_of(tt, lc, declared, fed=fed)
+
+
+def _boxes_borrow_union(src: TpyExpr, inner: THIRExpr,
+                        lc: '_LowerCtx') -> bool:
+    """Whether the box holds its union payload as the pointer variant the
+    lowered read is: a borrow-form read of a name whose binding holds the
+    borrow form (`_narrow_subject_borrows`). A loop element's, an owned
+    parameter's, a field's or an element's read is the value variant."""
+    u = (unwrap_readonly(unwrap_ref_type(unwrap_send_sync(inner.result_type)))
+         if inner.result_type is not None else None)
+    if inner.form is not Form.BORROW or not isinstance(u, UnionType):
+        return False
+    name = as_name_read(_peel_coerce(src))
+    return isinstance(name, TpyName) and _narrow_subject_borrows(
+        name.name, u, lc)
+
+
+def _const_formal(lam: TpyLambda) -> bool:
+    """Whether nothing writes through a callback's one formal (the
+    post-fixpoint const decision, `LambdaParamSite.const_loop_var`)."""
+    return ((bool(lam.param_sites) and lam.param_sites[0].const_loop_var)
+            or (bool(lam.inferred_param_types) and isinstance(
+                unwrap_ref_type(lam.inferred_param_types[0]), ReadonlyType)))
+
+
+def _box_tests_of(tt: TruthTest, lc: '_LowerCtx',
+                  declared: dict[str, TpyType], *,
+                  fed: bool | None = None
+                  ) -> 'tuple[THIRExpr | None, THIRExpr | None]':
+    """`_box_tests` of test `tt`: its callback (one that only raises where
+    the class refuses the call), handed the payload as `fed` says, and its
+    integer read."""
+    callback = tt.callback
+    truth = (_lower_expr(callback, lc, declared, lambda_fed=fed)
+             if callback is not None else None)
+    index = (_lower_expr(tt.index_callback, lc, declared)
+             if tt.index_callback is not None
+             and _const_formal(tt.index_callback) else None)
+    return truth, index
 
 
 def _lower_from_any(e: TpyCoerce, lc: '_LowerCtx',
@@ -12321,10 +12533,15 @@ def _lower_elem_into_any(e: TpyExpr, any_slot: TpyType, lc: '_LowerCtx',
             wrap_actual = FloatLiteralType()
         else:
             wrap_actual = bare
-    wrap = wrap_into_any("{0}", wrap_actual, CoercionContext.INIT)
+    truth, index = _box_tests(e, lc, declared,
+                              fed=not _boxes_borrow_union(e, inner, lc))
+    wrap = wrap_into_any("{0}", wrap_actual, CoercionContext.INIT,
+                         truth=truth is not None, index=index is not None)
     _witness("coerce.into_any")
     return THIRCoerce(result_type=any_slot, expr=inner,
                       coercion_name="into_any", wrap=wrap,
+                      operands=tuple(o for o in (truth, index)
+                                     if o is not None),
                       form=Form.VALUE, loc=loc)
 
 
@@ -12484,19 +12701,21 @@ def _capture_entry_cpp(name: str, lc: '_LowerCtx',
 
 
 def _lower_lambda(e: TpyLambda, lc: '_LowerCtx',
-                  declared: dict[str, TpyType]) -> THIRExpr:
+                  declared: dict[str, TpyType], *,
+                  fed: bool | None = None) -> THIRExpr:
+    """`fed`: the parameter form its caller hands it (`fed_formal`)."""
     global_scope = lc.global_binding_scope
     lc.global_binding_scope = False
     try:
-        # No statement of the lambda's own encloses its body: a decl
-        # hoisted "before the statement" would land outside the lambda.
-        # The body runs when the lambda is called, not at the enclosing
-        # statement: no suspension of the enclosing frame falls inside it,
-        # and its temporaries live for its own evaluation.
-        with lc.placement_scope(SlotPlacement.NO_FLUSH_POINT), \
+        # The body is the closure's own statement: a decl hoisted before it
+        # is declared inside the closure, ahead of its `return`. The body
+        # runs when the lambda is called, not at the enclosing statement:
+        # no suspension of the enclosing frame falls inside it, and its
+        # temporaries live for its own evaluation.
+        with lc.placement_scope(SlotPlacement.STATEMENT), \
                 lc.planning((Hand(e.body, HandleUse.CONSUMED, False, None),),
                             apart=True):
-            return _lower_lambda_impl(e, lc, declared)
+            return _lower_lambda_impl(e, lc, declared, fed=fed)
     except ThirUnsupported as ex:
         # A nested lambda already names its own failure and source location.
         if ex.loc is not None and ":lambda." in ex.reason:
@@ -12512,7 +12731,8 @@ def _lower_lambda(e: TpyLambda, lc: '_LowerCtx',
 
 
 def _lower_lambda_impl(e: TpyLambda, lc: '_LowerCtx',
-                       declared: dict[str, TpyType]) -> THIRExpr:
+                       declared: dict[str, TpyType], *,
+                       fed: bool | None = None) -> THIRExpr:
     """Lower a lambda expression to its C++ closure. The single-expression
     body renders against the lambda's return type.
     `captures_by_value` (Callable/std::function --
@@ -12536,8 +12756,27 @@ def _lower_lambda_impl(e: TpyLambda, lc: '_LowerCtx',
     ret_type = e.inferred_return_type
     params_cpp: list[str] = []
     body_declared = dict(declared)
-    for pname, ptype in zip(e.param_names, e.inferred_param_types):
+    const_formals = [site.const_loop_var for site in e.param_sites]
+    for i, (pname, ptype) in enumerate(zip(e.param_names,
+                                           e.inferred_param_types)):
         cpp_name = escape_cpp_name(pname)
+        if i < len(const_formals) and const_formals[i]:
+            # Nothing writes through the parameter (sema's post-fixpoint
+            # decision), so it takes a const source's element too; the body
+            # still reads the declared type, which decided its calls.
+            ptype_cpp = ReadonlyType(ptype)
+        else:
+            ptype_cpp = ptype
+        if fed_formal(e, i, analyzer, fed):
+            # The call hands the parameter its iterable's elements in
+            # their storage form; the body reads it as a loop variable
+            # over them (its `storage_opt` record, a storage union).
+            const = ("const " if e.readonly_params or const_formals[i]
+                     else "")
+            params_cpp.append(
+                f"{const}{storage_type(ptype).to_cpp()}& {cpp_name}")
+            body_declared[pname] = ptype
+            continue
         if e.readonly_params:
             # Key-function context (min/max/sorted): const params
             # regardless of the callable-default mutability.
@@ -12549,9 +12788,9 @@ def _lower_lambda_impl(e: TpyLambda, lc: '_LowerCtx',
             continue
         if e.captures_by_value:
             params_cpp.append(
-                f"{CallableType._callable_param_cpp(ptype)} {cpp_name}")
+                f"{CallableType._callable_param_cpp(ptype_cpp)} {cpp_name}")
         else:
-            params_cpp.append(ptype.to_cpp_param(cpp_name))
+            params_cpp.append(ptype_cpp.to_cpp_param(cpp_name))
         body_declared[pname] = ptype
     if e.captured_names:
         # The receiver is a handle the closure copies; a resumable frame's
@@ -12570,6 +12809,9 @@ def _lower_lambda_impl(e: TpyLambda, lc: '_LowerCtx',
     else:
         capture = "[]"
     closure_id, captures = capture_facts(e, lc, declared)
+    if fed is not None:
+        # Its parameter records take the form the caller hands.
+        lc.table.lambda_scope(e, lc.cursor[1], fed=fed)
     # The whole body lowers in the lambda's param scope; the captures
     # above name the ENCLOSING bindings, so they stay outside it.
     with lc.lambda_params(list(zip(e.param_names, e.inferred_param_types))), \
@@ -12637,6 +12879,25 @@ def _lower_lambda_impl(e: TpyLambda, lc: '_LowerCtx',
         closure_id=closure_id, captures=captures,
         loc=loc,
     )
+
+def _binding_result_materialized(fi, analyzer) -> bool:
+    """Whether a member binding's call converts its host result to the
+    declared one (`TypeDef.binding_result_cast`): a renamed member, and a
+    binding class's (`is_binding_record`) `function=True` binding or
+    `@cpp_template`, whose host C++ the stub only describes -- a builtin's
+    runtime helpers return the declared type themselves."""
+    ret = (unwrap_readonly(unwrap_own(fi.return_type))
+           if fi.return_type is not None else None)
+    td = type_def_of(ret) if ret is not None else None
+    if not (is_binding(fi) and td is not None
+            and td.binding_result_cast):
+        return False
+    if fi.cpp_template is None and not fi.native_function:
+        return True
+    owner = (analyzer.registry.find_record_by_qname(fi.owning_type_qname)
+             if fi.owning_type_qname else None)
+    return owner is not None and is_binding_record(owner)
+
 
 def _lower_dyn_synth_call(call: 'TpyMethodCall', rtype: 'TpyType | None',
                           lc: '_LowerCtx', declared: dict[str, TpyType],
@@ -14623,7 +14884,6 @@ def _lower_chained_compare_stmtexpr(e, rtype, lc: '_LowerCtx',
     operand's init is the value under the conversions of the first pair
     that reads it unpinned (`_pair_pin_side`): pair i-1's right, else pair
     i's left."""
-    _witness("chained_compare.stmt_expr")
     # Pairs past the first sit behind a passed compare: comparators i>=2
     # evaluate conditionally, so their pairs carry the flush right plus the
     # cond_eager exit check (audited temps defer through the emit's i>=2
@@ -14638,7 +14898,7 @@ def _lower_chained_compare_stmtexpr(e, rtype, lc: '_LowerCtx',
     # The fresh object a bound operand is reached through is bound first,
     # by name in the same statement expression (`seated_operand`), so it
     # lives as long as the operand's own binding.
-    roots: list[tuple[THIRExpr, ...]] = [()] * (n + 1)
+    roots: list[tuple[HoldSpec, ...]] = [()] * (n + 1)
     # What each pair lowered each of its two operands to, so a pair's
     # conversions apply over the temp while the operand's own (a checked
     # `cast`) stay in the init, evaluated once.
@@ -14649,7 +14909,7 @@ def _lower_chained_compare_stmtexpr(e, rtype, lc: '_LowerCtx',
         for i in range(n + 1):
             if bound[i] and not by_value[i]:
                 roots[i] = seated.enter_context(seated_operand(
-                    operands[i], lc, declared, bound_name=f"__r{i}"))
+                    operands[i], lc, declared, bound_stem="__r"))
         try:
             for j, p in enumerate(e.pairs):
                 lc.lowered_capture = IdentityMap(
@@ -14683,15 +14943,26 @@ def _lower_chained_compare_stmtexpr(e, rtype, lc: '_LowerCtx',
                 src.resolved_binop, sides[0], sides[1], src, lc, defer=False,
                 pinned=pin_sides[j] is not None)
         rendered.append(replace(low, left=sides[0], right=sides[1]))
-    return THIRChainedCompareStmtExpr(
-        result_type=rtype,
-        inits=tuple(inits),
-        roots=tuple(roots),
-        pairs=tuple(rendered),
-        by_value=tuple(by_value),
-        form=Form.VALUE,
-        loc=loc,
-    )
+    # Operands 0 and 1 are held around the whole chain; operand i >= 2 is
+    # held under the `&&` after pair i - 2, so it runs only once that pair
+    # holds.
+    def held(i: int, body: THIRExpr) -> THIRExpr:
+        if inits[i] is None:
+            return body
+        return hold_over((*roots[i], HoldSpec(inits[i], read_ids[i], "__cmp",
+                                              by_value=by_value[i])), body,
+                         lc)
+
+    def conj(left: THIRExpr, right: THIRExpr) -> THIRExpr:
+        return THIRBinOp(result_type=BOOL, left=left, op="&&", right=right,
+                         resolved=None, paren_wrap=False, form=Form.VALUE,
+                         loc=loc)
+    read_ids = [None if t is None else t.read_id for t in temps]
+    chain: THIRExpr = rendered[n - 1]
+    for i in range(n - 2, -1, -1):
+        chain = conj(rendered[i], held(i + 2, chain))
+    _witness("chained_compare.stmt_expr")
+    return replace(held(0, held(1, chain)), result_type=rtype)
 
 
 def _chain_inits(e: TpyChainedCompare, operands: list[TpyExpr],
@@ -14709,7 +14980,7 @@ def _chain_inits(e: TpyChainedCompare, operands: list[TpyExpr],
     readers = [[(j, s) for j, s in ((i - 1, 1), (i, 0)) if 0 <= j < n]
                for i in range(n + 1)]
     inits: list[THIRExpr | None] = []
-    temps: list[THIRName | None] = []
+    temps: list[THIRExpr | None] = []
     for i in range(n + 1):
         if not bound[i]:
             inits.append(None)
@@ -14736,12 +15007,11 @@ def _chain_inits(e: TpyChainedCompare, operands: list[TpyExpr],
                 init = land_value(init, rb.method.params[0].type, member,
                                   lc.analyzer)
                 break
+        init = stamped(init, lc)
         inits.append(init)
         # A pair's operand converts at its dunder's parameter
         # (`_landed_operands`), which reads the bound temp's facts.
-        temps.append(stamped(THIRName(result_type=init.result_type,
-                                      name=f"_cmp{i}", cpp=f"_cmp{i}",
-                                      form=init.form, loc=loc), lc))
+        temps.append(hold_read(init, next(lc.temp_read_ids), lc))
     return inits, temps
 
 
@@ -15001,7 +15271,7 @@ def _lower_static_isinstance(e: TpyCall, subj: _IsinSubject,
     test = THIRCall(result_type=rtype, callee="isinstance", args=(),
                     cpp_template=spelled, loc=loc)
     if subj.var is None:
-        return THIREvalThen(result_type=rtype, init=subj.value, value=test,
+        return THIRHold(result_type=rtype, init=subj.value, body=test,
                             loc=loc)
     return _isin_test(subj, test)
 
@@ -15116,7 +15386,7 @@ def _lower_isinstance_value(e: TpyCall, lc: '_LowerCtx',
         if isinstance(operand, THIRName):
             return answer
         _witness("call.isinstance_fold_kept")
-        return THIREvalThen(result_type=rtype, init=operand, value=answer,
+        return THIRHold(result_type=rtype, init=operand, body=answer,
                             loc=loc)
     subj = _IsinSubject(None, value=operand, value_type=st,
                         borrow=ptr_u is not None, const=const)
@@ -19954,36 +20224,320 @@ def _strip_slot_leaf_deref(lowered: 'THIRExpr', lc: '_LowerCtx') -> 'THIRExpr':
     return lowered
 
 
-def _lower_truth_tested_ternary(e: TpyIfExpr, lc: '_LowerCtx',
-                                declared: dict[str, TpyType],
-                                temps_ok: bool) -> THIRIfExpr:
-    """A truth-tested ternary whose arms share no value type (sema's
-    `truth_tested_arms`): `((cond) ? (then) : (else))` over each arm's own
-    truth test, every arm a C++ bool so the ternary is one whatever its
-    position."""
+def _tests_a_class(e: TpyExpr) -> bool:
+    """Whether a truth test of select `e` reaches an operand sema built a
+    class test for (`TpyExpr.truth_test`)."""
+    return any(leaf.truth_test is not None for leaf in truthy_operands(e))
+
+
+def _tested(e: TpyExpr) -> bool:
+    """A ternary a truth test tests arm by arm (`SelectUse.TESTED`)."""
+    return isinstance(e, TpyIfExpr) and e.select_use is SelectUse.TESTED
+
+
+def _lower_tested_arms(e: TpyIfExpr, lc: '_LowerCtx',
+                       declared: dict[str, TpyType], *,
+                       temps_ok: bool = False) -> THIRExpr:
+    """The truth of a ternary tested arm by arm (`SelectUse.TESTED`):
+    `J(c) ? T(a) : T(b)`, every arm a C++ bool."""
     if _ifexpr_isin_narrow_info(e.condition, lc, declared) is not None:
         note_detail("ifexpr.truth_arms_isinstance")
         raise ThirUnsupported("expr.ifexpr")
-
-    def arm(x: TpyExpr) -> THIRExpr:
-        # Only an arm whose truth test is its own value render (a scalar)
-        # is not already a bool.
-        t = _lower_conditional_truthy(x, lc, declared, temps_ok)
-        if is_bool_type(t.result_type):
-            return t
-        return THIRCoerce(result_type=BOOL, expr=t,
-                          coercion_name="truthy_to_bool",
-                          wrap="static_cast<bool>({0})", form=t.form,
-                          loc=getattr(x, "loc", None))
+    loc = getattr(e, "loc", None)
     cond = _lower_truthy(e.condition, lc, declared, temps_ok=temps_ok)
     _witness("ifexpr.truth_arms")
-    then = arm(e.then_expr)
-    orelse = arm(e.else_expr)
+    return _bool_ternary(
+        cond, _truth_as_bool(_lower_conditional_truthy(
+            e.then_expr, lc, declared, temps_ok), loc),
+        _truth_as_bool(_lower_conditional_truthy(
+            e.else_expr, lc, declared, temps_ok), loc), e, lc)
+
+
+def _truth_as_bool(t: THIRExpr, loc) -> THIRExpr:
+    """A truth test as a C++ bool: only one whose test is its own value
+    render (a scalar) is not one already."""
+    if is_bool_type(t.result_type):
+        return t
+    return _same_form_coerce(t, BOOL, "truthy_to_bool",
+                             "static_cast<bool>({0})", loc)
+
+
+def _same_form_coerce(t: THIRExpr, result_type: TpyType, name: str,
+                      wrap: str, loc) -> THIRCoerce:
+    """`t` through C++ wrap `wrap`, the form it has kept."""
+    return THIRCoerce(result_type=result_type, expr=t, coercion_name=name,
+                      wrap=wrap, form=t.form, loc=loc)
+
+
+def _bool_ternary(cond: THIRExpr, then: THIRExpr, orelse: THIRExpr,
+                  e: TpyExpr, lc: '_LowerCtx') -> THIRIfExpr:
+    """`((cond) ? (then) : (orelse))` over C++ bools: a truth test that
+    distributes over its arms -- a ternary's tested arm by arm
+    (`SelectUse.TESTED`, shown by `--dump-thir`) where `e` is one."""
     return THIRIfExpr(result_type=BOOL, cond=cond, then=then,
                       orelse=orelse, form=Form.VALUE,
                       normalized=_select_result(Held.VALUE, e, lc,
                                                 temporary=True),
+                      select_use=(SelectUse.TESTED if _tested(e) else None),
                       loc=getattr(e, "loc", None))
+
+
+# A test that raises after its call evaluates the call for its effects
+# only (a `void` `__bool__`).
+_DISCARD_USE = _ExprUse(result=_ExprResultUse.DISCARD)
+
+
+def _narrowed_read(rtype: 'TpyType | None', variant_cpp: str,
+                   member_cpp: str, pointer: bool,
+                   extraction: 'THIRUnionExtraction | None',
+                   loc, alt_index: 'int | None' = None) -> THIRNarrowedRead:
+    """The bare-get read of one member of a union subject
+    (`THIRNarrowedRead`)."""
+    return THIRNarrowedRead(
+        result_type=rtype, variant_cpp=variant_cpp, member_cpp=member_cpp,
+        member_pointer=pointer, union_extraction=extraction,
+        alt_index=alt_index,
+        form=Form.BORROW if _is_borrow_form_name(rtype) else Form.VALUE,
+        loc=loc)
+
+
+def _lower_union_truth(e: TpyUnionTruth, lc: '_LowerCtx',
+                       declared: dict[str, TpyType]) -> THIRExpr:
+    """A union's truth (`TpyUnionTruth`): its active alternative's arm,
+    chosen by the union's own alternative test, each arm's formal the
+    narrowed read of that member of the subject -- the reads an
+    isinstance-narrowed subject has, at the subject's own form."""
+    subj = e.subject
+    if not isinstance(subj, TpyName) or (
+            lc.lookup_binding(subj.name) is None
+            and subj.name in lc.prescan.module_global_names):
+        # A global read inside a function has no narrowed read of its
+        # pointer slot (as isinstance on it has none).
+        raise ThirUnsupported("truthy.union_subject")
+    assert isinstance(e.union, UnionType)
+    var = subj.name
+    # The subject's C++ variant is its declared union's, whatever members
+    # narrowing left: a member's pointer-ness and slot are read there.
+    du = declared.get(var)
+    du = (unwrap_readonly(unwrap_ref_type(unwrap_send_sync(du)))
+          if du is not None else None)
+    if isinstance(du, OwnType):
+        du = unwrap_readonly(du.wrapped)
+    u = du if isinstance(du, UnionType) else e.union
+    form = _subject_form(_IsinSubject(var), lc, declared, u)
+    variant_cpp = _narrow_variant_cpp(var, u, lc)
+    const = "const " if form.const else ""
+    loc = getattr(e, "loc", None)
+    result: THIRExpr | None = None
+    for i in reversed(range(len(e.arms))):
+        arm = e.arms[i]
+        m = e.union.members[i]
+        pointer = u.member_is_pointer(form.borrow, m)
+        member_cpp = (f"{const}{lc.render_type(m)}*" if pointer
+                      else lc.render_type(m))
+        # The member's slot is its index in the declared union's
+        # alternatives, whatever narrowing left of them (`_union_extraction`).
+        # Members sharing a C++ type are told apart by their index in the
+        # declared union, its C++ alternatives' order.
+        alt = (u.members.index(m) if u.shares_alternative() else None)
+        read = _narrowed_read(
+            arm.member, variant_cpp, member_cpp, pointer,
+            _union_extraction(var, u, m, lc), loc, alt)
+        reads: list[TpyName] = []
+
+        def visit(n: TpyExpr, name: str = arm.formal.name) -> bool:
+            if isinstance(n, TpyName) and n.name == name:
+                reads.append(n)
+            return True
+        walk_expr_tree(arm.test, visit)
+        with ExitStack() as stack:
+            for r in reads:
+                stack.enter_context(lc.prelowering(r, read))
+            body = _lower_truthy(arm.test, lc,
+                                 {**declared, arm.formal.name: arm.member})
+        body = _truth_as_bool(body, loc)
+        if result is None:
+            result = body
+            continue
+        cond = THIRIsinstance(
+            result_type=BOOL, subject=form.operand, member_cpps=(member_cpp,),
+            wrapper=u.needs_wrapper(),
+            union_test=_union_test(var, u, (m,), lc), alt_index=alt, loc=loc)
+        result = _bool_ternary(cond, body, result, e, lc)
+    assert result is not None
+    _witness("truthy.union")
+    return result
+
+
+def _subject_reads(tt: TruthTest) -> 'list[TpyName]':
+    """The reads of a truth test's formal in its body, in evaluation
+    order."""
+    name = tt.subject.name
+    found: list[TpyName] = []
+
+    def visit(n: TpyExpr) -> bool:
+        if isinstance(n, TpyName) and n.name == name:
+            found.append(n)
+        return True
+    if tt.test is not None:
+        walk_expr_tree(tt.test, visit)
+    return found
+
+
+def _lower_truth_test(tt: TruthTest, operand: 'TpyExpr | None',
+                      lc: '_LowerCtx', declared: dict[str, TpyType], *,
+                      temps_ok: bool = False,
+                      held: 'tuple[THIRExpr, THIRExpr | None] | None' = None
+                      ) -> THIRExpr:
+    """The truth test sema built for a use of `operand` (`TruthTest`),
+    as a C++ bool: over a stored place, the test spelled over it, lowered as
+    the explicit code; over any other value, the test's callback applied
+    to it -- its body with the formal read as the value where it is read
+    once, else the callback called on it. `held`: the value already lowered
+    (its first evaluation and a second read), as a value select holds its
+    left operand."""
+    loc = getattr(operand, "loc", None)
+    if tt.builtin_base is not None:
+        # The builtin base's own operation, on the base's storage (through
+        # a present Optional's pointer).
+        assert operand is not None
+        # A held value's first read is its evaluation, which the test
+        # renders.
+        value = (held[0] if held is not None
+                 else _lower_expr(operand, lc, declared, use=_ExprUse(
+                     pos=SinkPos.OPERAND, result=_ExprResultUse.TRUTHY,
+                     allow_temps=temps_ok, forms=_TRANSIENT_OK)))
+        base_cpp = lc.render_type(tt.builtin_base)
+        _witness("truthy.builtin_base")
+        if not tt.base_projected:
+            return THIRTruthy(result_type=BOOL, mode=TruthinessMode.NONEMPTY,
+                              operand=value, loc=loc)
+        # The projection follows the operand's C++ form: a pointer (a `Ptr`,
+        # a borrowed Optional), a stored Optional (lifted to its pointer),
+        # or the class's own value.
+        held_t = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(
+            value.result_type)))
+        if isinstance(held_t, OptionalType) and value.form is Form.STORAGE:
+            cast = (f"static_cast<const {base_cpp}*>"
+                    f"(::tpy::optional_to_ptr({{0}}))")
+        elif isinstance(held_t, (OptionalType, PtrType)):
+            cast = f"static_cast<const {base_cpp}*>({{0}})"
+        else:
+            cast = f"static_cast<const {base_cpp}&>({{0}})"
+        return THIRTruthy(result_type=BOOL, mode=TruthinessMode.NONEMPTY,
+                          operand=_same_form_coerce(
+                              value, tt.builtin_base, "builtin_base", cast,
+                              loc), loc=loc)
+    assert tt.test is not None
+    if tt.place is not None:
+        _witness("truthy.test")
+        return _lower_truthy(tt.test, lc, declared, temps_ok=temps_ok)
+    assert operand is not None and tt.callback is not None
+    reads = _subject_reads(tt)
+    # A value the callback takes as it is stored (an element of a
+    # container of Optionals) is read only through it.
+    stored = fed_formal(tt.callback, 0, lc.analyzer)
+    if (held is None and reads and not stored
+            and not _reads_union_subject(tt)
+            and _value_opt_ret(tt.subject_type)):
+        # A value-repr Optional has no callback parameter form: the value
+        # is held for this evaluation and read where the formal is.
+        with bound_operand(operand, lc, declared, lambda: _lower_expr(
+                operand, lc, declared,
+                use=_ExprUse(result=_ExprResultUse.TRUTHY,
+                             allow_temps=temps_ok,
+                             pos=SinkPos.TRUTHINESS_OPERAND,
+                             forms=_TRANSIENT_OK),
+                allow_whole_optional=True), "__truth") as (specs, read):
+            body = _lower_held_reads(tt, reads, read, read, lc, declared,
+                                     temps_ok)
+        _witness("truthy.test_held")
+        return hold_over(specs, body, lc)
+    if held is not None:
+        first, again = held
+    elif reads or stored:
+        # Passed to the callback's parameter, which takes the value as a
+        # function parameter of its type does, or a stored Optional as it
+        # is stored.
+        first = (_lower_expr(operand, lc, declared,
+                             use=_ExprUse(pos=SinkPos.OPERAND,
+                                          result=_ExprResultUse.TRUTHY,
+                                          forms=_TRANSIENT_OK),
+                             allow_whole_optional=True)
+                 if stored else
+                 _lower_call_arg(operand, (
+                     make_readonly(tt.subject_type)
+                     if _const_formal(tt.callback) else tt.subject_type),
+                     lc, declared, temp_args=temps_ok,
+                     retention=Retention.MEASURED))
+        again = None
+    else:
+        first = _lower_expr(
+            operand, lc, declared,
+            use=_ExprUse(result=_ExprResultUse.TRUTHY,
+                         allow_temps=temps_ok,
+                         pos=SinkPos.TRUTHINESS_OPERAND,
+                         forms=_TRANSIENT_OK))
+        again = None
+    if not reads and not stored:
+        # Nothing reads the value (a class with no truth dunder): it is
+        # evaluated, then the test.
+        body = THIRHold(result_type=BOOL, init=first, body=(
+            _lower_truthy(tt.test, lc, declared, temps_ok=temps_ok)),
+            loc=loc)
+    elif (again is not None and not stored
+          and not _reads_union_subject(tt)):
+        # A held value is read where the formal is: its evaluation, then
+        # its second reads.
+        body = _lower_held_reads(tt, reads, first, again, lc, declared,
+                                 temps_ok)
+    else:
+        # The formal is read other than as the receiver of the test's call
+        # (or more than once): the callback binds it.
+        _witness("truthy.callback_call")
+        body = THIRCall(
+            result_type=BOOL, callee="",
+            callee_expr=_lower_expr(tt.callback, lc, declared),
+            args=(again if again is not None else first,), form=Form.VALUE,
+            loc=loc)
+    _witness("truthy.test")
+    return body
+
+
+def _lower_held_reads(tt: TruthTest, reads: 'list[TpyName]',
+                      first: THIRExpr, again: THIRExpr, lc: '_LowerCtx',
+                      declared: dict[str, TpyType],
+                      temps_ok: bool) -> THIRExpr:
+    """A test whose formal is a value held for it: the first read is
+    `first`, every later one `again`. The body sees the formal declared at
+    its type, as the callback's would; a read the test narrowed out of a
+    value-repr Optional reads its payload."""
+    formal = {**declared, tt.subject.name: tt.subject_type}
+    with ExitStack() as stack:
+        for i, r in enumerate(reads):
+            value = first if i == 0 else again
+            rt = lc.analyzer.get_expr_type(r)
+            if (_value_opt_ret(value.result_type) and rt is not None
+                    and not _value_opt_ret(rt)):
+                value = _same_form_coerce(value, rt, "deref_to_target",
+                                          "(*{0})", getattr(r, "loc", None))
+            stack.enter_context(lc.prelowering(r, value))
+        return _lower_truthy(tt.test, lc, formal, temps_ok=temps_ok)
+
+
+def _reads_union_subject(tt: TruthTest) -> bool:
+    """Whether a test reads its formal as a union's subject, which every
+    arm reads again: only the callback's parameter binds it once."""
+    found: list[bool] = []
+
+    def visit(n: TpyExpr) -> bool:
+        if isinstance(n, TpyUnionTruth) and isinstance(
+                n.subject, TpyName) and n.subject.name == tt.subject.name:
+            found.append(True)
+        return not found
+    if tt.test is not None:
+        walk_expr_tree(tt.test, visit)
+    return bool(found)
 
 
 def _lower_conditional_truthy(e: TpyExpr, lc: '_LowerCtx',
@@ -20001,13 +20555,26 @@ def _lower_conditional_truthy(e: TpyExpr, lc: '_LowerCtx',
 def _lower_truthy(e: TpyExpr, lc: '_LowerCtx',
                   declared: dict[str, TpyType], *,
                   unary_operand: bool = False,
-                  temps_ok: bool = False) -> THIRExpr:
+                  temps_ok: bool = False,
+                  truth: 'TruthTest | None | object' = MISSING) -> THIRExpr:
     """Lower one Python-truthiness position. `temps_ok` marks the cond
     positions whose emit places condition temps (the restructured while
     head, the pre-`if` flush, the nested-elif block). A logical operand
     or a truth-tested arm keeps it: an operand evaluated only on one
     path banks its temps into that path's region (the conditional-operand
-    exit check), as the value-position logical and select do."""
+    exit check), as the value-position logical and select do. `truth`: the test sema built for this use where the node
+    testing `e` is not `e` itself (`bool(e)`, a used `not e`); else the
+    leaf's own (`TpyExpr.truth_test`), an `and` / `or` distributing the
+    test over its operands."""
+    if truth is MISSING:
+        # The node's own test as a leaf; a node testing another value (a
+        # value select's left operand, `bool(x)`'s, a used `not`'s) is not
+        # tested by it.
+        truth = (e.truth_test if e.truth_test is not None
+                 and e.truth_test.operand is e else None)
+    if truth is not None and not _always_true_test(truth):
+        assert isinstance(truth, TruthTest)
+        return _lower_truth_test(truth, e, lc, declared, temps_ok=temps_ok)
     if isinstance(e, (TpyStrLiteral, TpyBytesLiteral, TpyNoneLiteral)):
         # A NUMERIC literal condition (`if 1:`) folds just below. The
         # str/bytes/None literals keep rejecting: their render in this
@@ -20033,10 +20600,11 @@ def _lower_truthy(e: TpyExpr, lc: '_LowerCtx',
             result_type=BOOL, mode=TruthinessMode.TO_BOOL,
             operand=_lower_expr(e, lc, declared,
                                 use=_ExprUse(result=_ExprResultUse.TRUTHY)),
-            deref=False, loc=getattr(e, "loc", None))
+            loc=getattr(e, "loc", None))
     et = lc.analyzer.get_expr_type(e)
-    if e in lc.analyzer.ctx.truth_tested_arms:
-        return _lower_truth_tested_ternary(e, lc, declared, temps_ok)
+    if _tested(e):
+        assert isinstance(e, TpyIfExpr)
+        return _lower_tested_arms(e, lc, declared, temps_ok=temps_ok)
     if isinstance(e, TpyBinOp) and e.op in _LOGICAL_OPS:
         return THIRBinOp(
             result_type=BOOL,
@@ -20082,27 +20650,9 @@ def _lower_truthy(e: TpyExpr, lc: '_LowerCtx',
             _witness("truthy.optional_field_whole")
             return THIRTruthy(
                 result_type=BOOL, mode=TruthinessMode.IS_TRUTHY,
-                operand=operand, deref=False,
+                operand=operand,
                 loc=getattr(e, "loc", None))
         raise ThirUnsupported("truthy.optional_field_narrow")
-    if _ptr_truthy_source(subj, et, lc.analyzer,
-                          lc.names_with("storage_opt")):
-        # Un-narrowed pointer-repr Optional[record]: `x is not None and
-        # bool(x)` in one evaluation. Only the two source shapes with a
-        # verified render admit -- anything else must keep rejecting here
-        # rather than reach the ladder, whose bare render would drop the
-        # dunder this position dispatches.
-        if not isinstance(subj, (TpyName, TpyCall)):
-            raise ThirUnsupported("truthy.ptr_record_shape")
-        operand = _lower_expr(
-            e, lc, declared,
-            use=_ExprUse(result=_ExprResultUse.TRUTHY, allow_temps=temps_ok))
-        _witness("truthy.ptr_truthy")
-        return THIRTruthy(
-            result_type=BOOL, mode=TruthinessMode.PTR_TRUTHY,
-            operand=operand, deref=False,
-            pointee_mode=_truthiness_mode(_opt_record_inner(et), lc.analyzer),
-            loc=getattr(e, "loc", None))
     if isinstance(subj, TpyName) and subj.name in declared:
         du = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(
             declared[subj.name])))
@@ -20124,11 +20674,9 @@ def _lower_truthy(e: TpyExpr, lc: '_LowerCtx',
                 _witness("truthy.value_opt_whole")
                 return THIRTruthy(
                     result_type=BOOL, mode=TruthinessMode.IS_TRUTHY,
-                    operand=operand, deref=False,
+                    operand=operand,
                     loc=getattr(e, "loc", None))
             raise ThirUnsupported("truthy.optional_name_narrow")
-    storage_opt_bare = _storage_opt_record_truthy(
-        subj, et, lc.analyzer, lc.names_with("storage_opt"))
     if wrap is None:
         # The one question every modeless arm below asks: does an operand of
         # THIS type render its own boolean test? Computed once, so no arm can
@@ -20170,9 +20718,7 @@ def _lower_truthy(e: TpyExpr, lc: '_LowerCtx',
                 raise ThirUnsupported("truthy.name")
         elif isinstance(e, TpyFieldAccess):
             if mode is None and not native_scalar:
-                if not storage_opt_bare:
-                    raise ThirUnsupported("truthy.field_nonbool")
-                _witness("truthy.storage_opt_bare")
+                raise ThirUnsupported("truthy.field_nonbool")
             elif mode is None:
                 _witness("cond.bool_field")
         elif isinstance(e, TpyBinOp):
@@ -20187,20 +20733,15 @@ def _lower_truthy(e: TpyExpr, lc: '_LowerCtx',
                 raise ThirUnsupported("truthy.binop")
         elif isinstance(e, TpyMethodCall):
             if mode is None and not native_scalar:
-                # The field arm's question, one node kind over: a storage-form
-                # `std::optional<T>` renders BARE in a condition, and a
-                # `@property` getter hands one back by reference.
-                if not storage_opt_bare:
-                    raise ThirUnsupported("truthy.method_nonbool")
-                _witness("truthy.storage_opt_bare")
+                raise ThirUnsupported("truthy.method_nonbool")
             elif mode is None:
                 _witness("cond.bool_method")
         elif isinstance(e, TpyCall):
             # The free-call twin of the bool method-call condition: `if f(x):`
-            # renders the bare call (`if (f(x))`); a MODED record rvalue
-            # (`if NegBig():` -- RECORD_LEN over the ctor prvalue) rides the
-            # same THIRTruthy wrap as a name operand (the deref split below
-            # keys on names only, and an rvalue is never a pointer-local).
+            # renders the bare call (`if (f(x))`); a MODED builtin rvalue
+            # rides the same THIRTruthy wrap as a name operand (the deref
+            # split below keys on names only, and an rvalue is never a
+            # pointer-local).
             # isinstance calls are excluded: they belong to the narrowing
             # machinery (in-branch extraction aliases, statically-proven
             # `if (true)` folds), not the bare-call render. EXCEPT the
@@ -20250,22 +20791,11 @@ def _lower_truthy(e: TpyExpr, lc: '_LowerCtx',
             else:
                 raise ThirUnsupported("truthy.walrus_shape")
         elif isinstance(e, TpySubscript):
-            if storage_opt_bare:
-                # A storage-form Optional ELEMENT read (`if xs[0]:`) renders
-                # the bare checked `__getitem__`; the container twin of the
-                # field arm.
-                _witness("truthy.storage_opt_bare")
-            elif not (native_scalar or mode in (TruthinessMode.NONEMPTY,
-                                                TruthinessMode.RECORD_BOOL,
-                                                TruthinessMode.RECORD_LEN)):
-                # The empty-test and dunder modes wrap the element read the
-                # same way they wrap any other operand, so the ELEMENT read
-                # needs no arm of its own -- reachable for container elements,
-                # whose read arm admits. An ALWAYS_TRUE element would have to
-                # discard a render that can carry the bounds check, and a
-                # whole-Optional element is the storage-form leg above.
-                # Widening this set is not enough on its own for a USER-record
-                # element: its read rejects in the subscript arm first.
+            if not (native_scalar or mode is TruthinessMode.NONEMPTY):
+                # The empty test wraps the element read the same way it
+                # wraps any other operand, so the ELEMENT read needs no arm
+                # of its own. An ALWAYS_TRUE element would have to discard a
+                # render that can carry the bounds check.
                 raise ThirUnsupported("truthy.subscript_mode")
         elif native_scalar:
             # Any remaining shape whose type renders its own test -- a scalar
@@ -20284,8 +20814,7 @@ def _lower_truthy(e: TpyExpr, lc: '_LowerCtx',
                          forms=(None
                                 if mode is TruthinessMode.ALWAYS_TRUE
                                 else _TRANSIENT_OK)),
-            allow_whole_optional=(mode is TruthinessMode.IS_TRUTHY
-                                  or storage_opt_bare),
+            allow_whole_optional=mode is TruthinessMode.IS_TRUTHY,
             allow_unrouted_name=mode is TruthinessMode.IS_TRUTHY,
         )
         if (mode is TruthinessMode.IS_TRUTHY
@@ -20308,10 +20837,10 @@ def _lower_truthy(e: TpyExpr, lc: '_LowerCtx',
             return operand
         read = operand.as_read
         deref = (
-            mode in (TruthinessMode.RECORD_BOOL, TruthinessMode.RECORD_LEN)
+            mode is TruthinessMode.NONEMPTY
             and isinstance(subj, TpyName)
-            # The record __bool__/__len__ dispatch consumes the read at a
-            # deref position, so ask the resolver for the indirect verdict.
+            # A builtin container's test consumes the read at a deref
+            # position, so ask the resolver for the indirect verdict.
             and _name_read_deref(
                 subj.name,
                 _param_declared_type(subj.name, lc)
@@ -21113,7 +21642,7 @@ def _lower_if_expr(e: TpyIfExpr, rtype: 'TpyType | None', lc: '_LowerCtx',
     the C++ ternary deduces std::string -- a str literal is const char* in
     ternary context and converts natively, so it stays bare."""
     analyzer = lc.analyzer
-    if e in analyzer.ctx.truth_tested_arms:
+    if _tested(e):
         # A truth test reached as a value (`bool(a if c else f)`).
         return _lower_truthy(e, lc, declared)
     for _arm in (e.then_expr, e.else_expr):

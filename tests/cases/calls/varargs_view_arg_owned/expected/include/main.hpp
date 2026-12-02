@@ -35,7 +35,7 @@ struct Sink {
 
 
     // def joins(self, a: str, *parts: str) -> str:
-    std::string joins(std::string_view a, ::tpy::varargs<const std::string> parts) const;
+    std::string joins(std::string_view a, ::tpy::varargs<const std::string> parts = {}) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sink";
 };
 

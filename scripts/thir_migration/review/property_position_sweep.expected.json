@@ -2352,7 +2352,7 @@
   ""
  ],
  "self_truthy__opt__meth__self": [
-  "stmt.if:cond.method_call",
+  "ok",
   ""
  ],
  "self_truthy__opt__prop__self": [
@@ -2752,11 +2752,11 @@
   ""
  ],
  "truthy__opt__meth__named": [
-  "stmt.if:cond.method_call",
+  "ok",
   ""
  ],
  "truthy__opt__meth__temp": [
-  "stmt.if:cond.method_call",
+  "ok",
   ""
  ],
  "truthy__opt__prop__named": [

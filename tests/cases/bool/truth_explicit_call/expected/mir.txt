@@ -1,0 +1,71 @@
+main::__tpy_init: uncovered (module initialization)
+main::opt@56:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::mk@60:0: covered (storage: no_proof_required), summary: known
+main::test_all@64:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::main@95:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::B.__bool__@25:4: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
+main::L.__len__@34:4: covered (storage: no_proof_required), summary: known
+main::Var.__bool__@46:4: covered (storage: no_proof_required)
+main::Prop.__bool__@52:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+main::B.__init__@22:4: covered (storage: no_proof_required), summary: known
+main::L.__init__@31:4: covered (storage: no_proof_required), summary: known
+main::H.__init__@41:4: covered (storage: no_proof_required), summary: known
+part_fixed::__tpy_init: uncovered (module initialization)
+part_fixed::mapper@14:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+part_fixed::walrus@19:0: uncovered (call needs borrowed record name), summary: opaque (call needs borrowed record name)
+part_fixed::elem@28:0: uncovered (inline record sum needs local storage), summary: opaque (inline record sum needs local storage)
+part_fixed::main@34:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_fixed::B.__bool__@10:4: covered (storage: no_proof_required), summary: known
+part_fixed::B.__init__@7:4: covered (storage: no_proof_required), summary: known
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::nested@36:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+part_positions::named_iter@43:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_positions::ptr_truth@49:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_positions::consumed@54:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_positions::tok_sized@60:0: uncovered (unsupported parameter type)
+part_positions::main@66:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_positions::M.__bool__@14:4: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
+part_positions::Ix.__index__@20:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_positions::Tok.__bool__@29:4: uncovered (missing receiver fact)
+part_positions::Tok.__len__@32:4: covered (storage: no_proof_required), summary: known
+part_positions::M.__init__@11:4: covered (storage: no_proof_required), summary: known
+part_positions::Tok.__init__@26:4: covered (storage: no_proof_required), summary: known
+part_raising::__tpy_init: uncovered (module initialization)
+part_raising::no@31:0: covered (storage: no_proof_required), summary: known
+part_raising::test@42:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_raising::opt_attr@52:0: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_raising::union_attr@56:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_raising::opt_prop@60:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_raising::elems@64:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+part_raising::boxed@68:0: uncovered (unsupported parameter type)
+part_raising::main@72:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_raising::Prop.__bool__@14:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_raising::Void.__bool__@20:4: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_raising::Ok.__bool__@27:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_raising::CallProp.__bool__@37:4: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_selects::__tpy_init: uncovered (module initialization)
+part_selects::values@40:0: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
+part_selects::jumps@54:0: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
+part_selects::chains@62:0: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
+part_selects::consuming@69:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_selects::main@79:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_selects::C.__bool__@19:4: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
+part_selects::D.__bool__@28:4: covered (storage: no_proof_required), summary: known
+part_selects::Tok.__bool__@36:4: uncovered (missing receiver fact)
+part_selects::C.__init__@16:4: covered (storage: no_proof_required), summary: known
+part_selects::D.__init__@25:4: covered (storage: no_proof_required), summary: known
+part_selects::Tok.__init__@33:4: covered (storage: no_proof_required), summary: known
+part_unions::__tpy_init: uncovered (module initialization)
+part_unions::mk@40:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_unions::elements@46:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+part_unions::readonly_param@52:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_unions::members@57:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_unions::recursive@62:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_unions::with_char@67:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_unions::main@72:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_unions::A.__bool__@11:4: covered (storage: no_proof_required), summary: known
+part_unions::E.__len__@19:4: covered (storage: no_proof_required), summary: known
+part_unions::Box.__bool__@29:4: uncovered (generic body)
+part_unions::A.__init__@8:4: covered (storage: no_proof_required), summary: known
+part_unions::E.__init__@16:4: covered (storage: no_proof_required), summary: known
+part_unions::Box.__init__@24:4: uncovered (generic constructor)

@@ -164,7 +164,7 @@ __gen_gen_tup gen_tup(Src& s) {
         switch (__match_subject_1) {
         default: {
             n = __match_subject_1;
-            if ((!v.empty())) {
+            if (::tpy::truthy(v)) {
                 std::cout << "statements guard" << " " << n << " " << ::tpy::str_slice(v, ::tpy::BasicSlice{std::nullopt, 2}) << "\n" << ::tpy::check_signals;
             } else {
             }
@@ -216,7 +216,7 @@ __coro_guard guard() {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         __await_lift_0 = std::move(__r0).value();
         __sub_0.reset();
-        if (!((!__await_lift_0.empty()))) ::tpy::raise_assertion_error();
+        if (!(::tpy::truthy(__await_lift_0))) ::tpy::raise_assertion_error();
         __sub_1.emplace(__head_arg_1.emplace(Src(i)));
         __state = S_RESUME_1;
         continue;
@@ -226,7 +226,7 @@ __coro_guard guard() {
         if (__r1.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         v = std::move(__r1).value();
         __sub_1.reset();
-        if (!((!v.empty()))) ::tpy::raise_assertion_error();
+        if (!(::tpy::truthy(v))) ::tpy::raise_assertion_error();
         std::cout << "statements assert" << " " << i << " " << ::tpy::str_slice(v, ::tpy::BasicSlice{std::nullopt, 2}) << "\n" << ::tpy::check_signals;
         __state = S_JOIN_0;
         continue;

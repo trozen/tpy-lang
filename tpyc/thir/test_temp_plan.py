@@ -355,7 +355,7 @@ def test_value_select_shares_named_placement_without_anonymous_prefix(functions:
     selection = declaration.init
     value = th.THIRValueSelect(result_type=selection.result_type, form=selection.form,
                               lhs=selection.then, rhs=selection.orelse, op=op,
-                              truthy_mode=th.TruthinessMode.ALWAYS_TRUE)
+                              always_true=True)
     body = (replace(declaration, init=value), fn.body[1])
     entry, = prepare_temporaries(body).placements
     assert entry.node is selection.orelse and entry.initialization is entry.node

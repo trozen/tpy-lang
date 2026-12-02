@@ -823,7 +823,7 @@ void truth_test(const W& w) {
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         ::tpy::BigInt y = *__beg_0;
-        if (::tpy::__bool__(w)) {
+        if (w.__bool__()) {
             std::cout << "truth_test:" << " " << y << "\n" << ::tpy::check_signals;
         }
     }
@@ -1365,7 +1365,7 @@ void keep_comp_in_body(const std::vector<std::string>& lines) {
             auto __end_1 = __obj_1.end();
             for (; __beg_1 != __end_1; ++__beg_1) {
                 const std::string& p = *__beg_1;
-                if ((!p.empty())) {
+                if (::tpy::truthy(p)) {
                     __result.push_back(p);
                 }
             }

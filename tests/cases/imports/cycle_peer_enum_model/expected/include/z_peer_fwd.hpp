@@ -17,6 +17,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::z_peer::E> {
     static constexpr std::string_view type_name = "E";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::z_peer::E e);
     static const std::array<::tpyapp::z_peer::E, 2> members;
     static ::tpyapp::z_peer::E from_value(int32_t v);

@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //         return 1
 //     return 0
 ::tpy::BigInt if_test(const Flag* c) {
-    if (::tpy::ptr_truthy<::tpy::truthy_by_bool>(c)) {
+    if (((c != nullptr) && c->__bool__())) {
         return ::tpy::BigInt(1);
     }
     return ::tpy::BigInt(0);
@@ -20,7 +20,7 @@ namespace tpyapp::main {
 //         return 10
 //     return 11
 ::tpy::BigInt not_test(const Flag* c) {
-    if ((!(::tpy::ptr_truthy<::tpy::truthy_by_bool>(c)))) {
+    if ((!(((c != nullptr) && c->__bool__())))) {
         return ::tpy::BigInt(10);
     }
     return ::tpy::BigInt(11);
@@ -31,7 +31,7 @@ namespace tpyapp::main {
 //         return 20
 //     return 21
 ::tpy::BigInt and_test(const Flag* c, const Flag* d) {
-    if ((::tpy::ptr_truthy<::tpy::truthy_by_bool>(c) && ::tpy::ptr_truthy<::tpy::truthy_by_bool>(d))) {
+    if ((((c != nullptr) && c->__bool__()) && ((d != nullptr) && d->__bool__()))) {
         return ::tpy::BigInt(20);
     }
     return ::tpy::BigInt(21);
@@ -47,7 +47,7 @@ namespace tpyapp::main {
 ::tpy::BigInt while_test(Flag* c) {
     Flag* x = c;
     int32_t n = 0;
-    while (::tpy::ptr_truthy<::tpy::truthy_by_bool>(x)) {
+    while (((x != nullptr) && x->__bool__())) {
         n = ::tpy::add_check<int32_t>(n, 1);
         x = nullptr;
     }
@@ -59,7 +59,7 @@ namespace tpyapp::main {
 //         return 1
 //     return 0
 ::tpy::BigInt len_test(const Bag* b) {
-    if (::tpy::ptr_truthy<::tpy::truthy_by_len>(b)) {
+    if (((b != nullptr) && ::tpy::len_truth(b->__len__()))) {
         return ::tpy::BigInt(1);
     }
     return ::tpy::BigInt(0);
@@ -83,7 +83,7 @@ Flag* observe(Counter& cnt, Flag& f) {
 ::tpy::BigInt call_test(Flag& f) {
     Counter cnt = Counter();
     int32_t r;
-    if (::tpy::ptr_truthy<::tpy::truthy_by_bool>(::tpyapp::main::observe(cnt, f))) {
+    if (([](const Flag* __truth_7) -> bool { return ((__truth_7 != nullptr) && __truth_7->__bool__()); })(::tpyapp::main::observe(cnt, f))) {
         r = 1;
     } else {
         r = 0;
@@ -96,7 +96,7 @@ Flag* observe(Counter& cnt, Flag& f) {
 //         return 1
 //     return 0
 ::tpy::BigInt str_test(std::optional<std::string_view> s) {
-    if (::tpy::is_truthy(s)) {
+    if (::tpy::truthy(s)) {
         return ::tpy::BigInt(1);
     }
     return ::tpy::BigInt(0);
@@ -109,7 +109,7 @@ Flag* observe(Counter& cnt, Flag& f) {
 //         return 1
 //     return 0
 ::tpy::BigInt field_test(const Holder& h) {
-    if (h.f) {
+    if (((h.f.has_value()) && (*h.f).__bool__())) {
         return ::tpy::BigInt(1);
     }
     return ::tpy::BigInt(0);
@@ -121,7 +121,7 @@ Flag* observe(Counter& cnt, Flag& f) {
 //         return 1
 //     return 0
 ::tpy::BigInt elem_test(const std::vector<std::optional<Flag>>& xs) {
-    if (::tpy::__getitem__(xs, 0)) {
+    if (([](const std::optional<Flag>& __truth_9) -> bool { return ((__truth_9.has_value()) && (*__truth_9).__bool__()); })(::tpy::__getitem__(xs, 0))) {
         return ::tpy::BigInt(1);
     }
     return ::tpy::BigInt(0);

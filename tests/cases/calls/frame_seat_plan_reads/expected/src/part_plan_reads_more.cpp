@@ -327,7 +327,7 @@ __coro_vararg_seat vararg_seat() {
         __sub_2.reset();
         std::cout << "more await element select" << " " << __await_lift_2 << "\n" << ::tpy::check_signals;
         auto&& __tmp_1 = ::tpy::__getitem__(xs, 0);
-        __sub_3.emplace(__head_arg_2.emplace(((!__tmp_1.empty()) ? __tmp_1 : std::format("f_{}", n))));
+        __sub_3.emplace(__head_arg_2.emplace((::tpy::truthy(__tmp_1) ? __tmp_1 : std::format("f_{}", n))));
         __state = S_RESUME_3;
         continue;
     }
@@ -337,7 +337,7 @@ __coro_vararg_seat vararg_seat() {
         __await_lift_3 = std::move(__r3).value();
         __sub_3.reset();
         std::cout << "more await element or" << " " << __await_lift_3 << "\n" << ::tpy::check_signals;
-        __sub_4.emplace(((!s.empty()) ? s : t));
+        __sub_4.emplace((::tpy::truthy(s) ? s : t));
         __state = S_RESUME_4;
         continue;
     }
@@ -359,7 +359,7 @@ __coro_vararg_seat vararg_seat() {
         std::cout << "more await global select" << " " << __await_lift_5 << "\n" << ::tpy::check_signals;
         a = std::format("local_abcdefghijklmnopqrstuvwxyz_{}", n);
         b = std::format("other_abcdefghijklmnopqrstuvwxyz_{}", n);
-        __sub_6.emplace(((!a.empty()) ? a : b));
+        __sub_6.emplace((::tpy::truthy(a) ? a : b));
         __state = S_RESUME_6;
         continue;
     }
@@ -369,7 +369,7 @@ __coro_vararg_seat vararg_seat() {
         __await_lift_6 = std::move(__r6).value();
         __sub_6.reset();
         std::cout << "more await local or" << " " << __await_lift_6 << "\n" << ::tpy::check_signals;
-        __sub_7.emplace(((!a.empty()) ? b : a));
+        __sub_7.emplace((::tpy::truthy(a) ? b : a));
         __state = S_RESUME_7;
         continue;
     }
@@ -427,7 +427,7 @@ __coro_awaited_operands awaited_operands(const Holder& h, const std::vector<std:
         __sub_0.reset();
         std::cout << "more method field" << " " << __await_lift_0 << "\n" << ::tpy::check_signals;
         auto&& __tmp_1 = ::tpy::__getitem__(xs, 0);
-        __sub_1.emplace(c, __head_arg_0.emplace(((!__tmp_1.empty()) ? __tmp_1 : std::format("f_{}", n))));
+        __sub_1.emplace(c, __head_arg_0.emplace((::tpy::truthy(__tmp_1) ? __tmp_1 : std::format("f_{}", n))));
         __state = S_RESUME_1;
         continue;
     }
@@ -437,7 +437,7 @@ __coro_awaited_operands awaited_operands(const Holder& h, const std::vector<std:
         __await_lift_1 = std::move(__r1).value();
         __sub_1.reset();
         std::cout << "more method element or" << " " << __await_lift_1 << "\n" << ::tpy::check_signals;
-        __sub_2.emplace(c, ((!s.empty()) ? s : t));
+        __sub_2.emplace(c, (::tpy::truthy(s) ? s : t));
         __state = S_RESUME_2;
         continue;
     }

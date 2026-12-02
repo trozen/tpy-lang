@@ -175,7 +175,7 @@ std::expected<std::tuple<std::string, std::vector<std::string>*, std::vector<std
     }
     case S_RESUME_0:  // after: yield (item.path, bdirs, bfiles)
     case S_JOIN_0: {
-        if ((::tpy::__len__((*bstack)) != 0)) {
+        if (::tpy::truthy((*bstack))) {
             item.emplace(::tpy::pop_back((*bstack)));
             if (std::holds_alternative<_WalkEmit>((*item))) {
                 auto& __item = std::get<_WalkEmit>((*item));
@@ -197,7 +197,7 @@ std::expected<std::tuple<std::string, std::vector<std::string>*, std::vector<std
         }
     }
     case S_JOIN_1: {
-        if ((::tpy::__len__((*stack)) != 0)) {
+        if (::tpy::truthy((*stack))) {
             cur = ::tpy::pop_back((*stack));
             dirnames.emplace(std::vector<std::string>{});
             filenames.emplace(std::vector<std::string>{});

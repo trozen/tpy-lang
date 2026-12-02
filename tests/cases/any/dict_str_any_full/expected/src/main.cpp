@@ -37,7 +37,7 @@ void main() {
     ::tpy::Any debug = ::tpy::__getitem__(cfg, "debug");
     if ((debug.value.type() == typeid(bool))) {
         const bool& __debug = std::any_cast<const bool&>(debug.value);
-        if (::tpy::to_bool(__debug)) {
+        if (::tpy::truthy(__debug)) {
             std::cout << "debug on" << "\n" << ::tpy::check_signals;
         } else {
             std::cout << "debug off" << "\n" << ::tpy::check_signals;

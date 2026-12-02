@@ -56,7 +56,7 @@ struct Shelf {
     Shelf();
 
     // def show(self, *extra: int) -> None:
-    void show(::tpy::varargs<const ::tpy::BigInt> extra) const;
+    void show(::tpy::varargs<const ::tpy::BigInt> extra = {}) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shelf";
 };
 

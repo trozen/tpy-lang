@@ -586,6 +586,9 @@ public:
         return signum() != 0;
     }
 
+    // -1, 0 or 1, without building a BigInt to compare against.
+    int sign() const noexcept { return signum(); }
+
     // By VALUE, not by encoding: anything in int64 range hashes as
     // std::hash<int64_t> whether it sits in the small word or on the heap
     // (the small range stops at INT64_MAX >> 1), which is the hash every

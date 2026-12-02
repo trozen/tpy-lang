@@ -41,6 +41,12 @@ int32_t calls{};
 //     short = 1 < 0 < p.mid
 //     print("short-circuit:", short, "calls:", calls)
 //
+//     # A bound later operand (held for two pairs) runs only once the pair
+//     # before it holds: a false first pair leaves `bump(2, 3)` unevaluated.
+//     order = 0
+//     gated = 5 < bump(1, 1) < bump(2, 3) < 9
+//     print("gated:", gated, "order:", order)
+//
 //     # Inverse: no hidden call behind a plain field, so it stays inlined.
 //     calls = 0
 //     plain_range = 1 < p.plain < 10
@@ -48,17 +54,20 @@ int32_t calls{};
 void main() {
     P p = P();
     calls = 0;
-    bool in_range = ({ auto&& _cmp1 = p.mid(); (::tpy::BigInt(1) < _cmp1) && (_cmp1 < 10); });
+    bool in_range = ({ auto&& __cmp_0 = p.mid(); (::tpy::BigInt(1) < __cmp_0) && (__cmp_0 < 10); });
     std::cout << "in range:" << " " << ::tpy::print_bool(in_range) << " " << "calls:" << " " << calls << "\n" << ::tpy::check_signals;
     calls = 0;
-    bool out_of_range = ({ auto&& _cmp1 = p.mid(); (::tpy::BigInt(1) < _cmp1) && (_cmp1 < 3); });
+    bool out_of_range = ({ auto&& __cmp_1 = p.mid(); (::tpy::BigInt(1) < __cmp_1) && (__cmp_1 < 3); });
     std::cout << "out of range:" << " " << ::tpy::print_bool(out_of_range) << " " << "calls:" << " " << calls << "\n" << ::tpy::check_signals;
     order = ::tpy::BigInt(0);
-    bool ordered = ({ auto&& _cmp0 = p.first(); auto&& _cmp1 = ::tpyapp::main::bump(::tpy::BigInt(2), ::tpy::BigInt(5)); (_cmp0 < _cmp1) && (_cmp1 < ::tpyapp::main::bump(::tpy::BigInt(3), ::tpy::BigInt(10))); });
+    bool ordered = ({ auto&& __cmp_2 = p.first(); auto&& __cmp_3 = ::tpyapp::main::bump(::tpy::BigInt(2), ::tpy::BigInt(5)); (__cmp_2 < __cmp_3) && (__cmp_3 < ::tpyapp::main::bump(::tpy::BigInt(3), ::tpy::BigInt(10))); });
     std::cout << "ordered:" << " " << ::tpy::print_bool(ordered) << " " << "order:" << " " << order << "\n" << ::tpy::check_signals;
     calls = 0;
     bool short_ = ((1 < 0) && (::tpy::BigInt(0) < p.mid()));
     std::cout << "short-circuit:" << " " << ::tpy::print_bool(short_) << " " << "calls:" << " " << calls << "\n" << ::tpy::check_signals;
+    order = ::tpy::BigInt(0);
+    bool gated = ({ auto&& __cmp_4 = ::tpyapp::main::bump(::tpy::BigInt(1), ::tpy::BigInt(1)); (::tpy::BigInt(5) < __cmp_4) && ({ auto&& __cmp_5 = ::tpyapp::main::bump(::tpy::BigInt(2), ::tpy::BigInt(3)); (__cmp_4 < __cmp_5) && (__cmp_5 < 9); }); });
+    std::cout << "gated:" << " " << ::tpy::print_bool(gated) << " " << "order:" << " " << order << "\n" << ::tpy::check_signals;
     calls = 0;
     bool plain_range = ((::tpy::BigInt(1) < p.plain) && (p.plain < 10));
     std::cout << "plain field:" << " " << ::tpy::print_bool(plain_range) << " " << "calls:" << " " << calls << "\n" << ::tpy::check_signals;

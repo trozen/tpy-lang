@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //         return x + 1  # tpyc: ok
 //     return 0
 int32_t score(std::optional<int32_t> x) {
-    if (::tpy::is_truthy(x)) {
+    if (::tpy::truthy(x)) {
         return (::tpy::add_check<int32_t>((*x), 1));
     }
     return 0;

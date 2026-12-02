@@ -533,6 +533,8 @@ class _Lowering:
         self.stub_summaries: dict[th.THIRStubIdentity, MIRCallSummary] = {}
         self.argument_temporaries: IdentityMap[th.THIRArgTemp, _Temporary] = IdentityMap()
         self.select_temporaries: IdentityMap[th.THIRSlotEmplace, _Temporary] = IdentityMap()
+        # A hold's binding (`THIRHold.read_id`): the scalar slot its body reads.
+        self.hold_reads: dict[int, tuple[MIRSlotId, TpyType]] = {}
         # The nodes whose temporary-plan initializations are already built in front of them.
         self.anchored_nodes: IdentityMap[object, bool] = IdentityMap()
         # The leaf type each checked expression has in MIR; a number literal's
@@ -3858,8 +3860,10 @@ class _Lowering:
         return member
 
     def inline_union(self, expr: th.THIRNarrowedRead) -> TpyType | th.THIRBorrowedRecord:
-        _plain(expr, {"variant_cpp", "member_cpp", "member_pointer", "union_extraction"})
+        _plain(expr, {"variant_cpp", "member_cpp", "member_pointer", "union_extraction", "alt_index"})
         member = self.union_extraction(expr, expr.union_extraction)
+        _require(expr, expr.alt_index is None or expr.alt_index == expr.union_extraction.alternative,
+                 "union read index disagrees with its extraction")
         reference = isinstance(member, th.THIRBorrowedRecord)
         _require(expr, expr.member_pointer is reference
                  and unwrap_readonly(expr.result_type) == (member.type if reference else member)
@@ -4369,7 +4373,7 @@ class _Lowering:
                 call = self.call(expr)
                 result = f.leaf(typ, f.splice(call), loc)
             case th.THIRIsinstance():
-                _plain(expr, {"subject", "member_cpps", "wrapper", "union_test"})
+                _plain(expr, {"subject", "member_cpps", "wrapper", "union_test", "alt_index"})
                 fact = expr.union_test
                 # The test reads the slot its fact names; a subject with no
                 # slot (a keyless operand) carries no fact.
@@ -4380,6 +4384,8 @@ class _Lowering:
                          and bool(fact.alternatives) and len(set(fact.alternatives)) == len(fact.alternatives)
                          and all(type(i) is int and 0 <= i < len(fact.layout.elements)
                                  for i in fact.alternatives), "missing or invalid union test")
+                _require(expr, expr.alt_index is None or fact.alternatives == (expr.alt_index,),
+                         "union test index disagrees with its fact")
                 result = self.is_alternative(f, MIRPlace(self.slot_of(fact.source)), fact.alternatives, True, loc)
             case th.THIRMethodCall() if expr.stub_callee is not None:
                 call = self.method_call(expr)
@@ -4505,6 +4511,24 @@ class _Lowering:
                          "conditional arm type mismatch")
                 result = f.select(f.splice(cond), self.anchored(expr.then, then),
                                   self.anchored(expr.orelse, orelse), typ, loc)
+            case th.THIRHold():
+                # The operand evaluated once, then the body reading it.
+                _plain(expr, {"init", "body", "read_id", "stem", "by_value"})
+                init = self.expr(expr.init)
+                if expr.read_id is not None:
+                    held = init.shape_of()
+                    _require(expr, held.cls is MIRClass.LEAF, "hold of a non-leaf value")
+                    self.hold_reads[expr.read_id] = (f.splice(init), held.type)
+                else:
+                    f.splice(init)
+                body = self.expr(expr.body, typ)
+                _require(expr, body.shape_of().type == typ, "hold body type mismatch")
+                result = f.splice(body)
+            case th.THIRTempRead() if expr.read_id in self.hold_reads:
+                _plain(expr, {"read_id"})
+                slot, held_type = self.hold_reads[expr.read_id]
+                _require(expr, held_type == typ, "hold read type mismatch")
+                result = f.leaf(typ, MIRRead(MIRPlace(slot)), loc)
             case th.THIRMove() if storage_leaf(typ):
                 # Moving an inert leaf copies it: its operand read.
                 _plain(expr, {"value"})

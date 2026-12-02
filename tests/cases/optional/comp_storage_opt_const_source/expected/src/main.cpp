@@ -4,7 +4,7 @@
 namespace tpyapp::main {
 
 
-// def peek(p: P | None) -> int32:
+// def peek(p: readonly[P | None]) -> int32:
 //     return -1 if p is None else p.x
 int32_t peek(const P* p) {
     return (((p == nullptr)) ? (-1) : (p->x));

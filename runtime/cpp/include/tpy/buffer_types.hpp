@@ -35,7 +35,6 @@
 #include <type_traits>
 #include <functional>
 #include <iterator>
-#include <optional>
 #include <ranges>
 #include <format>
 #include <span>
@@ -248,17 +247,3 @@ struct std::hash<::tpy::String> {
 // without it a fresh view argument takes the owning overloads.
 template<>
 inline constexpr bool std::ranges::enable_borrowed_range<::tpy::BytesView> = true;
-
-namespace tpy {
-// Optional[bytes] truthiness, the per-payload siblings of core.hpp's
-// string overloads: engaged and non-empty (a span has no operator bool).
-// After the borrowed-range specialization, which the optional must not
-// instantiate first.
-inline bool is_truthy(const std::optional<Bytes>& opt) {
-    return opt.has_value() && !opt->empty();
-}
-
-inline bool is_truthy(const std::optional<BytesView>& opt) {
-    return opt.has_value() && !opt->empty();
-}
-}  // namespace tpy

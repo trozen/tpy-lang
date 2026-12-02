@@ -268,6 +268,11 @@ class TypeDef:
     # so the argument is analysed as a condition: an `and` / `or` / ternary
     # there needs no one value type.
     ctor_arg_truth_test: bool = False
+    # A binding declared to return this type converts its host result to
+    # it: the host spelling (an integer a C++ member returns) behaves as
+    # another TPy value -- a `bool` is `True` or `False`, a `float` no
+    # integer -- than the TPy function with the same signature returns.
+    binding_result_cast: bool = False
     # CPython's constructor reads keyword arguments as entries (`dict(x=1)`
     # is `{'x': 1}`), a construction TPy does not build: a keyword there is
     # refused as that restriction, never bound to a parameter.
@@ -1518,21 +1523,21 @@ def _populate() -> None:
         loan_inert=True, primitive_ops=True, zero_value=0.0,
         cpp_formatter=lambda args: "double",
         param_cpp_formatter=lambda args: "double",
-        float_traits=FloatTraits(bits=64),
+        float_traits=FloatTraits(bits=64), binding_result_cast=True,
     ))
     register(TypeDef(
         "tpy.float32", TC.FLOAT, cpp_default_init=_INERT, is_value_type=True,
         loan_inert=True, primitive_ops=True, zero_value=0.0,
         cpp_formatter=lambda args: "float",
         param_cpp_formatter=lambda args: "float",
-        float_traits=FloatTraits(bits=32),
+        float_traits=FloatTraits(bits=32), binding_result_cast=True,
     ))
 
     # Bool and char.
     register(TypeDef(
         "builtins.bool", TC.BOOL, cpp_default_init=_INERT, is_value_type=True, boundary_marshal=True,
         loan_inert=True, primitive_ops=True, zero_value=False,
-        ctor_arg_truth_test=True,
+        ctor_arg_truth_test=True, binding_result_cast=True,
         cpp_formatter=lambda args: "bool",
         param_cpp_formatter=lambda args: "bool",
     ))

@@ -21,6 +21,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::user_range::Hue> {
     static constexpr std::string_view type_name = "Hue";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::user_range::Hue e);
     static const std::array<::tpyapp::user_range::Hue, 2> members;
     static ::tpyapp::user_range::Hue from_value(int32_t v);

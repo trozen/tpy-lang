@@ -18,6 +18,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::en_c::Color> {
     static constexpr std::string_view type_name = "Color";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::en_c::Color e);
     static const std::array<::tpyapp::en_c::Color, 2> members;
     static ::tpyapp::en_c::Color from_value(int32_t v);

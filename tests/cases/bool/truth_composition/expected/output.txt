@@ -1,0 +1,107 @@
+A.__bool__
+A.__bool__
+union and True False False
+A.__bool__
+optional and True False
+A.__bool__
+A.__bool__
+optional tested (True, False) (False, True)
+rvalue 0 no
+A.__bool__
+rvalue 1 no
+A.__bool__
+rvalue 2 yes
+A.__bool__
+rvalue and yes
+res copied arg if 1
+res copied arg raise TypeError True False
+res copied arg after 5
+res len bool True
+res generic bool True False
+Idx.__index__
+res index once TypeError
+C.__bool__
+fold and True
+C.__bool__
+fold ternary False
+C.__bool__
+fold not True
+fold consuming True False
+C.__bool__
+hetero False
+C.__bool__
+hetero not True
+E.__len__
+hetero False
+E.__len__
+hetero not True
+consume max 1
+Tok.__bool__ False
+Tok.__bool__ False
+Tok.__bool__ True
+Tok.__bool__ True
+Tok.__bool__ True
+Tok.__bool__ True
+consuming loop 4
+Tok.__bool__ True
+Tok.__bool__ False
+consuming lambda True False
+Tok.__bool__ False
+Tok.__bool__ True
+Tok.__bool__ True
+consuming comp [1, 2]
+Tok.__bool__ False
+Tok.__bool__ False
+Tok.__bool__ True
+Tok.__bool__ True
+consuming gen [1, 1]
+consuming tested True False True True True
+consuming tested True False True False True
+consuming len False False 0
+consuming len twin False
+tested opt field True 7
+tested opt elem False True 5
+tested grown True 65
+tested while 0 w
+tested comp [2] [2] c c c
+tested lambda True
+tested nested4 body
+tested nested4 True a b c d e
+tested nested body
+tested nested True n
+tested nested and True
+tested chain body
+tested chain True ch
+tested scalar False y
+tested ptr field True
+union narrowed T F F none
+union boxed True False True False
+union boxed tuple [0, 1]
+union boxed own False
+union boxed own True
+union scalar member 10
+union narrowed sub False True False
+async boxed await False
+async or await False 2
+async or await resumed False [1, 9, 2]
+async awaited 1 0
+async select True False
+gen select [False, True, True]
+while head 1 2
+async narrowed 2 0 5
+tested scalar True False
+tested str literal True True
+emit
+tested display True True
+tested str call False True True
+A a
+A b
+tested group arms True
+A a
+tested ternary arms False
+tested cmp name True False True False
+chain owned [1] [8]
+chain literal [9] [1] [7]
+chain record 3 2
+chain field [1]
+chain field literal [9]

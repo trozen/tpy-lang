@@ -42,7 +42,7 @@ void ternaries(bool c, bool d, ::tpy::Union<const Box*, const Holder*> v) {
     std::cout << "tern" << " " << std::string(::tpy::repr_of(((c) ? (std::string_view("a")) : (((d) ? (std::string_view("bcd")) : (std::string_view("ef"))))))) << "\n" << ::tpy::check_signals;
     std::cout << "tern" << " " << std::string(::tpy::repr_of(((std::holds_alternative<const Box*>(v)) ? (std::string_view("aa")) : (std::string_view("b"))))) << "\n" << ::tpy::check_signals;
     auto&& __tmp_1 = ((c) ? (std::string_view("ab")) : (std::string_view("cd")));
-    std::cout << "tern" << " " << std::string(::tpy::repr_of(((!__tmp_1.empty()) ? __tmp_1 : std::string_view("ef")))) << "\n" << ::tpy::check_signals;
+    std::cout << "tern" << " " << std::string(::tpy::repr_of((::tpy::truthy(__tmp_1) ? __tmp_1 : std::string_view("ef")))) << "\n" << ::tpy::check_signals;
     std::cout << "tern" << " " << std::string(::tpy::repr_of(((c) ? (std::string_view(std::string_view{"a\000b", 3})) : (std::string_view("x"))))) << "\n" << ::tpy::check_signals;
 }
 

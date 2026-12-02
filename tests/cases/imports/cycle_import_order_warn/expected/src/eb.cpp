@@ -30,7 +30,7 @@ void bump(::tpyapp::ea::Item& it) {
 // def maybe(xs: "list[ea.Item]") -> ea.Item | None:  # tpyc: warning(/the annotation reads 'ea.Item'/)
 //     return xs[0] if xs else None
 ::tpyapp::ea::Item* maybe(std::vector<::tpyapp::ea::Item>& xs) {
-    return (((::tpy::__len__(xs) != 0)) ? (&(::tpy::__getitem__(xs, 0))) : (nullptr));
+    return ((::tpy::truthy(xs)) ? (&(::tpy::__getitem__(xs, 0))) : (nullptr));
 }
 
 // # A decorated class is named by its `class` line, not its decorator's.

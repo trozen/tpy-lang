@@ -751,6 +751,7 @@ if TYPE_CHECKING:
     from .local_deduction import LocalTypeDeduction
     from .pending_num import PendingNums
     from .init_tracker import InitTracker
+    from .truth import TruthBuilder
     from ..typesys import FunctionInfo
     from .value_range import ValueRange
 
@@ -954,6 +955,9 @@ class TypeCompatibility:
         self.protocols: ProtocolChecker
         self.methods: MethodAnalyzer
         self.deduction: 'LocalTypeDeduction'
+        # The truth-test builder (`sema/truth.py`): a value boxed into an
+        # `Any` keeps the test its box runs when tested later.
+        self.truth: 'TruthBuilder | None' = None
         self.pend: 'PendingNums'
         self.pending_iter_copy_checks: list[PendingIterCopyCheck] = []
         # Set after construction, from the statement analyzer.
@@ -2062,6 +2066,15 @@ class TypeCompatibility:
             inner = unwrap_own(unwrap_readonly(actual_for_check))
             if not self.ctx.slot_step_commits():
                 return INTO_ANY
+            if source_expr is not None and self.truth is not None:
+                # The box is tested later, by whoever reads the `Any`: the
+                # boxed value takes its truth test now, while its class is
+                # known (`TpyExpr.boxed_truth`).
+                # At the access the boxed value has where it is boxed.
+                src_t = self.ctx.get_expr_type(peel_coerce(source_expr))
+                self.truth.commit(source_expr, source_expr,
+                                  src_t if src_t is not None else actual,
+                                  boxing=True)
             # `Any` owns its contents, so it is an owning slot of the
             # concrete payload it erases.
             self.register_sink(source_expr, inner, TupleSink.ANY)

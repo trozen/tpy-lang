@@ -859,7 +859,7 @@ struct __gen_gen_select_caller : public ::tpy::next_iter_mixin<__gen_gen_select_
     int32_t y;
     int32_t z;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_frames::gen(((c) ? (::tpyapp::part_frames::mk()) : (std::vector<R>{R(9)})))))>;
-    using __for_src_1_t = ::tpy::for_source_t<decltype((::tpyapp::part_frames::gen(((::tpy::__len__(std::declval<std::remove_reference_t<decltype((::tpyapp::part_frames::mk()))>&>()) != 0) ? std::move(std::declval<std::remove_reference_t<decltype((::tpyapp::part_frames::mk()))>&>()) : std::vector<R>{R(8)}))))>;
+    using __for_src_1_t = ::tpy::for_source_t<decltype((::tpyapp::part_frames::gen((::tpy::truthy(std::declval<std::remove_reference_t<decltype((::tpyapp::part_frames::mk()))>&>()) ? std::move(std::declval<std::remove_reference_t<decltype((::tpyapp::part_frames::mk()))>&>()) : std::vector<R>{R(8)}))))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
     ::tpy::frame_loop_slot<__for_src_1_t> __for_src_1;

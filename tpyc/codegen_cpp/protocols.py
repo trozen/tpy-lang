@@ -17,7 +17,8 @@ from ..typesys import (
     unwrap_readonly, unwrap_ref_type, shadowed_local_cpp_name,
     ConcreteCoroType, unwrap_send_sync,
     unwrap_qualifiers, error_return_uses_borrow_slot,
-    protocol_param_alternatives, NONE,
+    protocol_param_alternatives, NONE, is_any_int_type, unwrap_own,
+    is_primitive_type,
 )
 from ..parse import TpyCall, TpyFunction, TpyMethodCall, TpyProtocol, TpyRecord
 from .. import qnames
@@ -26,7 +27,7 @@ from .context import (
     escape_cpp_name, qualified_cpp_name, expand_cpp_template, forward_param,
 )
 from ..type_def_registry import (
-    is_str_type, protocol_info_of, is_subtype, type_def_of)
+    is_enum_type, is_str_type, protocol_info_of, is_subtype, type_def_of)
 from ..sema.protocols import Vtable, protocol_is_const
 from ..emitted_members import (
     EmittedMember, MemberKind, MemberSignature, ProtocolParamInfo,
@@ -36,14 +37,15 @@ from ..emitted_members import (
 from ..sema.dyn_erasure import (DynEntry, DynSlotEntry, dyn_forward_ok,
                                 record_inherits_dynamic)
 from ..symbol_binding import lookup_imported, SymbolKind
-from ..identity_map import IdentityMap
+from ..identity_map import IdentityMap, IdentitySet
+from ..sema.arg_binding import callable_with_no_argument
 from ..modules.defs import UNARYOP_TO_METHOD
 from ..modules.type_resolution import get_iterable_element_type
 
 if TYPE_CHECKING:
     from .context import CodeGenContext
     from .functions import MethodEmitMode
-    from ..typesys import ProtocolInfo
+    from ..typesys import ProtocolInfo, TypeRegistry
 
 # Adapter/RefAdapter template parameter name for the concrete impl type.
 # `_GENERIC` is used inside the partial-spec template that's parameterized
@@ -390,12 +392,13 @@ class RecordEmission:
     shims: list[Shim]
 
 
-def record_emission(record: TpyRecord) -> RecordEmission:
+def record_emission(record: TpyRecord,
+                    registry: 'TypeRegistry') -> RecordEmission:
     """`record_emitted_members` with the shims delegating to them -- the
     one list codegen's placement plan and the import-cycle gate (which
     runs before body analysis) both walk."""
     members = record_emitted_members(record)
-    return RecordEmission(members, _record_shims(record, members))
+    return RecordEmission(members, _record_shims(record, members, registry))
 
 
 def has_method_or_field(record: TpyRecord, name: str) -> bool:
@@ -404,8 +407,8 @@ def has_method_or_field(record: TpyRecord, name: str) -> bool:
             or any(f.name == name for f in record.fields))
 
 
-def _record_shims(record: TpyRecord,
-                  members: list[EmittedMember]) -> list[Shim]:
+def _record_shims(record: TpyRecord, members: list[EmittedMember],
+                  registry: 'TypeRegistry') -> list[Shim]:
     """The shims of `record` over its emitted ``members``, in struct order:
     `operator[]`, the binary and reflected friends, `operator*`, `size()`,
     `operator()`, the unary friends. A dunder no member emits (a bodyless
@@ -447,9 +450,21 @@ def _record_shims(record: TpyRecord,
     deref = named("__deref__")
     if deref:
         shims.append(Shim(ShimKind.DEREF, tuple(deref)))
-    length = named("__len__")
-    if length and not has_method_or_field(record, "size"):
-        shims.append(Shim(ShimKind.SIZE, (length[0],)))
+    # The `__len__` `size()` calls with no argument. One whose result does
+    # not convert to `size_t` (a str, an Optional) gets no C++ `size()`,
+    # and a consuming one none to call it from: it runs on an rvalue,
+    # `size() const` has none.
+    info = registry.get_record(record.name)
+    callable_lengths = IdentitySet(
+        fi.variant_decl for fi in (
+            info.get_method_overloads("__len__") if info is not None else ())
+        if not fi.is_consuming
+        and callable_with_no_argument(fi.params, registry))
+    length = next((e for e in named("__len__") if e.func in callable_lengths),
+                  None)
+    if (length is not None and not has_method_or_field(record, "size")
+            and _size_convertible(length.func.return_type)):
+        shims.append(Shim(ShimKind.SIZE, (length,)))
     shims.extend(Shim(ShimKind.CALL, (entry,)) for entry in named("__call__"))
     shims.extend(Shim(ShimKind.UNARY, (entry,),
                       DUNDER_TO_UNARY_OP[entry.func.name])
@@ -708,8 +723,14 @@ class ProtocolGenerator:
         requires_parts = []
         for info in protocol_params:
             pname = info.name
+            if any(is_marker_only_bound(p) for p in info.protocols):
+                # A Send / Sync alternative is sema's gate alone, as at a
+                # bounded type parameter: no C++ constraint.
+                default_part = (" = std::nullptr_t"
+                                if info.has_none and emit_defaults else "")
+                template_parts.append(f"typename T_{pname}{default_part}")
             # Single required protocol: clean `Concept T_x` syntax
-            if len(info.protocols) == 1 and not info.has_none:
+            elif len(info.protocols) == 1 and not info.has_none:
                 ptype = info.protocols[0]
                 concept_name = self.get_concept_name(ptype)
                 if ptype.type_args:
@@ -1291,3 +1312,11 @@ class ProtocolGenerator:
         # Recurse into inner types
         for inner in typ.inner_types():
             self.collect_type_args_of_bounded_records(inner, records_by_name, result)
+
+
+def _size_convertible(ret: TpyType) -> bool:
+    """Whether the C++ result of a `__len__` returning `ret` converts to
+    `size_t` (`static_cast`, or BigInt's checked extractor)."""
+    ret = unwrap_readonly(unwrap_own(ret))
+    return (isinstance(ret, TypeParamRef) or is_primitive_type(ret)
+            or is_any_int_type(ret) or is_enum_type(ret))

@@ -77,13 +77,13 @@ int32_t opt_float_lit() {
 // def str_chain() -> bool:
 //     return lo() < "m" < hi() < "z"  # subject: the bound "m" viewed at both dunders
 bool str_chain() {
-    return ({ auto&& _cmp0 = ::tpyapp::main::lo(); auto&& _cmp1 = "m"; ((_cmp0) < (std::string_view(_cmp1))) && ({ auto&& _cmp2 = ::tpyapp::main::hi(); ((_cmp2) > (std::string_view(_cmp1))) && ((_cmp2) < (std::string_view("z"))); }); });
+    return ({ auto&& __cmp_0 = ::tpyapp::main::lo(); auto&& __cmp_1 = "m"; ((__cmp_0) < (std::string_view(__cmp_1))) && ({ auto&& __cmp_2 = ::tpyapp::main::hi(); ((__cmp_2) > (std::string_view(__cmp_1))) && ((__cmp_2) < (std::string_view("z"))); }); });
 }
 
 // def int_chain(c: bool) -> bool:
 //     return lo() <= (3 if c else 3) <= hi()  # subject: the bound value cast at both dunders
 bool int_chain(bool c) {
-    return ({ auto&& _cmp0 = ::tpyapp::main::lo(); auto&& _cmp1 = ((c) ? (3) : (3)); ((_cmp0) <= (static_cast<int16_t>(_cmp1))) && ((::tpyapp::main::hi()) >= (static_cast<int16_t>(_cmp1))); });
+    return ({ auto&& __cmp_0 = ::tpyapp::main::lo(); auto&& __cmp_1 = ((c) ? (3) : (3)); ((__cmp_0) <= (static_cast<int16_t>(__cmp_1))) && ((::tpyapp::main::hi()) >= (static_cast<int16_t>(__cmp_1))); });
 }
 
 // def main() -> None:

@@ -76,12 +76,12 @@ void __tpy_init() {
     std::cout << ::tpy::print_float(::tpy::float_from_str(std::string_view("1e3"))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float(std::numeric_limits<double>::infinity()) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float(-std::numeric_limits<double>::infinity()) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(::tpy::__bool__(0.0)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(::tpy::__bool__(1.5)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(::tpy::__bool__(-0.1)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(::tpy::__bool__(std::string_view(""))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(::tpy::__bool__(std::string_view("hello"))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(::tpy::__bool__(std::string_view(" "))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpy::truthy(0.0)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpy::truthy(1.5)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpy::truthy(-(0.1))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpy::truthy("")) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpy::truthy("hello")) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpy::truthy(" ")) << "\n" << ::tpy::check_signals;
 }
 
 } // namespace tpyapp::main

@@ -55,9 +55,9 @@ void truthiness() {
     ::tpyapp::part_init::LBare x = ::tpyapp::part_init::LBare();
     LenSub r = LenSub();
     ::tpyapp::part_init::DBare d = ::tpyapp::part_init::DBare();
-    std::cout << "truth" << " " << ::tpy::print_bool((!((::tpy::__len__(x) != 0)))) << " " << ::tpy::print_bool((::tpy::__len__(x) != 0)) << " " << ::tpy::print_bool((!((::tpy::__len__(r) != 0)))) << " " << ::tpy::print_bool((::tpy::__len__(r) != 0)) << " " << ::tpy::print_bool((!((::tpy::__len__(d) != 0)))) << " " << (((::tpy::__len__(x) != 0)) ? (std::string_view("y")) : (std::string_view("n"))) << "\n" << ::tpy::check_signals;
+    std::cout << "truth" << " " << ::tpy::print_bool((!(::tpy::truthy(x)))) << " " << ::tpy::print_bool(::tpy::truthy(x)) << " " << ::tpy::print_bool((!(::tpy::len_truth(r.__len__())))) << " " << ::tpy::print_bool(::tpy::len_truth(r.__len__())) << " " << ::tpy::print_bool((!(::tpy::truthy(d)))) << " " << ((::tpy::truthy(x)) ? (std::string_view("y")) : (std::string_view("n"))) << "\n" << ::tpy::check_signals;
     x.push_back(1);
-    while ((::tpy::__len__(x) != 0)) {
+    while (::tpy::truthy(x)) {
         std::cout << "truth-while" << " " << ::tpy::__len__(x) << "\n" << ::tpy::check_signals;
         break;
     }
@@ -69,7 +69,7 @@ void truthiness() {
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
             int32_t y = *__beg_0;
-            if ((::tpy::__len__(x) != 0)) {
+            if (::tpy::truthy(x)) {
                 __result.push_back(y);
             }
         }
@@ -134,14 +134,14 @@ void iter_override_consumers() {
 // def opt_truth(o: LBare | None, h: HasLen | None, s: LenSub | None) -> None:
 //     print("opt-truth", "y" if o else "n", "y" if h else "n", "y" if s else "n", not o, not s)  # tpyc: ok
 void opt_truth(const ::tpyapp::part_init::LBare* o, const HasLen* h, const LenSub* s) {
-    std::cout << "opt-truth" << " " << ((::tpy::ptr_truthy<::tpy::truthy_by_len>(o)) ? (std::string_view("y")) : (std::string_view("n"))) << " " << ((::tpy::ptr_truthy<::tpy::truthy_by_len>(h)) ? (std::string_view("y")) : (std::string_view("n"))) << " " << ((::tpy::ptr_truthy<::tpy::truthy_by_len>(s)) ? (std::string_view("y")) : (std::string_view("n"))) << " " << ::tpy::print_bool((!(::tpy::ptr_truthy<::tpy::truthy_by_len>(o)))) << " " << ::tpy::print_bool((!(::tpy::ptr_truthy<::tpy::truthy_by_len>(s)))) << "\n" << ::tpy::check_signals;
+    std::cout << "opt-truth" << " " << ((::tpy::truthy(o)) ? (std::string_view("y")) : (std::string_view("n"))) << " " << ((((h != nullptr) && ::tpy::len_truth(h->__len__()))) ? (std::string_view("y")) : (std::string_view("n"))) << " " << ((((s != nullptr) && ::tpy::len_truth(s->__len__()))) ? (std::string_view("y")) : (std::string_view("n"))) << " " << ::tpy::print_bool((!(::tpy::truthy(o)))) << " " << ::tpy::print_bool((!(((s != nullptr) && ::tpy::len_truth(s->__len__()))))) << "\n" << ::tpy::check_signals;
 }
 
 // # an Optional set / dict subclass is truthy by its length: None, empty, non-empty
 // def opt_truth_kinds(s: SBare | None, d: DBare | None) -> None:
 //     print("opt-kinds", "y" if s else "n", "y" if d else "n", not s, not d)  # tpyc: ok
 void opt_truth_kinds(const ::tpyapp::part_init::SBare* s, const ::tpyapp::part_init::DBare* d) {
-    std::cout << "opt-kinds" << " " << ((::tpy::ptr_truthy<::tpy::truthy_by_len>(s)) ? (std::string_view("y")) : (std::string_view("n"))) << " " << ((::tpy::ptr_truthy<::tpy::truthy_by_len>(d)) ? (std::string_view("y")) : (std::string_view("n"))) << " " << ::tpy::print_bool((!(::tpy::ptr_truthy<::tpy::truthy_by_len>(s)))) << " " << ::tpy::print_bool((!(::tpy::ptr_truthy<::tpy::truthy_by_len>(d)))) << "\n" << ::tpy::check_signals;
+    std::cout << "opt-kinds" << " " << ((::tpy::truthy(s)) ? (std::string_view("y")) : (std::string_view("n"))) << " " << ((::tpy::truthy(d)) ? (std::string_view("y")) : (std::string_view("n"))) << " " << ::tpy::print_bool((!(::tpy::truthy(s)))) << " " << ::tpy::print_bool((!(::tpy::truthy(d)))) << "\n" << ::tpy::check_signals;
 }
 
 // # a readonly dict / set compares by its base's `==` / `!=`
@@ -176,7 +176,7 @@ void truth_consumers() {
 void empty_method() {
     std::array<Emp, 1> es = {Emp()};
     ::tpy::Any a = ::tpy::make_any(EmpStr());
-    std::cout << "empty-method" << " " << ::tpy::__len__(::tpy::construct<std::vector<Emp>>((static_cast<void>(std::monostate{}), ::tpy::builtin_filter_truthy(es)))) << " " << (((static_cast<void>(Emp()), true)) ? (std::string_view("y")) : (std::string_view("n"))) << " " << ((::tpy::to_bool(a)) ? (std::string_view("y")) : (std::string_view("n"))) << "\n" << ::tpy::check_signals;
+    std::cout << "empty-method" << " " << ::tpy::__len__(::tpy::construct<std::vector<Emp>>((static_cast<void>(std::monostate{}), ::tpy::builtin_filter_truthy(es)))) << " " << (((static_cast<void>(Emp()), true)) ? (std::string_view("y")) : (std::string_view("n"))) << " " << ((::tpy::truthy(a)) ? (std::string_view("y")) : (std::string_view("n"))) << "\n" << ::tpy::check_signals;
 }
 
 // # Never run: an inherited user method growing its receiver invalidates a

@@ -4,6 +4,12 @@
 namespace tpyapp::part_more {
 
 
+// def as_str(s: str) -> bool:
+//     return bool(s)
+bool as_str(std::string_view s) {
+    return ::tpy::truthy(s);
+}
+
 // def subclasses() -> None:
 //     # a builtin's subclass inherits its __bool__
 //     s = SubStr()
@@ -14,6 +20,9 @@ namespace tpyapp::part_more {
 //     print("subclass int", bool(n), gb(n), bool(k), gb(k))  # tpyc: ok
 //     loud = LoudStr()
 //     print("subclass own", bool(loud), gb(loud))  # tpyc: ok
+//     # passed as a plain str, the subclass's own __bool__ is not what runs
+//     # (non-empty text, so both tests agree on the printed value)
+//     print("subclass own as str", as_str(LoudStr("x")))  # tpyc: warning(/'LoudStr' passed as 'str'/)
 //     print("subclass full", bool(SubStr("x")), gb(SubStr("x")), bool(SubString("x")), gb(SubString("x")))
 //     ne = NeInt(3)
 //     print("subclass ne", bool(ne), gb(ne), bool(NeInt(0)))  # tpyc: ok
@@ -31,24 +40,25 @@ namespace tpyapp::part_more {
 void subclasses() {
     SubStr s = SubStr();
     SubString st = SubString();
-    std::cout << "subclass" << " " << ::tpy::print_bool(::tpy::__bool__(s)) << " " << ::tpy::print_bool(::tpy::__bool__(st)) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<SubStr>(s)) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<SubString>(st)) << "\n" << ::tpy::check_signals;
+    std::cout << "subclass" << " " << ::tpy::print_bool(::tpy::truthy(s)) << " " << ::tpy::print_bool(::tpy::truthy(st)) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<SubStr>(s)) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<SubString>(st)) << "\n" << ::tpy::check_signals;
     SubInt n = SubInt(0);
     SubInt k = SubInt(3);
-    std::cout << "subclass int" << " " << ::tpy::print_bool(::tpy::__bool__(n)) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<SubInt>(n)) << " " << ::tpy::print_bool(::tpy::__bool__(k)) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<SubInt>(k)) << "\n" << ::tpy::check_signals;
+    std::cout << "subclass int" << " " << ::tpy::print_bool(::tpy::truthy(n)) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<SubInt>(n)) << " " << ::tpy::print_bool(::tpy::truthy(k)) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<SubInt>(k)) << "\n" << ::tpy::check_signals;
     LoudStr loud = LoudStr();
-    std::cout << "subclass own" << " " << ::tpy::print_bool(::tpy::__bool__(loud)) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<LoudStr>(loud)) << "\n" << ::tpy::check_signals;
-    std::cout << "subclass full" << " " << ::tpy::print_bool(::tpy::__bool__(SubStr(std::string_view("x")))) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<SubStr>(::tpy::as_mut_lvalue(SubStr(std::string_view("x"))))) << " " << ::tpy::print_bool(::tpy::__bool__(SubString(std::string_view("x")))) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<SubString>(::tpy::as_mut_lvalue(SubString(std::string_view("x"))))) << "\n" << ::tpy::check_signals;
+    std::cout << "subclass own" << " " << ::tpy::print_bool(loud.__bool__()) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<LoudStr>(loud)) << "\n" << ::tpy::check_signals;
+    std::cout << "subclass own as str" << " " << ::tpy::print_bool(::tpyapp::part_more::as_str(LoudStr(std::string_view("x")))) << "\n" << ::tpy::check_signals;
+    std::cout << "subclass full" << " " << ::tpy::print_bool(::tpy::truthy(SubStr(std::string_view("x")))) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<SubStr>(::tpy::as_mut_lvalue(SubStr(std::string_view("x"))))) << " " << ::tpy::print_bool(::tpy::truthy(SubString(std::string_view("x")))) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<SubString>(::tpy::as_mut_lvalue(SubString(std::string_view("x"))))) << "\n" << ::tpy::check_signals;
     NeInt ne = NeInt(3);
-    std::cout << "subclass ne" << " " << ::tpy::print_bool(::tpy::__bool__(ne)) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<NeInt>(ne)) << " " << ::tpy::print_bool(::tpy::__bool__(NeInt(0))) << "\n" << ::tpy::check_signals;
-    std::cout << "subclass empty" << " " << ::tpy::print_bool(::tpy::__bool__(EmptyStr())) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<EmptyStr>(::tpy::as_mut_lvalue(EmptyStr()))) << " " << ::tpy::print_bool(::tpy::__bool__(EmptyStr(std::string_view("x")))) << "\n" << ::tpy::check_signals;
+    std::cout << "subclass ne" << " " << ::tpy::print_bool(::tpy::truthy(ne)) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<NeInt>(ne)) << " " << ::tpy::print_bool(::tpy::truthy(NeInt(0))) << "\n" << ::tpy::check_signals;
+    std::cout << "subclass empty" << " " << ::tpy::print_bool(::tpy::truthy(EmptyStr())) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<EmptyStr>(::tpy::as_mut_lvalue(EmptyStr()))) << " " << ::tpy::print_bool(::tpy::truthy(EmptyStr(std::string_view("x")))) << "\n" << ::tpy::check_signals;
     LenStr ls = LenStr();
-    std::cout << "subclass len" << " " << ::tpy::print_bool(::tpy::__bool__(ls)) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<LenStr>(ls)) << "\n" << ::tpy::check_signals;
+    std::cout << "subclass len" << " " << ::tpy::print_bool(::tpy::len_truth(ls.__len__())) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<LenStr>(ls)) << "\n" << ::tpy::check_signals;
     WideLenStr wl = WideLenStr(std::string_view("payload"));
     ZeroLenStr zl = ZeroLenStr(std::string_view("payload"));
-    std::cout << "subclass wide len" << " " << ::tpy::print_bool(::tpy::__bool__(wl)) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<WideLenStr>(wl)) << " " << ::tpy::print_bool(::tpy::__bool__(zl)) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<ZeroLenStr>(zl)) << "\n" << ::tpy::check_signals;
+    std::cout << "subclass wide len" << " " << ::tpy::print_bool(::tpy::len_truth(wl.__len__())) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<WideLenStr>(wl)) << " " << ::tpy::print_bool(::tpy::len_truth(zl.__len__())) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<ZeroLenStr>(zl)) << "\n" << ::tpy::check_signals;
     View v = View(std::string_view("payload"));
     View ev = View(std::string_view(""));
-    std::cout << "subclass view" << " " << ::tpy::print_bool(::tpy::__bool__(v)) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<View>(v)) << " " << ::tpy::print_bool(::tpy::__bool__(ev)) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<View>(ev)) << "\n" << ::tpy::check_signals;
+    std::cout << "subclass view" << " " << ::tpy::print_bool(::tpy::truthy(v)) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<View>(v)) << " " << ::tpy::print_bool(::tpy::truthy(ev)) << " " << ::tpy::print_bool(::tpyapp::part_more::gb<View>(ev)) << "\n" << ::tpy::check_signals;
 }
 
 // def generic_method() -> None:
@@ -64,7 +74,7 @@ void generic_method() {
 //     f: Callable[[float], bool] = lambda v: bool(v)  # tpyc: ok
 //     print("lambda", f(0.0), f(-0.5))
 void lambdas() {
-    std::function<bool(double)> f = [](double v) -> bool { return ::tpy::__bool__(v); };
+    std::function<bool(double)> f = [](double v) -> bool { return ::tpy::truthy(v); };
     std::cout << "lambda" << " " << ::tpy::print_bool(f(0.0)) << " " << ::tpy::print_bool(f(-(0.5))) << "\n" << ::tpy::check_signals;
 }
 

@@ -140,7 +140,7 @@ inline std::vector<int32_t>& B::items_m() {
 //     if b.items_m():  # tpyc: ok
 //         self.v = 1
 inline Reader::Reader(B& b) : v(0) {
-    if ((::tpy::__len__(b.items_m()) != 0)) {
+    if (::tpy::truthy(b.items_m())) {
         this->v = 1;
     }
 }

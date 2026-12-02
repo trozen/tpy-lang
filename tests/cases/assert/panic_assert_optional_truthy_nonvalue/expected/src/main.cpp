@@ -13,7 +13,7 @@ void __tpy_init() {
     initialized = true;
 
     x = nullptr;
-    if (!(x)) ::tpy::raise_assertion_error();
+    if (!((x != nullptr))) ::tpy::raise_assertion_error();
 }
 
 } // namespace tpyapp::main

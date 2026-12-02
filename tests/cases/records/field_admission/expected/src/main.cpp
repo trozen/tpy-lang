@@ -592,7 +592,7 @@ Placed::Placed(int32_t n, int32_t a, const std::vector<int32_t>& src)
     auto&& __tmp_2 = ::tpyapp::main::pick(a);
     this->t = std::tuple<int32_t, int32_t>{(__tmp_2 ? __tmp_2 : 1), 2};
     auto&& __tmp_3 = ::tpyapp::main::mk(src);
-    this->zs = ((::tpy::__len__(__tmp_3) != 0) ? std::move(__tmp_3) : std::vector<int32_t>{1});
+    this->zs = (::tpy::truthy(__tmp_3) ? std::move(__tmp_3) : std::vector<int32_t>{1});
     this->u = ::tpyapp::main::union_tag(::tpy::Union<const UA*, const UB*>{&(::tpy::as_mut_lvalue(UA((::tpy::add_check<int32_t>(a, 4)))))});
     this->xs = std::vector<int32_t>{};
 }

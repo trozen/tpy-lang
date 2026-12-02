@@ -15,7 +15,7 @@ class P:
         self.x = x
 
 
-def peek(p: P | None) -> int32:
+def peek(p: readonly[P | None]) -> int32:
     return -1 if p is None else p.x
 
 

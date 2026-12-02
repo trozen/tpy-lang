@@ -2465,7 +2465,7 @@ class Compiler:
                 # Every member the record's C++ declares, as codegen places
                 # it; a member shim (`operator[]`, ...) is placed with its
                 # member.
-                emission = record_emission(ast_record)
+                emission = record_emission(ast_record, registry)
                 for entry in emission.members:
                     placed = member_def(entry.sig, cycle_member=True,
                                         variant=entry.variant)

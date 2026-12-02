@@ -115,7 +115,7 @@ inline ::tpy::own_return_t<R> JoinHandle<R>::join() {
         throw ::tpy::RuntimeError("JoinHandle.join(): handle already consumed");
     }
     if (::tpy::interrupt_armed()) {
-        while ((!(this->_raw.wait_for(0.1)))) {
+        while ((!(static_cast<bool>(this->_raw.wait_for(0.1))))) {
             ::tpy::check_signals();
         }
         ::tpy::check_signals();

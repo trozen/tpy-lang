@@ -27,7 +27,8 @@ from ..typesys import (
     property_getter_returns_storage_ref,
     unwrap_qualifiers, unwrap_readonly,
 )
-from ..value_category import call_returns_cpp_ref, getitem_call_of, storage_ref_getter_read
+from ..value_category import (call_returns_cpp_ref, getitem_call_of,
+                              reads_storage_form_optional)
 
 
 class LoopBinding(Enum):
@@ -158,49 +159,6 @@ def is_plain_nonvalue(t: TpyType) -> bool:
     if union_borrow_form(check) is not None:
         return False
     return True
-
-
-def reads_storage_form_optional(analyzer, expr: TpyExpr) -> bool:
-    """The analyzer-pure core of `CodeGenContext.is_storage_form_optional_source`
-    for field / subscript sources: a read rendering as a storage-form
-    `std::optional<T>` lvalue, so a borrow consumer must lift it via
-    `optional_to_ptr`.
-
-    The GETTER arm answers for the ptr-variant UNION too, which the name
-    does not say: both are `property_getter_returns_storage_ref` shapes --
-    the FIELD's storage handed back by reference where a plain method
-    returns the borrow form -- and every consumer of this predicate wants
-    the same lift for either. Renaming it would touch 20 call sites for a
-    word; the fact is stated here instead. The `TpyName`/`STORAGE_OPTIONAL`-local case stays on the
-    ctx method -- it needs the walk-built local-form sets, not just the analyzer.
-    """
-    if isinstance(expr, TpyFieldAccess):
-        vt = _expr_type(analyzer, expr)
-        return pointer_repr_optional(vt) is not None
-    if is_property_getter_read(expr):
-        # A @property read is a getter CALL, but its return convention is
-        # the FIELD's: a pointer-repr Optional comes back as
-        # `std::optional<T>&`, not as the `T*` a plain method returns, so
-        # the borrow consumer still has to lift it.
-        return storage_ref_getter_read(expr)
-    if isinstance(expr, TpySubscript):
-        vt = _expr_type(analyzer, expr)
-        if pointer_repr_optional(vt) is None:
-            return False
-        # A user-record __getitem__ CALL follows the call convention: a
-        # pointer-repr Optional return is already borrow-form `T*` unless the
-        # accessor returns a C++ reference aliasing a stored optional (the
-        # cpp-ref case keeps the storage lift, like a container element).
-        getitem = getitem_call_of(expr)
-        if getitem is not None:
-            return call_returns_cpp_ref(analyzer, getitem)
-        # A tuple element is not this form: how a tuple holds it is its
-        # lowered read's leaf (`THIRSubscript.elem_pointer`), which this
-        # parse-node question cannot see.
-        obj_type = _expr_type(analyzer, expr.obj)
-        return not (obj_type is not None
-                    and isinstance(unwrap_qualifiers(obj_type), TupleType))
-    return False
 
 
 def is_storage_tuple_alias_decl(

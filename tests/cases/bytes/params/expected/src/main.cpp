@@ -22,7 +22,7 @@ namespace tpyapp::main {
 //         return False
 //     return True
 bool is_empty(::tpy::BytesView data) {
-    if ((!data.empty())) {
+    if (::tpy::truthy(data)) {
         return false;
     }
     return true;

@@ -36,7 +36,7 @@ struct Pile {
 
 
     // def total(self, *boxes: Box) -> int32:  # tpyc: ok
-    int32_t total(::tpy::varargs<const Box> boxes) const;
+    int32_t total(::tpy::varargs<const Box> boxes = {}) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pile";
 };
 

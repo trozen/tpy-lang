@@ -45,8 +45,8 @@ from .source import TraitAbi
 from .frame import LeafRole
 from .nodes import (deref_hops_cpp, SlotFill, SlotLift, UnionStep, THIRUnionSlotLift, THIRRebindSlot, THIRStoragePlacement, Form, PrintForm,
     PtrSlotKind, TruthinessMode, THIRArgTemp, THIRTempRead, THIRInlineTemp, BOUND_SOURCE_READ,
-    THIRLent, THIRAssert, THIRAssign, THIRBinOp, THIRChainedCompareStmtExpr,
-    THIRDynCast, THIREvalThen,
+    THIRLent, THIRAssert, THIRAssign, THIRBinOp,
+    THIRDynCast, THIRHold,
     THIRBreak, THIRBytesLiteral, THIRCall, THIRCharLiteral, THIRWalrus,
     THIRArrayComprehension, THIRComprehensionBlock, THIRCompInsert,
     THIRGenExpr, THIRClassConstant, THIRCoerce, THIRConstructor,
@@ -75,7 +75,7 @@ from .nodes import (deref_hops_cpp, SlotFill, SlotLift, UnionStep, THIRUnionSlot
     THIRBorrowTupleLiteral, THIRTupleLiteral, THIRTupleUnpack, TupleElemBind,
     THIRTruthy, THIROptViewArg, THIROwnOptRebuild, THIRUnaryNot,
     THIRUnaryArith, THIRUnionArgLift, THIRVarDecl, THIRVarargArray, THIRVarargPack,
-    THIRWhile, bound_root_name,
+    THIRWhile,
     THIRWith, WithTargetArm, OpenTSink, open_local_last_cpp)
 from .faces import witness as _witness
 from .temp_plan import THIRTempPlan, THIRTempPlacement, if_chain, validate_plan
@@ -291,6 +291,10 @@ class TempSink:
 
     def flush_named(self, out: TextIO, indent: str) -> None:
         self._ctx.temps.flush_named(out, indent)
+
+    def flush_lines(self) -> list[str]:
+        self._check_flush()
+        return self._ctx.temps.flush_lines()
 
 
 def _emit_held(held: 'tuple[THIRArgTemp, ...]', state: '_EmitState') -> None:
@@ -625,12 +629,33 @@ def _bind_once(temp: str | None, code: str, *, by_value: bool = False) -> str:
     return f"auto{'' if by_value else '&&'} {temp} = {code};"
 
 
-def _emit_eval_then(e: THIREvalThen, state: _EmitState) -> str:
+def _emit_hold(e: THIRHold, state: _EmitState) -> str:
     # A statement expression, not a comma: GCC's -Wsequence-point reads a
     # walrus target written in one `<<` operand and read in a later one
-    # as unsequenced. `value` never reads `init`'s temporaries.
-    return ("({ " + _bind_once(None, _emit_expr(e.init, state)) + " "
-            + _emit_expr(e.value, state) + "; })")
+    # as unsequenced. A hold whose body is a hold shares its braces: the
+    # inner one runs right after it whatever happens. What follows a
+    # binding may read it, so the temps it banks splice after it.
+    binds: list[str] = []
+    named = False
+    node: THIRExpr = e
+    while isinstance(node, THIRHold):
+        init = node.init
+        code = (_conditional(lambda: _emit_expr(init, state), state)
+                if named else _emit_expr(init, state))
+        if node.read_id is None:
+            binds.append(_bind_once(None, code))
+        else:
+            name = f"{node.stem}_{state.next_loop_index()}"
+            state.temps.name_read(node.read_id, name)
+            binds.append(f"{node.cpp_type} {name} = {code};"
+                         if node.cpp_type is not None
+                         else _bind_once(name, code, by_value=node.by_value))
+            named = True
+        node = node.body
+    body = node
+    code = (_conditional(lambda: _emit_expr(body, state), state)
+            if named else _emit_expr(body, state))
+    return "({ " + " ".join(binds) + " " + code + "; })"
 
 
 def _subject_atom(subject: THIRExpr, cpp: str) -> str:
@@ -646,50 +671,6 @@ def _conditional(render: 'Callable[[], str]', state: _EmitState) -> str:
     with state.temps.conditional_region() as region:
         code = render()
     return f"({region.prefix}{code})" if region.prefix else code
-
-
-def _chain_operand(init: THIRExpr, i: int, state: _EmitState) -> str:
-    """A chained comparison's operand `i` init (or a root it reads).
-    Operands 0 and 1 always run; every later one sits behind a passed
-    compare (`_conditional`)."""
-    if i < 2:
-        return _emit_expr(init, state)
-    return _conditional(lambda: _emit_expr(init, state), state)
-
-
-def _emit_chained_compare_stmtexpr(e: THIRChainedCompareStmtExpr,
-                                   state: _EmitState) -> str:
-    # Bind each non-simple operand to an `auto&& _cmpI` temp, then interleave
-    # bindings with the left-folded `&&` chain so operands after a failed pair
-    # never evaluate. Each pair renders as a plain comparison (`_emit_binop`)
-    # over the temps.
-    n = len(e.pairs)
-    binds: list[str | None] = []
-    for i, init in enumerate(e.inits):
-        if init is None:
-            binds.append(None)
-            continue
-        roots = [_bind_once(bound_root_name(f"__r{i}", k),
-                            _chain_operand(root, i, state))
-                 for k, root in enumerate(e.roots[i] if e.roots else ())]
-        code = _chain_operand(init, i, state)
-        binds.append(" ".join([*roots, _bind_once(
-            f"_cmp{i}", code, by_value=bool(e.by_value and e.by_value[i]))]))
-
-    def render_pair(i: int) -> str:
-        if i == 0:
-            return _emit_binop(e.pairs[0], state)
-        # The last operand renders inline in its pair, behind a passed
-        # compare too.
-        return _conditional(lambda: _emit_binop(e.pairs[i], state), state)
-
-    inner = render_pair(n - 1)
-    for i in range(n - 2, 0, -1):
-        inner = ("({ " + binds[i + 1] + " " + render_pair(i)
-                 + " && " + inner + "; })")
-    outer_parts = [b for b in binds[:2] if b]
-    outer_parts.append(render_pair(0) + " && " + inner + ";")
-    return "({ " + " ".join(outer_parts) + " })"
 
 
 def _emit_binop(e: THIRBinOp, state: _EmitState) -> str:
@@ -863,6 +844,14 @@ def _emit_bound_call(b: THIRBoundCall, recv: str, args: list[str], *,
         return f"{qualify_native_name(b.native_function_name)}({', '.join([recv, *args])})"
     return (f"{recv}{'->' if arrow else '.'}"
             f"{b.method_cpp}{mtargs}({', '.join(args)})")
+
+
+def bound_call_cpp(b: THIRBoundCall, recv: str, args: list[str], *,
+                   ret: 'TpyType | None' = None) -> str:
+    """The C++ of a call bound to a resolved stub, over already-rendered
+    operands -- for a caller outside a lowered body that renders the same
+    call a body would."""
+    return _emit_bound_call(b, recv, args, ret=ret)
 
 
 def _emit_index_return(buf: io.StringIO, element: 'THIRExpr',
@@ -1788,6 +1777,8 @@ def _emit_tuple_target(out: TextIO, indent: str, stmt: THIRTupleUnpack,
         out.write(f"{indent}{stmt.tuple_decl_cpp} {name}{{{', '.join(inits)}}};\n")
 
 
+
+
 def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
     if isinstance(e, THIRName):
         # `deref`: a pointer-local read in a value position (a record call
@@ -1882,6 +1873,8 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
         variant = _emit_expr(e.subject, state)
         if e.wrapper:
             variant = f"{_subject_atom(e.subject, variant)}.value"
+        if e.alt_index is not None:
+            return f"({_subject_atom(e.subject, variant)}.index() == {e.alt_index})"
         if len(e.member_cpps) == 1:
             return f"std::holds_alternative<{e.member_cpps[0]}>({variant})"
         return f"::tpy::holds_any<{', '.join(e.member_cpps)}>({variant})"
@@ -1908,7 +1901,9 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
     if isinstance(e, THIRNarrowedRead):
         # A compound-condition read of the narrowed subject: the bare get, no
         # alias yet -- the ptr-variant deref parenthesizes for member access.
-        get = f"std::get<{e.member_cpp}>({e.variant_cpp})"
+        get = (f"std::get<{e.alt_index}>({e.variant_cpp})"
+               if e.alt_index is not None
+               else f"std::get<{e.member_cpp}>({e.variant_cpp})")
         return f"(*{get})" if e.member_pointer else get
     if isinstance(e, THIRFieldAccess):
         if e.as_lvalue:
@@ -1926,10 +1921,8 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
         return _emit_union_convert(e, state)
     if isinstance(e, THIRBinOp):
         return _emit_binop(e, state)
-    if isinstance(e, THIRChainedCompareStmtExpr):
-        return _emit_chained_compare_stmtexpr(e, state)
-    if isinstance(e, THIREvalThen):
-        return _emit_eval_then(e, state)
+    if isinstance(e, THIRHold):
+        return _emit_hold(e, state)
     if isinstance(e, THIRUnaryNot):
         # The `!` arm over a bool operand, whose truthiness render is the
         # plain value render. A pointer-repr Optional borrow name's truthiness
@@ -1958,15 +1951,10 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
         if e.iter_loop:
             # The universal `__iter__`+`__next__` statement-expression loop
             # (no `__contains__`, not native-iterable); negation a `!` prefix.
-            # The needle is emitted first: its own statement-expression
-            # temporaries number ahead of the receiver's, in Python's order.
-            needle = _emit_expr(e.needle, state)
+            # The needle is the read of the hold around it.
+            lhs = _emit_expr(e.needle, state)
             recv = _emit_expr(e.receiver, state)
-            # Numbered: the needle's own render may read a user local named
-            # like a fixed binding, which its declaration would shadow.
-            lhs = f"__in_lhs_{state.next_loop_index()}"
-            loop = (f"({{ {e.needle_local_cpp} {lhs} = {needle}; "
-                    f"auto&& __itr = ::tpy::__iter__({recv}); "
+            loop = (f"({{ auto&& __itr = ::tpy::__iter__({recv}); "
                     f"bool __found = false; "
                     f"for (;;) {{ auto __r = __itr.__next__(); "
                     f"if (!__r.has_value()) break; "
@@ -1991,13 +1979,6 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
         # The tuple-literal `in` arm: an OR-chain of `==` compares.
         left = _emit_expr(e.left, state)
         elems = [_emit_expr(el, state) for el in e.elements]
-        if e.need_temp:
-            joined = " || ".join(f"(__in_lhs == {el})" for el in elems)
-            body = f"!({joined})" if e.negate else joined
-            roots = "".join(
-                _bind_once(bound_root_name("__in_root", k), _emit_expr(r, state))
-                + " " for k, r in enumerate(e.left_roots))
-            return f"({{ {roots}auto&& __in_lhs = {left}; {body}; }})"
         conditions = [f"({left} == {el})" for el in elems]
         joined = " || ".join(conditions) if conditions else "false"
         if e.negate:
@@ -2008,24 +1989,20 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
         # takes the lower temp numbers; the RHS render sits inside the ternary
         # branch (its EVALUATION is lazy at runtime -- an RHS-nested temp would
         # hoist above the ternary, but no admitted RHS shape carries one).
-        lhs_r = _emit_expr(e.lhs, state)
-        # The truthy test reads the held operand first, the chosen arm
-        # again (`lhs_held`).
-        lhs_again = (lhs_r if e.lhs_held is None
-                     else _emit_expr(e.lhs_held, state))
-        if e.truthy_mode is TruthinessMode.RECORD_LEN:
-            truthy = f"(::tpy::__len__({lhs_r}) != 0)"
-        elif e.truthy_mode is TruthinessMode.RECORD_BOOL:
-            truthy = f"::tpy::__bool__({lhs_r})"
-        elif e.truthy_mode is TruthinessMode.NONEMPTY:
-            truthy = f"(!{lhs_r}.empty())"
-        elif e.truthy_mode is TruthinessMode.ALWAYS_TRUE:
-            # The LHS is already evaluated (a bare name or the hoisted
-            # temp), so the fold keeps the bare literal -- unlike
-            # THIRTruthy's operand-effect wrap.
-            truthy = "true"
+        if e.truth is not None:
+            # The test evaluates the held operand; the chosen arm reads it
+            # again (`lhs_held`).
+            truthy = _emit_expr(e.truth, state)
+            lhs_again = _emit_expr(e.lhs_held if e.lhs_held is not None
+                                   else e.lhs, state)
         else:
-            truthy = lhs_r
+            lhs_r = _emit_expr(e.lhs, state)
+            lhs_again = (lhs_r if e.lhs_held is None
+                         else _emit_expr(e.lhs_held, state))
+            # An always-true LHS is already evaluated (a bare name or the
+            # hoisted temp), so the fold keeps the bare literal -- unlike
+            # THIRTruthy's operand-effect wrap.
+            truthy = "true" if e.always_true else lhs_r
         # The RHS evaluates lazily inside its branch: deferred temps bank
         # into the region and splice ahead of the operand.
         with _lazy_region(state, e.rhs) as _rhs_region:
@@ -2076,22 +2053,8 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
         inner = _emit_expr(e.operand, state)
         if e.deref:
             inner = f"(*{inner})"
-        if e.mode is TruthinessMode.NONEMPTY:
-            return f"(!{inner}.empty())"
-        if e.mode is TruthinessMode.IS_TRUTHY:
-            return f"::tpy::is_truthy({inner})"
-        if e.mode is TruthinessMode.TO_BOOL:
-            return f"::tpy::to_bool({inner})"
-        if e.mode is TruthinessMode.RECORD_BOOL:
-            return f"::tpy::__bool__({inner})"
-        if e.mode is TruthinessMode.RECORD_LEN:
-            return f"(::tpy::__len__({inner}) != 0)"
-        if e.mode is TruthinessMode.PTR_TRUTHY:
-            by = ("::tpy::truthy_by_len"
-                  if e.pointee_mode is TruthinessMode.RECORD_LEN
-                  else "::tpy::truthy_by_bool")
-            return f"::tpy::ptr_truthy<{by}>({inner})"
-        raise THIRCodeGenError(f"unknown truthiness mode: {e.mode}")
+        # Every mode lowering still tells apart is one runtime test.
+        return f"::tpy::truthy({inner})"
     if isinstance(e, THIROptViewArg):
         # `_maybe_convert_opt_view_param`'s same-TPy-type ARG split: the
         # borrow-form `optional<view>` param -> the owned-storage
@@ -2201,11 +2164,15 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
         return f"auto({_emit_expr(e.value, state)})"
     if isinstance(e, THIRLambda):
         params = ", ".join(e.params_cpp)
-        body = _emit_expr(e.body, state)
+        # The closure body is its own statement: the temporaries it hoists
+        # are declared inside it, never at the enclosing statement.
+        with state.temps.statement_block():
+            body = _emit_expr(e.body, state)
+            prelude = "".join(f"{line} " for line in state.temps.flush_lines())
         if e.ret_cpp is None:
-            return f"{e.capture_cpp}({params}) {{ {body}; }}"
+            return f"{e.capture_cpp}({params}) {{ {prelude}{body}; }}"
         return (f"{e.capture_cpp}({params}) -> {e.ret_cpp} "
-                f"{{ return {body}; }}")
+                f"{{ {prelude}return {body}; }}")
     if isinstance(e, THIRPrintChain):
         # The void-lambda body chain: the plain-print segments (default
         # sep/end literals), no sink/`;` -- the enclosing lambda adds those.
@@ -2282,7 +2249,8 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
         # the `{0}` wrap computed at lowering (`static_cast<float>(x)` etc.).
         inner = _emit_expr(e.expr, state)
         if e.wrap is not None:
-            return e.wrap.format(inner)
+            return e.wrap.format(inner, *(_emit_expr(o, state)
+                                          for o in e.operands))
         return inner
     if isinstance(e, THIRErrorReturnUnwrap):
         return _er_unwrap_cpp(e, _emit_expr(e.call, state), state)

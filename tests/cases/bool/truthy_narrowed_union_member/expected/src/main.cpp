@@ -14,7 +14,7 @@ namespace tpyapp::main {
 std::string bool_member(::tpy::Union<const Flag*, const Plain*> x) {
     if (std::holds_alternative<const Flag*>(x)) {
         auto& __x = *std::get<const Flag*>(x);
-        if (::tpy::__bool__(__x)) {
+        if (__x.__bool__()) {
             return "flag-true";
         }
         return "flag-false";
@@ -33,7 +33,7 @@ std::string bool_member(::tpy::Union<const Flag*, const Plain*> x) {
 std::string len_member(::tpy::Union<const Bag*, const Plain*> x) {
     if (std::holds_alternative<const Bag*>(x)) {
         auto& __x = *std::get<const Bag*>(x);
-        if ((::tpy::__len__(__x) != 0)) {
+        if (::tpy::len_truth(__x.__len__())) {
             return "bag-nonempty";
         }
         return "bag-empty";
@@ -54,7 +54,7 @@ int32_t drain(::tpy::Union<Bag*, Plain*> x) {
     int32_t steps = 0;
     if (std::holds_alternative<Bag*>(x)) {
         auto& __x = *std::get<Bag*>(x);
-        while ((::tpy::__len__(__x) != 0)) {
+        while (::tpy::len_truth(__x.__len__())) {
             steps = ::tpy::add_check<int32_t>(steps, 1);
             __x.n = ::tpy::sub_check<int32_t>(__x.n, 1);
         }

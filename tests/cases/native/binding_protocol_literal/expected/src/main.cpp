@@ -54,12 +54,12 @@ void main() {
     ::ViewReader sv = ::ViewReader();
     std::cout << "free:" << " " << ::ext_len(std::string_view("xx")) << " " << ::ext_len_ro(std::string_view("xx")) << "\n" << ::tpy::check_signals;
     std::cout << "method:" << " " << r.read_mut(std::string_view("xx")) << " " << r.read(std::string_view("xx")) << "\n" << ::tpy::check_signals;
-    std::cout << "in:" << " " << ::tpy::print_bool(b.__contains__(std::string_view("xx"))) << " " << ::tpy::print_bool(b.__contains__(std::string_view("xx"))) << " " << ::tpy::print_bool(bm.__contains__(std::string_view("xx"))) << "\n" << ::tpy::check_signals;
+    std::cout << "in:" << " " << ::tpy::print_bool(static_cast<bool>(b.__contains__(std::string_view("xx")))) << " " << ::tpy::print_bool(static_cast<bool>(b.__contains__(std::string_view("xx")))) << " " << ::tpy::print_bool(static_cast<bool>(bm.__contains__(std::string_view("xx")))) << "\n" << ::tpy::check_signals;
     ::NamedBag nb = ::NamedBag();
     ::RwBag rw = ::RwBag();
-    std::cout << "in members:" << " " << ::tpy::print_bool((nb.has(std::string_view("xx")))) << " " << ::tpy::print_bool((!(nb.has(std::string_view("xx"))))) << " " << ::tpy::print_bool(rw.__contains__(std::string_view("xx"))) << "\n" << ::tpy::check_signals;
+    std::cout << "in members:" << " " << ::tpy::print_bool((nb.has(std::string_view("xx")))) << " " << ::tpy::print_bool((!(nb.has(std::string_view("xx"))))) << " " << ::tpy::print_bool(static_cast<bool>(rw.__contains__(std::string_view("xx")))) << "\n" << ::tpy::check_signals;
     ::EqBag eb = ::EqBag();
-    std::cout << "eq:" << " " << ::tpy::print_bool(((eb) == (std::string_view("xx")))) << " " << ::tpy::print_bool((!((eb) == (::tpy::bytes_literal("xx", 2))))) << " " << ::tpy::print_bool((eb) == (std::string_view("xx"))) << "\n" << ::tpy::check_signals;
+    std::cout << "eq:" << " " << ::tpy::print_bool(((eb) == (std::string_view("xx")))) << " " << ::tpy::print_bool((!((eb) == (::tpy::bytes_literal("xx", 2))))) << " " << ::tpy::print_bool(static_cast<bool>((eb) == (std::string_view("xx")))) << "\n" << ::tpy::check_signals;
     std::cout << "template:" << " " << ext_len(std::string_view("xx")) << "\n" << ::tpy::check_signals;
     std::string_view s = "xyz";
     std::string_view v = "ab";

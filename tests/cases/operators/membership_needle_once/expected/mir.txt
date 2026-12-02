@@ -2,14 +2,14 @@ main::__tpy_init: uncovered (module initialization)
 main::needle@143:0: covered (storage: no_proof_required), summary: known
 main::color@148:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
 main::make@153:0: covered (storage: no_proof_required), summary: known
-main::g_body@158:0: uncovered (unsupported expression)
+main::g_body@158:0: uncovered (unsupported metadata: cpp_type)
 main::a_body@163:0: uncovered (async body)
 main::lam@168:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
-main::wcond@174:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
-main::compcond@182:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
-main::ternary@187:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
-main::and_rhs@192:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
-main::main@197:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+main::wcond@174:0: uncovered (unsupported metadata: cpp_type), summary: opaque (unsupported metadata: cpp_type)
+main::compcond@182:0: uncovered (unsupported metadata: cpp_type), summary: opaque (unsupported metadata: cpp_type)
+main::ternary@187:0: uncovered (unsupported metadata: cpp_type), summary: opaque (unsupported metadata: cpp_type)
+main::and_rhs@192:0: uncovered (unsupported metadata: cpp_type), summary: opaque (unsupported metadata: cpp_type)
+main::main@197:0: uncovered (unsupported metadata: cpp_type), summary: opaque (unsupported metadata: cpp_type)
 main::Nums.__iter__@23:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
 main::Nums.__next__@27:4: uncovered (error-return body)
 main::Shades.__iter__@40:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known

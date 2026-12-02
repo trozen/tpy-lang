@@ -247,20 +247,20 @@ void main() {
     bool r_mlt = ((c).__gt____int(::tpy::BigInt(m)));
     bool r_g = ((g) > (3));
     std::cout << "reflected:" << " " << ::tpy::print_bool(r_eq) << " " << ::tpy::print_bool(r_ne) << " " << ::tpy::print_bool(r_meq) << " " << ::tpy::print_bool(r_lt) << " " << ::tpy::print_bool(r_mlt) << " " << ::tpy::print_bool(r_g) << "\n" << ::tpy::check_signals;
-    bool chained = ({ auto&& _cmp1 = ::tpyapp::main::make_c("mid"); ((_cmp1).__gt____int(::tpy::BigInt(1))) && ((_cmp1).__lt____int(::tpy::BigInt(3))); });
+    bool chained = ({ auto&& __cmp_0 = ::tpyapp::main::make_c("mid"); ((__cmp_0).__gt____int(::tpy::BigInt(1))) && ((__cmp_0).__lt____int(::tpy::BigInt(3))); });
     std::cout << "chained:" << " " << ::tpy::print_bool(chained) << " " << ::tpy::ListPrinter((*trace)) << "\n" << ::tpy::check_signals;
     trace->clear();
     CF cf = CF();
-    bool chained_conv = ({ auto&& _cmp1 = ::tpyapp::main::tick("mid", 2); ((c).__lt____int(::tpy::BigInt(_cmp1))) && ((cf) > (static_cast<double>(_cmp1))); });
+    bool chained_conv = ({ auto&& __cmp_1 = ::tpyapp::main::tick("mid", 2); ((c).__lt____int(::tpy::BigInt(__cmp_1))) && ((cf) > (static_cast<double>(__cmp_1))); });
     std::cout << "chained_conv:" << " " << ::tpy::print_bool(chained_conv) << " " << ::tpy::ListPrinter((*trace)) << "\n" << ::tpy::check_signals;
     trace->clear();
-    bool chained_cast = ({ auto&& _cmp1 = ::tpy::any_cast_or_panic<int32_t>(::tpyapp::main::any_mid("cast")); (0 < _cmp1) && (_cmp1 < 3); });
-    bool chained_cast_conv = ({ auto&& _cmp1 = ::tpy::any_cast_or_panic<int32_t>(::tpyapp::main::any_mid("conv")); ((c).__lt____int(::tpy::BigInt(_cmp1))) && ((cf) > (static_cast<double>(_cmp1))); });
+    bool chained_cast = ({ auto&& __cmp_2 = ::tpy::any_cast_or_panic<int32_t>(::tpyapp::main::any_mid("cast")); (0 < __cmp_2) && (__cmp_2 < 3); });
+    bool chained_cast_conv = ({ auto&& __cmp_3 = ::tpy::any_cast_or_panic<int32_t>(::tpyapp::main::any_mid("conv")); ((c).__lt____int(::tpy::BigInt(__cmp_3))) && ((cf) > (static_cast<double>(__cmp_3))); });
     std::cout << "chained_cast:" << " " << ::tpy::print_bool(chained_cast) << " " << ::tpy::print_bool(chained_cast_conv) << " " << ::tpy::ListPrinter((*trace)) << "\n" << ::tpy::check_signals;
     trace->clear();
     ::tpy::Bytes lo = ::tpy::Bytes(::tpy::bytes_literal("a", 1));
     ::tpy::Bytes hi = ::tpy::Bytes(::tpy::bytes_literal("z", 1));
-    std::cout << "chained_bytes:" << " " << ::tpy::print_bool(({ auto&& _cmp1 = ::tpy::bytes_literal("m", 1); (lo < _cmp1) && (_cmp1 < hi); })) << " " << ::tpy::print_bool(({ auto&& _cmp0 = ::tpy::bytes_literal("a", 1); auto&& _cmp1 = (::tpy::bytes_concat(lo, ::tpy::bytes_literal("1", 1))); (_cmp0 < _cmp1) && (_cmp1 < ::tpy::bytes_literal("z", 1)); })) << "\n" << ::tpy::check_signals;
+    std::cout << "chained_bytes:" << " " << ::tpy::print_bool(({ auto&& __cmp_4 = ::tpy::bytes_literal("m", 1); (lo < __cmp_4) && (__cmp_4 < hi); })) << " " << ::tpy::print_bool(({ auto&& __cmp_5 = ::tpy::bytes_literal("a", 1); auto&& __cmp_6 = (::tpy::bytes_concat(lo, ::tpy::bytes_literal("1", 1))); (__cmp_5 < __cmp_6) && (__cmp_6 < ::tpy::bytes_literal("z", 1)); })) << "\n" << ::tpy::check_signals;
     NeL nl = NeL();
     NeR nr = NeR();
     std::cout << "ne_order:" << " " << ::tpy::print_bool((!((nl) == (nr)))) << "\n" << ::tpy::check_signals;
@@ -273,12 +273,12 @@ void main() {
     std::cout << "method:" << " " << Holder().scaled(n32) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> hits = ({
         std::vector<int32_t> __result;
-        auto __obj_0 = {1, 2, 3};
-        __result.reserve(static_cast<std::size_t>(__obj_0.size()));
-        auto __beg_0 = __obj_0.begin();
-        auto __end_0 = __obj_0.end();
-        for (; __beg_0 != __end_0; ++__beg_0) {
-            int32_t x = *__beg_0;
+        auto __obj_7 = {1, 2, 3};
+        __result.reserve(static_cast<std::size_t>(__obj_7.size()));
+        auto __beg_7 = __obj_7.begin();
+        auto __end_7 = __obj_7.end();
+        for (; __beg_7 != __end_7; ++__beg_7) {
+            int32_t x = *__beg_7;
             if (((c).__lt____int(::tpy::BigInt(x)))) {
                 __result.push_back(x);
             }

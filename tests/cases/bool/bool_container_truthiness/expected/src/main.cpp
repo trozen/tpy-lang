@@ -11,10 +11,10 @@ namespace tpyapp::main {
 //     if not empty:
 //         print("list falsy")
 void check_list(const std::vector<::tpy::BigInt>& items, const std::vector<::tpy::BigInt>& empty) {
-    if ((::tpy::__len__(items) != 0)) {
+    if (::tpy::truthy(items)) {
         std::cout << "list truthy" << "\n" << ::tpy::check_signals;
     }
-    if ((!((::tpy::__len__(empty) != 0)))) {
+    if ((!(::tpy::truthy(empty)))) {
         std::cout << "list falsy" << "\n" << ::tpy::check_signals;
     }
 }
@@ -25,10 +25,10 @@ void check_list(const std::vector<::tpy::BigInt>& items, const std::vector<::tpy
 //     if not e:
 //         print("str falsy")
 void check_str(std::string_view s, std::string_view e) {
-    if ((!s.empty())) {
+    if (::tpy::truthy(s)) {
         std::cout << "str truthy" << "\n" << ::tpy::check_signals;
     }
-    if ((!((!e.empty())))) {
+    if ((!(::tpy::truthy(e)))) {
         std::cout << "str falsy" << "\n" << ::tpy::check_signals;
     }
 }
@@ -37,7 +37,7 @@ void check_str(std::string_view s, std::string_view e) {
 //     if items and not empty:
 //         print("and/or works")
 void check_and_or(const std::vector<::tpy::BigInt>& items, const std::vector<::tpy::BigInt>& empty) {
-    if (((::tpy::__len__(items) != 0) && (!((::tpy::__len__(empty) != 0))))) {
+    if ((::tpy::truthy(items) && (!(::tpy::truthy(empty))))) {
         std::cout << "and/or works" << "\n" << ::tpy::check_signals;
     }
 }

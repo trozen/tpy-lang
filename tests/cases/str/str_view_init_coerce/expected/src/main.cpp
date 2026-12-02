@@ -25,7 +25,7 @@ void from_param(std::string_view a) {
 //     x += "."
 //     return x
 std::string from_param_return(std::string_view a) {
-    std::string x = std::string(((!a.empty()) ? a : std::string_view("default")));
+    std::string x = std::string((::tpy::truthy(a) ? a : std::string_view("default")));
     x += ".";
     return x;
 }
@@ -36,7 +36,7 @@ std::string from_param_return(std::string_view a) {
 //     x += "!"
 //     print(x)
 void from_or_params(std::string_view a, std::string_view b) {
-    std::string x = std::string(((!a.empty()) ? a : b));
+    std::string x = std::string((::tpy::truthy(a) ? a : b));
     x += "!";
     std::cout << x << "\n" << ::tpy::check_signals;
 }
@@ -56,7 +56,7 @@ void from_ternary_params(std::string_view a, std::string_view b, bool cond) {
 //     # return a or b: both are string_view at runtime, result must be owned string
 //     return a or b
 std::string return_or_params(std::string_view a, std::string_view b) {
-    return std::string(((!a.empty()) ? a : b));
+    return std::string((::tpy::truthy(a) ? a : b));
 }
 
 // def return_ternary_params(a: str, b: str, cond: bool) -> str:

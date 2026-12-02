@@ -4,6 +4,7 @@
  * tpy::type_name<T>() returns the TPy-level name of a C++ type
  * ("int" for tpy::BigInt, "str" for std::string, "int32" for int32_t,
  * "module.Cls" for user records via their `__tpy_class_name__` member,
+ * an enum's class name via its `EnumUtil` specialization,
  * etc.). Used for diagnostics that surface to TPy users (Any cast errors,
  * etc.) so messages don't leak C++ implementation details.
  *
@@ -29,6 +30,8 @@
 namespace tpy {
 
 class BigInt;
+template <typename T>
+struct EnumUtil;
 
 // Primary template: derives a name for any T not covered by an explicit
 // specialization below. Splits on whether T carries the codegen-emitted
@@ -39,6 +42,8 @@ struct type_name_for {
     static std::string get() {
         if constexpr (requires { T::__tpy_class_name__; }) {
             return std::string(T::__tpy_class_name__);
+        } else if constexpr (requires { ::tpy::EnumUtil<T>::type_name; }) {
+            return std::string(::tpy::EnumUtil<T>::type_name);
         } else {
             return demangle_type_name(typeid(T).name());
         }

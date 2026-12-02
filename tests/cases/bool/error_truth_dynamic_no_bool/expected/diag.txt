@@ -1,0 +1,1 @@
+main.py:26: error: Cannot test the truth of a 'Sized2' value: its @dynamic protocol declares no __bool__

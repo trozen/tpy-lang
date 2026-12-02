@@ -36,7 +36,7 @@ std::string with_default(std::optional<std::string_view> val) {
 //     # Truthy condition narrows Optional[str] to str in then-branch
 //     return s if s else "empty"
 std::string truthy_narrowing(std::optional<std::string_view> s) {
-    return std::string(((::tpy::is_truthy(s)) ? ((*s)) : (std::string_view("empty"))));
+    return std::string(((::tpy::truthy(s)) ? ((*s)) : (std::string_view("empty"))));
 }
 
 // def main() -> None:
@@ -82,9 +82,9 @@ void main() {
     std::cout << ::tpyapp::main::truthy_narrowing(std::nullopt) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::truthy_narrowing("") << "\n" << ::tpy::check_signals;
     std::optional<std::string> s = "world";
-    std::cout << ((::tpy::is_truthy(s)) ? ((*s)) : ("empty")) << "\n" << ::tpy::check_signals;
+    std::cout << ((::tpy::truthy(s)) ? ((*s)) : ("empty")) << "\n" << ::tpy::check_signals;
     s = std::nullopt;
-    std::cout << ((::tpy::is_truthy(s)) ? ((*s)) : ("empty")) << "\n" << ::tpy::check_signals;
+    std::cout << ((::tpy::truthy(s)) ? ((*s)) : ("empty")) << "\n" << ::tpy::check_signals;
 }
 
 // main()

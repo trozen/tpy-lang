@@ -3295,7 +3295,7 @@ template<typename T>
 inline Future<T>::~Future() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
-    if (this->_result.has()) {
+    if (static_cast<bool>(this->_result.has())) {
         this->_result.reset();
     }
 }
@@ -3408,7 +3408,7 @@ inline ::tpystd::tpy::Poll<T> Future<T>::__poll__(::tpystd::coro::Waker waker) {
         if ((this->_exception.has_value())) {
             (*this->_exception).__deref__().__raise__();
         }
-        if ((!(this->_result.has()))) {
+        if ((!(static_cast<bool>(this->_result.has())))) {
             throw ::tpy::ValueError("Future done with no result and no exception");
         }
         return ::tpystd::coro::poll_ready<::tpy::unowned_t<T>>(this->_result.take());

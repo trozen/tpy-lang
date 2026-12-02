@@ -15,7 +15,7 @@ fixtures::NM.__init__@30:4: uncovered (incomplete constructor initialization), s
 main::__tpy_init: uncovered (module initialization)
 main::packs@16:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
 main::guards@34:0: uncovered (unsupported value select), summary: opaque (unsupported value select)
-main::roots@55:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+main::roots@55:0: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
 main::main@79:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 part_checks::__tpy_init: uncovered (module initialization)
 part_checks::er_str@25:0: uncovered (error-return body)

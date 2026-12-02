@@ -50,10 +50,10 @@ void show_guarded(const Config& cfg) {
 //     if cfg.name:
 //         print(cfg.name)
 void show_truthy(const Config& cfg) {
-    if (::tpy::is_truthy(cfg.port)) {
+    if (::tpy::truthy(cfg.port)) {
         std::cout << ::tpy::print_optional_val(cfg.port) << "\n" << ::tpy::check_signals;
     }
-    if (::tpy::is_truthy(cfg.name)) {
+    if (::tpy::truthy(cfg.name)) {
         std::cout << ::tpy::print_optional_val(cfg.name) << "\n" << ::tpy::check_signals;
     }
 }

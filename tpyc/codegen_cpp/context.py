@@ -1218,29 +1218,42 @@ class TempState:
         pending_n, _named_n = checkpoint
         self._render(out, indent, [], self._rows(self._queue.drain(pending_n)))
 
-    @staticmethod
-    def _render(out: TextIO, indent: str,
+    def flush_lines(self) -> list[str]:
+        """`flush`, as the declarations' lines (a closure body joins them
+        on its own line)."""
+        lines = self._lines(self._pending_named, self._rows(self._queue.drain()))
+        self._pending_named.clear()
+        return lines
+
+    @classmethod
+    def _render(cls, out: TextIO, indent: str,
                 named: list[tuple[str, str, str | None, str]],
                 pending: list[_TempRow]) -> None:
+        for line in cls._lines(named, pending):
+            out.write(f"{indent}{line}\n")
+
+    @staticmethod
+    def _lines(named: list[tuple[str, str, str | None, str]],
+               pending: list[_TempRow]) -> list[str]:
+        lines: list[str] = []
         for name, cpp_type, init_val, suffix in named:
             if init_val is not None:
-                out.write(f"{indent}{cpp_type} {name} = {init_val};\n")
+                lines.append(f"{cpp_type} {name} = {init_val};")
             else:
-                out.write(f"{indent}{cpp_type} {name}{suffix};\n")
+                lines.append(f"{cpp_type} {name}{suffix};")
         for temp_name, type_cpp, init_expr, brace_init, fill, prelude in pending:
-            for line in prelude:
-                out.write(f"{indent}{line}\n")
+            lines.extend(prelude)
             if init_expr is None:
                 # A conditional-region slot: the initializer moved into the
                 # operand as an emplace, so only the empty slot is declared.
-                out.write(f"{indent}{type_cpp} {temp_name};\n")
+                lines.append(f"{type_cpp} {temp_name};")
                 if fill is not None:
-                    out.write(f"{indent}{fill};\n")
+                    lines.append(f"{fill};")
             elif brace_init:
-                out.write(f"{indent}{type_cpp} {temp_name}{{{init_expr}}};\n")
+                lines.append(f"{type_cpp} {temp_name}{{{init_expr}}};")
             else:
-                out.write(f"{indent}{type_cpp} {temp_name} = {init_expr};\n")
-
+                lines.append(f"{type_cpp} {temp_name} = {init_expr};")
+        return lines
 
 def any_isinstance_check(subject_cpp: str, member_cpps: 'tuple[str, ...]') -> str:
     """The Any-isinstance condition render (D15), reading `subject_cpp`

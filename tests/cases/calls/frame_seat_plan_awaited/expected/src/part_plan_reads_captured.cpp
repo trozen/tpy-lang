@@ -181,7 +181,7 @@ __gen_bind_gen bind_gen(std::string_view s, int32_t n) {
 //     # an `or` of views as one arm of a ternary whose other arm is fresh
 //     return (s or "lit") if n > 0 else f"fresh_{n}"  # tpyc: ok
 std::string nested_sync(std::string_view s, int32_t n) {
-    return (((n > 0)) ? (std::string(((!s.empty()) ? s : std::string_view("lit")))) : (std::format("fresh_{}", n)));
+    return (((n > 0)) ? (std::string((::tpy::truthy(s) ? s : std::string_view("lit")))) : (std::format("fresh_{}", n)));
 }
 
 // async def nested_co(s: str, n: int32) -> str:
@@ -194,7 +194,7 @@ std::string nested_sync(std::string_view s, int32_t n) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __sub_0.emplace(__head_arg_0.emplace((((n > 0)) ? (std::string(((!s.empty()) ? s : std::string_view("lit")))) : (std::format("fresh_abcdefghijklmnop_{}", n)))));
+        __sub_0.emplace(__head_arg_0.emplace((((n > 0)) ? (std::string((::tpy::truthy(s) ? s : std::string_view("lit")))) : (std::format("fresh_abcdefghijklmnop_{}", n)))));
         __state = S_RESUME_0;
         continue;
     }
@@ -203,7 +203,7 @@ std::string nested_sync(std::string_view s, int32_t n) {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::string>::pending();
         a = std::move(__r0).value();
         __sub_0.reset();
-        x = (((n > 0)) ? (std::string(((!s.empty()) ? s : std::string_view("lit")))) : (std::format("fresh_abcdefghijklmnop_{}", n)));
+        x = (((n > 0)) ? (std::string((::tpy::truthy(s) ? s : std::string_view("lit")))) : (std::format("fresh_abcdefghijklmnop_{}", n)));
         __sub_1.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_1;
         continue;
@@ -214,7 +214,7 @@ std::string nested_sync(std::string_view s, int32_t n) {
         (void)std::move(__r1).value();
         __sub_1.reset();
         __state = S_DONE;
-        std::string __tpy_async_ret = (::tpy::str_concat((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat(a, " ")), x)), " ")), (((n > 0)) ? (std::string(((!s.empty()) ? s : std::string_view("lit")))) : (std::format("fresh_{}", n)))));
+        std::string __tpy_async_ret = (::tpy::str_concat((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat(a, " ")), x)), " ")), (((n > 0)) ? (std::string((::tpy::truthy(s) ? s : std::string_view("lit")))) : (std::format("fresh_{}", n)))));
         return ::tpystd::tpy::Poll<std::string>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");

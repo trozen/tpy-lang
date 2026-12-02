@@ -18,7 +18,7 @@ Leaf make_leaf() {
 void fresh() {
     Base b = Base(5);
     Leaf end = Leaf(10);
-    std::cout << "operands-chain-fresh" << " " << ::tpy::print_bool(({ auto&& _cmp1 = ::tpyapp::part_operands::make_leaf(); ((b) < (::tpy::Union<const Base*, const Mid*>{&(static_cast<const Mid&>(_cmp1))})) && ((_cmp1) < (::tpy::Union<const Base*, const Mid*>{&(static_cast<const Mid&>(end))})); })) << "\n" << ::tpy::check_signals;
+    std::cout << "operands-chain-fresh" << " " << ::tpy::print_bool(({ auto&& __cmp_0 = ::tpyapp::part_operands::make_leaf(); ((b) < (::tpy::Union<const Base*, const Mid*>{&(static_cast<const Mid&>(__cmp_0))})) && ((__cmp_0) < (::tpy::Union<const Base*, const Mid*>{&(static_cast<const Mid&>(end))})); })) << "\n" << ::tpy::check_signals;
 }
 
 // def named(u: Base | Mid) -> None:

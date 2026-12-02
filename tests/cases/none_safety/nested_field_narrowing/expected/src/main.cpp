@@ -20,7 +20,7 @@ namespace tpyapp::main {
 //         return o.inner.value  # tpyc: ok
 //     return 0
 ::tpy::BigInt get_value_truthy(const Outer& o) {
-    if (::tpy::is_truthy(o.inner.value)) {
+    if (::tpy::truthy(o.inner.value)) {
         return (*o.inner.value);
     }
     return ::tpy::BigInt(0);

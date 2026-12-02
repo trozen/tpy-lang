@@ -13,7 +13,7 @@ namespace tpyapp::part_plan_awaited_selects {
 //     return r
 std::string sel_f(bool c, std::string_view p, std::string_view q) {
     std::string s = std::format("{}x", q);
-    std::string r = ((c) ? (s) : (std::string(((!p.empty()) ? p : std::string_view("zz")))));
+    std::string r = ((c) ? (s) : (std::string((::tpy::truthy(p) ? p : std::string_view("zz")))));
     return r;
 }
 
@@ -22,7 +22,7 @@ std::string sel_f(bool c, std::string_view p, std::string_view q) {
 //     v = p if c else (p and "yy")  # tpyc: ok
 //     return v
 std::string sel_g(bool c, std::string_view p) {
-    std::string_view v = ((c) ? (p) : (((!p.empty()) ? std::string_view("yy") : p)));
+    std::string_view v = ((c) ? (p) : ((::tpy::truthy(p) ? std::string_view("yy") : p)));
     return std::string(v);
 }
 
@@ -33,7 +33,7 @@ std::string sel_g(bool c, std::string_view p) {
 //     return v
 std::string sel_h(bool c, std::string_view p, std::string_view q) {
     std::string s = std::format("{}!", q);
-    std::string v = ((c) ? (std::string(((!p.empty()) ? p : std::string_view("zz")))) : (s));
+    std::string v = ((c) ? (std::string((::tpy::truthy(p) ? p : std::string_view("zz")))) : (s));
     s = "changed";
     return v;
 }
@@ -54,11 +54,11 @@ __gen_sel_gen sel_gen(bool c, std::string_view p) {
 std::string sel_fresh(bool c, bool d, std::string_view p) {
     TPY_SLOT_TYPE(__tmp_1_d, std::format("{}?", p));
     ::tpy::elided_slot<__tmp_1_d> __tmp_1;
-    std::string v = ((c) ? (std::string(p)) : (TPY_SLOT_FILL(__tmp_1, std::format("{}?", p)), ((!(*__tmp_1).empty()) ? (*__tmp_1) : std::string(std::string_view("zz")))));
-    std::string w = ((c) ? (std::string(p)) : (((!p.empty()) ? std::string(p) : ((d) ? ("a") : (std::format("{}!", p))))));
+    std::string v = ((c) ? (std::string(p)) : (TPY_SLOT_FILL(__tmp_1, std::format("{}?", p)), (::tpy::truthy((*__tmp_1)) ? (*__tmp_1) : std::string(std::string_view("zz")))));
+    std::string w = ((c) ? (std::string(p)) : ((::tpy::truthy(p) ? std::string(p) : ((d) ? ("a") : (std::format("{}!", p))))));
     TPY_SLOT_TYPE(__tmp_2_d, ((d) ? (p) : (std::string_view("q"))));
     ::tpy::elided_slot<__tmp_2_d> __tmp_2;
-    std::string_view u = ((c) ? (p) : (TPY_SLOT_FILL(__tmp_2, ((d) ? (p) : (std::string_view("q")))), ((!(*__tmp_2).empty()) ? (*__tmp_2) : std::string_view("zz"))));
+    std::string_view u = ((c) ? (p) : (TPY_SLOT_FILL(__tmp_2, ((d) ? (p) : (std::string_view("q")))), (::tpy::truthy((*__tmp_2)) ? (*__tmp_2) : std::string_view("zz"))));
     return (::tpy::str_concat((::tpy::str_concat(v, w)), u));
 }
 
@@ -76,7 +76,7 @@ std::string sel_fresh(bool c, bool d, std::string_view p) {
             std::string __tpy_async_ret = "none";
             return ::tpystd::tpy::Poll<std::string>::ready(std::move(__tpy_async_ret));
         }
-        __sub_0.emplace(((flag) ? (((!(*s).empty()) ? (*s) : std::string(t))) : ("fallback")));
+        __sub_0.emplace(((flag) ? ((::tpy::truthy((*s)) ? (*s) : std::string(t))) : ("fallback")));
         __state = S_RESUME_0;
         continue;
     }

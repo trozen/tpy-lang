@@ -120,7 +120,7 @@ inline std::expected<std::tuple<::tpyapp::part_records::R, ::tpyapp::part_record
         [[fallthrough]];
     case S_RESUME_0:  // after: yield self.items.pop(0)
     case S_JOIN_0: {
-        if ((::tpy::__len__(__self.items) != 0)) {
+        if (::tpy::truthy(__self.items)) {
             __state = S_RESUME_0;
             return ::tpy::list_pop_at(__self.items, 0);
         } else {
@@ -144,7 +144,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_Counts___iter__::__nex
         [[fallthrough]];
     case S_RESUME_0:  // after: yield self.items.pop(0)
     case S_JOIN_0: {
-        if ((::tpy::__len__(__self.items) != 0)) {
+        if (::tpy::truthy(__self.items)) {
             __state = S_RESUME_0;
             return ::tpy::list_pop_at(__self.items, 0);
         } else {

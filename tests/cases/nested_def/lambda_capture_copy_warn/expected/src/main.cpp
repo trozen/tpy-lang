@@ -116,7 +116,7 @@ void comp() {
 // def curried() -> Callable[[list[int32]], Callable[[], int32]]:
 //     return lambda zs: (lambda: len(zs))  # tpyc: warning(/lambda at line 103 copies the object 'zs'/)
 std::function<std::function<int32_t()>(std::vector<int32_t>&)> curried() {
-    return [](std::vector<int32_t>& zs) -> std::function<int32_t()> { return [zs]() -> int32_t { return ::tpy::__len__(zs); }; };
+    return [](const std::vector<int32_t>& zs) -> std::function<int32_t()> { return [zs]() -> int32_t { return ::tpy::__len__(zs); }; };
 }
 
 // # block / loop: a loop-body local, the loop target and an outer value local
@@ -281,7 +281,7 @@ void __tpy_init() {
         std::move(__result);
     });
     mod_gs = &__global_slot_3;
-    mod_curry = [](std::vector<int32_t>& zs) -> std::function<int32_t()> { return [zs]() -> int32_t { return ::tpy::__len__(zs); }; };
+    mod_curry = [](const std::vector<int32_t>& zs) -> std::function<int32_t()> { return [zs]() -> int32_t { return ::tpy::__len__(zs); }; };
     static std::vector<int32_t> __global_slot_4 = {1};
     mod_zs = &__global_slot_4;
     mod_read = mod_curry((*mod_zs));

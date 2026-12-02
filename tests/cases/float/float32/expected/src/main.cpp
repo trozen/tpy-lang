@@ -126,8 +126,8 @@ void test_conversions() {
     double b = static_cast<double>(a);
     std::cout << ::tpy::print_float(b) << "\n" << ::tpy::check_signals;
     std::cout << std::string(::tpy::__str__(a)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(::tpy::__bool__(a)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(::tpy::__bool__(static_cast<float>(0.0))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpy::truthy(a)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpy::truthy(static_cast<float>(0.0))) << "\n" << ::tpy::check_signals;
 }
 
 // def test_comparison() -> None:

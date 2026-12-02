@@ -30,8 +30,8 @@ from ..parse import TpyFunction
 from ..typesys import (
     CallArgWrites, FunctionInfo, ReadonlyCause, MutationCallEdge,
     body_method_info,
-    NominalType, readonly_reason,
-    ReadonlyType, RecordInfo, RefType, TpyType,
+    NominalType, OptionalType, PtrType, readonly_reason,
+    ReadonlyType, RecordInfo, RefType, TpyType, UnionType,
     is_binding, is_bodyless_binding, is_dyn_protocol, is_protocol_type, unwrap_own,
     unwrap_readonly, unwrap_ref_type, unwrap_send_sync,
     receiver_lends_handle,
@@ -95,29 +95,44 @@ def _user_record(ctx: 'SemanticContext', t: TpyType | None):
     return ctx.registry.get_record_for_type(t)
 
 
-def record_truth_calls(ctx: 'SemanticContext',
-                       leaves: 'list[TpyExpr]') -> None:
-    """A truth test of a user-type value runs its `__bool__`, or its
-    `__len__` when it has none, on each leaf the test reaches; a readonly
-    leaf only when that dunder is declared readonly
-    (`readonly_receiver_may_run`)."""
-    for leaf in leaves:
-        while isinstance(leaf, TpyCoerce):
-            leaf = leaf.expr
-        record = _user_record(ctx, ctx.get_expr_type(leaf))
-        if record is None:
+def truth_leaf_types(t: TpyType) -> list[TpyType]:
+    """The types whose own truth a truth test of a `t` value may run:
+    `t` itself, an Optional's or a `Ptr`'s payload, each union member."""
+    t = unwrap_readonly(unwrap_own(unwrap_ref_type(t)))
+    if isinstance(t, OptionalType):
+        return truth_leaf_types(t.inner)
+    if isinstance(t, PtrType):
+        return truth_leaf_types(t.pointee)
+    if isinstance(t, UnionType):
+        return [leaf for m in t.members for leaf in truth_leaf_types(m)]
+    return [t]
+
+
+def check_erased_truth(ctx: 'SemanticContext', at: TpyExpr,
+                       t: TpyType) -> None:
+    """A `@dynamic` protocol value carries only the methods its protocol
+    declares: without a `__bool__` there its truth is not known (a
+    conformer may define one, or a `__bool__` above its `__len__`), so a
+    truth test of it is refused."""
+    for leaf in truth_leaf_types(t):
+        if not is_dyn_protocol(leaf):
             continue
-        for method in ("__bool__", "__len__"):
-            fis = ctx.registry.get_method_overloads_with_parents(record, method)
-            for fi in fis:
-                record_implicit_call(ctx, leaf, fi, leaf, method)
-            if fis:
-                if (receiver_is_readonly(ctx, leaf)
-                        and not any(readonly_receiver_may_run(fi)
-                                    for fi in fis)):
-                    raise ctx.error(readonly_receiver_refusal(
-                        ctx, fis[0], method, leaf), leaf)
-                break
+        assert ctx.protocols is not None
+        methods = ctx.protocols.collect_protocol_methods(protocol_info_of(leaf))
+        if not any(m.name == "__bool__" for m in methods):
+            raise ctx.error(
+                f"Cannot test the truth of a '{leaf}' value: its @dynamic "
+                f"protocol declares no __bool__", at)
+
+
+def check_erased_truth_leaves(ctx: 'SemanticContext',
+                              leaves: 'list[TpyExpr]') -> None:
+    """`check_erased_truth` on each leaf a truth test reaches."""
+    for leaf in leaves:
+        leaf = peel_coerce(leaf)
+        leaf_t = ctx.get_expr_type(leaf)
+        if leaf_t is not None:
+            check_erased_truth(ctx, leaf, leaf_t)
 
 
 def record_protocol_arg_calls(ctx: 'SemanticContext',
@@ -741,3 +756,4 @@ def credit_implicit_receiver_call(
                                   callee=callee, label=label)
     credit_receiver_mutation(ctx, recv, obj_type, method, callee=callee,
                              eager=eager)
+

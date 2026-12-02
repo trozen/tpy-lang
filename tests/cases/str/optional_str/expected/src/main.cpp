@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     else:
 //         print("falsy")
 void check_truthy(std::optional<std::string_view> s) {
-    if (::tpy::is_truthy(s)) {
+    if (::tpy::truthy(s)) {
         std::cout << ::tpy::print_optional_val(s) << "\n" << ::tpy::check_signals;
     } else {
         std::cout << "falsy" << "\n" << ::tpy::check_signals;

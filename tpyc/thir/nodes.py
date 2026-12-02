@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING, NamedTuple
 from ..identity_map import IdentityMap, IdentitySet
 from ..temp_schedule import banks_in_region
 from ..parse import ResultForm, RebindStorage, SourceLocation, TryTier
-from ..parse.nodes import NoneUse
+from ..parse.nodes import NoneUse, SelectUse
 from ..coercions import coercion_rule
 from ..type_def_registry import ParamPassing, is_float32_type
 from ..sema.landings import literal_token_type
@@ -74,10 +74,7 @@ class TruthinessMode(Enum):
     NONEMPTY = auto()
     IS_TRUTHY = auto()
     TO_BOOL = auto()
-    RECORD_BOOL = auto()
-    RECORD_LEN = auto()
     ALWAYS_TRUE = auto()
-    PTR_TRUTHY = auto()
 
 
 @dataclass(frozen=True)
@@ -867,13 +864,14 @@ class THIRValueSelect(THIRExpr):
     `and`, where `t` is the truthiness of the (once-evaluated) LHS and the
     RHS sits lazily inside the ternary branch (short-circuit preserved).
 
-    A non-name LHS is held once in an argument temp, read by the truthy
-    test (`lhs`) and again by the lhs branch (`lhs_held`). `truthy_mode` selects
-    the LHS truthiness render: NONEMPTY -> `(!ref.empty())` (str family),
-    RECORD_LEN -> `(::tpy::__len__(ref) != 0)` (containers),
-    ALWAYS_TRUE -> the folded bare `true` (an always-truthy record LHS --
-    already evaluated here, so no THIRTruthy-style operand-effect wrap),
-    None -> the bare ref (scalars' implicit bool). `lhs_cast`/`rhs_cast`
+    A non-name LHS is held once in an argument temp, evaluated by the
+    truthy test and read again by the lhs branch (`lhs_held`). `truth` is
+    the LHS's truth test, which renders the LHS's evaluation (`lhs`) itself:
+    the call sema built for a class value, the runtime's test of a builtin
+    one; None renders the bare `lhs` (a scalar's implicit bool), or with
+    `always_true` the folded bare `true` (an always-truthy record LHS --
+    already evaluated here, so no THIRTruthy-style operand-effect wrap).
+    `lhs_cast`/`rhs_cast`
     are the mixed-operand conversion wraps (`<cpp_result>(x)` when the
     operand C++ spellings differ); `rhs_sv` wraps a str-literal RHS
     `std::string_view(...)`. Chains nest naturally (an inner select is a
@@ -887,7 +885,8 @@ class THIRValueSelect(THIRExpr):
     lhs: 'THIRExpr'
     rhs: 'THIRExpr'
     op: str
-    truthy_mode: 'TruthinessMode | None' = None
+    truth: 'THIRExpr | None' = None
+    always_true: bool = False
     # The chosen arm's read (`THIRTempRead`) of the argument temp `lhs`
     # holds the left operand in once (`held_operand`); `lhs` itself is the
     # truthy test's read, which fills it.
@@ -939,36 +938,26 @@ class THIRRootSlot(THIRExpr):
 
 
 @dataclass(frozen=True)
-class THIRChainedCompareStmtExpr(THIRExpr):
-    """The complex-intermediate chained comparison: a GCC
-    statement-expression that binds each
-    non-simple operand to an `auto&& _cmpI` temp so it evaluates exactly once,
-    interleaving bindings with the left-folded `&&` chain (operands after a
-    failed pair never evaluate). `inits[i]` is operand i's temp init, None
-    for an operand its pair renders inline (the first when simple, the last
-    always); `pairs[i]` is the i-th comparison as a plain one lowers, over a
-    `_cmpI` name for each bound operand, so its dunder, reflected form,
-    conversions and casts render as a plain comparison's do. `by_value[i]`
-    binds operand i as `auto _cmpI`: a free-to-copy scalar read through a
-    temporary that dies before the pairs compare."""
-    inits: tuple['THIRExpr | None', ...]
-    pairs: tuple[THIRBinOp, ...]
-    by_value: tuple[bool, ...] = ()
-    # Per operand, the fresh objects its init reads (`mk()` under
-    # `mk().ch.p`), bound `auto&& __rI` (then `__rI_1`, ...) just before
-    # `_cmpI`.
-    roots: tuple[tuple['THIRExpr', ...], ...] = ()
-
-
-@dataclass(frozen=True)
-class THIREvalThen(THIRExpr):
-    """`init` evaluated for its effects, then `value`:
-    `({ (void)(init); value; })`. An isinstance's walrus binds its target
-    before the test reads it; a static answer keeps its subject's
-    evaluation. `value` never reads `init`'s temporaries, which die at its
-    `;`."""
+class THIRHold(THIRExpr):
+    """`init` evaluated once each time the expression is, then `body`: the
+    statement expression `({ auto&& <stem>_N = init; body; })`, whose body
+    reads the value through `THIRTempRead(read_id)`. The binding lives
+    until the closing `})`, so the body's result is a value that does not
+    borrow it (VALUE form). `read_id` None evaluates `init` for its
+    effects alone (`({ (void)(init); body; })`; the body never reads its
+    temporaries). `by_value` binds `auto` (a free-to-copy value read off a
+    temporary that dies at the binding's `;`, a pointer held as it is now),
+    `cpp_type` a declared type (the value converted once). A hold whose
+    body is a hold shares its braces: the inner one is evaluated, whatever
+    happens, right after the outer one. A hold under a short-circuit
+    operand or a ternary arm keeps braces of its own there, which is what
+    keeps its `init` behind that guard. The `N` is drawn at emission."""
     init: THIRExpr
-    value: THIRExpr
+    body: THIRExpr
+    read_id: int | None = None
+    stem: str = ""
+    by_value: bool = False
+    cpp_type: str | None = None
 
 
 @dataclass(frozen=True)
@@ -1036,15 +1025,14 @@ class THIRTruthy(THIRExpr):
     runtime checks. The bare-literal form (an already-evaluated name /
     hoisted-temp LHS) has no THIR shape: that whole
     position rejects at `valuesel.lhs_truthy`, so restore an operand-less form
-    here if that gate is ever widened. `deref` is the indirect-record
-    adjustment applied before dunder dispatch. `pointee_mode` is the
-    PTR_TRUTHY pointee's resolved dunder (RECORD_BOOL / RECORD_LEN).
+    here if that gate is ever widened. `deref` is the indirect-name
+    adjustment applied before the test. A class value's test is the call
+    sema built, lowered as its own expression, never this node.
     `result_type` is always bool; VALUE form.
     """
     mode: TruthinessMode
     operand: THIRExpr
     deref: bool = False
-    pointee_mode: TruthinessMode | None = None
 
 
 @dataclass(frozen=True)
@@ -1103,15 +1091,14 @@ class THIRMembership(THIRExpr):
       universal `__iter__`+`__next__` protocol -- the fixed
       statement-expression loop (`({ auto&& __itr = ::tpy::__iter__(recv);
       ... __found; })`), negation the same bare `!` prefix; `method_cpp`
-      unused. The needle is bound once ahead of the loop, as the local
-      `needle_local_cpp __in_lhs_N` it converted into."""
+      unused. The needle is held once ahead of the loop by the enclosing
+      `THIRHold`, at the type it converted into, and read by `needle`."""
     receiver: THIRExpr
     needle: THIRExpr
     method_cpp: str
     negate: bool = False
     free_function: bool = False
     iter_loop: bool = False
-    needle_local_cpp: str | None = None
 
 
 @dataclass(frozen=True)
@@ -1135,19 +1122,13 @@ class THIRTupleMembership(THIRExpr):
     expands to an OR-chain of equality compares (no `__contains__`):
     `((needle == a) || (needle == b) || ...)`, negated as `(!(...))`. A
     single-element tuple drops the join parens (`(needle == a)`, negated
-    `(!(needle == a))`). When the needle is a non-trivial expression AND the
-    tuple has more than one element, the needle binds to a `__in_lhs` temp
-    inside a GCC statement expression to keep the multiple evaluations
-    side-effect-safe (`need_temp`). Elements are value-comparable (scalar /
-    str / bool) so `==` renders as a plain C++ comparison. `result_type` is
-    bool; VALUE form."""
+    `(!(needle == a))`). A non-trivial needle compared more than once is
+    held by the enclosing `THIRHold` and read by `left`. Elements are
+    value-comparable (scalar / str / bool) so `==` renders as a plain C++
+    comparison. `result_type` is bool; VALUE form."""
     left: THIRExpr
     elements: tuple[THIRExpr, ...]
     negate: bool = False
-    need_temp: bool = False
-    # The fresh objects the bound needle reads, bound `auto&& __in_root`
-    # (then `__in_root_1`, ...) just before `__in_lhs`.
-    left_roots: tuple['THIRExpr', ...] = ()
 
 
 @dataclass(frozen=True)
@@ -1204,6 +1185,9 @@ class THIRIfExpr(THIRExpr):
     orelse: THIRExpr
     # The lowering's normalization decision; set by every lowering site.
     normalized: SelectResult | None = field(default=None, kw_only=True)
+    # The test of a ternary tested arm by arm (sema's `SelectUse.TESTED`):
+    # every arm a C++ bool, each an operand's test.
+    select_use: 'SelectUse | None' = field(default=None, kw_only=True)
 
     @property
     def select_result(self) -> 'SelectResult | None':
@@ -2319,6 +2303,9 @@ class THIRCoerce(THIRExpr):
     expr: THIRExpr
     coercion_name: str
     wrap: 'str | None' = None
+    # The further operands the wrap places at `{1}`, `{2}`, ...: an `Any`
+    # box's truth test and integer read of its payload.
+    operands: 'tuple[THIRExpr, ...]' = ()
     # A non-union value converted into a union (or into an Optional whose
     # payload is one): the member sema landed it in, read from the
     # receiving boundary's record (`sema.landings`).
@@ -2732,6 +2719,9 @@ class THIRIsinstance(THIRExpr):
     member_cpps: tuple[str, ...]
     wrapper: bool = False
     union_test: THIRUnionTest | None = field(default=None, kw_only=True)
+    # The member's alternative index, for a union whose members share a C++
+    # type (`UnionType.shares_alternative`): told apart by index alone.
+    alt_index: int | None = field(default=None, kw_only=True)
 
 
 @dataclass(frozen=True)
@@ -2782,7 +2772,7 @@ class THIRDynIsinstance(THIRExpr):
 
     `decl_cpp` is the cast pointer's declared type, `cast` its initializer
     (a `THIRDynCast`, or one sequenced after the walrus it tests, a
-    `THIREvalThen`);
+    `THIRHold`);
     `ptr_local` is the pre-bound cast pointer every branch read of the
     subject renders through (`(*__p_ptr)` via THIRName.cpp)."""
     decl_cpp: str
@@ -2803,6 +2793,8 @@ class THIRNarrowedRead(THIRExpr):
     member_cpp: str
     member_pointer: bool
     union_extraction: THIRUnionExtraction | None = field(default=None, kw_only=True)
+    # Read by alternative index (`THIRIsinstance.alt_index`).
+    alt_index: int | None = field(default=None, kw_only=True)
 
 
 def open_local_last_cpp(t_cpp: str, value_cpp: str) -> str:
@@ -5487,12 +5479,6 @@ def _sequence_children(items: 'list | tuple') -> Iterator[THIRNode]:
             # MIL/base-init cells (THIRMilInit / THIRBaseInit) are
             # plain dataclasses holding THIR exprs.
             yield from iter_children(item)
-
-
-def bound_root_name(name: str, k: int) -> str:
-    """The name the `k`-th fresh root an operand reads is bound to in the
-    statement expression binding the operand (`name`, `name_1`, ...)."""
-    return name if k == 0 else f"{name}_{k}"
 
 
 def declares_temporaries(heads: 'tuple[THIRExpr | None, ...]') -> bool:

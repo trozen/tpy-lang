@@ -24,11 +24,11 @@ from .nodes import (Form, SlotFill, SlotLift, THIRAssign, HoistDecl, SeatLifetim
     THIRCall, THIRCoerce, THIRComprehensionBlock, THIRContainerLiteral, THIRCompInsert, THIRCtorCall,
     THIRConstructor, THIRExpr, THIRExprStmt, THIRForEach, THIRForRange,
     THIRMilInit, THIRFieldAccess, THIRFieldIdentity, THIRFormConvert,
-    THIRFunction, THIRFunctionLayout, THIRIf, THIRIfExpr, THIRLiteral,
+    THIRFunction, THIRFunctionLayout, THIRIf, THIRIfExpr, THIRLent, THIRLiteral,
     THIRMethodCall, THIRName, THIRRaise, THIRResumableLeaves,
     THIRResumableReturn, THIRReturn,
     THIRSelf, THIRSubscript, THIRTempRead, BOUND_SOURCE_READ, THIRTupleLiteral,
-    THIRTupleUnpack, THIRUnionArgLift, THIREvalThen, THIRIsinstance,
+    THIRTupleUnpack, THIRUnionArgLift, THIRHold, THIRIsinstance,
     THIRErrorReturnUnwrap,
     THIRUnionLayout, THIRUnionTest, THIRDynIsinstanceMulti, THIRWhile,
     THIRMatch, THIRMatchArm, THIRMatchArmEntry, THIRPtrLocalDecl, THIRStmt,
@@ -838,8 +838,8 @@ class TestNodeStructuralRules:
             validate_function(self._fn(self._poly_test(())))
 
     @staticmethod
-    def _eval_then(init, value) -> THIREvalThen:
-        return THIREvalThen(result_type=BOOL, init=init, value=value)
+    def _eval_then(init, value) -> THIRHold:
+        return THIRHold(result_type=BOOL, init=init, body=value)
 
     def test_eval_then_for_effect_passes(self):
         validate_function(self._fn(self._eval_then(
@@ -848,15 +848,130 @@ class TestNodeStructuralRules:
 
     def test_eval_then_without_operand_fails(self):
         with pytest.raises(THIRValidationError,
-                           match="eval-then needs an operand and a value"):
+                           match="a hold needs an operand and a body"):
             validate_function(self._fn(self._eval_then(
                 None, THIRLiteral(result_type=BOOL, value=True))))
 
     def test_eval_then_without_value_fails(self):
         with pytest.raises(THIRValidationError,
-                           match="eval-then needs an operand and a value"):
+                           match="a hold needs an operand and a body"):
             validate_function(self._fn(self._eval_then(
                 THIRLiteral(result_type=INT32, value=1), None)))
+
+    @staticmethod
+    def _hold(init, body, form=Form.VALUE) -> THIRHold:
+        return THIRHold(result_type=BOOL, init=init, body=body, read_id=7,
+                        stem="__h", form=form)
+
+    def test_hold_read_in_its_body_passes(self):
+        validate_function(self._fn(self._hold(
+            THIRLiteral(result_type=INT32, value=1),
+            THIRTempRead(result_type=BOOL, read_id=7))))
+
+    def test_hold_borrowing_result_fails(self):
+        with pytest.raises(THIRValidationError,
+                           match="a hold's result borrows its binding"):
+            validate_function(self._fn(self._hold(
+                THIRLiteral(result_type=INT32, value=1),
+                THIRTempRead(result_type=BOOL, read_id=7),
+                form=Form.BORROW)))
+
+    def test_hold_read_escaping_into_a_sibling_fails(self):
+        # `hold(x) && read(x)`: the right operand reads a binding whose
+        # braces closed with the left one.
+        read = THIRTempRead(result_type=BOOL, read_id=7)
+        with pytest.raises(THIRValidationError,
+                           match="a hold's read escapes its body"):
+            validate_function(self._fn(THIRBinOp(
+                result_type=BOOL,
+                left=self._hold(THIRLiteral(result_type=INT32, value=1),
+                                read),
+                op="&&", right=read, resolved=None)))
+
+    def _escaping_hold(self) -> THIRBinOp:
+        read = THIRTempRead(result_type=BOOL, read_id=7)
+        return THIRBinOp(
+            result_type=BOOL,
+            left=self._hold(THIRLiteral(result_type=INT32, value=1), read),
+            op="&&", right=read, resolved=None)
+
+    @pytest.mark.parametrize("role", [LeafRole.COND, LeafRole.YIELD_VALUE])
+    def test_hold_read_escaping_in_a_resumable_leaf_fails(self, role):
+        with pytest.raises(THIRValidationError,
+                           match="a hold's read escapes its body"):
+            validate_resumable_leaves("f", _at(role, self._escaping_hold()))
+
+    def test_hold_read_escaping_in_a_loop_step_fails(self):
+        # The loop step's leaf is a `THIRLent` holder around its expression.
+        with pytest.raises(THIRValidationError,
+                           match="a hold's read escapes its body"):
+            validate_resumable_leaves("f", _at(
+                LeafRole.LOOP_STEP,
+                THIRLent(read_id=5, lent=self._escaping_hold())))
+
+    def test_hold_read_escaping_in_an_ordinary_loop_step_fails(self):
+        # The hoisted step of a plain (non-resumable) loop is a `THIRLent`
+        # field, which `iter_children` does not yield.
+        loop = THIRForEach(
+            var="i", elem_type=INT32,
+            iterable=THIRLiteral(result_type=INT32, value=0), body=(),
+            hoisted_step=THIRLent(read_id=5, lent=self._escaping_hold()))
+        with pytest.raises(THIRValidationError,
+                           match="a hold's read escapes its body"):
+            validate_function(THIRFunction(
+                name="w", params=(), return_type=VoidType(), body=(loop,),
+                layout=THIRFunctionLayout()))
+
+    def test_hold_read_escaping_in_a_one_shot_block_fails(self):
+        with pytest.raises(THIRValidationError,
+                           match="a hold's read escapes its body"):
+            validate_stmts("f", iter([THIRExprStmt(
+                expr=self._escaping_hold())]))
+
+    def test_flattened_hold_reads_its_outer_binding_passes(self):
+        # A hold that is another's body shares its braces and runs right
+        # after it: its operand and body see the outer binding.
+        inner = THIRHold(result_type=BOOL,
+                         init=THIRTempRead(result_type=INT32, read_id=7),
+                         body=THIRBinOp(
+                             result_type=BOOL,
+                             left=THIRTempRead(result_type=BOOL, read_id=7),
+                             op="&&",
+                             right=THIRTempRead(result_type=BOOL, read_id=8),
+                             resolved=None),
+                         read_id=8, stem="__g")
+        validate_function(self._fn(self._hold(
+            THIRLiteral(result_type=INT32, value=1), inner)))
+
+    def test_guarded_hold_keeps_its_own_braces_passes(self):
+        # A hold under a short-circuit operand is not flattened: it reads
+        # the enclosing binding, and nothing outside reads its own.
+        guarded = THIRHold(result_type=BOOL,
+                           init=THIRTempRead(result_type=INT32, read_id=7),
+                           body=THIRTempRead(result_type=BOOL, read_id=8),
+                           read_id=8, stem="__g")
+        validate_function(self._fn(self._hold(
+            THIRLiteral(result_type=INT32, value=1),
+            THIRBinOp(result_type=BOOL,
+                      left=THIRTempRead(result_type=BOOL, read_id=7),
+                      op="&&", right=guarded, resolved=None))))
+
+    def test_outer_operand_reading_an_inner_binding_fails(self):
+        inner = self._hold(THIRLiteral(result_type=INT32, value=2),
+                           THIRTempRead(result_type=BOOL, read_id=7))
+        with pytest.raises(THIRValidationError,
+                           match="a hold's read escapes its body"):
+            validate_function(self._fn(THIRHold(
+                result_type=BOOL,
+                init=THIRTempRead(result_type=INT32, read_id=7),
+                body=inner, read_id=9, stem="__o")))
+
+    def test_hold_operand_reading_its_binding_fails(self):
+        with pytest.raises(THIRValidationError,
+                           match="a hold's operand reads its own binding"):
+            validate_function(self._fn(self._hold(
+                THIRTempRead(result_type=INT32, read_id=7),
+                THIRLiteral(result_type=BOOL, value=True))))
 
 
 class TestDecidedBranch:

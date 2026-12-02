@@ -1,14 +1,16 @@
 /**
- * `::tpy::__bool__` over the builtins that define `__bool__`, the one form
- * `bool(x)` renders for every argument.
+ * `::tpy::__bool__` over the builtins that define `__bool__` (the numbers,
+ * bool, a `list[bool]` element, a pointer), the free slot the C++ `Truthy`
+ * concept calls, against `::tpy::truthy`, the truth test `bool(x)` renders.
  *
  * Pins: each builtin's truth value (zero / empty is false, NaN and -0.0 as
  * Python has them); a `list[bool]` element (a bit proxy, mutable or const)
- * reads its bit; no implicit conversion makes a pointer, `std::optional` or
- * `char` callable, so the C++ `Truthy` concept admits only what the stubs do
- * and a `char`'s truth test stays its `__len__`; a class deriving a builtin
- * inherits its test unless it defines its own `__bool__` (a `StrView` one
- * too), and a str subclass's `__len__` decides at its own width.
+ * reads its bit; no implicit conversion makes an `std::optional` or `char`
+ * callable, and str / String / StrView define no `__bool__` (Python's str
+ * does not), so the `Truthy` concept admits only what the stubs do; a
+ * pointer's `__bool__` is its Optional truth; a class deriving a builtin
+ * inherits its test unless it defines its own `__bool__`, and a str
+ * subclass's `__len__` decides at its own width.
  *
  * Exits non-zero on failure; the harness treats output as the assertion.
  */
@@ -52,10 +54,7 @@ struct OwnStr : std::string {
 struct MutStr : std::string {
     bool __bool__() { return true; }
 };
-// An own `__bool__` of a non-bool result, or an overload set, still overrides.
-struct TextBoolStr : std::string {
-    std::string __bool__() const { return "yes"; }
-};
+// An own `__bool__` overload set still overrides.
 struct OverloadedBoolInt : ::tpy::BigInt {
     bool __bool__() const { return true; }
     bool __bool__() { return false; }
@@ -89,28 +88,29 @@ struct SubView : std::string_view { using std::string_view::string_view; };
 }  // namespace
 
 static_assert(!free_bool<ToBigInt>, "a conversion to BigInt is not an int");
-static_assert(free_bool<SubStr> && free_bool<SubInt>, "a builtin's subclass inherits __bool__");
-static_assert(free_bool<SubView>, "a StrView subclass inherits __bool__");
-static_assert(!free_bool<MutStr>, "a mutating __bool__ override is not replaced by the inherited test");
-static_assert(!free_bool<TextBoolStr>, "an own __bool__ of any result type is not replaced by the inherited test");
+static_assert(free_bool<SubInt>, "an int subclass inherits __bool__");
+static_assert(!free_bool<std::string> && !free_bool<::tpy::String> && !free_bool<std::string_view>,
+              "str, String and StrView define no __bool__");
+static_assert(!free_bool<SubStr> && !free_bool<SubView>, "nor does a class deriving one");
+static_assert(!free_bool<MutStr>, "a mutating __bool__ is not the const slot");
 static_assert(::tpy::dunder_detail::member_bool_any<OverloadedBoolInt>, "an overloaded own __bool__ is detected");
 
 static_assert(::tpy::__bool__(int8_t{-1}) && !::tpy::__bool__(uint64_t{0}));
 static_assert(!::tpy::__bool__(0.0f) && ::tpy::__bool__(true));
-static_assert(!free_bool<const int*>, "a pointer is not Truthy");
+static_assert(free_bool<const int*>, "a pointer's __bool__ is its Optional truth");
 static_assert(!free_bool<std::optional<int32_t>>, "an optional is not Truthy");
 static_assert(!free_bool<char>, "a char has no __bool__");
-static_assert(!free_bool<const char*>, "a C string is not a str");
+static_assert(free_bool<const char*>, "a C string is a pointer to a char");
 
 int main() {
     check(!::tpy::__bool__(int32_t{0}) && ::tpy::__bool__(int64_t{-3}), "fixed ints");
     check(::tpy::__bool__(uint8_t{255}) && !::tpy::__bool__(uint16_t{0}), "unsigned ints");
     check(!::tpy::__bool__(-0.0) && ::tpy::__bool__(std::nan("")), "-0.0 is false, nan is true");
     check(!::tpy::__bool__(::tpy::BigInt(0)) && ::tpy::__bool__(::tpy::BigInt(-7)), "BigInt");
-    check(!::tpy::__bool__(std::string()) && ::tpy::__bool__(std::string("a")), "std::string");
-    check(!::tpy::__bool__(::tpy::String()) && ::tpy::__bool__(::tpy::String("a")), "String");
-    check(!::tpy::__bool__(std::string_view()) && ::tpy::__bool__(std::string_view("a")), "string_view");
-    check(!::tpy::__bool__("") && ::tpy::__bool__("a"), "string literal");
+    check(!::tpy::truthy(std::string()) && ::tpy::truthy(std::string("a")), "std::string");
+    check(!::tpy::truthy(::tpy::String()) && ::tpy::truthy(::tpy::String("a")), "String");
+    check(!::tpy::truthy(std::string_view()) && ::tpy::truthy(std::string_view("a")), "string_view");
+    check(!::tpy::truthy("") && ::tpy::truthy("a"), "string literal");
     {
         std::vector<bool> xs{true, false};
         const std::vector<bool>& cx = xs;
@@ -119,15 +119,23 @@ int main() {
     }
     check(::tpy::truthy('\0'), "a char is a one-character str: always true");
     check(::tpy::truthy(ToBigInt{}), "a BigInt-converting class tests its __len__");
-    check(!::tpy::__bool__(SubStr()) && ::tpy::__bool__(SubStr("a")), "str subclass");
+    check(!::tpy::truthy(SubStr()) && ::tpy::truthy(SubStr("a")), "str subclass");
     check(!::tpy::__bool__(SubInt(0)) && ::tpy::__bool__(SubInt(2)), "int subclass");
-    check(::tpy::__bool__(OwnStr()), "a subclass's own __bool__ wins");
+    check(::tpy::truthy(OwnStr()), "a subclass's own __bool__ wins");
+    check(::tpy::truthy(MutStr()), "a mutating own __bool__ runs on a mutable value");
     check(::tpy::__bool__(NeInt(3)) && !::tpy::__bool__(NeInt(0)), "int subclass with its own != / ==");
-    check(!::tpy::__bool__(EmptyStr()) && ::tpy::__bool__(EmptyStr("x")), "str subclass with its own empty()");
-    check(::tpy::__bool__(LenStr()) && ::tpy::truthy(LenStr()), "str subclass overriding __len__");
-    check(::tpy::__bool__(SubStr("x")), "non-empty str subclass");
-    check(::tpy::__bool__(WideLenStr()), "a __len__ past int32 is not narrowed to false");
-    check(!::tpy::__bool__(ZeroLenStr("x")), "a zero __len__ override is false over non-empty text");
-    check(!::tpy::__bool__(SubView()) && ::tpy::__bool__(SubView("a")), "StrView subclass");
+    check(!::tpy::truthy(EmptyStr()) && ::tpy::truthy(EmptyStr("x")), "str subclass with its own empty()");
+    check(::tpy::truthy(LenStr()), "str subclass overriding __len__");
+    check(::tpy::truthy(SubStr("x")), "non-empty str subclass");
+    check(::tpy::truthy(WideLenStr()), "a __len__ past int32 is not narrowed to false");
+    check(!::tpy::truthy(ZeroLenStr("x")), "a zero __len__ override is false over non-empty text");
+    check(!::tpy::truthy(SubView()) && ::tpy::truthy(SubView("a")), "StrView subclass");
+    {
+        int one = 1;
+        int zero = 0;
+        const int* null = nullptr;
+        check(::tpy::__bool__(&one) && !::tpy::__bool__(&zero) && !::tpy::__bool__(null),
+              "a pointer's __bool__: non-null and a true pointee");
+    }
     return failures == 0 ? 0 : 1;
 }

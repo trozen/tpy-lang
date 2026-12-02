@@ -21,9 +21,11 @@ struct Probe;
 
 inline constexpr std::string_view __name__ = "part_more";
 
-// def gb[T: Truthy](x: T) -> bool:
-template<::tpystd::tpy::Truthy T>
+// def gb[T](x: T) -> bool:
+template<typename T>
 bool gb(::tpy::param_val_or_ref_t<T> x);
+// def as_str(s: str) -> bool:
+bool as_str(std::string_view s);
 // def subclasses() -> None:
 void subclasses();
 // def generic_method() -> None:
@@ -72,7 +74,7 @@ inline std::ostream& operator<<(std::ostream& os, const SubInt& obj) {
     return os;
 }
 
-// class LoudStr(str):  # tpyc: warning(/hides 'str.__bool__'/)
+// class LoudStr(str):
 struct LoudStr : std::string {
 
     using std::string::string;
@@ -202,8 +204,8 @@ inline std::ostream& operator<<(std::ostream& os, const View& obj) {
 struct Probe {
 
 
-    // def m[T: Truthy](self, x: T) -> bool:
-    template<::tpystd::tpy::Truthy T>
+    // def m[T](self, x: T) -> bool:
+    template<typename T>
     bool m(::tpy::param_val_or_cref_t<T> x) const;
     static constexpr std::string_view __tpy_class_name__ = "part_more.Probe";
 };
@@ -214,7 +216,7 @@ inline std::ostream& operator<<(std::ostream& os, const Probe& obj) {
 }
 
 
-// # a subclass's own __bool__ overrides the inherited one
+// # a subclass's own __bool__ overrides the str truth test (its __len__)
 // def __bool__(self) -> bool:
 //     return True
 inline bool LoudStr::__bool__() const {
@@ -280,19 +282,19 @@ inline size_t ZeroLenStr::size() const {
     return static_cast<size_t>(len);
 }
 
-// def m[T: Truthy](self, x: T) -> bool:
+// def m[T](self, x: T) -> bool:
 //     # a generic method body: the same variant as the direct call
 //     return bool(x)  # tpyc: ok
-template<::tpystd::tpy::Truthy T>
+template<typename T>
 inline bool Probe::m(::tpy::param_val_or_cref_t<T> x) const {
-    return ::tpy::__bool__(x);
+    return ::tpy::truthy(x);
 }
 
-// def gb[T: Truthy](x: T) -> bool:
+// def gb[T](x: T) -> bool:
 //     return bool(x)
-template<::tpystd::tpy::Truthy T>
+template<typename T>
 bool gb(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::__bool__(x);
+    return ::tpy::truthy(x);
 }
 
 void __tpy_init();

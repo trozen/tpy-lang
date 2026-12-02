@@ -1,5 +1,6 @@
 # filter() builtin with named functions and lambdas
 from tpy import int32
+import part_records
 
 def is_even(x: int32) -> bool:
     return x % 2 == 0
@@ -27,5 +28,7 @@ def main() -> None:
     # chained: filter + list constructor
     result = list(filter(lambda x: x % 2 != 0, nums))
     print(result)
+
+    part_records.main()
 
 main()

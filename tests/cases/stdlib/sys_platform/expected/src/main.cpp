@@ -134,19 +134,19 @@ bool machine_matches() {
 //     # module attribute of a module re-exporting sys's constants
 //     print("reexport:", reexport.platform == sys.platform, reexport.maxsize == sys.maxsize)  # tpyc: ok
 void main() {
-    std::cout << "function:" << " " << ::tpy::print_bool(({ auto&& __in_lhs = ::tpyapp::main::describe(); (__in_lhs == "linux") || (__in_lhs == "bsd-ish"); })) << "\n" << ::tpy::check_signals;
+    std::cout << "function:" << " " << ::tpy::print_bool(({ auto&& __in_lhs_0 = ::tpyapp::main::describe(); ((__in_lhs_0 == "linux") || (__in_lhs_0 == "bsd-ish")); })) << "\n" << ::tpy::check_signals;
     std::cout << "method:" << " " << ::tpy::print_bool(Probe().posix()) << "\n" << ::tpy::check_signals;
     auto check = []() -> bool {
         return (::tpy::sys_platform == ::tpy::sys_platform);
     };
     std::cout << "closure:" << " " << ::tpy::print_bool(check()) << "\n" << ::tpy::check_signals;
     {
-        auto __src_0 = ::tpyapp::main::gen();
-        auto&& __itr_0 = ::tpy::__iter__(__src_0);
+        auto __src_1 = ::tpyapp::main::gen();
+        auto&& __itr_1 = ::tpy::__iter__(__src_1);
         for (;;) {
-            auto __r_1 = __itr_0.__next__();
-            if (!__r_1.has_value()) break;
-            bool same = ::tpy::unwrap_ref(*__r_1);
+            auto __r_2 = __itr_1.__next__();
+            if (!__r_2.has_value()) break;
+            bool same = ::tpy::unwrap_ref(*__r_2);
             std::cout << "generator:" << " " << ::tpy::print_bool(same) << "\n" << ::tpy::check_signals;
         }
     }
@@ -154,12 +154,12 @@ void main() {
     std::array<int32_t, 2> xs = {1, 2};
     std::cout << "comprehension:" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
-        auto& __obj_2 = xs;
-        __result.reserve(static_cast<std::size_t>(__obj_2.size()));
-        auto __beg_2 = __obj_2.begin();
-        auto __end_2 = __obj_2.end();
-        for (; __beg_2 != __end_2; ++__beg_2) {
-            int32_t x = *__beg_2;
+        auto& __obj_3 = xs;
+        __result.reserve(static_cast<std::size_t>(__obj_3.size()));
+        auto __beg_3 = __obj_3.begin();
+        auto __end_3 = __obj_3.end();
+        for (; __beg_3 != __end_3; ++__beg_3) {
+            int32_t x = *__beg_3;
             if ((::tpy::sys_platform != "")) {
                 __result.push_back(x);
             }
@@ -169,7 +169,7 @@ void main() {
     std::cout << "from-import:" << " " << ::tpy::print_bool((::tpy::sys_platform == ::tpy::sys_platform)) << " " << ::tpy::print_bool((::tpy::str_startswith(::tpy::sys_platform, "lin") == ::tpy::str_startswith(::tpy::sys_platform, "lin"))) << "\n" << ::tpy::check_signals;
     std::cout << "system:" << " " << ::tpy::print_bool(::tpyapp::main::system_matches()) << "\n" << ::tpy::check_signals;
     std::cout << "machine:" << " " << ::tpy::print_bool(::tpyapp::main::machine_matches()) << "\n" << ::tpy::check_signals;
-    std::cout << "byteorder:" << " " << ::tpy::print_bool(({ auto&& __in_lhs = ::tpy::sys_byteorder; (__in_lhs == "little") || (__in_lhs == "big"); })) << "\n" << ::tpy::check_signals;
+    std::cout << "byteorder:" << " " << ::tpy::print_bool(({ auto&& __in_lhs_4 = ::tpy::sys_byteorder; ((__in_lhs_4 == "little") || (__in_lhs_4 == "big")); })) << "\n" << ::tpy::check_signals;
     std::cout << "maxsize:" << " " << ::tpy::print_bool((::tpy::sys_maxsize == static_cast<int64_t>(9223372036854775807))) << "\n" << ::tpy::check_signals;
     std::cout << "reexport:" << " " << ::tpy::print_bool((::tpy::sys_platform == ::tpy::sys_platform)) << " " << ::tpy::print_bool((::tpy::sys_maxsize == ::tpy::sys_maxsize)) << "\n" << ::tpy::check_signals;
 }

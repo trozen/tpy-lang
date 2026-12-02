@@ -1,0 +1,1 @@
+main.py:20: error: Cannot pass readonly[P | None] as mutable P | None in argument 'p'

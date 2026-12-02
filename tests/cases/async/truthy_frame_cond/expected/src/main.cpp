@@ -15,7 +15,7 @@ namespace tpyapp::main {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        if (::tpy::is_truthy(v)) {
+        if (::tpy::truthy(v)) {
             __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
             __state = S_RESUME_0;
             continue;
@@ -54,7 +54,7 @@ __coro_opt_branch opt_branch(std::optional<int32_t> v) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        if ((::tpy::__len__(xs) != 0)) {
+        if (::tpy::truthy(xs)) {
             __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
             __state = S_RESUME_0;
             continue;
@@ -110,7 +110,7 @@ __coro_list_branch list_branch(const std::vector<int32_t>& xs) {
         continue;
     }
     case S_JOIN_0: {
-        if ((!t.empty())) {
+        if (::tpy::truthy(t)) {
             __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
             __state = S_RESUME_0;
             continue;
@@ -142,7 +142,7 @@ __coro_str_while str_while(std::string_view t) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        if (((::tpy::__len__(xs) != 0) && ::tpy::is_truthy(v))) {
+        if ((::tpy::truthy(xs) && ::tpy::truthy(v))) {
             __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
             __state = S_RESUME_0;
             continue;

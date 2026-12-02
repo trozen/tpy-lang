@@ -1,0 +1,15 @@
+no dunder: True False 1 True 2 True True True True if True False
+no dunder map(bool): [True, True]
+no dunder if: true
+Ptr[int32] -> 0: False
+Ptr[list] -> []: False
+filter(None) Ptr[Opaque]: 0
+Ptr[MyErr]: False
+filter(None) Ptr[Row]: 0
+Ptr[Bags]: False False
+stored Bags | None: [False, False] [False, False]
+Ptr[Bags] after: True
+stored Bags after: [True, False] [True, False]
+MyVec[int32]: False True False
+MyVec[int32]: True False False
+Handle over int32_t: True 1 False

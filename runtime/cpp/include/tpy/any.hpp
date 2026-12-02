@@ -11,8 +11,9 @@
  *
  * See docs/ANY_TYPE_DESIGN.md for the full design.
  *
- * Depends on: dunder.hpp (__str__, __repr__, __hash__), builtins.hpp
- * (to_bool), core.hpp (raise<E>, tpy_panic, demangle_type_name),
+ * Depends on: dunder.hpp (__str__, __repr__, __hash__), truthy.hpp
+ * (truthy), variant_ref.hpp (union_convert), core.hpp (raise<E>,
+ * tpy_panic, demangle_type_name),
  * type_name.hpp (user-facing TPy type names), value_compare.hpp (the
  * cross-type numeric equality leaf, shared with the value union).
  */
@@ -32,7 +33,10 @@
 #include <utility>
 #include <variant>
 
+#include "truthy.hpp"
+#include "union_type.hpp"
 #include "value_compare.hpp"
+#include "variant_ref.hpp"
 
 namespace tpy {
 
@@ -90,10 +94,13 @@ struct AnyOps {
     void (*print)(std::ostream&, const std::any&);
     void (*str)(std::string&, const std::any&);
     void (*repr)(std::string&, const std::any&);
-    bool (*to_bool)(const std::any&);
+    bool (*truthy)(const std::any&);
     bool (*equals)(const std::any&, const std::any&);   // null if T not Eq
     std::uint64_t (*hash)(const std::any&);             // null if T not Hashable
     AnyNumber (*as_number)(const std::any&);            // null if T not a number
+    // The payload read as a `__len__` result (`from_index`: as an
+    // `__index__` result), as CPython's `PyNumber_Index` reads it.
+    bool (*length_nonzero)(const std::any&, bool from_index);
     // User-facing TPy type name of the cell's T (e.g. "int", "str",
     // "module.MyClass"). Cold-path; only consulted by panic messages.
     std::string (*type_name)();
@@ -203,10 +210,70 @@ constexpr void (*repr_slot_for() noexcept)(std::string&, const std::any&) {
     };
 }
 
+// No `__index__` the compiler resolved for a boxed class payload.
+struct no_index_fn {};
+
+// The payload read as a `__len__` result (`from_index`: as an `__index__`
+// result), as CPython's `PyNumber_Index` reads it. A class payload's
+// `__index__` is `I`, the call the compiler resolved from its TPy type at
+// boxing; the C++ type is never asked for one, so an unrelated host member
+// of that name is never instantiated.
+template <typename T, typename I>
+bool payload_length(const T& v, bool from_index) {
+    using namespace truth_detail;
+    if constexpr (dunder_detail::integer_result<T>) {
+        return dunder_detail::length_nonzero(v);
+    } else if constexpr (is_optional<T>::value) {
+        if (v.has_value()) return payload_length<typename T::value_type, I>(*v, from_index);
+        return payload_length<std::monostate, no_index_fn>(std::monostate{}, from_index);
+    } else if constexpr (recursive_union_wrapper<T>) {
+        return payload_length<std::remove_cvref_t<decltype(v.value)>, no_index_fn>(v.value, from_index);
+    } else if constexpr (variant_like<T>) {
+        return std::visit([&](const auto& m) -> bool {
+            return payload_length<std::remove_cvref_t<decltype(m)>, no_index_fn>(m, from_index);
+        }, as_variant(v));
+    } else if constexpr (!std::is_same_v<I, no_index_fn>) {
+        if (from_index) {
+            raise_type_error("__index__ returned non-int (type {})", result_type_name<T>());
+        }
+        return dunder_detail::index_result_nonzero(I{}(v));
+    } else if (from_index) {
+        raise_type_error("__index__ returned non-int (type {})", result_type_name<T>());
+    } else {
+        raise_type_error("'{}' object cannot be interpreted as an integer",
+                         result_type_name<T>());
+    }
+}
+
+// The payload's truth test `P` the compiler built for its class, an
+// Optional's or a pointer's presence tested first (`P` takes the payload).
+template <typename P, typename T>
+bool payload_truth(const T& v) {
+    if constexpr (truth_detail::is_optional<T>::value) {
+        return v.has_value() && payload_truth<P>(*v);
+    } else if constexpr (std::is_pointer_v<T>) {
+        return v != nullptr && payload_truth<P>(*v);
+    } else if constexpr (!std::is_invocable_v<P, const T&>
+                         && read_borrow_union<T>::value) {
+        // The box gives read access only, so the test sees the const form.
+        return P{}(::tpy::union_convert<typename read_borrow_union<T>::type,
+                                        ::tpy::uc::pass_all>(v));
+    } else {
+        return P{}(v);
+    }
+}
+
+template <typename T, typename I = no_index_fn>
+constexpr bool (*length_slot_for() noexcept)(const std::any&, bool) {
+    return +[](const std::any& a, bool from_index) -> bool {
+        return payload_length<T, I>(std::any_cast<const T&>(a), from_index);
+    };
+}
+
 template <typename T>
-constexpr bool (*to_bool_slot_for() noexcept)(const std::any&) {
+constexpr bool (*truthy_slot_for() noexcept)(const std::any&) {
     return +[](const std::any& a) -> bool {
-        return ::tpy::to_bool(std::any_cast<const T&>(a));
+        return ::tpy::truthy(std::any_cast<const T&>(a));
     };
 }
 
@@ -272,18 +339,19 @@ constexpr std::string (*type_name_slot_for() noexcept)() {
 //
 // Every slot is conditionally generated. Slots whose underlying op is
 // missing fall back to a sensible default (Python-conformant where
-// possible): str/print/repr render `<typeid object>`, to_bool returns
-// true, equals/hash stay null and trigger the documented runtime
+// possible): str/print/repr render `<typeid object>`, truthy is the
+// payload's truth test, equals/hash stay null and trigger the documented runtime
 // behaviour (== returns False; hash() panics).
 template <typename T>
 inline constexpr AnyOps any_ops_for = {
     /*print=*/detail::print_slot_for<T>(),
     /*str=*/detail::str_slot_for<T>(),
     /*repr=*/detail::repr_slot_for<T>(),
-    /*to_bool=*/detail::to_bool_slot_for<T>(),
+    /*truthy=*/detail::truthy_slot_for<T>(),
     /*equals=*/detail::equals_slot_for<T>(),
     /*hash=*/detail::hash_slot_for<T>(),
     /*as_number=*/detail::as_number_slot_for<T>(),
+    /*length_nonzero=*/detail::length_slot_for<T>(),
     /*type_name=*/detail::type_name_slot_for<T>(),
 };
 
@@ -301,6 +369,36 @@ inline constexpr AnyOps any_ops_for = {
 template <typename T>
 inline Any make_any(T value) {
     return Any{std::any{std::move(value)}, &any_ops_for<T>};
+}
+
+// A payload whose class's truth test the compiler built from its TPy type:
+// the cell's truth slot runs that test `P` through const access, rebuilt as
+// `P{}` -- the callback is a captureless lambda. Only that slot is built, so
+// the default test of `T` is never instantiated. `I` is the payload class's
+// `__index__` call (`length_slot_for`).
+template <typename T, typename P, typename I>
+inline constexpr AnyOps any_ops_with_truth = {
+    /*print=*/detail::print_slot_for<T>(),
+    /*str=*/detail::str_slot_for<T>(),
+    /*repr=*/detail::repr_slot_for<T>(),
+    /*truthy=*/+[](const std::any& a) -> bool {
+        return detail::payload_truth<P>(std::any_cast<const T&>(a));
+    },
+    /*equals=*/detail::equals_slot_for<T>(),
+    /*hash=*/detail::hash_slot_for<T>(),
+    /*as_number=*/detail::as_number_slot_for<T>(),
+    /*length_nonzero=*/detail::length_slot_for<T, I>(),
+    /*type_name=*/detail::type_name_slot_for<T>(),
+};
+
+template <typename T, typename P>
+inline Any make_any(T value, P) {
+    return Any{std::any{std::move(value)}, &any_ops_with_truth<T, P, detail::no_index_fn>};
+}
+
+template <typename T, typename P, typename I>
+inline Any make_any(T value, P, I) {
+    return Any{std::any{std::move(value)}, &any_ops_with_truth<T, P, I>};
 }
 
 // ---------------------------------------------------------------------
@@ -446,14 +544,34 @@ inline std::uint64_t __hash__(const Any& a) {
     return any_hash(a);
 }
 
-// `to_bool(const T&)` in builtins.hpp tests `requires { x.empty(); }`
-// before `__bool__()`, so Any's empty() helper would otherwise hijack
-// truthiness. This explicit overload routes through the to_bool slot.
-inline bool to_bool(const Any& a) {
+// The payload's truth through the cell's slot; `truthy`'s template
+// excludes `Any`, so its own `empty()` is never read as a container's.
+inline bool truthy(const Any& a) {
     if (a.empty()) {
         ::tpy::tpy_panic("use of empty/moved-from Any");
     }
-    return a.ops->to_bool(a.value);
+    return a.ops->truthy(a.value);
+}
+
+namespace detail {
+// CPython names None's type in a dunder-result TypeError.
+inline std::string any_result_type_name(const Any& a) {
+    std::string name = a.ops->type_name();
+    return name == "None" ? "NoneType" : name;
+}
+}  // namespace detail
+
+inline bool any_bool_result(const Any& a) {
+    if (const bool* b = std::any_cast<bool>(&a.value)) return *b;
+    raise_type_error("__bool__ should return bool, returned {}",
+                     detail::any_result_type_name(a));
+}
+
+inline bool any_length_nonzero(const Any& a, bool from_index) {
+    if (a.empty()) {
+        ::tpy::tpy_panic("use of empty/moved-from Any");
+    }
+    return a.ops->length_nonzero(a.value, from_index);
 }
 
 // Equality: see any_eq. `!=` is the C++20 rewrite of `==`, which is the

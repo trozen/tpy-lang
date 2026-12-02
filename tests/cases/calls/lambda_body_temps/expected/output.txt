@@ -1,0 +1,8 @@
+or operand 6
+or operand zero 2
+and operand 2
+and operand zero 0
+nested def 6
+ternary slot 1 10
+frame arg 3
+frame tuple element 3

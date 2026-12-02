@@ -16,11 +16,12 @@ class bool(Equatable, Stringable, Representable):
     @cpp_template("false")
     @pure
     def __init__(self) -> None: ...
+    # Python's truth test of any value: `__bool__`, else `__len__`, else True.
     @dispatch
-    @native("tpy::__bool__", function=True)
+    @native("tpy::truthy", function=True)
     @readonly
     @pure
-    def __init__(self, x: readonly[Truthy], /) -> None: ...
+    def __init__[T](self, x: readonly[T], /) -> None: ...
 
     @cpp_template("{self}")
     @readonly
@@ -607,11 +608,6 @@ class str(NativeIterable[char], Iterable[char], Comparable, Equatable, Stringabl
     @readonly
     @pure
     def encode(self) -> bytes: ...
-
-    @cpp_template("(!{self}.empty())")
-    @readonly
-    @pure
-    def __bool__(self) -> bool: ...
 
     @cpp_template("::tpy::__hash__({self})")
     @readonly

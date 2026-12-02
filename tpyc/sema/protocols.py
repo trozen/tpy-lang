@@ -41,8 +41,8 @@ from ..modules.type_resolution import adapter_contract
 from .. import qnames
 from ..type_def_registry import (
     is_set, is_dict, is_array, is_span, is_list,
-    is_fixed_int_type, is_big_int_type, is_char_type, is_str_category,
-    is_enum_type, protocol_info_of, protocol_ancestor_at,
+    is_fixed_int_type, is_big_int_type, is_char_type, is_str_category, is_bool_type,
+    is_enum_type, is_int_enum_type, protocol_info_of, protocol_ancestor_at,
     protocol_effective_methods, protocol_effective_fields, type_param_subst,
     protocol_cache, restate_signature,
     methods_at_reference,
@@ -848,6 +848,14 @@ class ProtocolChecker:
                 return ProtocolConformanceKind.EXPLICIT
         if adapter:
             return None
+
+        # CPython's None and int (an int-valued enum member's base) define
+        # `__bool__`, so they meet any protocol requiring only it; a plain
+        # Enum does not.
+        if ((isinstance(actual, NoneType) or is_int_enum_type(actual))
+                and (truth_info := protocol_info_of(protocol)) is not None
+                and self._requires_only_bool(truth_info)):
+            return ProtocolConformanceKind.EXPLICIT
 
         # Enum/IntEnum: hashable, comparable, and equatable at C++ level, and
         # rendered by the runtime's EnumUtil text.
@@ -1980,6 +1988,17 @@ class ProtocolChecker:
             return self.type_conforms_to_protocol(unwrapped, expected)
         return False
 
+    def _requires_only_bool(self, info: 'ProtocolInfo') -> bool:
+        """Whether protocol `info` (its parents included) requires exactly
+        `__bool__(self) -> bool` -- the one member None and an int-valued
+        enum member provide here."""
+        methods = self.collect_protocol_methods(info)
+        return (bool(methods) and not self.collect_protocol_fields(info)
+                and all(m.name == "__bool__" and not m.params
+                        and isinstance(m.return_type, TpyType)
+                        and is_bool_type(m.return_type)
+                        for m in methods))
+
     def collect_protocol_methods(self, protocol_info: 'ProtocolInfo | None'
                                  ) -> list[MethodSignature]:
         """The protocol's methods, its parents' included, in its own
@@ -2368,7 +2387,34 @@ class ProtocolChecker:
                 hidden = self.statically_hidden(cls, name, base_rec)
                 if hidden is not None:
                     return f"{hidden.name}.{name}", f"{cls.name}.{name}"
-        return None
+        return self._lost_truth(sub, base_rec)
+
+    def _lost_truth(self, sub: RecordInfo, base: RecordInfo
+                    ) -> tuple[str, str] | None:
+        """The truth test a `base`-typed reference runs where Python runs
+        `sub`'s own (`TypeRegistry.truth_definer`, over each side's MRO): a subclass's
+        `__bool__` over a base that tests `__len__` (a str or bytes
+        subclass), a `__bool__` / `__len__` over a base with none, one a
+        second base (a mixin) brings in. A @dynamic protocol member
+        dispatches, so it is not lost."""
+        reg = self.ctx.registry
+        ours = reg.truth_definer(sub)
+        if ours is None:
+            return None
+        method, definer, _ = ours
+        theirs = reg.truth_definer(base)
+        their_definer = theirs[1] if theirs is not None else None
+        if (their_definer is definer
+                or self.is_dynamic_protocol_member(base, method)):
+            return None
+        if (theirs is not None and theirs[0] == method
+                and reg.is_subclass_of_record(definer, base)):
+            # The same dunder overridden below `base`: the ordinary override
+            # walk above.
+            return None
+        base_def = (f"{theirs[1].name}.{theirs[0]}" if theirs is not None
+                    else "the default truth test (True)")
+        return base_def, f"{definer.name}.{method}"
 
     def get_parent_type_subst(
         self, parent_type: TpyType, parent_info: RecordInfo

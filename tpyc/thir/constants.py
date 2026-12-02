@@ -107,6 +107,9 @@ class _ConstPositionSink:
     def flush(self, out, indent: str) -> None:
         ...
 
+    def flush_lines(self) -> list[str]:
+        return []
+
     def next(self) -> int:
         self._n += 1
         return self._n

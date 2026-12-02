@@ -7,10 +7,12 @@ from dataclasses import MISSING, fields
 # before (`own_slot`, `anchored_slots`) -- the slot's storage is the
 # site's own either way -- and the keep plan's lifetime of a temporary
 # (`lifetime`), which its placement (a frame holder, a hoist) already
-# shows.
+# shows; and that a ternary is tested arm by arm (`select_use`), which its
+# arms already spell.
 _ALWAYS_ALLOWED = frozenset({"loc", "result_type", "form", "source",
                              "normalized", "binding", "bindings",
-                             "own_slot", "anchored_slots", "lifetime"})
+                             "own_slot", "anchored_slots", "lifetime",
+                             "select_use"})
 
 
 def unsupported_metadata(node: object, allowed: set[str]) -> str | None:

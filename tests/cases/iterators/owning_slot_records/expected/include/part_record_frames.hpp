@@ -384,7 +384,7 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_GenCounts___iter_
         [[fallthrough]];
     case S_RESUME_0:  // after: yield self.items.pop(0)
     case S_JOIN_0: {
-        if ((::tpy::__len__(__self.items) != 0)) {
+        if (::tpy::truthy(__self.items)) {
             __state = S_RESUME_0;
             return ::tpy::list_pop_at(__self.items, 0);
         } else {
@@ -491,7 +491,7 @@ inline SizedIter& SizedIter::__iter__() {
 //         raise StopIteration
 //     return self.items.pop(0)
 inline std::expected<::tpyapp::part_records::R, ::tpy::StopIteration> SizedIter::__next__() {
-    if ((!((::tpy::__len__(this->items) != 0)))) {
+    if ((!(::tpy::truthy(this->items)))) {
         return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
     return ::tpy::list_pop_at(this->items, 0);

@@ -25,10 +25,10 @@ void main() {
         std::cout << x << "\n" << ::tpy::check_signals;
     }
     ::tpy::ordered_set<int32_t> empty = ::tpy::ordered_set<int32_t>();
-    if ((::tpy::__len__(s) != 0)) {
+    if (::tpy::truthy(s)) {
         std::cout << "non-empty" << "\n" << ::tpy::check_signals;
     }
-    if ((!((::tpy::__len__(empty) != 0)))) {
+    if ((!(::tpy::truthy(empty)))) {
         std::cout << "empty is falsy" << "\n" << ::tpy::check_signals;
     }
 }

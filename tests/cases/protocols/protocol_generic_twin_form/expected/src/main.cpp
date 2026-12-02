@@ -151,8 +151,8 @@ void main() {
     std::cout << "gen_elem" << " " << t << "\n" << ::tpy::check_signals;
     std::vector<int32_t> la = {1, 2};
     std::vector<int32_t> lb = {3, 4};
-    auto ag = ::tpyapp::main::walk(((::tpy::__len__(la) != 0) ? la : lb));
-    __gen_gl tg = ::tpyapp::main::gl(((::tpy::__len__(la) != 0) ? la : lb));
+    auto ag = ::tpyapp::main::walk((::tpy::truthy(la) ? la : lb));
+    __gen_gl tg = ::tpyapp::main::gl((::tpy::truthy(la) ? la : lb));
     la.push_back(5);
     std::cout << "andor" << " " << ::tpy::builtin_sum<int32_t>(ag) << " " << ::tpy::builtin_sum<int32_t>(tg) << "\n" << ::tpy::check_signals;
 }

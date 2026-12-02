@@ -29,10 +29,13 @@ def _adopt_skeleton(skeleton, full):
     return skeleton
 
 from .may_interrupt import warn_dead_interrupt_handlers
+from .overloads import OverloadAmbiguityError, call_ranking
+from .arg_binding import callable_with_no_argument
 from .record_traits import derive_record_traits
 from ..facts import FactInvariantError, Seal, is_published, seal_instance
 from ..emitted_members import clone_families
-from ..typesys import (ElementEffect, readonly_reason, param_readonly_as_declared,
+from ..typesys import (ElementEffect, is_any_int_type, unwrap_own,
+    readonly_reason, param_readonly_as_declared,
     ReadonlyCause, READONLY_RESULT_CAUSE_RANK, strongest_readonly_cause, readonly_result, readonly_protects, RESULT_ROOT,
     mark_overload_group, name_overload_variants,
     unique_cpp_name,
@@ -62,6 +65,7 @@ from ..typesys import (ElementEffect, readonly_reason, param_readonly_as_declare
     contains_type_kind_param,
     unwrap_readonly,
     unwrap_ref_type,
+    unwrap_send_sync,
     CallSpellingKind, call_spelling, has_body, is_binding, emits_cpp_defaults, is_owned_leaf,
     access_free, declared_result_readonly, strip_auto_readonly,
     twin_takes_variant_args, without_readonly,
@@ -91,7 +95,7 @@ from ..type_def_registry import (
     get_type_def, NativeMembers, latch_native_members, TypeDef, ParamPassing,
     factory_qnames_in_module, protocol_info_of, return_exception_marker,
     protocol_registered,
-    is_str_type, is_borrowing_view_type,
+    is_str_type, is_borrowing_view_type, is_bool_type, is_int_enum_type,
 )
 from ..diagnostics import SemanticError
 from .method_expansion import (copy_overload_implementation,
@@ -314,6 +318,21 @@ def _member_call_template(variant: str, fi: FunctionInfo) -> str:
     args = ", ".join(f"{{{i}}}" for i, p in enumerate(fi.params)
                      if not p.is_variadic)
     return f"({{self}}).{variant}({args})"
+
+
+def refuse_writing_truth_dunder(name: str, params: 'list[ParamInfo]',
+                                writes: bool, registry,
+                                loc: 'SourceLocation | None') -> None:
+    """A truth dunder the truth test can call (a call with no argument
+    binds) may not write its object: every truth test reads the value, so
+    a writing one would run only where the value happens to be writable --
+    a consuming `self: Own[Self]` one included."""
+    if (name in ("__bool__", "__len__") and writes
+            and callable_with_no_argument(params, registry)):
+        raise SemanticError(
+            f"{name} must not modify the object: __bool__ and __len__ are "
+            f"always readonly; move the state change into a named method",
+            loc)
 
 
 def _contains_self_type(typ: TpyType) -> bool:
@@ -3465,6 +3484,9 @@ class TypeRegistrar:
         if record_info.parents:
             self._check_method_hiding(record, record_info, override_method_names)
 
+        self._refuse_writing_truth_dunders(record, record_info)
+        self._check_truth_dunder_results(record, record_info)
+
         # Validate @override annotations (error if no match; warn if non-polymorphic)
         if override_method_names:
             self._check_override_annotations(record, record_info)
@@ -4398,6 +4420,73 @@ class TypeRegistrar:
                 record
             )
 
+    def _zero_arg_variant(self, overloads: 'list[FunctionInfo]', name: str
+                          ) -> 'tuple[FunctionInfo | None, str | None]':
+        """The variant of dunder set `overloads` the explicit call
+        `x.<name>()` resolves to, ranked as that call ranks it (a mutable
+        receiver), for the definition-site result check; the call's
+        ambiguity error text where two variants tie; (None, None) when no
+        variant takes it."""
+        try:
+            fi = call_ranking(self.ctx, self.protocols, self.type_ops,
+                              self.compat).resolve(
+                overloads, [], is_readonly_receiver=False)
+        except OverloadAmbiguityError as e:
+            return None, self.compat.ambiguous_overload_text(name, e.candidates)
+        return fi, None
+
+    def _refuse_writing_truth_dunders(self, record: TpyRecord,
+                                      record_info: RecordInfo) -> None:
+        """`refuse_writing_truth_dunder` over the record's own variants,
+        once every class is registered (a `**kwargs: Unpack[TD]` reads the
+        TypedDict's fields)."""
+        own = IdentitySet(record.methods)
+        for name in ("__bool__", "__len__"):
+            prop = record_info.properties.get(name)
+            getters = ([fi for fi in prop.accessors if fi.is_property_getter]
+                       if prop is not None else [])
+            for fi in (*record_info.get_method_overloads(name), *getters):
+                decl = fi.variant_decl
+                if decl is None or decl not in own:
+                    continue
+                # An `@auto_readonly` pair's mutable half runs the readonly
+                # half's body, so only a declared `@readonly(False)` writes.
+                refuse_writing_truth_dunder(
+                    name, fi.params, decl.readonly_opt_out,
+                    self.ctx.registry, decl.loc or record.loc)
+
+    def _check_truth_dunder_results(self, record: TpyRecord,
+                                    record_info: RecordInfo) -> None:
+        """A `__bool__` whose result can never be a bool, or a `__len__`
+        whose result can never be an integer, compiles, but CPython's truth
+        test of it raises TypeError (so does TPy's): warn at the
+        definition. Only the variant the explicit zero-argument call
+        resolves to counts, and a result whose active value may be valid
+        (an Optional, a union, an `Any`, a type parameter) is checked by the
+        runtime test on that value."""
+        warned: set[str] = set()
+        for method in record.methods:
+            if (method.name not in ("__bool__", "__len__")
+                    or method.name in warned):
+                continue
+            fi, _ = self._zero_arg_variant(
+                record_info.get_method_overloads(method.name), method.name)
+            if fi is None:
+                continue
+            ret = unwrap_readonly(unwrap_own(fi.return_type))
+            if self._truth_result_may_be_valid(method.name, ret):
+                continue
+            expected = "bool" if method.name == "__bool__" else "an integer"
+            self.ctx.warning_from_loc(
+                f"'{record.name}.{method.name}' returns '{ret}', not "
+                f"{expected}: CPython raises TypeError when a "
+                f"'{record.name}' is truth-tested",
+                method.loc or record.loc)
+            warned.add(method.name)
+
+    def _truth_result_may_be_valid(self, method: str, ret: TpyType) -> bool:
+        return truth_result_may_be_valid(self.ctx.registry, method, ret)
+
     def _check_override_annotations(self, record: TpyRecord, record_info: RecordInfo) -> None:
         """Validate @override-annotated methods.
 
@@ -4505,6 +4594,9 @@ class TypeRegistrar:
         protocol.type_param_bounds.update(bounds)
         resolved_methods = []
         for msig in protocol.methods:
+            refuse_writing_truth_dunder(
+                msig.name, msig.param_infos(), msig.readonly_opt_out,
+                self.ctx.registry, protocol.loc)
             resolved_readonly = msig.is_readonly or (
                 msig.name in IMPLICIT_READONLY_METHODS and not msig.readonly_opt_out
             )
@@ -5992,3 +6084,31 @@ class TypeRegistrar:
                     self.ctx.module_attributes, stmt.name,
                     SymbolKind.VARIABLE, actual_type,
                 )
+
+
+def truth_result_may_be_valid(registry: 'TypeRegistry', method: str,
+                              ret: TpyType) -> bool:
+    """Whether a `method` (`__bool__` / `__len__` / `__index__`) result of
+    declared type `ret` may be valid when a truth test checks it: a bool,
+    an integer for a length (an `__index__` class among them), or a value
+    whose active member may be one (an Optional, a union, an `Any`, a type
+    parameter)."""
+    ret = unwrap_send_sync(unwrap_readonly(unwrap_own(unwrap_ref_type(ret))))
+    if isinstance(ret, (AnyType, TypeParamRef)):
+        return True
+    if isinstance(ret, OptionalType):
+        return truth_result_may_be_valid(registry, method, ret.inner)
+    if isinstance(ret, UnionType):
+        return any(truth_result_may_be_valid(registry, method, m)
+                   for m in ret.members)
+    if is_bool_type(ret):
+        return True
+    if method == "__bool__":
+        return False
+    ret_rec = registry.get_record_for_type(ret)
+    # Only a length is read through `__index__`: an `__index__` result
+    # must be an integer itself.
+    return (is_any_int_type(ret) or is_int_enum_type(ret)
+            or (method == "__len__" and ret_rec is not None
+                and registry.mro_method_definer(ret_rec, "__index__")
+                is not None))

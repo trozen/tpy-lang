@@ -129,7 +129,7 @@ __coro_work work(int32_t k) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         if ((s.has_value())) {
-            __sub_0.emplace(((!(*s).empty()) ? (*s) : ::tpy::__getitem__(xs, 0)));
+            __sub_0.emplace((::tpy::truthy((*s)) ? (*s) : ::tpy::__getitem__(xs, 0)));
             __state = S_RESUME_0;
             continue;
         } else {
@@ -180,7 +180,7 @@ __coro_co_opt co_opt(const std::vector<std::string>& xs, std::optional<std::stri
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto&& __tmp_1 = ::tpy::__getitem__(xs, 0);
-        __sub_0.emplace(__head_arg_0.emplace(((!__tmp_1.empty()) ? __tmp_1 : std::format("fresh-rhs-long-string-{}", n))));
+        __sub_0.emplace(__head_arg_0.emplace((::tpy::truthy(__tmp_1) ? __tmp_1 : std::format("fresh-rhs-long-string-{}", n))));
         __state = S_RESUME_0;
         continue;
     }
@@ -190,7 +190,7 @@ __coro_co_opt co_opt(const std::vector<std::string>& xs, std::optional<std::stri
         r1 = std::move(__r0).value();
         __sub_0.reset();
         auto&& __tmp_2 = std::format("fresh-lhs-long-string-{}", n);
-        __sub_1.emplace(__head_arg_1.emplace(((!__tmp_2.empty()) ? __tmp_2 : ::tpy::__getitem__(xs, 0))));
+        __sub_1.emplace(__head_arg_1.emplace((::tpy::truthy(__tmp_2) ? __tmp_2 : ::tpy::__getitem__(xs, 0))));
         __state = S_RESUME_1;
         continue;
     }
@@ -228,7 +228,7 @@ __coro_co_opt co_opt(const std::vector<std::string>& xs, std::optional<std::stri
         if (__r3.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r3).value();
         __sub_3.reset();
-        found = ({ auto&& __in_root = ::tpyapp::fixtures::mk("async", 1); auto&& __in_lhs = ::tpy::__getitem__(__in_root.ps, 0).n; (__in_lhs == 1) || (__in_lhs == 2); });
+        found = ({ auto&& __root_0 = ::tpyapp::fixtures::mk("async", 1); auto&& __in_lhs_1 = ::tpy::__getitem__(__root_0.ps, 0).n; ((__in_lhs_1 == 1) || (__in_lhs_1 == 2)); });
         ::tpy::String __tmp_6 = (::tpy::str_concat(::tpy::__getitem__(xs, 0), "b"));
         std::array<const std::string_view, 2> __tmp_7{"a", __tmp_6};
         std::cout << "async-in" << " " << ::tpy::print_bool(found) << " " << ::tpyapp::fixtures::total(::tpy::varargs<const std::string_view>(__tmp_7)) << "\n" << ::tpy::check_signals;

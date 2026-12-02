@@ -30,6 +30,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::main::Tone> {
     static constexpr std::string_view type_name = "Tone";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::main::Tone e);
     static const std::array<::tpyapp::main::Tone, 2> members;
     static ::tpyapp::main::Tone from_value(int32_t v);
@@ -279,7 +280,7 @@ inline Holder::Holder(int32_t v) : v(v) {}
 //     get: Callable[[Holder], int32] = lambda self: self.v  # tpyc: ok
 //     return get(other)
 inline int32_t Holder::other_v(Holder& other) const {
-    std::function<int32_t(Holder&)> get = [](Holder& self) -> int32_t { return self.v; };
+    std::function<int32_t(Holder&)> get = [](const Holder& self) -> int32_t { return self.v; };
     return get(other);
 }
 

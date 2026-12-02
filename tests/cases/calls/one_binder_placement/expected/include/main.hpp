@@ -228,8 +228,8 @@ struct Shape {
 
     // @dispatch
     // def opt(self, x: int32, **kw: Unpack[Maybe]) -> str:
-    std::string opt__int32__Maybe(int32_t x, const Maybe& kw) const;
-    std::string opt(int32_t x, const Maybe& kw) const;
+    std::string opt__int32__Maybe(int32_t x, const Maybe& kw = {}) const;
+    std::string opt(int32_t x, const Maybe& kw = {}) const;
 
     // @dispatch
     // def opt(self, s: str) -> str:

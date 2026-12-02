@@ -17,6 +17,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::part_refused::Color> {
     static constexpr std::string_view type_name = "Color";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::part_refused::Color e);
     static const std::array<::tpyapp::part_refused::Color, 1> members;
     static ::tpyapp::part_refused::Color from_value(int32_t v);

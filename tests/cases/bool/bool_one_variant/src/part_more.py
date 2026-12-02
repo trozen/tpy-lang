@@ -1,6 +1,6 @@
 # bool(x) of a builtin's subclass, in a generic method and in a lambda body.
 from typing import Callable
-from tpy import Truthy, String, StrView, int64
+from tpy import String, StrView, int64
 
 
 class SubStr(str):
@@ -15,8 +15,8 @@ class SubInt(int):
     pass
 
 
-class LoudStr(str):  # tpyc: warning(/hides 'str.__bool__'/)
-    # a subclass's own __bool__ overrides the inherited one
+class LoudStr(str):
+    # a subclass's own __bool__ overrides the str truth test (its __len__)
     def __bool__(self) -> bool:
         return True
 
@@ -58,14 +58,18 @@ class View(StrView):
     pass
 
 
-def gb[T: Truthy](x: T) -> bool:
+def gb[T](x: T) -> bool:
     return bool(x)
 
 
 class Probe:
-    def m[T: Truthy](self, x: T) -> bool:
+    def m[T](self, x: T) -> bool:
         # a generic method body: the same variant as the direct call
         return bool(x)  # tpyc: ok
+
+
+def as_str(s: str) -> bool:
+    return bool(s)
 
 
 def subclasses() -> None:
@@ -78,6 +82,9 @@ def subclasses() -> None:
     print("subclass int", bool(n), gb(n), bool(k), gb(k))  # tpyc: ok
     loud = LoudStr()
     print("subclass own", bool(loud), gb(loud))  # tpyc: ok
+    # passed as a plain str, the subclass's own __bool__ is not what runs
+    # (non-empty text, so both tests agree on the printed value)
+    print("subclass own as str", as_str(LoudStr("x")))  # tpyc: warning(/'LoudStr' passed as 'str'/)
     print("subclass full", bool(SubStr("x")), gb(SubStr("x")), bool(SubString("x")), gb(SubString("x")))
     ne = NeInt(3)
     print("subclass ne", bool(ne), gb(ne), bool(NeInt(0)))  # tpyc: ok

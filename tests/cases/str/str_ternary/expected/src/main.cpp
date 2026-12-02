@@ -25,7 +25,7 @@ void test_ternary(std::string_view a, std::string_view b) {
     std::cout << y << "\n" << ::tpy::check_signals;
     std::string_view z = "literal_a";
     std::cout << z << "\n" << ::tpy::check_signals;
-    std::string w = (((!b.empty())) ? (std::string(a)) : (std::string(::tpy::__str__(42))));
+    std::string w = ((::tpy::truthy(b)) ? (std::string(a)) : (std::string(::tpy::__str__(42))));
     std::cout << w << "\n" << ::tpy::check_signals;
 }
 
@@ -40,11 +40,11 @@ void test_ternary(std::string_view a, std::string_view b) {
 //     z = a or str(42)  # tpyc: type(str)
 //     print(z)
 void test_or(std::string_view a, std::string_view b) {
-    std::string_view x = ((!a.empty()) ? a : b);
+    std::string_view x = (::tpy::truthy(a) ? a : b);
     std::cout << x << "\n" << ::tpy::check_signals;
-    std::string_view y = ((!a.empty()) ? a : std::string_view("default"));
+    std::string_view y = (::tpy::truthy(a) ? a : std::string_view("default"));
     std::cout << y << "\n" << ::tpy::check_signals;
-    std::string z = ((!a.empty()) ? std::string(a) : std::string(::tpy::__str__(42)));
+    std::string z = (::tpy::truthy(a) ? std::string(a) : std::string(::tpy::__str__(42)));
     std::cout << z << "\n" << ::tpy::check_signals;
 }
 
@@ -55,10 +55,10 @@ void test_or(std::string_view a, std::string_view b) {
 //     y = "prefix" and b  # tpyc: type(StrView)
 //     print(y)
 void test_and(std::string_view a, std::string_view b) {
-    std::string_view x = ((!a.empty()) ? b : a);
+    std::string_view x = (::tpy::truthy(a) ? b : a);
     std::cout << x << "\n" << ::tpy::check_signals;
     std::string_view __tmp_1 = "prefix";
-    std::string_view y = ((!__tmp_1.empty()) ? b : __tmp_1);
+    std::string_view y = (::tpy::truthy(__tmp_1) ? b : __tmp_1);
     std::cout << y << "\n" << ::tpy::check_signals;
 }
 

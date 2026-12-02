@@ -44,7 +44,7 @@ inline std::expected<R, ::tpy::StopIteration> __gen_Only___iter__::__next__() {
         [[fallthrough]];
     case S_RESUME_0:  // after: yield self.items.pop(0)
     case S_JOIN_0: {
-        if ((::tpy::__len__(__self.items) != 0)) {
+        if (::tpy::truthy(__self.items)) {
             __state = S_RESUME_0;
             return ::tpy::list_pop_at(__self.items, 0);
         } else {

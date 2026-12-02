@@ -11,7 +11,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, Collection
 
 from ..namespace import Blocked
-from ..parse.nodes import TpyFunction
+from ..parse.nodes import LambdaParamSite, TpyFunction
 
 if TYPE_CHECKING:
     from ..diagnostics import Scope
@@ -95,7 +95,9 @@ def _resolve_from(ctx: 'SemanticContext', name: str, scope: 'Scope | None',
             return ReadBinding(ReadKind.CAPTURED, name, outer=_resolve_from(
                 ctx, name, root.parent, func, globals_, bound))
         binder = owner.binders.get(name)
-        if binder is not None:
+        # A lambda parameter's site carries only its constness: the read
+        # resolves to the lambda that binds it.
+        if binder is not None and not isinstance(binder, LambdaParamSite):
             return ReadBinding(ReadKind.SITE, name, binder)
         if owner.lambda_node is not None:
             return ReadBinding(ReadKind.LAMBDA, name, owner.lambda_node)

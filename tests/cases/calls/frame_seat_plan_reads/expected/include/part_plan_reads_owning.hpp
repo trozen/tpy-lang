@@ -773,7 +773,7 @@ struct __coro_awaited_select_param {
     ::tpy::frame_slot<std::string> __head_arg_2;
     std::optional<__coro_collect<::tpy::await_arg_capture_t<decltype((std::declval<std::string&>()))>>> __sub_0;
     std::optional<__coro_collect<::tpy::await_arg_capture_t<decltype((std::declval<std::string&>()))>>> __sub_1;
-    std::optional<__coro_collect<::tpy::await_arg_capture_t<decltype((((!s.empty()) ? s : std::string_view("fallback"))))>>> __sub_2;
+    std::optional<__coro_collect<::tpy::await_arg_capture_t<decltype(((::tpy::truthy(s) ? s : std::string_view("fallback"))))>>> __sub_2;
     std::optional<__coro_collect<::tpy::await_arg_capture_t<decltype(((((n < 0)) ? (std::string_view("lit")) : (s))))>>> __sub_3;
     std::optional<__coro_collect<::tpy::await_arg_capture_t<decltype((std::declval<std::string&>()))>>> __sub_4;
 

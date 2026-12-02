@@ -20,7 +20,7 @@ namespace tpyapp::main {
     if ((xs == nullptr)) {
         return ::tpy::BigInt(-1);
     }
-    if ((::tpy::__len__((*xs)) != 0)) {
+    if (::tpy::truthy((*xs))) {
         return ::tpy::BigInt(1);
     }
     return ::tpy::BigInt(0);
@@ -36,7 +36,7 @@ namespace tpyapp::main {
     if ((d == nullptr)) {
         return ::tpy::BigInt(-1);
     }
-    if ((::tpy::__len__((*d)) != 0)) {
+    if (::tpy::truthy((*d))) {
         return ::tpy::BigInt(1);
     }
     return ::tpy::BigInt(0);
@@ -52,7 +52,7 @@ namespace tpyapp::main {
     if ((s == nullptr)) {
         return ::tpy::BigInt(-1);
     }
-    if ((::tpy::__len__((*s)) != 0)) {
+    if (::tpy::truthy((*s))) {
         return ::tpy::BigInt(1);
     }
     return ::tpy::BigInt(0);

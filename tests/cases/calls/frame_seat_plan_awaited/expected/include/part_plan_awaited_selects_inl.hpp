@@ -13,7 +13,7 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_sel_gen::__next__(
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        v = ((c) ? (std::string_view("lit")) : (((!p.empty()) ? p : std::string_view("zz"))));
+        v = ((c) ? (std::string_view("lit")) : ((::tpy::truthy(p) ? p : std::string_view("zz"))));
         __state = S_RESUME_0;
         return v;
     }

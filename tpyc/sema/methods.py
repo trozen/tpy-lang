@@ -648,6 +648,18 @@ class MethodAnalyzer:
                 and expr.resolved_function_info is not None):
             root = expr.resolved_function_info.root
             self.ctx.record_own_copy_instantiation(root, type_subst, at=expr)
+        fi = expr.resolved_function_info
+        if (fi is not None and fi.cpp_template and type_subst
+                and expr.method != "__init__"):
+            # A binding's template names its class's type parameters
+            # (`{T}`): spelled at the receiver's instantiation, as an
+            # initializer's are.
+            named = {k: v for k, v in type_subst.items()
+                     if isinstance(v, TpyType)
+                     and "{" + k + "}" in fi.cpp_template}
+            if named:
+                expr.resolved_function_info = (
+                    resolve_cpp_template_type_params(fi, named, ctx=self.ctx))
         self.calls.commit_facts(expr, resolved)
         return resolved.return_type
 
@@ -997,7 +1009,9 @@ class MethodAnalyzer:
         current_type = obj_type
         deref_depth = 0
         while deref_depth <= 8:
-            result = self._try_resolve_method(expr, current_type, is_readonly_receiver, is_consuming_receiver)
+            result = self._try_resolve_method(
+                expr, current_type, is_readonly_receiver,
+                is_consuming_receiver)
             if (result is not None
                     and isinstance(original_type, PENDING_CONTAINER_TYPES)):
                 # A pending receiver binds its type params to its literal
@@ -1116,8 +1130,19 @@ class MethodAnalyzer:
 
         The receiver must be a local variable (not a field or other expression).
         Temporaries are also allowed (e.g. Box(value).take()).
-        After the call, the variable is marked as consumed.
+        After the call, the variable is marked as consumed. A receiver
+        whose value an `or` / `and` also yields (`receiver_yielded`)
+        cannot be given up.
         """
+        if expr.receiver_yielded is not None:
+            t = self.ctx.get_expr_type(expr.obj)
+            shown = (unwrap_readonly(unwrap_own(unwrap_ref_type(t)))
+                     if t is not None else "value")
+            raise self.ctx.error(
+                f"Cannot select a '{shown}' with `{expr.receiver_yielded}`: "
+                f"its {expr.method} consumes the value "
+                f"`{expr.receiver_yielded}` yields",
+                expr)
         if expr.deref_depth > 0:
             raise self.ctx.error(
                 f"Cannot call consuming method '{expr.method}' through a Deref chain; "

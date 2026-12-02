@@ -187,7 +187,7 @@ inline void Runner::run(bool flag) const {
     ::tpy::elided_slot<__tmp_4_d> __tmp_4;
     bool method_guard_r = (flag && (TPY_SLOT_FILL(__tmp_3, ::tpyapp::fixtures::side("method", 0)), TPY_SLOT_FILL(__tmp_4, (*__tmp_3).n), (((*__tmp_4) ? (*__tmp_4) : 5) > 0)));
     std::cout << "method-guard" << " " << ::tpy::print_bool(method_guard_r) << "\n" << ::tpy::check_signals;
-    bool method_in_r = ({ auto&& __in_root = ::tpyapp::fixtures::mk("method", 1); auto&& __in_lhs = ::tpy::__getitem__(__in_root.ps, 0).n; (__in_lhs == 1) || (__in_lhs == 2); });
+    bool method_in_r = ({ auto&& __root_0 = ::tpyapp::fixtures::mk("method", 1); auto&& __in_lhs_1 = ::tpy::__getitem__(__root_0.ps, 0).n; ((__in_lhs_1 == 1) || (__in_lhs_1 == 2)); });
     std::cout << "method-in" << " " << ::tpy::print_bool(method_in_r) << "\n" << ::tpy::check_signals;
 }
 

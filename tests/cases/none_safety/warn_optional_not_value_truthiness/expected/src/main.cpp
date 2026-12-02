@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //         return True
 //     return False
 bool invert(std::optional<bool> x) {
-    if ((!(::tpy::is_truthy(x)))) {
+    if ((!(::tpy::truthy(x)))) {
         return true;
     }
     return false;

@@ -215,7 +215,7 @@ inline Walk& Walk::__iter__() {
 //         raise StopIteration
 //     return self.items.pop(0)
 inline std::expected<::tpyapp::part_records::R, ::tpy::StopIteration> Walk::__next__() {
-    if ((!((::tpy::__len__(this->items) != 0)))) {
+    if ((!(::tpy::truthy(this->items)))) {
         return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
     return ::tpy::list_pop_at(this->items, 0);

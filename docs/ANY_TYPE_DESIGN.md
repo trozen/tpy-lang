@@ -202,7 +202,7 @@ struct AnyOps {
     void (*print)(std::ostream&, const std::any&);
     void (*str)(std::string&, const std::any&);
     void (*repr)(std::string&, const std::any&);
-    bool (*to_bool)(const std::any&);
+    bool (*truthy)(const std::any&);
     bool (*equals)(const std::any& a, const std::any& b);  // null if T not Eq
     std::size_t (*hash)(const std::any&);                   // null if T not Hashable
 };
@@ -218,7 +218,7 @@ inline constexpr AnyOps any_ops_for = {
     /*repr=*/[](std::string& buf, const std::any& a) {
         tpy::format_repr(buf, std::any_cast<const T&>(a));
     },
-    /*to_bool=*/[](const std::any& a) {
+    /*truthy=*/[](const std::any& a) {
         return tpy::truthy(std::any_cast<const T&>(a));
     },
     /*equals=*/AnyOpsImpl<T>::equals_or_null,   // null if !concept_eq<T>
@@ -234,15 +234,12 @@ either the real op or a sensible fallback:
   exists they emit `<typeid object>` (Python's default `<ClassName object
   at 0x...>` -- we render the typeid's mangled name since the runtime has
   no class-name registry).
-- `to_bool` defaults to `true` (matches Python's "objects without
-  `__bool__`/`__len__` are truthy" rule).
+- `truthy` is the payload's truth test, `::tpy::truthy` (truthy.hpp):
+  `true` for an object without `__bool__`/`__len__`; a payload whose
+  dunder mutates raises `TypeError` when tested (the slot has const
+  access), never at boxing.
 - `equals` and `hash` stay null when T isn't Eq / Hashable; the runtime
   paths handle nulls (== returns False; hash() panics).
-
-The `to_bool` concept mirrors `tpy::to_bool`'s acceptance criteria
-directly rather than going through `tpy::to_bool` itself, because the
-latter contains a `static_assert(false, ...)` that fires eagerly for
-non-capable T at concept-check time.
 
 `AnyOps` is `6 * sizeof(void*) = 48 bytes per type`, stored in `.rodata`,
 deduped across TUs via `inline constexpr`.
@@ -286,7 +283,7 @@ These work on raw `Any` without narrowing:
 | `str(x)` | `tpy::any_to_str(x)` (uses `str` slot, returns `std::string`) |
 | `repr(x)` | `tpy::any_to_repr(x)` |
 | `f"{x}"` | reuses `print` / `str` slot |
-| `bool(x)`, `if x:`, `not x` | `x.ops->to_bool(x.value)` |
+| `bool(x)`, `if x:`, `not x` | `::tpy::truthy(x)` (the `truthy` slot) |
 | `x == y`, `x != y` | `tpy::any_eq(x, y)` -- one type: its `==` (null slot -> False); two types: equal only as numbers of one value, else False |
 | `hash(x)` | `tpy::any_hash(x)` -- raises `TypeError("unhashable type: '<demangled>'")` if `ops->hash == nullptr` (catchable) |
 | `x is None`, `x is not None` | `x.value.has_value() && x.value.type() == typeid(NoneType)` |
@@ -742,7 +739,7 @@ phrasing is a future cosmetic refinement and is not blocking.
 ### Phase 4: Universal ops codegen
 
 - `print`, `str`, `repr`, f-string -> ops slot dispatch.
-- `bool(x)`, `if x:`, `not x` -> `to_bool` slot.
+- `bool(x)`, `if x:`, `not x` -> `truthy` slot.
 - `==`, `!=` -> `any_eq` / `any_eq_concrete`.
 - `hash(x)` -> `any_hash`.
 - `x is None` / `x is not None` -> typeid check.

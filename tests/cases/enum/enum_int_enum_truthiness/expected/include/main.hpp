@@ -19,6 +19,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::main::Status> {
     static constexpr std::string_view type_name = "Status";
     static constexpr bool str_is_value = true;
+    static constexpr bool int_valued = true;
     static std::string_view name(::tpyapp::main::Status e);
     static const std::array<::tpyapp::main::Status, 3> members;
     static ::tpyapp::main::Status from_value(int32_t v);

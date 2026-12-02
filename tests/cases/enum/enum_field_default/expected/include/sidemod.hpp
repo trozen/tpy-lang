@@ -18,6 +18,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::sidemod::RemoteState> {
     static constexpr std::string_view type_name = "RemoteState";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::sidemod::RemoteState e);
     static const std::array<::tpyapp::sidemod::RemoteState, 2> members;
     static ::tpyapp::sidemod::RemoteState from_value(int32_t v);

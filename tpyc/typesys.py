@@ -3148,6 +3148,15 @@ def union_borrow_form(typ: 'TpyType | None') -> 'UnionType | None':
             and not shape.needs_wrapper() else None)
 
 
+def pointer_param_form(typ: 'TpyType | None') -> bool:
+    """Whether a parameter of `typ` takes another form of it than the
+    storage form (`std::optional<F>`, `::tpy::Union<A, B>`) a container
+    holds its elements in: the pointer of a pointer-repr Optional, the
+    pointer variant of a union (`union_borrow_form`)."""
+    return (pointer_repr_optional(typ) is not None
+            or union_borrow_form(typ) is not None)
+
+
 class MarkerAssertionError(Exception):
     """A Send[T] / Sync[T] static assertion failed at canonicalization time.
 
@@ -9594,6 +9603,12 @@ class ParamInfo:
         yield self.type
 
 
+def is_binding_record(record: 'RecordInfo') -> bool:
+    """A non-builtin `@native` class: a binding whose stub, not its C++
+    type, says what its methods are."""
+    return record.is_native and not record.builtin_type_key
+
+
 def protocol_param_infos(params: 'list[tuple[str, TpyType]]',
                          param_defaults: 'list | None',
                          num_posonly: int = 0,
@@ -11980,6 +11995,39 @@ class TypeRegistry:
         return method_definer_in_mro(record, method,
                                      self.get_record_for_type, own=own)
 
+    def truth_definer(self, record: RecordInfo
+                      ) -> 'tuple[str, RecordInfo, NominalType] | None':
+        """The dunder Python's truth test of a `record` value calls
+        (`__bool__` anywhere in the MRO, else `__len__`), the class
+        defining it and that class's MRO entry, spelled in `record`'s own
+        type parameters; None when no class defines either. A class
+        defines the name as CPython's type lookup sees it: a method, a
+        property or a class-level value (a non-callable one raises when
+        tested); an instance field annotated without a value is not
+        one."""
+        def defines(r: RecordInfo, name: str) -> bool:
+            return (bool(r.get_method_overloads(name)) or name in r.properties
+                    or name in r.class_constants
+                    or any(f.name == name and f.default_expr is not None
+                           for f in r.fields))
+
+        for method in ("__bool__", "__len__"):
+            found: 'tuple[TpyType | None, RecordInfo] | None' = (
+                (None, record) if defines(record, method) else next(
+                    ((t, a) for t, a in self.iter_mro_entries(record)
+                     if defines(a, method)), None))
+            if found is not None:
+                anc_type, definer = found
+                if anc_type is None:
+                    anc_type = record_self_type(record)
+                assert isinstance(anc_type, NominalType)
+                return method, definer, anc_type
+        return None
+
+    def mro_holds_binding(self, record: RecordInfo) -> bool:
+        return any(is_binding_record(r) for r in (
+            record, *(a for _, a in self.iter_mro_entries(record))))
+
     def answers_str_or_repr(self, record: RecordInfo) -> bool:
         """Whether the `__str__` or `__repr__` the MRO resolves for `record`
         is one its C++ answers as a member (what `::tpy::__str__` calls):
@@ -12210,6 +12258,19 @@ def record_owner(info: RecordInfo) -> NominalType:
     the same member compare equal."""
     return NominalType(info.name, _module_qname=info.qualified_name())
 
+
+
+def record_self_type(info: RecordInfo) -> NominalType:
+    """`record_owner` at the record's own type parameters: the type a
+    value of the record has inside its own class (`Box[T]`)."""
+    if not info.type_params:
+        return record_owner(info)
+    kinds = info.type_param_kinds
+    return NominalType(info.name, type_args=tuple(
+        TypeParamRef(name=p, kind=kinds[i] if i < len(kinds)
+                     else TypeParamKind.TYPE)
+        for i, p in enumerate(info.type_params)),
+        _module_qname=info.qualified_name())
 
 
 def record_construction_fields(record: RecordInfo, resolve: Callable[[NominalType], RecordInfo | None]

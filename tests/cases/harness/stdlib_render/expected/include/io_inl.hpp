@@ -20,7 +20,7 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_StringIO___iter__:
     case S_JOIN_0: {
         if (true) {
             line = __self.readline();
-            if ((!((!line.empty())))) {
+            if ((!(::tpy::truthy(line)))) {
                 __state = S_DONE;
                 return ::tpy::make_unexpected(::tpy::StopIteration{});
             }

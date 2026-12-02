@@ -24,15 +24,15 @@ namespace tpyapp::main {
 void main() {
     Stack s1 = Stack(3);
     Stack s2 = Stack(0);
-    std::cout << ::tpy::print_bool((::tpy::__len__(s1) != 0)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool((::tpy::__len__(s2) != 0)) << "\n" << ::tpy::check_signals;
-    if ((::tpy::__len__(s1) != 0)) {
+    std::cout << ::tpy::print_bool(::tpy::len_truth(s1.__len__())) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpy::len_truth(s2.__len__())) << "\n" << ::tpy::check_signals;
+    if (::tpy::len_truth(s1.__len__())) {
         std::cout << "s1 truthy" << "\n" << ::tpy::check_signals;
     }
-    if ((::tpy::__len__(s2) != 0)) {
+    if (::tpy::len_truth(s2.__len__())) {
         std::cout << "s2 truthy" << "\n" << ::tpy::check_signals;
     }
-    if ((!((::tpy::__len__(s2) != 0)))) {
+    if ((!(::tpy::len_truth(s2.__len__())))) {
         std::cout << "s2 falsy" << "\n" << ::tpy::check_signals;
     }
 }

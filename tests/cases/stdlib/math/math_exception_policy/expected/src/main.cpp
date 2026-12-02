@@ -269,13 +269,13 @@ void unary_policy() {
     if (!((::tpy::stdlib::math::checked_log(1.0) == 0.0))) ::tpy::raise_assertion_error();
     if (!((::tpy::stdlib::math::checked_log10(100.0) == 2.0))) ::tpy::raise_assertion_error();
     if (!((::tpy::stdlib::math::checked_log2(8.0) == 3.0))) ::tpy::raise_assertion_error();
-    if (!(({ auto&& _cmp1 = ::tpy::stdlib::math::checked_log1p(1.0); (0.69 < _cmp1) && (_cmp1 < 0.7); }))) ::tpy::raise_assertion_error();
-    if (!(({ auto&& _cmp1 = ::tpy::stdlib::math::checked_asin(1.0); (1.57 < _cmp1) && (_cmp1 < 1.58); }))) ::tpy::raise_assertion_error();
-    if (!(({ auto&& _cmp0 = -(1.58); auto&& _cmp1 = ::tpy::stdlib::math::checked_asin(-(1.0)); (_cmp0 < _cmp1) && (_cmp1 < -(1.57)); }))) ::tpy::raise_assertion_error();
+    if (!(({ auto&& __cmp_2 = ::tpy::stdlib::math::checked_log1p(1.0); (0.69 < __cmp_2) && (__cmp_2 < 0.7); }))) ::tpy::raise_assertion_error();
+    if (!(({ auto&& __cmp_3 = ::tpy::stdlib::math::checked_asin(1.0); (1.57 < __cmp_3) && (__cmp_3 < 1.58); }))) ::tpy::raise_assertion_error();
+    if (!(({ auto&& __cmp_4 = -(1.58); auto&& __cmp_5 = ::tpy::stdlib::math::checked_asin(-(1.0)); (__cmp_4 < __cmp_5) && (__cmp_5 < -(1.57)); }))) ::tpy::raise_assertion_error();
     if (!((::tpy::stdlib::math::checked_acos(1.0) == 0.0))) ::tpy::raise_assertion_error();
-    if (!(({ auto&& _cmp1 = ::tpy::stdlib::math::checked_acos(-(1.0)); (3.14 < _cmp1) && (_cmp1 < 3.15); }))) ::tpy::raise_assertion_error();
+    if (!(({ auto&& __cmp_6 = ::tpy::stdlib::math::checked_acos(-(1.0)); (3.14 < __cmp_6) && (__cmp_6 < 3.15); }))) ::tpy::raise_assertion_error();
     if (!((::tpy::stdlib::math::checked_acosh(1.0) == 0.0))) ::tpy::raise_assertion_error();
-    if (!(({ auto&& _cmp1 = ::tpy::stdlib::math::checked_atanh(0.5); (0.54 < _cmp1) && (_cmp1 < 0.56); }))) ::tpy::raise_assertion_error();
+    if (!(({ auto&& __cmp_7 = ::tpy::stdlib::math::checked_atanh(0.5); (0.54 < __cmp_7) && (__cmp_7 < 0.56); }))) ::tpy::raise_assertion_error();
     if (!((::tpy::stdlib::math::checked_sin(0.0) == 0.0))) ::tpy::raise_assertion_error();
     if (!((::tpy::stdlib::math::checked_cos(0.0) == 1.0))) ::tpy::raise_assertion_error();
     if (!((::tpy::stdlib::math::checked_tan(0.0) == 0.0))) ::tpy::raise_assertion_error();
@@ -285,8 +285,8 @@ void unary_policy() {
     if (!((::tpy::stdlib::math::checked_expm1(-(1000.0)) == -(1.0)))) ::tpy::raise_assertion_error();
     if (!((::tpy::stdlib::math::checked_sinh(0.0) == 0.0))) ::tpy::raise_assertion_error();
     if (!((::tpy::stdlib::math::checked_cosh(0.0) == 1.0))) ::tpy::raise_assertion_error();
-    if (!(({ auto&& _cmp1 = ::tpy::stdlib::math::checked_gamma(5.0); (23.99 < _cmp1) && (_cmp1 < 24.01); }))) ::tpy::raise_assertion_error();
-    if (!(({ auto&& _cmp0 = -(3.55); auto&& _cmp1 = ::tpy::stdlib::math::checked_gamma(-(0.5)); (_cmp0 < _cmp1) && (_cmp1 < -(3.54)); }))) ::tpy::raise_assertion_error();
+    if (!(({ auto&& __cmp_8 = ::tpy::stdlib::math::checked_gamma(5.0); (23.99 < __cmp_8) && (__cmp_8 < 24.01); }))) ::tpy::raise_assertion_error();
+    if (!(({ auto&& __cmp_9 = -(3.55); auto&& __cmp_10 = ::tpy::stdlib::math::checked_gamma(-(0.5)); (__cmp_9 < __cmp_10) && (__cmp_10 < -(3.54)); }))) ::tpy::raise_assertion_error();
     if (!((::tpy::stdlib::math::checked_lgamma(1.0) == 0.0))) ::tpy::raise_assertion_error();
     std::cout << "free function: ordinary values and accepted domain boundaries" << "\n" << ::tpy::check_signals;
 }

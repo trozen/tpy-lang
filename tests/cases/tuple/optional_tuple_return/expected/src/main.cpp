@@ -508,10 +508,10 @@ void section_roots() {
     std::cout << "roots:" << " " << p.n << " " << ::tpy::__getitem__(xs, 0).n << " " << ::tpy::__getitem__(xs, 1).n << " " << ::tpy::print_bool((!::tpyapp::main::via_loop(empty).has_value())) << "\n" << ::tpy::check_signals;
     std::cout << "bare return:" << " " << ::tpy::print_bool((!::tpyapp::main::bare_return().has_value())) << "\n" << ::tpy::check_signals;
     auto y = ::tpyapp::main::both(p, ::tpy::__getitem__(xs, 0), false);
-    if (::tpy::is_truthy(y)) {
+    if (::tpy::truthy(y)) {
         std::get<0>((*y))->n = ::tpy::add_check<int32_t>(std::get<0>((*y))->n, 1);
     }
-    std::cout << "truthy:" << " " << p.n << " " << ::tpy::print_bool((!(::tpy::is_truthy(::tpyapp::main::both(p, ::tpy::__getitem__(xs, 0), true))))) << "\n" << ::tpy::check_signals;
+    std::cout << "truthy:" << " " << p.n << " " << ::tpy::print_bool((!(::tpy::truthy(::tpyapp::main::both(p, ::tpy::__getitem__(xs, 0), true))))) << "\n" << ::tpy::check_signals;
 }
 
 // def section_enum() -> None:

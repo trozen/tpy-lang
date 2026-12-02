@@ -1577,8 +1577,8 @@ int32_t read_x(const R* r) {
 //     # The same through a method call on the parameter.
 //     print("trial method:", apply(lambda d: d.get() + take_r(d), [R(4)]))  # tpyc: ok
 void overload_trial() {
-    std::cout << "trial:" << " " << ::tpyapp::main::apply__Callable_T_U__list_T<R, int32_t>([](R& d) -> int32_t { return (::tpy::add_check<int32_t>(d.x, ::tpyapp::main::take_r(d))); }, ::tpy::as_mut_lvalue(std::vector<R>{R(3)})) << "\n" << ::tpy::check_signals;
-    std::cout << "trial method:" << " " << ::tpyapp::main::apply__Callable_T_U__list_T<R, int32_t>([](R& d) -> int32_t { return (::tpy::add_check<int32_t>(d.get(), ::tpyapp::main::take_r(d))); }, ::tpy::as_mut_lvalue(std::vector<R>{R(4)})) << "\n" << ::tpy::check_signals;
+    std::cout << "trial:" << " " << ::tpyapp::main::apply__Callable_T_U__list_T<R, int32_t>([](const R& d) -> int32_t { return (::tpy::add_check<int32_t>(d.x, ::tpyapp::main::take_r(d))); }, ::tpy::as_mut_lvalue(std::vector<R>{R(3)})) << "\n" << ::tpy::check_signals;
+    std::cout << "trial method:" << " " << ::tpyapp::main::apply__Callable_T_U__list_T<R, int32_t>([](const R& d) -> int32_t { return (::tpy::add_check<int32_t>(d.get(), ::tpyapp::main::take_r(d))); }, ::tpy::as_mut_lvalue(std::vector<R>{R(4)})) << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:

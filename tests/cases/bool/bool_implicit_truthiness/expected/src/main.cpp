@@ -30,23 +30,23 @@ namespace tpyapp::main {
 void main() {
     Container c1 = Container(::tpy::BigInt(3));
     Container c2 = Container(::tpy::BigInt(0));
-    if (::tpy::__bool__(c1)) {
+    if (c1.__bool__()) {
         std::cout << "c1 truthy" << "\n" << ::tpy::check_signals;
     }
-    if (::tpy::__bool__(c2)) {
+    if (c2.__bool__()) {
         std::cout << "c2 truthy" << "\n" << ::tpy::check_signals;
     }
     Container __slot_1 = Container(::tpy::BigInt(2));
     Container* c3 = &__slot_1;
     std::optional<Container> __slot_2;
-    while (::tpy::__bool__((*c3))) {
+    while (c3->__bool__()) {
         std::cout << c3->count << "\n" << ::tpy::check_signals;
         c3 = &*(__slot_2 = Container(((c3->count) - (::tpy::BigInt(1)))));
     }
-    if ((!(::tpy::__bool__(c2)))) {
+    if ((!(c2.__bool__()))) {
         std::cout << "c2 falsy" << "\n" << ::tpy::check_signals;
     }
-    if ((::tpy::__bool__(c1) && (!(::tpy::__bool__(c2))))) {
+    if ((c1.__bool__() && (!(c2.__bool__())))) {
         std::cout << "c1 and not c2" << "\n" << ::tpy::check_signals;
     }
 }

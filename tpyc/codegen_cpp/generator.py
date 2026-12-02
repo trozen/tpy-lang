@@ -2535,6 +2535,8 @@ class CodeGenerator:
             out.write(f"struct tpy::EnumUtil<{qualified}> {{\n")
             out.write(f"    static constexpr std::string_view type_name = \"{short_name}\";\n")
             out.write(f"    static constexpr bool str_is_value = {str_is_value};\n")
+            int_valued = "true" if einfo.is_int_enum else "false"
+            out.write(f"    static constexpr bool int_valued = {int_valued};\n")
             out.write(f"    static std::string_view name({qualified} e);\n")
             out.write(f"    static const std::array<{qualified}, {member_count}> members;\n")
             out.write(f"    static {qualified} from_value({underlying} v);\n")

@@ -307,12 +307,12 @@ void once() {
     int32_t x = 0;
     std::array<int32_t, 4> xs = {0, 0, 0, 0};
     int32_t i = 0;
-    bool b = ({ auto&& __in_lhs = (x = ::tpyapp::main::nxt()); (__in_lhs == 1) || (__in_lhs == 2) || (__in_lhs == 3); });
+    bool b = ({ auto&& __in_lhs_0 = (x = ::tpyapp::main::nxt()); ((__in_lhs_0 == 1) || (__in_lhs_0 == 2) || (__in_lhs_0 == 3)); });
     std::cout << "once" << " " << "in" << " " << ::tpy::print_bool(b) << " " << x << " " << calls << "\n" << ::tpy::check_signals;
     auto&& __tmp_1 = (x = ::tpyapp::main::nxt());
     int32_t v = (__tmp_1 ? __tmp_1 : 7);
     std::cout << "once" << " " << "or" << " " << v << " " << x << " " << calls << "\n" << ::tpy::check_signals;
-    bool c = ({ auto&& _cmp1 = (x = ::tpyapp::main::nxt()); (0 < _cmp1) && (_cmp1 < 5); });
+    bool c = ({ auto&& __cmp_1 = (x = ::tpyapp::main::nxt()); (0 < __cmp_1) && (__cmp_1 < 5); });
     std::cout << "once" << " " << "chain" << " " << ::tpy::print_bool(c) << " " << x << " " << calls << "\n" << ::tpy::check_signals;
     {
         auto __tmp_2 = (i = (::tpy::add_check<int32_t>(i, 1)));

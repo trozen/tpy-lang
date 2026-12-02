@@ -131,7 +131,7 @@ void ret() {
 //         print("loop", r.v, len(ps))
 void loop() {
     std::vector<std::tuple<A, int32_t>> ps = {std::tuple<A, int32_t>{A(1), 1}, std::tuple<A, int32_t>{A(2), 2}};
-    while ((::tpy::__len__(ps) != 0)) {
+    while (::tpy::truthy(ps)) {
         auto __tup_1 = ::tpy::pop_back(ps);
         auto&& a = std::move(std::get<0>(__tup_1));
         int32_t n = std::get<1>(__tup_1);
@@ -249,7 +249,7 @@ void closure() {
 void loop_rebound() {
     std::vector<std::tuple<A, int32_t>> ps = {std::tuple<A, int32_t>{A(1), 1}, std::tuple<A, int32_t>{A(2), 2}};
     std::optional<A> __slot_1;
-    while ((::tpy::__len__(ps) != 0)) {
+    while (::tpy::truthy(ps)) {
         auto __tup_1 = ::tpy::pop_back(ps);
         A* a = &(std::get<0>(__tup_1));
         int32_t n = std::get<1>(__tup_1);

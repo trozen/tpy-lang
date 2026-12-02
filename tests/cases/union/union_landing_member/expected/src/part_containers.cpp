@@ -78,7 +78,7 @@ void main() {
     uint32_t c = 6;
     std::cout << "containers-in" << " " << ::tpy::print_bool(::tpy::seq_contains(xs, static_cast<int64_t>(c))) << "\n" << ::tpy::check_signals;
     Seq seq = Seq();
-    std::cout << "containers-iter-in" << " " << ::tpy::print_bool(({ int64_t __in_lhs_0 = c; auto&& __itr = ::tpy::__iter__(seq); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; })) << "\n" << ::tpy::check_signals;
+    std::cout << "containers-iter-in" << " " << ::tpy::print_bool(({ int64_t __in_lhs_0 = c; ({ auto&& __itr = ::tpy::__iter__(seq); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; }); })) << "\n" << ::tpy::check_signals;
     std::vector<std::tuple<::tpy::Union<int32_t, int64_t>, int32_t>> ts = {std::tuple<::tpy::Union<int32_t, int64_t>, int32_t>{static_cast<int64_t>(5), 1}};
     auto& __obj_1 = ts;
     auto __beg_1 = __obj_1.begin();

@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     result: bool = not x  # tpyc: ok
 //     return result
 bool invert(std::optional<int32_t> x) {
-    bool result = (!(::tpy::is_truthy(x)));
+    bool result = (!(::tpy::truthy(x)));
     return result;
 }
 

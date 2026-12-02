@@ -157,9 +157,9 @@ class _Planner:
                 else:
                     self.expr(expr.right)
             case th.THIRValueSelect():
-                _plain(expr, {"lhs", "rhs", "op", "truthy_mode", "lhs_cast", "rhs_cast", "rhs_sv",
-                              "lhs_held"})
-                self.expr(expr.lhs)
+                _plain(expr, {"lhs", "rhs", "op", "truth", "always_true", "lhs_cast", "rhs_cast",
+                              "rhs_sv", "lhs_held"})
+                self.expr(expr.lhs if expr.truth is None else expr.truth)
                 if expr.lhs_held is not None:
                     self.expr(expr.lhs_held)
                 self.lazy(expr.rhs)

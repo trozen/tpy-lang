@@ -80,11 +80,11 @@ void dunders(const std::function<Jar<::tpy::own_arg<::tpyapp::fixtures::P>>()>& 
     }
     __with_exit_1:
     __ctx_1.__exit__({}, nullptr, {});
-    if (::tpy::__bool__(j)) {
+    if (j.__bool__()) {
         std::cout << "dunder-bool" << " " << ::tpy::__len__(j.items) << "\n" << ::tpy::check_signals;
     }
     Tin<::tpy::own_arg<::tpyapp::fixtures::P>> t = Tin<::tpy::own_arg<::tpyapp::fixtures::P>>(::tpyapp::fixtures::P(2));
-    if ((::tpy::__len__(t) != 0)) {
+    if (::tpy::len_truth(t.__len__())) {
         std::cout << "dunder-len" << " " << t.v.n << "\n" << ::tpy::check_signals;
     }
 }

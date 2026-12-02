@@ -1,0 +1,6 @@
+part_records.py:35: warning: copies B elements; use copy_iter() to make this explicit
+part_records.py:37: warning: copies B elements; use copy_iter() to make this explicit
+part_records.py:39: warning: copies B elements; use copy_iter() to make this explicit
+part_records.py:45: warning: copies B elements; use copy_iter() to make this explicit
+part_records.py:52: warning: copies B elements; use copy_iter() to make this explicit
+part_records.py:54: warning: copies B elements; use copy_iter() to make this explicit

@@ -132,7 +132,7 @@ int32_t bump(Cat& c, int32_t k) {
 void lambda_param(::tpy::Union<Cat*, Dog*> a) {
     if (std::holds_alternative<Cat*>(a)) {
         auto& __a_narrowed = *std::get<Cat*>(a);
-        int32_t n = ::tpyapp::main::call_cat([&__a_narrowed](Cat& __a) -> int32_t { return ::tpyapp::main::bump(__a_narrowed, __a.n); }, ::tpy::as_mut_lvalue(Cat(100)));
+        int32_t n = ::tpyapp::main::call_cat([&__a_narrowed](const Cat& __a) -> int32_t { return ::tpyapp::main::bump(__a_narrowed, __a.n); }, ::tpy::as_mut_lvalue(Cat(100)));
         std::cout << "lambda_param" << " " << __a_narrowed.sound() << " " << n << " " << __a_narrowed.n << "\n" << ::tpy::check_signals;
     }
 }

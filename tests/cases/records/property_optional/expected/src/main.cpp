@@ -23,17 +23,17 @@ namespace tpyapp::main {
 //     if h.num is not None:  # tpyc: ok
 //         print("truthy:", label, "is-not-none")
 void truthy(const Holder& h, std::string_view label) {
-    if (::tpy::is_truthy(h.num())) {
+    if (::tpy::truthy(h.num())) {
         std::cout << "truthy:" << " " << label << " " << "if" << "\n" << ::tpy::check_signals;
     }
     int32_t n = 0;
-    while (::tpy::is_truthy(h.num())) {
+    while (::tpy::truthy(h.num())) {
         n = ::tpy::add_check<int32_t>(n, 1);
         break;
     }
     std::cout << "truthy:" << " " << label << " " << "while" << " " << n << "\n" << ::tpy::check_signals;
-    if (::tpy::is_truthy(h.num())) {
-        if (!(::tpy::is_truthy(h.num()))) ::tpy::raise_assertion_error("engaged");
+    if (::tpy::truthy(h.num())) {
+        if (!(::tpy::truthy(h.num()))) ::tpy::raise_assertion_error("engaged");
         std::cout << "truthy:" << " " << label << " " << "assert" << "\n" << ::tpy::check_signals;
     }
     if ((h.num().has_value())) {

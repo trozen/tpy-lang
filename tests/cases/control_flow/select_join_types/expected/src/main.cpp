@@ -31,7 +31,7 @@ void record_or(C& a, F& f) {
     r.n = ::tpy::add_check<int32_t>(r.n, 1);
     std::cout << "record_or_alias:" << " " << r.n << " " << a.n << "\n" << ::tpy::check_signals;
     std::optional<F> __select_slot_2;
-    F& g = (::tpy::__bool__(f) ? f : __select_slot_2.emplace(::tpyapp::main::make_f()));
+    F& g = (f.__bool__() ? f : __select_slot_2.emplace(::tpyapp::main::make_f()));
     g.n = ::tpy::add_check<int32_t>(g.n, 1);
     std::cout << "record_or_fresh:" << " " << g.n << " " << f.n << "\n" << ::tpy::check_signals;
 }
@@ -50,12 +50,12 @@ void record_or(C& a, F& f) {
 void list_or() {
     std::vector<int32_t> e = std::vector<int32_t>{};
     std::optional<std::vector<int32_t>> __select_slot_1;
-    std::vector<int32_t>& x = ((::tpy::__len__(e) != 0) ? e : __select_slot_1.emplace(std::vector<int32_t>{5}));
+    std::vector<int32_t>& x = (::tpy::truthy(e) ? e : __select_slot_1.emplace(std::vector<int32_t>{5}));
     x.push_back(1);
     std::cout << "list_or_fresh:" << " " << ::tpy::__len__(x) << " " << ::tpy::__len__(e) << "\n" << ::tpy::check_signals;
     e.push_back(7);
     std::optional<std::vector<int32_t>> __select_slot_2;
-    std::vector<int32_t>& y = ((::tpy::__len__(e) != 0) ? e : __select_slot_2.emplace(std::vector<int32_t>{5}));
+    std::vector<int32_t>& y = (::tpy::truthy(e) ? e : __select_slot_2.emplace(std::vector<int32_t>{5}));
     y.push_back(8);
     std::cout << "list_or_alias:" << " " << ::tpy::__len__(y) << " " << ::tpy::__len__(e) << "\n" << ::tpy::check_signals;
 }
@@ -72,7 +72,7 @@ void list_or() {
 void int64_literal_arm(bool c) {
     std::vector<int64_t> e64 = std::vector<int64_t>{};
     std::optional<std::vector<int64_t>> __select_slot_1;
-    std::vector<int64_t>& x = ((::tpy::__len__(e64) != 0) ? e64 : __select_slot_1.emplace(std::vector<int64_t>{5}));
+    std::vector<int64_t>& x = (::tpy::truthy(e64) ? e64 : __select_slot_1.emplace(std::vector<int64_t>{5}));
     x.push_back(static_cast<int64_t>(1099511627776));
     std::cout << "int64_or:" << " " << ::tpy::__getitem__(x, 0) << " " << ::tpy::__getitem__(x, 1) << " " << ::tpy::__len__(e64) << "\n" << ::tpy::check_signals;
     std::optional<std::vector<int64_t>> __select_slot_2;
@@ -103,15 +103,15 @@ void empty_literal_arm(bool c) {
     ::tpy::ordered_map<std::string, int32_t> d = ::tpy::ordered_map<std::string, int32_t>();
     ::tpy::ordered_set<int32_t> st = ::tpy::ordered_set<int32_t>();
     std::optional<std::vector<int32_t>> __select_slot_1;
-    std::vector<int32_t>& a = ((::tpy::__len__(xs) != 0) ? xs : __select_slot_1.emplace(std::vector<int32_t>{}));
+    std::vector<int32_t>& a = (::tpy::truthy(xs) ? xs : __select_slot_1.emplace(std::vector<int32_t>{}));
     a.push_back(2);
     std::cout << "empty_list_or:" << " " << ::tpy::__len__(a) << " " << ::tpy::__len__(xs) << "\n" << ::tpy::check_signals;
     std::optional<::tpy::ordered_map<std::string, int32_t>> __select_slot_2;
-    ::tpy::ordered_map<std::string, int32_t>& b = ((::tpy::__len__(d) != 0) ? d : __select_slot_2.emplace(::tpy::ordered_map<std::string, int32_t>()));
+    ::tpy::ordered_map<std::string, int32_t>& b = (::tpy::truthy(d) ? d : __select_slot_2.emplace(::tpy::ordered_map<std::string, int32_t>()));
     ::tpy::__setitem__(b, "k", 1);
     std::cout << "empty_dict_or:" << " " << ::tpy::__len__(b) << " " << ::tpy::__len__(d) << "\n" << ::tpy::check_signals;
     std::optional<::tpy::ordered_set<int32_t>> __select_slot_3;
-    ::tpy::ordered_set<int32_t>& s = ((::tpy::__len__(st) != 0) ? st : __select_slot_3.emplace(::tpy::ordered_set<int32_t>()));
+    ::tpy::ordered_set<int32_t>& s = (::tpy::truthy(st) ? st : __select_slot_3.emplace(::tpy::ordered_set<int32_t>()));
     s.insert(3);
     std::cout << "empty_set_or:" << " " << ::tpy::__len__(s) << " " << ::tpy::__len__(st) << "\n" << ::tpy::check_signals;
     std::optional<::tpy::ordered_map<std::string, int32_t>> __select_slot_4;
@@ -145,7 +145,7 @@ void method_result_arm(bool c) {
 void literal_left() {
     std::vector<int32_t> e = {9};
     auto&& __tmp_1 = std::vector<int32_t>{5};
-    std::vector<int32_t>& x = ((::tpy::__len__(__tmp_1) != 0) ? __tmp_1 : e);
+    std::vector<int32_t>& x = (::tpy::truthy(__tmp_1) ? __tmp_1 : e);
     x.push_back(6);
     std::cout << "literal_left:" << " " << ::tpy::__len__(x) << " " << ::tpy::__len__(e) << "\n" << ::tpy::check_signals;
 }
@@ -165,14 +165,14 @@ void nested_select() {
     std::vector<int32_t> e = std::vector<int32_t>{};
     std::vector<int32_t> f = std::vector<int32_t>{};
     std::optional<std::vector<int32_t>> __select_slot_2;
-    auto&& __tmp_1 = ((::tpy::__len__(e) != 0) ? e : f);
-    std::vector<int32_t>& x = ((::tpy::__len__(__tmp_1) != 0) ? __tmp_1 : __select_slot_2.emplace(std::vector<int32_t>{7}));
+    auto&& __tmp_1 = (::tpy::truthy(e) ? e : f);
+    std::vector<int32_t>& x = (::tpy::truthy(__tmp_1) ? __tmp_1 : __select_slot_2.emplace(std::vector<int32_t>{7}));
     x.push_back(8);
     std::cout << "nested_or:" << " " << ::tpy::__len__(x) << " " << ::tpy::__len__(e) << " " << ::tpy::__len__(f) << "\n" << ::tpy::check_signals;
     f.push_back(1);
     std::optional<std::vector<int32_t>> __select_slot_4;
-    auto&& __tmp_3 = ((::tpy::__len__(e) != 0) ? e : f);
-    std::vector<int32_t>& y = ((::tpy::__len__(__tmp_3) != 0) ? __tmp_3 : __select_slot_4.emplace(std::vector<int32_t>{7}));
+    auto&& __tmp_3 = (::tpy::truthy(e) ? e : f);
+    std::vector<int32_t>& y = (::tpy::truthy(__tmp_3) ? __tmp_3 : __select_slot_4.emplace(std::vector<int32_t>{7}));
     y.push_back(2);
     std::cout << "nested_or_alias:" << " " << ::tpy::__len__(y) << " " << ::tpy::__len__(f) << "\n" << ::tpy::check_signals;
 }
@@ -316,16 +316,16 @@ double half_or(int32_t a) {
 //     print("declared_tuple_ternary:", t[0] / 2, t[1])
 void declared_containers(bool c) {
     auto&& __tmp_1 = std::vector<double>{1};
-    std::vector<double> y = ((::tpy::__len__(__tmp_1) != 0) ? std::move(__tmp_1) : std::vector<double>{2.5});
+    std::vector<double> y = (::tpy::truthy(__tmp_1) ? std::move(__tmp_1) : std::vector<double>{2.5});
     std::cout << "declared_list_or:" << " " << ::tpy::__len__(y) << " " << ::tpy::print_float((::tpy::truediv(::tpy::__getitem__(y, 0), 2))) << "\n" << ::tpy::check_signals;
     auto&& __tmp_2 = std::vector<double>{};
-    std::vector<double> e = ((::tpy::__len__(__tmp_2) != 0) ? std::vector<double>{2.5} : std::move(__tmp_2));
+    std::vector<double> e = (::tpy::truthy(__tmp_2) ? std::vector<double>{2.5} : std::move(__tmp_2));
     std::cout << "declared_list_and:" << " " << ::tpy::__len__(e) << "\n" << ::tpy::check_signals;
     auto&& __tmp_3 = ::tpy::ordered_map<std::string, double>({{"a", 1}});
-    ::tpy::ordered_map<std::string, double> d = ((::tpy::__len__(__tmp_3) != 0) ? std::move(__tmp_3) : ::tpy::ordered_map<std::string, double>({{"b", 2.5}}));
+    ::tpy::ordered_map<std::string, double> d = (::tpy::truthy(__tmp_3) ? std::move(__tmp_3) : ::tpy::ordered_map<std::string, double>({{"b", 2.5}}));
     std::cout << "declared_dict_or:" << " " << ::tpy::__len__(d) << " " << ::tpy::print_float((::tpy::truediv(::tpy::__getitem__(d, "a"), 2))) << "\n" << ::tpy::check_signals;
     auto&& __tmp_4 = ::tpy::ordered_set<double>({1});
-    ::tpy::ordered_set<double> s = ((::tpy::__len__(__tmp_4) != 0) ? std::move(__tmp_4) : ::tpy::ordered_set<double>({2.5}));
+    ::tpy::ordered_set<double> s = (::tpy::truthy(__tmp_4) ? std::move(__tmp_4) : ::tpy::ordered_set<double>({2.5}));
     std::cout << "declared_set_or:" << " " << ::tpy::__len__(s) << "\n" << ::tpy::check_signals;
     std::tuple<double, std::string> t = ((c) ? (std::tuple<double, std::string>{1, "x"}) : (std::tuple<double, std::string>{2.5, "y"}));
     std::cout << "declared_tuple_ternary:" << " " << ::tpy::print_float((::tpy::truediv(std::get<0>(t), 2))) << " " << std::get<1>(t) << "\n" << ::tpy::check_signals;
@@ -560,7 +560,7 @@ void int_float_conditions(int32_t a, double g, bool c) {
         if (!((a || g))) ::tpy::raise_assertion_error();
         std::cout << "int_float_assert" << "\n" << ::tpy::check_signals;
     }
-    std::cout << "int_float_bool:" << " " << ::tpy::print_bool(::tpy::__bool__((a || g))) << " " << ::tpy::print_bool(::tpy::__bool__((a && g))) << "\n" << ::tpy::check_signals;
+    std::cout << "int_float_bool:" << " " << ::tpy::print_bool(::tpy::truthy((a || g))) << " " << ::tpy::print_bool(::tpy::truthy((a && g))) << "\n" << ::tpy::check_signals;
     std::cout << "int_float_ternary_test:" << " " << (((a || g)) ? (1) : (2)) << "\n" << ::tpy::check_signals;
     int32_t m;
     if (((m = a) || g)) {
@@ -571,7 +571,7 @@ void int_float_conditions(int32_t a, double g, bool c) {
     if (((c) ? ((a || g)) : (static_cast<bool>(g)))) {
         std::cout << "int_float_ternary_arms" << "\n" << ::tpy::check_signals;
     }
-    std::cout << "int_float_ternary_arms_bool:" << " " << ::tpy::print_bool(::tpy::__bool__(((c) ? (static_cast<bool>(a)) : (static_cast<bool>(g))))) << "\n" << ::tpy::check_signals;
+    std::cout << "int_float_ternary_arms_bool:" << " " << ::tpy::print_bool(((c) ? (static_cast<bool>(a)) : (static_cast<bool>(g)))) << "\n" << ::tpy::check_signals;
 }
 
 // def mixed_truth_arms(n: int32, c: bool, r: C, xs: list[int32],
@@ -583,13 +583,13 @@ void int_float_conditions(int32_t a, double g, bool c) {
 //         print("mixed_arms_record_list")
 //     print("mixed_arms_bool:", bool(xs if c else s))  # tpyc: ok
 void mixed_truth_arms(int32_t n, bool c, const C& r, const std::vector<int32_t>& xs, std::string_view s) {
-    if (((c) ? (static_cast<bool>(n)) : ((!s.empty())))) {
+    if (((c) ? (static_cast<bool>(n)) : (::tpy::truthy(s)))) {
         std::cout << "mixed_arms_int_str" << "\n" << ::tpy::check_signals;
     }
-    if (((c) ? ((static_cast<void>(r), true)) : ((::tpy::__len__(xs) != 0)))) {
+    if (((c) ? ((static_cast<void>(r), true)) : (::tpy::truthy(xs)))) {
         std::cout << "mixed_arms_record_list" << "\n" << ::tpy::check_signals;
     }
-    std::cout << "mixed_arms_bool:" << " " << ::tpy::print_bool(::tpy::__bool__(((c) ? ((::tpy::__len__(xs) != 0)) : ((!s.empty()))))) << "\n" << ::tpy::check_signals;
+    std::cout << "mixed_arms_bool:" << " " << ::tpy::print_bool(((c) ? (::tpy::truthy(xs)) : (::tpy::truthy(s)))) << "\n" << ::tpy::check_signals;
 }
 
 // def not_or(a: C) -> None:

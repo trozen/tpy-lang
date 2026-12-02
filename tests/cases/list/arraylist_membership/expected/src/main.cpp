@@ -40,8 +40,8 @@ void main() {
     std::cout << ::tpy::print_bool(a.__contains__(20)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(a.__contains__(99)) << "\n" << ::tpy::check_signals;
     SimpleBuffer b = SimpleBuffer();
-    std::cout << ::tpy::print_bool(({ int32_t __in_lhs_0 = 20; auto&& __itr = ::tpy::__iter__(b); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; })) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(({ int32_t __in_lhs_1 = 99; auto&& __itr = ::tpy::__iter__(b); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_1) { __found = true; break; } } __found; })) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(({ int32_t __in_lhs_0 = 20; ({ auto&& __itr = ::tpy::__iter__(b); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; }); })) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(({ int32_t __in_lhs_1 = 99; ({ auto&& __itr = ::tpy::__iter__(b); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_1) { __found = true; break; } } __found; }); })) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> doubled = ({
         std::vector<int32_t> __result;
         auto& __obj_2 = a;

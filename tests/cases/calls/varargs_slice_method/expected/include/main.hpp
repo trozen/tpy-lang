@@ -36,7 +36,7 @@ struct Pile {
 
 
     // def sum_tail(self, *items: Box) -> int32:  # tpyc: ok
-    int32_t sum_tail(::tpy::varargs<const Box> items) const;
+    int32_t sum_tail(::tpy::varargs<const Box> items = {}) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pile";
 };
 

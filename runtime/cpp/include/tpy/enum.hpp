@@ -2,7 +2,8 @@
  * TurboPython Runtime - Enum Utilities
  *
  * Primary template for EnumUtil<T>. Each TurboPython enum generates
- * an explicit specialization with type_name, str_is_value, name(),
+ * an explicit specialization with type_name, str_is_value, int_valued
+ * (an IntEnum or an int-mixin member: its truth is its value), name(),
  * members, from_value(), and try_parse() in the module's generated code.
  */
 

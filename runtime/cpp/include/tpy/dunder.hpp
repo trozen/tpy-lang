@@ -19,6 +19,7 @@
 #include "lookup_key.hpp"
 #include <format>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <ranges>
 #include <span>
@@ -38,6 +39,7 @@
 #include "ordered_map.hpp"
 #include "own_iter.hpp"
 #include "span_iter.hpp"
+#include "type_name.hpp"
 
 namespace tpy {
 
@@ -292,30 +294,55 @@ void __delitem__(T& x, K&& k) {
 // tpy::__bool__
 // =============================================
 
-// No overload for dict / set: neither defines `__bool__` in Python, so their
-// truth test (and a subclass's `__len__` override) goes through `__len__`.
+// Only the builtins that define `__bool__` in Python have an overload here:
+// str, bytes, dict, set and list do not, so their truth test (and a
+// subclass's `__len__` override) is `::tpy::truthy`'s (truthy.hpp).
 
 namespace dunder_detail {
-template<typename T>
-concept member_bool = requires(const T& t) { { t.__bool__() } -> std::convertible_to<bool>; };
 // A class's own `__bool__` of any constness and any result type: an
 // expression test rather than `&T::__bool__`, which an overload set fails.
+// A consuming one (`self: Own[Self]`) is an rvalue member.
 template<typename T>
-concept member_bool_any = requires(T& t) { t.__bool__(); } || requires(const T& t) { t.__bool__(); };
+concept member_bool_any = requires(T& t) { t.__bool__(); } || requires(const T& t) { t.__bool__(); }
+                          || requires(T&& t) { std::move(t).__bool__(); };
 template<typename T>
 concept member_len = requires(const T& t) { t.__len__(); };
-// The text builtins `str`, `String` and `StrView` are, and a class deriving one.
-template<typename T>
-concept text_or_derived = std::derived_from<T, std::string> || std::derived_from<T, std::string_view>;
-// The member `__len__`'s own result, not `::tpy::__len__`'s `int32_t`: a
-// wider length must not narrow to a false truth test.
-template<typename T>
-bool member_len_truth(const T& x) {
-    const auto n = x.__len__();
-    if constexpr (!std::is_unsigned_v<std::remove_cvref_t<decltype(n)>>) {
-        if (n < 0) [[unlikely]] raise_value_error("__len__() should return >= 0");
+// An integer result as CPython reads a length: ValueError when negative,
+// OverflowError past Py_ssize_t, never narrowed to `int32_t`. A `char` is
+// a str, not an integer; an int-valued enum member is one. A result of any
+// other type is checked by value first (truthy.hpp `len_result_nonzero`).
+template<typename R>
+bool length_nonzero(const R& n) {
+    if constexpr (std::is_same_v<R, bool>) {
+        return n;
+    } else if constexpr (std::is_integral_v<R> && !std::is_same_v<R, char>) {
+        if constexpr (std::is_signed_v<R>) {
+            if (n < 0) [[unlikely]] raise_value_error("__len__() should return >= 0");
+        } else if constexpr (sizeof(R) >= sizeof(int64_t)) {
+            if (n > static_cast<R>(std::numeric_limits<int64_t>::max())) [[unlikely]]
+                raise_overflow_error("cannot fit 'int' into an index-sized integer");
+        }
+        return n != 0;
+    } else if constexpr (std::derived_from<R, BigInt>) {
+        const BigInt& b = n;
+        int64_t v = 0;
+        if (!b.to_i64_checked(v)) [[unlikely]] {
+            if (b.sign() < 0) raise_value_error("__len__() should return >= 0");
+            raise_overflow_error("cannot fit 'int' into an index-sized integer");
+        }
+        if (v < 0) [[unlikely]] raise_value_error("__len__() should return >= 0");
+        return v != 0;
+    } else if constexpr (std::is_enum_v<R> && requires { ::tpy::EnumUtil<R>::int_valued; }) {
+        if constexpr (::tpy::EnumUtil<R>::int_valued) {
+            return length_nonzero(std::to_underlying(n));
+        } else {
+            raise_type_error("'{}' object cannot be interpreted as an integer",
+                             ::tpy::type_name<R>());
+        }
+    } else {
+        raise_type_error("'{}' object cannot be interpreted as an integer",
+                         ::tpy::type_name<R>());
     }
-    return n != 0;
 }
 } // namespace dunder_detail
 
@@ -343,27 +370,12 @@ constexpr bool __bool__(T x) noexcept { return x != 0; }
 bool __bool__(char) = delete;
 template<std::floating_point T>
 constexpr bool __bool__(T x) noexcept { return x != 0; }
-// A class deriving a builtin inherits its truth test unless it defines its
-// own `__bool__`, whatever its constness or result type. The member-forwarding
-// template below takes a const one; a mutating one leaves `::tpy::__bool__`
-// unmatched (sema refuses `bool()` for it, and `truthy()` would fall through
-// to `__len__`, which no TPy program reaches today). The test reads through
-// the base, so a subclass's own `!=` / `empty` is not what runs.
+// An `int` subclass inherits `int.__bool__` unless it defines its own,
+// whatever its constness or result type. The test reads through the base,
+// so a subclass's own `!=` is not what runs.
 template<typename T>
     requires std::derived_from<T, BigInt> && (!dunder_detail::member_bool_any<T>)
-inline bool __bool__(const T& x) { return static_cast<const BigInt&>(x) != 0; }
-// `str` has no `__bool__` of its own in Python: its truth is its length, so a
-// subclass overriding `__len__` is tested by that override.
-template<typename S>
-    requires dunder_detail::text_or_derived<S> && (!dunder_detail::member_bool_any<S>)
-constexpr bool __bool__(const S& x) {
-    if constexpr (dunder_detail::member_len<S>) return dunder_detail::member_len_truth(x);
-    else if constexpr (std::derived_from<S, std::string_view>)
-        return !static_cast<const std::string_view&>(x).empty();
-    else return !static_cast<const std::string&>(x).empty();
-}
-template<std::size_t N>
-constexpr bool __bool__(const char (&x)[N]) noexcept { return !literal_view(x).empty(); }
+inline bool __bool__(const T& x) { return static_cast<bool>(static_cast<const BigInt&>(x)); }
 template<vector_bool_proxy R>
 constexpr bool __bool__(const R& x) noexcept { return static_cast<bool>(x); }
 
@@ -373,32 +385,29 @@ template<typename T>
 bool __bool__(const T& x) {
     return x.__bool__();
 }
+// Mutable access calls the member mutable access selects: a C++ class's
+// non-const `__bool__` (a TPy class's truth dunder is always readonly).
+template<typename T>
+    requires (!std::is_const_v<T>)
+        && requires(T& t) { { t.__bool__() } -> std::convertible_to<bool>; }
+bool __bool__(T& x) {
+    return x.__bool__();
+}
 
 // =============================================
 // Customization points: __bool__ / __len__ / truthiness
 // =============================================
 
-// The one entry every runtime consumer (to_bool, all / any, filter(None, ..),
-// Optional pointer truthiness, reversed) reaches a dunder through. The class's
-// own member dunder wins -- a user record's, or an override on a class
-// deriving a builtin container -- else the free overload of the builtin it is
-// or derives from. The free call is unqualified: argument-dependent lookup at
-// instantiation also sees overloads declared after this header (`ordered_set`'s
-// in set_ops.hpp), through a derived class's base.
+// `len_dunder`: the entry a runtime consumer of a length (reversed) reaches
+// `__len__` through. The class's own member wins -- a user record's, or an
+// override on a class deriving a builtin container -- else the free overload
+// of the builtin it is or derives from. The free call is unqualified:
+// argument-dependent lookup at instantiation also sees overloads declared
+// after this header (`ordered_set`'s in set_ops.hpp), through a derived
+// class's base.
 namespace dunder_detail {
 template<typename T>
-concept free_bool = requires(const T& t) { { __bool__(t) } -> std::convertible_to<bool>; };
-template<typename T>
 concept free_len = requires(const T& t) { { __len__(t) } -> std::convertible_to<int32_t>; };
-
-struct bool_fn {
-    template<typename T>
-        requires member_bool<T> || free_bool<T>
-    bool operator()(const T& x) const {
-        if constexpr (member_bool<T>) return static_cast<bool>(x.__bool__());
-        else return __bool__(x);
-    }
-};
 
 struct len_fn {
     template<typename T>
@@ -412,36 +421,7 @@ struct len_fn {
 };
 } // namespace dunder_detail
 
-inline constexpr dunder_detail::bool_fn bool_dunder{};
 inline constexpr dunder_detail::len_fn len_dunder{};
-
-// Python's truth test of an object: `__bool__` when it has one, else
-// `__len__() != 0`, else true.
-template<typename T>
-bool truthy(const T& x) {
-    if constexpr (requires { bool_dunder(x); }) return bool_dunder(x);
-    else if constexpr (requires { len_dunder(x); }) return len_dunder(x) != 0;
-    else return true;
-}
-
-// Pointer-repr Optional truthiness (Python `if p:` on a `Record | None`):
-// null is falsy, otherwise the pointee's Python truthiness. Kept as a single
-// evaluation of `p` so it is correct in loop conditions and side-effecting
-// operands, where a hoisted null-check-plus-deref temp would go stale. `By`
-// is the dunder the compiler resolved through the pointee's MRO.
-struct truthy_by_bool {
-    template<typename T>
-    static bool test(const T& v) { return bool_dunder(v); }
-};
-struct truthy_by_len {
-    template<typename T>
-    static bool test(const T& v) { return len_dunder(v) != 0; }
-};
-
-template<typename By, typename T>
-inline bool ptr_truthy(const T* p) {
-    return p != nullptr && By::test(*p);
-}
 
 // =============================================
 // tpy::__str__
@@ -514,7 +494,7 @@ concept member_repr = requires(const T& t) { t.__repr__(); };
 // A class deriving `str`, `String` or `StrView`: `str.__str__` is the text
 // itself, so the class's own `__repr__` is not what `str()` of it reads.
 template<typename T>
-concept derived_text = text_or_derived<T>
+concept derived_text = (std::derived_from<T, std::string> || std::derived_from<T, std::string_view>)
     && (!std::same_as<T, std::string>) && (!std::same_as<T, String>)
     && (!std::same_as<T, std::string_view>);
 // A `__str__` / `__repr__` result is a str, but its C++ form need not be a
@@ -1051,7 +1031,7 @@ decltype(auto) __iter__(const T& x) {
     return x.__iter__();
 }
 
-// The `__iter__` customization point, beside `bool_dunder` / `len_dunder`: a
+// The `__iter__` customization point, beside `len_dunder`: a
 // member `__iter__` wins by overload ranking (an exact match over the
 // container overloads' derived-to-base conversion, and the generic range
 // overload excludes it), and the unqualified call lets argument-dependent

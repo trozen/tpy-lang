@@ -18,6 +18,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::tones::Shade> {
     static constexpr std::string_view type_name = "Shade";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::tones::Shade e);
     static const std::array<::tpyapp::tones::Shade, 2> members;
     static ::tpyapp::tones::Shade from_value(int32_t v);

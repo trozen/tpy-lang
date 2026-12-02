@@ -14,14 +14,14 @@ from typing import Callable, Iterable, Iterator, Literal, NamedTuple, Sequence, 
 from ..holders import IterHolder
 from ..identity_map import IdentityMap, IdentitySet
 from ..typesys import canonical_readonly, inner_type_param_names, make_iterable, make_readonly, ElementEffect
-from ..typesys import none_identity_of, pointer_repr_optional, readonly_access, repr_shape
+from ..typesys import none_identity_of, pointer_repr_optional, readonly_access, repr_shape, pointer_param_form
 from ..typesys import (own_tuple_target, pending_view_of, strip_own_type_args,
                        view_family_for_type, ViewTypeFamily, bare_protocol_param)
 from ..typesys import binds_runtime_symbol, body_function_info, param_takes_ownership
 from ..typesys import call_spelling, CallSpellingKind
 from ..typesys import contains_reference_type, loan_class, Loan, classify_result_representation, ResultPosition, ResultRepresentation, bound_as_spelled, is_void_like_type
 from ..typesys import answers_as_call, element_access_getitem, store_slot_type, store_takes_elements
-from ..typesys import (frame_module_qual,
+from ..typesys import (ParamPassing, frame_module_qual,
     same_class,
     TpyType, IntLiteralType, FloatLiteralType, PendingNumType, RecordInfo,
     NominalType, PtrType, OwnType, make_array, make_dict, make_set, make_list, span_as_mutable, PendingListType, ListRepeatType, GenExprType, TupleType, unify_literal_types,
@@ -35,19 +35,22 @@ from ..typesys import (frame_module_qual,
     resolve_int_literals, CallableType, make_fn_type, is_fn_type,
     INT32, FLOAT, STR, STRVIEW, CHAR, BOOL, BIGINT, NONE, BASIC_SLICE, SLICE, BYTES, BYTESVIEW, UINT8,
     is_protocol_type, contains_type_param,
-    PendingGenericInstanceType, unwrap_ref_type, unwrap_send_sync, make_ref, RefType,
+    PendingGenericInstanceType, unwrap_ref_type, unwrap_send_sync, make_ref, RefType, is_readonly_result_type,
     is_integer_type, is_any_int_type, is_union_or_optional_type,
     is_callable_type, is_float_type, is_any_float_type, is_numeric_type,
     unwrap_own, coro_struct_owner, collapse_tuple_own_elements, global_binds_by_reference, owned_element_type,
     ConcreteCoroType, make_concrete_gen, is_dyn_protocol,
     RecursiveAliasInstanceType, recursive_union_alternatives)
 from ..parse.nodes import (
-    GENEXPR_FUNC_PREFIX, NoneUse, NoneUseKind, TpyVarDecl, comp_scope,
+    TpyTruthRaise, TpyTruthResult, TpyUnionTruth,
+    GENEXPR_FUNC_PREFIX, NoneUse, NoneUseKind, SelectUse, TpyVarDecl,
+    comp_scope,
     op_spelling,
     name_path, walk_expr_tree, walrus_binding_read, walrus_binding_statement,
 )
 from ..parse import (
     const_tuple_index,
+    LambdaParamSite,
     ResultForm,
     TpyExpr, TpyIntLiteral, TpyFloatLiteral, TpyStrLiteral, TpyBytesLiteral,
     TpyFStringValue, TpyFString, FSTRING_CONV_NONE, FSTRING_CONV_REPR, FSTRING_CONV_STR,
@@ -103,7 +106,9 @@ from .landings import (Boundary, boundary_of, move_holder,
                        subscript_boundary, union_members)
 from .narrowing import NarrowingTracker
 from .flow_facts import Branch, FlowFacts
-from .dead_arms import (decided_truth, folded_truth, narrows_past_literal,
+from .truth import TruthBuilder
+from .dead_arms import (decided_truth, folded_truth, is_truth_select,
+                        narrows_past_literal,
                         replace_child, truthy_operands)
 from .numeric_lattice import widen_numeric_types, join_numeric, smallest_common_int
 from .list_elem import (Role, container_call, container_calls, iterated_step,
@@ -139,13 +144,14 @@ from .type_ops import InferenceBindings, frame_yield_may_borrow, settle_inferred
 from .registration import referent_type
 from . import own_copy
 from .own_copy import warn_value_call_binding
-from .scope_tracker import lend_places
+from .scope_tracker import lend_places, register_binder
 from .receiver_calls import (call_mutates_receiver,
                              check_implicit_readonly_receiver,
                              check_readonly_deref_hop,
                              credit_implicit_receiver_call, receiver_is_readonly,
                              record_member_instantiation,
-                             record_protocol_arg_calls, record_truth_calls)
+                             record_protocol_arg_calls,
+                             check_erased_truth_leaves)
 from .storage_walk import Leaf, LeafKind, StorageKey, leaves
 from ..storage_trace import StepKind
 from .call_lends import ContractReturnLend, unrooted_callable_result
@@ -778,6 +784,7 @@ class ExpressionAnalyzer:
     def set_scopes(self, scopes: ScopeTracker) -> None:
         """Set scope tracker (available once StatementAnalyzer is created)."""
         self.scopes = scopes
+        self.truth = TruthBuilder(self)
 
     def _resolve_literal_type(self, t: TpyType) -> TpyType:
         """Replace IntLiteralType/FloatLiteralType with concrete types for display."""
@@ -1298,6 +1305,10 @@ class ExpressionAnalyzer:
                     typ = self._first_analysis(expr, own)
                 self.note_analysis(expr, typ, own, frame.route)
                 self._place_live_part(expr)
+            if any(n is expr for n in self.ctx.truth_leaves):
+                # A condition's leaf is tested where it is analyzed, inside
+                # the narrowing its operands apply.
+                self.truth.commit(expr, expr, typ)
         finally:
             self._expr_stack.pop()
         return self._pending_gate(expr, typ) if pending_gate else typ
@@ -1557,7 +1568,7 @@ class ExpressionAnalyzer:
         except OverloadAmbiguityError as e:
             if not tie_raises:
                 return ImplicitDunderPick(candidates, type_subst, None, None)
-            raise self.ctx.error(
+            raise self.ctx.ambiguity_error(
                 self.compat.ambiguous_overload_text(name, e.candidates),
                 err_node)
         original = (overloads[candidates.index(matched)]
@@ -1760,6 +1771,14 @@ class ExpressionAnalyzer:
             self.narrowing.invalidate_suspension_facts()
         elif isinstance(expr, TpyLambda):
             typ = self._analyze_lambda(expr)
+        elif isinstance(expr, TpyTruthResult):
+            typ = self.truth.analyze_result(expr)
+        elif isinstance(expr, TpyUnionTruth):
+            typ = self.truth.analyze_union(expr)
+        elif isinstance(expr, TpyTruthRaise):
+            if expr.evaluated is not None:
+                self.analyze_expr(expr.evaluated)
+            typ = self.analyze_expr(expr.raise_call)
         elif isinstance(expr, TpyCoerce):
             # Coercions are attached post-analysis; treat as the expected type.
             typ = expr.expected_type
@@ -1863,21 +1882,85 @@ class ExpressionAnalyzer:
         self.ctx.set_expr_type(expr, typ)
         return typ
 
-    def analyze_condition(self, expr: TpyExpr) -> TpyType:
+    def analyze_condition(self, expr: TpyExpr, *,
+                          selected_by: TpyExpr | None = None,
+                          commit: bool = True) -> TpyType:
         """Analyze a truth-test position: an `if` / `while` / `assert` head,
         a comprehension filter, a ternary test, a `not` operand, the argument
-        of a constructor that only tests it (`bool(...)`)."""
+        of a constructor that only tests it (`bool(...)`).
+
+        The test jumps on each operand an `and` / `or` / ternary / `not`
+        distributes it over, testing each reached operand once, wherever
+        the test sits. CPython tests the operand an and/or yields again
+        under `bool(...)` or a used `not`; TPy does not (documented in
+        LANGUAGE_FEATURES). `selected_by`: the node whose value is the test
+        (`bool(x)`, a used `not`), which takes the test of an operand that
+        is a plain value, as the node testing it. A `not` under a test
+        (`commit` off) leaves its leaves to that test."""
         self.mark_truth_test(expr)
         saved = self.ctx.truth_ok_node
-        # The operands an `and` / `or` / ternary distributes the test over
-        # are tested for truth too.
-        self.ctx.truth_ok_node = (expr, *truthy_operands(expr))
+        saved_leaves = self.ctx.truth_leaves
+        # A plain value under `bool(...)` / a used `not` is that node's
+        # operand, a value as written there.
+        plain = selected_by is not None and not is_truth_select(expr)
+        if plain:
+            self.ctx.truth_leaves = ()
+            # A `not` operand is still a test of that value, so a decided
+            # one folds (`_fold_decided`); `bool(...)`'s argument is a value
+            # passed, and a `not` operand is a bool value of its own.
+            self.ctx.truth_ok_node = (
+                (expr,) if isinstance(selected_by, TpyUnaryOp)
+                and not (isinstance(expr, TpyUnaryOp) and expr.op == "!")
+                else ())
+        else:
+            if commit:
+                self.ctx.truth_leaves = tuple(truthy_operands(expr))
+            # The operands an `and` / `or` / ternary / `not` distributes
+            # the test over are tested for truth too, each once.
+            self.ctx.truth_ok_node = (expr, *_jump_nodes(expr),
+                                      *truthy_operands(expr))
         try:
             typ = self.analyze_expr(expr)
         finally:
             self.ctx.truth_ok_node = saved
-        record_truth_calls(self.ctx, truthy_operands(expr))
+            self.ctx.truth_leaves = saved_leaves
+        leaves = truthy_operands(expr)
+        check_erased_truth_leaves(self.ctx, leaves)
+        if plain:
+            assert selected_by is not None
+            self.truth.commit(selected_by, expr, self.ctx.get_expr_type(expr))
+        elif commit:
+            for leaf in leaves:
+                self.truth.commit(leaf, leaf, self.ctx.get_expr_type(leaf))
+        live = self.live_part(expr)
+        if selected_by is not None and not plain and not is_truth_select(live):
+            # A folded select (`True and x`) leaves its live operand, which
+            # its consumer tests.
+            own = live.truth_test
+            if own is not None and own.operand is live:
+                live.truth_test = None
+            else:
+                own = None
+            selected_by.truth_test = own
+        self._mark_tested_arms(expr)
         return typ
+
+    def _mark_tested_arms(self, e: TpyExpr) -> None:
+        """A ternary the test distributes over whose arm took a truth test
+        of its own is tested arm by arm (`SelectUse.TESTED`): its arms need
+        no one value type."""
+        if isinstance(e, TpyUnaryOp) and e.op == "!":
+            self._mark_tested_arms(e.operand)
+        elif isinstance(e, TpyBinOp) and e.op in ("&&", "||"):
+            self._mark_tested_arms(e.left)
+            self._mark_tested_arms(e.right)
+        elif isinstance(e, TpyIfExpr):
+            if any(leaf.truth_test is not None
+                   for arm in (e.then_expr, e.else_expr)
+                   for leaf in truthy_operands(arm)):
+                e.select_use = SelectUse.TESTED
+            self._mark_tested_arms(e.then_expr)
+            self._mark_tested_arms(e.else_expr)
 
     def analyze_branch(self, cond: TpyExpr) -> Branch:
         """Analyze truth-tested `cond`: its two paths (`branch_states`); the
@@ -2048,7 +2131,9 @@ class ExpressionAnalyzer:
         analysis of `expr`, which caches its type."""
         selects: list[TpyExpr] = []
         truthy_operands(expr, selects)
-        self.ctx.truth_test_selects.update(selects)
+        for node in selects:
+            if node.select_use is None:
+                node.select_use = SelectUse.TRUTH
 
     def analyze_expr_with_hint(self, expr: TpyExpr,
                                hint: SlotHint | TpyType | None) -> TpyType:
@@ -2953,7 +3038,7 @@ class ExpressionAnalyzer:
             if (slot_float is not None and self._slot_converts(
                     verdict, declared_slot)):
                 result = slot_float
-            elif expr not in self.ctx.truth_test_selects:
+            elif expr.select_use is None:
                 op = "and" if expr.op == "&&" else "or"
                 raise self.ctx.error(select_mix_message(
                     verdict, f"`{op}`", lambda ls, rs: f"{ls} {op} {rs}",
@@ -3151,7 +3236,14 @@ class ExpressionAnalyzer:
         dunder_scope = self._dunder_operand_scope(expr, left_type,
                                                   operand_scope)
         if expr.op in ("&&", "||"):
-            record_truth_calls(self.ctx, truthy_operands(expr.left))
+            check_erased_truth_leaves(self.ctx, truthy_operands(expr.left))
+            if not any(n is expr for n in self.ctx.truth_ok_node):
+                # A value select tests the left value it may select. Within
+                # one source chain that value is the previous step's
+                # selection, tested again
+                # (BUGS.md#value-select-chain-retests-left).
+                self.truth.commit(expr, expr.left,
+                                  self.ctx.get_expr_type(expr.left))
             left = self.branch_states(expr.left)
             short = expr.op == "||"
             # Decided only when the left operand's test folds: one that
@@ -3829,7 +3921,7 @@ class ExpressionAnalyzer:
         operator: a tie in the dunder set that answers is the call's
         ambiguity error."""
         if isinstance(result, OperatorAmbiguity):
-            raise self.ctx.error(self.compat.ambiguous_overload_text(
+            raise self.ctx.ambiguity_error(self.compat.ambiguous_overload_text(
                 result.method_name, result.candidates), loc_node)
         if isinstance(result, ResolvedBinop) and result.wide_literal is not None:
             self.ctx.default_int_for_literal(
@@ -4161,7 +4253,12 @@ class ExpressionAnalyzer:
         """Analyze a unary operation."""
         expr.none_operand = None
         if expr.op == "!":
-            operand_type = self.analyze_condition(expr.operand)
+            # A `not` whose value is used tests the value its operand
+            # selects; under a test it jumps on each operand.
+            value_not = not any(n is expr for n in self.ctx.truth_ok_node)
+            operand_type = self.analyze_condition(
+                expr.operand, selected_by=expr if value_not else None,
+                commit=value_not)
             self._branches[expr] = (
                 self.ctx.func, self.branch_states(expr.operand).negated())
         else:
@@ -4199,25 +4296,10 @@ class ExpressionAnalyzer:
                                         op=op_spelling(expr.op))
             self.ctx.warning(OPTIONAL_NONE_ACCESS_WARNING, expr)
 
-        # Logical not: validate operand type (Bool, numeric, Optional, or types with __bool__/__len__)
+        # `not` admits every operand `if` and `bool()` admit: its operand
+        # was analyzed as a truth test above, which checks it.
         if expr.op == "!":
-            # An and/or operand is tested operand by operand, as in an `if`,
-            # whatever the one type its value has.
-            if (isinstance(expr.operand, TpyBinOp)
-                    and expr.operand.op in ("&&", "||")):
-                return BOOL
-            if (is_bool_type(effective_type)
-                    or is_any_int_type(effective_type)
-                    or is_any_float_type(effective_type)
-                    or isinstance(effective_type, OptionalType)
-                    or isinstance(effective_type, AnyType)
-                    or is_enum_type(effective_type)):
-                return BOOL
-            record = self.ctx.registry.get_record_for_type(effective_type)
-            if record and any(self.ctx.registry.mro_method_definer(record, m) is not None
-                              for m in ("__bool__", "__len__")):
-                return BOOL
-            raise self.ctx.error(f"Invalid operand type for 'not': {effective_type} (expected bool, numeric, or type with __bool__/__len__)", expr)
+            return BOOL
 
         # Float types support unary negation and plus
         if is_any_float_type(effective_type):
@@ -5556,7 +5638,7 @@ class ExpressionAnalyzer:
         # A truth test takes each arm on its own, so arms with no one value
         # type (an int and a float, or a truth-tested and/or beside a float)
         # leave the ternary a bool.
-        truth_test = expr in self.ctx.truth_test_selects
+        truth_test = expr.select_use is not None
         if verdict.outcome is JoinOutcome.INT_FLOAT_MIX:
             slot_float = declared_float_slot(
                 type_hint.type if type_hint else None)
@@ -5564,7 +5646,7 @@ class ExpressionAnalyzer:
                     and self._slot_converts(verdict, type_hint)):
                 common = slot_float
             elif truth_test:
-                self.ctx.truth_tested_arms.add(expr)
+                expr.select_use = SelectUse.TESTED
                 return BOOL
             else:
                 raise self.ctx.error(select_mix_message(
@@ -5581,7 +5663,7 @@ class ExpressionAnalyzer:
             elif isinstance(t, NoneType):
                 common = make_union(e, NoneType())
             elif truth_test:
-                self.ctx.truth_tested_arms.add(expr)
+                expr.select_use = SelectUse.TESTED
                 return BOOL
             else:
                 ts, es = self._select_types_for_message(then_type, else_type)
@@ -6862,7 +6944,13 @@ class ExpressionAnalyzer:
             if bound is not None and is_protocol_type(bound):
                 inner = bound
         note_pending_elem_read(self.ctx, inner, gen.iterable)
-        return IterableHelper(self.ctx).get_iterable_element_type(inner, loc=expr.loc)
+        elem_type = IterableHelper(self.ctx).get_iterable_element_type(
+            inner, loc=expr.loc)
+        # Elements from a readonly iterable inherit readonly status, as the
+        # for statement's variable does.
+        if isinstance(iterable_type, ReadonlyType):
+            elem_type = make_readonly(elem_type)
+        return elem_type
 
     def _enter_comp_scope(
         self,
@@ -8006,13 +8094,21 @@ class ExpressionAnalyzer:
         outer_locals = set(self.ctx.func.definitely_assigned)
         outer_scope = self.ctx.func.current_scope
 
+        # A truth test's callback handed the value in its storage form
+        # (`NodeBinding.fed`).
+        fed = fn_slot.callable_fit_at(expr).fed
+        expr.param_sites = [LambdaParamSite(element_fed=i in fed)
+                            for i in range(len(expr.param_names))]
         # The parameters are names of the lambda's own scope: the enclosing
         # bindings' facts are hidden in its body. The body does not run here,
         # so nothing it kills is replayed.
         with self.init.hidden(frozenset(expr.param_names)), \
                 self.scopes.lambda_scope(expr) as scope:
-            for pname, ptype in zip(expr.param_names, fn_type.param_types):
+            for pname, ptype, site in zip(expr.param_names,
+                                          fn_type.param_types,
+                                          expr.param_sites):
                 scope.define(pname, ptype)
+                register_binder(self.ctx, scope, pname, site)
                 if self.ctx.func.current_ns:
                     self.ctx.func.current_ns.bind_variable(pname, ptype)
                 self.ctx.func.definitely_assigned.add(pname)
@@ -8077,6 +8173,7 @@ class ExpressionAnalyzer:
                     self._resolve_literals_with_hint(unwrap_own(body_type),
                                                      ret_slot)))
             expr.inferred_return_type = body_type
+            self._note_lambda_param_sites(expr, body_type)
             self._check_closure_result_roots(expr, fn_type, expr,
                                              fn_slot.member)
             self.compat.check_view_return_dangle(expr.body, body_type, expr.loc)
@@ -8116,7 +8213,29 @@ class ExpressionAnalyzer:
                 boundary=boundary_of(expr, "body"))
 
         expr.inferred_return_type = contract
+        self._note_lambda_param_sites(expr, contract)
         return fn_type
+
+    def _note_lambda_param_sites(self, expr: TpyLambda,
+                                 result: TpyType) -> None:
+        """Queue each parameter's binding site for the post-fixpoint const
+        decision (`resolve_loop_bindings`): a parameter passed by mutable
+        reference may bind const when nothing writes through it. A lambda
+        handing back a mutable borrow keeps its formals mutable -- its
+        caller may write through the result, which credits no parameter."""
+        lends_mutable = (isinstance(result, RefType)
+                         and not is_readonly_result_type(result))
+        for ptype, site in zip(expr.inferred_param_types, expr.param_sites):
+            # A truth test's callback parameter refers to the tested value,
+            # whatever form a parameter of its type takes
+            # (`TpyLambda.truth_callback`).
+            refers = ptype.is_ref_param() or (
+                expr.truth_callback
+                and (pointer_param_form(ptype)
+                     or ptype.param_passing() is ParamPassing.MUT_REF))
+            self.ctx.loop_binders.append((site, (
+                not expr.readonly_params and not lends_mutable
+                and not isinstance(ptype, ReadonlyType) and refers)))
 
     def _check_closure_result_roots(
             self, closure: 'TpyLambda | TpyNestedDef', slot: CallableType,
@@ -8768,3 +8887,20 @@ def _text_spec_error(fields: FormatSpecFields) -> str | None:
     if fields.type not in ("", "s"):
         return f"'{fields.type}' is a number's presentation type"
     return None
+
+
+def _jump_nodes(e: TpyExpr) -> 'list[TpyExpr]':
+    """The `and` / `or` / `not` nodes a truth test of `e` distributes over
+    (`truthy_operands`' path): each a jump, none a value."""
+    found: list[TpyExpr] = []
+    if isinstance(e, TpyUnaryOp) and e.op == "!":
+        found.append(e)
+        found.extend(_jump_nodes(e.operand))
+    elif isinstance(e, TpyBinOp) and e.op in ("&&", "||"):
+        found.append(e)
+        found.extend(_jump_nodes(e.left) + _jump_nodes(e.right))
+    elif isinstance(e, TpyIfExpr):
+        found.extend(_jump_nodes(e.then_expr) + _jump_nodes(e.else_expr))
+    return found
+
+

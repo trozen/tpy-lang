@@ -74,7 +74,7 @@ int32_t get_val() {
 //     print(call_count)
 void test_call_lhs() {
     call_count = 0;
-    if (({ auto&& __in_lhs = ::tpyapp::main::get_val(); (__in_lhs == 1) || (__in_lhs == 17) || (__in_lhs == 42); })) {
+    if (({ auto&& __in_lhs_0 = ::tpyapp::main::get_val(); ((__in_lhs_0 == 1) || (__in_lhs_0 == 17) || (__in_lhs_0 == 42)); })) {
         std::cout << "call found" << "\n" << ::tpy::check_signals;
     }
     std::cout << call_count << "\n" << ::tpy::check_signals;

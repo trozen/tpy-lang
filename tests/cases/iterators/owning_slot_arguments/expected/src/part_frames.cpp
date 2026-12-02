@@ -126,7 +126,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_select_caller::__next__()
     }
     case S_JOIN_2: {
         auto&& __tmp_1 = ::tpyapp::part_frames::mk();
-        __for_src_1.emplace(::tpyapp::part_frames::gen(((::tpy::__len__(__tmp_1) != 0) ? std::move(__tmp_1) : std::vector<R>{R(8)})));
+        __for_src_1.emplace(::tpyapp::part_frames::gen((::tpy::truthy(__tmp_1) ? std::move(__tmp_1) : std::vector<R>{R(8)})));
         __state = S_JOIN_1;
         continue;
     }

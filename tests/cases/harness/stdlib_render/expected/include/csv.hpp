@@ -319,7 +319,7 @@ std::expected<std::vector<std::string>, ::tpy::StopIteration> __gen__parse_rows<
     case S_JOIN_0: {
         if (true) {
             line = ::tpy::none_attr(fp, "readline").readline();
-            if ((!((!line.empty())))) {
+            if ((!(::tpy::truthy(line)))) {
                 __state = S_DONE;
                 return ::tpy::make_unexpected(::tpy::StopIteration{});
             }
@@ -335,7 +335,7 @@ std::expected<std::vector<std::string>, ::tpy::StopIteration> __gen__parse_rows<
                 if ((i >= n)) {
                     if (in_quotes) {
                         line = fp->readline();
-                        if ((!((!line.empty())))) {
+                        if ((!(::tpy::truthy(line)))) {
                             ended = true;
                             continue;
                         }
@@ -555,7 +555,7 @@ std::expected<std::vector<std::string>, ::tpy::StopIteration> __gen_reader<T_fp>
     case S_JOIN_0: {
         if (true) {
             line = fp.readline();
-            if ((!((!line.empty())))) {
+            if ((!(::tpy::truthy(line)))) {
                 __state = S_DONE;
                 return ::tpy::make_unexpected(::tpy::StopIteration{});
             }
@@ -571,7 +571,7 @@ std::expected<std::vector<std::string>, ::tpy::StopIteration> __gen_reader<T_fp>
                 if ((i >= n)) {
                     if (in_quotes) {
                         line = fp.readline();
-                        if ((!((!line.empty())))) {
+                        if ((!(::tpy::truthy(line)))) {
                             ended = true;
                             continue;
                         }

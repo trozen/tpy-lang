@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //     print(x, y)
 void compound_of_params(std::string_view a, std::string_view b, bool cond) {
     std::string_view x = ((cond) ? (a) : (b));
-    std::string_view y = ((!a.empty()) ? a : b);
+    std::string_view y = (::tpy::truthy(a) ? a : b);
     std::cout << x << " " << y << "\n" << ::tpy::check_signals;
 }
 

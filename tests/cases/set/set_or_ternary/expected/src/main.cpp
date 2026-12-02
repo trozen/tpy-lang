@@ -14,7 +14,7 @@ namespace tpyapp::main {
 //     x = a or b  # tpyc: type(set[int32])
 //     print(x)
 void test_or(::tpy::ordered_set<int32_t>& a, ::tpy::ordered_set<int32_t>& b) {
-    ::tpy::ordered_set<int32_t>& x = ((::tpy::__len__(a) != 0) ? a : b);
+    ::tpy::ordered_set<int32_t>& x = (::tpy::truthy(a) ? a : b);
     std::cout << ::tpy::SetPrinter(x) << "\n" << ::tpy::check_signals;
 }
 
@@ -22,7 +22,7 @@ void test_or(::tpy::ordered_set<int32_t>& a, ::tpy::ordered_set<int32_t>& b) {
 //     x = a and b  # tpyc: type(set[int32])
 //     print(x)
 void test_and(::tpy::ordered_set<int32_t>& a, ::tpy::ordered_set<int32_t>& b) {
-    ::tpy::ordered_set<int32_t>& x = ((::tpy::__len__(a) != 0) ? b : a);
+    ::tpy::ordered_set<int32_t>& x = (::tpy::truthy(a) ? b : a);
     std::cout << ::tpy::SetPrinter(x) << "\n" << ::tpy::check_signals;
 }
 
@@ -39,7 +39,7 @@ void test_ternary(const ::tpy::ordered_set<int32_t>& a, const ::tpy::ordered_set
 //     print(x)
 void test_literal_or() {
     auto&& __tmp_1 = ::tpy::ordered_set<int32_t>({1, 2});
-    ::tpy::ordered_set<int32_t> x = ((::tpy::__len__(__tmp_1) != 0) ? std::move(__tmp_1) : ::tpy::ordered_set<int32_t>({3, 4}));
+    ::tpy::ordered_set<int32_t> x = (::tpy::truthy(__tmp_1) ? std::move(__tmp_1) : ::tpy::ordered_set<int32_t>({3, 4}));
     std::cout << ::tpy::SetPrinter(x) << "\n" << ::tpy::check_signals;
 }
 

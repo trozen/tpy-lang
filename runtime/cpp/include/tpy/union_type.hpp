@@ -249,6 +249,11 @@ static_assert(union_owner_roundtrip());
 
 }  // namespace detail
 
+// Whether `T` is a `Union` specialization (not merely a `std::variant`).
+template<class T> struct is_tpy_union : std::false_type {};
+template<class... Ts> struct is_tpy_union<Union<Ts...>> : std::true_type {};
+template<class T> inline constexpr bool is_tpy_union_v = is_tpy_union<T>::value;
+
 // `isinstance(s, (A, B))` over a union: one read of `v`, so a subject that
 // borrows from a temporary is tested inside that temporary's full expression.
 template<class... Ms, class... Ts>

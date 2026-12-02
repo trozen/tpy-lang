@@ -433,10 +433,10 @@ struct __coro_awaited_operands {
     std::optional<__coro_collect<::tpy::await_arg_capture_t<decltype((std::declval<std::string&>()))>>> __sub_1;
     std::optional<__coro_collect<::tpy::await_arg_capture_t<decltype((std::declval<std::string&>()))>>> __sub_2;
     std::optional<__coro_collect<::tpy::await_arg_capture_t<decltype((std::declval<std::string&>()))>>> __sub_3;
-    std::optional<__coro_collect<::tpy::await_arg_capture_t<decltype((((!s.empty()) ? s : t)))>>> __sub_4;
+    std::optional<__coro_collect<::tpy::await_arg_capture_t<decltype(((::tpy::truthy(s) ? s : t)))>>> __sub_4;
     std::optional<__coro_collect<::tpy::await_arg_capture_t<decltype((std::declval<std::string&>()))>>> __sub_5;
-    std::optional<__coro_collect<::tpy::await_arg_capture_t<decltype((((!a.empty()) ? a : b)))>>> __sub_6;
-    std::optional<__coro_collect<::tpy::await_arg_capture_t<decltype((((!a.empty()) ? b : a)))>>> __sub_7;
+    std::optional<__coro_collect<::tpy::await_arg_capture_t<decltype(((::tpy::truthy(a) ? a : b)))>>> __sub_6;
+    std::optional<__coro_collect<::tpy::await_arg_capture_t<decltype(((::tpy::truthy(a) ? b : a)))>>> __sub_7;
     std::optional<__coro_collect<::tpy::await_arg_capture_t<decltype((std::declval<std::string&>()))>>> __sub_8;
 
     enum : int32_t {
@@ -489,7 +489,7 @@ struct __coro_method_operands {
     ::tpy::frame_slot<std::string> __head_arg_1;
     std::optional<__coro_C_count<::tpy::await_arg_capture_t<decltype((h.text))>>> __sub_0;
     std::optional<__coro_C_count<::tpy::await_arg_capture_t<decltype((std::declval<std::string&>()))>>> __sub_1;
-    std::optional<__coro_C_count<::tpy::await_arg_capture_t<decltype((((!s.empty()) ? s : t)))>>> __sub_2;
+    std::optional<__coro_C_count<::tpy::await_arg_capture_t<decltype(((::tpy::truthy(s) ? s : t)))>>> __sub_2;
     std::optional<__coro_C_count<::tpy::await_arg_capture_t<decltype((std::declval<std::string&>()))>>> __sub_3;
 
     enum : int32_t {

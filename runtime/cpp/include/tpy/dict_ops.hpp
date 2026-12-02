@@ -257,6 +257,7 @@ struct dict_keys_view {
     auto begin() const { return map_->begin(); }
     auto end() const { return map_->end(); }
     int32_t size() const { return map_->size(); }
+    bool empty() const { return map_->empty(); }
     // Forward the key generically so the map's contains overload set
     // applies (incl. the wider-integer key arm: out-of-range -> False).
     template<typename KeyArg>
@@ -278,6 +279,7 @@ struct dict_values_view {
     auto begin() const { return map_->values_begin(); }
     auto end() const { return map_->values_end(); }
     int32_t size() const { return map_->size(); }
+    bool empty() const { return map_->empty(); }
     // Python's `in` over a sequence (seq_contains): by value across integer
     // types, never `==`'s usual arithmetic conversions.
     template<typename ValArg>
@@ -297,6 +299,7 @@ struct dict_values_view<K, const V> {
     auto begin() const { return map_->values_begin(); }
     auto end() const { return map_->values_end(); }
     int32_t size() const { return map_->size(); }
+    bool empty() const { return map_->empty(); }
     // Python's `in` over a sequence (seq_contains): by value across integer
     // types, never `==`'s usual arithmetic conversions.
     template<typename ValArg>
@@ -316,6 +319,7 @@ struct dict_items_view {
     auto begin() const { return map_->tuple_items_begin(); }
     auto end() const { return map_->tuple_items_end(); }
     int32_t size() const { return map_->size(); }
+    bool empty() const { return map_->empty(); }
     bool contains(const std::tuple<K, V>& item) const { return std::find(begin(), end(), item) != end(); }
 
     auto __iter__() const {
@@ -329,6 +333,7 @@ struct dict_items_view<K, const V> {
     auto begin() const { return map_->tuple_items_begin(); }
     auto end() const { return map_->tuple_items_end(); }
     int32_t size() const { return map_->size(); }
+    bool empty() const { return map_->empty(); }
     bool contains(const std::tuple<K, V>& item) const { return std::find(begin(), end(), item) != end(); }
 
     auto __iter__() const {

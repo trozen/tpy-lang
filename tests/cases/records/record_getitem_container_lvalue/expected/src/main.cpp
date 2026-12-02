@@ -57,10 +57,10 @@ void free_function() {
         int32_t v = *__beg_0;
         std::cout << "free for:" << " " << v << "\n" << ::tpy::check_signals;
     }
-    if ((::tpy::__len__(g["b"]) != 0)) {
+    if (::tpy::truthy(g["b"])) {
         std::cout << "free if: b nonempty" << "\n" << ::tpy::check_signals;
     }
-    if ((::tpy::__len__(g["a"]) != 0)) {
+    if (::tpy::truthy(g["a"])) {
         std::cout << "free if: a nonempty" << "\n" << ::tpy::check_signals;
     }
     std::cout << "free in:" << " " << ::tpy::print_bool(::tpy::seq_contains(g["a"], 2)) << " " << ::tpy::print_bool(::tpy::seq_contains(g["a"], 5)) << " " << ::tpy::__len__(g) << "\n" << ::tpy::check_signals;

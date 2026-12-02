@@ -463,7 +463,7 @@ template<typename T>
 inline _Send<T>::~_Send() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
-    if (this->_value.has()) {
+    if (static_cast<bool>(this->_value.has())) {
         this->_value.reset();
     }
 }

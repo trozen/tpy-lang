@@ -16,13 +16,13 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_gen_names::__next_
         TPY_SLOT_TYPE(__tmp_1_d, ((f) ? (s) : (t)));
         ::tpy::elided_slot<__tmp_1_d> __tmp_1;
         __state = S_RESUME_0;
-        return std::string(((guard) ? (TPY_SLOT_FILL(__tmp_1, ((f) ? (s) : (t))), ((!(*__tmp_1).empty()) ? (*__tmp_1) : t)) : (std::string_view("z"))));
+        return std::string(((guard) ? (TPY_SLOT_FILL(__tmp_1, ((f) ? (s) : (t))), (::tpy::truthy((*__tmp_1)) ? (*__tmp_1) : t)) : (std::string_view("z"))));
     }
     case S_RESUME_0: {  // after: yield ((s if f else t) or t) if guard else "z"  # tpyc: ok
-        TPY_SLOT_TYPE(__tmp_2_d, ((!s.empty()) ? s : t));
+        TPY_SLOT_TYPE(__tmp_2_d, (::tpy::truthy(s) ? s : t));
         ::tpy::elided_slot<__tmp_2_d> __tmp_2;
         __state = S_RESUME_1;
-        return std::string(((guard) ? (TPY_SLOT_FILL(__tmp_2, ((!s.empty()) ? s : t)), ((!(*__tmp_2).empty()) ? (*__tmp_2) : t)) : (std::string_view("z"))));
+        return std::string(((guard) ? (TPY_SLOT_FILL(__tmp_2, (::tpy::truthy(s) ? s : t)), (::tpy::truthy((*__tmp_2)) ? (*__tmp_2) : t)) : (std::string_view("z"))));
     }
     case S_RESUME_1: {  // after: yield ((s or t) or t) if guard else "z"  # tpyc: ok
         __state = S_DONE;
@@ -39,10 +39,10 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_len::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        TPY_SLOT_TYPE(__tmp_1_d, ((!s.empty()) ? s : t));
+        TPY_SLOT_TYPE(__tmp_1_d, (::tpy::truthy(s) ? s : t));
         ::tpy::elided_slot<__tmp_1_d> __tmp_1;
         __state = S_RESUME_0;
-        return ((guard) ? (TPY_SLOT_FILL(__tmp_1, ((!s.empty()) ? s : t)), ::tpy::__len__(((!(*__tmp_1).empty()) ? (*__tmp_1) : t))) : (0));
+        return ((guard) ? (TPY_SLOT_FILL(__tmp_1, (::tpy::truthy(s) ? s : t)), ::tpy::__len__((::tpy::truthy((*__tmp_1)) ? (*__tmp_1) : t))) : (0));
     }
     case S_RESUME_0: {  // after: yield len((s or t) or t) if guard else 0  # tpyc: ok
         __state = S_DONE;

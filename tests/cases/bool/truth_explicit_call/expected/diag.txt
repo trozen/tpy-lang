@@ -1,0 +1,6 @@
+part_positions.py:38: warning: copies M elements; use copy_iter() to make this explicit
+part_positions.py:39: warning: copies M elements; use copy_iter() to make this explicit
+part_raising.py:20: warning: 'Void.__bool__' returns 'None', not bool: CPython raises TypeError when a 'Void' is truth-tested
+part_raising.py:82: warning: lambda at line 82 copies 'a' when it is created
+part_unions.py:26: warning: may copy T into field if not a value type; use copy() to make this explicit
+part_unions.py:48: warning: copies A | E elements; use copy_iter() to make this explicit

@@ -440,7 +440,7 @@ void more_reference_args() {
     double y = 0.5;
     std::optional<::tpy::ordered_map<std::string, double>> __select_slot_2;
     auto&& __tmp_1 = ::tpy::ordered_map<std::string, double>();
-    y = ::tpyapp::main::tot3__dict_str_float(((::tpy::__len__(__tmp_1) != 0) ? __tmp_1 : __select_slot_2.emplace(::tpy::ordered_map<std::string, double>())));
+    y = ::tpyapp::main::tot3__dict_str_float((::tpy::truthy(__tmp_1) ? __tmp_1 : __select_slot_2.emplace(::tpy::ordered_map<std::string, double>())));
     std::cout << "or_select_arg" << " " << ::tpy::print_float(y) << "\n" << ::tpy::check_signals;
     std::vector<std::vector<double>> rows = std::vector<std::vector<double>>{};
     int32_t n = 3;

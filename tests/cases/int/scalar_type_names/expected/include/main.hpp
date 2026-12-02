@@ -18,6 +18,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::main::Level> {
     static constexpr std::string_view type_name = "Level";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = true;
     static std::string_view name(::tpyapp::main::Level e);
     static const std::array<::tpyapp::main::Level, 2> members;
     static ::tpyapp::main::Level from_value(int8_t v);

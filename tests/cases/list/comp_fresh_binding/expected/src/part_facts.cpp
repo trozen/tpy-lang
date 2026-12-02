@@ -191,7 +191,7 @@ void lambda_in_comp(std::vector<std::vector<N>>& rows) {
             auto __end_0 = __obj_0.end();
             for (; __beg_0 != __end_0; ++__beg_0) {
                 auto&& row = *__beg_0;
-                __result.push_back(::tpyapp::part_facts::use([](N& n) -> bool { return n.ready(); }, ::tpy::__getitem__(row, 0)));
+                __result.push_back(::tpyapp::part_facts::use([](const N& n) -> bool { return n.ready(); }, ::tpy::__getitem__(row, 0)));
             }
             std::move(__result);
         });

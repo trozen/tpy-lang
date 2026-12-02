@@ -9,7 +9,7 @@ Point* pt{};
 //     assert p  # tpyc: ok
 //     return p.x  # tpyc: ok
 int32_t get_x(const Point* p) {
-    if (!(p)) ::tpy::raise_assertion_error();
+    if (!((p != nullptr))) ::tpy::raise_assertion_error();
     return p->x;
 }
 

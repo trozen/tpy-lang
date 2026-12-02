@@ -37,7 +37,8 @@ from ..prescan import (
 )
 from ..namespace import BindingKind, NameBinding
 from ..diagnostics import OPTIONAL_VALUE_TRUTHINESS_WARNING
-from ..type_def_registry import protocol_ancestor_at, protocol_info_of
+from ..type_def_registry import (is_char_type, is_enum_type, is_int_enum_type,
+                                 protocol_ancestor_at, protocol_info_of)
 from .context import binds_value_copy
 from .flow_facts import GuardFacts
 from .dead_arms import decided_truth, truthy_operands
@@ -821,6 +822,12 @@ class NarrowingTracker:
             inner = unwrap_readonly(declared) if declared else None
             if not (isinstance(inner, OptionalType)
                     and inner.inner.is_value_type()):
+                continue
+            payload = inner.inner
+            # A char (a one-character str) and a plain Enum member are always
+            # true: the test excludes None only.
+            if is_char_type(payload) or (is_enum_type(payload)
+                                         and not is_int_enum_type(payload)):
                 continue
             name = storage_spelling(operand)
             if name is not None:

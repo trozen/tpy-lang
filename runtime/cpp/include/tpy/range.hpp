@@ -102,10 +102,8 @@ public:
         bool operator!=(const Iterator& o) const { return !(current_ == o.current_); }
     };
 
-    Iterator begin() const {
-        bool empty = step_ > T{} ? !(start_ < end_) : !(start_ > end_);
-        return {empty ? end_ : start_, end_, step_};
-    }
+    bool empty() const { return step_ > T{} ? !(start_ < end_) : !(start_ > end_); }
+    Iterator begin() const { return {empty() ? end_ : start_, end_, step_}; }
     Iterator end() const { return {end_, end_, step_}; }
 
     // CPython's range repr; `__repr__` / `__str__` below render through it.
@@ -125,6 +123,10 @@ public:
         return os << ")";
     }
 };
+
+// `range.__bool__`: a range is true when it yields anything.
+template<typename T>
+bool __bool__(const Range<T>& r) { return !r.empty(); }
 
 // Spelled for Range itself rather than left to dunder.hpp's generic
 // fallbacks: where the standard library formats ranges, a fixed-int Range is

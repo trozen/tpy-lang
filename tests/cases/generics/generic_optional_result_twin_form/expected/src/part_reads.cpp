@@ -146,16 +146,16 @@ void dict_get() {
 //     show("truth show", d.get("b"))
 void dict_truth() {
     ::tpy::ordered_map<std::string, ::tpy::Bytes> d = ::tpy::ordered_map<std::string, ::tpy::Bytes>({{"a", ::tpy::Bytes{}}, {"b", ::tpy::bytes_literal_owned("x", 1)}});
-    if (::tpy::is_truthy(::tpy::dict_get(d, std::string_view("a")))) {
+    if (::tpy::truthy(::tpy::dict_get(d, std::string_view("a")))) {
         std::cout << "truth a" << "\n" << ::tpy::check_signals;
     }
-    if (::tpy::is_truthy(::tpy::dict_get(d, std::string_view("zz")))) {
+    if (::tpy::truthy(::tpy::dict_get(d, std::string_view("zz")))) {
         std::cout << "truth zz" << "\n" << ::tpy::check_signals;
     }
-    if (::tpy::is_truthy(::tpy::dict_get(d, std::string_view("b")))) {
+    if (::tpy::truthy(::tpy::dict_get(d, std::string_view("b")))) {
         std::cout << "truth b" << "\n" << ::tpy::check_signals;
     }
-    if ((!(::tpy::is_truthy(::tpy::dict_get(d, std::string_view("a")))))) {
+    if ((!(::tpy::truthy(::tpy::dict_get(d, std::string_view("a")))))) {
         std::cout << "truth a empty" << "\n" << ::tpy::check_signals;
     }
     ::tpyapp::fixtures::show<::tpy::Bytes>("truth show", ::tpy::dict_get(d, std::string_view("b")));
@@ -165,7 +165,7 @@ void dict_truth() {
 //     # a `bytes | None` parameter, the view optional
 //     return "t" if b else "f"  # tpyc: warning(/Truthiness check on optional value/)
 std::string param_truth(std::optional<::tpy::BytesView> b) {
-    return std::string(((::tpy::is_truthy(b)) ? (std::string_view("t")) : (std::string_view("f"))));
+    return std::string(((::tpy::truthy(b)) ? (std::string_view("t")) : (std::string_view("f"))));
 }
 
 // def result_truth() -> None:
@@ -175,8 +175,8 @@ std::string param_truth(std::optional<::tpy::BytesView> b) {
 //     print("truth bytes", "t" if opt(b"") else "f",
 //           "t" if opt(b"x") else "f")  # tpyc: ok
 void result_truth() {
-    std::cout << "truth scalar" << " " << ((::tpy::is_truthy(::tpyapp::fixtures::opt<int32_t>(0))) ? (std::string_view("t")) : (std::string_view("f"))) << " " << ((::tpy::is_truthy(::tpyapp::fixtures::opt<int32_t>(3))) ? (std::string_view("t")) : (std::string_view("f"))) << " " << ((::tpy::is_truthy(::tpyapp::fixtures::opt<bool>(false))) ? (std::string_view("t")) : (std::string_view("f"))) << "\n" << ::tpy::check_signals;
-    std::cout << "truth bytes" << " " << ((::tpy::is_truthy(::tpyapp::fixtures::opt<::tpy::Bytes>(::tpy::BytesView{}))) ? (std::string_view("t")) : (std::string_view("f"))) << " " << ((::tpy::is_truthy(::tpyapp::fixtures::opt<::tpy::Bytes>(::tpy::bytes_literal("x", 1)))) ? (std::string_view("t")) : (std::string_view("f"))) << "\n" << ::tpy::check_signals;
+    std::cout << "truth scalar" << " " << ((::tpy::truthy(::tpyapp::fixtures::opt<int32_t>(0))) ? (std::string_view("t")) : (std::string_view("f"))) << " " << ((::tpy::truthy(::tpyapp::fixtures::opt<int32_t>(3))) ? (std::string_view("t")) : (std::string_view("f"))) << " " << ((::tpy::truthy(::tpyapp::fixtures::opt<bool>(false))) ? (std::string_view("t")) : (std::string_view("f"))) << "\n" << ::tpy::check_signals;
+    std::cout << "truth bytes" << " " << ((::tpy::truthy(::tpyapp::fixtures::opt<::tpy::Bytes>(::tpy::BytesView{}))) ? (std::string_view("t")) : (std::string_view("f"))) << " " << ((::tpy::truthy(::tpyapp::fixtures::opt<::tpy::Bytes>(::tpy::bytes_literal("x", 1)))) ? (std::string_view("t")) : (std::string_view("f"))) << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:

@@ -353,14 +353,14 @@ A lam_value(A& a) {
 //     # an `Own` lambda result takes the existing operand of an `or` by copy
 //     return through(lambda q: q or A(0), b)  # tpyc: warning(/copies A into owned storage/)
 A lam_or(A& b) {
-    return ::tpyapp::main::through([](A& q) -> A { return A((true ? q : A(0))); }, b);
+    return ::tpyapp::main::through([](const A& q) -> A { return A((true ? q : A(0))); }, b);
 }
 
 // def lam_select(b: A, flag: bool) -> Own[A]:
 //     # ... and the existing arm of a select
 //     return through(lambda q: q if flag else A(0), b)  # tpyc: warning(/copies A into owned storage/)
 A lam_select(A& b, bool flag) {
-    return ::tpyapp::main::through([&flag](A& q) -> A { return A(((flag) ? (q) : (A(0)))); }, b);
+    return ::tpyapp::main::through([&flag](const A& q) -> A { return A(((flag) ? (q) : (A(0)))); }, b);
 }
 
 // def lam_pointer_local(xs: list[A], c: bool) -> Callable[[], Own[A]]:

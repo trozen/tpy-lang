@@ -302,7 +302,7 @@ void conversions(bool flag) {
         (void)(k);
         (void)(::tpy::BigInt(static_cast<int64_t>(k)));
         (void)(static_cast<double>(k));
-        (void)(::tpy::__bool__(k));
+        (void)(::tpy::truthy(k));
         (void)(::tpy::BigInt::from_str(digits));
         (void)(::tpy::float_from_str(digits));
         (void)(::tpyapp::main::note(k));

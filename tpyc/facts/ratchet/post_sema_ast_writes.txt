@@ -7,7 +7,9 @@ codegen_cpp/generator.py:CodeGenerator.generate: store module.records x1
 codegen_cpp/generator.py:CodeGenerator.generate: store self.ctx.module_name x1
 codegen_cpp/generator.py:CodeGenerator.generate: store self.ctx.source_lines x1
 codegen_cpp/generator.py:CodeGenerator.generate: store self.ctx.user_module_imports x1
+mir/emit.py:Fragment.branch: store block.arms x1
 mir/emit.py:Fragment.record: store root.records[sid] x1
+mir/emit.py:Fragment.splice: store into.arms x1
 mir/lower.py:_Lowering.aggregate_temporary: store f.value x1
 mir/lower.py:_Lowering.aggregate_value: store f.value x2
 mir/lower.py:_Lowering.anchored: store f.value x1
@@ -56,6 +58,7 @@ thir/lower/context.py:nested_def_prescan: store prescan.param_names x1
 thir/lower/context.py:prescan_without: setattr out.? x1
 thir/lower/expressions.py:_lower_expr_impl: store fwd.loc x1
 thir/lower/frame.py:FrameBuilder._lift_awaits_in_stmt: append() func.generator_locals x1
+thir/lower/frame.py:FrameBuilder._lift_awaits_in_stmt: setattr replacement.? x1
 thir/lower/frame.py:FrameBuilder._lift_awaits_in_stmt: store func.generator_locals x1
 thir/lower/frame.py:FrameBuilder._map_compound_subbodies: setattr new_stmt.? x1
 thir/lower/frame.py:FrameBuilder._map_compound_subbodies: store new_stmt.handlers x1

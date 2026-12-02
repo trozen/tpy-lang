@@ -206,8 +206,6 @@ THIR_FACES: frozenset[str] = frozenset({
                                     # direct-init sink: fresh operands built
                                     # into the storage, a fresh LHS moved
                                     # out of its once-evaluated temp
-    "binop.select_bool_dunder",     # __bool__-record select: the
-                                    # ::tpy::__bool__ truthy flavor
     "binop.protocol_raw",           # protocol-operand arith in a template
                                     # body: the raw `(a + b)` operator
     "binop.opt_view_narrowed",      # narrowed registered Optional[str] /
@@ -1847,14 +1845,15 @@ THIR_FACES: frozenset[str] = frozenset({
     "truthy.nonempty",
     "truthy.is_truthy",
     "truthy.to_bool",
-    "truthy.record_bool",
-    "truthy.record_len",
     "truthy.always_true",
-    "truthy.ptr_truthy",            # un-narrowed ptr-repr Optional[record]
-                                    # with a dunder: ::tpy::ptr_truthy(x)
-    "truthy.storage_opt_bare",      # its storage-form complement (field /
-                                    # container element): the bare read
-    "subscript.opt_record_truthy",  # the container half of that element read
+    "truthy.test",                  # a class value's test: the call sema built
+    "truthy.test_held",             # a class value's test over an operand held once
+    "truthy.callback_call",         # ... its callback called on a value it
+                                    # reads more than once
+    "truthy.union",                 # a union's test: its active member's arm
+    "truthy.builtin_base",          # a builtin base's own test, on the base
+    "subscript.opt_record_truthy",  # a stored Optional[record] element
+                                    # handed to that callback as it is stored
     # @builtin_type record with a real body and no cpp_formatter (Poll;
     # Waker's formatter-carrying TypeDef stays excluded) admitted as an F1
     # record (lowering admission; the user-record spelling path, so every
@@ -1924,7 +1923,7 @@ THIR_FACES: frozenset[str] = frozenset({
     "arg.opt_strview_own_shim",     # VIEW-inner source into an owned
                                     # Optional element slot: the `__ov` shim
     "truthy.value_opt_whole",       # narrowed value-opt name truthiness:
-                                    # ::tpy::is_truthy on the WHOLE optional
+                                    # ::tpy::truthy on the WHOLE optional
     "ifexpr.value_opt",             # value-repr Optional ternary: both
                                     # arms wrapped in the spelled optional
     "ifexpr.value_opt_scalar_name",  # ... one of those arms a scalar name
@@ -2590,7 +2589,7 @@ THIR_FACES: frozenset[str] = frozenset({
     "res.loop_ptr_bind",            # pointer-form loop var admitted (T* reads)
     "res.loop_slot_bind",           # frame_slot loop var admitted ((*x) reads)
     "binop.poly_inline_narrow",     # inline poly-isinstance under && (spelled static_cast RHS)
-    "truthy.optional_field_whole",  # truthy Optional field condition (is_truthy over raw storage)
+    "truthy.optional_field_whole",  # truthy Optional field condition (::tpy::truthy over raw storage)
     "mil.demote_placement",         # MIL demote: an arm reported a no-flush temp
     "res.poly_cond",                # poly isinstance Branch cond (no-alias dynamic_cast check)
     "res.for_narrowed_opt_src",     # narrowed value-opt iterable, bare leaf
@@ -2694,7 +2693,7 @@ THIR_FACES: frozenset[str] = frozenset({
     # A BORROW-returning ptr-repr Optional call result at the
     # `Optional[record]` FIELD-write sink, lifted via `ptr_to_optional`.
     "call.ptr_opt_lift",
-    # The same borrowed result as the bare `::tpy::ptr_truthy(..)` operand.
+    # The same borrowed result as the bare `::tpy::truthy(..)` operand.
     "call.ptr_truthy_operand",
     # A tuple LITERAL at a tuple field: the spelled value brace-init, plus
     # a storage tuple built element by element at an F3 (non-value-element)

@@ -794,10 +794,10 @@ void sec_select_rebound_param(std::string_view a, std::string_view __param_b, ::
     std::string b = std::string(__param_b);
     ::tpy::Bytes d = ::tpy::Bytes(__param_d);
     b = ::tpyapp::main::mk_s(1);
-    std::string v = std::string(((!a.empty()) ? a : b));
+    std::string v = std::string((::tpy::truthy(a) ? a : b));
     b = ::tpyapp::main::mk_s(2);
     d = ::tpyapp::main::mk_b(1);
-    ::tpy::Bytes w = ::tpy::Bytes(((!c.empty()) ? c : d));
+    ::tpy::Bytes w = ::tpy::Bytes((::tpy::truthy(c) ? c : d));
     d = ::tpyapp::main::mk_b(2);
     std::cout << "select-rebound" << " " << v << " " << ::tpy::BytesPrinter(w) << "\n" << ::tpy::check_signals;
 }

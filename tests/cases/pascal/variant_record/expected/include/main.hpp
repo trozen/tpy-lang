@@ -19,6 +19,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::main::shapekind> {
     static constexpr std::string_view type_name = "shapekind";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::main::shapekind e);
     static const std::array<::tpyapp::main::shapekind, 3> members;
     static ::tpyapp::main::shapekind from_value(int32_t v);

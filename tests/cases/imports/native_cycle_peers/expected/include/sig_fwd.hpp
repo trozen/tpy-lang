@@ -20,6 +20,7 @@ template<>
 struct tpy::EnumUtil<::signs::Level> {
     static constexpr std::string_view type_name = "Level";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::signs::Level e);
     static const std::array<::signs::Level, 2> members;
     static ::signs::Level from_value(int32_t v);
@@ -31,6 +32,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::sig::Mode> {
     static constexpr std::string_view type_name = "Mode";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::sig::Mode e);
     static const std::array<::tpyapp::sig::Mode, 2> members;
     static ::tpyapp::sig::Mode from_value(int32_t v);

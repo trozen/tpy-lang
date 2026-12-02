@@ -7,7 +7,7 @@ main::context_manager@167:0: uncovered (reference needs local name), summary: op
 main::for_loop@175:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
 main::exit_grows@184:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::aug_setitem@193:0: uncovered (unsupported metadata: record_getitem), summary: opaque (unsupported metadata: record_getitem)
-main::in_by_iteration@201:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+main::in_by_iteration@201:0: uncovered (unsupported metadata: cpp_type), summary: opaque (unsupported metadata: cpp_type)
 main::close_it@208:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::put@213:0: covered (storage: no_proof_required), summary: known
 main::caller_with@217:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

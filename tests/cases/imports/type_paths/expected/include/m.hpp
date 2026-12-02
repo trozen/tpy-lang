@@ -24,6 +24,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::m::Color> {
     static constexpr std::string_view type_name = "Color";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::m::Color e);
     static const std::array<::tpyapp::m::Color, 2> members;
     static ::tpyapp::m::Color from_value(int32_t v);
@@ -193,6 +194,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::m::Outer::Kind> {
     static constexpr std::string_view type_name = "Kind";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::m::Outer::Kind e);
     static const std::array<::tpyapp::m::Outer::Kind, 2> members;
     static ::tpyapp::m::Outer::Kind from_value(int32_t v);

@@ -40,7 +40,7 @@ from ..typesys import (
 )
 from ..parse import TpyFunction, TpyVarDecl, VarLinkage
 from ..modules.type_resolution import owning_element_slot
-from ..type_def_registry import ParamPassing, is_varargs, is_char_type, is_str_type, is_bytes_type, is_bytes_view_type, protocol_info_of, is_fixed_int_type, is_big_int_type
+from ..type_def_registry import ParamPassing, record_info_of, is_varargs, is_char_type, is_str_type, is_bytes_type, is_bytes_view_type, protocol_info_of, is_fixed_int_type, is_big_int_type
 from ..parse.nodes import (
     TpyExpr, TpyFloatLiteral, TpyBoolLiteral, TpyStrLiteral,
     TpyBytesLiteral, TpyNoneLiteral, TpyUnaryOp, TpyTypeParamConstruct,
@@ -93,6 +93,39 @@ def default_emittable(defaults: list, i: int, n_params: int,
     emits = func is None or emits_cpp_defaults(func)
     return (default_emittable_at(slots, i, is_member, emits)
             if i < len(slots) else False)
+
+
+_EMPTY_VARIADIC = object()
+
+
+def empty_variadic_default(func: 'TpyFunction | None', params: list,
+                           defaults: list | None, i: int,
+                           is_member: bool) -> bool:
+    """Whether a method's `*args` / `**kwargs` parameter `i` takes the empty
+    C++ default (`= {}`), so the zero-argument C++ call a runtime protocol
+    makes (`x.__bool__()`) is the TPy call with nothing passed. Only where
+    every later parameter's default is emittable as well, and a `**kwargs`
+    TypedDict whose keys are all optional."""
+    if func is None or not is_member or not emits_cpp_defaults(func):
+        return False
+
+    def variadic(j: int) -> bool:
+        pname, ptype = params[j]
+        bare = unwrap_readonly(unwrap_ref_type(ptype))
+        if pname == func.vararg_name:
+            return is_varargs(bare)
+        if pname == func.kwarg_name:
+            info = (record_info_of(bare) if isinstance(bare, NominalType)
+                    else None)
+            return info is not None and info.is_total_false
+        return False
+
+    if not variadic(i):
+        return False
+    slots = [(t, _EMPTY_VARIADIC if variadic(j)
+              else (defaults[j] if defaults and j < len(defaults) else None))
+             for j, (_n, t) in enumerate(params)]
+    return default_emittable_at(slots, i, is_member, True)
 
 
 def _const_ref(passing: ParamPassing) -> bool:
@@ -513,6 +546,9 @@ class FunctionGenerator:
             if (part := self._vararg_pack_param(pname, ptype, func)) is not None:
                 if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func):
                     part += f" = {default_to_cpp(self.ctx, defaults[i], ptype)}"
+                elif emit_defaults and empty_variadic_default(
+                        func, params, defaults, i, member):
+                    part += " = {}"
                 parts.append(part)
                 continue
             if (reassigned_params and pname in reassigned_params
@@ -543,6 +579,9 @@ class FunctionGenerator:
                 part = part.replace(f"std::type_identity_t<{tp_cpp}>&&", f"{tp_cpp}&&")
             if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func):
                 part += f" = {default_to_cpp(self.ctx, defaults[i], ptype)}"
+            elif emit_defaults and empty_variadic_default(
+                    func, params, defaults, i, member):
+                part += " = {}"
             parts.append(part)
         return ", ".join(parts)
 

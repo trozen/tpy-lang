@@ -430,7 +430,7 @@ void plain_int() {
 //     print("callable_result:", apply(rs, lambda r: r.n), rs[0].n)  # tpyc: ok
 void callable_result() {
     std::vector<Rec> rs = {Rec(2), Rec(1)};
-    std::cout << "callable_result:" << " " << ::tpyapp::main::apply__list_Rec__Callable_Rec_int32(rs, [](Rec& r) -> int32_t { return r.n; }) << " " << ::tpy::__getitem__(rs, 0).n << "\n" << ::tpy::check_signals;
+    std::cout << "callable_result:" << " " << ::tpyapp::main::apply__list_Rec__Callable_Rec_int32(rs, [](const Rec& r) -> int32_t { return r.n; }) << " " << ::tpy::__getitem__(rs, 0).n << "\n" << ::tpy::check_signals;
 }
 
 // # The coerce_* sections: an int8 / int / float literal converts at every

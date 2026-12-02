@@ -449,7 +449,7 @@ void select_operands() {
     std::vector<int64_t> ys = {1};
     std::vector<int64_t> ws = {2};
     std::optional<std::vector<int64_t>> __select_slot_1;
-    std::vector<int64_t>& zs = ((::tpy::__len__(ys) != 0) ? ys : __select_slot_1.emplace(std::vector<int64_t>{::tpyapp::main::w64()}));
+    std::vector<int64_t>& zs = (::tpy::truthy(ys) ? ys : __select_slot_1.emplace(std::vector<int64_t>{::tpyapp::main::w64()}));
     ys.push_back(::tpyapp::main::w64());
     std::vector<int64_t>& vs = ((::tpyapp::main::flag()) ? (ws) : (ys));
     ws.push_back(::tpyapp::main::w64());
@@ -718,10 +718,10 @@ void lookups_pos() {
 void truth_pos(bool c) {
     std::vector<int64_t> xs = {1, 2};
     std::vector<int64_t> ys = {3};
-    if ((::tpy::__len__(xs) != 0)) {
+    if (::tpy::truthy(xs)) {
         std::cout << "fn.truth.if" << " " << ::tpy::__len__(xs) << "\n" << ::tpy::check_signals;
     }
-    if (((::tpy::__len__(ys) != 0) && c)) {
+    if ((::tpy::truthy(ys) && c)) {
         std::cout << "fn.truth.and" << " " << ::tpy::__len__(ys) << "\n" << ::tpy::check_signals;
     }
     xs.push_back(::tpyapp::main::w64());

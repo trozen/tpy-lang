@@ -213,7 +213,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, std::string_view> {
     std::string name;
     std::string_view fb;
     std::string_view x;
-    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_frames::sub(((!std::declval<std::remove_reference_t<decltype((::tpy::str_strip(std::declval<std::string&>())))>&>().empty()) ? std::declval<std::remove_reference_t<decltype((::tpy::str_strip(std::declval<std::string&>())))>&>() : fb))))>;
+    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_frames::sub((::tpy::truthy(std::declval<std::remove_reference_t<decltype((::tpy::str_strip(std::declval<std::string&>())))>&>()) ? std::declval<std::remove_reference_t<decltype((::tpy::str_strip(std::declval<std::string&>())))>&>() : fb))))>;
     ::tpy::frame_slot<std::string> __head_arg_0;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
@@ -246,7 +246,7 @@ struct __gen_gen_opt : public ::tpy::next_iter_mixin<__gen_gen_opt, std::string>
     std::optional<std::string> s;
     std::string_view x;
     std::string j;
-    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_frames::sub(((!(*s).empty()) ? (*s) : ::tpy::__getitem__(xs, 0)))))>;
+    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_frames::sub((::tpy::truthy((*s)) ? (*s) : ::tpy::__getitem__(xs, 0)))))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
 
@@ -307,7 +307,7 @@ struct __gen_nested : public ::tpy::next_iter_mixin<__gen_nested, int32_t> {
     const std::vector<int32_t>& b;
     const std::vector<int32_t>& c;
     int32_t x;
-    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_frames::items(((::tpy::__len__(std::declval<std::remove_reference_t<decltype((((::tpy::__len__(a) != 0) ? a : b)))>&>()) != 0) ? std::declval<std::remove_reference_t<decltype((((::tpy::__len__(a) != 0) ? a : b)))>&>() : c))))>;
+    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_frames::items((::tpy::truthy(std::declval<std::remove_reference_t<decltype(((::tpy::truthy(a) ? a : b)))>&>()) ? std::declval<std::remove_reference_t<decltype(((::tpy::truthy(a) ? a : b)))>&>() : c))))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
 

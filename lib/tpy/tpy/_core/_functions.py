@@ -50,3 +50,29 @@ def assert_send[T]() -> None: ...
 
 @builtin_function("tpy.assert_sync")
 def assert_sync[T]() -> None: ...
+
+
+# The result checks of the truth test the compiler builds as the call CPython
+# makes (`x.__len__()` / `x.__bool__()`); the compiler calls them, never a
+# program.
+@native("tpy::len_truth")
+@pure
+def len_truth[T](n: readonly[T], /) -> bool: ...
+
+
+@native("tpy::index_truth")
+@pure
+def index_truth[T](n: readonly[T], /) -> bool: ...
+
+
+@native("tpy::bool_result_truth")
+@pure
+def bool_result[T](r: readonly[T], /) -> bool: ...
+
+
+# The TypeError of a truth test CPython's call raises (a `__bool__`
+# returning None, an uncallable `__bool__`, a call a boxed value's class
+# refuses).
+@native("tpy::truth_raise")
+@pure
+def truth_raise(message: str, /) -> bool: ...

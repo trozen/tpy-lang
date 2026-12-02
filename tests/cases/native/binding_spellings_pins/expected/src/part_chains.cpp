@@ -7,25 +7,25 @@ namespace tpyapp::part_chains {
 // def str_param_chain() -> bool:
 //     return NS("a") < "m" < NS("p") < "z"  # subject: std::string_view(_cmp1)
 bool str_param_chain() {
-    return ({ auto&& _cmp0 = ::ls::NS("a"); auto&& _cmp1 = "m"; ((_cmp0) < (std::string_view(_cmp1))) && ({ auto&& _cmp2 = ::ls::NS("p"); ((_cmp2) > (std::string_view(_cmp1))) && ((_cmp2) < (std::string_view("z"))); }); });
+    return ({ auto&& __cmp_0 = ::ls::NS("a"); auto&& __cmp_1 = "m"; ((__cmp_0) < (std::string_view(__cmp_1))) && ({ auto&& __cmp_2 = ::ls::NS("p"); ((__cmp_2) > (std::string_view(__cmp_1))) && ((__cmp_2) < (std::string_view("z"))); }); });
 }
 
 // def own_view_chain() -> bool:
 //     return NO("a") < "m" < NO("p") < "z"  # subject: std::string_view(_cmp1)
 bool own_view_chain() {
-    return ({ auto&& _cmp0 = ::ls::NO("a"); auto&& _cmp1 = "m"; ((_cmp0) < (std::string_view(_cmp1))) && ({ auto&& _cmp2 = ::ls::NO("p"); ((_cmp2) > (std::string_view(_cmp1))) && ((_cmp2) < (std::string_view("z"))); }); });
+    return ({ auto&& __cmp_0 = ::ls::NO("a"); auto&& __cmp_1 = "m"; ((__cmp_0) < (std::string_view(__cmp_1))) && ({ auto&& __cmp_2 = ::ls::NO("p"); ((__cmp_2) > (std::string_view(__cmp_1))) && ((__cmp_2) < (std::string_view("z"))); }); });
 }
 
 // def own_str_chain() -> bool:
 //     return NOS("a") < "m" < NOS("p") < "z"  # subject: std::string(_cmp1)
 bool own_str_chain() {
-    return ({ auto&& _cmp0 = ::ls::NOS("a"); auto&& _cmp1 = "m"; ((_cmp0) < (std::string(_cmp1))) && ({ auto&& _cmp2 = ::ls::NOS("p"); ((_cmp2) > (std::string(_cmp1))) && ((_cmp2) < (std::string("z"))); }); });
+    return ({ auto&& __cmp_0 = ::ls::NOS("a"); auto&& __cmp_1 = "m"; ((__cmp_0) < (std::string(__cmp_1))) && ({ auto&& __cmp_2 = ::ls::NOS("p"); ((__cmp_2) > (std::string(__cmp_1))) && ((__cmp_2) < (std::string("z"))); }); });
 }
 
 // def opt_view_chain() -> bool:
 //     return NOV("a") < "m" < NOV("p") < "z"  # subject: std::optional<std::string_view>(_cmp1)
 bool opt_view_chain() {
-    return ({ auto&& _cmp0 = ::ls::NOV("a"); auto&& _cmp1 = "m"; ((_cmp0) < (std::optional<std::string_view>(_cmp1))) && ({ auto&& _cmp2 = ::ls::NOV("p"); ((_cmp2) > (std::optional<std::string_view>(_cmp1))) && ((_cmp2) < (std::optional<std::string_view>("z"))); }); });
+    return ({ auto&& __cmp_0 = ::ls::NOV("a"); auto&& __cmp_1 = "m"; ((__cmp_0) < (std::optional<std::string_view>(__cmp_1))) && ({ auto&& __cmp_2 = ::ls::NOV("p"); ((__cmp_2) > (std::optional<std::string_view>(__cmp_1))) && ((__cmp_2) < (std::optional<std::string_view>("z"))); }); });
 }
 
 // def main() -> None:

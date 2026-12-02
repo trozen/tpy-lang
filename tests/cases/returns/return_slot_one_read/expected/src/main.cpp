@@ -864,7 +864,7 @@ void main() {
     ::tpyapp::main::param_named_self(a).x = 16;
     std::cout << "param_named_self" << " " << a.x << "\n" << ::tpy::check_signals;
     bool flag = false;
-    std::cout << "lambda_select" << " " << ::tpyapp::main::through([&flag](A& q) -> A { return ((flag) ? (A(0)) : (A(1))); }, ::tpy::as_mut_lvalue(A(2))) << "\n" << ::tpy::check_signals;
+    std::cout << "lambda_select" << " " << ::tpyapp::main::through([&flag](const A& q) -> A { return ((flag) ? (A(0)) : (A(1))); }, ::tpy::as_mut_lvalue(A(2))) << "\n" << ::tpy::check_signals;
     std::array<N, 2> nodes = {N("pear"), N("apple")};
     std::cout << "sorted_key" << " " << ::tpy::ListPrinter(({
         std::vector<std::string> __result;

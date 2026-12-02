@@ -24,7 +24,7 @@ struct Counter {
     explicit Counter(int32_t label);
 
     // def total(self, base: int32, *values: int32, multiplier: int32 = int32(1)) -> int32:
-    int32_t total(int32_t base, ::tpy::varargs<const int32_t> values, int32_t multiplier = 1) const;
+    int32_t total(int32_t base, ::tpy::varargs<const int32_t> values = {}, int32_t multiplier = 1) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 

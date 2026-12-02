@@ -28,10 +28,10 @@ int32_t small() {
 //     r = Lt() < big() < Gt64()
 //     print("operators-chain-precision-result", r)
 void chains() {
-    std::cout << "operators-chain-silent" << " " << ::tpy::print_bool(({ auto&& _cmp0 = Lt(); auto&& _cmp1 = ::tpyapp::part_operators::big(); ((_cmp0) < (::tpy::Union<double, std::string>(static_cast<double>(_cmp1)))) && (_cmp1 == static_cast<int64_t>(9007199254740992)); })) << "\n" << ::tpy::check_signals;
-    bool w = ({ auto&& _cmp0 = Wide(); auto&& _cmp1 = ::tpyapp::part_operators::small(); ((_cmp0) < (::tpy::Union<int64_t, std::string>(static_cast<int64_t>(_cmp1)))) && ((Gt()) > (::tpy::Union<int32_t, std::string>(_cmp1))); });
+    std::cout << "operators-chain-silent" << " " << ::tpy::print_bool(({ auto&& __cmp_0 = Lt(); auto&& __cmp_1 = ::tpyapp::part_operators::big(); ((__cmp_0) < (::tpy::Union<double, std::string>(static_cast<double>(__cmp_1)))) && (__cmp_1 == static_cast<int64_t>(9007199254740992)); })) << "\n" << ::tpy::check_signals;
+    bool w = ({ auto&& __cmp_2 = Wide(); auto&& __cmp_3 = ::tpyapp::part_operators::small(); ((__cmp_2) < (::tpy::Union<int64_t, std::string>(static_cast<int64_t>(__cmp_3)))) && ((Gt()) > (::tpy::Union<int32_t, std::string>(__cmp_3))); });
     std::cout << "operators-chain-width" << " " << ::tpy::print_bool(w) << "\n" << ::tpy::check_signals;
-    bool r = ({ auto&& _cmp0 = Lt(); auto&& _cmp1 = ::tpyapp::part_operators::big(); ((_cmp0) < (::tpy::Union<double, std::string>(static_cast<double>(_cmp1)))) && ((Gt64()) > (::tpy::Union<int64_t, std::string>(_cmp1))); });
+    bool r = ({ auto&& __cmp_4 = Lt(); auto&& __cmp_5 = ::tpyapp::part_operators::big(); ((__cmp_4) < (::tpy::Union<double, std::string>(static_cast<double>(__cmp_5)))) && ((Gt64()) > (::tpy::Union<int64_t, std::string>(__cmp_5))); });
     std::cout << "operators-chain-precision-result" << " " << ::tpy::print_bool(r) << "\n" << ::tpy::check_signals;
 }
 
@@ -109,7 +109,7 @@ void main() {
     std::cout << "operators-sub" << " " << ::tpy::print_bool(((b) - (::tpy::Union<int64_t, uint64_t>(static_cast<int64_t>(c))))) << "\n" << ::tpy::check_signals;
     std::cout << "operators-sub-int32" << " " << ::tpy::print_bool(((b) - (::tpy::Union<int64_t, uint64_t>(static_cast<int64_t>(::tpyapp::part_operators::small()))))) << "\n" << ::tpy::check_signals;
     std::cout << "operators-eq" << " " << ::tpy::print_bool(((b) == (::tpy::Union<int32_t, int64_t>(static_cast<int64_t>(5))))) << "\n" << ::tpy::check_signals;
-    std::cout << "operators-chain" << " " << ::tpy::print_bool(({ auto&& _cmp1 = static_cast<int64_t>(5); ((b) < (::tpy::Union<int32_t, int64_t>(_cmp1))) && (_cmp1 < 9); })) << "\n" << ::tpy::check_signals;
+    std::cout << "operators-chain" << " " << ::tpy::print_bool(({ auto&& __cmp_0 = static_cast<int64_t>(5); ((b) < (::tpy::Union<int32_t, int64_t>(__cmp_0))) && (__cmp_0 < 9); })) << "\n" << ::tpy::check_signals;
     b.__iadd__(::tpy::Union<int32_t, int64_t>(static_cast<int64_t>(5)));
     Pinned p = Pinned();
     std::cout << "operators-pin" << " " << ::tpy::print_bool(((p).__add____int16_int64(::tpy::Union<int16_t, int64_t>(static_cast<int64_t>(5))))) << "\n" << ::tpy::check_signals;

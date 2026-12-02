@@ -54,6 +54,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::pkg::sub::mod::Outer::Kind> {
     static constexpr std::string_view type_name = "Kind";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::pkg::sub::mod::Outer::Kind e);
     static const std::array<::tpyapp::pkg::sub::mod::Outer::Kind, 2> members;
     static ::tpyapp::pkg::sub::mod::Outer::Kind from_value(int32_t v);

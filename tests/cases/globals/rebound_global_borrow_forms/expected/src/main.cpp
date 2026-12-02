@@ -66,7 +66,7 @@ std::string title() {
 //     if (TITLE := "retitled"):
 //         pass
 void retitle() {
-    if ((!(TITLE = "retitled").empty())) {
+    if (::tpy::truthy((TITLE = "retitled"))) {
     }
 }
 

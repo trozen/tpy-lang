@@ -164,8 +164,7 @@ def is_none(xs: list[Rec | None] | None) -> bool:
 
 
 def truthy(xs: list[Rec | None] | None) -> int32:
-    # truthiness of an element off the unproven receiver; parity holds only
-    # because `Rec` has no `__bool__` (BUGS.md#optional-record-elem-truthiness-has-value)
+    # truthiness of an element off the unproven receiver
     if xs[0]:  # tpyc: warning(/Potential None access/)
         return 1
     return 0

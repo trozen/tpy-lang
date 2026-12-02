@@ -26,7 +26,7 @@ void holder(std::vector<int32_t>& xs) {
     std::optional<P> q;
     h.p = (q = ::tpyapp::main::mk(2), *q);
     (*q).v = 51;
-    h.xs = ((::tpy::__len__(xs) != 0) ? xs : std::vector<int32_t>{});
+    h.xs = (::tpy::truthy(xs) ? xs : std::vector<int32_t>{});
     xs.push_back(96);
     std::cout << "holder.walrus_or" << " " << h.p.v << " " << (*q).v << " " << ::tpy::ListPrinter(h.xs) << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
 }
@@ -59,7 +59,7 @@ void nested(std::vector<int32_t>&& p) {
 //     xs.append(81)
 //     print("own_arg.or", ys, xs)
 void own_args(std::vector<int32_t>& xs) {
-    std::vector<int32_t> __tmp_1 = ((::tpy::__len__(xs) != 0) ? xs : std::vector<int32_t>{0});
+    std::vector<int32_t> __tmp_1 = (::tpy::truthy(xs) ? xs : std::vector<int32_t>{0});
     std::vector<int32_t> ys = ::tpyapp::main::keep_list(std::move(__tmp_1));
     xs.push_back(81);
     std::cout << "own_arg.or" << " " << ::tpy::ListPrinter(ys) << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
@@ -544,7 +544,7 @@ void Holder::writes(std::vector<int32_t>& xs, std::vector<int32_t>* items, Src& 
     (*q).v = 50;
     std::cout << "method.walrus" << " " << this->p.v << " " << (*q).v << "\n" << ::tpy::check_signals;
     auto&& __tmp_1 = std::vector<int32_t>{7};
-    this->ys = ((::tpy::__len__(__tmp_1) != 0) ? xs : std::move(__tmp_1));
+    this->ys = (::tpy::truthy(__tmp_1) ? xs : std::move(__tmp_1));
     xs.push_back(95);
     std::cout << "method.and" << " " << ::tpy::ListPrinter(this->ys) << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
     this->items = ::tpy::ptr_to_optional(items);

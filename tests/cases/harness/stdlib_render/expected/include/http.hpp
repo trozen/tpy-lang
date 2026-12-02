@@ -78,6 +78,7 @@ template<>
 struct tpy::EnumUtil<::tpystd::http::HTTPStatus> {
     static constexpr std::string_view type_name = "HTTPStatus";
     static constexpr bool str_is_value = true;
+    static constexpr bool int_valued = true;
     static std::string_view name(::tpystd::http::HTTPStatus e);
     static const std::array<::tpystd::http::HTTPStatus, 62> members;
     static ::tpystd::http::HTTPStatus from_value(int32_t v);

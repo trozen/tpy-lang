@@ -40,7 +40,7 @@ if TYPE_CHECKING:
     from .context import SemanticContext
     from ..parse import TpyExpr
     from ..parse.nodes import TpyCallLike
-    from ..typesys import FunctionInfo, TpyType
+    from ..typesys import FunctionInfo, RecordInfo, TpyType, TypeRegistry
 
 
 @dataclass(frozen=True)
@@ -715,3 +715,29 @@ def bind(written: CallSource, params: Sequence['ParamInfo'],
     return ArgBinding(params, tuple(slots), tuple(positions), length,
                       keywords=tuple(k for k, _ in written.keywords),
                       double_star=written.double_star is not None)
+
+
+def typed_dict_params(record: 'RecordInfo') -> list[ParamInfo]:
+    """The parameters a TypedDict `record`'s construction binds: its
+    fields, keyword-only."""
+    return [ParamInfo(f.name, f.type, default_expr=f.default_expr,
+                      keyword_only=True) for f in record.fields]
+
+
+def callable_with_no_argument(params: Sequence[ParamInfo],
+                              registry: 'TypeRegistry') -> bool:
+    """Whether a call passing no argument binds to `params` -- the binding
+    takes it and the `**kwargs: Unpack[TD]` construction it implies needs
+    no field (`CallAnalyzer.kwargs_region_arg`)."""
+    empty = CallSource((), ())
+    if isinstance(bind(empty, params, ""), BindReject):
+        return False
+    for p in params:
+        if not p.is_kwargs:
+            continue
+        record = registry.get_record_for_type(unwrap_ref_type(p.type))
+        if record is None:
+            continue
+        if isinstance(bind(empty, typed_dict_params(record), ""), BindReject):
+            return False
+    return True

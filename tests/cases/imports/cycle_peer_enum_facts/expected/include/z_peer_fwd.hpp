@@ -33,6 +33,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::z_peer::E> {
     static constexpr std::string_view type_name = "E";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::z_peer::E e);
     static const std::array<::tpyapp::z_peer::E, 2> members;
     static ::tpyapp::z_peer::E from_value(int32_t v);
@@ -44,6 +45,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::z_peer::Level> {
     static constexpr std::string_view type_name = "Level";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = true;
     static std::string_view name(::tpyapp::z_peer::Level e);
     static const std::array<::tpyapp::z_peer::Level, 3> members;
     static ::tpyapp::z_peer::Level from_value(int8_t v);
@@ -55,6 +57,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::z_peer::Tone> {
     static constexpr std::string_view type_name = "Tone";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::z_peer::Tone e);
     static const std::array<::tpyapp::z_peer::Tone, 2> members;
     static ::tpyapp::z_peer::Tone from_value(int32_t v);

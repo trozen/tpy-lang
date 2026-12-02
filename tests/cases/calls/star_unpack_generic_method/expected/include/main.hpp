@@ -45,7 +45,7 @@ struct Pile {
 
     // def total[T](self, *boxes: Box[T]) -> int32:
     template<typename T>
-    int32_t total(::tpy::varargs<const Box<::tpy::class_arg_t<T>>> boxes) const;
+    int32_t total(::tpy::varargs<const Box<::tpy::class_arg_t<T>>> boxes = {}) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pile";
 };
 

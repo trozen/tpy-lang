@@ -1,7 +1,7 @@
 # bool(x) has one conversion variant: a generic body and the direct call render
-# the same ::tpy::__bool__ call and print the same truth value for every family.
+# the same ::tpy::truthy call and print the same truth value for every family.
 from typing import Callable
-from tpy import Truthy, int8, int16, int32, int64, uint8, uint16, uint32, uint64
+from tpy import int8, int16, int32, int64, uint8, uint16, uint32, uint64
 from tpy import float32, char, String, StrView, readonly
 import part_more
 
@@ -22,7 +22,7 @@ class Bag:
         return self.n
 
 
-def gb[T: Truthy](x: T) -> bool:
+def gb[T](x: T) -> bool:
     # The generic twin of every direct bool(x) below.
     return bool(x)  # tpyc: ok
 
@@ -97,7 +97,7 @@ def bool_elements() -> None:
 
 
 def user_classes() -> None:
-    # __bool__ through the Truthy variant, __len__ through the len fallback
+    # __bool__ and __len__ through the one truth test
     print("user", gb(Flag(False)), bool(Flag(True)), bool(Bag(0)), bool(Bag(2)))
     on = Flag(False)
     on.on = True
@@ -107,7 +107,7 @@ def user_classes() -> None:
 def literals() -> None:
     # literal arguments settle at the parameter like any value
     print("lit", bool(0), bool(7), bool(-1), bool(0.0), bool(""), bool("x"))
-    # a wide literal at the Truthy parameter is passed as int (BigInt)
+    # a wide literal at the open parameter is passed as int (BigInt)
     print("lit", bool(5000000000))  # tpyc: warning(/passed as int \(BigInt\)/)
 
 

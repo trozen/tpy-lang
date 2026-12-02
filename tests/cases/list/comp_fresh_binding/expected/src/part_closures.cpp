@@ -329,7 +329,7 @@ void loop_move(const std::vector<R>& ys) {
 void lambda_param_consumed(std::vector<Bx>& ws) {
     Bx b = Bx(::tpy::BigInt(2));
     ::tpy::BigInt old = std::move(b).finish();
-    ::tpy::BigInt n = ::tpyapp::part_closures::ap([](Bx& b) -> ::tpy::BigInt { return ((b.n) + (::tpy::BigInt(1))); }, ::tpy::__getitem__(ws, 0));
+    ::tpy::BigInt n = ::tpyapp::part_closures::ap([](const Bx& b) -> ::tpy::BigInt { return ((b.n) + (::tpy::BigInt(1))); }, ::tpy::__getitem__(ws, 0));
     ::tpy::__getitem__(ws, 0).n = (::tpy::__getitem__(ws, 0).n) + (::tpy::BigInt(5));
     std::cout << "lambda_param_consumed" << " " << old << " " << n << " " << ::tpy::__getitem__(ws, 0).n << "\n" << ::tpy::check_signals;
 }

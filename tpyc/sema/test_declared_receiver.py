@@ -580,15 +580,6 @@ def run(b: Bag, f: Fields) -> bool:
 
 
 @pytest.mark.parametrize("body, message", [
-    # A builtin constructor's one-argument refusal.
-    ("""
-class Flag:
-    @readonly(False)
-    def __bool__(self) -> bool: return True
-def run(f: Flag) -> None:
-    print(bool(f))
-""", r"bool\(\) cannot convert Flag: 'Flag' fills the @readonly '__bool__' "
-     r"of 'Truthy' with 'Flag.__bool__', which is declared @readonly\(False\)"),
     # sorted()'s Comparable bound.
     ("""
 class Key:
@@ -603,3 +594,121 @@ def run() -> None:
 def test_builtin_refusal_names_the_member(body: str, message: str) -> None:
     with pytest.raises(SemanticError, match="^" + message):
         _compile(_READER + body)
+
+
+_WRITING_TRUTH = (r"__(bool|len)__ must not modify the object: __bool__ and "
+                  r"__len__ are always readonly; move the state change into "
+                  r"a named method")
+
+
+@pytest.mark.parametrize("body", [
+    # a class's own
+    """
+class M:
+    @readonly(False)
+    def __len__(self) -> int32: return 0
+""",
+    # every parameter defaulted: the truth test can call it
+    """
+class M:
+    @readonly(False)
+    def __bool__(self, k: int32 = 0) -> bool: return True
+""",
+    # beside a readonly variant
+    """
+class M:
+    @dispatch
+    @readonly
+    def __bool__(self) -> bool: return True
+    @dispatch
+    @readonly(False)
+    def __bool__(self) -> bool: return False
+""",
+    # a `@native` binding's stub
+    """
+@native
+class M:
+    @native("tick")
+    @readonly(False)
+    def __len__(self) -> int32: ...
+""",
+    # a protocol requirement
+    """
+class P(Protocol):
+    @readonly(False)
+    def __bool__(self) -> bool: ...
+""",
+    # a consuming one that writes
+    """
+class M:
+    @readonly(False)
+    def __bool__(self: Own[Self]) -> bool: return True
+""",
+    # a `**kwargs` TypedDict whose keys are all defaulted
+    """
+class Opt(TypedDict, total=False):
+    k: int32
+class M:
+    @readonly(False)
+    def __len__(self, **kw: Unpack[Opt]) -> int32: return 0
+""",
+    # a property getter declared writable
+    """
+class M:
+    @property
+    @readonly(False)
+    def __bool__(self) -> Callable[[], bool]: return lambda: True
+""",
+])
+def test_writing_truth_dunder_refused(body: str) -> None:
+    with pytest.raises(SemanticError, match="^" + _WRITING_TRUTH):
+        _compile(_TRUTH_HEADER + body)
+
+
+@pytest.mark.parametrize("body", [
+    # a required argument: no truth test calls it
+    """
+class M:
+    @readonly(False)
+    def __bool__(self, k: int32) -> bool: return True
+""",
+    # a readonly consuming one writes nothing
+    """
+class M:
+    def __len__(self: Own[Self]) -> int32: return 0
+""",
+    # a `**kwargs` TypedDict with a required key: no truth test calls it
+    """
+class Need(TypedDict):
+    k: int32
+class M:
+    @readonly(False)
+    def __bool__(self, **kw: Unpack[Need]) -> bool: return True
+""",
+    # an `auto_own[Self]` pair: its borrowing half is readonly
+    """
+class M:
+    def __bool__(self: auto_own[Self]) -> bool: return True
+""",
+    # a property's getter pair
+    """
+class M:
+    @property
+    def __bool__(self) -> bool: return True
+""",
+    # an `@auto_readonly` pair: its mutable half runs the readonly body
+    """
+class M:
+    @auto_readonly
+    def __bool__(self) -> bool: return True
+""",
+])
+def test_truth_dunder_writes_allowed(body: str) -> None:
+    _compile(_TRUTH_HEADER + body)
+
+
+_TRUTH_HEADER = """
+from typing import Callable, Protocol, Self, TypedDict, Unpack
+from tpy import Own, auto_own, auto_readonly, dispatch, int32, readonly
+from tpy.extern import native
+"""

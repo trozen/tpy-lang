@@ -47,8 +47,9 @@ body of the module.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from contextvars import ContextVar
+from dataclasses import fields as dc_fields
 
 from ..codegen_cpp.forms import is_plain_nonvalue
 from ..typesys import union_borrow_form
@@ -78,7 +79,7 @@ from .nodes import (FORM_CONVERSIONS, SlotFill, UNION_MEMBER_COERCION, iter_chil
     may_leave_function,
     FLUSHING_REBIND_KINDS, Form, OpenTSink, SeatLifetime,
     THIRArgTemp, THIRAssign, THIRInlineTemp, THIRVarargArray, THIRVarargPack,
-    THIRCall, THIRChainedCompareStmtExpr, THIRCoerce, THIRConstructor,
+    THIRCall, THIRCoerce, THIRConstructor,
     THIRMove, THIRCtorCall, THIRDelItem, THIRErrorReturnBind,
     THIRErrorReturnDiscard, THIRErrorReturnUnwrap, THIRExprStmt,
     THIRFieldAccess, THIRFieldIdentity, THIRFormConvert, THIRBinOp, THIRExpr,
@@ -103,7 +104,7 @@ from .nodes import (FORM_CONVERSIONS, SlotFill, UNION_MEMBER_COERCION, iter_chil
     THIRForEach, THIRForRange, THIROptionalLayout, THIROptionalPtrArg,
     THIROptionalRead, THIRUnionLayout, THIRUnionTest, THIRUnionExtraction,
     THIRUnionLiteral, THIRWrapperDefault, THIRIsinstance, THIRNarrowAlias,
-    THIREvalThen, THIRDynIsinstanceMulti,
+    THIRHold, THIRDynIsinstanceMulti,
     THIRNarrowedRead, THIRResolvedCallee, THIRFunctionIdentity,
     THIRCallableSignature, THIRStubCallee, THIRStubContract, THIRStubIdentity,
     THIRLambda, THIRNestedDef, THIRClosureIdentity, THIRClosureKind,
@@ -815,9 +816,15 @@ def _check_node(owner: str, node: THIRNode) -> None:
                     isinstance(node.subject, THIRName)
                     and node.subject.name == fact.source):
                 _fail(owner, node, "union test subject is not its fact's source")
-    if isinstance(node, THIREvalThen):
-        if node.init is None or node.value is None:
-            _fail(owner, node, "eval-then needs an operand and a value")
+    if isinstance(node, THIRHold):
+        if node.init is None or node.body is None:
+            _fail(owner, node, "a hold needs an operand and a body")
+        if node.read_id is not None:
+            if node.form is not Form.VALUE:
+                # Its binding dies at the closing brace.
+                _fail(owner, node, "a hold's result borrows its binding")
+            if _reads_temp(node.init, node.read_id):
+                _fail(owner, node, "a hold's operand reads its own binding")
     if isinstance(node, THIRDynIsinstanceMulti) and (
             node.subject is None or not node.member_cpps):
         _fail(owner, node, "polymorphic isinstance needs a subject and members")
@@ -1435,7 +1442,7 @@ def _walk_receiver(owner: str, recv: THIRNode, return_type=None, *,
 
 def _walk(owner: str, node: THIRNode, return_type=None, *,
           argtemp_ok: bool = False, eager_only: bool = False,
-          via_transparent: bool = False) -> None:
+          via_transparent: bool = False, held_fill: object = None) -> None:
     """`argtemp_ok` marks the value expression of a flushable statement
     (expr stmt / var-decl init / assign value / return value / print arg /
     tuple-unpack source) -- the only
@@ -1453,14 +1460,18 @@ def _walk(owner: str, node: THIRNode, return_type=None, *,
     movable fact -- is legal there, since the emit's conditional region
     banks it or, where the payload cannot move, knowingly keeps it eager
     under sema's warning. An UNAUDITED temp never decided that, so
-    reaching one here is a lowering bug."""
+    reaching one here is a lowering bug.
+
+    `held_fill`: a value select's held left operand, which its truth test
+    evaluates where the test reads it (`THIRValueSelect.truth`)."""
     _check_node(owner, node)
     _check_stmt(owner, node, return_type)
     if isinstance(node, THIRArgTemp):
         # Reached through a transparent wrapper the temp keeps the arg-list
         # rules, since the wrapper only re-renders it in place; anywhere else
         # a temp outside a call-arg position has no flush point at all.
-        if not (via_transparent and argtemp_ok) and node.frame_holder is None:
+        if (not (via_transparent and argtemp_ok) and node is not held_fill
+                and node.frame_holder is None):
             _fail(owner, node, "THIRArgTemp outside a call arg position")
         if eager_only and node.movable is None:
             _fail(owner, node, "unaudited THIRArgTemp under "
@@ -1718,10 +1729,10 @@ def _walk(owner: str, node: THIRNode, return_type=None, *,
         for child in iter_children(node):
             if child is node.cond:
                 _walk(owner, child, return_type, argtemp_ok=argtemp_ok,
-                      eager_only=eager_only)
+                      eager_only=eager_only, held_fill=held_fill)
             else:
                 _walk(owner, child, return_type, argtemp_ok=argtemp_ok,
-                      eager_only=True)
+                      eager_only=True, held_fill=held_fill)
         return
     if isinstance(node, THIRTupleLiteral) and node.bound is not None:
         _check_lambda_bound(owner, node)
@@ -1733,25 +1744,26 @@ def _walk(owner: str, node: THIRNode, return_type=None, *,
         # A held LHS is the argument temp it is read from, declared
         # wherever the lowering found a statement (`_hoisted`).
         for child in iter_children(node):
+            if child is node.lhs and node.truth is not None:
+                # The test evaluates it (`truth`).
+                continue
             held = node.lhs_held is not None and child is node.lhs
             _walk(owner, child, return_type, argtemp_ok=argtemp_ok or held,
                   eager_only=(True if child is node.rhs else eager_only),
-                  via_transparent=held)
+                  via_transparent=held,
+                  held_fill=(node.lhs if child is node.truth
+                             and node.lhs_held is not None else held_fill))
         return
-    if isinstance(node, THIRChainedCompareStmtExpr):
-        # Operands 0 and 1 always evaluate; every later one sits behind a
-        # passed compare, so inits[2:] and pairs[1:] (the last operand
-        # renders in its pair) are conditional-operand positions -- the
-        # ternary-arm rule again (the lowering-time cond_eager check is
-        # the primary gate; this keeps the structural net symmetric).
-        for idx, init in enumerate(node.inits):
-            for part in (*(node.roots[idx] if node.roots else ()), init):
-                if part is not None:
-                    _walk(owner, part, return_type, argtemp_ok=argtemp_ok,
-                          eager_only=(True if idx >= 2 else eager_only))
-        for idx, pair in enumerate(node.pairs):
-            _walk(owner, pair, return_type, argtemp_ok=argtemp_ok,
-                  eager_only=(True if idx >= 1 else eager_only))
+    if isinstance(node, THIRHold):
+        # The emitter shares one pair of braces between a hold and the hold
+        # that is its body, which runs right after it; so both walk at the
+        # hold's own position, and a hold whose init must stay behind a
+        # guard can sit only under that guard (a short-circuit operand, a
+        # ternary arm), never as another hold's body.
+        _walk(owner, node.init, return_type, argtemp_ok=argtemp_ok,
+              eager_only=eager_only, held_fill=held_fill)
+        _walk(owner, node.body, return_type, argtemp_ok=argtemp_ok,
+              eager_only=eager_only, held_fill=held_fill)
         return
     if (isinstance(node, THIRBinOp) and node.resolved is None
             and node.op in ("&&", "||")):
@@ -1762,7 +1774,8 @@ def _walk(owner: str, node: THIRNode, return_type=None, *,
         # an enclosing region).
         for child in iter_children(node):
             _walk(owner, child, return_type, argtemp_ok=argtemp_ok,
-                  eager_only=(True if child is node.right else eager_only))
+                  eager_only=(True if child is node.right else eager_only),
+                  held_fill=held_fill)
         return
     # The flush right propagates through EXPRESSION nesting (binop operands,
     # coerce wraps, ...): every sub-position of a flushable value expression
@@ -1772,6 +1785,7 @@ def _walk(owner: str, node: THIRNode, return_type=None, *,
         _walk(owner, child, return_type,
               argtemp_ok=argtemp_ok and isinstance(node, THIRExpr),
               eager_only=eager_only and isinstance(node, THIRExpr),
+              held_fill=held_fill,
               via_transparent=(isinstance(node, _TRANSPARENT_WRAPPERS)
                                # A tuple's borrow form re-renders the
                                # tuple it binds in place.
@@ -1885,6 +1899,50 @@ def _validate_function(fn: THIRFunction) -> None:
         _fail(fn.name, fn, "access twin needs a mutable receiver and a follows-receiver callee")
     for stmt in fn.body:
         _walk(fn.name, stmt, fn.return_type)
+    _check_hold_scopes(fn.name, fn.body)
+
+
+def _lent_children(n: THIRNode) -> 'Iterator[THIRNode]':
+    """`iter_children` plus the expression of a `THIRLent` field (a loop's
+    hoisted step), which is no THIRNode itself. `iter_children` does not
+    step into it: that would change what every THIR walker sees, most of
+    them in the lowering's decisions."""
+    yield from iter_children(n)
+    for f in dc_fields(n):
+        v = getattr(n, f.name)
+        if isinstance(v, THIRLent):
+            yield v.lent
+
+
+def _check_hold_scopes(owner: str, roots: 'Sequence[THIRNode]') -> None:
+    """Every read of a hold's binding sits in that hold's body (or in the
+    operand of a hold flattened into its braces, which is its body): the
+    binding is a C++ local whose braces close with the hold, so a read in
+    a sibling operand names nothing."""
+    held: set[int] = set()
+
+    def collect(n: THIRNode) -> None:
+        if isinstance(n, THIRHold) and n.read_id is not None:
+            held.add(n.read_id)
+        for c in _lent_children(n):
+            collect(c)
+
+    def walk(n: THIRNode, scope: frozenset[int]) -> None:
+        if (isinstance(n, THIRTempRead) and n.read_id in held
+                and n.read_id not in scope):
+            _fail(owner, n, "a hold's read escapes its body")
+        if isinstance(n, THIRHold):
+            walk(n.init, scope)
+            walk(n.body, scope if n.read_id is None
+                 else scope | {n.read_id})
+            return
+        for c in _lent_children(n):
+            walk(c, scope)
+    for root in roots:
+        collect(root)
+    if held:
+        for root in roots:
+            walk(root, frozenset())
 
 
 def _match_entries(node: THIRMatch) -> 'tuple[THIRMatchArmEntry, ...]':
@@ -1993,6 +2051,9 @@ def _validate_constructor(ctor: THIRConstructor) -> None:
             _walk(owner, arg)
     for stmt in ctor.body:
         _walk(owner, stmt)
+    _check_hold_scopes(owner, (*(m.value for m in ctor.mil_inits),
+                               *(a for b in ctor.base_inits for a in b.args),
+                               *ctor.body))
 
 
 def validate_definitions(functions: 'Sequence[THIRFunction]') -> None:
@@ -2022,6 +2083,7 @@ def validate_stmts(owner: str, stmts, return_type=None, *,
     frame nested def's member body, a seam's leaf block. A member body is
     checked against its frame's sema record (`opt_trait_slots`) in the
     nested def's own scope, `def_line`."""
+    stmts = tuple(stmts)
     token = _LOWERED.set(lowered)
     slots = _OPT_TRAIT_SLOTS.set(opt_trait_slots)
     scope = _OPT_TRAIT_SCOPE.set(def_line)
@@ -2031,6 +2093,7 @@ def validate_stmts(owner: str, stmts, return_type=None, *,
                            f"result of nested def {owner!r}")
         for stmt in stmts:
             _walk(owner, stmt, return_type)
+        _check_hold_scopes(owner, stmts)
     finally:
         _OPT_TRAIT_SCOPE.reset(scope)
         _OPT_TRAIT_SLOTS.reset(slots)
@@ -2116,6 +2179,11 @@ def _validate_resumable_leaves(owner: str,
         for slot in leaves.frame.slots():
             if slot not in leaves.leaves and not _renders_without_leaf(slot):
                 _fail(owner, leaves, f"a {slot.role.value} slot has no leaf")
+    _check_hold_scopes(owner, tuple(
+        n.lent if isinstance(n, THIRLent) else n
+        for leaf in leaves.leaves.values()
+        for n in (leaf if isinstance(leaf, tuple) else (leaf,))
+        if isinstance(n, (THIRNode, THIRLent))))
     _validate_leaf_verdicts(owner, leaves, own)
 
 
@@ -2413,6 +2481,13 @@ def validate_resumable_frame(frame: THIRResumableFrame) -> None:
                   "the body")
     for missing in sorted(hoisted - set(names)):
         _fail(owner, frame, f"hoisted local {missing} is no frame local")
+
+
+def _reads_temp(node: THIRNode, read_id: int) -> bool:
+    """Whether `node` reads the temp `read_id` names (`THIRTempRead`)."""
+    if isinstance(node, THIRTempRead) and node.read_id == read_id:
+        return True
+    return any(_reads_temp(c, read_id) for c in iter_children(node))
 
 
 def _union_steps_problem(holder: UnionType, st: UnionType, *,

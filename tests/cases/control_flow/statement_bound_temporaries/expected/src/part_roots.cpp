@@ -84,7 +84,7 @@ void subclass(std::string_view name) {
     auto&& __tmp_2 = ::tpyapp::part_roots::pick(__tmp_1).n;
     int32_t sub_r = (__tmp_2 ? __tmp_2 : 7);
     std::cout << "roots-sub" << " " << sub_r << "\n" << ::tpy::check_signals;
-    bool sub_in_r = ({ auto&& __in_root = ::tpyapp::part_roots::mks(2); auto&& __in_lhs = ::tpyapp::part_roots::pick(__in_root).n; (__in_lhs == 1) || (__in_lhs == 2); });
+    bool sub_in_r = ({ auto&& __root_0 = ::tpyapp::part_roots::mks(2); auto&& __in_lhs_1 = ::tpyapp::part_roots::pick(__root_0).n; ((__in_lhs_1 == 1) || (__in_lhs_1 == 2)); });
     std::cout << "roots-sub-in" << " " << ::tpy::print_bool(sub_in_r) << "\n" << ::tpy::check_signals;
 }
 
@@ -103,9 +103,9 @@ void conversions(std::string_view name) {
     ::tpyapp::fixtures::show("roots-head2", ::tpy::varargs<const std::string_view>(__tmp_2));
     ::tpy::String __tmp_3 = (::tpy::str_concat(name, "-sel-long-heap-string-0123456789"));
     auto&& __tmp_4 = ::tpyapp::part_roots::head(::tpyapp::part_roots::head(__tmp_3));
-    std::string v = std::string(((!__tmp_4.empty()) ? __tmp_4 : fb));
+    std::string v = std::string((::tpy::truthy(__tmp_4) ? __tmp_4 : fb));
     std::cout << "roots-head2-sel" << " " << v << "\n" << ::tpy::check_signals;
-    bool r = ({ auto&& __in_root = (::tpy::str_concat(name, "-in-long-heap-string-0123456789")); auto&& __in_lhs = ::tpyapp::part_roots::head(::tpyapp::part_roots::head(__in_root)); (__in_lhs == "q") || (__in_lhs == "r"); });
+    bool r = ({ auto&& __root_0 = (::tpy::str_concat(name, "-in-long-heap-string-0123456789")); auto&& __in_lhs_1 = ::tpyapp::part_roots::head(::tpyapp::part_roots::head(__root_0)); ((__in_lhs_1 == "q") || (__in_lhs_1 == "r")); });
     std::cout << "roots-head2-in" << " " << ::tpy::print_bool(r) << "\n" << ::tpy::check_signals;
 }
 
@@ -144,7 +144,7 @@ void operands(std::string_view name, bool flag) {
     ::tpyapp::fixtures::show("roots-two", ::tpy::varargs<const std::string_view>(__tmp_3));
     ::tpy::String __tmp_4 = (::tpy::str_concat(name, "-c-long-heap-string-0123456789"));
     auto&& __tmp_5 = ::tpyapp::part_roots::pick2(__tmp_4, name);
-    std::string w = std::string(((!__tmp_5.empty()) ? __tmp_5 : fb));
+    std::string w = std::string((::tpy::truthy(__tmp_5) ? __tmp_5 : fb));
     std::cout << "roots-two-sel" << " " << w << "\n" << ::tpy::check_signals;
     H __tmp_6 = ::tpyapp::part_roots::mkh();
     ::tpy::String __tmp_7 = (::tpy::str_concat(name, "-d-long-heap-string-0123456789"));
@@ -153,30 +153,30 @@ void operands(std::string_view name, bool flag) {
     H __tmp_9 = ::tpyapp::part_roots::mkh();
     ::tpy::String __tmp_10 = (::tpy::str_concat(name, "-e-long-heap-string-0123456789"));
     auto&& __tmp_11 = __tmp_9.pick(__tmp_10);
-    std::string x = std::string(((!__tmp_11.empty()) ? __tmp_11 : fb));
+    std::string x = std::string((::tpy::truthy(__tmp_11) ? __tmp_11 : fb));
     std::cout << "roots-recv-sel" << " " << x << "\n" << ::tpy::check_signals;
     H __tmp_12 = ::tpyapp::part_roots::mkh();
     auto&& __tmp_13 = __tmp_12.pick(name);
-    std::string y = std::string(((!__tmp_13.empty()) ? __tmp_13 : fb));
+    std::string y = std::string((::tpy::truthy(__tmp_13) ? __tmp_13 : fb));
     std::cout << "roots-recv-own" << " " << y << "\n" << ::tpy::check_signals;
     Owner __tmp_14 = ::tpyapp::part_roots::make(name);
     std::array<const std::string_view, 1> __tmp_15{::tpy::str_strip(__tmp_14.name)};
     ::tpyapp::fixtures::show("roots-owner", ::tpy::varargs<const std::string_view>(__tmp_15));
-    std::cout << "roots-owner-in" << " " << ::tpy::print_bool(({ auto&& __in_root = ::tpyapp::part_roots::make(name); auto&& __in_lhs = ::tpy::str_strip(__in_root.name); (__in_lhs == (::tpy::str_concat(name, "-owned-long-heap-string-0123456789"))) || (__in_lhs == "q"); })) << "\n" << ::tpy::check_signals;
+    std::cout << "roots-owner-in" << " " << ::tpy::print_bool(({ auto&& __root_0 = ::tpyapp::part_roots::make(name); auto&& __in_lhs_1 = ::tpy::str_strip(__root_0.name); ((__in_lhs_1 == (::tpy::str_concat(name, "-owned-long-heap-string-0123456789"))) || (__in_lhs_1 == "q")); })) << "\n" << ::tpy::check_signals;
     Owner __tmp_16 = ::tpyapp::part_roots::make(name);
     std::array<const std::string_view, 1> __tmp_17{__tmp_16.get_name()};
     ::tpyapp::fixtures::show("roots-owner-m", ::tpy::varargs<const std::string_view>(__tmp_17));
     Owner __tmp_18 = ::tpyapp::part_roots::make(name);
     auto&& __tmp_19 = __tmp_18.get_name();
-    std::string m = std::string(((!__tmp_19.empty()) ? __tmp_19 : fb));
+    std::string m = std::string((::tpy::truthy(__tmp_19) ? __tmp_19 : fb));
     std::cout << "roots-owner-m-sel" << " " << m << "\n" << ::tpy::check_signals;
-    std::cout << "roots-owner-m-in" << " " << ::tpy::print_bool(({ auto&& __in_root = ::tpyapp::part_roots::make(name); auto&& __in_lhs = __in_root.get_name(); (__in_lhs == (::tpy::str_concat(name, "-owned-long-heap-string-0123456789"))) || (__in_lhs == "q"); })) << "\n" << ::tpy::check_signals;
+    std::cout << "roots-owner-m-in" << " " << ::tpy::print_bool(({ auto&& __root_2 = ::tpyapp::part_roots::make(name); auto&& __in_lhs_3 = __root_2.get_name(); ((__in_lhs_3 == (::tpy::str_concat(name, "-owned-long-heap-string-0123456789"))) || (__in_lhs_3 == "q")); })) << "\n" << ::tpy::check_signals;
     Owner __tmp_20 = ::tpyapp::part_roots::make(name);
     std::array<const std::string_view, 1> __tmp_21{::tpyapp::part_roots::take_owner(__tmp_20)};
     ::tpyapp::fixtures::show("roots-owner-f", ::tpy::varargs<const std::string_view>(__tmp_21));
     Owner __tmp_22 = ::tpyapp::part_roots::make(name);
     auto&& __tmp_23 = ::tpyapp::part_roots::take_owner(__tmp_22);
-    std::string f = std::string(((!__tmp_23.empty()) ? __tmp_23 : fb));
+    std::string f = std::string((::tpy::truthy(__tmp_23) ? __tmp_23 : fb));
     std::cout << "roots-owner-f-sel" << " " << f << "\n" << ::tpy::check_signals;
 }
 

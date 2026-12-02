@@ -45,7 +45,7 @@ part_contains::Slot.__init__@213:4: covered (storage: no_proof_required), summar
 part_narrowing::__tpy_init: uncovered (module initialization)
 part_narrowing::walk@54:0: uncovered (no body to lower)
 part_narrowing::walk_global@57:0: uncovered (missing or inconsistent optional read), summary: opaque (missing or inconsistent optional read)
-part_narrowing::main@64:0: uncovered (unsupported stub receiver), summary: opaque (unsupported stub receiver)
+part_narrowing::main@64:0: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
 part_narrowing::Cell.clear@24:4: covered (storage: no_proof_required), summary: known
 part_narrowing::ProtoBag.__contains__@34:4: uncovered (no body to lower)
 part_narrowing::CellBag.__contains__@42:4: uncovered (no body to lower)

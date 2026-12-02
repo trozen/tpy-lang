@@ -18,6 +18,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::main::Prio> {
     static constexpr std::string_view type_name = "Prio";
     static constexpr bool str_is_value = true;
+    static constexpr bool int_valued = true;
     static std::string_view name(::tpyapp::main::Prio e);
     static const std::array<::tpyapp::main::Prio, 2> members;
     static ::tpyapp::main::Prio from_value(int32_t v);

@@ -39,8 +39,8 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_gen_names::__next_
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto&& __tmp_1 = ::tpy::__getitem__(xs, 0);
-        auto&& __tmp_2 = ((!__tmp_1.empty()) ? __tmp_1 : ::tpy::__getitem__(ws, 0));
-        __for_src_0.emplace(::tpyapp::part_lowered::sub(((!__tmp_2.empty()) ? __tmp_2 : ::tpy::__getitem__(zs, 0))));
+        auto&& __tmp_2 = (::tpy::truthy(__tmp_1) ? __tmp_1 : ::tpy::__getitem__(ws, 0));
+        __for_src_0.emplace(::tpyapp::part_lowered::sub((::tpy::truthy(__tmp_2) ? __tmp_2 : ::tpy::__getitem__(zs, 0))));
         __state = S_JOIN_0;
         continue;
     }
@@ -71,7 +71,7 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_gen_tern::__next__
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto&& __tmp_1 = ((f) ? (::tpy::__getitem__(xs, 0)) : (s));
-        __for_src_0.emplace(::tpyapp::part_lowered::sub(((!__tmp_1.empty()) ? __tmp_1 : ::tpy::__getitem__(xs, 1))));
+        __for_src_0.emplace(::tpyapp::part_lowered::sub((::tpy::truthy(__tmp_1) ? __tmp_1 : ::tpy::__getitem__(xs, 1))));
         __state = S_JOIN_0;
         continue;
     }

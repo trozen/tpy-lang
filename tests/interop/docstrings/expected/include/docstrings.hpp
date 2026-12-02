@@ -22,6 +22,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::docstrings::Level> {
     static constexpr std::string_view type_name = "Level";
     static constexpr bool str_is_value = true;
+    static constexpr bool int_valued = true;
     static std::string_view name(::tpyapp::docstrings::Level e);
     static const std::array<::tpyapp::docstrings::Level, 2> members;
     static ::tpyapp::docstrings::Level from_value(int32_t v);
@@ -33,6 +34,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::docstrings::Bare> {
     static constexpr std::string_view type_name = "Bare";
     static constexpr bool str_is_value = true;
+    static constexpr bool int_valued = true;
     static std::string_view name(::tpyapp::docstrings::Bare e);
     static const std::array<::tpyapp::docstrings::Bare, 1> members;
     static ::tpyapp::docstrings::Bare from_value(int32_t v);

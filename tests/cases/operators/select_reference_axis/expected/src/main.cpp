@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     v = a or b  # tpyc: ok
 //     return len(v)
 int32_t pick_list(std::vector<Tag>& a, std::vector<Tag>& b) {
-    std::vector<Tag>& v = ((::tpy::__len__(a) != 0) ? a : b);
+    std::vector<Tag>& v = (::tpy::truthy(a) ? a : b);
     return ::tpy::__len__(v);
 }
 
@@ -16,7 +16,7 @@ int32_t pick_list(std::vector<Tag>& a, std::vector<Tag>& b) {
 //     v = a or b  # tpyc: ok
 //     return len(v)
 int32_t pick_dict(::tpy::ordered_map<std::string, Tag>& a, ::tpy::ordered_map<std::string, Tag>& b) {
-    ::tpy::ordered_map<std::string, Tag>& v = ((::tpy::__len__(a) != 0) ? a : b);
+    ::tpy::ordered_map<std::string, Tag>& v = (::tpy::truthy(a) ? a : b);
     return ::tpy::__len__(v);
 }
 
@@ -25,7 +25,7 @@ int32_t pick_dict(::tpy::ordered_map<std::string, Tag>& a, ::tpy::ordered_map<st
 //     v.add(5)
 //     return len(v)
 int32_t pick_set(::tpy::ordered_set<int32_t>& a, ::tpy::ordered_set<int32_t>& b) {
-    ::tpy::ordered_set<int32_t>& v = ((::tpy::__len__(a) != 0) ? a : b);
+    ::tpy::ordered_set<int32_t>& v = (::tpy::truthy(a) ? a : b);
     v.insert(5);
     return ::tpy::__len__(v);
 }
@@ -35,7 +35,7 @@ int32_t pick_set(::tpy::ordered_set<int32_t>& a, ::tpy::ordered_set<int32_t>& b)
 //     v.append(90)
 //     return len(v)
 int32_t pick_bytearray(::tpy::ByteArray& a, ::tpy::ByteArray& b) {
-    ::tpy::ByteArray& v = ((!a.empty()) ? a : b);
+    ::tpy::ByteArray& v = (::tpy::truthy(a) ? a : b);
     ::tpy::bytearray_append(v, 90);
     return ::tpy::__len__(v);
 }
@@ -47,7 +47,7 @@ int32_t pick_bytearray(::tpy::ByteArray& a, ::tpy::ByteArray& b) {
 //     v[0] = 42
 //     return v[0]
 int32_t pick_array(std::array<int32_t, 2>& a, std::array<int32_t, 2>& b) {
-    std::array<int32_t, 2>& v = ((::tpy::__len__(a) != 0) ? a : b);
+    std::array<int32_t, 2>& v = (::tpy::truthy(a) ? a : b);
     ::tpy::__setitem__(v, 0, 42);
     return ::tpy::__getitem__(v, 0);
 }

@@ -235,8 +235,8 @@ void references() {
     ::tpy::Union<RBase, int32_t> __slot_1 = ::tpyapp::part_values::ret_ref(v);
     ::tpy::Union<RBase*, int32_t*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::part_values::RBase*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     std::cout << "values-ret-ref" << " " << ::tpy::print_bool(std::holds_alternative<int32_t*>(r)) << " " << ::tpy::__len__(v.items) << "\n" << ::tpy::check_signals;
-    ::tpyapp::part_values::apply_u([](RSub& x) -> ::tpy::Union<RBase, int32_t> { return static_cast<const RBase&>(x); }, v);
-    ::tpyapp::part_values::apply_opt([](RSub& x) -> std::optional<RBase> { return static_cast<const RBase&>(x); }, v);
+    ::tpyapp::part_values::apply_u([](const RSub& x) -> ::tpy::Union<RBase, int32_t> { return static_cast<const RBase&>(x); }, v);
+    ::tpyapp::part_values::apply_opt([](const RSub& x) -> std::optional<RBase> { return static_cast<const RBase&>(x); }, v);
     v.items.push_back(4);
     std::cout << "values-references-kept" << " " << ::tpy::__len__(v.items) << "\n" << ::tpy::check_signals;
 }

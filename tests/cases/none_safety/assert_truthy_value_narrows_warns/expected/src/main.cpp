@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     assert x  # tpyc: warning(/Truthiness check on optional value/)
 //     return x + 1  # tpyc: ok
 int32_t use(std::optional<int32_t> x) {
-    if (!(::tpy::is_truthy(x))) ::tpy::raise_assertion_error();
+    if (!(::tpy::truthy(x))) ::tpy::raise_assertion_error();
     return (::tpy::add_check<int32_t>((*x), 1));
 }
 

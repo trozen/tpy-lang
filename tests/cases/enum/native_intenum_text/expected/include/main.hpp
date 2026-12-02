@@ -15,6 +15,7 @@ template<>
 struct tpy::EnumUtil<::ns::Level> {
     static constexpr std::string_view type_name = "Level";
     static constexpr bool str_is_value = true;
+    static constexpr bool int_valued = true;
     static std::string_view name(::ns::Level e);
     static const std::array<::ns::Level, 2> members;
     static ::ns::Level from_value(int32_t v);

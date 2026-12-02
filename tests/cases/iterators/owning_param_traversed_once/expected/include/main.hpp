@@ -560,7 +560,7 @@ int32_t via_alias(T_it&& it) {
 //     return 2 in it  # tpyc: ok
 template<::tpystd::typing::Iterable<int32_t> T_it>
 bool in_once(T_it&& it) {
-    return ({ int32_t __in_lhs_0 = 2; auto&& __itr = ::tpy::__iter__(it); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; });
+    return ({ int32_t __in_lhs_0 = 2; ({ auto&& __itr = ::tpy::__iter__(it); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; }); });
 }
 // def iadd_once(it: Iterable[Own[R]]) -> int32:
 //     out: list[R] = []

@@ -14,6 +14,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from ...parse.nodes import (
     TpyForEach,
+    TpyLambda,
     as_name_read,
     const_tuple_index,
     NarrowFacts,
@@ -107,7 +108,7 @@ from ...typesys import (
     is_any_str_type,
     is_dyn_protocol,
     is_float_type,
-    is_protocol_type,
+    is_protocol_type, is_protocol_union,
     is_own_pointer_repr_optional,
     is_readonly_ptr,
     is_readonly_span,
@@ -587,6 +588,34 @@ def _foreach_storage_opt_elem(et: TpyType | None, analyzer) -> bool:
     if t is None:
         return False
     return record_like(_unwrap_own(unwrap_readonly(t.inner)), analyzer)
+
+def fed_storage_element(t: TpyType | None, analyzer) -> bool:
+    """A lambda parameter type whose element-fed formal
+    (`LambdaParamSite.element_fed`) binds the storage element the call
+    hands it, as a `for` loop over a container of it binds its variable:
+    a pointer-repr `Optional[record]` (`std::optional<F>`, read through
+    its `storage_opt` record) or a pointer-variant union
+    (`::tpy::Union<A, B>`). Their parameter form (`F*`,
+    `::tpy::Union<A*, B*>`) is not what the elements are."""
+    if not isinstance(t, TpyType):
+        return False
+    bare = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
+    return (_foreach_storage_opt_elem(bare, analyzer)
+            or union_borrow_form(bare) is not None)
+
+def fed_formal(lam: TpyLambda, i: int, analyzer,
+               fed: 'bool | None' = None) -> bool:
+    """Whether lambda `lam`'s parameter `i` binds the storage element it
+    is fed (`fed_storage_element`). Only a closure passed as itself (an
+    `Fn` slot) is called with the element: a `Callable` slot's
+    `std::function` spells its own parameter form. `fed`: what the
+    lowering that calls the closure knows it hands (a box's payload form),
+    in place of sema's `LambdaParamSite.element_fed`."""
+    if fed is None:
+        fed = i < len(lam.param_sites) and lam.param_sites[i].element_fed
+    return (i < len(lam.param_sites) and fed
+            and not lam.captures_by_value
+            and fed_storage_element(lam.inferred_param_types[i], analyzer))
 
 def _foreach_value_opt_elem(et: TpyType | None) -> 'OptionalType | None':
     """The value-repr `Optional[cheap scalar / char]` loop-var element family
@@ -2705,62 +2734,6 @@ def _plain_enum_truthy(t: TpyType | None, analyzer) -> bool:
     et = _eligible_enum(t, analyzer)
     return et is not None and not is_int_enum_type(et)
 
-def _opt_record_inner(t: TpyType | None) -> 'TpyType | None':
-    """The user-record inner of a pointer-repr `Optional[...]` -- the type
-    half of the un-narrowed truthiness dispatch. Builtin containers fail
-    `is_user_record` here, so they keep the bare non-null test (BUGS.md's
-    un-narrowed container entry)."""
-    u = pointer_repr_optional(t)
-    if u is None:
-        return None
-    inner = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(u.inner)))
-    if not (isinstance(inner, NominalType) and inner.is_user_record):
-        return None
-    return inner
-
-def _opt_record_dunder(t: TpyType | None, analyzer) -> bool:
-    """That inner, restricted to records carrying `__bool__`/`__len__` --
-    the ones whose truthiness is more than a null test."""
-    inner = _opt_record_inner(t)
-    if inner is None:
-        return False
-    rec = analyzer.registry.get_record_for_type(inner)
-    return bool(rec and any(analyzer.registry.mro_method_definer(rec, m) is not None
-                            for m in ("__bool__", "__len__")))
-
-def _storage_form_opt_source(e: TpyExpr, analyzer,
-                             storage_opt_locals: set[str]) -> bool:
-    """`is_storage_form_optional_source` over the shapes truthiness sees.
-
-    A `@property` read is one of them: the getter hands back the FIELD's
-    storage optional by reference, so `if s.o:` tests it exactly as the
-    member read does."""
-    if (isinstance(e, (TpyFieldAccess, TpySubscript))
-            or is_property_getter_read(e)):
-        return reads_storage_form_optional(analyzer, e)
-    return isinstance(e, TpyName) and e.name in storage_opt_locals
-
-def _ptr_truthy_source(e: TpyExpr, t: TpyType | None, analyzer,
-                       storage_opt_locals: set[str]) -> bool:
-    """The raw-`T*` half of that dispatch: `::tpy::ptr_truthy(x)` -- the null
-    check AND the dunder in one evaluation. A storage-form source is
-    `std::optional<T>`, which has no pointer dispatch, so it is excluded
-    here."""
-    return (_opt_record_dunder(t, analyzer)
-            and not _storage_form_opt_source(e, analyzer, storage_opt_locals))
-
-def _storage_opt_record_truthy(e: TpyExpr, t: TpyType | None, analyzer,
-                               storage_opt_locals: set[str]) -> bool:
-    """The storage-form complement: `std::optional<T>` reads truthy through
-    its own bool conversion, so no truthiness wrap applies and the
-    read renders BARE (`if (h.f)` / `if (__getitem__(xs, 0))`). For a
-    dunder-LESS inner that bare engagement test IS Python's truthiness (a
-    plain object is always truthy, so `if h.f:` asks only `is not None`);
-    for a dunder-carrying one it skips the dunder -- a filed divergence, not
-    a render accident."""
-    return (_opt_record_inner(t) is not None
-            and _storage_form_opt_source(e, analyzer, storage_opt_locals))
-
 def _native_cond_scalar(t: TpyType | None, analyzer) -> bool:
     """Whether a value of this type IS its own boolean test.
 
@@ -2802,15 +2775,36 @@ def _truthiness_mode(t: TpyType | None, analyzer) -> TruthinessMode | None:
         return TruthinessMode.IS_TRUTHY
     if is_any_str_type(u) or is_any_bytes_type(u):
         return TruthinessMode.NONEMPTY
+    if isinstance(u, TupleType):
+        # A tuple's truth is its length, a constant of its type, which the
+        # runtime's test answers.
+        return TruthinessMode.NONEMPTY
+    if ((is_protocol_type(u) and not u.is_dynamic_protocol)
+            or is_protocol_union(u) or isinstance(u, TypeParamRef)):
+        # A structural protocol value is its conformer, and an open type
+        # parameter its argument, tested by its C++ type as `bool(x)` tests
+        # it (sema built no test: the conformer's `__bool__` comes first).
+        return TruthinessMode.NONEMPTY
+    if isinstance(u, PtrType):
+        # A pointer whose test sema did not build (a builtin pointee): the
+        # runtime's, present and its pointee's, as `bool(p)` renders it.
+        return TruthinessMode.NONEMPTY
+    if isinstance(u, UnionType):
+        # A union whose test sema did not build (no class member): the
+        # runtime's test of its active value, as `bool(u)` renders it.
+        return TruthinessMode.NONEMPTY
     if _native_cond_scalar(u, analyzer):
         return None
     record = analyzer.registry.get_record_for_type(u)
-    if record:
-        # Python's truth test: `__bool__` anywhere in the MRO, else `__len__`.
-        if analyzer.registry.mro_method_definer(record, "__bool__") is not None:
-            return TruthinessMode.RECORD_BOOL
-        if analyzer.registry.mro_method_definer(record, "__len__") is not None:
-            return TruthinessMode.RECORD_LEN
+    found = analyzer.registry.truth_definer(record) if record else None
+    if found is not None:
+        if found[1].builtin_type_key:
+            # A builtin's own test (a container's emptiness), run on the
+            # builtin storage by the runtime.
+            return TruthinessMode.NONEMPTY
+        # A class's test is the call sema built (`TpyExpr.truth_test`),
+        # never a render of this classifier.
+        raise ThirUnsupported("truthy.class_untested")
     if isinstance(u, NominalType) and u.is_user_record:
         return TruthinessMode.ALWAYS_TRUE
     return None
@@ -10647,7 +10641,8 @@ def _positional_only_template(tmpl: str, n_args: int) -> bool:
     the call rejects."""
     found = scan_template_placeholders(tmpl)
     return (found.malformed is None and not found.self_uses
-            and not found.named and all(k < n_args for k in found.positional))
+            and not found.named
+            and all(k < n_args for k in found.positional))
 
 def _ctor_arg_slot_ok(ptype: TpyType | None, analyzer) -> bool:
     """A scalar-ctor param slot the arg passes bare: a value scalar /

@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     x = a or b  # tpyc: type(list[int32])
 //     print(x)
 void test_or(std::vector<int32_t>& a, std::vector<int32_t>& b) {
-    std::vector<int32_t>& x = ((::tpy::__len__(a) != 0) ? a : b);
+    std::vector<int32_t>& x = (::tpy::truthy(a) ? a : b);
     std::cout << ::tpy::ListPrinter(x) << "\n" << ::tpy::check_signals;
 }
 
@@ -16,7 +16,7 @@ void test_or(std::vector<int32_t>& a, std::vector<int32_t>& b) {
 //     x = a and b  # tpyc: type(list[int32])
 //     print(x)
 void test_and(std::vector<int32_t>& a, std::vector<int32_t>& b) {
-    std::vector<int32_t>& x = ((::tpy::__len__(a) != 0) ? b : a);
+    std::vector<int32_t>& x = (::tpy::truthy(a) ? b : a);
     std::cout << ::tpy::ListPrinter(x) << "\n" << ::tpy::check_signals;
 }
 
@@ -33,7 +33,7 @@ void test_ternary(const std::vector<int32_t>& a, const std::vector<int32_t>& b, 
 //     print(x)
 void test_literal_or() {
     auto&& __tmp_1 = std::vector<int32_t>{1, 2};
-    std::vector<int32_t> x = ((::tpy::__len__(__tmp_1) != 0) ? std::move(__tmp_1) : std::vector<int32_t>{3, 4});
+    std::vector<int32_t> x = (::tpy::truthy(__tmp_1) ? std::move(__tmp_1) : std::vector<int32_t>{3, 4});
     std::cout << ::tpy::ListPrinter(x) << "\n" << ::tpy::check_signals;
 }
 
@@ -49,8 +49,8 @@ void test_literal_ternary(bool cond) {
 //     x = a or b or c  # tpyc: type(list[int32])
 //     print(x)
 void test_or_chain(std::vector<int32_t>& a, std::vector<int32_t>& b, std::vector<int32_t>& c) {
-    auto&& __tmp_1 = ((::tpy::__len__(a) != 0) ? a : b);
-    std::vector<int32_t>& x = ((::tpy::__len__(__tmp_1) != 0) ? __tmp_1 : c);
+    auto&& __tmp_1 = (::tpy::truthy(a) ? a : b);
+    std::vector<int32_t>& x = (::tpy::truthy(__tmp_1) ? __tmp_1 : c);
     std::cout << ::tpy::ListPrinter(x) << "\n" << ::tpy::check_signals;
 }
 
@@ -63,7 +63,7 @@ void test_or_chain(std::vector<int32_t>& a, std::vector<int32_t>& b, std::vector
 void test_local_vars_or() {
     std::vector<int32_t> a = {1};
     std::vector<int32_t> b = {2};
-    std::vector<int32_t>& x = ((::tpy::__len__(a) != 0) ? a : b);
+    std::vector<int32_t>& x = (::tpy::truthy(a) ? a : b);
     std::cout << ::tpy::ListPrinter(x) << "\n" << ::tpy::check_signals;
 }
 
@@ -74,7 +74,7 @@ void test_local_vars_or() {
 //     print(x)
 void test_int_literal_elements_or() {
     auto&& __tmp_1 = std::vector<int32_t>{1, 2};
-    std::vector<int32_t> x = ((::tpy::__len__(__tmp_1) != 0) ? std::move(__tmp_1) : std::vector<int32_t>{3, 4});
+    std::vector<int32_t> x = (::tpy::truthy(__tmp_1) ? std::move(__tmp_1) : std::vector<int32_t>{3, 4});
     std::cout << ::tpy::ListPrinter(x) << "\n" << ::tpy::check_signals;
 }
 
@@ -92,7 +92,7 @@ void test_int_literal_elements_ternary(bool cond) {
 //     a.append(int32(99))
 //     print(x)  # must include 99
 void test_or_alias_first(std::vector<int32_t>& a, std::vector<int32_t>& b) {
-    std::vector<int32_t>& x = ((::tpy::__len__(a) != 0) ? a : b);
+    std::vector<int32_t>& x = (::tpy::truthy(a) ? a : b);
     a.push_back(99);
     std::cout << ::tpy::ListPrinter(x) << "\n" << ::tpy::check_signals;
 }
@@ -103,7 +103,7 @@ void test_or_alias_first(std::vector<int32_t>& a, std::vector<int32_t>& b) {
 //     b.append(int32(99))
 //     print(x)  # must include 99
 void test_or_alias_second(std::vector<int32_t>& a, std::vector<int32_t>& b) {
-    std::vector<int32_t>& x = ((::tpy::__len__(a) != 0) ? a : b);
+    std::vector<int32_t>& x = (::tpy::truthy(a) ? a : b);
     b.push_back(99);
     std::cout << ::tpy::ListPrinter(x) << "\n" << ::tpy::check_signals;
 }
@@ -114,7 +114,7 @@ void test_or_alias_second(std::vector<int32_t>& a, std::vector<int32_t>& b) {
 //     b.append(int32(99))
 //     print(x)  # must include 99
 void test_and_alias(std::vector<int32_t>& a, std::vector<int32_t>& b) {
-    std::vector<int32_t>& x = ((::tpy::__len__(a) != 0) ? b : a);
+    std::vector<int32_t>& x = (::tpy::truthy(a) ? b : a);
     b.push_back(99);
     std::cout << ::tpy::ListPrinter(x) << "\n" << ::tpy::check_signals;
 }
@@ -125,8 +125,8 @@ void test_and_alias(std::vector<int32_t>& a, std::vector<int32_t>& b) {
 //     b.append(int32(99))
 //     print(x)  # must include 99
 void test_or_chain_alias(std::vector<int32_t>& a, std::vector<int32_t>& b, std::vector<int32_t>& c) {
-    auto&& __tmp_1 = ((::tpy::__len__(a) != 0) ? a : b);
-    std::vector<int32_t>& x = ((::tpy::__len__(__tmp_1) != 0) ? __tmp_1 : c);
+    auto&& __tmp_1 = (::tpy::truthy(a) ? a : b);
+    std::vector<int32_t>& x = (::tpy::truthy(__tmp_1) ? __tmp_1 : c);
     b.push_back(99);
     std::cout << ::tpy::ListPrinter(x) << "\n" << ::tpy::check_signals;
 }

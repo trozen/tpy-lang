@@ -25,6 +25,7 @@
 #include <vector>
 
 #include "dunder.hpp"
+#include "truthy.hpp"
 #include "next_iter.hpp"
 #include "own_iter.hpp"
 
@@ -233,35 +234,13 @@ const T& max3(const T& a, const T& b, const T& c) {
     return m > c ? m : c;
 }
 
-// -- truthiness helper --
-
-// Primitives (int, bool, float, BigInt) are their own bool conversion; every
-// object -- a container, a class deriving one, a user record -- takes Python's
-// truth test through the dunder customization points.
-template<typename T>
-bool to_bool(const T& x) {
-    if constexpr (std::is_same_v<T, std::monostate>) {
-        // None is falsy in Python; std::monostate (TPy unit type at
-        // value-bearing positions) has no bool conversion of its own.
-        return false;
-    } else if constexpr (std::is_constructible_v<bool, T>) {
-        return static_cast<bool>(x);
-    } else if constexpr (requires { ::tpy::bool_dunder(x); }
-                         || requires { ::tpy::len_dunder(x); }) {
-        return ::tpy::truthy(x);
-    } else if constexpr (requires { std::tuple_size<T>::value; }) {
-        return std::tuple_size<T>::value > 0;
-    } else {
-        return true;
-    }
-}
-
 // -- all / any --
 
+// Each element's truth is `::tpy::truthy`'s, the test `bool(x)` renders.
 template<typename Iter>
 bool builtin_all(Iter&& iterable) {
     for (auto&& elem : ::tpy::iter_range(iterable)) {
-        if (!to_bool(elem)) return false;
+        if (!::tpy::truthy(elem)) return false;
     }
     return true;
 }
@@ -269,7 +248,7 @@ bool builtin_all(Iter&& iterable) {
 template<typename Iter>
 bool builtin_any(Iter&& iterable) {
     for (auto&& elem : ::tpy::iter_range(iterable)) {
-        if (to_bool(elem)) return true;
+        if (::tpy::truthy(elem)) return true;
     }
     return false;
 }

@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     # compares the runtime spellings, not the resolved ones.
 //     return len(a or b)
 int32_t pick(::tpy::BytesView a, ::tpy::BytesView b) {
-    return ::tpy::__len__(((!a.empty()) ? a : b));
+    return ::tpy::__len__((::tpy::truthy(a) ? a : b));
 }
 
 // def pick_local(a: bytes, b: bytes) -> int32:
@@ -19,7 +19,7 @@ int32_t pick(::tpy::BytesView a, ::tpy::BytesView b) {
 //     v = a or b  # tpyc: ok
 //     return len(v)
 int32_t pick_local(::tpy::BytesView a, ::tpy::BytesView b) {
-    ::tpy::BytesView v = ((!a.empty()) ? a : b);
+    ::tpy::BytesView v = (::tpy::truthy(a) ? a : b);
     return ::tpy::__len__(v);
 }
 
@@ -33,7 +33,7 @@ int32_t pick_local(::tpy::BytesView a, ::tpy::BytesView b) {
 int32_t pick_rebound(::tpy::BytesView a, ::tpy::BytesView __param_b) {
     ::tpy::Bytes b = ::tpy::Bytes(__param_b);
     b = ::tpy::bytes_from_int_iterable(std::array<int32_t, 2>{113, 114});
-    ::tpy::Bytes v = ::tpy::Bytes(((!a.empty()) ? a : b));
+    ::tpy::Bytes v = ::tpy::Bytes((::tpy::truthy(a) ? a : b));
     return ::tpy::__len__(v);
 }
 
@@ -43,14 +43,14 @@ int32_t pick_rebound(::tpy::BytesView a, ::tpy::BytesView __param_b) {
 //     h.o = a or "lit"  # tpyc: ok
 void put_free(StrStore& h, std::string_view a, bool first) {
     h.u = std::string(((first) ? (a) : (std::string_view("lit"))));
-    h.o = std::string(((!a.empty()) ? a : std::string_view("lit")));
+    h.o = std::string((::tpy::truthy(a) ? a : std::string_view("lit")));
 }
 
 // def pick_owned(a: bytes, b: bytes) -> bytes:
 //     # The owned-RETURN sibling of the same select.
 //     return a or b  # tpyc: ok
 ::tpy::Bytes pick_owned(::tpy::BytesView a, ::tpy::BytesView b) {
-    return ::tpy::Bytes(((!a.empty()) ? a : b));
+    return ::tpy::Bytes((::tpy::truthy(a) ? a : b));
 }
 
 // def main() -> None:
@@ -101,9 +101,9 @@ void put_free(StrStore& h, std::string_view a, bool first) {
 void main() {
     ::tpy::BytesView empty = ::tpy::BytesView{};
     ::tpy::BytesView data = ::tpy::bytes_literal("xy", 2);
-    std::cout << ::tpy::__len__(((!empty.empty()) ? empty : data)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::__len__(((!data.empty()) ? empty : data)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::__len__(((!data.empty()) ? data : empty)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::__len__((::tpy::truthy(empty) ? empty : data)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::__len__((::tpy::truthy(data) ? empty : data)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::__len__((::tpy::truthy(data) ? data : empty)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::pick(::tpy::BytesView{}, ::tpy::bytes_literal("xyz", 3)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::pick_local(::tpy::BytesView{}, ::tpy::bytes_literal("abcd", 4)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::pick_rebound(::tpy::BytesView{}, ::tpy::bytes_literal("z", 1)) << "\n" << ::tpy::check_signals;
@@ -127,11 +127,11 @@ void main() {
     std::vector<int32_t> ys = std::vector<int32_t>{};
     std::span<int32_t> s = std::span<int32_t>(xs);
     std::span<int32_t> t = std::span<int32_t>(ys);
-    std::span<int32_t> u = ((::tpy::__len__(t) != 0) ? t : s);
+    std::span<int32_t> u = (::tpy::truthy(t) ? t : s);
     std::cout << ::tpy::__len__(u) << "\n" << ::tpy::check_signals;
     ::tpy::ByteArray ba = ::tpy::ByteArray(::tpy::bytes_literal("z", 1));
     ::tpy::ByteArray bb = ::tpy::ByteArray();
-    ::tpy::ByteArray& picked = ((!bb.empty()) ? bb : ba);
+    ::tpy::ByteArray& picked = (::tpy::truthy(bb) ? bb : ba);
     std::cout << ::tpy::__len__(picked) << "\n" << ::tpy::check_signals;
 }
 

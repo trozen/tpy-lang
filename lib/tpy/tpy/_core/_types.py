@@ -1931,11 +1931,6 @@ class String(NativeIterable[char], Iterable[char], Comparable, Equatable, String
     @pure
     def splitlines(self) -> Own[list[str]]: ...
 
-    @cpp_template("(!{self}.empty())")
-    @readonly
-    @pure
-    def __bool__(self) -> bool: ...
-
     @cpp_template("::tpy::__hash__({self})")
     @readonly
     @pure
@@ -2174,11 +2169,6 @@ class StrView(NativeIterable[char], Iterable[char], Comparable, Equatable, Strin
     @readonly
     @pure
     def splitlines(self) -> Own[list[str]]: ...
-
-    @cpp_template("(!{self}.empty())")
-    @readonly
-    @pure
-    def __bool__(self) -> bool: ...
 
     @cpp_template("::tpy::__hash__({self})")
     @readonly

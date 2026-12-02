@@ -41,3 +41,4 @@ try True
 finally
 walrus True 3
 walrus literal True 2147483648
+shadow True False

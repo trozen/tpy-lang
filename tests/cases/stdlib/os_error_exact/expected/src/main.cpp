@@ -99,7 +99,7 @@ void main() {
             ::tpystd::os::close(999999);
         } catch (const ::tpy::OSError& e) {
             std::cout << e << "\n" << ::tpy::check_signals;
-            std::cout << ::tpy::print_bool((e.error_number == ::tpy_const_ebadf)) << " " << ::tpy::print_bool((!((!e.filename.empty())))) << "\n" << ::tpy::check_signals;
+            std::cout << ::tpy::print_bool((e.error_number == ::tpy_const_ebadf)) << " " << ::tpy::print_bool((!(::tpy::truthy(e.filename)))) << "\n" << ::tpy::check_signals;
         }
     }
     std::cout << ::tpy::print_bool((::tpy_const_eperm == 1)) << " " << ::tpy::print_bool((::tpy_const_eacces == 13)) << " " << ::tpy::print_bool((::tpy_const_eisdir == 21)) << " " << ::tpy::print_bool((::tpy_const_enotdir == 20)) << " " << ::tpy::print_bool((::tpy_const_etimedout > 0)) << "\n" << ::tpy::check_signals;

@@ -8,6 +8,9 @@ low-level containers like Box[T].
 from __future__ import annotations
 from typing import Generic, TypeVar
 
+from tpy import _Ptr
+from tpy.unsafe import _element_view
+
 T = TypeVar('T')
 
 
@@ -108,8 +111,25 @@ class UninitArrayStorage(metaclass=_StorageMeta):
         # through `_slots[i]`.
         if self._resolved_capacity == 1:
             return _SlotPtr(self)
-        from tpy import take_ptr
-        return take_ptr(self)
+        return _ElementPtr(self)
+
+
+class _ElementPtr(_Ptr):
+    """`UninitArrayStorage.ptr()` of a multi-element storage: TPy's pointer
+    is to element 0, so its truth is that element's, while `take_ptr` of the
+    storage points at the storage object itself."""
+
+    def __bool__(self) -> bool:
+        return bool(self._obj[0])
+
+    def __copy__(self):
+        return _ElementPtr(self._obj)
+
+    def __deepcopy__(self, memo):
+        return _ElementPtr(self._obj)
+
+    def _advance(self, delta: int):
+        return _ElementPtr(_element_view(self._obj, delta))
 
 
 class _SlotPtr:
@@ -133,6 +153,9 @@ class _SlotPtr:
 
     def __deref__(self):
         return object.__getattribute__(self, '_storage')._slots[0]
+
+    def __bool__(self):
+        return bool(object.__getattribute__(self, '_storage')._slots[0])
 
     def __str__(self):
         return str(object.__getattribute__(self, '_storage')._slots[0])

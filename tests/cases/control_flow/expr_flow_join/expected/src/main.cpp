@@ -382,7 +382,7 @@ void comp_alias() {
 //     print("chained-walrus", 0 < n < (x := 5) < x + 1)  # tpyc: ok
 void chained_walrus(int32_t n) {
     int32_t x;
-    std::cout << "chained-walrus" << " " << ::tpy::print_bool(({ auto&& _cmp1 = n; (0 < _cmp1) && ({ auto&& _cmp2 = (x = 5); (_cmp1 < _cmp2) && (_cmp2 < (::tpy::add_check<int32_t>(x, 1))); }); })) << "\n" << ::tpy::check_signals;
+    std::cout << "chained-walrus" << " " << ::tpy::print_bool(({ auto&& __cmp_0 = n; (0 < __cmp_0) && ({ auto&& __cmp_1 = (x = 5); (__cmp_0 < __cmp_1) && (__cmp_1 < (::tpy::add_check<int32_t>(x, 1))); }); })) << "\n" << ::tpy::check_signals;
 }
 
 // # comprehension: a filter's walrus does not reach past a comprehension that

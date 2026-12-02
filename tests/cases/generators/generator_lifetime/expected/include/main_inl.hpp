@@ -360,7 +360,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_rebuild::__next__(
     }
     case S_RESUME_0:  // after: yield first(g)
     case S_JOIN_0: {
-        if ((!((::tpy::__len__((*done)) != 0)))) {
+        if ((!(::tpy::truthy((*done))))) {
             g.emplace(::tpyapp::main::watched(xs, (*done)));
             __state = S_RESUME_0;
             return ::tpyapp::main::first((*g));

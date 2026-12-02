@@ -57,7 +57,7 @@ __coro_apply apply(std::function<int32_t(int32_t)> f) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        pred = [](Src& s) -> bool { return (s.n >= 0); };
+        pred = [](const Src& s) -> bool { return (s.n >= 0); };
         __sub_0.emplace([](int32_t i) -> int32_t { return ::tpy::__len__(({
             std::vector<int32_t> __result;
             {

@@ -16,6 +16,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::mb::EB> {
     static constexpr std::string_view type_name = "EB";
     static constexpr bool str_is_value = false;
+    static constexpr bool int_valued = false;
     static std::string_view name(::tpyapp::mb::EB e);
     static const std::array<::tpyapp::mb::EB, 1> members;
     static ::tpyapp::mb::EB from_value(int32_t v);

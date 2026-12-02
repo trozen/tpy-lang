@@ -1,0 +1,1 @@
+main.py:25: error: Cannot call consuming method '__bool__' on a field; only local variables and temporaries are allowed

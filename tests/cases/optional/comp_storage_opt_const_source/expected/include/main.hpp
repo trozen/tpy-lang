@@ -11,7 +11,7 @@ struct P;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-// def peek(p: P | None) -> int32:
+// def peek(p: readonly[P | None]) -> int32:
 int32_t peek(const P* p);
 // def from_readonly(items: readonly[list[P | None]]) -> None:
 void from_readonly(const std::vector<std::optional<P>>& items);

@@ -143,7 +143,7 @@ inline Reader::Reader(std::string_view tag) : tag(tag) {}
 inline std::string Reader::check(::tpy::Union<const Flag*, const Plain*> x) const {
     if (std::holds_alternative<const Flag*>(x)) {
         auto& __x = *std::get<const Flag*>(x);
-        if (::tpy::__bool__(__x)) {
+        if (__x.__bool__()) {
             return (::tpy::str_concat(this->tag, "-true"));
         }
         return (::tpy::str_concat(this->tag, "-false"));

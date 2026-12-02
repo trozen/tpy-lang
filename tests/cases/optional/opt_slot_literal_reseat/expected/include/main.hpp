@@ -355,7 +355,7 @@ inline Tree::Tree(int32_t v) : nodes(std::vector<Node>{Node(v)}) {}
 //         return self.nodes[0]
 //     return None
 inline Node* Tree::find() {
-    if ((::tpy::__len__(this->nodes) != 0)) {
+    if (::tpy::truthy(this->nodes)) {
         return &(::tpy::__getitem__(this->nodes, 0));
     }
     return nullptr;
@@ -367,7 +367,7 @@ inline Node* Tree::find() {
 //         return self.nodes[0]
 //     return None
 inline const Node* Tree::find() const {
-    if ((::tpy::__len__(this->nodes) != 0)) {
+    if (::tpy::truthy(this->nodes)) {
         return &(::tpy::__getitem__(this->nodes, 0));
     }
     return nullptr;

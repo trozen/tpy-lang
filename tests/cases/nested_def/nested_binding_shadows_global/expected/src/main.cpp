@@ -224,7 +224,7 @@ void lambda_param_vs_slot_global() {
 //         return k(Holder(4)) + t(0)
 //     return k(p) + t(3)
 int32_t lambda_param_vs_opt_param(Holder* p) {
-    std::function<int32_t(Holder&)> k = [](Holder& p) -> int32_t { return p.v; };
+    std::function<int32_t(Holder&)> k = [](const Holder& p) -> int32_t { return p.v; };
     std::function<int32_t(int32_t)> t = [](int32_t p) -> int32_t { return ((p) ? (1) : (0)); };
     if ((p == nullptr)) {
         return (::tpy::add_check<int32_t>(k(::tpy::as_mut_lvalue(Holder(4))), t(0)));

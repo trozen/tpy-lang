@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //         return a + b  # tpyc: ok
 //     return 0
 int32_t add_if_both(std::optional<int32_t> a, std::optional<int32_t> b) {
-    if ((::tpy::is_truthy(a) && ::tpy::is_truthy(b))) {
+    if ((::tpy::truthy(a) && ::tpy::truthy(b))) {
         return (::tpy::add_check<int32_t>((*a), (*b)));
     }
     return 0;

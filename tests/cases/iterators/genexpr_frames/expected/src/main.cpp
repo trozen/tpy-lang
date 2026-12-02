@@ -4242,7 +4242,7 @@ void main() {
     bool pinned = (flag && (::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_main_28(std::in_place, [&]() { return ::tpy::builtin_zip(Noisy(2), ys); })) > 3));
     std::cout << "and_pinned" << " " << ::tpy::print_bool(pinned) << "\n" << ::tpy::check_signals;
     std::cout << "ternary" << " " << ((flag) ? (::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_main_29(std::in_place, [&]() { return ::tpy::builtin_zip(xs, ys); }))) : (0)) << "\n" << ::tpy::check_signals;
-    if (((::tpy::__len__(xs) != 0) && ::tpy::builtin_any(::tpyapp::main::__genexpr_main_30(xs)))) {
+    if ((::tpy::truthy(xs) && ::tpy::builtin_any(::tpyapp::main::__genexpr_main_30(xs)))) {
         std::cout << "if_condition big" << "\n" << ::tpy::check_signals;
     }
     int32_t n = 0;

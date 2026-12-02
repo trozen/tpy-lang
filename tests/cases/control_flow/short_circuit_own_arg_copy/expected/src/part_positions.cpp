@@ -117,7 +117,7 @@ void match_guard(int32_t v) {
 void truth_tested_arms(int32_t c) {
     ::tpy::String s = (::tpy::str_concat(::tpyapp::part_positions::mk(), std::string(::tpy::__str__(c))));
     std::optional<std::string> __tmp_1;
-    if ((((c > 0)) ? (__tmp_1.emplace(std::string{s}), static_cast<bool>(::tpyapp::part_positions::take(std::move((*__tmp_1))))) : ((!std::string(::tpy::__str__((::tpy::sub_check<int32_t>(c, c)))).empty())))) {
+    if ((((c > 0)) ? (__tmp_1.emplace(std::string{s}), static_cast<bool>(::tpyapp::part_positions::take(std::move((*__tmp_1))))) : (::tpy::truthy(std::string(::tpy::__str__((::tpy::sub_check<int32_t>(c, c)))))))) {
         std::cout << "truth_arms:" << " " << "hit" << " " << s << "\n" << ::tpy::check_signals;
     } else {
         std::cout << "truth_arms:" << " " << "miss" << " " << s << "\n" << ::tpy::check_signals;
@@ -174,11 +174,11 @@ void chain_first(bool flag) {
     ::tpy::ordered_map<std::string, std::string> d = ::tpy::ordered_map<std::string, std::string>();
     std::string s = ::tpyapp::part_positions::mk();
     std::optional<std::string> __tmp_1;
-    if ((flag && (__tmp_1.emplace(std::string{s}), ({ auto&& _cmp1 = ::tpy::__len__(::tpy::dict_setdefault(d, "s", std::move((*__tmp_1)))); (0 < _cmp1) && (_cmp1 < 10); })))) {
+    if ((flag && (__tmp_1.emplace(std::string{s}), ({ auto&& __cmp_0 = ::tpy::__len__(::tpy::dict_setdefault(d, "s", std::move((*__tmp_1)))); (0 < __cmp_0) && (__cmp_0 < 10); })))) {
         std::cout << "chain_first:" << " " << "hit" << " " << ::tpy::__getitem__(d, "s") << "\n" << ::tpy::check_signals;
     }
     std::string __tmp_2{s};
-    std::string_view r = ((({ auto&& _cmp1 = ::tpyapp::part_positions::take(std::move(__tmp_2)); (0 < _cmp1) && (_cmp1 < 10); })) ? (std::string_view("y")) : (std::string_view("n")));
+    std::string_view r = ((({ auto&& __cmp_1 = ::tpyapp::part_positions::take(std::move(__tmp_2)); (0 < __cmp_1) && (__cmp_1 < 10); })) ? (std::string_view("y")) : (std::string_view("n")));
     std::cout << "chain_first:" << " " << ::tpy::__len__(d) << " " << r << " " << s << "\n" << ::tpy::check_signals;
 }
 
@@ -249,11 +249,11 @@ void needle_part(bool flag) {
     ::tpy::ordered_map<std::string, std::string> d = ::tpy::ordered_map<std::string, std::string>();
     std::string s = ::tpyapp::part_positions::mk();
     std::string __tmp_1{s};
-    if (({ auto&& __in_lhs = ::tpy::__len__(::tpy::dict_setdefault(d, "n", std::move(__tmp_1))); (__in_lhs == 5) || (__in_lhs == 6); })) {
+    if (({ auto&& __in_lhs_0 = ::tpy::__len__(::tpy::dict_setdefault(d, "n", std::move(__tmp_1))); ((__in_lhs_0 == 5) || (__in_lhs_0 == 6)); })) {
         std::cout << "needle:" << " " << "hit" << " " << ::tpy::__len__(d) << "\n" << ::tpy::check_signals;
     }
     std::optional<std::string> __tmp_2;
-    bool hit = (flag && (__tmp_2.emplace(std::string{s}), ({ auto&& __in_lhs = ::tpy::__len__(::tpy::dict_setdefault(d, "g", std::move((*__tmp_2)))); !((__in_lhs == 1) || (__in_lhs == 2)); })));
+    bool hit = (flag && (__tmp_2.emplace(std::string{s}), ({ auto&& __in_lhs_1 = ::tpy::__len__(::tpy::dict_setdefault(d, "g", std::move((*__tmp_2)))); (!((__in_lhs_1 == 1) || (__in_lhs_1 == 2))); })));
     std::cout << "needle:" << " " << ::tpy::print_bool(hit) << " " << ::tpy::__len__(d) << " " << s << "\n" << ::tpy::check_signals;
 }
 
@@ -286,7 +286,7 @@ void fstring_part(bool flag) {
 bool last_use_part(bool flag) {
     ::tpy::ordered_map<std::string, std::string> d = ::tpy::ordered_map<std::string, std::string>();
     std::string s = ::tpyapp::part_positions::mk();
-    return (flag && ({ auto&& __in_lhs = ::tpy::__len__(std::format("{}", ::tpy::dict_setdefault(d, "l", std::move(s)))); (__in_lhs == 5) || (__in_lhs == 6); }));
+    return (flag && ({ auto&& __in_lhs_0 = ::tpy::__len__(std::format("{}", ::tpy::dict_setdefault(d, "l", std::move(s)))); ((__in_lhs_0 == 5) || (__in_lhs_0 == 6)); }));
 }
 
 // def container_needle(flag: bool) -> None:

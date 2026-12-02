@@ -14,7 +14,7 @@ namespace tpyapp::main {
     if ((c == nullptr)) {
         return ::tpy::BigInt(-1);
     }
-    if (::tpy::__bool__((*c))) {
+    if (c->__bool__()) {
         return ::tpy::BigInt(1);
     }
     return ::tpy::BigInt(0);
@@ -30,7 +30,7 @@ namespace tpyapp::main {
     if ((c == nullptr)) {
         return ::tpy::BigInt(-1);
     }
-    if ((!(::tpy::__bool__((*c))))) {
+    if ((!(c->__bool__()))) {
         return ::tpy::BigInt(10);
     }
     return ::tpy::BigInt(11);
@@ -49,7 +49,7 @@ namespace tpyapp::main {
         return ::tpy::BigInt(-1);
     }
     int32_t n = 0;
-    while (::tpy::__bool__((*c))) {
+    while (c->__bool__()) {
         n = ::tpy::add_check<int32_t>(n, 1);
         break;
     }
@@ -66,7 +66,7 @@ namespace tpyapp::main {
     if (((c == nullptr) || (d == nullptr))) {
         return ::tpy::BigInt(-1);
     }
-    if ((::tpy::__bool__((*c)) && ::tpy::__bool__((*d)))) {
+    if ((c->__bool__() && d->__bool__())) {
         return ::tpy::BigInt(20);
     }
     return ::tpy::BigInt(21);
@@ -82,7 +82,7 @@ namespace tpyapp::main {
     if ((b == nullptr)) {
         return ::tpy::BigInt(-1);
     }
-    if ((::tpy::__len__((*b)) != 0)) {
+    if (::tpy::len_truth(b->__len__())) {
         return ::tpy::BigInt(1);
     }
     return ::tpy::BigInt(0);

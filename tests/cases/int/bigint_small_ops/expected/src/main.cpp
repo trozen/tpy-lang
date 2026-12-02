@@ -403,8 +403,8 @@ void main() {
     }
     ::tpyapp::main::exceptions(::tpy::BigInt(-17), ::tpy::BigInt(0), ::tpy::BigInt(-1));
     Counter counter = Counter();
-    bool chain = ({ auto&& _cmp0 = counter.get(::tpy::BigInt(-17)); auto&& _cmp1 = counter.get(::tpy::BigInt(3)); (_cmp0 < _cmp1) && (_cmp1 < counter.get(::tpy::BigInt(17))); });
-    bool stopped = ({ auto&& _cmp0 = counter.get(::tpy::BigInt(17)); auto&& _cmp1 = counter.get(::tpy::BigInt(3)); (_cmp0 < _cmp1) && (_cmp1 < counter.get(::tpy::BigInt(-17))); });
+    bool chain = ({ auto&& __cmp_7 = counter.get(::tpy::BigInt(-17)); auto&& __cmp_8 = counter.get(::tpy::BigInt(3)); (__cmp_7 < __cmp_8) && (__cmp_8 < counter.get(::tpy::BigInt(17))); });
+    bool stopped = ({ auto&& __cmp_9 = counter.get(::tpy::BigInt(17)); auto&& __cmp_10 = counter.get(::tpy::BigInt(3)); (__cmp_9 < __cmp_10) && (__cmp_10 < counter.get(::tpy::BigInt(-17))); });
     bool lazy = (::tpyapp::main::compare(high, low) && ::tpyapp::main::compare(counter.get(::tpy::BigInt(1)), high));
     std::cout << "evaluation" << " " << ::tpy::print_bool(chain) << " " << ::tpy::print_bool(stopped) << " " << ::tpy::print_bool(lazy) << " " << counter.calls << "\n" << ::tpy::check_signals;
     ::tpy::BigInt rounded = ((((one) << (::tpy::BigInt(60)))) + (((one) << (::tpy::BigInt(7)))));

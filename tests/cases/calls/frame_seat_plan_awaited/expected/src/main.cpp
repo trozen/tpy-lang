@@ -114,7 +114,7 @@ int32_t bump(int32_t n) {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::string>::pending();
         a = std::move(__r0).value();
         __sub_0.reset();
-        __sub_1.emplace(__head_arg_1.emplace(std::format("cmp_{}", ::tpy::bool_to_str(({ auto&& _cmp1 = ::tpyapp::main::bump(n); (1 < _cmp1) && (_cmp1 < 5); })))));
+        __sub_1.emplace(__head_arg_1.emplace(std::format("cmp_{}", ::tpy::bool_to_str(({ auto&& __cmp_0 = ::tpyapp::main::bump(n); (1 < __cmp_0) && (__cmp_0 < 5); })))));
         __state = S_RESUME_1;
         continue;
     }
@@ -123,7 +123,7 @@ int32_t bump(int32_t n) {
         if (__r1.is_pending()) return ::tpystd::tpy::Poll<std::string>::pending();
         b = std::move(__r1).value();
         __sub_1.reset();
-        __sub_2.emplace(__head_arg_2.emplace(((({ auto&& _cmp1 = ::tpyapp::main::bump(n); (1 < _cmp1) && (_cmp1 < 5); })) ? ("yes") : (std::format("no_{}", n)))));
+        __sub_2.emplace(__head_arg_2.emplace(((({ auto&& __cmp_1 = ::tpyapp::main::bump(n); (1 < __cmp_1) && (__cmp_1 < 5); })) ? ("yes") : (std::format("no_{}", n)))));
         __state = S_RESUME_2;
         continue;
     }

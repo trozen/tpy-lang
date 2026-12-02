@@ -18,6 +18,7 @@ template<>
 struct tpy::EnumUtil<::tpyapp::userexcd::Severity> {
     static constexpr std::string_view type_name = "Severity";
     static constexpr bool str_is_value = true;
+    static constexpr bool int_valued = true;
     static std::string_view name(::tpyapp::userexcd::Severity e);
     static const std::array<::tpyapp::userexcd::Severity, 2> members;
     static ::tpyapp::userexcd::Severity from_value(int32_t v);

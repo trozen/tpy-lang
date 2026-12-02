@@ -1,0 +1,1 @@
+main.py:22: error: passing function 'is_some' to 'filter' is not supported yet: 'filter' calls it with each element of an iterable, which its parameter 'x: F | None' does not take

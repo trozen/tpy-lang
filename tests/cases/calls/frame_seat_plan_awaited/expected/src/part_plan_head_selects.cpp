@@ -29,7 +29,7 @@ std::expected<std::string, ::tpy::StopIteration> __gen_gen_or::__next__() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto&& __tmp_1 = std::format("{}", p);
-        __for_src_0.emplace(::tpyapp::part_plan_head_selects::chars(__head_arg_0.emplace(((!__tmp_1.empty()) ? __tmp_1 : std::format("b{}0123456789012345678901234", n)))));
+        __for_src_0.emplace(::tpyapp::part_plan_head_selects::chars(__head_arg_0.emplace((::tpy::truthy(__tmp_1) ? __tmp_1 : std::format("b{}0123456789012345678901234", n)))));
         __state = S_JOIN_0;
         continue;
     }
@@ -58,7 +58,7 @@ std::expected<std::string, ::tpy::StopIteration> __gen_gen_or::__next__() {
     }
     case S_JOIN_2: {
         auto&& __tmp_2 = ::tpy::construct<std::vector<int32_t>>(::tpy::Range<int32_t>(n));
-        __for_src_1.emplace(::tpyapp::part_plan_head_selects::each_t<int32_t>(__head_arg_1.emplace(((::tpy::__len__(__tmp_2) != 0) ? std::move(__tmp_2) : std::vector<int32_t>{7, n}))));
+        __for_src_1.emplace(::tpyapp::part_plan_head_selects::each_t<int32_t>(__head_arg_1.emplace((::tpy::truthy(__tmp_2) ? std::move(__tmp_2) : std::vector<int32_t>{7, n}))));
         __state = S_JOIN_1;
         continue;
     }

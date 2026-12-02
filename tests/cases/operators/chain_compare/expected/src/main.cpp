@@ -146,7 +146,7 @@ int32_t get_top() {
 //     print(call_count)
 void test_single_eval() {
     call_count = 0;
-    std::cout << ::tpy::print_bool(({ auto&& _cmp0 = 0; auto&& _cmp1 = ::tpyapp::main::get_mid(); (_cmp0 < _cmp1) && (_cmp1 < 10); })) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(({ auto&& __cmp_0 = 0; auto&& __cmp_1 = ::tpyapp::main::get_mid(); (__cmp_0 < __cmp_1) && (__cmp_1 < 10); })) << "\n" << ::tpy::check_signals;
     std::cout << call_count << "\n" << ::tpy::check_signals;
 }
 
@@ -165,10 +165,10 @@ void test_single_eval() {
 //     print(call_count)
 void test_short_circuit_operands() {
     call_count = 0;
-    std::cout << ::tpy::print_bool(({ auto&& _cmp0 = 99; auto&& _cmp1 = ::tpyapp::main::get_mid(); (_cmp0 < _cmp1) && (_cmp1 < ::tpyapp::main::get_high()); })) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(({ auto&& __cmp_0 = 99; auto&& __cmp_1 = ::tpyapp::main::get_mid(); (__cmp_0 < __cmp_1) && (__cmp_1 < ::tpyapp::main::get_high()); })) << "\n" << ::tpy::check_signals;
     std::cout << call_count << "\n" << ::tpy::check_signals;
     call_count = 0;
-    std::cout << ::tpy::print_bool(({ auto&& _cmp0 = 0; auto&& _cmp1 = ::tpyapp::main::get_mid(); (_cmp0 < _cmp1) && (_cmp1 < ::tpyapp::main::get_high()); })) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(({ auto&& __cmp_2 = 0; auto&& __cmp_3 = ::tpyapp::main::get_mid(); (__cmp_2 < __cmp_3) && (__cmp_3 < ::tpyapp::main::get_high()); })) << "\n" << ::tpy::check_signals;
     std::cout << call_count << "\n" << ::tpy::check_signals;
 }
 
@@ -190,13 +190,13 @@ void test_short_circuit_operands() {
 //     print(call_count)
 void test_triple_short_circuit() {
     call_count = 0;
-    std::cout << ::tpy::print_bool(({ auto&& _cmp0 = 0; auto&& _cmp1 = ::tpyapp::main::get_mid(); (_cmp0 < _cmp1) && ({ auto&& _cmp2 = ::tpyapp::main::get_high(); (_cmp1 < _cmp2) && (_cmp2 < ::tpyapp::main::get_top()); }); })) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(({ auto&& __cmp_0 = 0; auto&& __cmp_1 = ::tpyapp::main::get_mid(); (__cmp_0 < __cmp_1) && ({ auto&& __cmp_2 = ::tpyapp::main::get_high(); (__cmp_1 < __cmp_2) && (__cmp_2 < ::tpyapp::main::get_top()); }); })) << "\n" << ::tpy::check_signals;
     std::cout << call_count << "\n" << ::tpy::check_signals;
     call_count = 0;
-    std::cout << ::tpy::print_bool(({ auto&& _cmp0 = 0; auto&& _cmp1 = ::tpyapp::main::get_mid(); (_cmp0 < _cmp1) && ({ auto&& _cmp2 = ::tpyapp::main::get_high(); (_cmp1 < _cmp2) && (_cmp2 < 3); }); })) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(({ auto&& __cmp_3 = 0; auto&& __cmp_4 = ::tpyapp::main::get_mid(); (__cmp_3 < __cmp_4) && ({ auto&& __cmp_5 = ::tpyapp::main::get_high(); (__cmp_4 < __cmp_5) && (__cmp_5 < 3); }); })) << "\n" << ::tpy::check_signals;
     std::cout << call_count << "\n" << ::tpy::check_signals;
     call_count = 0;
-    std::cout << ::tpy::print_bool(({ auto&& _cmp0 = 99; auto&& _cmp1 = ::tpyapp::main::get_mid(); (_cmp0 < _cmp1) && ({ auto&& _cmp2 = ::tpyapp::main::get_high(); (_cmp1 < _cmp2) && (_cmp2 < ::tpyapp::main::get_top()); }); })) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(({ auto&& __cmp_6 = 99; auto&& __cmp_7 = ::tpyapp::main::get_mid(); (__cmp_6 < __cmp_7) && ({ auto&& __cmp_8 = ::tpyapp::main::get_high(); (__cmp_7 < __cmp_8) && (__cmp_8 < ::tpyapp::main::get_top()); }); })) << "\n" << ::tpy::check_signals;
     std::cout << call_count << "\n" << ::tpy::check_signals;
 }
 
@@ -207,7 +207,7 @@ void test_triple_short_circuit() {
 //     print("free", 0 < b.take().v < 10)  # tpyc: ok
 void consume_middle_free() {
     ::tpystd::tplib::box::Box<N> b = ::tpystd::tplib::box::Box<N>(N(3));
-    std::cout << "free" << " " << ::tpy::print_bool(({ auto&& __r1 = std::move(b).take(); auto&& _cmp1 = __r1.v; (0 < _cmp1) && (_cmp1 < 10); })) << "\n" << ::tpy::check_signals;
+    std::cout << "free" << " " << ::tpy::print_bool(({ auto&& __r_0 = std::move(b).take(); auto&& __cmp_1 = __r_0.v; (0 < __cmp_1) && (__cmp_1 < 10); })) << "\n" << ::tpy::check_signals;
 }
 
 
@@ -226,7 +226,7 @@ __gen_consume_middle_gen consume_middle_gen() {
         __state = S_DONE;  // until a yield sets where to resume
         b.emplace(::tpystd::tplib::box::Box<N>(N(6)));
         __state = S_DONE;
-        bool __tpy_async_ret = ({ auto&& __r1 = std::move((*b)).take(); auto&& _cmp1 = __r1.v; (0 < _cmp1) && (_cmp1 < 3); });
+        bool __tpy_async_ret = ({ auto&& __r_0 = std::move((*b)).take(); auto&& __cmp_1 = __r_0.v; (0 < __cmp_1) && (__cmp_1 < 3); });
         return ::tpystd::tpy::Poll<bool>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
@@ -245,7 +245,7 @@ __coro_consume_middle_async consume_middle_async() {
 void consume_middle_comp() {
     std::cout << "comp" << " " << ::tpy::ListPrinter(::tpy::array_from_index<bool, 3>([&](std::size_t __i_0) -> bool {
         int32_t i = int32_t(__i_0);
-        return ({ auto&& __r1 = ::tpystd::tplib::box::Box<N>(N(i)).take(); auto&& _cmp1 = __r1.v; (0 < _cmp1) && (_cmp1 < 2); });
+        return ({ auto&& __r_1 = ::tpystd::tplib::box::Box<N>(N(i)).take(); auto&& __cmp_2 = __r_1.v; (0 < __cmp_2) && (__cmp_2 < 2); });
     })) << "\n" << ::tpy::check_signals;
 }
 
@@ -259,7 +259,7 @@ void consume_middle_try() {
     ::tpystd::tplib::box::Box<N> b = ::tpystd::tplib::box::Box<N>(N(7));
     {
         try {
-            std::cout << "try" << " " << ::tpy::print_bool(({ auto&& __r1 = std::move(b).take(); auto&& _cmp1 = __r1.v; (0 < _cmp1) && (_cmp1 < 10); })) << "\n" << ::tpy::check_signals;
+            std::cout << "try" << " " << ::tpy::print_bool(({ auto&& __r_0 = std::move(b).take(); auto&& __cmp_1 = __r_0.v; (0 < __cmp_1) && (__cmp_1 < 10); })) << "\n" << ::tpy::check_signals;
         } catch (...) {
             std::cout << "finally" << "\n" << ::tpy::check_signals;
             throw;
@@ -279,10 +279,23 @@ void walrus_middle() {
     P lo = P(1);
     P hi = P(5);
     std::optional<P> q;
-    std::cout << "walrus" << " " << ::tpy::print_bool(({ auto&& _cmp1 = (q = P(3), *q); ((lo) < (_cmp1)) && ((_cmp1) < (hi)); })) << " " << (*q).v << "\n" << ::tpy::check_signals;
+    std::cout << "walrus" << " " << ::tpy::print_bool(({ auto&& __cmp_0 = (q = P(3), *q); ((lo) < (__cmp_0)) && ((__cmp_0) < (hi)); })) << " " << (*q).v << "\n" << ::tpy::check_signals;
     ::tpy::BigInt v = ::tpy::BigInt(static_cast<int64_t>(3000000000LL));
     ::tpy::BigInt c;
-    std::cout << "walrus literal" << " " << ::tpy::print_bool(({ auto&& _cmp1 = (c = static_cast<int64_t>(2147483648)); (v > _cmp1) && (_cmp1 > 0); })) << " " << c << "\n" << ::tpy::check_signals;
+    std::cout << "walrus literal" << " " << ::tpy::print_bool(({ auto&& __cmp_1 = (c = static_cast<int64_t>(2147483648)); (v > __cmp_1) && (__cmp_1 > 0); })) << " " << c << "\n" << ::tpy::check_signals;
+}
+
+// def bump_by(x: int32) -> int32:
+//     return x + 1
+int32_t bump_by(int32_t x) {
+    return (::tpy::add_check<int32_t>(x, 1));
+}
+
+// def shadow_name(_cmp_0: int32, _cmp1: int32) -> bool:
+//     # a held middle's temp does not shadow a parameter named like it
+//     return 0 < bump_by(_cmp_0) < 5 and 0 < bump_by(_cmp1) < 5  # tpyc: ok
+bool shadow_name(int32_t _cmp_0, int32_t _cmp1) {
+    return (({ auto&& __cmp_0 = ::tpyapp::main::bump_by(_cmp_0); (0 < __cmp_0) && (__cmp_0 < 5); }) && ({ auto&& __cmp_1 = ::tpyapp::main::bump_by(_cmp1); (0 < __cmp_1) && (__cmp_1 < 5); }));
 }
 
 // def test_evaluated_once() -> None:
@@ -293,6 +306,7 @@ void walrus_middle() {
 //     consume_middle_comp()
 //     consume_middle_try()
 //     walrus_middle()
+//     print("shadow", shadow_name(1, 2), shadow_name(9, 1))
 void test_evaluated_once() {
     ::tpyapp::main::consume_middle_free();
     std::cout << "method" << " " << ::tpy::print_bool(Holder().check()) << "\n" << ::tpy::check_signals;
@@ -301,6 +315,7 @@ void test_evaluated_once() {
     ::tpyapp::main::consume_middle_comp();
     ::tpyapp::main::consume_middle_try();
     ::tpyapp::main::walrus_middle();
+    std::cout << "shadow" << " " << ::tpy::print_bool(::tpyapp::main::shadow_name(1, 2)) << " " << ::tpy::print_bool(::tpyapp::main::shadow_name(9, 1)) << "\n" << ::tpy::check_signals;
 }
 
 // import asyncio

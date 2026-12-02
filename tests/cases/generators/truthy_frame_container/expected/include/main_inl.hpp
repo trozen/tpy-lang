@@ -17,7 +17,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_drain_list::__next__()
         [[fallthrough]];
     case S_RESUME_0:  // after: yield xs.pop()
     case S_JOIN_0: {
-        if ((::tpy::__len__(xs) != 0)) {
+        if (::tpy::truthy(xs)) {
             __state = S_RESUME_0;
             return ::tpy::pop_back(xs);
         } else {
@@ -51,7 +51,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_drain_dict::__next__()
         continue;
     }
     case S_JOIN_0: {
-        if ((::tpy::__len__(d) != 0)) {
+        if (::tpy::truthy(d)) {
             __state = S_RESUME_0;
             return ::tpy::dict_pop(d, ::tpy::__getitem__(order, i));
         } else {
@@ -74,7 +74,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_drain_set::__next__() 
         [[fallthrough]];
     case S_RESUME_0:  // after: yield s.pop()
     case S_JOIN_0: {
-        if ((::tpy::__len__(s) != 0)) {
+        if (::tpy::truthy(s)) {
             __state = S_RESUME_0;
             return ::tpy::set_pop(s);
         } else {
@@ -95,7 +95,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_str_branch::__next__()
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        if ((!t.empty())) {
+        if (::tpy::truthy(t)) {
             __state = S_RESUME_0;
             return 1;
         } else {
@@ -125,7 +125,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_bytes_branch::__next__
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        if ((!b.empty())) {
+        if (::tpy::truthy(b)) {
             __state = S_RESUME_0;
             return 1;
         } else {
@@ -155,7 +155,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_record_len_branch::__n
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        if ((::tpy::__len__(g) != 0)) {
+        if (::tpy::len_truth(g.__len__())) {
             __state = S_RESUME_0;
             return 1;
         } else {
@@ -185,7 +185,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_record_bool_branch::__
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        if (::tpy::__bool__(f)) {
+        if (f.__bool__()) {
             __state = S_RESUME_0;
             return 1;
         } else {
@@ -308,7 +308,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_any_branch::__next__()
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        if (::tpy::to_bool(v)) {
+        if (::tpy::truthy(v)) {
             __state = S_RESUME_0;
             return 1;
         } else {
@@ -340,7 +340,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_and_branch::__next__()
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        if (((::tpy::__len__(xs) != 0) && (!t.empty()))) {
+        if ((::tpy::truthy(xs) && ::tpy::truthy(t))) {
             __state = S_RESUME_0;
             return 1;
         } else {
@@ -386,7 +386,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_peephole_or::__next__(
         continue;
     }
     case S_JOIN_0: {
-        if (((::tpy::__len__(xs) != 0) || (!rest.empty()))) {
+        if ((::tpy::truthy(xs) || ::tpy::truthy(rest))) {
             __state = S_RESUME_0;
             return 1;
         } else {

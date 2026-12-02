@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //         return 1
 //     return 0
 int32_t pick(std::optional<bool> x) {
-    if (::tpy::is_truthy(x)) {
+    if (::tpy::truthy(x)) {
         return 1;
     }
     return 0;

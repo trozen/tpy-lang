@@ -48,7 +48,6 @@ READERS: dict[tuple[str, str], str] = {
     ("tpyc/sema/call_lends.py", "_sources"): EFFECT,
     ("tpyc/sema/call_lends.py", "getter_holds_root"): EFFECT,
     ("tpyc/sema/calls.py", "_analyze_print_call"): DECLARATION,
-    ("tpyc/sema/calls.py", "_analyze_template_constructor"): DECLARATION,
     ("tpyc/sema/calls.py", "_analyze_tpy_copy"): DECLARATION,
     ("tpyc/sema/calls.py", "_analyze_tpy_own_iter"): DECLARATION,
     ("tpyc/sema/calls.py", "_analyze_typing_cast"): DECLARATION,

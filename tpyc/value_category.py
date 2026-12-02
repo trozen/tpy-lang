@@ -2884,3 +2884,52 @@ def is_lvalue_iterable(
                 and call_returns_cpp_ref(
                     None, expr.resolved_function_info))
     return False
+
+
+def _unreadonly_type(analyzer, expr: TpyExpr) -> 'TpyType | None':
+    typ = analyzer.get_expr_type(expr)
+    return unwrap_readonly(typ) if typ is not None else None
+
+
+def reads_storage_form_optional(analyzer, expr: TpyExpr) -> bool:
+    """Whether a field / subscript read renders as a storage-form
+    `std::optional<T>` lvalue, which a borrow consumer must lift via
+    `optional_to_ptr` -- a fact of the read and its sema type, which sema
+    and the lowering ask alike (the analyzer-pure core of
+    `CodeGenContext.is_storage_form_optional_source`).
+
+    The GETTER arm answers for the ptr-variant UNION too, which the name
+    does not say: both are `property_getter_returns_storage_ref` shapes --
+    the FIELD's storage handed back by reference where a plain method
+    returns the borrow form -- and every consumer of this predicate wants
+    the same lift for either. Renaming it would touch 20 call sites for a
+    word; the fact is stated here instead. The `TpyName`/`STORAGE_OPTIONAL`-local case stays on the
+    ctx method -- it needs the walk-built local-form sets, not just the analyzer.
+    """
+    if isinstance(expr, TpyFieldAccess):
+        vt = _unreadonly_type(analyzer, expr)
+        return pointer_repr_optional(vt) is not None
+    if is_property_getter_read(expr):
+        # A @property read is a getter CALL, but its return convention is
+        # the FIELD's: a pointer-repr Optional comes back as
+        # `std::optional<T>&`, not as the `T*` a plain method returns, so
+        # the borrow consumer still has to lift it.
+        return storage_ref_getter_read(expr)
+    if isinstance(expr, TpySubscript):
+        vt = _unreadonly_type(analyzer, expr)
+        if pointer_repr_optional(vt) is None:
+            return False
+        # A user-record __getitem__ CALL follows the call convention: a
+        # pointer-repr Optional return is already borrow-form `T*` unless the
+        # accessor returns a C++ reference aliasing a stored optional (the
+        # cpp-ref case keeps the storage lift, like a container element).
+        getitem = getitem_call_of(expr)
+        if getitem is not None:
+            return call_returns_cpp_ref(analyzer, getitem)
+        # A tuple element is not this form: how a tuple holds it is its
+        # lowered read's leaf (`THIRSubscript.elem_pointer`), which this
+        # parse-node question cannot see.
+        obj_type = _unreadonly_type(analyzer, expr.obj)
+        return not (obj_type is not None
+                    and isinstance(unwrap_qualifiers(obj_type), TupleType))
+    return False

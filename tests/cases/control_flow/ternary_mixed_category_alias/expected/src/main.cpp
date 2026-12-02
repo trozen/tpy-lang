@@ -39,7 +39,7 @@ std::vector<int32_t> take_list(std::vector<int32_t>&& xs) {
 //     # Own return of an and/or select: the chosen `a` is copied, and warned.
 //     return a or C(2)  # tpyc: warning(/copies C into owned storage/)
 C give_or(const C& a) {
-    return C((::tpy::__bool__(a) ? a : C(2)));
+    return C((a.__bool__() ? a : C(2)));
 }
 
 // def give(a: C, c: bool, log: list[str]) -> Own[C]:
@@ -270,10 +270,10 @@ void nested_select_arm(bool c, std::vector<int32_t>& e) {
     std::vector<int32_t> a = {1};
     std::vector<int32_t> b = {2};
     std::optional<std::vector<int32_t>> __select_slot_1;
-    std::vector<int32_t>& zs = ((c) ? (((::tpy::__len__(a) != 0) ? a : b)) : (__select_slot_1.emplace(std::vector<int32_t>{5})));
+    std::vector<int32_t>& zs = ((c) ? ((::tpy::truthy(a) ? a : b)) : (__select_slot_1.emplace(std::vector<int32_t>{5})));
     zs.push_back(3);
     std::optional<std::vector<int32_t>> __select_slot_2;
-    std::vector<int32_t>& ws = ((c) ? (((::tpy::__len__(e) != 0) ? e : __select_slot_2.emplace(std::vector<int32_t>{5}))) : (b));
+    std::vector<int32_t>& ws = ((c) ? ((::tpy::truthy(e) ? e : __select_slot_2.emplace(std::vector<int32_t>{5}))) : (b));
     ws.push_back(4);
     std::cout << "nested" << " " << ::tpy::print_bool(c) << " " << ::tpy::__len__(a) << " " << ::tpy::__len__(zs) << " " << ::tpy::__len__(b) << " " << ::tpy::__len__(e) << " " << ::tpy::__len__(ws) << "\n" << ::tpy::check_signals;
 }
@@ -300,7 +300,7 @@ void branch_positions(C& a, int32_t k) {
         }
     }
     std::optional<C> __select_slot_2;
-    ::tpy::__setitem__(xs, 1, ::tpy::add_check<int32_t>(::tpy::__getitem__(xs, 1), (::tpy::__bool__(a) ? a : __select_slot_2.emplace(C(3))).inc()));
+    ::tpy::__setitem__(xs, 1, ::tpy::add_check<int32_t>(::tpy::__getitem__(xs, 1), (a.__bool__() ? a : __select_slot_2.emplace(C(3))).inc()));
     std::cout << "branch" << " " << k << " " << a.n << " " << ::tpy::__getitem__(xs, 0) << " " << ::tpy::__getitem__(xs, 1) << " " << ::tpy::__len__(log) << "\n" << ::tpy::check_signals;
 }
 
@@ -314,11 +314,11 @@ void branch_positions(C& a, int32_t k) {
 //         k += 1
 //     print("or_pos", a.n, x.n, k)
 void or_positions(const C& a) {
-    C x = C((::tpy::__bool__(a) ? a : C(2)));
+    C x = C((a.__bool__() ? a : C(2)));
     x.bump();
     int32_t k = 0;
     std::optional<C> __select_slot_1;
-    while (((::tpy::add_check<int32_t>((::tpy::__bool__(a) ? a : __select_slot_1.emplace(C(0))).n, k)) < 4)) {
+    while (((::tpy::add_check<int32_t>((a.__bool__() ? a : __select_slot_1.emplace(C(0))).n, k)) < 4)) {
         k = ::tpy::add_check<int32_t>(k, 1);
     }
     std::cout << "or_pos" << " " << a.n << " " << x.n << " " << k << "\n" << ::tpy::check_signals;
@@ -418,9 +418,9 @@ void param_arms(C& a, std::vector<C>& rs, std::vector<int32_t>& xs, std::vector<
     std::optional<C> __select_slot_2;
     ((c) ? (::tpy::__getitem__(rs, 0)) : (__select_slot_2.emplace(C(9)))).bump();
     std::optional<std::vector<int32_t>> __select_slot_3;
-    ((c) ? (((::tpy::__len__(xs) != 0) ? xs : ys)) : (__select_slot_3.emplace(std::vector<int32_t>{5}))).push_back(1);
+    ((c) ? ((::tpy::truthy(xs) ? xs : ys)) : (__select_slot_3.emplace(std::vector<int32_t>{5}))).push_back(1);
     std::optional<C> __select_slot_4;
-    (::tpy::__bool__(a) ? a : __select_slot_4.emplace(C(7))).bump();
+    (a.__bool__() ? a : __select_slot_4.emplace(C(7))).bump();
     auto& __obj_0 = rs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -483,7 +483,7 @@ __gen_gen_receiver gen_receiver(C& a, bool c) {
         std::optional<C> __select_slot_1;
         first = ((c) ? (a) : (__select_slot_1.emplace(::tpyapp::main::make((*log))))).inc();
         std::optional<C> __select_slot_2;
-        second = (::tpy::__bool__(a) ? a : __select_slot_2.emplace(C(5))).inc();
+        second = (a.__bool__() ? a : __select_slot_2.emplace(C(5))).inc();
         __state = S_DONE;
         int32_t __tpy_async_ret = (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(first, 100)), second));
         return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
@@ -504,7 +504,7 @@ __coro_async_receiver async_receiver(C& a, bool c) {
 //     # a receiver.
 //     print("str_recv", (s or "dflt").upper(), (s if c else "zz").startswith("z"))  # tpyc: ok
 void str_receivers(std::string_view s, bool c) {
-    std::cout << "str_recv" << " " << ::tpy::str_upper(((!s.empty()) ? s : std::string_view("dflt"))) << " " << ::tpy::print_bool(::tpy::str_startswith(((c) ? (s) : (std::string_view("zz"))), "z")) << "\n" << ::tpy::check_signals;
+    std::cout << "str_recv" << " " << ::tpy::str_upper((::tpy::truthy(s) ? s : std::string_view("dflt"))) << " " << ::tpy::print_bool(::tpy::str_startswith(((c) ? (s) : (std::string_view("zz"))), "z")) << "\n" << ::tpy::check_signals;
 }
 
 // def first_list(xs: list[list[int32]]) -> list[int32]:
@@ -528,7 +528,7 @@ std::function<int32_t()> escaping_aliases(std::vector<int32_t>& a, std::vector<s
     std::vector<int32_t>& y = a;
     std::vector<int32_t>& z = ::tpyapp::main::first_list(xs);
     std::optional<std::vector<int32_t>> __select_slot_1;
-    std::vector<int32_t>& w = ((::tpy::__len__(a) != 0) ? a : __select_slot_1.emplace(std::vector<int32_t>{5}));
+    std::vector<int32_t>& w = (::tpy::truthy(a) ? a : __select_slot_1.emplace(std::vector<int32_t>{5}));
     auto inner = [w, y, z]() -> int32_t {
         return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(::tpy::__len__(y), ::tpy::__len__(z))), ::tpy::__len__(w)));
     };

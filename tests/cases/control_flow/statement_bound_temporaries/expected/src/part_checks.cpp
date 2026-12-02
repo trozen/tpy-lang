@@ -166,7 +166,7 @@ std::expected<int32_t, E> run(int32_t k, bool flag, int32_t n) {
     if ((k == 0)) {
         TPY_SLOT_TYPE(__tmp_1_d, ::tpy::unwrapped_t_of(::tpyapp::part_checks::er_str(n)));
         ::tpy::elided_slot<__tmp_1_d> __tmp_1;
-        std::string s_r = ((flag) ? (TPY_SLOT_FILL(__tmp_1, ({ auto __er_1 = ::tpyapp::part_checks::er_str(n); if (!__er_1.has_value()) return ::tpy::make_unexpected(std::move(__er_1.error())); ::tpy::unwrap_ref_move(*__er_1); })), ((!(*__tmp_1).empty()) ? (*__tmp_1) : std::string(std::string_view("fallback")))) : ("skip"));
+        std::string s_r = ((flag) ? (TPY_SLOT_FILL(__tmp_1, ({ auto __er_1 = ::tpyapp::part_checks::er_str(n); if (!__er_1.has_value()) return ::tpy::make_unexpected(std::move(__er_1.error())); ::tpy::unwrap_ref_move(*__er_1); })), (::tpy::truthy((*__tmp_1)) ? (*__tmp_1) : std::string(std::string_view("fallback")))) : ("skip"));
         std::cout << "checks-str" << " " << s_r << "\n" << ::tpy::check_signals;
     } else if ((k == 1)) {
         ::tpy::elided_slot<std::array<const ::tpy::BigInt, 1>> __tmp_2;
@@ -210,7 +210,7 @@ std::expected<int32_t, E> run(int32_t k, bool flag, int32_t n) {
         std::cout << "checks-half" << " " << ::tpy::print_bool(half_r) << "\n" << ::tpy::check_signals;
     } else {
         ::tpy::elided_slot<std::array<const bool, 1>> __tmp_18;
-        int32_t chain_r = ((flag) ? (TPY_SLOT_FILL(__tmp_18, std::array<const bool, 1>{({ auto&& __r1 = ({ auto __er_13 = ::tpyapp::part_checks::er_p(n); if (!__er_13.has_value()) return ::tpy::make_unexpected(std::move(__er_13.error())); ::tpy::unwrap_ref_move(*__er_13); }); auto&& _cmp1 = __r1.n; (0 < _cmp1) && (_cmp1 < 10); })}), ::tpyapp::part_checks::count(::tpy::varargs<const bool>((*__tmp_18)))) : (0));
+        int32_t chain_r = ((flag) ? (TPY_SLOT_FILL(__tmp_18, std::array<const bool, 1>{({ auto&& __r_0 = ({ auto __er_13 = ::tpyapp::part_checks::er_p(n); if (!__er_13.has_value()) return ::tpy::make_unexpected(std::move(__er_13.error())); ::tpy::unwrap_ref_move(*__er_13); }); auto&& __cmp_1 = __r_0.n; (0 < __cmp_1) && (__cmp_1 < 10); })}), ::tpyapp::part_checks::count(::tpy::varargs<const bool>((*__tmp_18)))) : (0));
         std::cout << "checks-chain" << " " << chain_r << "\n" << ::tpy::check_signals;
     }
     return k;

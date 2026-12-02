@@ -85,7 +85,7 @@ __gen_g_body g_body(Nums& nn) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        bool __tpy_async_ret = !({ int32_t __in_lhs_0 = ::tpyapp::main::needle(); auto&& __itr = ::tpy::__iter__(nn); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; });
+        bool __tpy_async_ret = ({ int32_t __in_lhs_0 = ::tpyapp::main::needle(); !({ auto&& __itr = ::tpy::__iter__(nn); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; }); });
         return ::tpystd::tpy::Poll<bool>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
@@ -104,7 +104,7 @@ __coro_a_body a_body(Nums& nn) {
 //     f: Callable[[Nums], bool] = lambda m: needle() in m  # tpyc: ok
 //     return f(nn)
 bool lam(Nums& nn) {
-    std::function<bool(Nums&)> f = [](Nums& m) -> bool { return ({ int32_t __in_lhs_0 = ::tpyapp::main::needle(); auto&& __itr = ::tpy::__iter__(m); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; }); };
+    std::function<bool(Nums&)> f = [](Nums& m) -> bool { return ({ int32_t __in_lhs_0 = ::tpyapp::main::needle(); ({ auto&& __itr = ::tpy::__iter__(m); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; }); }); };
     return f(nn);
 }
 
@@ -116,7 +116,7 @@ bool lam(Nums& nn) {
 //     return k
 int32_t wcond(Nums& nn) {
     int32_t k = 0;
-    while (({ int32_t __in_lhs_0 = ::tpyapp::main::needle(); auto&& __itr = ::tpy::__iter__(nn); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; })) {
+    while (({ int32_t __in_lhs_0 = ::tpyapp::main::needle(); ({ auto&& __itr = ::tpy::__iter__(nn); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; }); })) {
         k = ::tpy::add_check<int32_t>(k, 1);
     }
     return k;
@@ -130,7 +130,7 @@ std::vector<int32_t> compcond(Nums& nn) {
         std::vector<int32_t> __result;
         if (2 > 0) __result.reserve(static_cast<size_t>(2));
         for (int32_t q = 0; q < 2; ++q) {
-            if (({ int32_t __in_lhs_1 = ::tpyapp::main::needle(); auto&& __itr = ::tpy::__iter__(nn); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_1) { __found = true; break; } } __found; })) {
+            if (({ int32_t __in_lhs_1 = ::tpyapp::main::needle(); ({ auto&& __itr = ::tpy::__iter__(nn); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_1) { __found = true; break; } } __found; }); })) {
                 __result.push_back(q);
             }
         }
@@ -142,14 +142,14 @@ std::vector<int32_t> compcond(Nums& nn) {
 //     # ternary arm
 //     return (needle() in nn) if c else False  # tpyc: ok
 bool ternary(Nums& nn, bool c) {
-    return ((c) ? (({ int32_t __in_lhs_0 = ::tpyapp::main::needle(); auto&& __itr = ::tpy::__iter__(nn); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; })) : (false));
+    return ((c) ? (({ int32_t __in_lhs_0 = ::tpyapp::main::needle(); ({ auto&& __itr = ::tpy::__iter__(nn); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; }); })) : (false));
 }
 
 // def and_rhs(nn: Nums, c: bool) -> bool:
 //     # right of `and`
 //     return c and needle() in nn  # tpyc: ok
 bool and_rhs(Nums& nn, bool c) {
-    return (c && ({ int32_t __in_lhs_0 = ::tpyapp::main::needle(); auto&& __itr = ::tpy::__iter__(nn); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; }));
+    return (c && ({ int32_t __in_lhs_0 = ::tpyapp::main::needle(); ({ auto&& __itr = ::tpy::__iter__(nn); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; }); }));
 }
 
 // def main() -> None:
@@ -220,22 +220,22 @@ bool and_rhs(Nums& nn, bool c) {
 void main() {
     std::cout << "plain:" << "\n" << ::tpy::check_signals;
     Nums nn = Nums(3);
-    bool r_plain = ({ int32_t __in_lhs_0 = ::tpyapp::main::needle(); auto&& __itr = ::tpy::__iter__(nn); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; });
+    bool r_plain = ({ int32_t __in_lhs_0 = ::tpyapp::main::needle(); ({ auto&& __itr = ::tpy::__iter__(nn); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; }); });
     std::cout << "plain:" << " " << ::tpy::print_bool(r_plain) << "\n" << ::tpy::check_signals;
     std::cout << "not_in:" << "\n" << ::tpy::check_signals;
     Nums n2 = Nums(3);
-    bool r_not_in = !({ int32_t __in_lhs_1 = ::tpyapp::main::needle(); auto&& __itr = ::tpy::__iter__(n2); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_1) { __found = true; break; } } __found; });
+    bool r_not_in = ({ int32_t __in_lhs_1 = ::tpyapp::main::needle(); !({ auto&& __itr = ::tpy::__iter__(n2); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_1) { __found = true; break; } } __found; }); });
     std::cout << "not_in:" << " " << ::tpy::print_bool(r_not_in) << "\n" << ::tpy::check_signals;
     std::cout << "empty:" << "\n" << ::tpy::check_signals;
     Nums e = Nums(0);
-    bool r_empty = ({ int32_t __in_lhs_2 = ::tpyapp::main::needle(); auto&& __itr = ::tpy::__iter__(e); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_2) { __found = true; break; } } __found; });
+    bool r_empty = ({ int32_t __in_lhs_2 = ::tpyapp::main::needle(); ({ auto&& __itr = ::tpy::__iter__(e); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_2) { __found = true; break; } } __found; }); });
     std::cout << "empty:" << " " << ::tpy::print_bool(r_empty) << "\n" << ::tpy::check_signals;
     std::cout << "enum:" << "\n" << ::tpy::check_signals;
     Shades sh = Shades();
-    bool r_enum = ({ Color __in_lhs_3 = ::tpyapp::main::color(); auto&& __itr = ::tpy::__iter__(sh); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_3) { __found = true; break; } } __found; });
+    bool r_enum = ({ Color __in_lhs_3 = ::tpyapp::main::color(); ({ auto&& __itr = ::tpy::__iter__(sh); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_3) { __found = true; break; } } __found; }); });
     std::cout << "enum:" << " " << ::tpy::print_bool(r_enum) << "\n" << ::tpy::check_signals;
     Shades sh2 = Shades();
-    std::cout << "enum_const:" << " " << ::tpy::print_bool(({ Color __in_lhs_4 = Color::BLUE; auto&& __itr = ::tpy::__iter__(sh2); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_4) { __found = true; break; } } __found; })) << "\n" << ::tpy::check_signals;
+    std::cout << "enum_const:" << " " << ::tpy::print_bool(({ Color __in_lhs_4 = Color::BLUE; ({ auto&& __itr = ::tpy::__iter__(sh2); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_4) { __found = true; break; } } __found; }); })) << "\n" << ::tpy::check_signals;
     std::cout << "gen:" << "\n" << ::tpy::check_signals;
     {
         Nums __tmp_1 = Nums(3);
@@ -268,23 +268,23 @@ void main() {
     bool r_and = ::tpyapp::main::and_rhs(::tpy::as_mut_lvalue(Nums(3)), true);
     std::cout << "and:" << " " << ::tpy::print_bool(r_and) << "\n" << ::tpy::check_signals;
     Moving a = Moving();
-    std::cout << "field:" << " " << ::tpy::print_bool(({ int32_t __in_lhs_7 = a.k; auto&& __itr = ::tpy::__iter__(a); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_7) { __found = true; break; } } __found; })) << "\n" << ::tpy::check_signals;
+    std::cout << "field:" << " " << ::tpy::print_bool(({ int32_t __in_lhs_7 = a.k; ({ auto&& __itr = ::tpy::__iter__(a); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_7) { __found = true; break; } } __found; }); })) << "\n" << ::tpy::check_signals;
     Growing gr = Growing();
-    bool r_element = ({ ::tpy::BigInt __in_lhs_8 = ::tpy::__getitem__(gr.xs, 0); auto&& __itr = ::tpy::__iter__(gr); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_8) { __found = true; break; } } __found; });
+    bool r_element = ({ ::tpy::BigInt __in_lhs_8 = ::tpy::__getitem__(gr.xs, 0); ({ auto&& __itr = ::tpy::__iter__(gr); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_8) { __found = true; break; } } __found; }); });
     std::cout << "element:" << " " << ::tpy::print_bool(r_element) << " " << ::tpy::__len__(gr.xs) << "\n" << ::tpy::check_signals;
     std::cout << "temporary:" << "\n" << ::tpy::check_signals;
     BigNums bn = BigNums();
-    bool r_temporary = ({ ::tpy::BigInt __in_lhs_9 = ::tpy::__getitem__(::tpyapp::main::make(), 0); auto&& __itr = ::tpy::__iter__(bn); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_9) { __found = true; break; } } __found; });
+    bool r_temporary = ({ ::tpy::BigInt __in_lhs_9 = ::tpy::__getitem__(::tpyapp::main::make(), 0); ({ auto&& __itr = ::tpy::__iter__(bn); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_9) { __found = true; break; } } __found; }); });
     std::cout << "temporary:" << " " << ::tpy::print_bool(r_temporary) << "\n" << ::tpy::check_signals;
     std::array<bool, 2> bs = {true, false};
     Flags fl = Flags();
-    std::cout << "bool:" << " " << ::tpy::print_bool(({ bool __in_lhs_10 = ::tpy::__getitem__(bs, 0); auto&& __itr = ::tpy::__iter__(fl); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_10) { __found = true; break; } } __found; })) << "\n" << ::tpy::check_signals;
+    std::cout << "bool:" << " " << ::tpy::print_bool(({ bool __in_lhs_10 = ::tpy::__getitem__(bs, 0); ({ auto&& __itr = ::tpy::__iter__(fl); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_10) { __found = true; break; } } __found; }); })) << "\n" << ::tpy::check_signals;
     Rebinding rb = Rebinding();
-    std::cout << "global:" << " " << ::tpy::print_bool(({ int32_t __in_lhs_11 = g_needle; auto&& __itr = ::tpy::__iter__(rb); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_11) { __found = true; break; } } __found; })) << "\n" << ::tpy::check_signals;
+    std::cout << "global:" << " " << ::tpy::print_bool(({ int32_t __in_lhs_11 = g_needle; ({ auto&& __itr = ::tpy::__iter__(rb); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_11) { __found = true; break; } } __found; }); })) << "\n" << ::tpy::check_signals;
     std::cout << "shadow:" << "\n" << ::tpy::check_signals;
     int32_t __in_lhs = 1;
     Nums ns = Nums(2);
-    bool r_shadow = ({ int32_t __in_lhs_12 = __in_lhs; auto&& __itr = ::tpy::__iter__(ns); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_12) { __found = true; break; } } __found; });
+    bool r_shadow = ({ int32_t __in_lhs_12 = __in_lhs; ({ auto&& __itr = ::tpy::__iter__(ns); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_12) { __found = true; break; } } __found; }); });
     std::cout << "shadow:" << " " << ::tpy::print_bool(r_shadow) << "\n" << ::tpy::check_signals;
 }
 

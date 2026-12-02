@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //     print(f("ab", lambda s: len(s)))  # tpyc: ok
 void main() {
     P p = P(::tpy::BigInt(3));
-    std::cout << ([](P& q) -> ::tpy::BigInt { return q.v; })(p) << "\n" << ::tpy::check_signals;
+    std::cout << ([](const P& q) -> ::tpy::BigInt { return q.v; })(p) << "\n" << ::tpy::check_signals;
     std::cout << ([](int32_t q) -> ::tpy::BigInt { return ::tpy::BigInt((::tpy::add_check<int32_t>(q, 1))); })(4) << "\n" << ::tpy::check_signals;
     std::cout << ([](std::string_view s) -> ::tpy::BigInt { return ::tpy::BigInt(::tpy::__len__(s)); })("ab") << "\n" << ::tpy::check_signals;
 }

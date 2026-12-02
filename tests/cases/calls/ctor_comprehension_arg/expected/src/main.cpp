@@ -444,9 +444,9 @@ std::string label(int32_t k) {
 void str_append_temp(int32_t k) {
     std::string s = "start";
     auto&& __tmp_1 = ::tpyapp::main::label(k);
-    s += ((!__tmp_1.empty()) ? __tmp_1 : std::string(std::string_view("none")));
+    s += (::tpy::truthy(__tmp_1) ? __tmp_1 : std::string(std::string_view("none")));
     auto&& __tmp_2 = ::tpyapp::main::label(0);
-    s += ((!__tmp_2.empty()) ? __tmp_2 : std::string(std::string_view("none")));
+    s += (::tpy::truthy(__tmp_2) ? __tmp_2 : std::string(std::string_view("none")));
     std::cout << "str_append_temp" << " " << s << "\n" << ::tpy::check_signals;
 }
 

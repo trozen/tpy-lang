@@ -1544,7 +1544,7 @@ void genexpr_positions(std::vector<std::vector<::tpy::BigInt>>& rows) {
         }
         std::cout << "genexpr finally" << "\n" << ::tpy::check_signals;
     }
-    std::function<::tpy::BigInt(std::vector<std::vector<::tpy::BigInt>>&)> f = [](std::vector<std::vector<::tpy::BigInt>>& rs) -> ::tpy::BigInt { return ::tpy::builtin_sum_bigint(::tpyapp::main::__genexpr_genexpr_positions_20(rs)); };
+    std::function<::tpy::BigInt(std::vector<std::vector<::tpy::BigInt>>&)> f = [](const std::vector<std::vector<::tpy::BigInt>>& rs) -> ::tpy::BigInt { return ::tpy::builtin_sum_bigint(::tpyapp::main::__genexpr_genexpr_positions_20(rs)); };
     std::cout << "genexpr lambda" << " " << f(rows) << "\n" << ::tpy::check_signals;
     std::cout << "genexpr in elem" << " " << ::tpy::ListPrinter(::tpy::array_from_index<::tpy::BigInt, 2>([&](std::size_t __i_0) -> ::tpy::BigInt {
         int32_t k = 1 + int32_t(__i_0);
@@ -1946,7 +1946,7 @@ void lc_walrus_source() {
     std::vector<char> chars = ({
         std::vector<char> __result;
         for (int32_t i = 0; i < 2; ++i) {
-            if ((!(s = std::string(::tpy::__str__((::tpy::mul_check<int32_t>(i, 7))))).empty())) {
+            if (::tpy::truthy((s = std::string(::tpy::__str__((::tpy::mul_check<int32_t>(i, 7))))))) {
                 auto& __obj_1 = s;
                 auto __beg_1 = __obj_1.begin();
                 auto __end_1 = __obj_1.end();
@@ -1974,7 +1974,7 @@ void lc_walrus_source() {
         auto __end_3 = __obj_3.end();
         for (; __beg_3 != __end_3; ++__beg_3) {
             const std::string& w = *__beg_3;
-            if ((!(t = (::tpy::str_concat(w, "!"))).empty())) {
+            if (::tpy::truthy((t = (::tpy::str_concat(w, "!"))))) {
                 for (int32_t k = 0; k < 1; ++k) {
                     auto& __obj_5 = t;
                     auto __beg_5 = __obj_5.begin();
@@ -2014,7 +2014,7 @@ void lc_walrus_source() {
     std::cout << "lc walrus source set" << " " << ::tpy::__len__(({
         ::tpy::ordered_set<char> __result;
         for (int32_t i = 0; i < 12; ++i) {
-            if ((!(u = std::string(::tpy::__str__(i))).empty())) {
+            if (::tpy::truthy((u = std::string(::tpy::__str__(i))))) {
                 auto& __obj_10 = u;
                 auto __beg_10 = __obj_10.begin();
                 auto __end_10 = __obj_10.end();
@@ -3790,7 +3790,7 @@ void lc_match(const std::vector<std::vector<::tpy::BigInt>>& grid, const ::tpy::
 //     total: Callable[[list[list[int]]], int] = lambda rows: sum([x for row in rows for x in row if x > 1])  # tpyc: ok
 //     print("lc lambda", total(grid))
 void lc_lambda(std::vector<std::vector<::tpy::BigInt>>& grid) {
-    std::function<::tpy::BigInt(std::vector<std::vector<::tpy::BigInt>>&)> total = [](std::vector<std::vector<::tpy::BigInt>>& rows) -> ::tpy::BigInt { return ::tpy::builtin_sum_bigint(({
+    std::function<::tpy::BigInt(std::vector<std::vector<::tpy::BigInt>>&)> total = [](const std::vector<std::vector<::tpy::BigInt>>& rows) -> ::tpy::BigInt { return ::tpy::builtin_sum_bigint(({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = rows;
         auto __beg_0 = __obj_0.begin();

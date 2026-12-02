@@ -95,7 +95,7 @@ part_mixed::H.__init__@90:4: covered (storage: no_proof_required), summary: know
 part_mixed::Z.__init__@110:4: covered (storage: no_proof_required), summary: known
 part_operands::__tpy_init: uncovered (module initialization)
 part_operands::make_leaf@60:0: covered (storage: no_proof_required), summary: known
-part_operands::fresh@98:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_operands::fresh@98:0: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
 part_operands::named@105:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
 part_operands::reflected_aug@124:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
 part_operands::reflected_aug_ptr@147:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
@@ -122,7 +122,7 @@ part_operands::R3.__init__@164:4: covered (storage: no_proof_required), summary:
 part_operators::__tpy_init: uncovered (module initialization)
 part_operators::big@118:0: covered (storage: no_proof_required), summary: known
 part_operators::small@122:0: covered (storage: no_proof_required), summary: known
-part_operators::chains@151:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_operators::chains@151:0: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
 part_operators::aug_fallbacks@164:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
 part_operators::stores@177:0: uncovered (union literal needs its literal fact), summary: opaque (union literal needs its literal fact)
 part_operators::main@185:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

@@ -16,7 +16,8 @@ import pytest
 
 from . import dump as dump_mod
 from .dump import _UNDUMPED, _expr, _stmt_lines
-from .nodes import Form, THIRExpr, THIRLiteral, THIRStmt
+from .nodes import (Form, THIRExpr, THIRIsinstance, THIRLiteral, THIRName,
+                    THIRNarrowedRead, THIRStmt)
 
 
 def _concrete(base: type) -> set[type]:
@@ -92,6 +93,20 @@ def test_known_node_still_renders():
     # Guard the raise from over-triggering on a node that does have an arm.
     assert _expr(THIRLiteral(result_type=None, value=1, form=Form.VALUE)) \
         == "lit(1)"
+
+
+def test_union_alternative_index_renders():
+    # A union whose members share a C++ type is told apart by index; the
+    # dump shows it, else the test reads as the type-keyed one.
+    subject = THIRName(result_type=None, name="u", cpp="u", form=Form.VALUE)
+    assert _expr(THIRIsinstance(result_type=None, subject=subject,
+                                member_cpps=("std::string",), alt_index=1,
+                                form=Form.VALUE)) \
+        == "isinstance(%u, [std::string] @1)"
+    assert _expr(THIRNarrowedRead(result_type=None, variant_cpp="u",
+                                  member_cpp="std::string",
+                                  member_pointer=False, alt_index=2,
+                                  form=Form.VALUE)) == "(get<2>(%u))"
 
 
 def _dump(src: str) -> str:

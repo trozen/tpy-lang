@@ -71,7 +71,7 @@ from ..nodes import (
     declares_temporaries,
     HoistDecl,
     Form,
-    THIREvalThen,
+    THIRHold,
     THIRExpr,
     THIRStmt,
     THIRFormConvert,
@@ -323,15 +323,16 @@ def _case_entry(case, lc: _LowerCtx, **fields) -> THIRMatchArmEntry:
     their case's records."""
     _bindings.require_entered(lc, case)
     guard = fields.get("guard")
-    tail = guard.value if isinstance(guard, THIREvalThen) else guard
+    tail = (guard.body if isinstance(guard, THIRHold) and guard.read_id is None
+            else guard)
     if (case.decided is False and guard is not None
             and not (isinstance(tail, THIRLiteral) and tail.value is False)):
         # A guard ruled out but run for its effects: an ordinary guard that
         # is false, so every tier falls on to the next arm. (A static
         # answer already lowers so.)
-        fields["guard"] = THIREvalThen(
+        fields["guard"] = THIRHold(
             result_type=guard.result_type, init=guard,
-            value=THIRLiteral(result_type=guard.result_type, value=False),
+            body=THIRLiteral(result_type=guard.result_type, value=False),
             loc=guard.loc)
     entry = THIRMatchArmEntry(body_terminates=stmts_terminate(case.body),
                               decided=case.decided, **fields)

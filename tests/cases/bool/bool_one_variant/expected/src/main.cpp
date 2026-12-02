@@ -55,37 +55,37 @@ void families() {
     uint16_t u16 = 9;
     uint32_t u32 = 0;
     uint64_t u64 = 1;
-    std::cout << "fixed" << " " << ::tpy::print_bool(::tpyapp::main::gb<int8_t>(i8)) << " " << ::tpy::print_bool(::tpy::__bool__(i8)) << " " << ::tpy::print_bool(::tpyapp::main::gb<int16_t>(i16)) << " " << ::tpy::print_bool(::tpy::__bool__(i16)) << " " << ::tpy::print_bool(::tpyapp::main::gb<int32_t>(i32)) << " " << ::tpy::print_bool(::tpy::__bool__(i32)) << "\n" << ::tpy::check_signals;
-    std::cout << "fixed" << " " << ::tpy::print_bool(::tpyapp::main::gb<int64_t>(i64)) << " " << ::tpy::print_bool(::tpy::__bool__(i64)) << " " << ::tpy::print_bool(::tpyapp::main::gb<uint8_t>(u8)) << " " << ::tpy::print_bool(::tpy::__bool__(u8)) << " " << ::tpy::print_bool(::tpyapp::main::gb<uint16_t>(u16)) << " " << ::tpy::print_bool(::tpy::__bool__(u16)) << "\n" << ::tpy::check_signals;
-    std::cout << "fixed" << " " << ::tpy::print_bool(::tpyapp::main::gb<uint32_t>(u32)) << " " << ::tpy::print_bool(::tpy::__bool__(u32)) << " " << ::tpy::print_bool(::tpyapp::main::gb<uint64_t>(u64)) << " " << ::tpy::print_bool(::tpy::__bool__(u64)) << "\n" << ::tpy::check_signals;
+    std::cout << "fixed" << " " << ::tpy::print_bool(::tpyapp::main::gb<int8_t>(i8)) << " " << ::tpy::print_bool(::tpy::truthy(i8)) << " " << ::tpy::print_bool(::tpyapp::main::gb<int16_t>(i16)) << " " << ::tpy::print_bool(::tpy::truthy(i16)) << " " << ::tpy::print_bool(::tpyapp::main::gb<int32_t>(i32)) << " " << ::tpy::print_bool(::tpy::truthy(i32)) << "\n" << ::tpy::check_signals;
+    std::cout << "fixed" << " " << ::tpy::print_bool(::tpyapp::main::gb<int64_t>(i64)) << " " << ::tpy::print_bool(::tpy::truthy(i64)) << " " << ::tpy::print_bool(::tpyapp::main::gb<uint8_t>(u8)) << " " << ::tpy::print_bool(::tpy::truthy(u8)) << " " << ::tpy::print_bool(::tpyapp::main::gb<uint16_t>(u16)) << " " << ::tpy::print_bool(::tpy::truthy(u16)) << "\n" << ::tpy::check_signals;
+    std::cout << "fixed" << " " << ::tpy::print_bool(::tpyapp::main::gb<uint32_t>(u32)) << " " << ::tpy::print_bool(::tpy::truthy(u32)) << " " << ::tpy::print_bool(::tpyapp::main::gb<uint64_t>(u64)) << " " << ::tpy::print_bool(::tpy::truthy(u64)) << "\n" << ::tpy::check_signals;
     ::tpy::BigInt zero = ::tpy::BigInt(0);
     ::tpy::BigInt big = ::tpy::BigInt::from_str("1000000000000000000000000000000");
     ::tpy::BigInt neg = ::tpy::BigInt(-5);
-    std::cout << "bigint" << " " << ::tpy::print_bool(::tpyapp::main::gb<::tpy::BigInt>(zero)) << " " << ::tpy::print_bool(::tpy::__bool__(zero)) << " " << ::tpy::print_bool(::tpyapp::main::gb<::tpy::BigInt>(big)) << " " << ::tpy::print_bool(::tpy::__bool__(big)) << " " << ::tpy::print_bool(::tpyapp::main::gb<::tpy::BigInt>(neg)) << " " << ::tpy::print_bool(::tpy::__bool__(neg)) << "\n" << ::tpy::check_signals;
+    std::cout << "bigint" << " " << ::tpy::print_bool(::tpyapp::main::gb<::tpy::BigInt>(zero)) << " " << ::tpy::print_bool(::tpy::truthy(zero)) << " " << ::tpy::print_bool(::tpyapp::main::gb<::tpy::BigInt>(big)) << " " << ::tpy::print_bool(::tpy::truthy(big)) << " " << ::tpy::print_bool(::tpyapp::main::gb<::tpy::BigInt>(neg)) << " " << ::tpy::print_bool(::tpy::truthy(neg)) << "\n" << ::tpy::check_signals;
     double f = 0.0;
     double nz = -(0.0);
     double nan = std::numeric_limits<double>::quiet_NaN();
-    std::cout << "float" << " " << ::tpy::print_bool(::tpyapp::main::gb<double>(f)) << " " << ::tpy::print_bool(::tpy::__bool__(f)) << " " << ::tpy::print_bool(::tpyapp::main::gb<double>(nz)) << " " << ::tpy::print_bool(::tpy::__bool__(nz)) << " " << ::tpy::print_bool(::tpyapp::main::gb<double>(nan)) << " " << ::tpy::print_bool(::tpy::__bool__(nan)) << "\n" << ::tpy::check_signals;
+    std::cout << "float" << " " << ::tpy::print_bool(::tpyapp::main::gb<double>(f)) << " " << ::tpy::print_bool(::tpy::truthy(f)) << " " << ::tpy::print_bool(::tpyapp::main::gb<double>(nz)) << " " << ::tpy::print_bool(::tpy::truthy(nz)) << " " << ::tpy::print_bool(::tpyapp::main::gb<double>(nan)) << " " << ::tpy::print_bool(::tpy::truthy(nan)) << "\n" << ::tpy::check_signals;
     float f32 = static_cast<float>(0.0);
-    std::cout << "float32" << " " << ::tpy::print_bool(::tpyapp::main::gb<float>(f32)) << " " << ::tpy::print_bool(::tpy::__bool__(f32)) << " " << ::tpy::print_bool(::tpy::__bool__(static_cast<float>(2.5))) << "\n" << ::tpy::check_signals;
+    std::cout << "float32" << " " << ::tpy::print_bool(::tpyapp::main::gb<float>(f32)) << " " << ::tpy::print_bool(::tpy::truthy(f32)) << " " << ::tpy::print_bool(::tpy::truthy(static_cast<float>(2.5))) << "\n" << ::tpy::check_signals;
     bool t = true;
-    std::cout << "bool" << " " << ::tpy::print_bool(::tpyapp::main::gb<bool>(t)) << " " << ::tpy::print_bool(::tpy::__bool__(t)) << " " << ::tpy::print_bool(::tpy::__bool__(false)) << " " << ::tpy::print_bool(false) << "\n" << ::tpy::check_signals;
+    std::cout << "bool" << " " << ::tpy::print_bool(::tpyapp::main::gb<bool>(t)) << " " << ::tpy::print_bool(::tpy::truthy(t)) << " " << ::tpy::print_bool(::tpy::truthy(false)) << " " << ::tpy::print_bool(false) << "\n" << ::tpy::check_signals;
     std::string_view s = "";
     std::string_view sv = "v";
     ::tpy::String st = ::tpy::String("");
-    std::cout << "strs" << " " << ::tpy::print_bool(::tpyapp::main::gb<std::string_view>(s)) << " " << ::tpy::print_bool(::tpy::__bool__(s)) << " " << ::tpy::print_bool(::tpyapp::main::gb<std::string_view>(sv)) << " " << ::tpy::print_bool(::tpy::__bool__(sv)) << " " << ::tpy::print_bool(::tpyapp::main::gb<::tpy::String>(st)) << " " << ::tpy::print_bool(::tpy::__bool__(st)) << "\n" << ::tpy::check_signals;
+    std::cout << "strs" << " " << ::tpy::print_bool(::tpyapp::main::gb<std::string_view>(s)) << " " << ::tpy::print_bool(::tpy::truthy(s)) << " " << ::tpy::print_bool(::tpyapp::main::gb<std::string_view>(sv)) << " " << ::tpy::print_bool(::tpy::truthy(sv)) << " " << ::tpy::print_bool(::tpyapp::main::gb<::tpy::String>(st)) << " " << ::tpy::print_bool(::tpy::truthy(st)) << "\n" << ::tpy::check_signals;
     char c = ::tpy::char_from_str(std::string_view("a"));
-    std::cout << "char" << " " << ::tpy::print_bool((::tpy::__len__(c) != 0)) << "\n" << ::tpy::check_signals;
+    std::cout << "char" << " " << ::tpy::print_bool(::tpy::truthy(c)) << "\n" << ::tpy::check_signals;
     char nul = ::tpy::char_from_str(std::string_view(std::string_view{"\000", 1}));
     std::string_view text = std::string_view{"a\000", 2};
-    std::cout << "char nul" << " " << ::tpy::print_bool((::tpy::__len__(nul) != 0)) << " " << ::tpy::print_bool((::tpy::__len__(::tpy::__getitem__(text, 1)) != 0)) << "\n" << ::tpy::check_signals;
+    std::cout << "char nul" << " " << ::tpy::print_bool(::tpy::truthy(nul)) << " " << ::tpy::print_bool(::tpy::truthy(::tpy::__getitem__(text, 1))) << "\n" << ::tpy::check_signals;
 }
 
 // def first(xs: readonly[list[bool]]) -> bool:
 //     # a const list[bool] element: libc++'s const bit proxy is a class
 //     return bool(xs[0])  # tpyc: ok
 bool first(const std::vector<bool>& xs) {
-    return ::tpy::__bool__(::tpy::__getitem__(xs, 0));
+    return ::tpy::truthy(::tpy::__getitem__(xs, 0));
 }
 
 // def loop_truth(xs: readonly[list[bool]]) -> str:
@@ -101,7 +101,7 @@ std::string loop_truth(const std::vector<bool>& xs) {
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         bool b = *__beg_0;
-        out += (::tpy::str_concat(std::string(::tpy::__str__(::tpy::__bool__(b))), std::string(::tpy::__str__(::tpyapp::main::gb<bool>(b)))));
+        out += (::tpy::str_concat(std::string(::tpy::__str__(::tpy::truthy(b))), std::string(::tpy::__str__(::tpyapp::main::gb<bool>(b)))));
     }
     return out;
 }
@@ -121,41 +121,41 @@ std::string loop_truth(const std::vector<bool>& xs) {
 void bool_elements() {
     std::vector<bool> xs = {false, true};
     xs.push_back(false);
-    std::cout << "listbool" << " " << ::tpy::print_bool(::tpy::__bool__(::tpy::__getitem__(xs, 0))) << " " << ::tpy::print_bool(::tpy::__bool__(::tpy::__getitem__(xs, 1))) << " " << ::tpy::print_bool(::tpyapp::main::gb<bool>(::tpy::__getitem__(xs, 1))) << "\n" << ::tpy::check_signals;
+    std::cout << "listbool" << " " << ::tpy::print_bool(::tpy::truthy(::tpy::__getitem__(xs, 0))) << " " << ::tpy::print_bool(::tpy::truthy(::tpy::__getitem__(xs, 1))) << " " << ::tpy::print_bool(::tpyapp::main::gb<bool>(::tpy::__getitem__(xs, 1))) << "\n" << ::tpy::check_signals;
     std::cout << "listbool" << " " << ::tpy::print_bool(::tpyapp::main::first(xs)) << " " << ::tpy::print_bool(::tpyapp::main::first({true})) << "\n" << ::tpy::check_signals;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         bool b = *__beg_0;
-        std::cout << "listbool loop" << " " << ::tpy::print_bool(::tpy::__bool__(b)) << " " << ::tpy::print_bool(::tpyapp::main::gb<bool>(b)) << "\n" << ::tpy::check_signals;
+        std::cout << "listbool loop" << " " << ::tpy::print_bool(::tpy::truthy(b)) << " " << ::tpy::print_bool(::tpyapp::main::gb<bool>(b)) << "\n" << ::tpy::check_signals;
     }
     std::cout << "listbool loop" << " " << ::tpyapp::main::loop_truth(xs) << "\n" << ::tpy::check_signals;
     ::tpy::__setitem__(xs, 0, true);
-    std::cout << "listbool write" << " " << ::tpy::print_bool(::tpy::__bool__(::tpy::__getitem__(xs, 0))) << "\n" << ::tpy::check_signals;
+    std::cout << "listbool write" << " " << ::tpy::print_bool(::tpy::truthy(::tpy::__getitem__(xs, 0))) << "\n" << ::tpy::check_signals;
 }
 
 // def user_classes() -> None:
-//     # __bool__ through the Truthy variant, __len__ through the len fallback
+//     # __bool__ and __len__ through the one truth test
 //     print("user", gb(Flag(False)), bool(Flag(True)), bool(Bag(0)), bool(Bag(2)))
 //     on = Flag(False)
 //     on.on = True
 //     print("user", gb(on), bool(on))
 void user_classes() {
-    std::cout << "user" << " " << ::tpy::print_bool(::tpyapp::main::gb<Flag>(::tpy::as_mut_lvalue(Flag(false)))) << " " << ::tpy::print_bool(::tpy::__bool__(Flag(true))) << " " << ::tpy::print_bool((::tpy::__len__(Bag(0)) != 0)) << " " << ::tpy::print_bool((::tpy::__len__(Bag(2)) != 0)) << "\n" << ::tpy::check_signals;
+    std::cout << "user" << " " << ::tpy::print_bool(::tpyapp::main::gb<Flag>(::tpy::as_mut_lvalue(Flag(false)))) << " " << ::tpy::print_bool(Flag(true).__bool__()) << " " << ::tpy::print_bool(::tpy::len_truth(Bag(0).__len__())) << " " << ::tpy::print_bool(::tpy::len_truth(Bag(2).__len__())) << "\n" << ::tpy::check_signals;
     Flag on = Flag(false);
     on.on = true;
-    std::cout << "user" << " " << ::tpy::print_bool(::tpyapp::main::gb<Flag>(on)) << " " << ::tpy::print_bool(::tpy::__bool__(on)) << "\n" << ::tpy::check_signals;
+    std::cout << "user" << " " << ::tpy::print_bool(::tpyapp::main::gb<Flag>(on)) << " " << ::tpy::print_bool(on.__bool__()) << "\n" << ::tpy::check_signals;
 }
 
 // def literals() -> None:
 //     # literal arguments settle at the parameter like any value
 //     print("lit", bool(0), bool(7), bool(-1), bool(0.0), bool(""), bool("x"))
-//     # a wide literal at the Truthy parameter is passed as int (BigInt)
+//     # a wide literal at the open parameter is passed as int (BigInt)
 //     print("lit", bool(5000000000))  # tpyc: warning(/passed as int \(BigInt\)/)
 void literals() {
-    std::cout << "lit" << " " << ::tpy::print_bool(::tpy::__bool__(0)) << " " << ::tpy::print_bool(::tpy::__bool__(7)) << " " << ::tpy::print_bool(::tpy::__bool__(-1)) << " " << ::tpy::print_bool(::tpy::__bool__(0.0)) << " " << ::tpy::print_bool(::tpy::__bool__(std::string_view(""))) << " " << ::tpy::print_bool(::tpy::__bool__(std::string_view("x"))) << "\n" << ::tpy::check_signals;
-    std::cout << "lit" << " " << ::tpy::print_bool(::tpy::__bool__(::tpy::BigInt(static_cast<int64_t>(5000000000LL)))) << "\n" << ::tpy::check_signals;
+    std::cout << "lit" << " " << ::tpy::print_bool(::tpy::truthy(0)) << " " << ::tpy::print_bool(::tpy::truthy(7)) << " " << ::tpy::print_bool(::tpy::truthy(-1)) << " " << ::tpy::print_bool(::tpy::truthy(0.0)) << " " << ::tpy::print_bool(::tpy::truthy("")) << " " << ::tpy::print_bool(::tpy::truthy("x")) << "\n" << ::tpy::check_signals;
+    std::cout << "lit" << " " << ::tpy::print_bool(::tpy::truthy(::tpy::BigInt(static_cast<int64_t>(5000000000LL)))) << "\n" << ::tpy::check_signals;
 }
 
 // def callables() -> None:
@@ -168,11 +168,11 @@ void literals() {
 //     print("map str", list(map(bool, names)))
 void callables() {
     std::array<int32_t, 4> xs = {0, 3, 0, 4};
-    std::cout << "filter" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpy::builtin_filter([](int32_t __tpy_fa0) -> bool { return ::tpy::__bool__(__tpy_fa0); }, xs))) << "\n" << ::tpy::check_signals;
-    std::cout << "map" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](int32_t __tpy_fa0) -> bool { return ::tpy::__bool__(__tpy_fa0); }, xs))) << "\n" << ::tpy::check_signals;
-    std::cout << "slot" << " " << ::tpy::print_bool(::tpyapp::main::apply([](int32_t __tpy_fa0) -> bool { return ::tpy::__bool__(__tpy_fa0); }, 0)) << " " << ::tpy::print_bool(::tpyapp::main::apply([](int32_t __tpy_fa0) -> bool { return ::tpy::__bool__(__tpy_fa0); }, 8)) << "\n" << ::tpy::check_signals;
+    std::cout << "filter" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpy::builtin_filter([](int32_t __tpy_fa0) -> bool { return ::tpy::truthy(__tpy_fa0); }, xs))) << "\n" << ::tpy::check_signals;
+    std::cout << "map" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](int32_t __tpy_fa0) -> bool { return ::tpy::truthy(__tpy_fa0); }, xs))) << "\n" << ::tpy::check_signals;
+    std::cout << "slot" << " " << ::tpy::print_bool(::tpyapp::main::apply([](int32_t __tpy_fa0) -> bool { return ::tpy::truthy(__tpy_fa0); }, 0)) << " " << ::tpy::print_bool(::tpyapp::main::apply([](int32_t __tpy_fa0) -> bool { return ::tpy::truthy(__tpy_fa0); }, 8)) << "\n" << ::tpy::check_signals;
     std::array<std::string, 2> names = {"", "a"};
-    std::cout << "map str" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](std::string_view __tpy_fa0) -> bool { return ::tpy::__bool__(__tpy_fa0); }, names))) << "\n" << ::tpy::check_signals;
+    std::cout << "map str" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](std::string_view __tpy_fa0) -> bool { return ::tpy::truthy(__tpy_fa0); }, names))) << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:
