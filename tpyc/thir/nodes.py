@@ -5481,25 +5481,36 @@ def _sequence_children(items: 'list | tuple') -> Iterator[THIRNode]:
             yield from iter_children(item)
 
 
+def own_flush_children(node: THIRNode) -> 'tuple[THIRNode, ...]':
+    """The children of `node` that flush their own temps: every statement of
+    a comprehension's body, an Array comprehension's element (flushed
+    inside its per-index lambda), an Array source comprehension's head --
+    a comprehension's first loop source included -- and a lambda's body,
+    whose temps are declared inside the closure."""
+    if isinstance(node, THIRComprehensionBlock):
+        return node.body
+    if isinstance(node, THIRLambda):
+        return (node.body,)
+    if isinstance(node, THIRArrayComprehension):
+        # The source arm's unpack head is a statement of the lambda body.
+        return tuple(c for c in (node.element, node.head) if c is not None)
+    return ()
+
+
 def declares_temporaries(heads: 'tuple[THIRExpr | None, ...]') -> bool:
     """Whether a compound statement's head declares an anonymous temporary
     its statement holds (`hoists_declaration`, a name it binds -- a walrus
-    target, a select's slot -- aside): the statement
-    then opens a scope of its own, which the temporaries live in until it
-    ends. An expression with statements of its own (a
-    comprehension's block) declares its temporaries inside itself."""
-    stack: list = [h for h in heads if h is not None]
+    target, a select's slot -- aside): the statement then opens a scope of
+    its own, which the temporaries live in until it ends. A child that
+    flushes its own temps (`own_flush_children`) declares them inside
+    itself."""
+    stack: list[THIRNode] = [h for h in heads if h is not None]
     while stack:
         node = stack.pop()
         if (hoists_declaration(node)
                 and not isinstance(node, (THIRWalrus, THIRSlotEmplace))):
             return True
-        if isinstance(node, THIRComprehensionBlock):
-            continue
-        for f in dc_fields(node):
-            v = getattr(node, f.name, None)
-            if isinstance(v, THIRNode):
-                stack.append(v)
-            elif isinstance(v, tuple):
-                stack.extend(x for x in v if isinstance(x, THIRNode))
+        skip = own_flush_children(node)
+        stack.extend(c for c in iter_children(node)
+                     if not any(c is k for k in skip))
     return False

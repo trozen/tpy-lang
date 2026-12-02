@@ -1,0 +1,26 @@
+main::__tpy_init: uncovered (module initialization)
+main::side@8:0: covered (storage: no_proof_required), summary: known
+main::total@13:0: covered (storage: no_proof_required)
+main::skip@22:0: uncovered (unsupported parameter type)
+main::make_list@26:0: uncovered (unsupported parameter type)
+main::make_r@57:0: uncovered (unsupported parameter type)
+main::ctor@70:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::slice_bound@77:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::for_head@85:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
+main::match_subject@91:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::with_head@100:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::fstring_subject@110:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::from_array@119:0: covered (storage: no_proof_required), summary: known
+main::array_source@123:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
+main::tick@129:0: uncovered (async body)
+main::async_positions@133:0: uncovered (async body)
+main::gen@148:0: uncovered (match across a suspension)
+main::nxt@162:0: covered (storage: no_proof_required), summary: known
+main::while_head@166:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::main@173:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::R.__enter__@49:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+main::R.__exit__@53:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::Base.__init__@31:4: covered (storage: no_proof_required), summary: known
+main::Sub.__init__@38:4: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::R.__init__@46:4: covered (storage: no_proof_required), summary: known
+main::Mixed.__init__@64:4: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)

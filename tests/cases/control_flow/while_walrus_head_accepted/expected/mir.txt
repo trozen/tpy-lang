@@ -1,0 +1,15 @@
+main::__tpy_init: uncovered (module initialization)
+main::er@23:0: uncovered (error-return body)
+main::total@30:0: covered (storage: no_proof_required)
+main::make_list@38:0: covered (storage: no_proof_required), summary: known
+main::mk@42:0: covered (storage: no_proof_required), summary: known
+main::comp_source@48:0: uncovered (error-return body)
+main::comp_narrow@55:0: uncovered (unsupported metadata: cpp_type), summary: opaque (unsupported metadata: cpp_type)
+main::banked_rebind@63:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+main::or_chain@71:0: uncovered (unsupported metadata: cpp_type), summary: opaque (unsupported metadata: cpp_type)
+main::gen_held@79:0: uncovered (unsupported parameter type)
+main::tick@87:0: uncovered (async body)
+main::async_held@91:0: uncovered (async body)
+main::main@99:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::A.__init__@9:4: covered (storage: no_proof_required), summary: known
+main::B.__init__@14:4: covered (storage: no_proof_required), summary: known

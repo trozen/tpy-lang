@@ -338,7 +338,7 @@ from ..nodes import (
     THIRUnaryArith,
     THIRUnionArgLift,
     THIRVarargArray, THIRVarargPack, may_leave_function,
-    subtree_has,
+    subtree_has, declares_temporaries,
     THIRAnyIsinstance,
     THIRArrayComprehension,
     THIRComprehensionBlock,
@@ -20162,23 +20162,11 @@ def _lower_char_targeted(e: TpyExpr, target: TpyType | None,
 
 def _cond_mixed_walrus_temps(cond: THIRExpr, *,
                              walrus_nested_ok: bool = False) -> bool:
-    """True when a lowered condition carries BOTH a walrus binding and a
-    hoisted arg temp -- the shape both restructured-head renders exclude (an
-    in-head temp could run before the walrus assignment it reads; that
-    shape needs the legacy single-eval flush), so lowering rejects it.
-    Every node kind that
-    registers a pending temp at EMIT time counts: THIRArgTemp, a
-    temp-bearing THIRUnionArgLift, and THIRVarargPack (its per-arg hoist).
-
-    `walrus_nested_ok` (the single-eval `if` head and its resumable Branch
-    twin): a temp nested INSIDE a walrus's own value evaluates before the
-    assignment on both paths, so it does not make the shape mixed -- the
-    walrus predecl and the temp flush together at the statement's flush
-    point in decl order. Only the SYNC head ever meets that shape: a frame
-    walrus lowers its value with no flush right, so a temp inside one
-    rejects at the walrus before any condition is assembled. A while head
-    never sets the flag: ANY walrus+temp mix there keeps the legacy
-    pre-loop single-eval flush (a known residual)."""
+    """True when a lowered condition carries both a walrus binding and a
+    hoisted temporary -- one the head's flush could run before the walrus
+    store it reads. A held operand's own temp does not count; the temps
+    nested inside it do. With `walrus_nested_ok`, a temp inside a walrus's
+    own value does not count either: it evaluates before the store."""
     has_walrus = False
     has_temp = False
 
@@ -20211,6 +20199,18 @@ def _cond_mixed_walrus_temps(cond: THIRExpr, *,
 
     walk(cond, False)
     return has_walrus and has_temp
+
+
+def _while_head_refused(cond: THIRExpr, *, mixed_rejects: bool) -> bool:
+    """Whether a sync `while` head rejects as `while.mixed_walrus_temps`.
+    Its temps are rebuilt at the top of each pass, before a walrus
+    pre-declared ahead of the loop is stored, and nothing orders the two."""
+    def flushed_predecl(n: THIRNode) -> bool:
+        return isinstance(n, THIRWalrus) and n.cpp_type is not None
+
+    return ((mixed_rejects and _cond_mixed_walrus_temps(cond))
+            or (declares_temporaries((cond,))
+                and subtree_has(cond, flushed_predecl)))
 
 
 def _strip_slot_leaf_deref(lowered: 'THIRExpr', lc: '_LowerCtx') -> 'THIRExpr':

@@ -394,7 +394,8 @@ from .expressions import (
     _lower_expr, _to_opt_ptr, lower_print_sink, _lower_field_source,
     lower_through_read,
     _lower_lambda, _strip_slot_leaf_deref,
-    _lower_truthy, _cond_mixed_walrus_temps, _lower_borrow_tuple_literal,
+    _lower_truthy, _cond_mixed_walrus_temps, _while_head_refused,
+    _lower_borrow_tuple_literal,
     _lower_generic_tuple_literal, _lower_ru_literal, _lower_tuple_literal,
     _rb_operand_view_slots, _rb_operand_slots, _operator_literal_pins,
     _lower_slice_bound, _slot_literal_retype, _value_opt_scalar_binding,
@@ -13161,6 +13162,13 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
         info = _narrow_cond_info(stmt.condition, declared, analyzer)
         oinfo = (_or_chain_narrow_info(stmt.condition, declared, analyzer)
                  if info is None else None)
+
+        # Each arm checks its head as soon as it is lowered: the narrowing
+        # arms lower the body under the head's narrowing right after it.
+        def check_head(cond: THIRExpr, *, mixed_rejects: bool) -> None:
+            if _while_head_refused(cond, mixed_rejects=mixed_rejects):
+                raise ThirUnsupported("stmt.while:while.mixed_walrus_temps")
+
         if info is not None:
             # U4 while-isinstance: the loop-entry extraction is the
             # branch alias shape (fresh block, non-persistent); the
@@ -13178,6 +13186,7 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
             m = _narrow_fact_member(u, stmt.then_type_facts, var)
             condition = _lower_narrow_cond(info, stmt.condition, lc,
                                            declared)
+            check_head(condition, mixed_rejects=False)
             body = _lower_narrowed_branch(stmt.body, m, var, u, lc,
                                           declared, loc,
                                           loop_depth=scope.loop_depth + 1)
@@ -13198,6 +13207,7 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                                                  declared)
             finally:
                 lc.inline_narrowed = saved_inline
+            check_head(condition, mixed_rejects=False)
             _witness("while.or_chain")
             om = _narrow_fact_member(u, stmt.then_type_facts, var)
             if om is not None:
@@ -13214,11 +13224,7 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                 # reason rides it, or the tag names this catcher instead
                 # of the construct that blocked.
                 raise ex.with_context(f"stmt.while:{ex.reason}") from None
-            if _cond_mixed_walrus_temps(condition):
-                # The mixed shape needs the legacy single-eval flush --
-                # reject rather than restructure it here.
-                raise ThirUnsupported(
-                    "stmt.while:while.mixed_walrus_temps")
+            check_head(condition, mixed_rejects=True)
             concrete = _facts_have_concrete(stmt.then_type_facts)
             wfact = (_single_fact_narrow(stmt.then_type_facts, declared,
                                          lc) if concrete else None)

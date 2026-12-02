@@ -2551,7 +2551,7 @@ def _emit_while(out: TextIO, stmt: THIRWhile, indent_level: int, state: _EmitSta
             state.temps.enter_scope(stmt, "iteration")
         # Sink-side guard for the lowering-side mixed reject: an in-head
         # temp next to a pre-loop-flushed walrus pre-decl would be the
-        # stale-read hazard _cond_mixed_walrus_temps exists to exclude.
+        # stale-read hazard _while_head_refused exists to exclude.
         assert not state.temps.has_walrus_named_since(cond_checkpoint), (
             "mixed walrus + temps while cond reached the restructured head")
         cond_temps = io.StringIO()

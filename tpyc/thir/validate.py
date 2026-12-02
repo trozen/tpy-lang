@@ -76,6 +76,7 @@ from .scalar_leaves import (
     optional_record_field, owned_leaf, storage_leaf,
 )
 from .nodes import (FORM_CONVERSIONS, SlotFill, UNION_MEMBER_COERCION, iter_children,
+    own_flush_children,
     may_leave_function,
     FLUSHING_REBIND_KINDS, Form, OpenTSink, SeatLifetime,
     THIRArgTemp, THIRAssign, THIRInlineTemp, THIRVarargArray, THIRVarargPack,
@@ -109,7 +110,7 @@ from .nodes import (FORM_CONVERSIONS, SlotFill, UNION_MEMBER_COERCION, iter_chil
     THIRCallableSignature, THIRStubCallee, THIRStubContract, THIRStubIdentity,
     THIRLambda, THIRNestedDef, THIRClosureIdentity, THIRClosureKind,
     THIRCapture, THIRCaptureSlot, THIRCaptureSourceKind, THIRCaptureRelation,
-    THIRArrayComprehension, THIRComprehensionBlock, THIRCompInsert,
+    THIRCompInsert,
     hoists_declaration, record_rvalue_storage)
 from .frame import (
     FrameCaptureKind, FrameLocalKind, FrameLocalLayout, FrameLoopOwner, THIRAsyncWithSetup, THIRAwaitSuspension, THIRBlock, THIRBranch,
@@ -1692,26 +1693,19 @@ def _walk(owner: str, node: THIRNode, return_type=None, *,
             _walk(owner, child, return_type,
                   argtemp_ok=any(child is f for f in flushed))
         return
-    if isinstance(node, THIRComprehensionBlock):
-        # Every statement of the body flushes its own temps inside the
-        # block, so each grants its positions as it would anywhere -- except
-        # the first loop's source, which keeps this position's right.
-        for stmt in node.body:
-            _walk(owner, stmt, return_type, argtemp_ok=argtemp_ok,
-                  eager_only=eager_only)
-        return
     if isinstance(node, THIRCompInsert):
         # The insert flushes its operands' temps right above itself.
         for child in (node.element, node.key, node.value):
             if child is not None:
                 _walk(owner, child, return_type, argtemp_ok=True)
         return
-    if isinstance(node, THIRArrayComprehension):
-        # The element flushes its temps inside the per-index lambda, so it
-        # is a flushable position whatever the comprehension sits in. The
-        # source arm's source and the range bounds have no flush of their
-        # own: they keep the enclosing right.
-        own_flush = _own_flush_children(node)
+    own_flush = own_flush_children(node)
+    if own_flush:
+        # A child that flushes its own temps (a comprehension's body
+        # statements, an Array comprehension's element and head, a lambda's
+        # body) is a flushable position wherever the node sits; the others
+        # -- an Array source's source, the range bounds -- keep the
+        # enclosing right.
         for child in own_flush:
             _walk(owner, child, return_type, argtemp_ok=True)
         for child in iter_children(node):
@@ -1960,19 +1954,6 @@ def _loop_sources(node: 'THIRForEach | THIRForIterProto | THIRForRange'
     return (node.iterable,)
 
 
-def _own_flush_children(node: THIRNode) -> 'tuple[THIRNode, ...]':
-    """The children of `node` that flush their own temps: every statement of
-    a comprehension's body, an Array comprehension's element (flushed
-    inside its per-index lambda) and an Array source comprehension's
-    head -- a comprehension's first loop source included."""
-    if isinstance(node, THIRComprehensionBlock):
-        return node.body
-    if isinstance(node, THIRArrayComprehension):
-        # The source arm's unpack head is a statement of the lambda body.
-        return tuple(c for c in (node.element, node.head) if c is not None)
-    return ()
-
-
 def _check_lambda_bound(owner: str, node: THIRTupleLiteral) -> None:
     """A tuple whose source its own lambda binds (`bound`): the body --
     the literal's elements -- reads that parameter alone, through element
@@ -2007,12 +1988,12 @@ def _check_lambda_bound(owner: str, node: THIRTupleLiteral) -> None:
 def _check_no_statement_temp(owner: str, node: THIRNode) -> None:
     """A member-init or base-init cell runs before the ctor body, so no
     statement exists to host a hoisted declaration: lowering demotes an
-    init whose source needs one. A comprehension's body flushes its own
-    temps, its first loop's source included, and is skipped; a lambda body
-    is not a flush region, so it is walked."""
+    init whose source needs one. A child that flushes its own temps
+    (`own_flush_children`: a comprehension's body, its first loop's source
+    included, and a lambda's body) is skipped."""
     if hoists_declaration(node):
         _fail(owner, node, "statement temp in a member-init / base-init cell")
-    skip = _own_flush_children(node)
+    skip = own_flush_children(node)
     for child in iter_children(node):
         if not any(child is c for c in skip):
             _check_no_statement_temp(owner, child)

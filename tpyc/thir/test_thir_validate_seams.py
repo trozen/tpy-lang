@@ -24,7 +24,7 @@ from .nodes import (Form, SlotFill, SlotLift, THIRAssign, HoistDecl, SeatLifetim
     THIRCall, THIRCoerce, THIRComprehensionBlock, THIRContainerLiteral, THIRCompInsert, THIRCtorCall,
     THIRConstructor, THIRExpr, THIRExprStmt, THIRForEach, THIRForRange,
     THIRMilInit, THIRFieldAccess, THIRFieldIdentity, THIRFormConvert,
-    THIRFunction, THIRFunctionLayout, THIRIf, THIRIfExpr, THIRLent, THIRLiteral,
+    THIRFunction, THIRFunctionLayout, THIRIf, THIRIfExpr, THIRLambda, THIRLent, THIRLiteral,
     THIRMethodCall, THIRName, THIRRaise, THIRResumableLeaves,
     THIRResumableReturn, THIRReturn,
     THIRSelf, THIRSubscript, THIRTempRead, BOUND_SOURCE_READ, THIRTupleLiteral,
@@ -549,6 +549,43 @@ class TestValidator:
         validate_constructor(THIRConstructor(
             record_name="R", params=(),
             mil_inits=(THIRMilInit(field_cpp="xs", value=comp),)))
+
+    def test_arg_temp_in_a_lambda_body_passes(self):
+        # A lambda's body declares its temps inside the closure, so a lambda
+        # in a member-init cell or a base-init argument holds none of the
+        # statement's; the same temp outside the lambda still fails.
+        def lam(body: THIRExpr) -> THIRLambda:
+            return THIRLambda(result_type=INT32, capture_cpp="[]",
+                              params_cpp=(), body=body, ret_cpp="int32_t")
+
+        def call(arg: THIRExpr) -> THIRCall:
+            return THIRCall(result_type=INT32, callee="skip", args=(arg,))
+
+        validate_constructor(THIRConstructor(
+            record_name="R", params=(),
+            mil_inits=(THIRMilInit(field_cpp="n",
+                                   value=call(lam(self._call_with_temp()))),),
+            base_inits=(THIRBaseInit(base_cpp="B",
+                                     args=(call(lam(self._call_with_temp())),),
+                                     base=NominalType("B")),)))
+        with pytest.raises(THIRValidationError,
+                           match="statement temp in a member-init"):
+            validate_constructor(THIRConstructor(
+                record_name="R", params=(),
+                mil_inits=(THIRMilInit(field_cpp="n",
+                                       value=call(self._call_with_temp())),)))
+
+    def test_unaudited_temp_in_a_lambda_body_passes_in_a_ternary_arm(self):
+        # The conditional-operand rule of the arm does not reach the body.
+        lam = THIRLambda(result_type=INT32, capture_cpp="[]", params_cpp=(),
+                         body=self._call_with_unaudited_temp(),
+                         ret_cpp="int32_t")
+        arg = THIRCall(result_type=INT32, callee="skip", args=(lam,))
+        sel = THIRIfExpr(result_type=INT32,
+                         cond=THIRLiteral(result_type=BOOL, value=True),
+                         then=arg, orelse=THIRLiteral(result_type=INT32,
+                                                      value=0))
+        validate_function(self._fn_of(THIRExprStmt(expr=sel)))
 
     @staticmethod
     def _comp_over(first_source: THIRExpr, *, inner_source=None,

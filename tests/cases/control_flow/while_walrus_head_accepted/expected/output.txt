@@ -1,0 +1,20 @@
+er 2
+comp source 0 2
+comp narrow 2
+comp narrow 1
+comp narrow after 0
+banked after 2 5
+mk 2
+mk 1
+banked after 1 31
+or chain 2
+or chain 1
+or chain after 0
+mk 2
+gen 2
+mk 1
+gen after 1
+mk 2
+async body 1
+mk 1
+async after 1
