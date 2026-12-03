@@ -185,6 +185,8 @@ from ..nodes import (
     THIRTupleLayout,
 )
 from .predicates import (
+    _chained_field_read_ok,
+    _address_field_source_ok,
     fed_formal,
     ord_fold_char,
     structural_protocol,
@@ -1995,27 +1997,30 @@ def _borrow_local_binding(stmt: 'TpyVarDecl | BindingSource',
     # the pointer (`h->g`); its const verdict is computable exactly --
     # seed_param_locals seeds const_indirect_locals from the readonly
     # annotation or the DEEP-const verdict, both computed in
-    # `_f1_const_rooted_source`. The sibling
-    # const-spelling sinks still pin on `_const_exact_field_receiver_ok`
-    # pending their own const wiring.
-    recv_opt_ptr = (isinstance(stmt.init, TpyFieldAccess)
-                    and _field_receiver_ok(stmt.init, declared, analyzer)
-                    and _optional_ptr_borrow_name(stmt.init.obj, declared,
-                                                  analyzer) is not None)
+    # `_f1_const_rooted_source`. `_address_field_source_ok` admits it; the
+    # sibling const-spelling sinks still pin on
+    # `_const_exact_field_receiver_ok` pending their own const wiring.
     # A base-qualified field source (`nums = A.buf` -> `this->A::buf`) has no
     # value-typed receiver at all, so it rides its own admission beside the
     # receiver-shape gate (exactly like the read arm); const follows the raw
     # sema type (`readonly[...]` in an @readonly method) via
     # `_walrus_src_is_const`.
+    # A rooted chain of stored-field hops (`q = h.o.q` under a proven `h.o`,
+    # `r = t.h.m.r`): each hop names storage the root outlives, and the
+    # root's const verdict is the chain's (`_f1_const_rooted_source`). A
+    # marked hop (an unproven Optional, a `Ptr` / `Box` deref) stays out.
+    # The const-exact gate is kept beside the shared predicate only for the
+    # `Ptr`-value receiver (`_ptr_value_field_recv_ok`) it adds.
     if not (_const_exact_field_receiver_ok(stmt.init, declared, analyzer)
-            or recv_opt_ptr
+            or _address_field_source_ok(stmt.init, declared, analyzer,
+                                        pointers)
             or _unbound_self_field_ok(stmt.init)):
         # An OPTIONAL_TO_PTR lift whose field source hangs off an admitted
         # method-call receiver (`parent_ref = child.get().parent` ->
         # `Weak<Node>* parent_ref = ::tpy::optional_to_ptr(
         # child.get().parent);`): the inner call renders bare exactly like
         # the field-read arm, and the lift wraps it -- the indirect-receiver
-        # twin of `recv_opt_ptr` above.
+        # twin of the Optional-ptr receiver above.
         if (binding is LocalBinding.OPTIONAL_TO_PTR
                 and isinstance(stmt.init, TpyFieldAccess)
                 and isinstance(stmt.init.obj, TpyMethodCall)
@@ -13323,7 +13328,9 @@ def _print_optval_opt(a: TpyExpr, analyzer,
                 or _value_opt_str(locals_[a.name], analyzer)
                 or _value_opt_string_owned(locals_[a.name])
                 or _value_opt_formatted(locals_[a.name], analyzer))
-    if isinstance(a, TpyFieldAccess) and isinstance(a.obj, TpyName):
+    if isinstance(a, TpyFieldAccess) and (
+            isinstance(a.obj, TpyName)
+            or _chained_field_read_ok(a, analyzer)):
         # A NARROWED Optional FIELD keeps the whole-optional wrap keyed on the
         # DECLARED field type (the print emit swaps in the declared Optional for
         # fields) -- EXCEPT a narrowed BigInt inner, whose runtime-bigint

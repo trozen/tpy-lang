@@ -7783,7 +7783,8 @@ def _alias_bind_source(stmt: 'TpyVarDecl | BindingSource', lc: '_LowerCtx',
         return THIRName(name=init.name, result_type=pointer_type,
                         loc=init.loc), True
     if (isinstance(init, TpyFieldAccess)
-            and _alias_field_source_ok(init, declared, analyzer)):
+            and _alias_field_source_ok(init, declared, analyzer,
+                                       lc.names_with("pointer"))):
         # A reference FIELD source (`a = self.plain`): the alias takes the
         # field's address (`a = &(__self.plain);`), so it stays LIVE -- a
         # later write through the field is observed through the alias, as

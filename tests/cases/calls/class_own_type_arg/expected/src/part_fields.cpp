@@ -42,7 +42,7 @@ int32_t matched(::tpy::Union<const ::tpyapp::fixtures::Box<::tpy::own_arg<Q>>*, 
 void main() {
     ::tpyapp::fixtures::Box<::tpy::own_arg<Q>> b = ::tpyapp::fixtures::Box<::tpy::own_arg<Q>>(Q(5));
     if ((b.v.opt.has_value())) {
-        std::cout << "opt" << " " << (*b.v.opt) << "\n" << ::tpy::check_signals;
+        std::cout << "opt" << " " << ::tpy::print_optional_val(b.v.opt) << "\n" << ::tpy::check_signals;
     }
     ::tpyapp::fixtures::Box<::tpy::own_arg<std::vector<int32_t>>> bl = ::tpyapp::fixtures::Box<::tpy::own_arg<std::vector<int32_t>>>(std::vector<int32_t>{1, 2});
     int32_t total = 0;

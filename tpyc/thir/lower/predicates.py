@@ -3510,8 +3510,10 @@ def _dyn_proto_ptr(t: 'TpyType | None') -> bool:
 def _chained_field_read_ok(e: TpyExpr, analyzer) -> bool:
     """A markers-clean field read whose receiver is itself a markers-clean
     F1-record field read (`self.inner.node` -- the inner hop renders bare,
-    the outer member chains postfix). The predicates-side twin of checks'
-    `_field_over_field_ok` (predicates cannot import checks)."""
+    the outer member chains postfix). Unlike checks' `_field_over_field_ok`,
+    the link may be a generic record at any type arguments
+    (`Mid[int32 | None]`) -- the member read spells off whatever the inner
+    hop's own arm rendered -- and a `Ptr`-valued inner hop is not admitted."""
     if not (isinstance(e, TpyFieldAccess) and _field_markers_clean(e)
             and isinstance(e.obj, TpyFieldAccess)
             and _field_markers_clean(e.obj)):
@@ -3520,7 +3522,9 @@ def _chained_field_read_ok(e: TpyExpr, analyzer) -> bool:
         analyzer.get_expr_type(e.obj))))
     if isinstance(ft, OwnType):
         ft = unwrap_readonly(ft.wrapped)
-    return isinstance(ft, NominalType) and _f1_record(ft, analyzer)
+    return isinstance(ft, NominalType) and (
+        _f1_record(ft, analyzer)
+        or analyzer.registry.get_record_for_type(ft) is not None)
 
 def _subscript_field_recv_ok(e: TpyExpr, analyzer) -> bool:
     """A `.field` access whose receiver is a SUBSCRIPT (`pp[0][0].fd`,
@@ -6627,6 +6631,7 @@ def _lvalue_chain_hop_ok(link: TpyExpr, declared: dict[str, TpyType],
 def _lvalue_chain_root(e: TpyExpr, declared: dict[str, TpyType], analyzer,
                        pointers: 'AbstractSet[str]', *,
                        resident: 'AbstractSet[str] | None' = None,
+                       stored_fields_only: bool = False,
                        ) -> 'str | None':
     """The ROOT name of a rooted LVALUE chain -- any number of field /
     subscript hops off a DECLARED name (`hs[0].pair`, `self.rows[i]`,
@@ -6648,10 +6653,24 @@ def _lvalue_chain_root(e: TpyExpr, declared: dict[str, TpyType], analyzer,
 
     `resident` narrows the admitted roots to a set the caller requires (the
     resumable frame passes its own field names: only storage the frame holds
-    outlives a case block)."""
+    outlives a case block).
+
+    `stored_fields_only` is the address-keeping forms' chain (a local, walrus
+    or ternary binding that keeps the address): every hop a marker-clean
+    stored-member read. The two facts a kept address needs travel only
+    through stored members: the root's const verdict (`const_place` walks
+    fields) and the loan MIR files on a field path. A subscript hop (no loan
+    filed on the element: BUGS.md#chain-subscript-hop-bind-unloaned), a
+    `@property` hop (no const verdict through the getter:
+    BUGS.md#chain-property-hop-bind-const) and a deref-marked hop (`Ptr` /
+    `Box`, whose pointee is no member of the root) stay out."""
     if not isinstance(e, (TpyFieldAccess, TpySubscript)):
         return None
-    link, hops = place_hops(e, properties=True)
+    link, hops = place_hops(e, properties=not stored_fields_only)
+    if stored_fields_only and not all(
+            isinstance(hop, TpyFieldAccess) and _field_markers_clean(hop)
+            for hop in hops):
+        return None
     if not all(_lvalue_chain_hop_ok(hop, declared, analyzer, pointers)
                for hop in hops):
         return None
@@ -6664,7 +6683,8 @@ def _lvalue_chain_root(e: TpyExpr, declared: dict[str, TpyType], analyzer,
 
 def _chained_field_receiver_ok(e: TpyExpr, declared: dict[str, TpyType],
                                analyzer,
-                               pointers: 'AbstractSet[str]') -> bool:
+                               pointers: 'AbstractSet[str]', *,
+                               stored_fields_only: bool = False) -> bool:
     """`recv.field` whose RECEIVER is itself a field / subscript chain
     bottoming out in a declared name (`hs[0].pair`, `o.h.pair`,
     `self.o.h.pair`) -- the multi-hop sibling of `_field_receiver_ok`'s
@@ -6673,13 +6693,16 @@ def _chained_field_receiver_ok(e: TpyExpr, declared: dict[str, TpyType],
     its own shape (an Optional or rvalue link rejects there). A chain that
     bottoms out in anything else -- a call result, a literal -- is not an
     lvalue and is not admitted; a `@property` hop is the exception the
-    walker states, since the read is a member spelling."""
+    walker states, since the read is a member spelling (not under
+    `stored_fields_only`, see `_lvalue_chain_root`)."""
     if not isinstance(e, TpyFieldAccess) or not _field_markers_clean(e):
         return False
     if not (isinstance(e.obj, (TpyFieldAccess, TpySubscript))
             or is_property_getter_read(e.obj)):
         return False
-    return _lvalue_chain_root(e, declared, analyzer, pointers) is not None
+    return _lvalue_chain_root(
+        e, declared, analyzer, pointers,
+        stored_fields_only=stored_fields_only) is not None
 
 def _iterated_field_ok(e: TpyExpr, declared: dict[str, TpyType], analyzer,
                        pointers: 'AbstractSet[str]') -> bool:
@@ -7256,14 +7279,23 @@ def _record_dunder(sub: TpyExpr, kind: SubscriptDunder, analyzer, *,
     return sub.dunder(kind)
 
 
-def _alias_field_source_ok(init: TpyExpr, declared: dict[str, TpyType],
-                           analyzer) -> bool:
-    """An lvalue field read off an F1-record receiver whose field is any
-    reference type -- record or container alike -- so an alias local binds
-    `a = &(recv.field);`. Both take the identical FIELD-source render,
-    which is why one predicate spans them
+def _address_field_source_ok(e: TpyExpr, declared: dict[str, TpyType],
+                             analyzer, pointers: 'AbstractSet[str]') -> bool:
+    """The field source a binding may keep the address of: a field off a
+    declared receiver, or a rooted chain of stored-member hops (see
+    `_lvalue_chain_root`'s `stored_fields_only`). One answer for every
+    address-keeping form -- local, walrus, ternary arm, alias
     (docs/PITFALLS.md#same-construct-every-position)."""
-    return (_field_receiver_ok(init, declared, analyzer)
+    return (_field_receiver_ok(e, declared, analyzer)
+            or _chained_field_receiver_ok(e, declared, analyzer, pointers,
+                                          stored_fields_only=True))
+
+def _alias_field_source_ok(init: TpyExpr, declared: dict[str, TpyType],
+                           analyzer, pointers: 'AbstractSet[str]') -> bool:
+    """An address-keeping field source whose field is any reference type --
+    record or container alike -- so an alias local binds
+    `a = &(recv.field);`."""
+    return (_address_field_source_ok(init, declared, analyzer, pointers)
             and record_like(analyzer.get_expr_type(init), analyzer))
 
 def _is_borrow_ptr_local(e: TpyExpr, declared: dict[str, TpyType],
@@ -8519,6 +8551,19 @@ def _union_none_name(e: TpyExpr, locals_: dict[str, TpyType],
         return None
     return dt
 
+def _none_subject_field_recv_ok(e: TpyExpr, locals_: dict[str, TpyType],
+                                analyzer) -> bool:
+    """The receiver a READ-ONLY whole-field test (`is [not] None`, truthiness,
+    print) admits: a marker-clean read off a declared record name, or off a
+    field link that reads as a record as analyzed -- a sema-narrowed Optional
+    link included, which the field arm renders through its unwrap, at any
+    depth. An unproven Optional link types as the Optional and stays out."""
+    if not (isinstance(e, TpyFieldAccess) and _field_markers_clean(e)):
+        return False
+    if isinstance(e.obj, TpyName):
+        return _field_receiver_ok(e, locals_, analyzer)
+    return _chained_field_read_ok(e, analyzer)
+
 def _union_none_field(e: TpyExpr, locals_: dict[str, TpyType],
                       analyzer) -> 'UnionType | None':
     """A union-typed FIELD subject of an `is [not] None` test (`h.un is
@@ -8527,12 +8572,7 @@ def _union_none_field(e: TpyExpr, locals_: dict[str, TpyType],
     Markers-clean + the plain-read receiver admission; wrapper unions
     (`.value` respell) and protocol members stay out. DECLARED-field-type
     keyed like the name flavor."""
-    if not (isinstance(e, TpyFieldAccess) and _field_markers_clean(e)):
-        return None
-    if isinstance(e.obj, TpyName):
-        if not _field_receiver_ok(e, locals_, analyzer):
-            return None
-    elif not _chained_field_read_ok(e, analyzer):
+    if not _none_subject_field_recv_ok(e, locals_, analyzer):
         return None
     fdt = _field_decl_type(e, locals_, analyzer)
     u = (unwrap_readonly(unwrap_ref_type(unwrap_send_sync(fdt)))
@@ -8563,19 +8603,6 @@ def _any_none_subject(e: TpyBinOp, locals_: dict[str, TpyType],
         return operand
     return None
 
-def _plain_record_field_link(link: 'TpyFieldAccess',
-                             locals_: dict[str, TpyType], analyzer) -> bool:
-    """A chain's INTERMEDIATE field link (`o.inner` in `o.inner.value`):
-    its DECLARED type must be a plain (non-Optional) user record so the
-    read carries no unwrap. Shared by the None-subject and truthy chain
-    admissions so the two cannot drift."""
-    idt = _field_decl_type(link, locals_, analyzer)
-    idtu = (unwrap_readonly(unwrap_ref_type(unwrap_send_sync(idt)))
-            if idt is not None else None)
-    return (isinstance(idtu, NominalType)
-            and analyzer.registry.get_record_for_type(idtu) is not None)
-
-
 def _optional_field_none_subject(e: TpyExpr, locals_: dict[str, TpyType],
                                  analyzer) -> bool:
     """A one-level Optional FIELD subject of an `is [not] None` test
@@ -8596,21 +8623,7 @@ def _optional_field_none_subject(e: TpyExpr, locals_: dict[str, TpyType],
         # (That arm owns the marker guard: a Ptr member access carries
         # `deref_depth`, which the plain-receiver guard below excludes.)
         pass
-    elif not _field_markers_clean(e):
-        return False
-    elif isinstance(e.obj, TpyName):
-        if not _field_receiver_ok(e, locals_, analyzer):
-            return False
-    elif (isinstance(e.obj, TpyFieldAccess)
-          and isinstance(e.obj.obj, TpyName)
-          and _field_markers_clean(e.obj)
-          and _field_receiver_ok(e.obj, locals_, analyzer)):
-        # ONE chain link (`o.inner.value is not None`): the same bare-read
-        # `.has_value()` over the chain; the shared link rule keeps the
-        # intermediate read unwrap-free.
-        if not _plain_record_field_link(e.obj, locals_, analyzer):
-            return False
-    else:
+    elif not _none_subject_field_recv_ok(e, locals_, analyzer):
         return False
     fdt = _field_decl_type(e, locals_, analyzer)
     return fdt is not None and isinstance(
@@ -8626,13 +8639,7 @@ def _ptr_value_none_field(e: TpyExpr, locals_: dict[str, TpyType],
     receiver/marker admission as the plain field read; a field-CHAIN
     subject (`self.inner.node is not None` -> `this->inner.node !=
     nullptr`) admits like the chained read (`_chained_field_read_ok`)."""
-    if not isinstance(e, TpyFieldAccess):
-        return False
-    if isinstance(e.obj, TpyName):
-        if not (_field_markers_clean(e)
-                and _field_receiver_ok(e, locals_, analyzer)):
-            return False
-    elif not _chained_field_read_ok(e, analyzer):
+    if not _none_subject_field_recv_ok(e, locals_, analyzer):
         return False
     return _eligible_ptr_value(_field_decl_type(e, locals_, analyzer), analyzer)
 
@@ -8670,8 +8677,8 @@ def _narrowed_opt_field_read(e: TpyFieldAccess, rtype: 'TpyType | None',
     macro-generated chain read (dataclass_asdict_mixed's Optional-field
     expansion, whose link receiver is a macro temp outside `locals_`) is
     legitimately narrowed by sema and derefs on the leaf mismatch alone. The
-    subject gates' _plain_record_field_link rule belongs to the SUBJECT
-    gates (which render has_value over the link read) only."""
+    subject gates' receiver rule (`_none_subject_field_recv_ok`) belongs to
+    the SUBJECT gates (which render has_value over the link read) only."""
     return _narrowed_opt_field_decl(e, rtype, locals_, analyzer) is not None
 
 

@@ -1,0 +1,4 @@
+part_borrows.py:13: warning: Mutation of 'h.m' while borrowed (field assignment may invalidate references)
+part_borrows.py:23: warning: Mutation of 'h.o' while borrowed (field assignment may invalidate references)
+part_receivers.py:49: warning: Truthiness check on optional value may also exclude falsy non-None values; use 'is not None' for None-only checks. (variable 'g.g.n')
+part_receivers.py:61: warning: Truthiness check on optional value may also exclude falsy non-None values; use 'is not None' for None-only checks. (variable 'g.g.n')

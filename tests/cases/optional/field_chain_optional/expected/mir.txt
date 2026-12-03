@@ -1,0 +1,58 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::Inner.__init__@7:4: covered (storage: no_proof_required), summary: known
+fixtures::Mid.__init__@20:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+fixtures::Holder.__init__@34:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+fixtures::Top.__init__@42:4: uncovered (member definition: unsupported record fields), summary: opaque (member definition: unsupported record fields)
+fixtures::Root.__init__@49:4: uncovered (member definition: member definition: unsupported record fields), summary: opaque (member definition: member definition: unsupported record fields)
+fixtures::GMid.__init__@57:4: uncovered (generic constructor)
+fixtures::GHolder.__init__@65:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+main::__tpy_init: uncovered (module initialization)
+main::none_test@11:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+main::truthy@17:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+main::bind_whole@23:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+main::bind_leaf@33:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::bind_record@42:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::print_leaf@52:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+main::walrus@69:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+main::ternary@77:0: uncovered (optional capture needs local name), summary: opaque (optional capture needs local name)
+main::ternary_narrowed@86:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+main::ternary_mirrored@96:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+main::main@116:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_borrows::__tpy_init: uncovered (module initialization)
+part_borrows::link_replace@10:0: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_borrows::opt_link_clear@17:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+part_borrows::main@27:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_folded::__tpy_init: uncovered (module initialization)
+part_folded::two_link_none_test@36:0: covered (storage: no_proof_required), summary: known
+part_folded::optional_intermediate@43:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+part_folded::walrus_alias@96:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+part_folded::main@104:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_folded::Mid.g@75:4: uncovered (unsupported hoisted value)
+part_folded::Value.__init__@11:4: covered (storage: no_proof_required), summary: known
+part_folded::Outer.__init__@18:4: covered (storage: no_proof_required), summary: known
+part_folded::Top.__init__@25:4: covered (storage: no_proof_required), summary: known
+part_folded::OptTop.__init__@32:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_folded::Node.__init__@51:4: covered (storage: no_proof_required), summary: known
+part_folded::Slot.__init__@58:4: covered (storage: no_proof_required), summary: known
+part_folded::Rec.__init__@63:4: covered (storage: no_proof_required), summary: known
+part_folded::Mid.__init__@71:4: covered (storage: no_proof_required), summary: known
+part_folded::Holder.__init__@92:4: covered (storage: no_proof_required), summary: known
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::gen@23:0: uncovered (unsupported hoisted value)
+part_positions::run_async@33:0: uncovered (async body)
+part_positions::closure@44:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::main@57:0: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_positions::Owner.bump@15:4: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+part_positions::Owner.__init__@12:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_readonly::__tpy_init: uncovered (module initialization)
+part_readonly::ro@7:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+part_readonly::ro_leaf@15:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_readonly::peek@23:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+part_readonly::main@30:0: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_receivers::__tpy_init: uncovered (module initialization)
+part_receivers::two_links@7:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+part_receivers::list_leaf@22:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_receivers::three_links@33:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+part_receivers::generic_link@46:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
+part_receivers::falsy_payload@58:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_receivers::main@66:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

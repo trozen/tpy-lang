@@ -4723,18 +4723,20 @@ class ExpressionAnalyzer:
                     return make_ref(result)
                 expr.deref_depth = deref_depth
                 expr.deref_receiver_type = current_type if deref_depth else None
-                # Readonly protects the receiver's own storage: a non-value
-                # field read through it is readonly. A `Ptr` / `Span` field is
-                # a value-typed handle, so it is not wrapped -- what it points
-                # at keeps the access its type argument gives it.
-                if is_readonly_obj:
-                    result = make_readonly(result)
                 # Apply field path narrowing (e.g. after `if obj.field is not None:`)
                 field_key = expr_to_narrowing_key(expr)
                 if field_key is not None:
                     narrowed = self.ctx.func.narrowed_types.get(field_key)
                     if narrowed is not None:
                         result = narrowed
+                # Readonly protects the receiver's own storage: a non-value
+                # field read through it is readonly, narrowed or not (the
+                # narrow proves the payload present, it does not lift the
+                # receiver's readonly). A `Ptr` / `Span` field is a
+                # value-typed handle, so it is not wrapped -- what it points
+                # at keeps the access its type argument gives it.
+                if is_readonly_obj:
+                    result = make_readonly(result)
                 if (expr.resolved_property_getter is not None
                         and not expr.is_write_target):
                     # A property read IS the getter call, so it becomes one --

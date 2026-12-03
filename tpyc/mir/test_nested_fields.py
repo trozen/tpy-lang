@@ -347,15 +347,49 @@ def test_declared_readonly_field_restricts_captured_access(artifacts: Artifacts)
         validate_function(bad)
 
 
-@pytest.mark.parametrize("body,landmark", [
-    ("def sample(root: Deep) -> int32:\n    saved = root.outer.inner\n    return saved.value\n",
-     "stmt.var_decl:decl.slot_type"),
-    ("def sample(outer: Outer) -> int32:\n    pair = (outer,)\n    saved = pair[0].inner\n    return saved.value\n",
-     "stmt.var_decl:decl.slot_type"),
-])
-def test_existing_frontend_alias_gates_remain(body: str, landmark: str) -> None:
+def test_field_chain_binding_borrows_the_nested_member() -> None:
+    body = ("def sample(root: Deep) -> int32:\n    saved = root.outer.inner\n"
+            "    root.outer.inner.value = 9\n    return saved.value\n")
+    compiler, modules = _compile(SOURCE + body)
+    with activate_compiler(compiler):
+        sources, ctx = compiler.generate_code_and_thir(_entry(modules))
+        assert sources
+        functions = {node.name: fn for node, fn in ctx.thir_functions.items()}
+    fn = lower(functions["sample"])
+    borrow = next(stmt.value for block in fn.blocks for stmt in block.statements
+                  if isinstance(stmt.value, MIRBorrow))
+    path = borrow.source.projections
+    assert isinstance(path[0], MIRDeref)
+    assert [p.id.name for p in path[1:] if isinstance(p, MIRField)] == ["outer", "inner"]
+    assert len(path) == 3
+    inner, value, parent, heap = objects(functions)
+    # The binding holds the member itself, so the write through the chain shows in it.
+    assert execute(fn, Reference(3), heap=heap) == 9
+    assert heap[3][parent][inner][value] == 9
+
+
+@pytest.mark.parametrize("body", [
+    # A subscript hop files no loan on the element:
+    # BUGS.md#chain-subscript-hop-bind-unloaned.
+    ("def sample(outer: Outer) -> int32:\n    pair = (outer,)\n"
+     "    saved = pair[0].inner\n    return saved.value\n"),
+    # A `@property` hop has no const verdict through the getter:
+    # BUGS.md#chain-property-hop-bind-const.
+    ("class Viewed:\n    deep: Deep\n"
+     "    def __init__(self, value: int32):\n        self.deep = Deep(value)\n"
+     "    @property\n    def outer(self) -> Outer:\n"
+     "        return self.deep.outer\n"
+     "def sample(v: Viewed) -> int32:\n    saved = v.outer.inner\n"
+     "    return saved.value\n"),
+    # A `Ptr` hop: its pointee is no member of the root.
+    ("from tpy import Ptr\n"
+     "def sample(p: Ptr[Deep]) -> int32:\n    saved = p.outer.inner\n"
+     "    return saved.value\n"),
+], ids=["subscript", "property", "ptr"])
+def test_non_stored_field_hop_chain_binding_stays_refused(body: str) -> None:
+    # The address-keeping chain takes marker-clean stored-field hops only.
     _, reasons = _strict_reject(SOURCE + body)
-    _assert_rejects_at(reasons, "body:" + landmark)
+    _assert_rejects_at(reasons, "body:stmt.var_decl:decl.slot_type")
 
 
 def test_noncopyable_field_is_borrowed() -> None:

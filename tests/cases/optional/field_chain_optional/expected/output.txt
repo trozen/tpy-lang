@@ -1,0 +1,51 @@
+module 41
+none_test True False
+truthy 2
+bind_whole 7
+bind_leaf 8
+bind_record 9 19
+print 6
+print None
+print [6]
+print None
+print 123456789012345678901
+print leaf
+print None None
+walrus 11
+ternary True 12
+ternary False 108
+ternary_narrowed True 13
+ternary_narrowed False 9
+ternary_mirrored True 10
+ternary_mirrored False 14
+two_links True 101
+two_links truthy 101
+two_links 22 29
+list_leaf 2 2 3
+three_links True 2
+three_links 32
+generic_link True 5
+generic_link truthy 5
+generic_link 41
+generic_link False None
+generic_link 41
+falsy_payload True False
+method True
+method 101
+generator 1
+generator 55
+generator 55
+async 77 78
+closure 6
+readonly 6 6
+peek 6
+two_link 5 0
+opt_intermediate 6
+gen_walrus -1
+gen_walrus -2
+gen_walrus 9
+gen_walrus 10
+walrus_alias 2
+borrow link 70
+borrow opt 3
+borrow opt True

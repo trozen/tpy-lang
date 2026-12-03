@@ -459,7 +459,8 @@ from .predicates import (
     _field_over_global_record_ok,
     _field_over_subscript_ok,
     _field_markers_clean,
-    _plain_record_field_link,
+    _address_field_source_ok,
+    _none_subject_field_recv_ok,
     _field_receiver_ok,
     _field_receiver_or_unbound_self_ok,
     _tuple_elem_slots_ptr_optional,
@@ -11985,8 +11986,8 @@ def _walrus_opt_ptr_source(value: TpyExpr, vtu: TpyType, inner: TpyType,
     src_t = analyzer.get_expr_type(value)
     src_t = unwrap_readonly(src_t) if src_t is not None else None
     if (isinstance(value, TpyFieldAccess)
-            and _field_markers_clean(value)
-            and _field_receiver_ok(value, declared, analyzer)
+            and _address_field_source_ok(value, declared, analyzer,
+                                         lc.names_with("pointer"))
             and isinstance(src_t, OptionalType)
             and unwrap_readonly(src_t.inner) == unwrap_readonly(inner)
             and reads_storage_form_optional(analyzer, value)):
@@ -20626,18 +20627,7 @@ def _lower_truthy(e: TpyExpr, lc: '_LowerCtx',
         # already consumes -- the same regime as the is-not-None field
         # subject.
         if (_field_markers_clean(e)
-                and (( isinstance(e.obj, TpyName)
-                       and _field_receiver_ok(e, declared, lc.analyzer))
-                     # The one-link CHAIN flavor (`if o.inner.value:`):
-                     # the same raw-storage is_truthy over the bare chain
-                     # read; the intermediate link must be a plain
-                     # DECLARED record (the None-subject chain rule).
-                     or (isinstance(e.obj, TpyFieldAccess)
-                         and isinstance(e.obj.obj, TpyName)
-                         and _field_markers_clean(e.obj)
-                         and _field_receiver_ok(e.obj, declared, lc.analyzer)
-                         and _plain_record_field_link(e.obj, declared,
-                                                      lc.analyzer))
+                and (_none_subject_field_recv_ok(e, declared, lc.analyzer)
                      # An ELEMENT receiver (`if hs[0].opt:`): the raw
                      # storage read again, over the checked element lvalue.
                      # The receiver is not prechecked here -- the subscript
@@ -21225,7 +21215,8 @@ def _lower_ptr_opt_ternary_arm(arm: TpyExpr, popt: 'OptionalType',
                              local_slot(popt, BindingForm.POINTER, analyzer),
                              analyzer).expr
         if (isinstance(arm, TpyFieldAccess)
-                and _field_receiver_ok(arm, declared, analyzer)
+                and _address_field_source_ok(arm, declared, analyzer,
+                                             lc.names_with("pointer"))
                 and reads_storage_form_optional(analyzer, arm)):
             return THIRFormConvert(
                 result_type=popt,
