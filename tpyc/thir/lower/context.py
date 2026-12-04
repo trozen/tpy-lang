@@ -11,8 +11,8 @@ from enum import Enum, auto
 from typing import TYPE_CHECKING, NamedTuple
 from ..frame import (FrameCaptureKind, THIRFrameHolder, THIRResumableFrame,
                      classify_param_kind)
-from ...parse.nodes import (TpyAssign, TpyExpr, TpyForEach, TpyMatch,
-                            TpyFunction, TpyGlobal, TpyName, TpyTry,
+from ...parse.nodes import (TpyExpr, TpyForEach, TpyMatch,
+                            TpyFunction, TpyGlobal, TpyTry,
                             TpyNamedExpr, TpyNestedDef, TpyStmt,
                             TpyTupleUnpack, TpyVarDecl,
                             TpyWith,
@@ -2845,9 +2845,6 @@ def binding_source_sites(body, *, all_binders: bool = False,
     for stmt in body:
         if isinstance(stmt, TpyVarDecl) and stmt.init is not None:
             yield BindingSourceSite(stmt.name, stmt.init, stmt, False, stmt)
-        elif isinstance(stmt, TpyAssign) and isinstance(stmt.target, TpyName):
-            yield BindingSourceSite(stmt.target.name, stmt.value, stmt,
-                                    False, stmt)
         elif unpack_targets and isinstance(stmt, TpyTupleUnpack):
             for name in stmt.targets:
                 if name is not None:

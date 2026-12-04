@@ -16,7 +16,7 @@ import pytest
 
 from ..codegen_cpp.forms import LoopBinding
 from ..compilation_context import activate_compiler
-from ..parse.nodes import (TpyAssign, TpyExprStmt, TpyForEach,
+from ..parse.nodes import (TpyExprStmt, TpyForEach,
                            TpyFunction, TpyIf,
                            TpyLambda, TpyListComprehension, TpyMatch,
                            TpyName, TpyNestedDef,
@@ -1178,22 +1178,6 @@ def pick(n: int) -> int:
     with activate_compiler(compiler):
         table = plan_bindings(inp, func.body)
     assert _shape(table.declared_by(func.body[0], "d")) == ("decl", F.DYN, C.DYN)
-
-
-def test_an_assign_to_a_name_nothing_binds_is_an_assign_site() -> None:
-    # The Python parser spells a first `z = n` as a declaration; a plugin
-    # front end (`frontend_ir`) hands over a plain assign to the name.
-    compiler, func, inp = _plan_inputs('''
-def pick(n: int) -> int:
-    z = n
-    return z
-''', "pick")
-    body = [TpyAssign(target=TpyName("z"), value=func.body[0].init),
-            *func.body[1:]]
-    with activate_compiler(compiler):
-        table = plan_bindings(inp, body)
-    rec = table.declared_by(body[0], "z")
-    assert _shape(rec) == ("assign", F.NONE, None)
 
 
 def test_an_unresolved_pending_list_is_the_container_slot_kind() -> None:

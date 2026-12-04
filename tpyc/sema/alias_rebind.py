@@ -406,7 +406,7 @@ def note_tuple_elem_borrows(ctx: 'SemanticContext', name: str,
 
 
 def tuple_name_bindings(ctx: 'SemanticContext', func: TpyFunction,
-                        name: str) -> 'list[TpyVarDecl | TpyAssign] | None':
+                        name: str) -> 'list[TpyVarDecl] | None':
     """Every binding of `name` in a function body, nested blocks included
     and nested defs not; None when something other than a plain name
     binding binds it (an unpack, a loop, a `with`, a walrus that is not a
@@ -426,11 +426,11 @@ def tuple_name_bindings(ctx: 'SemanticContext', func: TpyFunction,
 
 
 def _name_bindings(body: list[TpyStmt]
-                   ) -> 'dict[str, list[TpyVarDecl | TpyAssign] | None]':
+                   ) -> 'dict[str, list[TpyVarDecl] | None]':
     """`tuple_name_bindings` for every name of a body at once."""
-    out: dict[str, list['TpyVarDecl | TpyAssign'] | None] = {}
+    out: dict[str, list[TpyVarDecl] | None] = {}
 
-    def add(name: str, s: 'TpyVarDecl | TpyAssign') -> None:
+    def add(name: str, s: TpyVarDecl) -> None:
         found = out.setdefault(name, [])
         if found is not None:
             found.append(s)
@@ -441,9 +441,6 @@ def _name_bindings(body: list[TpyStmt]
                 continue
             if isinstance(s, TpyVarDecl):
                 add(s.name, s)
-            elif (isinstance(s, TpyAssign)
-                    and isinstance(s.target, TpyName)):
-                add(s.target.name, s)
             elif not isinstance(s, TpyDelVar):
                 for n in bound_names_of(s):
                     out[n] = None
@@ -479,7 +476,7 @@ def rebinds_owning_tuple(ctx: 'SemanticContext', func: 'TpyFunction | None',
 
 
 def _owns_pointer_element(ctx: 'SemanticContext',
-                          b: 'TpyVarDecl | TpyAssign') -> bool:
+                          b: TpyVarDecl) -> bool:
     """Whether binding `b` holds an element of its own that a pointer
     tuple keeps as a pointer: an element held as `val_or_ptr_t<T>` (an open
     `T`, `_element_is_val_or_ptr`) is the instantiation's to hold by value
@@ -487,7 +484,7 @@ def _owns_pointer_element(ctx: 'SemanticContext',
     it, hedged (BUGS.md#generic-tuple-local-lending-call-no-lift) -- while
     the tuple has a storage form, which one holding a pointer-repr element
     does not (`has_pointer_repr_element`)."""
-    value = b.init if isinstance(b, TpyVarDecl) else b.value
+    value = b.init
     t = bare_tuple(ctx.get_expr_type(value)) if value is not None else None
     storage = t is not None and not t.has_pointer_repr_element()
     return any(own and not (storage and i < len(t.element_types)
@@ -582,7 +579,7 @@ class _Form(Enum):
     POINTS = "points"
 
 
-def _binding_form(ctx: 'SemanticContext', b: 'TpyVarDecl | TpyAssign',
+def _binding_form(ctx: 'SemanticContext', b: TpyVarDecl,
                   members: 'Container[str] | None') -> _Form:
     """OWNS: the binding holds an element of its own -- or carries no
     ownership stamp (`tuple_elem_owned`), which counts as owning. READS: it
@@ -702,7 +699,7 @@ class _RootRefusal(NamedTuple):
     one bound from it, whose root `_RootRule.refusal` refuses: the member
     it is bound to (None: an owning tuple's own binding) and the phrase
     naming the root."""
-    binding: 'TpyVarDecl | TpyAssign'
+    binding: TpyVarDecl
     holder: str
     member: str | None
     root: str
@@ -714,7 +711,7 @@ class _Closure(NamedTuple):
     reason with its binding from the set and the member it reads there."""
     names: 'dict[str, PointerTupleOwner]'
     refused: tuple[_RootRefusal, ...]
-    mixed: 'tuple[tuple[TpyVarDecl | TpyAssign, str, str], ...]' = ()
+    mixed: 'tuple[tuple[TpyVarDecl, str, str], ...]' = ()
 
 
 def _alias_closure(ctx: 'SemanticContext', func: TpyFunction,
@@ -736,12 +733,12 @@ def _alias_closure(ctx: 'SemanticContext', func: TpyFunction,
     # Names out of the set for an element of their own (`owning`) or for
     # bindings whose roots the rule refuses (`root_failed`).
     owning: set[str] = set()
-    root_failed: dict[str, list[tuple['TpyVarDecl | TpyAssign', str]]] = {}
+    root_failed: dict[str, list[tuple[TpyVarDecl, str]]] = {}
     for n, bindings in table.items():
         if not bindings or n in seeds or n in excluded:
             continue
         srcs: list[str] = []
-        failed: list[tuple['TpyVarDecl | TpyAssign', str]] = []
+        failed: list[tuple[TpyVarDecl, str]] = []
         for b in bindings:
             form = _binding_form(ctx, b, None)
             if form is _Form.OWNS:
@@ -793,7 +790,7 @@ def _alias_closure(ctx: 'SemanticContext', func: TpyFunction,
             why = rule.first_refused(ctx, n, value)
             if why is not None:
                 refused.append(_RootRefusal(b, n, None, why))
-    mixed: list[tuple['TpyVarDecl | TpyAssign', str, str]] = []
+    mixed: list[tuple[TpyVarDecl, str, str]] = []
     for n, bindings in table.items():
         if not bindings or n in out:
             continue
@@ -1009,7 +1006,7 @@ def _refuse_mixed_bindings(ctx: 'SemanticContext',
     an element -- has no one form that holds both: a located error at the
     binding that reads the pointer tuple."""
     names = closure.names
-    errors: list[tuple[str, 'TpyVarDecl | TpyAssign']] = [
+    errors: list[tuple[str, TpyVarDecl]] = [
         (_root_refusal_message(r, names), r.binding)
         for r in closure.refused]
     errors += [(f"'{n}' is bound here to '{src}', {_holds(src, names[src])}, "
@@ -1183,7 +1180,7 @@ def is_reference_local(var_type: TpyType | None,
 
 
 def stamp_bind_kind(ctx: 'SemanticContext',
-                    stmt: 'TpyVarDecl | TpyAssign | TpyNamedExpr',
+                    stmt: 'TpyVarDecl | TpyNamedExpr',
                     name: str, value: TpyExpr | None,
                     var_type: TpyType | None, *, rebind: bool) -> None:
     """Record what the binding writes, and mark an rvalue REBIND of a
@@ -1448,12 +1445,8 @@ class _Replay:
             self.bind(s, s.name, s.init, self.bind_kinds.get(s), st, s)
             return st
         if isinstance(s, TpyAssign):
-            if isinstance(s.target, TpyName):
-                self.bind(s, s.target.name, s.value, self.bind_kinds.get(s),
-                          st, s)
-            else:
-                self.expr_effects(s.value, st, s)
-                self.expr_effects(s.target, st, s)
+            self.expr_effects(s.value, st, s)
+            self.expr_effects(s.target, st, s)
             return st
         if isinstance(s, TpyTupleUnpack):
             self.expr_effects(s.value, st, s, top_is_bind=True)

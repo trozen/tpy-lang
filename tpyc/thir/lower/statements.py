@@ -2398,7 +2398,7 @@ def _rebind_rvalue_use(init: TpyExpr, slot_t: TpyType) -> '_ExprUse':
                    forms=_ONLY_SELECT_FRESH_PRVALUE)
 
 
-def _rebind_storage(stmt: 'TpyVarDecl | TpyAssign', name: str,
+def _rebind_storage(stmt: TpyVarDecl, name: str,
                     lc: '_LowerCtx') -> RebindStorage:
     """Sema's alias-rebind verdict for this rvalue reseat. A site sema did
     not stamp, or a const-bound pointer (no non-const in-place write),
@@ -2777,8 +2777,7 @@ def _reject_ptr_tuple_literal_element(stmt: TpyStmt, name: str,
 def _lower_ptr_tuple_binding(stmt: TpyVarDecl, ptt: 'TupleType',
                              is_reassign: bool, lc: '_LowerCtx',
                              declared: dict[str, TpyType],
-                             loc, *, binding: 'TpyStmt | None' = None,
-                             module: bool = False,
+                             loc, *, module: bool = False,
                              frame: bool = False) -> 'THIRStmt | None':
     """A binding of a rebound pointer-tuple local (`ptr_tuple_form`) that
     owns an element: the whole right-hand side is evaluated into the unpack
@@ -2791,8 +2790,7 @@ def _lower_ptr_tuple_binding(stmt: TpyVarDecl, ptt: 'TupleType',
     `module`: a module-level write of a tuple global, which is declared at
     namespace scope; its owned elements take `static` slots, and a write in
     a `for` body takes a slot hoisted to the module init, as the scalar
-    global's does. `binding` is the statement sema stamped, when `stmt`
-    stands in for it.
+    global's does.
 
     `frame`: a write of a resumable frame's field, which the frame declares;
     each owned element's object lands in the frame field the slot prescan
@@ -2800,7 +2798,7 @@ def _lower_ptr_tuple_binding(stmt: TpyVarDecl, ptt: 'TupleType',
     where it reserved none."""
     analyzer = lc.analyzer
     init = stmt.init
-    facts = stmt if binding is None else binding
+    facts = stmt
     mask = analyzer.ctx.tuple_elem_owned.get(facts) or ()
     if isinstance(init, TpyTupleLiteral):
         _reject_ptr_tuple_literal_element(facts, stmt.name, init, ptt,
@@ -4594,8 +4592,7 @@ def _lower_global_slot_write(stmt: TpyVarDecl, lc: _LowerCtx,
 
 def _park_tuple_global(stmt: TpyVarDecl, scope: '_LowerScope',
                        lc: _LowerCtx, declared: dict[str, TpyType],
-                       loc, *, binding: 'TpyStmt | None' = None
-                       ) -> 'THIRStmt | None':
+                       loc) -> 'THIRStmt | None':
     """A module-level write of a tuple global whose value holds an object
     itself -- a literal with a fresh element, a call handing one back: the
     global is the pointer tuple, and each owned element is the scalar
@@ -4606,8 +4603,7 @@ def _park_tuple_global(stmt: TpyVarDecl, scope: '_LowerScope',
     A later write takes sema's per-element verdict; a site inside a `for`
     body takes a hoisted slot assigned on every pass (the alias-rebind pass
     warns a name an earlier pass bound). None when the value holds no
-    object. `binding` is the statement sema stamped, when `stmt` stands in
-    for it."""
+    object."""
     analyzer = lc.analyzer
     bt_t = (_borrow_tuple_local_type(stmt.name, declared,
                                      lc.names_with("storage_tuple"))
@@ -4615,8 +4611,7 @@ def _park_tuple_global(stmt: TpyVarDecl, scope: '_LowerScope',
                 and stmt.name in analyzer.ctx.top_level_decls) else None)
     if bt_t is None:
         return None
-    fact = analyzer.ctx.tuple_elem_owned.get(
-        stmt if binding is None else binding)
+    fact = analyzer.ctx.tuple_elem_owned.get(stmt)
     if fact is None or len(fact) != len(bt_t.element_types):
         return None
     if not any(fact):
@@ -4628,7 +4623,7 @@ def _park_tuple_global(stmt: TpyVarDecl, scope: '_LowerScope',
         if own and not _bindings.bare_ptr_element(ptt.element_types[i]):
             note_detail("ptr_tuple.owned_element_form")
             raise ThirUnsupported(
-                stmt_reject_reason(stmt if binding is None else binding),
+                stmt_reject_reason(stmt),
                 message=_bindings.ptr_tuple_element_message(
                     stmt.name, i, ptt.element_types[i]))
     if scope.loop_depth and not lc.in_for_body:
@@ -4646,7 +4641,7 @@ def _park_tuple_global(stmt: TpyVarDecl, scope: '_LowerScope',
              else "top_level.tuple_global_park")
     return _lower_ptr_tuple_binding(
         stmt, ptt, True, lc, declared, loc,
-        binding=binding, module=True)
+        module=True)
 
 
 def _lower_dyn_own_erased_call_decl(stmt: TpyVarDecl, rec: BindingRepr,
@@ -10353,10 +10348,7 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
         # comment -- matching that drop.
         _witness("stmt.super_del")
         return THIRNoOpStmt()
-    rebound = (stmt.name if isinstance(stmt, TpyVarDecl)
-               else stmt.target.name
-               if isinstance(stmt, TpyAssign) and isinstance(stmt.target, TpyName)
-               else None)
+    rebound = stmt.name if isinstance(stmt, TpyVarDecl) else None
     if (rebound is not None
             and (rebound in lc.prescan.nonlocal_names
                  or _written_ptr_tuple(rebound, lc) is None)):
@@ -11097,8 +11089,11 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                 init = THIRLiteral(result_type=none_tgt, value=None,
                                    form=Form.VALUE, loc=loc)
         elif isinstance(stmt.init, TpyTupleLiteral):
-            tuple_t = _value_tuple_nested(declared.get(stmt.name, vtype),
-                                          analyzer)
+            slot_t = declared.get(stmt.name, vtype)
+            opt_t = _value_opt_tuple(slot_t, analyzer)
+            # A by-value Optional's tuple is assigned into it whole.
+            tuple_t = _value_tuple_nested(
+                opt_t.inner if opt_t is not None else slot_t, analyzer)
             if tuple_t is None:
                 note_detail("decl.tuple_literal_shape")
                 raise ThirUnsupported(stmt_reject_reason(stmt))
@@ -11576,9 +11571,8 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
         er_fi = _error_return_stmt_fi(stmt.value, analyzer)
         if er_fi is not None:
             # A direct @error_return call RHS: the statement-level unwrap
-            # block, before target classification. Declared plain-local name
-            # targets and markers-clean FIELD targets route; subscript /
-            # marked-field targets reject.
+            # block, before target classification. A markers-clean FIELD
+            # target routes; subscript / marked-field targets reject.
             if (isinstance(stmt.target, TpyFieldAccess)
                     and _field_markers_clean(stmt.target)):
                 # `self.p = make(n)` -- the non-name target branch: the
@@ -11595,48 +11589,9 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                 return THIRErrorReturnBind(name="", call=call_node,
                                            target=tgt,
                                            staged=lc.exit_staged, loc=loc)
-            if (not isinstance(stmt.target, TpyName)
-                    or stmt.target.name not in declared
-                    or stmt.target.name in narrowed
-                    or stmt.target.name
-                    in analyzer.function_global_decls.get(lc.func, set())):
-                note_detail("error_return.assign_target")
-                raise ThirUnsupported(stmt_reject_reason(stmt))
-            return _lower_error_return_bind(
-                stmt, stmt.target.name, stmt.value, er_fi,
-                declared.get(stmt.target.name), lc, declared, loc)
-        if isinstance(stmt.target, TpyName):
-            if (stmt.target.name in narrowed
-                    or (lc.prescan.has_self and stmt.target.name == "self")
-                    or (isinstance(stmt.value, TpyStrLiteral)
-                        and _eligible_char(
-                            declared.get(stmt.target.name)))
-                    or isinstance(stmt.value, TpyBytesLiteral)
-                    or stmt.target.name not in declared):
-                raise ThirUnsupported(stmt_reject_reason(stmt))
-            if _module_slot_global(stmt.target.name, lc):
-                # A non-value global's write is never a plain assign -- it
-                # allocates or reuses the module-init `static
-                # __global_slot_N`. Delegate to the same driver the var-decl
-                # arm uses; the generic tail below would reuse a rebind slot
-                # spelled `__slot_N`, which module scope never declares.
-                # (Only frontend-IR ASTs reach a global write as a raw
-                # assign.) A BRANCH write rejects: its flavors are decided
-                # per-kind on the var-decl side and none is witnessed here.
-                if scope.in_branch:
-                    note_detail("assign.global_slot_branch")
-                    raise ThirUnsupported(stmt_reject_reason(stmt))
-                return _lower_global_slot_write(
-                    TpyVarDecl(name=stmt.target.name, type=None,
-                               init=stmt.value, loc=loc),
-                    lc, declared, loc)
-            parked = _park_tuple_global(
-                TpyVarDecl(name=stmt.target.name, type=None,
-                           init=stmt.value, loc=loc),
-                scope, lc, declared, loc, binding=stmt)
-            if parked is not None:
-                return parked
-        elif (isinstance(stmt.target, TpySubscript)
+            note_detail("error_return.assign_target")
+            raise ThirUnsupported(stmt_reject_reason(stmt))
+        if (isinstance(stmt.target, TpySubscript)
               and stmt.target.slice_function_info is not None
               and isinstance(stmt.target.index, TpySlice)):
             # `c[a:b] = v` / `c[a:b:s] = v` -> list_set_slice /
@@ -12210,62 +12165,8 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
             if isinstance(stmt.target.obj, TpyFieldAccess):
                 _witness("setitem.field_recv")
             return _store_item(stmt, target, value, lc, loc)
-        # Name-target assign: the same self-append peephole as the var-decl
-        # reassignment -- it applies at both sites.
-        if (isinstance(stmt.target, TpyName)
-                and _owned_str_append_target(
-                    analyzer.get_expr_type(stmt.target), analyzer)):
-            rhs = _str_self_append_rhs(stmt.target.name, stmt.value)
-            if rhs is not None:
-                return THIRStrAppend(target=stmt.target.name,
-                                     value=_lower_expr(rhs, lc, declared), loc=loc)
-        # A REGISTERED value-opt NAME target is a whole-BINDING write
-        # (`color = __color_2;` -- the macro-generated raw-assign shape;
-        # user code reaches the same binding via the var-decl reassign arm,
-        # which never lowers the target as an expression), so the
-        # unproven-read fence does not apply to it. Kind-blind (SCALAR/
-        # VIEW/RECORD) on purpose: the write consumes the whole optional
-        # for every kind, and a NARROWED target never reaches here (the
-        # TpyAssign entry guard falls the statement back first).
-        # `p = None` at a `Ptr[T]` slot, raw-assign flavor: the var-decl
-        # arm's `decl.ptr_none` row, which the generic tail below cannot
-        # reach (`_lower_expr` has no bare-None render). The decl arm's
-        # dyn-protocol exclusion is about the DECL spelling (`auto` vs
-        # `T*`), so it does not apply to a pure write.
-        if (isinstance(stmt.value, TpyNoneLiteral)
-                and isinstance(stmt.target, TpyName)
-                and _eligible_ptr_value(declared.get(stmt.target.name),
-                                        analyzer)):
-            _witness("assign.ptr_none")
-            return THIRAssign(
-                target=_lower_expr(stmt.target, lc, declared),
-                value=THIRLiteral(
-                    result_type=declared[stmt.target.name], value=None,
-                    form=Form.VALUE, loc=loc),
-                loc=loc)
-        tgt_whole_opt = (
-            isinstance(stmt.target, TpyName)
-            and (lc.binding(stmt.target.name).value_opt is not None
-                 # The value-repr Optional[value TUPLE] binding carries no
-                 # registered kind (its reads ride the binding-type
-                 # predicate), and a NAME write consumes it whole just the
-                 # same -- so the unproven-READ fence must not see it here.
-                 or _value_opt_tuple(declared.get(stmt.target.name),
-                                     analyzer) is not None)
-            and _witness("assign.value_opt_target"))
-        return THIRAssign(
-            target=_lower_expr(stmt.target, lc, declared,
-                               allow_whole_optional=tgt_whole_opt),
-            value=_slot_literal_retype(
-                _flush_witness("flush.assign",
-                               _lower_expr(
-                                   stmt.value, lc, declared,
-                                   use=_ExprUse(
-                                       result=_ExprResultUse.STORAGE,
-                                       allow_temps=True))),
-                analyzer.get_expr_type(stmt.target), lc),
-            loc=loc,
-        )
+        note_detail("assign.target_shape")
+        raise ThirUnsupported(stmt_reject_reason(stmt))
     if isinstance(stmt, TpyAugAssign):
         narrowed = lc.narrow.narrowed.keys()
         if (isinstance(stmt.target, TpyName)

@@ -515,6 +515,10 @@ class LocalTypeDeduction:
             base = self._normalize_inferred_base(init_type)
             if isinstance(base, IntLiteralType):
                 base = self.ctx.default_int_for_literal(base, warn_node=init_expr)
+            else:
+                # As a first binding settles it: `(1, "a")` holds
+                # `tuple[int32, str]`, not literal parts.
+                base = resolve_int_literals(base, self.ctx.default_int_for_literal)
             if isinstance(base, NoneType):
                 return existing_type
             self.ctx.func.unresolved_none_vars.discard(name)

@@ -932,8 +932,12 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
         warning_messages: list[str] = []
         n_warnings = 0
 
-        def source_name_of(module: 'CompiledModule') -> str:
-            return "<stdin>" if reading_from_stdin else os.path.relpath(module.path)
+        def source_name_of(path: Path) -> str:
+            # Only the entry module came from stdin; an imported module
+            # (a plugin's DSL unit included) has a file of its own.
+            if reading_from_stdin and path == compiler.entry_point:
+                return "<stdin>"
+            return os.path.relpath(path)
 
         for diag, line in format_diagnostics(
                 compiler, compiled_modules, prog_name=prog_name, source_name=source_name_of):
@@ -982,7 +986,7 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
             for compiled in compiled_modules:
                 if not compiler.is_user_module(compiled):
                     continue
-                source_name = source_name_of(compiled)
+                source_name = source_name_of(compiled.path)
                 with stamp_codegen_error_file(source_name, compiled.is_entry_point):
                     ctx = compiler.collect_thir(compiled, options, tolerate_reject=True)
                 collected.append((compiled, ctx))
@@ -996,7 +1000,7 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
             return 0
 
         for i, compiled in enumerate(compiled_modules, 1):
-            source_name = source_name_of(compiled)
+            source_name = source_name_of(compiled.path)
 
             if args.dump_thir:
                 # User modules only -- the implicit stdlib would bury the
@@ -1066,7 +1070,8 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
             if not building:
                 # Sema's warnings were printed before codegen.
                 for compiled, diag in mir_warnings:
-                    print(diag.format(source_name_of(compiled)), file=sys.stderr)
+                    print(diag.format(source_name_of(compiled.path), source_name_of),
+                          file=sys.stderr)
             # The summary and the build cache list every warning in source order.
             warning_messages = [line for diag, line in format_diagnostics(
                 compiler, compiled_modules, prog_name=prog_name, source_name=source_name_of)

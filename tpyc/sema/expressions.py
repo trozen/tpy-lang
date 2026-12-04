@@ -2555,42 +2555,64 @@ class ExpressionAnalyzer:
             return self._int_type_param_read(expr)
 
         # Use namespace for unified lookup (includes builtins)
-        if self.ctx.func.current_ns:
-            if binding:
-                if binding.kind == BindingKind.VARIABLE:
-                    result = self.narrowing.narrow_name_type(expr.name, binding.type)
-                    return self._apply_own_wrapper(expr, result)
-                if binding.kind == BindingKind.BUILTIN:
-                    return binding.type
-                if (expr.name == "cls"
-                        and binding.kind in (BindingKind.RECORD, BindingKind.ENUM)
-                        and self.ctx.func.current_function is not None
-                        and self.ctx.func.current_function.is_classmethod):
-                    raise self.ctx.error(
-                        "'cls' can only be used to construct ('cls(...)') or to "
-                        "access class members ('cls.NAME') -- passing or returning "
-                        "a class as a value needs 'type[T]', which is not supported yet",
-                        expr)
-                # For other bindings (FUNCTION, RECORD, MODULE, IMPORTED_NAME),
-                # the name exists but isn't usable as a variable
-                raise self.ctx.error(f"'{expr.name}' is not a variable", expr)
+        if not self.ctx.func.current_ns:
+            binding = None
+        self.refuse_cls_value(expr, binding)
+        typ = self.variable_type(expr, binding, read=True)
+        if typ is None:
+            return self._builtin_read_type(expr, binding)
+        result = self.narrowing.narrow_name_type(expr.name, typ)
+        return self._apply_own_wrapper(expr, result)
 
+    def refuse_cls_value(self, expr: TpyName,
+                         binding: 'NameBinding | None') -> None:
+        """A classmethod's `cls` named as a value (read or written): it
+        has no value form without `type[T]`."""
+        if (binding is not None and expr.name == "cls"
+                and binding.kind in (BindingKind.RECORD, BindingKind.ENUM)
+                and self.ctx.func.current_function is not None
+                and self.ctx.func.current_function.is_classmethod):
+            raise self.ctx.error(
+                "'cls' can only be used to construct ('cls(...)') or to "
+                "access class members ('cls.NAME') -- passing or returning "
+                "a class as a value needs 'type[T]', which is not supported yet",
+                expr)
+
+    def _builtin_read_type(self, expr: TpyName,
+                           binding: 'NameBinding | None') -> TpyType:
+        """The type of a read of a builtin (`len`, `__name__`)."""
+        if binding is not None:
+            return binding.type
+        return self.ctx.builtin_names[expr.name]
+
+    def variable_type(self, name: TpyName, binding: 'NameBinding | None', *,
+                      read: bool) -> TpyType | None:
+        """The type of variable `name`, read or rebound, given the binding
+        `resolve_name` found for it: diagnoses a binding that is not a
+        variable and a name nothing binds. None for a builtin, which only
+        a `read` accepts."""
+        if binding is not None:
+            if binding.kind == BindingKind.VARIABLE:
+                return binding.type
+            if read and binding.kind == BindingKind.BUILTIN:
+                return None
+            # FUNCTION, RECORD, MODULE, IMPORTED_NAME: the name exists but
+            # isn't usable as a variable.
+            raise self.ctx.error(f"'{name.name}' is not a variable", name)
         # Migration bridge: scope may contain names not yet in namespace
         # (e.g., during incremental namespace adoption). Remove once all
         # name registration flows go through Namespace.
-        typ = self.ctx.func.current_scope.bound_type(expr.name)
+        scope = self.ctx.func.current_scope
+        typ = scope.bound_type(name.name)
         if typ is None:
-            # Check built-in names (like __name__)
-            if expr.name in self.ctx.builtin_names:
-                return self.ctx.builtin_names[expr.name]
+            if read and name.name in self.ctx.builtin_names:
+                return None
             # Lazy promotion of loop-scoped variables referenced after the loop
-            if self._promote_pending_loop_var(expr.name, expr):
-                typ = self.ctx.func.current_scope.bound_type(expr.name)
-            else:
-                raise self.ctx.error(f"Undefined variable: '{expr.name}'", expr)
-        self.ctx.check_assigned(expr.name, expr)
-        result = self.narrowing.narrow_name_type(expr.name, typ)
-        return self._apply_own_wrapper(expr, result)
+            if not self._promote_pending_loop_var(name.name, name):
+                raise self.ctx.error(f"Undefined variable: '{name.name}'", name)
+            typ = scope.bound_type(name.name)
+        self.ctx.check_assigned(name.name, name)
+        return typ
 
     def _apply_own_wrapper(self, expr: TpyName, result: TpyType) -> TpyType:
         """Derive OwnType wrapping at use time for local variable names.

@@ -74,7 +74,7 @@ from ..compilation_context import get_current_compiler, require_current_compiler
 from ..module_names import public_module_name
 from ..parse import (
     TpyRecord, TpyProtocol, TpyEnum, TpyFunction, TpyExpr, TpyStmt, TpyVarDecl, RecordLinkage,
-    TpyAssign, TpyFieldAccess, TpyName, TpyBinOp, TpyReturn, TpyMethodCall, TpyCall, TpyExprStmt,
+    TpyFieldAccess, TpyName, TpyBinOp, TpyReturn, TpyMethodCall, TpyCall, TpyExprStmt,
     TpyNoneLiteral, TpyStrLiteral, TpyRaise, TpyTry, collect_name_refs,
     TpyForEach, TpyNestedDef, TpyWith, TpyUnaryOp,
 )
@@ -1231,9 +1231,6 @@ def returns_borrow_rooted_at_self(func: 'TpyFunction') -> bool:
         if isinstance(stmt, TpyVarDecl):
             bind(stmt.name, stmt.init)
             modeled.add(stmt.name)
-        elif isinstance(stmt, TpyAssign) and isinstance(stmt.target, TpyName):
-            bind(stmt.target.name, stmt.value)
-            modeled.add(stmt.target.name)
         elif isinstance(stmt, TpyForEach):
             bind(stmt.var, stmt.iterable)
             modeled.add(stmt.var)

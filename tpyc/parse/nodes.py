@@ -1583,6 +1583,15 @@ class TpyVarDecl(TpyStmt):
     # The rebinding walrus this statement is the binding of, if any.
     walrus: 'TpyNamedExpr | None' = field(default=None, repr=False,
                                           compare=False, kw_only=True)
+    # Written as an assignment by a frontend or macro (the frontend IR's
+    # `Assign`): it writes a binding that must already exist, so a name
+    # nothing binds here is refused as a read of it would be, never made a
+    # new local.
+    rebinds_existing: bool = field(default=False, kw_only=True)
+    # Where that assignment wrote the name, the place a diagnostic about the
+    # binding it needs points to.
+    target_loc: SourceLocation | None = field(
+        default=None, repr=False, compare=False, kw_only=True)
 
     def exprs(self) -> list[TpyExpr]:
         return [self.init] if self.init else []
@@ -1633,16 +1642,25 @@ class TpyTupleUnpack(TpyStmt):
 
 @dataclass
 class TpyAssign(TpyStmt):
-    """Assignment to variable or field."""
+    """Assignment to a field or an element. A name is bound by a
+    `TpyVarDecl` alone (`assignment`)."""
     target: TpyExpr
     value: TpyExpr
-    # Stamped by liveness -- see TpyVarDecl.live_names_after.
-    live_names_after: frozenset[Holder] | None = field(default=None, repr=False)
-    # Stamped by sema for a name target -- see TpyVarDecl.rebind_storage.
-    rebind_storage: RebindStorage | None = field(default=None, repr=False)
 
     def exprs(self) -> list[TpyExpr]:
         return [self.target, self.value]
+
+
+def assignment(target: TpyExpr, value: TpyExpr,
+               loc: 'SourceLocation | None' = None) -> 'TpyVarDecl | TpyAssign':
+    """The statement `target = value` written as an assignment: Python has
+    one name binding, so a name target is the declaration that rebinds an
+    existing binding."""
+    if isinstance(target, TpyName):
+        return TpyVarDecl(name=target.name, type=None, init=value,
+                          loc=loc if loc is not None else target.loc,
+                          rebinds_existing=True, target_loc=target.loc)
+    return TpyAssign(target=target, value=value, loc=loc)
 
 
 @dataclass
@@ -3323,9 +3341,8 @@ def expr_contains_self_method_call(expr: TpyExpr) -> bool:
 def collect_top_level_local_names(stmts: list[TpyStmt]) -> set[str]:
     """Collect names bound by top-level statements in a function body.
 
-    Covers the forms that introduce locals at this scope: `x: T = ...`
-    (TpyVarDecl), `x = ...` (TpyAssign with a bare-name target), and
-    `a, b = ...` (TpyTupleUnpack). Does NOT descend into control flow:
+    Covers the forms that introduce locals at this scope: `x = ...` /
+    `x: T = ...` (TpyVarDecl) and `a, b = ...` (TpyTupleUnpack). Does NOT descend into control flow:
     names bound inside `if`, `for`, `while`, etc. are not included --
     callers reasoning about the top-level MIL/init split only need
     names visible at statement depth 0.
@@ -3334,8 +3351,6 @@ def collect_top_level_local_names(stmts: list[TpyStmt]) -> set[str]:
     for s in stmts:
         if isinstance(s, TpyVarDecl):
             names.add(s.name)
-        elif isinstance(s, TpyAssign) and isinstance(s.target, TpyName):
-            names.add(s.target.name)
         elif isinstance(s, TpyTupleUnpack):
             names.update(t for t in s.targets if t is not None)
     return names
@@ -3451,7 +3466,7 @@ def written_names(stmt: TpyStmt, *, match_binds: bool = True,
     `walrus=False` leaves the walrus targets out, for a caller that counts
     them one by one (`walrus_bindings`)."""
     out: set[str] = set()
-    if isinstance(stmt, (TpyAssign, TpyAugAssign)):
+    if isinstance(stmt, TpyAugAssign):
         if isinstance(stmt.target, TpyName):
             out.add(stmt.target.name)
     elif isinstance(stmt, TpyVarDecl):
@@ -3622,21 +3637,27 @@ def walk_body_stmts(
     on_stmt: Callable[[TpyStmt], None],
     *,
     on_stmt_expr: Callable[[TpyStmt, TpyExpr], None] | None = None,
+    nested_defs: bool = False,
 ) -> None:
-    """Walk statements calling on_expr/on_stmt. Does NOT recurse into
-    TpyNestedDef. `on_stmt_expr`, when given, takes each expression in
-    place of on_expr, with the statement that holds it."""
+    """Walk statements calling on_expr/on_stmt. Recurses into a
+    TpyNestedDef's body only under `nested_defs` (a separate scope).
+    `on_stmt_expr`, when given, takes each expression in place of on_expr,
+    with the statement that holds it."""
     for stmt in stmts:
         on_stmt(stmt)
         if isinstance(stmt, TpyNestedDef):
-            continue  # separate scope
+            if nested_defs:
+                walk_body_stmts(stmt.func.body or [], on_expr, on_stmt,
+                                on_stmt_expr=on_stmt_expr, nested_defs=True)
+            continue
         for expr in stmt.exprs():
             if on_stmt_expr is None:
                 on_expr(expr)
             else:
                 on_stmt_expr(stmt, expr)
         for body in stmt.sub_bodies():
-            walk_body_stmts(body, on_expr, on_stmt, on_stmt_expr=on_stmt_expr)
+            walk_body_stmts(body, on_expr, on_stmt, on_stmt_expr=on_stmt_expr,
+                            nested_defs=nested_defs)
 
 
 def value_capture_lambdas(stmts: list[TpyStmt], *, nested: bool = False
@@ -3761,7 +3782,8 @@ def unshare(roots: object) -> None:
     places (one `body` given to two methods) is copied too: unsharing its
     elements in place would leave both places holding the copies. A
     call's indexed-callee alternative (`subscript_callee`) shares its
-    receiver with the call by design and is left as it is."""
+    receiver with the call by design and is left as it is. A name-target
+    `TpyAssign` becomes its `assignment`."""
     met: set[int] = set()
 
     def own(v: object) -> object:
@@ -3769,9 +3791,13 @@ def unshare(roots: object) -> None:
             if id(v) in met:
                 # A copied container's elements are met already, so the
                 # walk then copies each of them.
-                return (copy.copy(v) if isinstance(v, (list, dict))
-                        else copy.deepcopy(v))
-            met.add(id(v))
+                v = (copy.copy(v) if isinstance(v, (list, dict))
+                     else copy.deepcopy(v))
+            else:
+                met.add(id(v))
+        # A macro may build `Assign(Name, v)` itself.
+        if isinstance(v, TpyAssign) and isinstance(v.target, TpyName):
+            return assignment(v.target, v.value, v.loc)
         return v
 
     rewrite_tree(roots, own, skip=frozenset(("subscript_callee",)))

@@ -214,9 +214,7 @@ class CFGBuilder:
                                            **stmt.then_type_facts}
             return
         killed: set[str] = set()
-        if isinstance(stmt, TpyAssign) and isinstance(stmt.target, TpyName):
-            killed.add(stmt.target.name)
-        elif isinstance(stmt, TpyVarDecl):
+        if isinstance(stmt, TpyVarDecl):
             killed.add(stmt.name)
         elif isinstance(stmt, TpyTupleUnpack):
             # `a, b = ...` rebinds each target to a fresh value; any narrowed
@@ -1485,14 +1483,11 @@ def _classify_await_position(
 ) -> tuple[AwaitKind, str | None, TpyReturn | None]:
     """Return (kind, bind_target, return_stmt) for a top-level await."""
     if isinstance(stmt, TpyAssign) and stmt.value is await_node:
-        target = stmt.target
-        if not isinstance(target, TpyName):
-            raise _CFGNotYetSupported(
-                "await result can only be bound to a simple name in v1; "
-                "field/index targets are not yet supported.",
-                loc=stmt.loc,
-            )
-        return (AwaitKind.ASSIGN, target.name, None)
+        raise _CFGNotYetSupported(
+            "await result can only be bound to a simple name in v1; "
+            "field/index targets are not yet supported.",
+            loc=stmt.loc,
+        )
     if isinstance(stmt, TpyVarDecl) and stmt.init is await_node:
         return (AwaitKind.VARDECL, stmt.name, None)
     if isinstance(stmt, TpyReturn) and stmt.value is await_node:

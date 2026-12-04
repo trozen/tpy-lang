@@ -17,15 +17,42 @@ int32_t combine(int32_t a, int32_t b) {
     return (a + b);
 }
 
+// @drop_walrus
+// def drop() -> None:
+//     x = 0
+//     # The deferred callback replaces this walrus by its value.
+//     print("drop_walrus:", (x := 7))  # tpyc: ok
+void drop() {
+    int32_t x = 0;
+    std::cout << "drop_walrus:" << " " << 7 << "\n" << ::tpy::check_signals;
+}
+
+// @late_del
+// def deleted() -> None:
+//     # The deferred callback appends `del x` after the print.
+//     x = 5
+//     print("late_del:", x)
+void deleted() {
+    int32_t x = 5;
+    std::cout << "late_del:" << " " << x << "\n" << ::tpy::check_signals;
+}
+
 // def main() -> None:
 //     print(combine(3, 4))
+//     drop()
+//     deleted()
 void main() {
     std::cout << ::tpyapp::main::combine(3, 4) << "\n" << ::tpy::check_signals;
+    ::tpyapp::main::drop();
+    ::tpyapp::main::deleted();
 }
 
 // # A deferred (post-sema) function macro reads an argument's inferred int32 type
 // # (unavailable at pass 5.5) and rewrites sentinel(a, b) -> a + b. combine(3, 4) -> 7.
-// from sentinelmod import resolve_sentinel
+// # drop_walrus: a deferred callback that REMOVES a binding (a walrus replaced by
+// # its value) is accepted.
+// # late_del: a deferred callback that ADDS a `del` is accepted.
+// from sentinelmod import drop_walrus, late_del, resolve_sentinel
 //
 // main()
 void __tpy_init() {

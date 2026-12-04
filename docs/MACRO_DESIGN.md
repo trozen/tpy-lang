@@ -666,9 +666,21 @@ Context surface:
   `Signature` shape is intended to back a future method-overload lookup.
 - *Mutation:* `annotate_local(name, type)` sets a local's declared type at its
   introducing statement (TPy parses `x = expr` as an untyped `TpyVarDecl`, so
-  this sets that decl's `.type`; a `TpyAssign` re-bind is converted to a
-  `VarDecl`). `replace_expr(old, new)` replaces a node by identity anywhere in
-  the body via a generic reflection walk.
+  this sets that decl's `.type`; a typed declaration declares, so an
+  assignment-built one stops requiring an existing binding).
+  `replace_expr(old, new)` replaces a node by identity anywhere in the body
+  via a generic reflection walk.
+- *Name bindings:* Python has one name binding, and TPy one node for it, the
+  `VarDecl`. `ast.assign(ast.name("x"), v)` returns a `VarDecl` flagged as
+  written by an assignment (`rebinds_existing`); an `Assign(Name("x"), v)` a
+  macro constructs itself becomes the same node when the macro returns. It
+  writes a binding that must already exist where it runs -- a local, a
+  parameter or a `global`-declared name -- and binds it exactly as the
+  written `x = v` does (same accepted values, same aliasing). A name nothing
+  binds there is refused with the diagnostic a read of the name gets (worded
+  as an unassigned read, BUGS.md#assign-node-unbound-name-wording); it is
+  never made a new local. `ast.assign` on a field or an element target
+  returns an `Assign`.
 - *Diagnostics:* `warning` / `error`.
 - Statement/expression node aliases (`Assign`, `VarDecl`, `Name`,
   `StrLiteral`, `BoolLiteral`) are re-exported from `tpyc.macro_api` so a
@@ -736,6 +748,16 @@ function:
 - `replace_expr` carries over from the pre-inference context, but with the
   added `set_expr_type` obligation (see above). `annotate_local` is disabled --
   inference has already run, so there is nothing left to influence.
+- A callback cannot add a name binding, nested defs' bodies included: a new
+  statement that binds a name (an `ast.assign` to a name, a `VarDecl`, a tuple
+  unpack, a `for` head, `with ... as`, `except ... as`, a nested def), any
+  `Assign(Name, v)`, a new walrus, an analyzed binding statement placed a
+  second time, or one edited to bind other names. Sema decides each binding's
+  storage and aliasing as it analyzes the body, so one added after that has
+  none. It is refused ("a deferred sema
+  macro cannot bind 'x': the body is already analyzed"); write the binding in
+  the pass-5.5 macro itself. Removing a binding (replacing `(x := 7)` by
+  its value) is accepted.
 - `note_param_mutated(param_index)` -- record that an emitted *mutating* call
   mutates the host's param `param_index`. Pass 7 collected mutation edges
   before this callback ran, so a mutating call emitted here is unseen; without

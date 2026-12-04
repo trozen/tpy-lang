@@ -21,7 +21,7 @@ from ..typesys import (
     TpyType, IntLiteralType, FloatLiteralType, OwnType, ReadonlyType, make_readonly,
     is_indirection_type, lands_in_indirection,
     FinalType,
-    PendingListType, PendingDictType, PendingContainerType, make_list, PendingNumType, PendingSetType, PendingStrType, PendingBytesType, PendingViewType, NominalType, TypeParamRef,
+    PendingListType, PendingDictType, make_list, PendingNumType, PendingSetType, PendingStrType, PendingBytesType, PendingViewType, NominalType, TypeParamRef,
     ListLiteralInfo, ContainerLiteralInfo, ViewVarInfo, PtrType, is_readonly_ptr, NoneType, OptionalType, AnyType, UnionType, UnknownElementType,
     is_c_abi_allowed, is_c_abi_element_allowed, c_abi_type_hint,
     C_ABI_TYPE_ERROR,
@@ -239,7 +239,7 @@ def _nonlocal_rebinds(stmt: TpyStmt, name: str) -> bool:
     binders: list[TpyExpr | TpyStmt] = list(walruses)
     if (not isinstance(stmt, (TpyAugAssign, TpyDelVar, TpyNestedDef))
             and name in written_names(stmt, walrus=False)):
-        if not isinstance(stmt, (TpyVarDecl, TpyAssign)):
+        if not isinstance(stmt, TpyVarDecl):
             return True
         binders.append(stmt)
     return any(not isinstance(peel_coerce(v), TpyNoneLiteral)
@@ -268,7 +268,7 @@ def _declares_here(stmt: TpyStmt, name: str) -> bool:
     if isinstance(stmt, TpyNestedDef):
         return stmt.func.name == name
     return name in walrus_names_of(stmt) or (
-        isinstance(stmt, (TpyVarDecl, TpyAssign, TpyTupleUnpack))
+        isinstance(stmt, (TpyVarDecl, TpyTupleUnpack))
         and name in bound_names_of(stmt))
 
 
@@ -2616,8 +2616,7 @@ class StatementAnalyzer:
         if isinstance(stmt, TpyVarDecl):
             value, kept = stmt.init, {stmt.name}
         elif isinstance(stmt, TpyAssign):
-            value = stmt.value
-            kept = {stmt.target.name} if isinstance(stmt.target, TpyName) else set()
+            value, kept = stmt.value, set()
         elif isinstance(stmt, TpyTupleUnpack):
             value, kept = stmt.value, {t for t in stmt.targets if t is not None}
         else:
@@ -4756,6 +4755,9 @@ class StatementAnalyzer:
     # --- Nested def / nonlocal ---
 
     def _declare_scope_names(self, stmt: TpyStmt) -> None:
+        assert not (isinstance(stmt, TpyAssign)
+                    and isinstance(stmt.target, TpyName)), (
+            "a name is bound by a TpyVarDecl (parse.nodes.assignment)")
         if isinstance(stmt, TpyGlobal):
             self._analyze_global_stmt(stmt)
         elif isinstance(stmt, TpyNonlocal):
@@ -6509,9 +6511,21 @@ class StatementAnalyzer:
                 " different name instead",
                 stmt)
 
+    def _check_rebinds_existing(self, stmt: TpyVarDecl) -> None:
+        """A binding written as an assignment (`rebinds_existing`) names a
+        variable bound here, diagnosed as a read of the name is: a frontend
+        writing a name its function does not bind is refused, not given a
+        new local."""
+        target = TpyName(name=stmt.name, loc=stmt.target_loc or stmt.loc)
+        binding = self.ctx.resolve_name(stmt.name, target)
+        self.expr.refuse_cls_value(target, binding)
+        self.expr.variable_type(target, binding, read=False)
+
     def _analyze_var_decl(self, stmt: TpyVarDecl) -> None:
         """Analyze a variable declaration."""
         self._reject_nested_self_rebind(stmt.name, stmt)
+        if stmt.rebinds_existing:
+            self._check_rebinds_existing(stmt)
         # Type alias expansion: replace NominalType("Shape") with the alias
         # target (one level; recurses into the target's inner types; _seen
         # guards self-referential aliases). Must run before `resolve_type`
@@ -8049,9 +8063,7 @@ class StatementAnalyzer:
         return ClassMember.of(owner, f"'{owner.name}.{fld.name}'", fld.type)
 
     def _analyze_assign(self, stmt: TpyAssign) -> None:
-        """Analyze an assignment."""
-        if isinstance(stmt.target, TpyName):
-            self._reject_nested_self_rebind(stmt.target.name, stmt)
+        """Analyze an assignment to a field or an element."""
         # D16 dyn-attr write: if the target is `obj.foo` where foo is undeclared
         # AND the class has __setattr__, the read-side analysis would either
         # resolve via __getattr__ (handled below) or raise "no field". Detect
@@ -8070,17 +8082,11 @@ class StatementAnalyzer:
             stmt.target.is_write_target = True
         elif isinstance(stmt.target, TpySubscript):
             stmt.target.is_write_target = True
-        pending_cell = (self.pend.cell_for(stmt.target.name)
-                        if isinstance(stmt.target, TpyName) else None)
-        # The target of a store is no use of a pending local, of a list
-        # literal's element, or of the list a name is rebound from.
-        with self.pend.sink(stmt.target if pending_cell is not None
-                            or isinstance(stmt.target, TpySubscript)
-                            else None), \
-                self.pend.list_sink(stmt.target
-                                    if isinstance(stmt.target,
-                                                  (TpyName, TpySubscript))
-                                    else None):
+        # The target of a store is no use of a list literal's element.
+        subscript_target = (stmt.target if isinstance(stmt.target, TpySubscript)
+                            else None)
+        with self.pend.sink(subscript_target), \
+                self.pend.list_sink(subscript_target):
             target_type = self.expr.analyze_expr(stmt.target)
         # A subscript store is its `__setitem__` call; one into a container
         # literal takes the literal's preparation, which analyzes the value.
@@ -8090,10 +8096,6 @@ class StatementAnalyzer:
                        and self.expr.methods.prepares(sub_recv[0]))
         key_type = (self._written_key_type(stmt.target)
                     if sub_recv is not None else None)
-        name_list = (self.pend.cell_container(target_type)
-                     if isinstance(stmt.target, TpyName) else None)
-        list_cells = (self.pend.container_cells(target_type)
-                      if isinstance(stmt.target, TpyName) else None)
         self._check_constant_write(stmt.target, stmt)
         # D16 dyn-attr write detection: if the read-side analysis resolved the
         # target via __getattr__ (static lookup miss + dyn-readable class),
@@ -8136,25 +8138,17 @@ class StatementAnalyzer:
                 MarkRequest(loop_vars=True, through_field=True))
             self._enforce_readonly_assignment_target(stmt.target)
             return
-        # A store into a local, or into a numeric field, is a consumer a
-        # pending number reaches; a subscript store's value is its dunder's
-        # argument, open where the explicit call's would be.
+        # A store into a numeric field is a consumer a pending number
+        # reaches; a subscript store's value is its dunder's argument, open
+        # where the explicit call's would be.
         setter = (self.expr.subscript_views(sub_recv[0], SubscriptDunder.SET)
                   if sub_recv is not None and not literal_store else None)
-        numeric_store = (isinstance(stmt.target, TpyName)
-                         or (isinstance(stmt.target, TpyFieldAccess)
-                             and is_numeric_slot(target_type))
+        numeric_store = ((isinstance(stmt.target, TpyFieldAccess)
+                          and is_numeric_slot(target_type))
                          or (setter is not None
                              and self.expr.calls.number_arg_stays_open(
                                  setter.views, setter.shape, 1)))
-        store_cell = pending_cell
-        if store_cell is not None:
-            value_hint = SlotHint.inferred_local(
-                self.pend.known_so_far(store_cell))
-        elif list_cells is not None:
-            value_hint = SlotHint.inferred_local(
-                self.pend.so_far(target_type, list_cells))
-        elif isinstance(unwrap_ref_type(target_type), UnknownElementType):
+        if isinstance(unwrap_ref_type(target_type), UnknownElementType):
             # A store whose `__setitem__` variants taking the key disagree
             # on the value: they are ranked on the value as analyzed, as the
             # call ranks its argument.
@@ -8171,27 +8165,15 @@ class StatementAnalyzer:
                 self._literal_subscript_store(stmt, sub_recv[0], key_type,
                                               value_hint))
         else:
-            # A list stored as a row, or rebinding a cell list, is linked
-            # to it undecided.
-            with self.pend.sink(stmt.value if numeric_store else None), \
-                    self.pend.list_sink(stmt.value
-                                        if list_cells is not None
-                                        and isinstance(stmt.value, TpyName)
-                                        else None):
-                value_type = (
-                    self.expr.analyze_expr_with_hint(stmt.value, value_hint)
-                    if store_cell is not None or list_cells is not None
-                    else self.expr.analyze_at_slot(stmt.value, value_hint,
-                                                   CoercionContext.ASSIGN))
+            with self.pend.sink(stmt.value if numeric_store else None):
+                value_type = self.expr.analyze_at_slot(
+                    stmt.value, value_hint, CoercionContext.ASSIGN)
             if sub_recv is not None:
                 assert key_type is not None
                 target_type = self._resolve_subscript_store(
                     stmt.target, key_type, value_type, stmt,
                     value_hint if self.expr.calls.context_typed(stmt.value)
                     else None)
-        if name_list is not None:
-            value_type = self._bind_list_elem_cell(
-                stmt.target.name, stmt, stmt.value, value_type, target_type)
         # NOTE: storing an ephemeral borrow into value storage (a field, a
         # container element, a global, or another local) COPIES the value in TPy
         # (the existing "copies into owned storage" path), so it is memory-safe
@@ -8367,87 +8349,6 @@ class StatementAnalyzer:
             elif isinstance(stmt.value, TpyName) and consumes:
                 # A local holding what an Own param moved in, stored.
                 self.ctx.mark_own_param_consumed(stmt.value.name)
-        if isinstance(stmt.target, TpyName):
-            self.ctx.func.own_consume_aliases.pop(stmt.target.name, None)
-            # Track param rebinding (subsequent mutations target the new local, not the arg)
-            if stmt.target.name in self.ctx.func.current_param_names:
-                self.ctx.func.current_rebound_params.add(stmt.target.name)
-            # Block reassignment of Final globals at module level
-            if self.ctx.is_top_level and stmt.target.name in self.ctx.final_globals:
-                raise self.ctx.error(
-                    f"Cannot reassign Final variable '{stmt.target.name}'",
-                    stmt
-                )
-            # Match var-decl flow: reject forbidden rebinding before any type mutation.
-            self._check_nonvalue_rebinding(stmt.target.name, stmt)
-            declared_target_type = self.ctx.func.current_scope.bound_type(stmt.target.name)
-            if declared_target_type is not None:
-                target_type = declared_target_type
-            # Unwrap Ref, Own, and ReadonlyType for reassignment type resolution --
-            # this is a binding, not passing by reference.
-            inner_target = unwrap_own(unwrap_ref_type(unwrap_readonly(target_type)))
-            inner_value = unwrap_own(unwrap_ref_type(unwrap_readonly(value_type)))
-            if pending_cell is not None:
-                target_type, stmt.value = self._store_pending_num(
-                    pending_cell, stmt.value, value_type, stmt)
-            # A container literal reassigned: one local, one element type
-            # (its cells, when they decide its leaves); the target stays
-            # pending.
-            elif isinstance(inner_target, PendingContainerType):
-                lc = self.pend.container_cells(inner_target)
-                if lc is not None:
-                    self.deduction.refuse_int_float_rebind(
-                        stmt.target.name, self.pend.so_far(inner_target, lc),
-                        inner_value, stmt.value, site=stmt)
-                self.deduction.rebind_elem_cell(inner_target, inner_value,
-                                                stmt)
-                # Lists of different sizes are one list, not an Array.
-                if (isinstance(inner_target, PendingListType)
-                        and isinstance(inner_value, PendingListType)):
-                    if inner_target.size != inner_value.size:
-                        self.deduction.mark_list_different_size(inner_target.literal_id)
-                        self.deduction.mark_list_different_size(inner_value.literal_id)
-                    else:
-                        self.deduction.link_list_literals(inner_target.literal_id, inner_value.literal_id)
-            # PendingViewType reassignment: track view-compatibility, keep pending
-            elif isinstance(inner_target, PendingViewType):
-                vf = inner_target.family
-                if vf.is_any_member(inner_value):
-                    if not self.deduction.is_view_compatible_source(stmt.value, inner_value):
-                        self.deduction.mark_view_reassigned_from_owned(stmt.target.name, vf)
-                    else:
-                        self.deduction.track_view_reassign_source(stmt.target.name, inner_value, vf)
-                        self.deduction.note_view_rebind(stmt.target.name, stmt.value, vf)
-                # target_type stays pending
-            else:
-                target_type = self.deduction.resolve_reassignment_target_type(
-                    stmt.target.name, inner_target, inner_value, init_expr=stmt.value
-                )
-                # Readonly status flows from the value expression
-                if isinstance(value_type, ReadonlyType):
-                    target_type = make_readonly(target_type)
-            self.ctx.func.current_scope.define(stmt.target.name, target_type)
-            # Stamped below, once a tuple literal's element captures (what
-            # the binding owns) are annotated.
-            bind_value, bind_type = stmt.value, target_type
-            if self.ctx.func.current_ns:
-                self.ctx.func.current_ns.update_variable_type(stmt.target.name, target_type)
-            self.ctx.set_expr_type(stmt.target, target_type)
-            self.deduction.record_write(stmt.target.name, stmt.value,
-                                        inner_value, stmt)
-            if (pending_cell is None and not isinstance(
-                    inner_target, (*PENDING_CONTAINER_TYPES, PendingViewType))):
-                resolved = unwrap_readonly(target_type)
-                var_decl = self.ctx.func.var_decl_by_name.get(stmt.target.name)
-                if var_decl:
-                    self.ctx.var_types[var_decl] = resolved
-                # Retroactively update declared_var_types for earlier lines
-                # so # tpyc: type() reflects the final variable type.
-                if resolved != unwrap_readonly(inner_target):
-                    for key in self.ctx.declared_var_types:
-                        if key[1] == stmt.target.name:
-                            self.ctx.declared_var_types[key] = resolved
-
         # Tuples are immutable -- reject element assignment
         if isinstance(stmt.target, TpySubscript):
             obj_type = self.ctx.get_expr_type(stmt.target.obj)
@@ -8459,13 +8360,10 @@ class StatementAnalyzer:
                 raise self.ctx.error(f"Cannot assign to elements of {obj_type} (read-only)", stmt)
 
         # Prevent assignment through read-only pointer
-        if isinstance(stmt.target, TpyName):
-            pass  # TpyName targets are fine
-        else:
-            if isinstance(stmt.target, TpyFieldAccess):
-                obj_type = self.ctx.get_expr_type(stmt.target.obj)
-                if is_readonly_ptr(obj_type):
-                    raise self.ctx.error("Cannot assign through read-only pointer", stmt)
+        if isinstance(stmt.target, TpyFieldAccess):
+            obj_type = self.ctx.get_expr_type(stmt.target.obj)
+            if is_readonly_ptr(obj_type):
+                raise self.ctx.error("Cannot assign through read-only pointer", stmt)
 
         # Borrow conflict: field write on borrowed storage.
         # Resolves aliases so alias.field = val warns when the underlying storage
@@ -8552,28 +8450,13 @@ class StatementAnalyzer:
             tuple_target = _stored_tuple_target(target_type)
             if tuple_target is not None:
                 is_field = isinstance(stmt.target, TpyFieldAccess)
-                is_subscript = isinstance(stmt.target, TpySubscript)
                 self._annotate_tuple_elem_capture(
                     literal, tuple_target,
-                    sink_dest=("field" if is_field
-                               else "container" if is_subscript
-                               else "owned storage"),
+                    sink_dest="field" if is_field else "container",
                     sink=(TupleSink.FIELD if is_field
-                          else TupleSink.CONTAINER if is_subscript
-                          else TupleSink.LOCAL),
+                          else TupleSink.CONTAINER),
                     members_checked=isinstance(peel_coerce(stmt.value),
                                                TpyNamedExpr))
-        # Residual copy warning: reassigned vars without OwnType in scope
-        if isinstance(stmt.target, TpyName):
-            stamp_bind_kind(self.ctx, stmt, stmt.target.name, bind_value,
-                            bind_type, rebind=True)
-            # The declaration rebind's binding record (`x = v`), the one
-            # every binding of a name takes -- after the literal's element
-            # captures: they say which elements the binding keeps a
-            # reference into.
-            record_name_binding(self, stmt.target.name, target_type,
-                                binding_source(self, stmt.value), fresh=False,
-                                init_type=value_type, node=stmt)
         if isinstance(stmt.target, (TpyFieldAccess, TpySubscript)):
             if (stmt.loc is not None and not copy_warning_fired
                     and not takes_elements):
@@ -8585,11 +8468,7 @@ class StatementAnalyzer:
                                                        TpyFieldAccess)
                                  else "container"), stmt.value)
 
-        # Mark as definitely assigned for plain name targets
-        if isinstance(stmt.target, TpyName):
-            self.init.mark_assigned(stmt.target.name)
-            self.narrowing.update_after_write(stmt.target.name, target_type, value_type, stmt.value)
-        elif isinstance(stmt.target, TpyFieldAccess):
+        if isinstance(stmt.target, TpyFieldAccess):
             self.narrowing.invalidate_for_field_write(
                 stmt.target, target_type, value_type, stmt.value)
 

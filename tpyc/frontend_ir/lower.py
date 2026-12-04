@@ -28,7 +28,7 @@ from ..parse.nodes import (binding_linkage,
     SourceLocation,
     TpyArrayLiteral,
     TpyAsPattern,
-    TpyAssign,
+    assignment,
     TpyAugAssign,
     TpyBinOp,
     TpyCallableRef,
@@ -479,7 +479,7 @@ def _lower_stmt(
         value = _lower_expr(stmt.value, name_to_origin, plugin_name, fm, diags)
         if target is None or value is None:
             return None
-        return TpyAssign(target=target, value=value, loc=loc)
+        return assignment(target, value, loc)
     if isinstance(stmt, AugAssign):
         # `_BINOP_OP_STR` is shared with BinOp-expression lowering and carries
         # the logical ops, which have no `&&=`/`||=` augmented form (the Python

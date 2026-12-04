@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Callable
 
 from ..parse.nodes import (
-    TpyAssign, TpyCall, TpyMethodCall, TpyExprStmt, TpyVarDecl,
+    TpyCall, TpyMethodCall, TpyExprStmt, TpyVarDecl,
     TpyName, TpyStmt, TpyExpr, TpyFunction, TpyRecord, TpyLambda,
     TpyNestedDef,
     TpyStrLiteral, TpyIntLiteral, TpyFloatLiteral, TpyBoolLiteral,
@@ -163,13 +163,10 @@ def _extract_binding(stmt: TpyStmt) -> tuple[str | None, TpyExpr | None]:
     """If ``stmt`` binds a single name to an RHS expression, return
     ``(name, rhs)``. Otherwise return ``(None, None)``.
 
-    Handles both first-time declarations (``TpyVarDecl``) and reassignments
-    (``TpyAssign`` with a ``TpyName`` target).
+    A rebinding is a ``TpyVarDecl`` too.
     """
     if isinstance(stmt, TpyVarDecl):
         return stmt.name, stmt.init
-    if isinstance(stmt, TpyAssign) and isinstance(stmt.target, TpyName):
-        return stmt.target.name, stmt.value
     return None, None
 
 
@@ -311,8 +308,7 @@ class BuilderTraceExpander:
 
     def _process_stmt(self, stmt: TpyStmt) -> Any:
         # x = BuilderClass(...) -- start a new trace.
-        # Both TpyAssign (rebinding) and TpyVarDecl (first declaration)
-        # can carry the binding RHS, and the ctor itself can appear
+        # A TpyVarDecl carries every binding's RHS, and the ctor can appear
         # either as a bare-name call (``ArgumentParser()`` after
         # ``from argparse import ArgumentParser``) or as a qualified
         # method call (``argparse.ArgumentParser()`` after
@@ -489,9 +485,6 @@ class BuilderTraceExpander:
             self._tracked.pop(name, None)
             self._open_traces.pop(name, None)
         rewritten = self._build_replacement_call(replacement, mcall.loc)
-        if isinstance(stmt, TpyAssign):
-            stmt.value = rewritten
-            return stmt
         if isinstance(stmt, TpyVarDecl):
             stmt.init = rewritten
             return stmt

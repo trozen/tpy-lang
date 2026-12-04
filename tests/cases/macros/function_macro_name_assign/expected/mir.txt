@@ -1,0 +1,44 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::opt@12:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+fixtures::opt_str@16:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+fixtures::Rec.__init__@8:4: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::none_slots@15:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+main::list_alias@29:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
+main::rec_opt@39:0: covered (storage: no_proof_required), summary: known
+main::name_to_name@48:0: uncovered (unsupported optional reseat), summary: opaque (unsupported optional reseat)
+main::tuple_lit@69:0: uncovered (missing or invalid layout fact), summary: opaque (missing or invalid layout fact)
+main::fresh_values@78:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
+main::main@98:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_flow::__tpy_init: uncovered (module initialization)
+part_flow::if_body@8:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+part_flow::for_body@17:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
+part_flow::while_body@28:0: covered (storage: no_proof_required), summary: known
+part_flow::try_finally@39:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+part_flow::match_arm@50:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+part_flow::main@61:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::gen@31:0: uncovered (unsupported hoisted value)
+part_positions::raw_assign@43:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
+part_positions::stacked@54:0: covered (storage: no_proof_required), summary: known
+part_positions::bump_global@62:0: covered (storage: no_proof_required), summary: opaque (summary global access)
+part_positions::typed_total@69:0: covered (storage: no_proof_required), summary: known
+part_positions::main@76:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_positions::K.run@23:4: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+part_positions::K.__init__@19:4: covered (storage: no_proof_required), summary: known
+part_scopes::__tpy_init: uncovered (module initialization)
+part_scopes::twice@24:0: uncovered (error-return body)
+part_scopes::in_async@31:0: uncovered (async body)
+part_scopes::in_with@42:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+part_scopes::in_nested@51:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_scopes::in_error_return@78:0: uncovered (error-return body)
+part_scopes::main@85:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+part_scopes::Cm.__enter__@12:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_scopes::Cm.__exit__@15:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_scopes::Init.__init__@69:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_twins::__tpy_init: uncovered (module initialization)
+part_twins::coord@7:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_twins::declared_from_literal@14:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_twins::none_then_tuple@20:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_twins::none_then_tuple_returned@31:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_twins::main@38:0: uncovered (unsupported metadata: opt_inner_cpp), summary: opaque (unsupported metadata: opt_inner_cpp)

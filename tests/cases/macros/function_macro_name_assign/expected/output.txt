@@ -1,0 +1,36 @@
+none_slots: None None True None
+list_alias: [4, 5] [1, 9]
+rec_opt: 5
+name_to_name: [2, 3, 4] [2, 3, 4]
+name_to_name: 6 6
+name_to_name: 9 9
+tuple_lit: (3, 'x')
+fresh_values: 2 7
+fresh_values: {2: 2} {1: 1, 5: 5}
+fresh_values: {2} {1, 9}
+if_body: 1
+if_body: None
+for_body: [2] [9, 1]
+while_body: True
+try_finally: 8
+match_arm: None
+match_arm: 12
+method: None
+generator: yield 1
+generator: [2] [1, 3]
+generator: yield 2
+raw_assign: [6] [1, 9]
+stacked: 2
+global: 10
+annotate_local: 3000000000
+async: [2] [1, 3]
+with: 6
+nested: [5] [4, 9]
+init: None
+error_return: 12
+twins: (1, 2, 'x')
+twins: (4, 'y')
+twins: (1, 'a')
+twins: (7, 'b')
+twins: None
+twins: (2, 'c') None

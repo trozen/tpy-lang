@@ -35410,44 +35410,44 @@
   "call(CALLEE, [%s0])"
  ],
  "tup_is__ro__narrowed_opt__ctor": [
-  "reject:stmt.var_decl:decl.tuple_literal_shape",
+  "ok",
   "",
-  ""
+  "%k0: CALLEE = ctor(CALLEE, [*%o0]) print(%k0.tag [raw])"
  ],
  "tup_is__ro__narrowed_opt__fn": [
-  "reject:stmt.var_decl:decl.tuple_literal_shape",
+  "ok",
   "",
-  ""
+  "call(CALLEE, [*%o0])"
  ],
  "tup_is__ro__narrowed_opt__gen": [
-  "reject:stmt.var_decl:decl.tuple_literal_shape",
+  "ok",
   "",
-  ""
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), *%o0])"
  ],
  "tup_is__ro__narrowed_opt__genrec": [
-  "reject:stmt.var_decl:decl.tuple_literal_shape",
+  "ok",
   "",
-  ""
+  "method_call(%g, CALLEE, [*%o0])"
  ],
  "tup_is__ro__narrowed_opt__meth": [
-  "reject:stmt.var_decl:decl.tuple_literal_shape",
+  "ok",
   "",
-  ""
+  "method_call(%t, CALLEE, [*%o0])"
  ],
  "tup_is__ro__narrowed_opt__nested": [
-  "reject:stmt.var_decl:decl.tuple_literal_shape",
+  "ok",
   "",
-  ""
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [*%o0]) -> Own[DynP])])]) print(method_call(method_call(method_call(%rc, get, []), get,"
  ],
  "tup_is__ro__narrowed_opt__proto": [
-  "reject:stmt.var_decl:decl.tuple_literal_shape",
+  "ok",
   "",
-  ""
+  "method_call(%pp, CALLEE, [*%o0])"
  ],
  "tup_is__ro__narrowed_opt__static": [
-  "reject:stmt.var_decl:decl.tuple_literal_shape",
+  "ok",
   "",
-  ""
+  "call(CALLEE, [*%o0])"
  ],
  "tup_is__ro__narrowed_opt_param__ctor": [
   "ok",

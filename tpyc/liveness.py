@@ -586,8 +586,6 @@ def _analyze_stmt_kind(stmt: TpyStmt, live: set[Holder], w: _Walk) -> None:
                 _kill_unless_read(name, [stmt.value], live)
 
     elif isinstance(stmt, TpyAssign):
-        if w.mark and isinstance(stmt.target, TpyName):
-            stmt.live_names_after = _holders(live)
         # Value and target sub-expression reads form one C++ full-expression;
         # process them together so the multi-occurrence suppression sees both.
         exprs: list[TpyExpr] = [stmt.value]
@@ -596,13 +594,7 @@ def _analyze_stmt_kind(stmt: TpyStmt, live: set[Holder], w: _Walk) -> None:
             exprs.append(stmt.target.index)
         elif isinstance(stmt.target, TpyFieldAccess):
             exprs.append(stmt.target.obj)
-        if isinstance(stmt.target, TpyName):
-            _kill_carry(stmt.target.name, live)
         _process_reads_multi(exprs, live, w)
-        # Kill: if target is a plain name, it's redefined -- unless the
-        # statement reads it too (see _kill_unless_read).
-        if isinstance(stmt.target, TpyName):
-            _kill_unless_read(stmt.target.name, exprs, live)
 
     elif isinstance(stmt, TpyAugAssign):
         # AugAssign (e.g. x += 1) reads the target AND the value
@@ -961,8 +953,6 @@ def collect_nested_def_nonlocal_rebinds(stmts: list[TpyStmt], *,
             for s in body:
                 if isinstance(s, TpyNonlocal):
                     nonlocals.update(s.names)
-                elif isinstance(s, TpyAssign) and isinstance(s.target, TpyName):
-                    assigned.add(s.target.name)
                 elif isinstance(s, TpyVarDecl):
                     assigned.add(s.name)
                 elif isinstance(s, TpyAugAssign) and isinstance(s.target, TpyName):

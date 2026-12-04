@@ -99,9 +99,8 @@ def f(xs: list[int32]) -> int32:
 
 def test_desugared_assignment_takes_the_record(
         records: list[Record]) -> None:
-    # The suspension desugar of a chained comparison with an `await` builds
-    # `TpyAssign(result, cmp)` statements (the parser builds `TpyVarDecl`
-    # for a written `x = v`); each takes the binding record.
+    # The suspension desugar of a chained comparison with an `await` binds
+    # its result temporaries; each binding takes the binding record.
     _compile(_PRELUDE + """\
 async def g() -> int32:
     return 1

@@ -505,6 +505,16 @@ Try(body: tuple[Stmt, ...], handlers: tuple[ExceptHandler, ...],
 Assert(test: Expr, msg: Expr | None)
 ```
 
+`VarDecl` declares a name; `Assign` to a `Name` writes a binding that
+already exists where it runs (a local or parameter of the function, or a
+module-level variable from module-level code) and binds it as Python's
+`x = v` does: a reference-typed value is shared, not copied. A frontend
+whose source language assigns by value spells the copy: the Pascal
+translator lowers a record, array or set `a := v` to `a = copy(v)` (a
+literal `v` stays bare). An `Assign` to a name nothing binds there is
+refused, never made a new local -- a function cannot write a module global (there is no
+`global`).
+
 `with`/`yield`/`global`/`nonlocal`/`del` are out of scope for v1.
 `Match` is the single switch construct -- Pascal `case` lowers to
 `Match` with simple value patterns; richer match patterns (covered by

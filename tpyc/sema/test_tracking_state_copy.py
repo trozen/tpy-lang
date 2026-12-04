@@ -79,7 +79,7 @@ def _populated() -> FunctionTrackingState:
     pre_analyzed: IdentityMap = IdentityMap()
     pre_analyzed[call] = [INT32]
     binds: IdentityMap = IdentityMap()
-    binds[N.TpyAssign(N.TpyName("y"), expr)] = BindKind.RVALUE
+    binds[N.TpyVarDecl("y", None, expr)] = BindKind.RVALUE
     gates: IdentityMap = IdentityMap()
     gates[N.TpyPassStmt()] = frozenset({'p'})
     frame_rebinds: IdentityMap = IdentityMap()

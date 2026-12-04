@@ -32,7 +32,7 @@ from dataclasses import fields, is_dataclass
 
 from .nodes import (
     TpyStmt, TpyExpr, TpyName, TpyAwait, TpyBinOp, TpyIfExpr, TpyChainedCompare,
-    TpyBoolLiteral, TpyAssign, TpyVarDecl, TpyIf, TpyWhile, TpyBreak,
+    TpyBoolLiteral, TpyVarDecl, TpyIf, TpyWhile, TpyBreak,
     TpyMatch, TpyWith, TpyAssert, TpyUnaryOp, SourceLocation,
     TpyListComprehension, TpyDictComprehension, TpySetComprehension,
     TpyGeneratorExpression, TpyFunction, TpyNamedExpr, ParseError,
@@ -75,8 +75,6 @@ def _stamp_stands_for(stmt: TpyStmt, prefix: list[TpyStmt]) -> None:
     binds: list[tuple[str, TpyExpr | None]] = []
     if isinstance(stmt, TpyVarDecl):
         binds.append((stmt.stands_for or stmt.name, stmt.init))
-    elif isinstance(stmt, TpyAssign) and isinstance(stmt.target, TpyName):
-        binds.append((stmt.target.name, stmt.value))
 
     def visit(e: TpyExpr) -> bool:
         if isinstance(e, TpyNamedExpr):
@@ -286,10 +284,6 @@ class _Desugarer:
 
     def _decl(self, name: str, init: TpyExpr,
               loc: 'SourceLocation | None') -> TpyStmt:
-        # A temp's first binding must be a TpyVarDecl: the parser lowers
-        # `x = expr` for a new local to TpyVarDecl, and sema only treats
-        # TpyVarDecl as introducing a binding (a bare TpyAssign to an unknown
-        # name reads as "undefined variable").
         return TpyVarDecl(name=name, type=None, init=init, loc=loc)
 
     def _lower_boolop(
@@ -368,7 +362,7 @@ class _Desugarer:
             inner.append(self._decl(n, v, loc))
             cmp = TpyBinOp(TpyName(op_names[i], loc=loc), expr.ops[i],
                            TpyName(n, loc=loc), loc=loc)
-            inner.append(TpyAssign(TpyName(result, loc=loc), cmp, loc=loc))
+            inner.append(self._decl(result, cmp, loc))
             op_names.append(n)
             gate = TpyIf(condition=TpyName(result, loc=loc),
                          then_body=inner, else_body=[], loc=loc)

@@ -2551,12 +2551,9 @@ class SemanticAnalyzer:
         local_values: IdentitySet = IdentitySet()
 
         def on_stmt(s: TpyStmt) -> None:
-            if isinstance(s, TpyVarDecl):
-                target, value = s.name, s.init
-            elif isinstance(s, TpyAssign) and isinstance(s.target, TpyName):
-                target, value = s.target.name, s.value
-            else:
+            if not isinstance(s, TpyVarDecl):
                 return
+            target, value = s.name, s.init
             if value is not None and target not in fs.global_declarations:
                 local_values.add(peel_coerce(value))
 

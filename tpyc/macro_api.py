@@ -15,7 +15,7 @@ import textwrap
 from dataclasses import dataclass, field, fields
 from typing import Any, Callable, Literal, NoReturn, TYPE_CHECKING
 
-from .parse.nodes import ParseError as _ParseError, unshare as _unshare
+from .parse.nodes import ParseError as _ParseError, unshare as _unshare, assignment as _assignment
 from .typesys import (
     TpyType, NominalType, OwnType,
     OptionalType,
@@ -776,8 +776,9 @@ class FunctionMacroContext(_MacroContextBase):
         type-checks the body with that type.
 
         TPy models ``name = <rhs>`` as an (untyped) ``TpyVarDecl``; this sets
-        its declared type. A plain ``TpyAssign`` target (e.g. a re-bind) is
-        rewritten to a ``TpyVarDecl``. Errors if `name` has no introducing
+        its declared type, and the typed declaration declares the local even
+        when ``ast.assign`` built it. An ``Assign(Name, v)`` the macro built
+        itself is rewritten to a ``TpyVarDecl``. Errors if `name` has no introducing
         statement, or already carries a declared type.
         """
         tpy_type = type_info._tpy_type if type_info is not None else None
@@ -795,6 +796,8 @@ class FunctionMacroContext(_MacroContextBase):
                         f"annotate_local: local {name!r} already has a "
                         f"declared type")
                 stmt.type = tpy_type
+                # A typed declaration declares the local.
+                stmt.rebinds_existing = False
                 return True
             if (isinstance(stmt, TpyAssign)
                     and isinstance(stmt.target, TpyName)
@@ -1880,7 +1883,7 @@ class AstBuilder:
         return TpyVarDecl(name=name, type=type, init=init)
 
     def assign(self, target: Expr, value: Expr) -> Stmt:
-        return TpyAssign(target=target, value=value)
+        return _assignment(target, value)
 
     def expr_stmt(self, expr: Expr) -> Stmt:
         return TpyExprStmt(expr=expr)

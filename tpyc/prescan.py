@@ -261,8 +261,6 @@ def _store_value(s: TpyStmt) -> tuple[str, TpyExpr | None] | None:
     """The name and value of a plain unannotated store into a name."""
     if isinstance(s, TpyVarDecl) and s.type is None:
         return s.name, s.init
-    if isinstance(s, TpyAssign) and isinstance(s.target, TpyName):
-        return s.target.name, s.value
     return None
 
 
@@ -431,9 +429,6 @@ def scan_pending_num_locals(
             elif s.init is not None:
                 store(s.name, s.init)
                 bind(s.name, s.init)
-        elif (isinstance(s, TpyAssign) and isinstance(s.target, TpyName)):
-            store(s.target.name, s.value)
-            bind(s.target.name, s.value)
         elif (isinstance(s, TpyAugAssign) and isinstance(s.target, TpyName)):
             store(s.target.name, s.value)
             unliteral.add(s.target.name)
@@ -497,7 +492,7 @@ def scan_reassigned_vars(stmts: list[TpyStmt],
             Assignment to these names counts as reassignment.
 
     Returns a ScanResult with:
-    - reassigned: variables with a second TpyVarDecl or TpyAssign after first declaration
+    - reassigned: variables with a second TpyVarDecl after first declaration
     - rvalue_reassigned: subset of reassigned with at least one rvalue reassignment
     - lvalue_reassigned: subset of reassigned with at least one lvalue reassignment
     - aug_assigned: variables targeted by augmented assignment (+=, -=, etc.)
@@ -760,9 +755,6 @@ def _scan_stmts(stmts: list[TpyStmt], declared: set[str],
                 if stmt.init is not None:
                     _note_binding_alias(result, stmt.name, stmt.init,
                                         element=False)
-        elif isinstance(stmt, TpyAssign):
-            if isinstance(stmt.target, TpyName) and stmt.target.name in declared:
-                _note_rebind(result, stmt.target.name, stmt.value)
         elif isinstance(stmt, TpyTupleUnpack):
             for name in stmt.targets:
                 if name is None:
@@ -1403,8 +1395,6 @@ def _in_place_writes(block: BlockSummary) -> InPlaceWrites:
             if isinstance(s, TpyAssign):
                 if isinstance(s.target, TpySubscript):
                     on_store(s.target)
-                elif isinstance(s.target, TpyName):
-                    bind(s.target.name, s.value)
             elif isinstance(s, TpyVarDecl):
                 bind(s.name, s.init)
             elif isinstance(s, TpyTupleUnpack):
@@ -1605,12 +1595,9 @@ def _step_of(stmt: TpyStmt) -> tuple[str, str] | None:
     if (isinstance(stmt, TpyAugAssign) and isinstance(stmt.target, TpyName)
             and stmt.op in ("+", "-") and literal(stmt.value)):
         return stmt.target.name, stmt.op
-    if isinstance(stmt, TpyVarDecl) and stmt.type is None:
-        name, value = stmt.name, stmt.init
-    elif isinstance(stmt, TpyAssign) and isinstance(stmt.target, TpyName):
-        name, value = stmt.target.name, stmt.value
-    else:
+    if not (isinstance(stmt, TpyVarDecl) and stmt.type is None):
         return None
+    name, value = stmt.name, stmt.init
     value = peel_coerce(value) if value is not None else None
     if (isinstance(value, TpyBinOp) and value.op in ("+", "-")
             and isinstance(peel_coerce(value.left), TpyName)
@@ -1824,7 +1811,7 @@ def bound_names_of(stmt: TpyStmt) -> set[str]:
     """
     if isinstance(stmt, TpyVarDecl):
         return {stmt.name}
-    if isinstance(stmt, (TpyAssign, TpyAugAssign)):
+    if isinstance(stmt, TpyAugAssign):
         return ({stmt.target.name} if isinstance(stmt.target, TpyName)
                 else set())
     if isinstance(stmt, TpyTupleUnpack):

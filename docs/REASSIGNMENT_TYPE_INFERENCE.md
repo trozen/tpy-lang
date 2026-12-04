@@ -30,8 +30,8 @@ Primary motivation:
 
 Applies to:
 - Unannotated local and module-level variable declarations parsed as `TpyVarDecl(name, None, init)`.
-- Subsequent reassignments represented as repeated `TpyVarDecl` on the same name
-  or `TpyAssign` to `TpyName`.
+- Subsequent reassignments, represented as repeated `TpyVarDecl` on the same
+  name (a macro's or frontend's assignment to a name included).
 
 Does not change:
 - Regular compatibility/coercion checks for explicitly annotated variables.

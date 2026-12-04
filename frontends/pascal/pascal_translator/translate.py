@@ -14,11 +14,15 @@ Walks the Pascal AST and emits a `FrontendModule`. Responsibilities:
   var-param `p` become `deref(p)` and writes `p := v` become
   `unsafe_store(p, 0, v)`. At call sites, var-param arguments are
   wrapped in `take_ptr(...)`.
+- Lower a record, array or set `a := v` to `a = copy(v)`: Pascal's
+  assignment copies the value.
 - Route `writeln(...)` to the per-type runtime overload
   (`writeln_int` for integers, `writeln` for strings).
 """
 
 from __future__ import annotations
+
+import ast as _pyast
 
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -171,6 +175,9 @@ _SET_OP: dict[BinOpKind, BinOpKind] = {
 # this name instead; the function body ends with `Return(_RESULT_NAME)`.
 # Underscored to keep it well outside any plausible Pascal identifier.
 _RESULT_NAME = "__pascal_result"
+# tpy's `copy`, imported under a name no Pascal identifier lowers to:
+# the lexer lowercases every identifier, so none has an uppercase letter.
+_COPY_NAME = "__pascal_Copy"
 
 
 @dataclass
@@ -186,7 +193,9 @@ class _Sig:
 class _Ctx:
     """Shared translator state."""
     diagnostics: list[Diagnostic] = field(default_factory=list)
-    needed_imports: dict[str, set[str]] = field(default_factory=dict)
+    # module -> {(imported name, local name)}.
+    needed_imports: dict[str, set[tuple[str, str]]] = field(
+        default_factory=dict)
     # Module names from Pascal `uses` clauses. Lowered to IR
     # StarImports; the compiler's `_expand_star_imports_for_module`
     # fans each module's public surface into the user's unqualified
@@ -197,6 +206,8 @@ class _Ctx:
     # project layout (search dirs minus the TPy stdlib root).
     workspace: object | None = None
     type_env: dict[str, str] = field(default_factory=dict)
+    # Variable name -> kind of its declared type (`_type_kind`).
+    type_kinds: dict[str, str] = field(default_factory=dict)
     signatures: dict[str, _Sig] = field(default_factory=dict)
     # User record type names (declared via Pascal `type X = record ...`).
     # The translator uses this set to distinguish user record types
@@ -277,8 +288,10 @@ class _Ctx:
     # libsdl2-dev is absent) stay SDL2-link-free.
     sdl_enabled: bool = False
 
-    def add_import(self, module: str, name: str) -> None:
-        self.needed_imports.setdefault(module, set()).add(name)
+    def add_import(self, module: str, name: str,
+                   local: str | None = None) -> None:
+        self.needed_imports.setdefault(module, set()).add(
+            (name, local if local is not None else name))
 
     def fresh_synth_name(self, hint: str) -> str:
         i = self.next_synth_id
@@ -546,7 +559,7 @@ def translate(program: pa.Program,
         FromImport(
             module=mod,
             names=tuple(sorted(
-                (ImportName(original=n, local=n) for n in names),
+                (ImportName(original=n, local=local) for n, local in names),
                 key=lambda im: im.local,
             )),
         )
@@ -640,7 +653,6 @@ def _ingest_py_module_signatures(path, ctx: _Ctx) -> None:
     return-type marker (`'auto'`) -- the translator only needs to
     know that a name refers to a callable, not the precise return
     type."""
-    import ast as _pyast
     try:
         source = read_pascal_source(path)
         tree = _pyast.parse(source)
@@ -1206,12 +1218,14 @@ def _lower_const_decl(decl: pa.ConstDecl, ctx: _Ctx):
     if type_name == "string_view":
         ir_type = NamedType(name="str", args=(), loc=_to_ir_loc(decl.loc))
         ctx.type_env[decl.name] = "string_view"
+        ctx.type_kinds[decl.name] = "string"
     else:
         spec = pa.NamedTypeSpec(name=type_name, loc=decl.loc)
         ir_type = _lower_type_spec(spec, ctx)
         if ir_type is None:
             return None
         ctx.type_env[decl.name] = type_name
+        ctx.type_kinds[decl.name] = "scalar"
     init = _lower_expr(value, ctx)
     if init is None:
         return None
@@ -1225,6 +1239,7 @@ def _record_var_metadata(name: str, spec, ctx: _Ctx) -> None:
     """Update the static type env and per-variable metadata (array
     lower bounds, string capacities) based on a Pascal var's declared
     type."""
+    ctx.type_kinds[name] = _type_kind(spec, ctx)
     if isinstance(spec, pa.NamedTypeSpec):
         # Resolve through type aliases (subranges, future aliases)
         # so writeln dispatch sees the underlying Pascal type rather
@@ -1313,6 +1328,51 @@ def _resolve_array_bound(bound, ctx: _Ctx) -> int | None:
         getattr(bound, "loc", _zero_loc()),
     ))
     return None
+
+
+# Type kinds whose `x := v` lowers to a plain `x = v`, which holds the
+# value Pascal's assignment does. Every other kind -- a set lowers to
+# TPy `set[T]`, a reference type -- lowers to `x = copy(v)`.
+_VALUE_KINDS: frozenset[str] = frozenset({
+    "scalar", "string", "enum", "pointer", "procedural",
+})
+
+
+def _type_kind(spec, ctx: _Ctx) -> str:
+    """Kind of a Pascal type spec, through its type aliases: scalar,
+    string, enum, pointer, procedural, record, array, set or unknown.
+    A name declared in this program is classified by its declaration
+    before any builtin spelling."""
+    spec = _resolve_alias_target(spec, ctx)
+    if isinstance(spec, pa.NamedTypeSpec):
+        if spec.name in ctx.record_types:
+            return "record"
+        if spec.name in ctx.enum_types:
+            return "enum"
+        if spec.name in _TYPE_MAP:
+            return "scalar"
+        if spec.name == "string":
+            return "string"
+        # The Graph unit's untyped `pointer` (an image buffer) aliases
+        # what it is assigned, like any Pascal pointer.
+        if spec.name == "pointer":
+            return "pointer"
+        return "unknown"
+    if isinstance(spec, pa.SubrangeTypeSpec):
+        return "scalar"
+    if isinstance(spec, pa.StringTypeSpec):
+        return "string"
+    if isinstance(spec, pa.PointerTypeSpec):
+        return "pointer"
+    if isinstance(spec, pa.ProcedureTypeSpec):
+        return "procedural"
+    if isinstance(spec, pa.ArrayTypeSpec):
+        return "array"
+    if isinstance(spec, pa.SetTypeSpec):
+        return "set"
+    if isinstance(spec, pa.RecordTypeSpec):
+        return "record"
+    return "unknown"
 
 
 def _resolve_alias_target(spec, ctx: _Ctx):
@@ -1504,9 +1564,11 @@ def _lower_subroutine(sub: pa.SubroutineDecl, ctx: _Ctx,
     # the module env. M4 routines don't see module vars (Pascal does,
     # but supporting that requires more sema-side scope work).
     saved_type_env = ctx.type_env
+    saved_type_kinds = ctx.type_kinds
     saved_subrange_bounds = ctx.subrange_bounds
     saved_renames = ctx.nested_renames
     ctx.type_env = dict(ctx.type_env)
+    ctx.type_kinds = dict(ctx.type_kinds)
     ctx.subrange_bounds = dict(ctx.subrange_bounds)
     ctx.nested_renames = dict(ctx.nested_renames)
     ctx.current_func = sub.name
@@ -1537,6 +1599,7 @@ def _lower_subroutine(sub: pa.SubroutineDecl, ctx: _Ctx,
             ctx.current_func_return_type = saved_return
             ctx.current_var_params = saved_var_params
             ctx.type_env = saved_type_env
+            ctx.type_kinds = saved_type_kinds
             ctx.subrange_bounds = saved_subrange_bounds
             ctx.nested_renames = saved_renames
             return None
@@ -1609,6 +1672,7 @@ def _lower_subroutine(sub: pa.SubroutineDecl, ctx: _Ctx,
             mutable=True, loc=_to_ir_loc(sub.loc),
         ))
         ctx.type_env[_RESULT_NAME] = sub.return_type
+        ctx.type_kinds[_RESULT_NAME] = _type_kind(ret_spec, ctx)
 
     # Body statements.
     for stmt in sub.body.statements:
@@ -1648,6 +1712,7 @@ def _lower_subroutine(sub: pa.SubroutineDecl, ctx: _Ctx,
     ctx.current_func_return_type = saved_return
     ctx.current_var_params = saved_var_params
     ctx.type_env = saved_type_env
+    ctx.type_kinds = saved_type_kinds
     ctx.subrange_bounds = saved_subrange_bounds
     ctx.nested_renames = saved_renames
     return [parent_fn] + nested_fns
@@ -1684,6 +1749,7 @@ def _lower_stmt(stmt, ctx: _Ctx):
         if start is None or end is None:
             return None
         ctx.type_env[stmt.var] = "integer"
+        ctx.type_kinds[stmt.var] = "scalar"
         body = _lower_branch(stmt.body, ctx)
         direction = (RangeDir.ASC if stmt.direction == "to"
                      else RangeDir.DESC)
@@ -1979,6 +2045,8 @@ def _lower_assign_stmt(stmt: pa.AssignStmt, ctx: _Ctx):
             )
             return ExprStmt(value=ir_call, loc=_to_ir_loc(stmt.loc))
         target = Name(ident=target_name, loc=_to_ir_loc(stmt.target.loc))
+        if ctx.type_kinds.get(target_name, "unknown") not in _VALUE_KINDS:
+            value = _copy_of(value, ctx)
         return Assign(targets=(target,), value=value, loc=_to_ir_loc(stmt.loc))
     # Compound target (field access / array index). The target is
     # lowered as an expression with `Attr` / `Subscript` nodes; IR
@@ -1996,6 +2064,19 @@ def _lower_assign_stmt(stmt: pa.AssignStmt, ctx: _Ctx):
     if value is None:
         return None
     return Assign(targets=(target,), value=value, loc=_to_ir_loc(stmt.loc))
+
+
+def _copy_of(value, ctx: _Ctx):
+    """`copy(value)`, the copy Pascal's `:=` makes of a record, array or
+    set, spelled so sema does not warn about it. A literal stays bare: it
+    is already fresh, and `copy({1, 2})` would type the set before the
+    target's element type reaches it."""
+    if isinstance(value, (IntLit, BoolLit, StrLit, FloatLit, NoneLit,
+                          IRSetLit, IRListLit)):
+        return value
+    ctx.add_import("tpy", "copy", _COPY_NAME)
+    return Call(callee=Name(ident=_COPY_NAME, loc=value.loc),
+                args=(value,), loc=value.loc)
 
 
 def _compound_target_is_string(target, ctx: _Ctx) -> bool:

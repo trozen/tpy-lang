@@ -188,12 +188,6 @@ THIR_FACES: frozenset[str] = frozenset({
                                     # CALL: binds directly, no lift
     "assign.btuple_elem_field",     # scalar field write through a borrow-
                                     # tuple element (std::get<N>(t)->f = v)
-    "assign.value_opt_target",      # registered value-opt NAME target: a
-                                    # whole-binding write, bare on both
-                                    # paths (the raw-assign macro shape)
-    "assign.ptr_none",              # `p = None` at a Ptr[T] slot, raw-
-                                    # assign flavor of decl.ptr_none
-                                    # (`head = nullptr;`)
     "expr.walrus_btuple_slot",      # reassigned borrow-tuple walrus: owning
                                     # __slot_N.emplace + per-element lend +
                                     # bare-name tail

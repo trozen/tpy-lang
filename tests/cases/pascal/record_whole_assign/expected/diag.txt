@@ -1,0 +1,1 @@
+tpyc: warning: library module 'graph' has no `__tpy__` "cpp_namespace" setting (will use default 'tpyapp::graph')

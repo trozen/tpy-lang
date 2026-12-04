@@ -987,13 +987,10 @@ def binding_target(stmt: TpyStmt
     """The value a binding statement binds and the names it binds it to,
     each with the type it holds (None: as the value is) and whether its
     binding refers to the value rather than holding one of its own: a
-    declaration, an assignment to a name, a tuple target (each name one
-    element, `unpack_member_refers`)."""
+    declaration, a tuple target (each name one element,
+    `unpack_member_refers`)."""
     if isinstance(stmt, TpyVarDecl) and stmt.init is not None:
         return stmt.init, ((stmt.name, None, True),)
-    if isinstance(stmt, TpyAssign) and isinstance(peel_coerce(stmt.target),
-                                                  TpyName):
-        return stmt.value, ((peel_coerce(stmt.target).name, None, True),)
     if isinstance(stmt, TpyTupleUnpack):
         types = stmt.target_types
         return stmt.value, tuple(

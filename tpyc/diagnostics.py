@@ -17,6 +17,7 @@ they are spelled under `TYPE_CHECKING` and stay out of the import graph.
 from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
+from pathlib import Path
 from typing import Optional, TYPE_CHECKING
 
 from .typesys import TpyType
@@ -115,14 +116,19 @@ class Diagnostic:
     message: str
     loc: SourceLocation | None = None
 
-    def format(self, filename: str = "<unknown>") -> str:
+    def format(self, filename: str = "<unknown>",
+               path_name: Callable[[Path], str] | None = None) -> str:
         """Format diagnostic with file:line prefix.
 
         A location that carries its own file (e.g. a frontend plugin's
         diagnostics, which point into the DSL source) wins over the
-        caller-supplied fallback name."""
+        caller-supplied fallback name; `path_name` spells that file the
+        way the caller spells a module's source."""
         if self.loc:
-            name = self.loc.file or filename
+            name = filename
+            if self.loc.file:
+                name = (path_name(Path(self.loc.file)) if path_name is not None
+                        else self.loc.file)
             return f"{name}:{self.loc.line}: {self.level.value}: {self.message}"
         return f"{filename}: {self.level.value}: {self.message}"
 
@@ -146,7 +152,7 @@ def insert_in_source_order(diagnostics: list[Diagnostic], diagnostic: Diagnostic
 def format_diagnostics(
         compiler: 'Compiler', modules: 'Iterable[CompiledModule]', *,
         prog_name: str = "tpyc",
-        source_name: 'Callable[[CompiledModule], str] | None' = None,
+        source_name: 'Callable[[Path], str] | None' = None,
 ) -> list[tuple[Diagnostic, str]]:
     """Every diagnostic of one compilation, paired with its formatted line,
     in the canonical order: the compiler driver's own first (named
@@ -155,9 +161,10 @@ def format_diagnostics(
     The order and the per-diagnostic filename are the whole point -- the CLI
     and the test harness must report the same lines for the same compile, and
     when they drifted a rejected case read as a case that had lost its
-    warnings. `source_name(module) -> str` overrides the default
-    (`module.path.name`) for a caller that names sources differently (the CLI
-    prints a path relative to cwd, or `<stdin>`).
+    warnings. `source_name(path) -> str` overrides the default (`path.name`)
+    for a caller that names sources differently (the CLI prints a path
+    relative to cwd, or `<stdin>`); it names a module's source and the file a
+    diagnostic's location carries alike.
 
     Pairs rather than strings: a caller that must branch per diagnostic
     (abort on an error, defer a warning) reads the level off the object
@@ -165,15 +172,20 @@ def format_diagnostics(
     because the caller knows which set it means -- the modules a successful
     compile returned, or the ones a failed compile got through.
     """
+    path_name = source_name if source_name is not None else _base_name
     out: list[tuple[Diagnostic, str]] = []
-    out.extend((d, d.format(prog_name)) for d in compiler.diagnostics)
+    out.extend((d, d.format(prog_name, path_name)) for d in compiler.diagnostics)
     for module in modules:
         if module.analyzer is None:
             continue
-        name = (source_name(module) if source_name is not None
-                else module.path.name)
-        out.extend((d, d.format(name)) for d in module.analyzer.diagnostics)
+        name = path_name(module.path)
+        out.extend((d, d.format(name, path_name))
+                   for d in module.analyzer.diagnostics)
     return out
+
+
+def _base_name(path: Path) -> str:
+    return path.name
 
 
 class SemanticError(Exception):

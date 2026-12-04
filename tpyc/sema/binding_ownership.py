@@ -55,7 +55,7 @@ from ..parse.nodes import (ResultForm, TpyCall, TpyDictComprehension,
                            TpyName, TpyNamedExpr, TpyNestedDef,
                            TpyComprehensionGenerator,
                            TpySetComprehension, TpyStmt, TpyTry,
-                           TpyTupleUnpack, TpyVarDecl, TpyWith, TpyAssign,
+                           TpyTupleUnpack, TpyVarDecl, TpyWith,
                            iter_capture_bindings,
                            walk_expr_tree, written_names)
 from .. import modules as builtin_modules
@@ -480,13 +480,11 @@ def local_ownership(ctx: 'SemanticContext', func: object,
 
 
 def bound_name(site: object) -> str:
-    """The name a declaration, a rebind or a walrus binds."""
+    """The name a declaration or a walrus binds."""
     if isinstance(site, TpyVarDecl):
         return site.name
-    if isinstance(site, TpyNamedExpr):
-        return site.target
-    assert isinstance(site, TpyAssign) and isinstance(site.target, TpyName)
-    return site.target.name
+    assert isinstance(site, TpyNamedExpr)
+    return site.target
 
 
 def site_ownership(ctx: 'SemanticContext', site: object,
@@ -747,8 +745,6 @@ class _BodyWalk:
                 self.ctx.val_or_ref_frame_locals.setdefault(
                     func, set()).add(s.name)
             self._bind_site(s, s.name, s.init, lending=lending)
-        elif isinstance(s, TpyAssign) and isinstance(s.target, TpyName):
-            self._bind_site(s, s.target.name, s.value)
         self.non_loop |= bound
 
     def _acquisitions(self, site: object) -> dict[str, _Acquisition]:

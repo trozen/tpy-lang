@@ -7,8 +7,10 @@ free of plugin coupling.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
+from pathlib import Path
 
 from .diagnostics import Diagnostic
 
@@ -39,8 +41,9 @@ class FrontendDiagnostic:
     source_language: str | None = None
     plugin_diagnostic_code: str | None = None
 
-    def format(self, filename: str = "<unknown>") -> str:
-        base = self.diagnostic.format(filename)
+    def format(self, filename: str = "<unknown>",
+               path_name: Callable[[Path], str] | None = None) -> str:
+        base = self.diagnostic.format(filename, path_name)
         if self.category == FrontendDiagnosticCategory.LOWERING_INTERNAL:
             return ("internal compiler error: " + base
                     + " (please file an issue)")

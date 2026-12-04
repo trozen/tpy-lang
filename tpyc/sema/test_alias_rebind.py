@@ -4,7 +4,7 @@ sets."""
 
 import pytest
 
-from ..parse import RebindStorage, TpyAssign, TpyStmt, TpyVarDecl
+from ..parse import RebindStorage, TpyStmt, TpyVarDecl
 from ..sema.alias_rebind import kept_elems
 from ..thir.testutil import _compile, _entry
 
@@ -42,11 +42,8 @@ def _sites(body: str, name: str) -> list[RebindStorage | None]:
 
     def walk(stmts: list[TpyStmt]) -> None:
         for s in stmts:
-            bound = (s.name if isinstance(s, TpyVarDecl)
-                     else s.target.name
-                     if isinstance(s, TpyAssign)
-                     and hasattr(s.target, "name") else None)
-            if bound == name and s.rebind_storage is not None:
+            if (isinstance(s, TpyVarDecl) and s.name == name
+                    and s.rebind_storage is not None):
                 assert s not in storage
                 out.append(s.rebind_storage)
             for sub in s.sub_bodies():
@@ -88,10 +85,9 @@ def _kept(source: str) -> frozenset[int | None]:
     _, modules = _compile(source)
     entry = _entry(modules)
     fn = next(f for f in entry.ast.functions if f.name == "subject")
-    site = [s for s in fn.body if isinstance(s, (TpyVarDecl, TpyAssign))
+    site = [s for s in fn.body if isinstance(s, TpyVarDecl)
             and s.rebind_storage is not None][-1]
-    value = site.init if isinstance(site, TpyVarDecl) else site.value
-    return kept_elems(entry.analyzer.ctx, "p", value)
+    return kept_elems(entry.analyzer.ctx, "p", site.init)
 
 
 def test_unknown_callee_keeps_every_owned_element() -> None:

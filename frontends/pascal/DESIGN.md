@@ -251,6 +251,7 @@ TPy-core changes.
 | `write(x)` | `Call(Name("write"), args=(x,))` | resolves to a Pascal-runtime `write` overload |
 | `writeln(x, y)` | `Call(Name("writeln"), args=(x, y))` | |
 | `length(s)` | `Call(Name("len"), args=(s,))` | TPy's `len` works on FixStr |
+| `a := v` (whole record, array or set) | `Assign(a, Call(Name("copy"), args=(v,)))` | Pascal assigns by value; a literal `v` stays bare (`a = v`); scalar, string, enum, pointer and procedural targets assign bare |
 | `inc(x)` / `dec(x)` | `AugAssign(target=x, op=BinOpKind.ADD/SUB, value=IntLit(1))` | |
 | `succ(e)` / `pred(e)` for enums | runtime-helper call | enum-aware |
 | `s1 + s2` (string concat) | `BinOp(BinOpKind.ADD, s1, s2)` | requires `FixStr.__add__` |
@@ -377,6 +378,7 @@ hello.pas`.
 | 1-based array indexing | Translator (subtract lower bound) |
 | 1-based string indexing | Translator (subtract 1) |
 | String value-copy assignment | FixStr's `__copy__` (no special action) |
+| Whole record / array / set value assignment | Translator (`a := v` lowers to `a = copy(v)`; a literal stays bare) |
 | `var` by-ref params | Translator (rewrite to `PointerType` + caller `take_ptr` + body `deref`) |
 | TP `real` precision | Mapped to `float` (TP's 6-byte format not preserved) |
 | Comment / directive styles | Lexer (both forms; directives ignored in v1) |

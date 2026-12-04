@@ -1,0 +1,1 @@
+main.py:10: error: a deferred sema macro cannot bind 'b': the body is already analyzed; write the binding in the macro itself

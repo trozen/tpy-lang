@@ -61,7 +61,6 @@ from ..nodes import (
 from ...parse.nodes import (
     SourceLocation,
     TpyAssert,
-    TpyAssign,
     TpyAugAssign,
     TpyAwait,
     TpyCall,
@@ -708,7 +707,7 @@ def _rebound_names(stmts, names: 'frozenset[str]') -> 'set[str]':
         if isinstance(s, TpyVarDecl):
             if s.name in names:
                 out.add(s.name)
-        elif isinstance(s, (TpyAssign, TpyAugAssign)):
+        elif isinstance(s, TpyAugAssign):
             if isinstance(s.target, TpyName) and s.target.name in names:
                 out.add(s.target.name)
         elif isinstance(s, TpyTupleUnpack):
@@ -772,10 +771,6 @@ def _narrow_kill_plan(stmts, names: 'frozenset[str]'
         elif isinstance(s, TpyAugAssign):
             if isinstance(s.target, TpyName) and s.target.name in names:
                 return None  # reads its own target
-        elif isinstance(s, TpyAssign):
-            if isinstance(s.target, TpyName) and s.target.name in names:
-                killed.add(s.target.name)
-                value = s.value
         elif isinstance(s, TpyTupleUnpack):
             killed |= {t for t in s.targets if t is not None and t in names}
             value = s.value

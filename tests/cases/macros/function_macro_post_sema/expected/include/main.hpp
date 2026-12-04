@@ -14,6 +14,12 @@ int32_t sentinel(int32_t a, int32_t b);
 // @resolve_sentinel
 // def combine(a: int32, b: int32) -> int32:
 int32_t combine(int32_t a, int32_t b);
+// @drop_walrus
+// def drop() -> None:
+void drop();
+// @late_del
+// def deleted() -> None:
+void deleted();
 // def main() -> None:
 void main();
 

@@ -25,7 +25,7 @@ from .frame_seat import escaping_names
 from .predicates import _is_range_call, _owning_fi
 from ...prescan import loop_bindings_of
 from ...parse.nodes import (
-    RebindStorage, TpyFunction, TpyAwait, TpyStmt, TpyAssign, TpyVarDecl,
+    RebindStorage, TpyFunction, TpyAwait, TpyStmt, TpyVarDecl,
     TpyName, TpyExpr, TpyTry, TpyExceptHandler, TpyCall,
     TpyMethodCall, TpyFieldAccess, TpyForEach, TpyWith, TpyWithItem,
     TpyTupleUnpack, TpySubscript,
@@ -328,8 +328,8 @@ class _FrameFormInputs:
 
 def _decl_bound_names(func: TpyFunction, lifts: 'frozenset[str]'
                       ) -> 'frozenset[str]':
-    """The frame locals of `func` no statement binds but a declaration,
-    an assignment or a walrus (`_FrameFormInputs.decl_bound_names`). An
+    """The frame locals of `func` no statement binds but a declaration
+    or a walrus (`_FrameFormInputs.decl_bound_names`). An
     await lift temporary (`lifts`) is no user binding: sema keeps no
     record of it, so it never takes the trait form."""
     other = {site.target
@@ -337,7 +337,7 @@ def _decl_bound_names(func: TpyFunction, lifts: 'frozenset[str]'
                                               unpack_targets=True,
                                               every_binder_kind=True)
              if not isinstance(site.binder,
-                               (TpyVarDecl, TpyAssign, TpyNamedExpr))}
+                               (TpyVarDecl, TpyNamedExpr))}
     return frozenset(n for n, _ in (func.generator_locals or [])
                      if n not in other and n not in lifts)
 
@@ -3282,9 +3282,6 @@ class FrameBuilder:
             for stmt in stmts:
                 if isinstance(stmt, TpyVarDecl) and stmt.init is not None:
                     record(stmt.name, stmt, stmt)
-                elif (isinstance(stmt, TpyAssign)
-                      and isinstance(stmt.target, TpyName)):
-                    record(stmt.target.name, stmt, stmt)
                 # A tuple-unpacking loop's step holder, bound by the advance.
                 if isinstance(stmt, TpyForEach) and stmt.is_tuple_unpack:
                     record(stmt.var, stmt, stmt)

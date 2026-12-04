@@ -32,7 +32,7 @@ from ...identity_map import IdentityMap, IdentitySet
 from ...modules.type_resolution import is_native_iterable, owning_traversal
 from ...parse.nodes import (RebindStorage, TpyArrayLiteral,
                             TpyAsPattern,
-                            TpyAssign, TpyAwait, TpyBinOp, TpyCall, TpyCapturePattern,
+                            TpyAwait, TpyBinOp, TpyCall, TpyCapturePattern,
                             TpyClassPattern, TpyCoerce,
                             TpyComprehensionGenerator, TpyDictComprehension,
                             TpyDelVar, TpyDictLiteral, TpyExpr, TpyFieldAccess,
@@ -694,8 +694,7 @@ def _decide_ptr_tuple_form(name: str, an,
         # An enclosing body's pointer tuple a nested def reads: the
         # enclosing record carries it.
         return None
-    vtype = (_var_decl_type(bindings[0], an)
-             if isinstance(bindings[0], TpyVarDecl) else None)
+    vtype = _var_decl_type(bindings[0], an)
     bt = pointer_tuple_of(vtype) if vtype is not None else None
 
     def refuse(at, detail: str, message: 'str | None' = None
@@ -703,7 +702,7 @@ def _decide_ptr_tuple_form(name: str, an,
         return PtrTupleDecision(bt, PtrTupleRefusal(at, detail, message))
 
     for b in bindings:
-        value = b.init if isinstance(b, TpyVarDecl) else b.value
+        value = b.init
         if value is not None and _st._error_return_stmt_fi(value, an):
             return refuse(b, "ptr_tuple.error_return_bind",
                           ptr_tuple_route_message(
@@ -958,7 +957,7 @@ def _by_value_param_copy(site: _Site, name: str, typ: TpyType | None,
 
 def _local_site(site: _Site) -> bool:
     """Whether `site` binds a function-local name (not an iteration head)."""
-    return site.kind in ("decl", "assign", "hoist", "walrus") or (
+    return site.kind in ("decl", "hoist", "walrus") or (
         site.kind == "unpack" and not site.node.is_loop_head)
 
 
@@ -3541,14 +3540,6 @@ class _Planner:
                                    _var_decl_type(s, an), node)
                 return node.child({s.name: rec})
             return node
-        if isinstance(s, TpyAssign):
-            if (isinstance(s.target, TpyName)
-                    and node.lookup(s.target.name) is None):
-                rec = self._record(self._site("assign", s, s.value),
-                                   s.target.name,
-                                   an.get_expr_type(s.value), node)
-                return node.child({s.target.name: rec})
-            return node
         if isinstance(s, TpyTupleUnpack):
             recs = {}
             fr = self.inp.frame
@@ -4187,9 +4178,6 @@ def _non_fresh_names(func: TpyFunction, an: 'SemanticAnalyzer'
             # A bare annotation binds nothing.
             if s.init is not None and not fresh(s, s.init):
                 out.add(s.name)
-        elif isinstance(s, TpyAssign) and isinstance(s.target, TpyName):
-            if not fresh(s, s.value):
-                out.add(s.target.name)
         elif not isinstance(s, TpyDelVar):
             out.update(written_names(s, walrus=False))
         for w in walrus_bindings(s):
