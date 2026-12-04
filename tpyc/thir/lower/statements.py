@@ -4,6 +4,7 @@ branches, loops, with, try, raise, and narrowing statements.
 
 from __future__ import annotations
 import copy
+from typing import TYPE_CHECKING
 from collections.abc import Callable, Iterator, Set as AbstractSet
 from .storage import alias_binding, borrowed_record, full_expression_record, global_name_binding, hoisted_binding, optional_layout, storage_borrow, tuple_layout, union_literal
 from .callables import (CallSignature, call_signature, definition_signature, setitem_stub_callee,
@@ -12,6 +13,7 @@ from .captures import capture_facts
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from ...parse.nodes import (
+    SourceLocation,
     is_property_getter_read,
     RebindStorage, DeferredCapture,
     TryTier,
@@ -368,7 +370,7 @@ from ..source import (BindingConstruct, BindingForm, BindingRepr, Held,
                       NameFacts, Source, tuple_elems)
 from .bindings import rebind_ptr_frame_field, rebind_ptr_frame_value
 from .convert import (as_member_object, land_paths, land_value, trait_none,
-    ElemRead, Plan, Refuse, borrowed_path_element_message, convert,
+    Effect, ElemRead, Plan, Refuse, borrowed_path_element_message, convert,
     converted, layout_tuple, local_slot, open_param_convert, spelled,
     store_slot, union_slot_lift)
 from .expressions import (
@@ -411,6 +413,10 @@ from . import bindings as _bindings
 from . import comprehensions as _comprehensions
 from . import field_write as _field_write
 from . import match as _match
+
+if TYPE_CHECKING:
+    from ...sema.analyzer import SemanticAnalyzer
+
 
 def _kind_detail(prefix: str, e: TpyExpr) -> bool:
     """`note_detail` with the expr's node kind as the suffix -- the
@@ -7014,12 +7020,73 @@ def _unpack_elems(stmt: TpyTupleUnpack, value: THIRExpr,
                         holder=value, ref=ref, read_id=read_id)
 
 
+def _unpack_plan(r: ElemRead, slot: Slot, lc: '_LowerCtx',
+                 loc: 'SourceLocation | None', *,
+                 reason: str = "stmt.tuple_unpack") -> Plan:
+    """The conversion of element `r` at its target's slot."""
+    return _unpack_read_plan(r.at(slot), slot, lc, loc, reason=reason)
+
+
+def _unpack_read_plan(read: THIRExpr, slot: Slot, lc: '_LowerCtx',
+                      loc: 'SourceLocation | None', *,
+                      reason: str = "stmt.tuple_unpack") -> Plan:
+    """The conversion of an element read as `slot` takes it."""
+    return converted(read, slot, lc.analyzer, render=lc.render_type,
+                     family="tuple_unpack.elem_", reason=lambda: reason,
+                     loc=loc)
+
+
+def _unpack_reseat(name: str, rec: BindingRepr, read: THIRExpr, slot: Slot,
+                   lc: '_LowerCtx', declared: dict[str, TpyType],
+                   loc: 'SourceLocation | None') -> THIRStmt:
+    """A pointer target re-pointed at the element `read` (its read at
+    `slot`), written as the scalar reseat `x = t[i]` is
+    (`pointer_reseat_write`)."""
+    return pointer_reseat_write(name, declared[name], declared[name], read,
+                                _unpack_read_plan(read, slot, lc, loc),
+                                rec.const, lc.analyzer, loc, binding=rec)
+
+
 def _unpack_convert(r: ElemRead, slot: Slot, lc: '_LowerCtx', loc, *,
                     reason: str = "stmt.tuple_unpack") -> THIRExpr:
     """Element `r` converted at its target's slot."""
-    return converted(r.at(slot), slot, lc.analyzer, render=lc.render_type,
-                     family="tuple_unpack.elem_", reason=lambda: reason,
-                     loc=loc).expr
+    return _unpack_plan(r, slot, lc, loc, reason=reason).expr
+
+
+def _elem_address(plan: Plan) -> 'THIRExpr | None':
+    """The element read a pointer target's plan points at, as the scalar
+    twin's `PTR_ADDR` write takes it: the read whose address the plan
+    takes, or a pointer element it passes as held (`reads_raw_pointer`,
+    which the emit spells without `&`). None for any other plan."""
+    if plan.address_of:
+        return plan.expr.value
+    if plan.effect is Effect.PASS and plan.expr.reads_raw_pointer:
+        return plan.expr
+    return None
+
+
+def _ptr_target_decl(name: str, tt: TpyType,
+                     rec: BindingRepr, plan: Plan, cpp_type: str,
+                     deduced_borrow: 'str | None', lc: '_LowerCtx',
+                     loc: 'SourceLocation | None') -> THIRStmt:
+    """A pointer target's declaration from its element's plan: the
+    `PTR_ADDR` declaration `x = t[i]` takes, where the plan addresses the
+    element; else the converted value in a pointer local."""
+    addr = _elem_address(plan)
+    # Gate for TODO.md "Module scope is the body of __tpy_init": module
+    # init, a def nested in it included, refuses the PTR_ADDR declaration
+    # (`_rejects_global_slot`).
+    if (addr is not None and deduced_borrow is None
+            and not lc.module_init_body):
+        return THIRPtrLocalDecl(name=name, resolved_type=tt,
+                                kind=PtrSlotKind.PTR_ADDR, init=addr,
+                                cpp_type=cpp_type, is_const=rec.const,
+                                binding=rec, loc=loc)
+    return THIRVarDecl(name=name, resolved_type=tt, init=plan.expr,
+                       cpp_type=cpp_type, form=Form.BORROW,
+                       is_const=rec.const,
+                       cpp_local_representation=LocalBinding.POINTER,
+                       deduced_borrow=deduced_borrow, binding=rec, loc=loc)
 
 
 def _local_slot(tt: TpyType, form: BindingForm, construct: SlotConstruct,
@@ -7129,15 +7196,13 @@ def _fresh_unpack_write(stmt: TpyTupleUnpack, i: int, rec: BindingRepr,
         # holder or the loop's step (which lives as long as the target's
         # block) points at the element in place; a rebind re-points it. A
         # module's names are module storage, which no init temporary is.
-        value = _unpack_convert(r, _unpack_local_slot(stmt, i, tt, BindingForm.POINTER,
-                                               SlotConstruct.DIRECT_INIT, lc,
-                                               const=rec.const), lc, loc)
+        plan = _unpack_plan(r, _unpack_local_slot(stmt, i, tt, BindingForm.POINTER,
+                                           SlotConstruct.DIRECT_INIT, lc,
+                                           const=rec.const), lc, loc)
         declared[name] = tt
-        return THIRVarDecl(name=name, resolved_type=tt, init=value,
-                           cpp_type=lc.render_type(unwrap_readonly(tt)),
-                           form=Form.BORROW, is_const=rec.const,
-                           cpp_local_representation=LocalBinding.POINTER,
-                           binding=rec, loc=loc)
+        return _ptr_target_decl(name, tt, rec, plan,
+                                lc.render_type(unwrap_readonly(tt)), None,
+                                lc, loc)
     if owned and rec.rebind_slot:
         # A rebound target keeps the object it takes over in a slot of its
         # own, which its pointer re-points away from at a rebind.
@@ -7165,9 +7230,10 @@ def _fresh_unpack_write(stmt: TpyTupleUnpack, i: int, rec: BindingRepr,
                            binding=rec, loc=loc)
     if rec.form is BindingForm.POINTER:
         opt = _optional_ptr_borrow(tt, an)
-        value = _unpack_convert(r, _unpack_local_slot(stmt, i, opt or tt, rec.form,
-                                               SlotConstruct.DIRECT_INIT, lc,
-                                               const=rec.const), lc, loc)
+        plan = _unpack_plan(r, _unpack_local_slot(stmt, i, opt or tt, rec.form,
+                                           SlotConstruct.DIRECT_INIT, lc,
+                                           const=rec.const), lc, loc)
+        value = plan.expr
         if opt is not None:
             # A pointer-repr Optional element: a plain nullable `T*` local.
             declared[name] = opt
@@ -7178,13 +7244,10 @@ def _fresh_unpack_write(stmt: TpyTupleUnpack, i: int, rec: BindingRepr,
                 cpp_local_representation=LocalBinding.OPTIONAL_TO_PTR,
                 binding=rec, loc=loc)
         declared[name] = tt
-        return THIRVarDecl(name=name, resolved_type=tt, init=value,
-                           cpp_type=_head_ref_cpp(stmt, tt, lc),
-                           form=Form.BORROW, is_const=rec.const,
-                           cpp_local_representation=LocalBinding.POINTER,
-                           deduced_borrow=_head_deduced_borrow(
-                               stmt, tt, rec.const),
-                           binding=rec, loc=loc)
+        return _ptr_target_decl(name, tt, rec, plan,
+                                _head_ref_cpp(stmt, tt, lc),
+                                _head_deduced_borrow(stmt, tt, rec.const),
+                                lc, loc)
     if rec.form is BindingForm.REFERENCE:
         if i < len(stmt.is_rebound) and stmt.is_rebound[i]:
             # A reassigned reference would write through into the element.
@@ -7263,13 +7326,11 @@ def _scope_unpack_write(stmt: TpyTupleUnpack, i: int, src: _UnpackElems,
         slot = _unpack_local_slot(stmt, i, _optional_ptr_borrow(tt, an) or tt,
                            BindingForm.POINTER, SlotConstruct.ASSIGN, lc,
                            const=rec.const)
-        if r.at(slot).source.const and not rec.const:
+        read = r.at(slot)
+        if read.source.const and not rec.const:
             note_detail("tuple_unpack.target_const")
             raise ThirUnsupported("stmt.tuple_unpack", loc=loc)
-        value = _unpack_convert(r, slot, lc, loc)
-        return THIRAssign(target=THIRName(name=name,
-                                          result_type=declared[name]),
-                          value=value, binding=rec, loc=loc)
+        return _unpack_reseat(name, rec, read, slot, lc, declared, loc)
     if (name in blocked or owned or is_ref
             or not _scalar_or_str_unpack_elem(tt, an)):
         note_detail("tuple_unpack.target_form")
@@ -7312,6 +7373,7 @@ def _reseat_unpack_write(stmt: TpyTupleUnpack, i: int, rec: BindingRepr,
         slot = _unpack_local_slot(stmt, i, _optional_ptr_borrow(tt, an) or tt,
                            BindingForm.POINTER, SlotConstruct.ASSIGN, lc,
                            const=rec.const)
+        return _unpack_reseat(name, rec, r.at(slot), slot, lc, declared, loc)
     else:
         note_detail("tuple_unpack.target_form")
         raise ThirUnsupported("stmt.tuple_unpack", loc=loc)
@@ -9828,9 +9890,23 @@ def _reseat_convert(stmt: 'TpyVarDecl | BindingSource',
                        const=const, boundary=binding_boundary(stmt))
     plan = converted(src, slot, lc.analyzer, render=lc.render_type,
                      family="reseat.", reason=reason)
-    value = plan.expr
     _witness("reseat.convert")
-    target = THIRName(result_type=vtype, name=stmt.name, loc=loc)
+    return pointer_reseat_write(stmt.name, t, vtype, src, plan, const, an,
+                                loc)
+
+
+def pointer_reseat_write(name: str, t: TpyType, vtype: 'TpyType | None',
+                         src: THIRExpr, plan: Plan, const: bool,
+                         an: 'SemanticAnalyzer', loc: 'SourceLocation | None',
+                         *, binding: 'BindingRepr | None' = None
+                         ) -> THIRStmt:
+    """The write re-pointing a slotless pointer local `name` (of type `t`)
+    at `src`, converted by `plan`: the `PTR_ADDR` rebind where the plan
+    takes the object's address, else the assignment of the converted
+    value. `binding`: the record a write that binds a name carries (an
+    unpack target's)."""
+    value = plan.expr
+    target = THIRName(result_type=vtype, name=name, loc=loc)
     opt = pointer_repr_optional(t)
     pointee = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(
         opt.inner if opt is not None else t)))
@@ -9840,13 +9916,16 @@ def _reseat_convert(stmt: 'TpyVarDecl | BindingSource',
         # The address of the object: the pointer write the local's
         # declaration spells (`PTR_ADDR`), whose storage facts name it --
         # a plain pointer's and a pointer-repr Optional's alike.
-        return THIRPtrLocalRebind(name=stmt.name, kind=PtrSlotKind.PTR_ADDR,
-                                  value=value.value, loc=loc, **facts)
+        return THIRPtrLocalRebind(name=name, kind=PtrSlotKind.PTR_ADDR,
+                                  value=value.value, binding=binding,
+                                  loc=loc, **facts)
     if opt is not None:
         # An Optional's write is described by its layout fact, which
         # excludes a holder's alias facts.
-        return THIRAssign(target=target, value=value, loc=loc)
-    return THIRAssign(target=target, value=value, loc=loc, **facts)
+        return THIRAssign(target=target, value=value, binding=binding,
+                          loc=loc)
+    return THIRAssign(target=target, value=value, binding=binding, loc=loc,
+                      **facts)
 
 
 def _write_bind_kind(stmt: 'TpyVarDecl | BindingSource',

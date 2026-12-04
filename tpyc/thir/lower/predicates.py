@@ -4687,6 +4687,19 @@ def _is_borrow_form_name(t: TpyType | None) -> bool:
     inner = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
     return isinstance(inner, TupleType) and inner.has_pointer_repr_element()
 
+def _subscript_result_form(rtype: TpyType, elem_pointer: bool) -> Form:
+    """The form a tuple subscript result renders as. A value scalar is VALUE; a record
+    element is BORROW (a `T*`/`T&`). An Optional element the tuple holds by value
+    is STORAGE (`std::optional<T>`, lifted by the consumer via optional_to_ptr); one
+    it holds as a pointer is already `T*` (BORROW)."""
+    if not _is_borrow_form_name(rtype):
+        return Form.VALUE
+    inner = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(rtype)))
+    if isinstance(inner, OptionalType) and not elem_pointer:
+        return Form.STORAGE
+    return Form.BORROW
+
+
 def _value_tuple_element_ok(e: TpyType, analyzer) -> bool:
     """The narrow value-tuple element: a scalar, value-form record,
     callable, owned str/bytes slot, or an `Any` cell. All read bare in every

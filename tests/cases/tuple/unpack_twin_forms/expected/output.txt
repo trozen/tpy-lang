@@ -1,0 +1,27 @@
+fn_rebind 11 5
+fn_rebind 11 102 102
+fn_repeat 1 12
+fn_owned 4 4
+fn_owned 8 8
+fn_loop 2 4 52
+fn_field 41 2
+fn_field_rebind 41 10 10
+fn_opt_rebind 11 102 102 5
+fn_method 11 105 105 2
+fn_opt_repeat 1 12
+fn_opt_field 11 102 102 3
+fn_opt_in_scope 11 11 5
+pos_param 11 102 5
+pos_in_scope 11 2 5
+pos_closure 102 5
+pos_closure 11 102
+pos_comp [2, 4] 2 4
+pos_async 11 5
+pos_async_rebind 17 31 31 2
+pos_async_rebind 31
+pos_gen [5, 11] 11
+pos_param_in_scope 11 2 11 5
+mod_if 11 102 5
+mod_for 11 22 104
+nested_unpack 22 4 22 5
+nested_repeat 1 12 12

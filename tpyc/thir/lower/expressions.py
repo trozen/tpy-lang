@@ -357,6 +357,7 @@ from .bindings import (_value_opt_kind, form_of, project_held,
                        walrus_owned_slot)
 from .predicates import (span_result,
     _fresh_narrow_local,
+    _subscript_result_form,
     fed_formal,
     ord_fold_char,
     _var_decl_type,
@@ -2392,18 +2393,6 @@ def _getitem_render(e: TpySubscript, use: '_ExprUse', lc: '_LowerCtx',
     note_detail("subscript.unresolved_dunder")
     raise ThirUnsupported("subscript.unresolved_dunder", detail=True)
 
-
-def _subscript_result_form(rtype: TpyType, elem_pointer: bool) -> Form:
-    """The form a tuple subscript result renders as. A value scalar is VALUE; a record
-    element is BORROW (a `T*`/`T&`). An Optional element the tuple holds by value
-    is STORAGE (`std::optional<T>`, lifted by the consumer via optional_to_ptr); one
-    it holds as a pointer is already `T*` (BORROW)."""
-    if not _is_borrow_form_name(rtype):
-        return Form.VALUE
-    inner = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(rtype)))
-    if isinstance(inner, OptionalType) and not elem_pointer:
-        return Form.STORAGE
-    return Form.BORROW
 
 def _whole_optional_bare(x: THIRExpr) -> THIRExpr:
     """Strip a NAME read's deref-on-narrow: the WHOLE optional passes bare

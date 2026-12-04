@@ -2049,7 +2049,7 @@ _LC_NOT_NAME_KEYED = (
     "resumable_leaf_mode", "placement",
     "slot_hoist_ok", "in_container_elem", "in_finally_helper", "in_for_body",
     "top_level_scope", "global_binding_scope", "top_level_line",
-    "in_nested_def",
+    "in_nested_def", "module_init_body",
     # A per-body fact a nested def swaps in: how deep the statement sits in
     # regions that stage their results.
     "staged_results",
@@ -2183,7 +2183,8 @@ class _LowerCtx:
                  "inline_narrowed", "forbidden_reads", "forbidden_writes",
                  "error_return_cpp",
                  "render_concept",
-                 "top_level_scope", "global_binding_scope", "global_slot_assigned",
+                 "top_level_scope", "module_init_body",
+                 "global_binding_scope", "global_slot_assigned",
                  "in_for_body",
                  "import_calls", "pre_decl_import_cpp", "top_level_line",
                  "member_self", "_alias_taken_memo",
@@ -2246,6 +2247,10 @@ class _LowerCtx:
         # __global_slot_N`, and non-value globals are writable pointer slots --
         # the global variable model, not a function-local one.
         self.top_level_scope = top_level_scope
+        # The body is `__tpy_init` or a def nested in it, whose slots the
+        # emit spells as module-init `static` slots too: a nested def swaps
+        # `top_level_scope` out, never this.
+        self.module_init_body = top_level_scope
         # Inside a for-each BODY with an element type -- the sole
         # namespace-push site, which is what drops `static` on in-branch
         # global-slot decls (if/while/with/try bodies keep global_ns).

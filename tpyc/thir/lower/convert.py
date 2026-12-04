@@ -113,6 +113,7 @@ from .predicates import (
     _resolve_plain_alias,
     _resolved_bytes_value,
     _resolved_str_value,
+    _subscript_result_form,
     record_like,
 )
 
@@ -934,12 +935,14 @@ class ElemRead:
             via_ref = True
         else:
             via_ref = False
+        elem_pointer = self.source.pointer_held and not via_ref
         node = THIRSubscript(
             result_type=self.type, receiver=self.receiver,
             index=THIRLiteral(result_type=INT32, value=self.index,
                               loc=self.loc),
-            tuple_index=self.index, elem_ref=elem_ref, deref=deref,
-            elem_pointer=self.source.pointer_held and not via_ref,
+            tuple_index=self.index,
+            form=_subscript_result_form(self.type, elem_pointer),
+            elem_ref=elem_ref, deref=deref, elem_pointer=elem_pointer,
             step_elem=via_ref, loc=self.loc)
         # The read is a subscript of the receiver, no name's: an element a
         # literal was built from (a fresh object, a plain value) is the
