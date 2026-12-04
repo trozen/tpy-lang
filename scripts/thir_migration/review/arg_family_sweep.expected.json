@@ -35130,42 +35130,42 @@
   ""
  ],
  "tup_is__ro__dict_items_value__ctor": [
-  "reject:stmt.for_each:tuple.ref_target",
+  "reject:expr.method_call:method.ret_type",
   "",
   ""
  ],
  "tup_is__ro__dict_items_value__fn": [
-  "reject:stmt.for_each:tuple.ref_target",
+  "reject:expr.method_call:method.ret_type",
   "",
   ""
  ],
  "tup_is__ro__dict_items_value__gen": [
-  "reject:stmt.for_each:tuple.ref_target",
+  "reject:expr.method_call:method.ret_type",
   "",
   ""
  ],
  "tup_is__ro__dict_items_value__genrec": [
-  "reject:stmt.for_each:tuple.ref_target",
+  "reject:expr.method_call:method.ret_type",
   "",
   ""
  ],
  "tup_is__ro__dict_items_value__meth": [
-  "reject:stmt.for_each:tuple.ref_target",
+  "reject:expr.method_call:method.ret_type",
   "",
   ""
  ],
  "tup_is__ro__dict_items_value__nested": [
-  "reject:stmt.for_each:tuple.ref_target",
+  "reject:expr.method_call:method.ret_type",
   "",
   ""
  ],
  "tup_is__ro__dict_items_value__proto": [
-  "reject:stmt.for_each:tuple.ref_target",
+  "reject:expr.method_call:method.ret_type",
   "",
   ""
  ],
  "tup_is__ro__dict_items_value__static": [
-  "reject:stmt.for_each:tuple.ref_target",
+  "reject:expr.method_call:method.ret_type",
   "",
   ""
  ],
@@ -36050,32 +36050,32 @@
   ""
  ],
  "tup_ri__ro__dict_items_value__ctor": [
-  "reject:stmt.for_each:tuple.target_family.tuple",
+  "reject:expr.call:call.ctor_arg.tuple",
   "",
   ""
  ],
  "tup_ri__ro__dict_items_value__fn": [
-  "reject:stmt.for_each:tuple.target_family.tuple",
+  "reject:expr.method_call:method.ret_type",
   "",
   ""
  ],
  "tup_ri__ro__dict_items_value__gen": [
-  "reject:stmt.for_each:tuple.target_family.tuple",
+  "reject:expr.call:call.generic_arg_shape",
   "",
   ""
  ],
  "tup_ri__ro__dict_items_value__genrec": [
-  "reject:stmt.for_each:tuple.target_family.tuple",
+  "reject:expr.method_call:method.arg_shape",
   "",
   ""
  ],
  "tup_ri__ro__dict_items_value__meth": [
-  "reject:stmt.for_each:tuple.target_family.tuple",
+  "reject:expr.method_call:method.arg_shape",
   "",
   ""
  ],
  "tup_ri__ro__dict_items_value__nested": [
-  "reject:stmt.for_each:tuple.target_family.tuple",
+  "reject:expr.call:call.ctor_arg.tuple",
   "",
   ""
  ],
@@ -36085,7 +36085,7 @@
   ""
  ],
  "tup_ri__ro__dict_items_value__static": [
-  "reject:stmt.for_each:tuple.target_family.tuple",
+  "reject:expr.method_call:method.ret_type",
   "",
   ""
  ],

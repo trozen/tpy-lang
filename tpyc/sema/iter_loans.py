@@ -651,7 +651,8 @@ def keep_head_arguments(ctx: SemanticContext, head: TpyExpr) -> None:
         # (`fresh_seat_root`).
         root = fresh_receiver_root(obj, ctx)
         return (root if root is not None and _parameter_borrows(
-            ctx.get_expr_type(root), root, ctx, binding=False) else None)
+            ctx.get_expr_type(root), root, ctx, binding=False,
+            receiver=True) else None)
 
     def keep(e: TpyExpr) -> None:
         # A kept part already borrows: the object it is part of holds what
@@ -692,14 +693,14 @@ def keep_head_arguments(ctx: SemanticContext, head: TpyExpr) -> None:
                 record(arg)
 
     def visit(e: TpyExpr) -> None:
-        if e is not head and isinstance(e, _OWN_SCOPES):
+        if e is not head and isinstance(e, OWN_SCOPES):
             return
         keep(e)
         for child in e.children():
             visit(child)
 
     def borrows(e: TpyExpr) -> None:
-        if e is not head and isinstance(e, _OWN_SCOPES):
+        if e is not head and isinstance(e, OWN_SCOPES):
             return
         for child in e.children():
             borrows(child)
@@ -813,20 +814,22 @@ def _field_read_root(ctx: SemanticContext, e: TpyExpr) -> TpyExpr:
         root = bare.obj
 
 
-_OWN_SCOPES = (TpyLambda, TpyListComprehension, TpySetComprehension,
+OWN_SCOPES = (TpyLambda, TpyListComprehension, TpySetComprehension,
                TpyDictComprehension, TpyGeneratorExpression)
 
 
 def _parameter_borrows(ptype: TpyType | None, arg: TpyExpr,
                        ctx: SemanticContext, *, frame: bool = False,
-                       binding: bool) -> bool:
+                       binding: bool, receiver: bool = False) -> bool:
     """Whether a parameter of type `ptype` borrows argument `arg` rather
     than taking a value of its own, at the type the call instantiates it:
     a structural protocol at its concrete twin (`sum(xs)` over `int32`
     takes values), an open `T` at the argument's type -- then the one
     predicate of what a callee's result can borrow (`param_type_can_lend`),
     or at a generator or coroutine (`frame`) of what its frame holds by
-    reference (`frame_param_lends`: a `str` is copied in)."""
+    reference (`frame_param_lends`: a `str` is copied in). A `receiver`
+    binds `self` by reference whatever its type, so a value holding a
+    pointer can be lent as well."""
     t = instantiated_slot(ptype, arg, ctx, frame=frame, binding=binding)
     if t is None:
         return False
@@ -835,7 +838,7 @@ def _parameter_borrows(ptype: TpyType | None, arg: TpyExpr,
         return False
     if frame:
         return frame_param_lends(bare)
-    return param_type_can_lend(bare, callables=False)
+    return param_type_can_lend(bare, callables=False, pointers=receiver)
 
 
 def _leaf_is_durable(leaf: Leaf) -> bool:

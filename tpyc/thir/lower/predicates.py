@@ -2892,6 +2892,15 @@ def _span_value(t: TpyType | None) -> bool:
         return False
     return _eligible_scalar(_peel_readonly(args[0]))
 
+def span_result(t: TpyType | None) -> bool:
+    """A call RESULT of `Span[...]` type, any element: a value view returned
+    by value, so the prvalue lands bare at any sink whatever the callee
+    kind; the consuming position gates its own element family."""
+    if t is None:
+        return False
+    u = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
+    return not isinstance(u, OwnType) and is_span(u)
+
 def _span_open_t_value(t: TpyType | None) -> bool:
     """A `Span[T]` / `Span[readonly[T]]` over a bare TYPE PARAM -- the open
     sibling of `_span_value`. The spelling resolves per-instantiation and a
@@ -8717,6 +8726,25 @@ def _narrowed_opt_container_field(e: TpyExpr, rtype: 'TpyType | None',
         _field_decl_type(e, locals_, analyzer))))
     return (isinstance(fdt, OptionalType)
             and _plain_container_read(fdt.inner))
+
+def call_source_type(it: 'TpyCall | TpyMethodCall',
+                     analyzer) -> TpyType | None:
+    """The type a `for` head's call iterable is admitted by: the call's
+    result, a str-family view resolved to its concrete type (comprehension
+    sources keep their own route,
+    BUGS.md#comp-genexpr-call-source-separate-path). Admission is then the type's own
+    (`is_native_iterable`), whatever the callee kind. A bytes-family result
+    stays deferred (None): its uint8 loop var has no admitted call source."""
+    ret = analyzer.get_expr_type(it)
+    if ret is None:
+        return None
+    if _resolved_bytes_value(ret, analyzer) is not None:
+        note_detail("iter.call_bytes_result")
+        return None
+    view = _resolved_str_value(ret, analyzer)
+    if view is not None:
+        return view
+    return unwrap_readonly(unwrap_ref_type(unwrap_send_sync(ret)))
 
 def _nonvalue_container_ret(ret: TpyType | None) -> bool:
     """A reference-form builtin-container call return admitted as a for-each

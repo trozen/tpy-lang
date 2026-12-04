@@ -1,0 +1,1 @@
+main.py:94: warning: Mutation of 'l' while iterating over it ('grow' invalidates the iterator)

@@ -355,7 +355,7 @@ from . import binding_shadow
 from . import bindings
 from .bindings import (_value_opt_kind, form_of, project_held,
                        walrus_owned_slot)
-from .predicates import (
+from .predicates import (span_result,
     _fresh_narrow_local,
     fed_formal,
     ord_fold_char,
@@ -1019,7 +1019,7 @@ def _call_use_supported(e: TpyCall, lc: '_LowerCtx',
               # ::tpy::as_span(x))`): a value VIEW returned by value, the
               # prvalue lands bare at any sink -- the Array row's verbatim
               # sibling.
-              or (record is not None and is_span(record)
+              or (span_result(ret)
                   and _witness("call.span_value_ret"))
               # An `Any`-returning call: `tpy::Any` is a value type returned by
               # value, landing bare in a value / storage slot.
@@ -11249,7 +11249,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                         stmt_position=result_use is _ExprResultUse.DISCARD,
                         storage_ret_ok=result_use is _ExprResultUse.STORAGE,
                         enum_ok=True, ptr_ok=True, callable_ok=True,
-                        span_storage_ok=True, stmt_storage_ok=True):
+                        stmt_storage_ok=True):
                     note_detail("method.ret_type")
                     raise ThirUnsupported(call_reject_reason("expr.method_call"))
                 s_str = _resolved_str_value(rtype, analyzer)

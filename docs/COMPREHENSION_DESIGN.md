@@ -727,10 +727,14 @@ finalization, so the literal stays a `std::array` and the frame's param follows
 it. (Inside a nested def the deduced slot stands in: a nested def cannot hand
 an unsettled type of ITS enclosing function any further up.)
 
-A local binding of a genexpr is not lowered. One asymmetry with the
-comprehension route: the genexpr source is lowered with no arg-temp right, so a
-source call whose argument needs a hoisted temp rejects
-(BUGS.md#genexpr-source-needs-arg-temp).
+A local binding of a genexpr is not lowered. A source call with a temporary
+argument (`make(Box(8))`) builds it inside the factory's lambda, which runs the
+call at once. A frame `for` head cannot spell an in-place source's factory at
+class scope, so a genexpr building its source in place is refused there
+(BUGS.md#frame-for-head-owned-genexpr-ill-formed). A view-returning method call
+is not an admitted genexpr or comprehension source yet; the `for` statement
+admits it by its result type
+(BUGS.md#comp-genexpr-call-source-separate-path).
 
 ### Narrowing of a captured name (and rebinding an iterated one)
 

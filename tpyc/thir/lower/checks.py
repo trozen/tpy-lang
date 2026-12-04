@@ -296,7 +296,6 @@ from .predicates import (
     _is_bytes_family,
     _is_type_param_slot,
     _container_tparam_elem,
-    _span_slot,
     _is_string_owned,
     _isinstance_narrow_info,
     _any_narrow_info,
@@ -364,7 +363,7 @@ from .predicates import (
     _slice_object_type,
     _owned_tuple_call_ret,
     _span_open_t_value,
-    _span_value,
+    _span_value, span_result,
     _container_rebind_call_ret,
     _storage_call_ret,
     _storage_optional_return_type,
@@ -8902,22 +8901,12 @@ def _marker_call_supported(e: TpyMethodCall, kind: 'tuple[str, str]',
         # `_call_arity_ok` rule); a defaultless or variadic tail rejects.
         return note_detail("method.qualcall.arity_defaults")
     ret = analyzer.get_expr_type(e)
-    # A readonly VALUE result (`T` bound to `readonly[int32]` through a
-    # `-> readonly[T]` callee) is the same C++ value: peeled for the value
-    # rows, as the stub-method gate's `_resolved_scalar` does.
-    value_ret = (unwrap_readonly(unwrap_ref_type(unwrap_send_sync(ret)))
-                 if isinstance(ret, TpyType) else ret)
-    if not (_resolved_scalar(ret, analyzer) or _eligible_char(value_ret)
-            or _eligible_enum(value_ret, analyzer) is not None
-            or _resolved_str_value(ret, analyzer) is not None
-            or _resolved_bytes_value(ret, analyzer) is not None
-            or _eligible_ptr_value(ret, analyzer)
-            # An open-T result (`val_or_cref_t<T> load_at(..)`): the
-            # form-neutral slot renders the bare call, exactly as the
-            # record-method gate's own `_tparam_value` row does. The two
-            # gates' result disjunctions must stay in step.
-            or (_tparam_value(ret)
-                and _witness("method.qualcall.ret_tparam"))
+    # The value-result core every method family shares (a readonly value
+    # result is the same C++ value; an open-T result renders bare).
+    if not (_stub_method_ret_ok(
+                ret, analyzer, stmt_position=False, storage_ret_ok=False,
+                enum_ok=True, ptr_ok=True, callable_ok=False,
+                stmt_storage_ok=False)
             # The field-receiver position (`p.Box(10).n`): an F1-record
             # result renders bare under the postfix member.
             or (record_ret_ok and record_like(ret, analyzer))
@@ -9961,7 +9950,7 @@ def _own_tuple_call_rvalue_slot(a: TpyExpr, ptype: 'TpyType | None',
 def _stub_method_ret_ok(
         ret: 'TpyType | None', analyzer, *, stmt_position: bool,
         storage_ret_ok: bool, enum_ok: bool, ptr_ok: bool, callable_ok: bool,
-        span_storage_ok: bool, stmt_storage_ok: bool) -> bool:
+        stmt_storage_ok: bool) -> bool:
     """The builtin-stub method families' shared result-shape core -- a value
     scalar / char / str-value / bytes-value result, plus the extras each
     family flags on. `storage_ret_ok` admits container-family results at
@@ -9975,6 +9964,9 @@ def _stub_method_ret_ok(
             or (ptr_ok and _eligible_ptr_value(ret, analyzer))
             or _resolved_str_value(ret, analyzer) is not None
             or _resolved_bytes_value(ret, analyzer) is not None
+            # A Span result: a value view, bare at any sink like the free
+            # call's (`call.span_value_ret`).
+            or span_result(ret)
             or (callable_ok and _callable_value(ret))
             # An open-T result (`return self.items.pop()` inside a generic
             # record -> `return ::tpy::pop_back(this->items);`): the
@@ -9983,8 +9975,7 @@ def _stub_method_ret_ok(
             # position gates its own family.
             or _tparam_value(ret)
             or (storage_ret_ok
-                and (_storage_call_ret(ret, analyzer) is not None
-                     or (span_storage_ok and _span_value(ret))))
+                and _storage_call_ret(ret, analyzer) is not None)
             or (stmt_position
                 and (ret is None or is_void_like_type(ret)
                      or (stmt_storage_ok
@@ -10003,7 +9994,7 @@ def _container_method_call_supported(
                 ret, analyzer,
                 stmt_position=stmt_position, storage_ret_ok=storage_ret_ok,
                 enum_ok=True, ptr_ok=True, callable_ok=True,
-                span_storage_ok=True, stmt_storage_ok=True)
+                stmt_storage_ok=True)
             # A DISCARDED open-T result (`self.items.pop()` as a statement):
             # the stub call renders bare whatever T instantiates to, since
             # nothing consumes it.
@@ -10324,18 +10315,17 @@ def _protocol_method_call_supported(e: TpyMethodCall, fi, locals_: dict[str, Tpy
     if proto_template:
         _witness("method.protocol_template")
     ret = analyzer.get_expr_type(e)
-    if not (_resolved_scalar(ret, analyzer) or _eligible_char(ret)
-            or _eligible_enum(ret, analyzer) is not None
-            or _resolved_str_value(ret, analyzer) is not None
-            or _resolved_bytes_value(ret, analyzer) is not None
+    if not (
             # A `Ptr[T]` result (`lock._raw_mutex() -> Ptr[_RawMutex]`): a
             # by-value pointer landing bare in any admitted sink, exactly as
             # the ptr-template ladder's return set carries it.
-            or (_eligible_ptr_value(ret, analyzer)
-                and _witness("method.protocol_ptr_ret"))
-            # A T result off a bounded-T receiver (`item.clone() -> T`):
-            # renders by name; the composing position gates its own family.
-            or _tparam_value(ret)
+            (_eligible_ptr_value(ret, analyzer)
+             and _witness("method.protocol_ptr_ret"))
+            # The value-result core every method family shares.
+            or _stub_method_ret_ok(
+                ret, analyzer, stmt_position=False, storage_ret_ok=False,
+                enum_ok=True, ptr_ok=False, callable_ok=False,
+                stmt_storage_ok=False)
             # ... and its compound sibling, an OPEN-T tuple result
             # (`s.pair() -> tuple[T, int32]`): borrow and storage coincide
             # at the tuple level, so the result lands as the plain spelled
@@ -12130,7 +12120,7 @@ def _record_method_call_supported(e: TpyMethodCall, fi, locals_: dict[str, TpyTy
     if not (_stub_method_ret_ok(
                 ret, analyzer, stmt_position=False, storage_ret_ok=False,
                 enum_ok=True, ptr_ok=True, callable_ok=True,
-                span_storage_ok=False, stmt_storage_ok=False)
+                stmt_storage_ok=False)
             # A generic `T | None` result in its trait form: the
             # instantiation's own Optional, landing bare as an open-`T`
             # result does; what it lends is the call policy's question.
@@ -12142,11 +12132,6 @@ def _record_method_call_supported(e: TpyMethodCall, fi, locals_: dict[str, TpyTy
             or (isinstance(unwrap_readonly(unwrap_ref_type(unwrap_send_sync(
                     ret))) if isinstance(ret, TpyType) else None, AnyType)
                 and _witness("method.any_ret"))
-            # A Span result (`self.__span__()` feeding a SpanIter ctor):
-            # a VALUE view, the same bare `recv.method(args)` render --
-            # consuming positions gate their own family checks.
-            or (_span_slot(ret, analyzer)
-                and _witness("method.span_ret"))
             # A VALUE-tuple result (`getsockname() -> tuple[str, int32]`)
             # emits the same bare `recv.method(args)` prvalue; like the
             # TypeParamRef admission above, every consuming position
@@ -12496,7 +12481,7 @@ def _view_method_call_supported(e: TpyMethodCall, fi, locals_: dict[str, TpyType
                 analyzer.get_expr_type(e), analyzer,
                 stmt_position=stmt_position, storage_ret_ok=storage_ret_ok,
                 enum_ok=True, ptr_ok=True, callable_ok=False,
-                span_storage_ok=False, stmt_storage_ok=True)
+                stmt_storage_ok=True)
             # A CONTAINER result consumed as the next RECEIVER
             # (`b.recv(n).split(sep)[0]` -- the Own[list[bytes]] rvalue
             # interpolates into the checked dunder): the container
@@ -12733,7 +12718,7 @@ def _scalar_method_call_supported(e: TpyMethodCall, fi, locals_: dict[str, TpyTy
                 ret, analyzer,
                 stmt_position=stmt_position, storage_ret_ok=storage_ret_ok,
                 enum_ok=True, ptr_ok=True, callable_ok=False,
-                span_storage_ok=False, stmt_storage_ok=True)
+                stmt_storage_ok=True)
             or note_detail("method.scalar.ret_type"))
 
 

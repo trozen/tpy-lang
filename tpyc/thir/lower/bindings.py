@@ -2821,9 +2821,8 @@ def _loop_row(site, name, typ, inp: 'PlanInputs', visible):
         f["value_opt"] = ValueOptKind.SCALAR
     elif _p._foreach_storage_opt_elem(et, an):
         f["storage_opt"] = True
-        src = (it.iterable.obj if isinstance(it.iterable, TpyMethodCall)
-               else it.iterable)
-        f["const_storage_opt"] = _st._iteration_yields_const(src, ctx, an)
+        f["const_storage_opt"] = _st._iteration_yields_const(
+            it.iterable, ctx, an)
     elif owned_optional_step(et, f.get("loop_binding")):
         f["storage_opt"] = True
     # What the variable owns is its site's (`site.ownership`): the pass's

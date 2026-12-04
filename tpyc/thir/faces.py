@@ -926,10 +926,6 @@ THIR_FACES: frozenset[str] = frozenset({
     # Enum-type for-each iterable (lowering; `for c in Color:` -- ranges over
     # the fixed `::tpy::EnumUtil<E>::members` static array as an `auto&` lvalue).
     "foreach.enum",
-    # A str method returning `Own[list[str]]` as a for-each iterable (lowering;
-    # `for w in s.split():` -- the owning `auto __obj_N = ::tpy::str_split...(s)`
-    # rvalue capture, iterated like any list[str]).
-    "foreach.str_list_method",
     # Value-tuple element for-each loop var (lowering; a `list[tuple[...]]`
     # element or a `d.items()` key/value pair -- binds the whole tuple as
     # `auto&& t = *__beg_N;`, subscript reads render `std::get<i>(t)` bare).
@@ -1206,9 +1202,6 @@ THIR_FACES: frozenset[str] = frozenset({
     # the emitted form. Declared-type keyed -- a narrowed `str | None` field
     # is excluded (its render is broken, see BUGS.md).
     "coerce.str_field_view",
-    # An open-T result at a marker/qualcall slot (`val_or_cref_t<T>`): the
-    # form-neutral slot renders the bare call.
-    "method.qualcall.ret_tparam",
     # A bare FIELD read into a ctor REF slot of the field's own declared type
     # (`IntListIter(this->items)` / `Pair<B, A>(p.second, p.first)`): the
     # member read binds the `const T&` slot directly.
@@ -1270,9 +1263,6 @@ THIR_FACES: frozenset[str] = frozenset({
     # A Span-returning call: the value-view prvalue lands bare at any sink
     # (`::tpy::__len__(::tpy::as_span(x))` -- the Array value row's sibling).
     "call.span_value_ret",
-    # ... and its for-head consumer (`for v in span(x):` -- the owning
-    # `auto __obj_N = ::tpy::as_span(x);` rvalue capture).
-    "foreach.span_call",
     # `dict({...})` -- the spelled result type around the dict literal's
     # own ordered_map render (the asdict expansion's shape).
     "call.dict_literal_instantiation",
@@ -1513,7 +1503,6 @@ THIR_FACES: frozenset[str] = frozenset({
                                     # result at a storage/statement sink
     "method.open_t_tuple_ret",      # open-T tuple method result (`tuple[bool,
                                     # T]` off a CAS): the plain spelled copy
-    "method.span_ret",              # Span-view method result renders bare
     "method.ru_wrapper_ret",        # recursive-union WRAPPER borrow method
                                     # result binding a wrapper slot inline
     "method.native_iter_ret",       # SpanIter-family value method result

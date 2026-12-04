@@ -6,9 +6,9 @@
 # frame may be moved by an owning consumer (another lazy combinator) before
 # its first pull, whatever its source
 # (builtins/combinator_owned_source_moves pins the owning-combinator source).
-# Excluded cells: a nested genexpr as the source
-# (BUGS.md#genexpr-nested-source); a source call needing an arg temp
-# (BUGS.md#genexpr-source-needs-arg-temp).
+# Excluded cell: a nested genexpr as the source
+# (BUGS.md#genexpr-nested-source). A source call whose argument needs a
+# temporary builds it inside the factory's lambda, which runs the call at once.
 from tpy import int32, readonly, Own, error_return, ReturnException
 from typing import Iterator
 import asyncio

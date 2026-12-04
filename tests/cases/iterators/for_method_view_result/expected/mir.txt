@@ -1,0 +1,63 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::mk@74:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+fixtures::view@78:0: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+fixtures::trim_view@82:0: uncovered (unsupported view source), summary: opaque (unsupported view source)
+fixtures::L.items@29:4: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+fixtures::L.ro_items@32:4: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+fixtures::L.recs@35:4: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+fixtures::L.ro_recs@38:4: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+fixtures::L.ro_opts@41:4: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+fixtures::L.arr@44:4: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+fixtures::L.text_view@47:4: covered (storage: no_proof_required), summary: known
+fixtures::L.text@50:4: covered (storage: no_proof_required), summary: known
+fixtures::L.text_owned@53:4: covered (storage: no_proof_required), summary: known
+fixtures::L.ro_prop@57:4: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+fixtures::L.window@60:4: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+fixtures::L.total@63:4: uncovered (container source needs a place), summary: opaque (container source needs a place)
+fixtures::L.grow@70:4: covered (storage: no_proof_required), summary: known
+fixtures::Rec.__init__@10:4: covered (storage: no_proof_required), summary: known
+fixtures::L.__init__@21:4: uncovered (inline record sum needs local storage), summary: opaque (inline record sum needs local storage)
+main::__tpy_init: uncovered (module initialization)
+main::spans@22:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::strings@72:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::mutation@87:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::main@100:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::FixList.items@18:4: uncovered (generic body)
+main::FixList.__init__@15:4: uncovered (generic constructor)
+part_frames::__tpy_init: uncovered (module initialization)
+part_frames::gen@8:0: uncovered (container source needs a place)
+part_frames::gen_strip@14:0: uncovered (argument held across a suspension)
+part_frames::work@23:0: uncovered (async body)
+part_frames::work_strip@32:0: uncovered (async body)
+part_frames::count_s@44:0: uncovered (async body)
+part_frames::main@52:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::checked_sum@28:0: uncovered (error-return body)
+part_positions::pick@63:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+part_positions::fresh@67:0: covered (storage: no_proof_required), summary: known
+part_positions::bump_opts@71:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
+part_positions::bump_held@83:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
+part_positions::main@94:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_positions::Guard.__enter__@15:4: covered (storage: no_proof_required), summary: known
+part_positions::Guard.__exit__@19:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_positions::Tool.nums@39:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_positions::Tool.view@42:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_positions::Tool.opts@45:4: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+part_positions::Holder.mut_opts@59:4: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+part_positions::Guard.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_positions::Holder.__init__@55:4: covered (storage: no_proof_required), summary: known
+part_receivers::__tpy_init: uncovered (module initialization)
+part_receivers::by_proto@30:0: uncovered (unsupported parameter type)
+part_receivers::by_dyn@38:0: uncovered (unsupported parameter type)
+part_receivers::main@46:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_receivers::Tools.view_of@22:4: uncovered (unsupported metadata: wrap)
+part_receivers::Tools.cview_of@26:4: uncovered (unsupported metadata: wrap)
+part_temps::__tpy_init: uncovered (module initialization)
+part_temps::opt_sum@35:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
+part_temps::ro_tup_view@46:0: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+part_temps::main@50:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
+part_temps::Trim.trim_view@9:4: uncovered (unsupported view source), summary: opaque (unsupported view source)
+part_temps::Pairs.view@19:4: uncovered (unsupported metadata: wrap), summary: opaque (unsupported metadata: wrap)
+part_temps::Opts.make_list@30:4: uncovered (inline record sum needs local storage), summary: opaque (inline record sum needs local storage)
+part_temps::Pairs.__init__@16:4: covered (storage: no_proof_required), summary: known
+part_temps::Opts.__init__@26:4: covered (storage: no_proof_required), summary: known

@@ -50,13 +50,17 @@ from ..nodes import (
     THIRCoroHandleMove,
     THIRFieldAccess,
     THIRFrameSlotWrite,
+    THIRGenExpr,
+    THIRLambda,
     THIRNoOpStmt,
     THIRName,
+    THIRNode,
     THIRResumableLeaves,
     THIRResumableReturn,
     THIRResumeExtraction,
     THIRStmt,
     THIRStmtSeq,
+    iter_children,
 )
 from ...parse.nodes import (
     SourceLocation,
@@ -219,6 +223,7 @@ from .predicates import (
     _generic_value_tuple_return,
 )
 from .statements import (
+    _head_borrows_fresh_storage_tuple,
     stmt_bound,
     await_bound,
     Hand,
@@ -1141,6 +1146,10 @@ def _lower_for_iter_setup(stmt: 'THIRForIterSetup', func, lc,
     # position -- arg temps (`int32_t __tmp_N = 7;` ref-slot literals of a
     # generic factory call) flush before the source capture.
     # The frame spells the loop's fields off the source (`decltype`).
+    if _head_borrows_fresh_storage_tuple(it, analyzer):
+        # As the sync for-head refuses it (`_select_for_each_route`).
+        raise ThirUnsupported("iter.call_fresh_tuple_arg",
+                              loc=getattr(it, "loc", None))
     if stmt.consuming:
         # The source given up to its consuming `__iter__`, as the sync loop
         # renders it: the frame owns the iterator the call returns.
@@ -1152,6 +1161,13 @@ def _lower_for_iter_setup(stmt: 'THIRForIterSetup', func, lc,
                                        pos=SinkPos.ITER_SOURCE,
                                        allow_temps=True,
                                        forms=_ONLY_SELF_TYPED))
+    if _holds_owned_genexpr(lowered_it):
+        # The frame spells this source's type at class scope, where the
+        # factory lambda building an owned genexpr source cannot appear --
+        # at the top or under a wrapping call (`enumerate(x for ...)`)
+        # (BUGS.md#frame-for-head-owned-genexpr-ill-formed).
+        raise ThirUnsupported("genexpr.iterable_shape",
+                              loc=getattr(it, "loc", None))
     unwraps = False
     if _for_iterable_narrowed_optional(it, declared, analyzer):
         # The printer owns the narrowed value-Optional unwrap over the
@@ -1181,6 +1197,20 @@ def _lower_for_iter_setup(stmt: 'THIRForIterSetup', func, lc,
             raise ThirUnsupported("res.for_narrowed_optional")
     leaves[stmt.iterable] = self_typed_source(lowered_it, lc)
     return unwraps
+
+
+def _holds_owned_genexpr(root: 'THIRExpr') -> bool:
+    """Whether an owned-source genexpr is built where `root` is evaluated:
+    in `root` or any node inside it, but not in a lambda's body, which
+    builds it only when called."""
+    stack: list[THIRNode] = [root]
+    while stack:
+        n = stack.pop()
+        if isinstance(n, THIRGenExpr) and n.owned_source:
+            return True
+        if not isinstance(n, THIRLambda):
+            stack.extend(iter_children(n))
+    return False
 
 
 def _terminator_bound(t: object, lc: '_LowerCtx') -> 'tuple[Hand, ...]':

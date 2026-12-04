@@ -1,0 +1,39 @@
+module: 6
+span: 6
+ro_span: 6
+rec_write: [11, 12, 13]
+ro_rec: 36
+ro_opt: 10
+property: 6
+array_field: 7
+self_items: 6
+generic: 9
+strings: ababcabd
+grow: 1 4
+ptr: 6
+box: 3
+rc: 10
+proto: 6
+dyn: 6
+qualified: 28
+temp_recv: 25
+temp_arg: 10
+strip: 108
+ro_tuple: 36
+opt_list: 8
+generator: [10, 20, 30]
+async: 6
+gen_strip: abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789
+async_strip: 72
+async_fresh_string: 40
+closure: 6
+with: 6 0
+finally: 6
+match: 6
+error_return: 6
+error_return: raised
+owned_tuple: 7
+owned_tuple: 5
+kept_arg: pq
+result_access: 6 6
+readonly_recv: 5 3

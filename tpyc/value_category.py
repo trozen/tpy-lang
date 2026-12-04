@@ -54,11 +54,12 @@ from .type_def_registry import (has_view_param_form, is_bool_type, is_array,
                                 is_borrowing_view_type,
                                 is_bytes_type, is_bytes_view_type,
                                 is_string_type,
-                                is_owned_in_coro_frame, is_str_type,
+                                is_str_type,
                                 is_str_view_type, is_varargs, type_def_of,
                                 RUNTIME_CONTAINER_CATEGORIES, TypeCategory)
 from . import qnames
 from .coercions import OperandStorage
+from .frame_capture import frame_owns_param_copy
 
 
 ElemPath = tuple[int, ...]
@@ -1861,30 +1862,36 @@ def param_type_can_lend(ptype: TpyType, *, callables: bool = True,
                         pointers: bool = False) -> bool:
     """Whether an argument at a parameter of this type can be storage a
     callee's result borrows: a reference type or open `T` (passed by
-    reference), a view, a `str` / `bytes` view parameter, a `*args` pack, a
-    tuple with a borrowing element -- and, unless `callables` is off, a
-    callable, whose environment may hold references. With `pointers`, also
-    a value holding a pointer (a `Ptr`) or a `String` passed by reference:
-    what a body-less binding's result may point into. The generator
+    reference), a view, a `str` / `bytes` view parameter, a `String`
+    (passed by reference, so a view of its buffer can be lent), a `*args`
+    pack, a tuple with a borrowing element -- and, unless `callables` is
+    off, a callable, whose environment may hold references. With
+    `pointers`, also a value holding a pointer (a `Ptr`): what a body-less
+    binding's result may point into. The generator
     frame's captures and the undeclared callee default read it; the
     `result=` "borrow" validation admits a by-reference owned leaf beside
     it."""
     t = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(ptype)))
     return (not t.is_value_type() or binds_buffer_view(t)
             or is_borrowing_view_type(t) or is_varargs(t)
+            or is_string_type(unwrap_qualifiers(t))
             or (isinstance(t, TupleType) and t.has_borrowing_element())
             or (callables and (isinstance(t, CallableType) or is_fn_type(t)))
-            or (pointers and (not holds_no_pointer(t)
-                              or is_string_type(unwrap_qualifiers(t)))))
+            or (pointers and not holds_no_pointer(t)))
 
 
 def frame_param_lends(ptype: TpyType) -> bool:
     """Whether a generator or coroutine frame holding a parameter of this
     type borrows its argument: it can lend (`param_type_can_lend`) and the
-    frame does not capture it OWNED (`is_owned_in_coro_frame`: a `str` /
-    `bytes` is copied in). A callable is held by value."""
+    frame does not hold its own copy (`frame_owns_param_copy`: a `str` /
+    `bytes` is copied in, a `String` held by value). A callable is held by
+    value. The frame's copy of a tuple with a borrowing element still
+    points at the caller's storage through that element."""
+    bare = unwrap_readonly(unwrap_ref_type(ptype))
     return (param_type_can_lend(ptype, callables=False)
-            and not is_owned_in_coro_frame(ptype))
+            and (not frame_owns_param_copy(ptype)
+                 or (isinstance(bare, TupleType)
+                     and bare.has_borrowing_element())))
 
 
 def protocol_slot(ptype: TpyType | None) -> NominalType | None:

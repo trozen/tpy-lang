@@ -1156,18 +1156,12 @@ def _clause_witnesses(gen, route: _CompRoute, lc: '_LowerCtx') -> None:
     """Count a clause's storage-opt loop variable (`[v.x if v is not None
     else -1 for v in items]` over `list[P | None]`), which binds the
     STORAGE-form `std::optional<P>`, with the const twin off a const-bound
-    source. A dict-VIEW iterable tracks its RECEIVER's const-ness. The hop
-    is taken HERE, for ANY method call, where the predicate's own arm takes
-    it only for a borrowing-view return --
-    BUGS.md#comp-storage-opt-const-any-method-recv."""
+    source; a dict-VIEW iterable tracks its RECEIVER's const-ness."""
     analyzer = lc.analyzer
     if (route.unpack_types is None
             and _foreach_storage_opt_elem(route.et, analyzer)):
-        _cs_src = (gen.iterable.obj
-                   if isinstance(gen.iterable, TpyMethodCall)
-                   else gen.iterable)
         _witness("comp.storage_opt_elem")
-        if _statements._iteration_yields_const(_cs_src, lc, analyzer):
+        if _statements._iteration_yields_const(gen.iterable, lc, analyzer):
             _witness("comp.storage_opt_const_elem")
 
 

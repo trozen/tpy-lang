@@ -52,6 +52,7 @@ from ...parse.nodes import (
     TpyMethodCall,
     TpyFunction,
     TpyName,
+    walk_expr_tree,
     TpyNamedExpr,
     TpyNestedDef,
     TpyNoneLiteral,
@@ -123,14 +124,12 @@ from ...typesys import (
 from ...type_def_registry import (
     is_array,
     is_big_int_type,
-    is_borrowing_view_type,
     is_bytes_type,
     is_dict,
     is_dict_view,
     is_fixed_int_type,
     is_list,
     is_set,
-    is_span,
     is_str_type,
 )
 from ...modules.type_resolution import is_native_iterable
@@ -141,7 +140,9 @@ from ...sema.source_records import moves_place, read_record
 from ...sema.landings import (Boundary, binding_boundary, boundary_of,
                               lookup as lookup_landing, union_members,
                               subscript_boundary)
-from ...sema.call_lends import Retention, expr_lends_storage
+from ...sema.call_lends import (Retention, call_result_lenders,
+                                expr_lends_storage)
+from ...sema.iter_loans import OWN_SCOPES
 from ...sema.alias_rebind import BindKind
 from ...sema.binding_ownership import site_bind_kind
 from ..param_contract import HandleUse, arg_retention
@@ -176,7 +177,7 @@ from ...prescan import (
 )
 from ...typesys import (NONE, deduced_borrow_arg, generic_opt_fresh_slot_cpp, generic_opt_trait_cpp, generic_opt_trait_type, union_borrow_form, union_storage_cpp, type_arg_cpp, ArgPos, contains_type_param, open_type_param,
                         protocol_param_alternatives, type_alternatives)
-from ...typesys import (is_polymorphic_subclass_fact,
+from ...typesys import (is_polymorphic_subclass_fact, is_readonly_span,
                         polymorphic_source_inner,
                         polymorphic_source_is_pointer,
                         polymorphic_subclass_into_optional)
@@ -189,7 +190,8 @@ from ...liveness import (
     try_terminates_ignoring_finally, tuple_literal_leaves,
 )
 from ...value_category import (
-    head_enclosed_root, held_type, for_hands_source_over, may_hold_pointer,
+    head_enclosed_root, held_type, for_hands_source_over,
+    call_operands, head_kept_argument, result_access_follows_receiver,
     binds_owned_value, call_hands_back_value, call_returns_cpp_ref, for_source_is_rvalue,
     CONTAINER_LITERAL_NODES, is_rvalue_source, select_arms,
     property_access_returns_cpp_ref, origin_open, origin_shared,
@@ -230,7 +232,7 @@ from ..nodes import (FORM_CONVERSIONS, HoistDecl, SeatLifetime, declares_tempora
     THIRTupleElemTarget, THIRTupleUnpack, TupleElemBind, TupleSourceBind,
     THIRUnaryNot, THIRVarDecl, THIRWhile, THIRWith, THIRWithItem, THIRTempRead,
     WithTargetArm)
-from .predicates import (for_consuming_shape, resolved_loop_elem_type,
+from .predicates import (for_consuming_shape, resolved_loop_elem_type, call_source_type,
                          _borrow_tuple_return_type, _strview_coerce_name, _own_genrec_return,
     place_hops,
     _own_storage_tuple_return, _own_wrapper_return, _record_storage_return,
@@ -242,7 +244,7 @@ from .predicates import (for_consuming_shape, resolved_loop_elem_type,
     _generic_value_tuple_return, structural_protocol,
     _tuple_name_elem_subscript, _container_del_recv, _slot_free_ptr_reseat_ok,
     _module_var_recv, _post_if_narrow_plan, _opt_view_arg_shim,
-    _container_enum_spell, _container_scalar_read, _dict_view_iterable_ok,
+    _container_enum_spell, _container_scalar_read,
     _elif_link, _eligible_char, _dyn_proto_ptr,
     _eligible_enum, _eligible_ptr_union, _eligible_ptr_union_wide,
     _eligible_wrapper_union, _ru_elem_ok,
@@ -267,7 +269,7 @@ from .predicates import (for_consuming_shape, resolved_loop_elem_type,
     _any_narrow_fact, _const_borrow_name, _poly_anchor_declared,
     _poly_narrow_info, _poly_post_if_fact,
     _poly_narrow_multi_info, _narrow_facts_ok,
-    _any_narrow_facts_ok, _nonvalue_container_ret, _record_call_rvalue_operand,
+    _any_narrow_facts_ok, _record_call_rvalue_operand,
     _callable_value, _optional_narrow_facts_ok, _opt_pointee_wide,
     _optional_ptr_borrow,
     _nullable_static_protocol_param,
@@ -360,7 +362,7 @@ from .checks import (_dunder_call_receiver_ok, owned_literal_layout,
     _ctor_shape_ok, _dyn_own_conformer_arg, _dyn_own_coro_factory_arg,
     _dyn_own_forward_call_arg, _dyn_own_handle_arg, _native_ctx_manager_ok,
     _native_record_rvalue_call_shape, _rvalue_storage_decl_call,
-    _scalar_aug_assign_ok, _str_aug_append_ok, _str_list_method_iterable_ok,
+    _scalar_aug_assign_ok, _str_aug_append_ok,
     _comp_own_container, _user_iterator_iterable)
 from ..source import (BindingConstruct, BindingForm, BindingRepr, Held,
                       NameFacts, Source, tuple_elems)
@@ -972,7 +974,6 @@ class _ForEachRoute:
     # before the selector reaches the shared verdict.
     iterable_lvalue: bool = False
     step_kind: str = "plus_one"
-    str_list_method: bool = False
     container_field: bool = False
     value_tuple_elem: bool = False
     bigint_counter: bool = False
@@ -1056,6 +1057,43 @@ def _narrowed_value_opt_view_iter(it: TpyName,
     return (_resolved_str_value(atu, analyzer)
             or _resolved_bytes_value(atu, analyzer))
 
+def _head_borrows_fresh_storage_tuple(it: TpyExpr, analyzer) -> bool:
+    """Whether a call anywhere in a `for` head's iterable -- the head call,
+    a receiver or an argument at any depth, outside nested scopes -- is
+    handed a fresh tuple holding storage by value (a `str` / `String`
+    element) that its result may lend from (`call_result_lenders`; an
+    unknown answer lends), unless the callee takes the tuple by ownership
+    or the head keeps it (`head_kept_argument`). Temporary and coarse until
+    sema's head keep decides it, BUGS.md#fresh-tuple-arg-view-loop-dangles."""
+    found = False
+
+    def visit(e: TpyExpr) -> bool:
+        nonlocal found
+        if found or (e is not it and isinstance(e, OWN_SCOPES)):
+            return False
+        ops = call_operands(e)
+        if ops is not None and ops.fi is not None:
+            lenders = (None if ops.fi.root.return_borrows_from is None
+                       else call_result_lenders(ops.fi,
+                                                analyzer.ctx.registry))
+            for idx, arg in ops.positioned():
+                t = analyzer.get_expr_type(arg)
+                bare = (unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
+                        if t is not None else None)
+                if (isinstance(bare, TupleType)
+                        and TupleType.element_holds_storage(bare)
+                        and is_rvalue_source(analyzer, arg)
+                        and not head_kept_argument(analyzer, arg)
+                        and not ops.takes_ownership(idx)
+                        and (lenders is None or idx in lenders)):
+                    found = True
+                    return False
+        return True
+
+    walk_expr_tree(it, visit)
+    return found
+
+
 def _for_each_container_route(
         stmt: TpyForEach, analyzer,
         declared: dict[str, TpyType],
@@ -1101,7 +1139,6 @@ def _for_each_container_route(
             return None
         _witness("foreach.range_object")
         return _ForEachRoute(route="container", elem_type=et)
-    str_list_method = False
     container_field = False
     str_literal_iterable = False
     if isinstance(it, TpyStrLiteral):
@@ -1112,51 +1149,15 @@ def _for_each_container_route(
         if it_type is None:
             return None
         str_literal_iterable = True
-    elif isinstance(it, TpyCall):
-        ret = analyzer.get_expr_type(it)
-        it_type = _resolved_str_value(ret, analyzer)
+    elif isinstance(it, (TpyCall, TpyMethodCall)):
+        # A call source -- free, method, qualified, static, dict view,
+        # split -- is admitted by the TYPE it returns at the shared tail
+        # gate, never by its callee kind; the capture (`auto` vs `auto&`)
+        # is `for_source_is_rvalue`'s, and the call's own lowering
+        # re-validates receiver and args.
+        it_type = call_source_type(it, analyzer)
         if it_type is None:
-            # container_ret_ok widens TpyCall lowering past str returns; the
-            # bytes returns it admits in value position are filtered here.
-            ret_span = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(ret))) \
-                if ret is not None else None
-            if is_span(ret_span):
-                # A Span-returning call (`for v in span(x):`): the value
-                # view rvalue takes the owning `auto __obj_N =` capture
-                # into the same begin/end loop (call.span_value_ret is the
-                # result-gate row; this is its for-head consumer).
-                _witness("foreach.span_call")
-                it_type = ret_span
-            elif not _nonvalue_container_ret(ret):
-                return None
-            else:
-                it_type = unwrap_readonly(unwrap_send_sync(ret))
-    elif isinstance(it, TpyMethodCall):
-        # `for v in d.values():` / `for k in d.keys():` / `for kv in d.items():`
-        # (dict view -- items yields a value tuple, admitted by the elem gate
-        # below) or `for w in s.split():` (a str method returning
-        # `Own[list[str]]`).
-        dict_view = _dict_view_iterable_ok(
-            it, declared, analyzer, methods=("values", "keys", "items"),
-            field_recv_ok=True)
-        str_list_method = _str_list_method_iterable_ok(
-            it, declared, analyzer)
-        if dict_view or str_list_method:
-            it_type = analyzer.get_expr_type(it)
-        else:
-            # A container-returning user METHOD call (`for v in g.get():`):
-            # the TpyCall arm's twin -- a borrow return is a C++ lvalue
-            # (`auto& __obj_N =`), an `Own[...]` return an owning rvalue
-            # capture. The call's own lowering re-validates receiver/args
-            # and rejects a shape outside its slice.
-            ret = analyzer.get_expr_type(it)
-            if not _nonvalue_container_ret(ret):
-                return None
-            it_type = unwrap_readonly(unwrap_send_sync(ret))
-            # The lvalue question is the return CONVENTION's, not the
-            # annotation's: `Own[...]` is only the spelling sema forces on a
-            # by-value container return, and a getter spells the same fact
-            # through the field's storage reference instead.
+            return None
     elif isinstance(it, TpyName):
         if it.name not in declared:
             note_detail("foreach.name_global")
@@ -1314,7 +1315,6 @@ def _for_each_container_route(
         return None
     return _ForEachRoute(
         route="container", elem_type=et,
-        str_list_method=str_list_method,
         container_field=container_field,
         str_literal_iterable=str_literal_iterable,
         literal_src_type=(_owned_literal_type(it_type)
@@ -1791,6 +1791,11 @@ def _select_for_each_route(
         shadowable_globals: 'AbstractSet[str]'
         = frozenset()) -> _ForEachRoute:
     """Select the lowering strategy or reject from the lowering boundary."""
+    if _head_borrows_fresh_storage_tuple(stmt.iterable, analyzer):
+        # Whatever route the head takes, it keeps no fresh tuple whose `str`
+        # its result may point into.
+        note_detail("iter.call_fresh_tuple_arg")
+        raise ThirUnsupported(stmt_reject_reason(stmt))
     if isinstance(stmt.iterable, TpyName) and stmt.iterable.name in narrowed:
         # For-dispatch keys the DECLARED binding (get_resolved_type reads
         # ctx.var_types), so a narrowed-alias iterable renders the
@@ -1890,16 +1895,21 @@ def _iteration_yields_const(it: TpyExpr, lc: '_LowerCtx', analyzer) -> bool:
     admits: whatever the one assembler `_const_borrow_name` calls const (a
     const local included: a reference alias of a const container iterates
     its const elements), reached through a bare name, a one-hop field off
-    such a name, or a borrowing-view accessor call (`d.items()` /
-    `d.values()` -- const tracks the RECEIVER)."""
+    such a name, or a method call whose result's access follows its
+    receiver (`d.items()` / `d.values()` -- const tracks the RECEIVER) --
+    plus, whatever the
+    source's shape, a `Span[readonly[E]]`, whose elements are const by type."""
+    it_t = analyzer.get_expr_type(it)
+    if it_t is not None and is_readonly_span(
+            unwrap_readonly(unwrap_ref_type(unwrap_send_sync(it_t)))):
+        return True
     if (isinstance(it, TpyMethodCall)
             and isinstance(it.obj, (TpyName, TpyFieldAccess))):
-        # A view accessor call's elements alias the receiver's storage, so
-        # its const verdict is the receiver's. Only a borrowing-view return
-        # aliases; a method minting a fresh container yields non-const.
-        fi = it.resolved_function_info
-        if (fi is not None
-                and is_borrowing_view_type(unwrap_ref_type(fi.return_type))):
+        # A result whose access follows the receiver (`d.values()`) takes
+        # the receiver's const verdict; any other result's access is its
+        # declared type's (a `Span[readonly[E]]` answered above), whatever
+        # storage it borrows.
+        if result_access_follows_receiver(it.resolved_function_info):
             return _iteration_yields_const(it.obj, lc, analyzer)
         return False
     if isinstance(it, TpyFieldAccess) and isinstance(it.obj, TpyName):
@@ -13316,18 +13326,10 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
             if (route.route == "container"
                     and _foreach_storage_opt_elem(et, analyzer)):
                 # A CONST source (a @readonly method's field iteration,
-                # a const-ref param) binds `const optional<P>&`, so its
-                # consumers spell `const P*` -- registered in the const
-                # twin so the lift-decl threads it. A dict-VIEW iterable
-                # (`d.values()`) tracks its RECEIVER's const-ness. The
-                # hop is taken HERE, for ANY method call, where the
-                # predicate's own arm takes it only for a borrowing-view
-                # return -- BUGS.md#comp-storage-opt-const-any-method-recv.
-                _cs_src = (stmt.iterable.obj
-                           if isinstance(stmt.iterable, TpyMethodCall)
-                           else stmt.iterable)
+                # a const-ref param, a dict view of one) binds
+                # `const optional<P>&`, so its consumers spell `const P*`.
                 _witness("foreach.storage_opt_elem")
-                if _iteration_yields_const(_cs_src, lc, analyzer):
+                if _iteration_yields_const(stmt.iterable, lc, analyzer):
                     _witness("foreach.storage_opt_const_elem")
             _pfb = lc.in_for_body
             lc.in_for_body = stmt.elem_type is not None or _pfb
@@ -13436,8 +13438,6 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                                           "loop.for_else"),
                 loc=loc,
             )
-        if route.str_list_method:
-            _witness("foreach.str_list_method")
         if route.container_field:
             _witness("foreach.container_field")
         if route.value_tuple_elem:
