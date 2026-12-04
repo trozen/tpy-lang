@@ -37,3 +37,16 @@ owned_tuple: 5
 kept_arg: pq
 result_access: 6 6
 readonly_recv: 5 3
+bytes_encode: 2820810480
+bytes_fn: 97
+bytes_fn: 98
+bytes_view_fn: 120
+bytes_view_fn: 121
+bytes_method: 104
+bytes_method: 105
+bytes_view_method: 120
+bytes_view_method: 121
+bytes_view_temp: 97
+bytes_view_temp: 98
+bytes_gen: [104, 105, 33]
+bytes_async: 209

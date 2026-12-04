@@ -7,6 +7,7 @@ import part_receivers
 import part_temps
 import part_frames
 import part_positions
+import part_bytes
 
 
 class FixList[T]:
@@ -105,6 +106,7 @@ def main() -> None:
     part_temps.main()
     part_frames.main()
     part_positions.main()
+    part_bytes.main()
 
 
 GL = L()

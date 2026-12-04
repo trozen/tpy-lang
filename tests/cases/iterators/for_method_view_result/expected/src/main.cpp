@@ -2,6 +2,7 @@
 #include "main.hpp"
 #include "tpystd/io_inl.hpp"
 #include "tpystd/os_inl.hpp"
+#include "part_bytes_inl.hpp"
 #include "part_frames_inl.hpp"
 
 namespace tpyapp::main {
@@ -225,6 +226,7 @@ void mutation() {
 //     part_temps.main()
 //     part_frames.main()
 //     part_positions.main()
+//     part_bytes.main()
 void main() {
     ::tpyapp::main::spans();
     ::tpyapp::main::strings();
@@ -233,6 +235,7 @@ void main() {
     ::tpyapp::part_temps::main();
     ::tpyapp::part_frames::main();
     ::tpyapp::part_positions::main();
+    ::tpyapp::part_bytes::main();
 }
 
 // from fixtures import L, Rec
@@ -240,6 +243,7 @@ void main() {
 // import part_temps
 // import part_frames
 // import part_positions
+// import part_bytes
 //
 // GL = L()
 // gt = 0
@@ -255,6 +259,7 @@ void __tpy_init() {
 
     ::tpyapp::part_frames::__tpy_init();
     ::tpyapp::part_positions::__tpy_init();
+    ::tpyapp::part_bytes::__tpy_init();
     static ::tpyapp::fixtures::L __global_slot_1 = ::tpyapp::fixtures::L();
     GL = &__global_slot_1;
     gt = 0;

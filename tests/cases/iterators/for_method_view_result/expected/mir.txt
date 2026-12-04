@@ -18,12 +18,22 @@ fixtures::L.grow@70:4: covered (storage: no_proof_required), summary: known
 fixtures::Rec.__init__@10:4: covered (storage: no_proof_required), summary: known
 fixtures::L.__init__@21:4: uncovered (inline record sum needs local storage), summary: opaque (inline record sum needs local storage)
 main::__tpy_init: uncovered (module initialization)
-main::spans@22:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::strings@72:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::mutation@87:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::main@100:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::FixList.items@18:4: uncovered (generic body)
-main::FixList.__init__@15:4: uncovered (generic constructor)
+main::spans@23:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::strings@73:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::mutation@88:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::main@101:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::FixList.items@19:4: uncovered (generic body)
+main::FixList.__init__@16:4: uncovered (generic constructor)
+part_bytes::__tpy_init: uncovered (module initialization)
+part_bytes::make@19:0: covered (storage: no_proof_required), summary: known
+part_bytes::head@23:0: covered (storage: no_proof_required), summary: known
+part_bytes::fnv@27:0: uncovered (leaf iteration needs a named place), summary: opaque (leaf iteration needs a named place)
+part_bytes::total@35:0: uncovered (async body)
+part_bytes::codes@43:0: uncovered (argument held across a suspension)
+part_bytes::main@49:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_bytes::Codec.encode@12:4: uncovered (unsupported stub receiver), summary: opaque (unsupported stub receiver)
+part_bytes::Codec.head@15:4: covered (storage: no_proof_required), summary: known
+part_bytes::Codec.__init__@9:4: covered (storage: no_proof_required), summary: known
 part_frames::__tpy_init: uncovered (module initialization)
 part_frames::gen@8:0: uncovered (container source needs a place)
 part_frames::gen_strip@14:0: uncovered (argument held across a suspension)

@@ -6,6 +6,7 @@
 #include "tpystd/typing/_typing.hpp"
 #include "tpystd/coro.hpp"
 #include "fixtures.hpp"
+#include "part_bytes.hpp"
 #include "part_frames.hpp"
 #include "part_positions.hpp"
 #include "part_receivers.hpp"

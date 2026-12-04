@@ -8730,18 +8730,23 @@ def _narrowed_opt_container_field(e: TpyExpr, rtype: 'TpyType | None',
 def call_source_type(it: 'TpyCall | TpyMethodCall',
                      analyzer) -> TpyType | None:
     """The type a `for` head's call iterable is admitted by: the call's
-    result, a str-family view resolved to its concrete type (comprehension
+    result, a str- or bytes-family view resolved to its concrete type (comprehension
     sources keep their own route,
     BUGS.md#comp-genexpr-call-source-separate-path). Admission is then the type's own
-    (`is_native_iterable`), whatever the callee kind. A bytes-family result
-    stays deferred (None): its uint8 loop var has no admitted call source."""
+    (`is_native_iterable`), whatever the callee kind."""
+    exp = getattr(it, "macro_expansion", None)
+    while getattr(exp, "macro_expansion", None) is not None:
+        exp = exp.macro_expansion
+    if exp is not None and not is_rvalue_source(analyzer, exp):
+        # The capture reads the CALL as a fresh value, so an expansion that
+        # names existing storage (`m_id(xs)` -> `xs`) would be copied;
+        # BUGS.md#call-macro-expansion-loses-consumer.
+        note_detail("iter.call_macro_source")
+        return None
     ret = analyzer.get_expr_type(it)
     if ret is None:
         return None
-    if _resolved_bytes_value(ret, analyzer) is not None:
-        note_detail("iter.call_bytes_result")
-        return None
-    view = _resolved_str_value(ret, analyzer)
+    view = _resolved_viewfam_value(ret, analyzer)
     if view is not None:
         return view
     return unwrap_readonly(unwrap_ref_type(unwrap_send_sync(ret)))

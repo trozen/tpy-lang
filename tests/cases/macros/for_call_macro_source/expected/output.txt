@@ -1,0 +1,8 @@
+macro_fresh: a
+macro_fresh: b
+macro_user: 11
+macro_user: 12
+macro_nested: 1
+macro_nested: 2
+macro_getattr: 97
+macro_getattr: 98

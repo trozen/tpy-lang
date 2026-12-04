@@ -1118,11 +1118,10 @@ def _for_each_container_route(
     # A plain in-scope container name, or a str/bytes-family field off an
     # F1-record receiver (`for c in h.name:`) -- both C++ lvalues
     # (is_lvalue_iterable: a name, or a field access over one), taking the
-    # `auto& __obj_N =` capture -- or an eligible str- or container-returning
+    # `auto& __obj_N =` capture -- or an eligible view- or container-returning
     # call (`for c in full(s):` / `for x in make_list():`). Which capture the
     # source takes is the selector's one verdict, not this arm's. A
-    # slice-subscript iterable is admitted below; bytes-returning calls stay
-    # deferred.
+    # slice-subscript iterable is admitted below.
     if _is_range_call(it):
         # A ZERO-literal-step range (`range(1, 10, 0)`): the counter loop
         # declines (zero step panics at runtime), so the

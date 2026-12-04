@@ -1,0 +1,9 @@
+main::__tpy_init: uncovered (module initialization)
+main::mk@24:0: covered (storage: no_proof_required), summary: known
+main::main@34:0: uncovered (missing or invalid native iteration facts), summary: opaque (missing or invalid native iteration facts)
+main::Dyn.__getattr__@15:4: covered (storage: no_proof_required), summary: known
+main::Pt.__eq__: covered (storage: no_proof_required)
+main::Pt.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+main::Dyn.__init__@12:4: covered (storage: no_proof_required), summary: known
+main::Q.__init__@20:4: covered (storage: no_proof_required), summary: known
+main::Pt.__init__: covered (storage: no_proof_required), summary: known
