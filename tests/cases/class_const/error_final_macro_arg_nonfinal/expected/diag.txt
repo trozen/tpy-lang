@@ -1,0 +1,1 @@
+main.py:11: error: Final variable 'K' requires a compile-time constant initializer; 'x' is not a Final constant

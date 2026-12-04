@@ -130,14 +130,14 @@ std::string string_twin(int32_t n) {
 //     tuples_main()
 //     moves_main()
 void main() {
-    ::tpy::Union<::tpystd::tplib::box::Box<Base>, int32_t> __slot_1 = ::tpyapp::main::box_union();
+    ::tpy::Union<::tpystd::tplib::box::Box<::tpyapp::main::Base>, ::std::int32_t> __slot_1 = ::tpyapp::main::box_union();
     ::tpy::Union<::tpystd::tplib::box::Box<Base>*, int32_t*> u = ::tpy::union_convert<::tpy::Union<::tpystd::tplib::box::Box<::tpyapp::main::Base>*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     if (std::holds_alternative<::tpystd::tplib::box::Box<Base>*>(u)) {
         auto& __u = *std::get<::tpystd::tplib::box::Box<Base>*>(u);
         std::cout << "box" << " " << __u.get().n << " " << ::tpyapp::main::box_twin().get().n << "\n" << ::tpy::check_signals;
     }
     A a = A(3);
-    ::tpy::Union<A, B> __slot_2 = ::tpyapp::main::narrowed_union(&(a));
+    ::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B> __slot_2 = ::tpyapp::main::narrowed_union(&(a));
     ::tpy::Union<A*, B*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_2);
     if (std::holds_alternative<A*>(r)) {
         auto& __r = *std::get<A*>(r);

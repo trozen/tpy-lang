@@ -1,0 +1,10 @@
+R alias: 5000000000 text 5000000000 5000000000 1 3
+R class: 3 3
+R generic alias: (1, 5000000000) (2, 3)
+R bridge alias: 5000000000
+_ alias: 5000000000
+_ bridge alias: 5000000000
+_ str: text
+_ enum: 5000000000 1
+_ class: 5000000000 3
+_ proto: 3 3

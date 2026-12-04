@@ -1,0 +1,110 @@
+list: [1, 2, 3] [1, 2, 3]
+dict: {'a': 1.5, 'b': 2.5} {'a': 1.5, 'b': 2.5}
+tuple: 1 5000000000 1 5000000000
+box: 3 3
+optional: None 3
+whole: 7 7
+generic: [4] [4]
+array: 9 9 3
+constructor: 0
+method: [2, 2, 0] [3, 3, 2]
+generator: [4, 5]
+async: 10
+closure: 2
+match: zero [7]
+try: finally ran
+try: 10
+with: [5, 6]
+error_return: 7
+module annotated whole: True True
+module: 100 (1, 'a') [1, 2]
+module views: hello b'bc' b'x' efg efg
+module optional view: hello|hello hello
+class: 11 1 None
+dataclass: 1 2.5 4 None
+borrow: [1, 3] {'a': 1, 'z': 26}
+member: [1, 2, 5, 6] 4
+readonly: 2
+rigid: 2
+nested: [[1, 2]] [[[1, 2, 3]]]
+hinted: {5000000000: 'a'} {'a': 5000000000} {'a': 1, 'b': None} [(1, 5000000000)] 3
+closure: 5
+fields: 5 5 2.5 2.5 s s True True -5 -5 -2.5 -2.5 Color.BLUE Color.BLUE
+fields ctor: 5000000004 5000000004 -128 -128 255 255 3 3
+fields const: hi! 6 hi? ok ok
+marked: 43 42 7 7 True
+views: value-long-enough-to-live-on-the-heap value-long-enough-to-live-on-the-heap b'bc' b'bc' b'a' b'a' other b'x'
+nested views: source-long-enough-to-live-on-the-heap source-long-enough-to-live-on-the-heap emporary-long-enough-to-live-on-the-heap emporary-long-enough-to-live-on-the-heap
+views kept: kept kept
+pending locals: text text b'bcd' b'bcd'
+underscore: 0
+callables: 2 2 [2] [2] 4 4
+elements: (1, []) (1, []) 0
+selects: 1 1 ['w', 'z'] ['v', 'z'] [] [] []
+selects: 1 1 ['a', 'v', 'w'] ['a', 'v', 'w'] ['a', 'v', 'w'] ['y'] ['y']
+markers: [1, 2] [1, 2] (1, 2) 42
+nullable: True
+wide: True {5000000000: 1} {0: 5000000000, 1: 5000000000}
+binders: 3 2 hi~
+show: 1
+show: 2
+lambda: 3
+lambda: 4
+markers: 3 3 4 4
+composite: {2: []} {2: []} 3 3
+callable class: 2 1
+callable genexpr: 6 6
+callable wide: 5000000000 5000000000
+underscore int: 3 [1, 2, 3]
+underscore final: 2
+send: 7 8 3 4 42 -6
+type param: 2
+array: 3 3
+nullable: True True True True
+aliases: 2 2 3 3
+dropped: 4 4
+two sites: 5
+int params: 6 6 9
+int param from M: 17
+generic method in N: 83 5 6
+generic method rigid optional: 8 1 2
+generic method rigid wrapped optional: 27
+none arm wrapped: 7 8 9
+none arm list: 1
+none arm nested: 17
+none arm rigid list: 42
+view whole: old old kept kept 56
+view whole selects: p p v v ['old'] ('old', 1) ['old']
+view whole selects: v v v v ['old'] ('old', 1) ['old']
+view both arms: ['a']
+view copied built: ['c']
+view copied record: ['a'] ['a']
+view field reads: ['fv'] ['fv']
+view literal positions: ['lp'] ['lp'] ('lp', 1) ['fo'] ['lv'] ['lv']
+view mixed select: ['kept']
+view mixed select: ['old']
+view temporary record: ['qlonger'] qlonger 10
+view empty arm: ['old']
+view empty arm: []
+view markers: ['old'] ['old'] ['old'] ['old']
+view elements: ['old'] ['old'] {0: 'old'} {0: 'old'} [['old']] [['old']] ['old'] ['old']
+view comprehensions: ['a', 'b'] ['a', 'b'] {0: 'a', 1: 'b'} {0: 'a', 1: 'b'}
+view existing: ['a', 'z'] ['b', 'c']
+view selected: ['a', 'z', 'z'] ['a', 'z', 'z'] ['g'] (['a', 'z', 'z'], 1) ['a', 'z'] ['m', 'n']
+view wrapped: [['a', 'z', 'z']] {0: ['a', 'z', 'z']} p
+view whole values: ['g'] ['a', 'z', 'z', 'w'] (['a', 'z', 'z', 'w'], 1) p
+view bytes: [b'bc']
+sources kept optional: ['k', None] ['k', None] ['k']
+sources scalar optional: s
+sources cast: ['c', 'b'] True
+sources cast select: ['plum']
+sources cast select scalar: plum
+sources field select scalar: plum
+sources cast params scalar: b
+sources field default: pear
+sources field default write: plum
+sources bytes param scalar: b'lum'
+sources empty literal arm: ['old']
+sources empty literal arm: []
+sources sorted: ['a', 'b', 'z'] ['b', 'a']
+sources comprehension keys: ['a', 'b'] {'a': 0, 'b': 1}

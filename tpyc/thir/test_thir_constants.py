@@ -120,9 +120,11 @@ class TestClassConstants:
         thir = _assert_byte_identical(self.SRC)
         assert ("static constexpr int32_t TRIPLE = "
                 "(::tpy::add_check<int32_t>(BASE, DOUBLE));") in thir[0]
-        # The module-level Final is in scope inside the class body too.
+        # The module-level Final is in scope inside the class body too,
+        # spelled by its namespace so no class member of its name hides it.
         assert ("static constexpr int32_t SCALED = "
-                "(::tpy::mul_check<int32_t>(BASE, LIMIT));") in thir[0]
+                "(::tpy::mul_check<int32_t>(BASE, ::tpyapp::main::LIMIT));"
+                ) in thir[0]
 
 
 class TestTupleConstant:

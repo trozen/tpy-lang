@@ -816,7 +816,7 @@ int32_t value_union_record(const ::tpy::Union<Pt, double>& v) {
 //     bump(x)  # tpyc: ok
 //     return peek(x)
 int32_t assign_narrowed() {
-    ::tpy::Union<A, B> __slot_1 = A(50);
+    ::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B> __slot_1 = A(50);
     ::tpy::Union<A*, B*> x = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpyapp::main::bump(x);
     return ::tpyapp::main::peek(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(x));
@@ -995,7 +995,7 @@ void main() {
     A b = A(10);
     Relay r = Relay(::tpy::Union<A*, B*>{&(b)});
     std::cout << "ctor-body" << " " << b.n << " " << r.hits << "\n" << ::tpy::check_signals;
-    ::tpy::Union<A, B> __slot_1 = A(15);
+    ::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B> __slot_1 = A(15);
     ::tpy::Union<A*, B*> mv = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_1);
     std::cout << "method" << " " << r.go(mv) << " " << ::tpyapp::main::peek(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(mv)) << " " << r.hits << "\n" << ::tpy::check_signals;
     A c = A(20);
@@ -1073,7 +1073,7 @@ void main() {
         }
     }
     std::cout << "gen-const" << " " << gt3 << "\n" << ::tpy::check_signals;
-    ::tpy::Union<A, B> __slot_2 = A(230);
+    ::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B> __slot_2 = A(230);
     ::tpy::Union<A*, B*> wm = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_2);
     std::cout << "as-const" << " " << ::tpyapp::main::wrap_then_mutate(wm) << " " << ::tpyapp::main::forward_union(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(wm)) << " " << ::tpyapp::main::total(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(wm)) << "\n" << ::tpy::check_signals;
     A s = A(130);

@@ -249,7 +249,7 @@ inline std::ostream& operator<<(std::ostream& os, const Prop& obj) {
 // class Consts:
 struct Consts {
     // X: Final[int8] = G8 + 1  # tpyc: ok
-    static constexpr int8_t X = ::tpy::int_cast_check<int8_t>((::tpy::add_check<int32_t>(G8, 1)));
+    static constexpr int8_t X = ::tpy::int_cast_check<int8_t>((::tpy::add_check<int32_t>(::tpyapp::main::G8, 1)));
     // Y: Final[int16] = X
     static constexpr int16_t Y = static_cast<int16_t>(X);
 

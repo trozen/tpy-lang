@@ -37,12 +37,12 @@ std::string describe_zoo(const Zoo& z) {
 //     print(describe_zoo(z1))
 //     print(describe_zoo(z2))
 void main() {
-    ::tpy::Union<Ball, Mouse> __slot_1 = Ball("red");
+    ::tpy::Union<::tpyapp::main::Ball, ::tpyapp::main::Mouse> __slot_1 = Ball("red");
     ::tpy::Union<Ball*, Mouse*> ball = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Ball*, ::tpyapp::main::Mouse*>, ::tpy::uc::ref_all>(__slot_1);
-    ::tpy::Union<Cat, Dog> __slot_2 = Cat("Luna", ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Ball*, const ::tpyapp::main::Mouse*>, ::tpy::uc::pass_all>(ball));
+    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_2 = Cat("Luna", ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Ball*, const ::tpyapp::main::Mouse*>, ::tpy::uc::pass_all>(ball));
     ::tpy::Union<Cat*, Dog*> cat = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
     Zoo z1 = Zoo(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(cat));
-    ::tpy::Union<Cat, Dog> __slot_3 = Dog("Rex");
+    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_3 = Dog("Rex");
     ::tpy::Union<Cat*, Dog*> dog = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_3);
     Zoo z2 = Zoo(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(dog));
     std::cout << ::tpyapp::main::describe_zoo(z1) << "\n" << ::tpy::check_signals;

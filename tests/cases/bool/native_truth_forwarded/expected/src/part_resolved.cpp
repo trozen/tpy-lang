@@ -110,7 +110,7 @@ void main() {
     ::std::string sb = ::std::string();
     std::cout << "std::string binding:" << " " << ::tpy::print_bool(static_cast<bool>(sb.empty())) << "\n" << ::tpy::check_signals;
     std::cout << "one-argument builtin_any:" << " " << ::tpy::print_bool(::tpy::builtin_any(std::vector<int32_t>{1, 0})) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<Shadow, int32_t> __slot_1 = ::tpyapp::part_resolved::off_shadow();
+    ::tpy::Union<::tpyapp::part_resolved::Shadow, ::std::int32_t> __slot_1 = ::tpyapp::part_resolved::off_shadow();
     ::tpy::Union<Shadow*, int32_t*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_resolved::Shadow*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpy::Any w = ::tpy::make_any(::tpyapp::part_resolved::off_shadow(), [](const Shadow& __truth_17) -> bool { return static_cast<bool>(__truth_17.is_on()); });
     std::cout << "inherited op:" << " " << ::tpy::print_bool(((std::holds_alternative<Shadow*>(u)) ? (static_cast<bool>((*std::get<Shadow*>(u)).is_on())) : (static_cast<bool>((*std::get<int32_t*>(u)))))) << " " << ((::tpy::truthy(w)) ? (1) : (0)) << " " << ::tpy::print_bool(::tpy::builtin_all(ss)) << " " << ::tpy::print_bool(::tpy::builtin_any(ss)) << "\n" << ::tpy::check_signals;

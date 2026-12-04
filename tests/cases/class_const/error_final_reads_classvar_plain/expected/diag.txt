@@ -1,0 +1,1 @@
+main.py:8: error: class constant 'C.X' requires a compile-time constant initializer; 'V' is not a Final constant; the class body binds 'V' to a class variable before the initializer

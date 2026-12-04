@@ -1,0 +1,9 @@
+# A constant's call-macro head rebound by a `type` alias before it is
+# refused: CPython calls the alias there.
+from typing import Final
+
+from echo_macro import echo
+
+type echo = int
+K: Final[int] = echo(2)  # tpyc: error(/'echo' is bound by the type alias on line 7 before this constant/)
+print(K)

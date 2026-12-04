@@ -1,0 +1,5 @@
+main::__tpy_init: uncovered (module initialization)
+main::pick@11:0: uncovered (generic body)
+main::call@15:0: uncovered (generic body)
+main::lambdas@19:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::main@36:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)

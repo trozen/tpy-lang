@@ -26,9 +26,9 @@ std::string describe(::tpy::Union<const Circle*, const Rect*> s) {
 //     print(describe(c))
 //     print(describe(r))
 void main() {
-    Shape __slot_1 = Circle(10);
+    ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect> __slot_1 = Circle(10);
     ::tpy::Union<Circle*, Rect*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::ref_all>(__slot_1);
-    Shape __slot_2 = Rect(3, 4);
+    ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect> __slot_2 = Rect(3, 4);
     ::tpy::Union<Circle*, Rect*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::ref_all>(__slot_2);
     std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::pass_all>(r)) << "\n" << ::tpy::check_signals;

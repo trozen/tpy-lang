@@ -24,6 +24,51 @@ if TYPE_CHECKING:
     from .typesys import TpyType, FunctionInfo, RecordInfo, NominalType
 
 
+class ConstantKind(Enum):
+    """What a class body or module declares a constant as."""
+    FINAL = auto()       # `Final`: a compile-time constant
+    CLASS_VAR = auto()   # `ClassVar`: a mutable static of its class
+    # A `Final` bound to a C/C++ global (`native_global`): its value is
+    # known only when the program runs, so no initializer reads it.
+    NATIVE = auto()
+
+
+@dataclass(frozen=True)
+class ConstantDecl:
+    """A constant declaration a binding names (`NameBinding.constant`):
+    its kind, where it is declared (None for a compiler-made one, which
+    precedes every statement), and whether a `Final`'s value is computed at
+    program start rather than as a C++ constant expression."""
+    kind: ConstantKind
+    loc: 'SourceLocation | None'
+    runtime: bool = False
+
+
+class BodyBinding(Enum):
+    """What a class body binds a name to before a read written in it (a
+    parameter default's, a class constant's initializer): the class-body
+    classifier's answer (`registration.default_scope_name`)."""
+    TYPE = "nested class"
+    FINAL_CONSTANT = "Final class constant"
+    CONSTANT = "class variable"
+    METHOD = "method"
+    FIELD = "field"
+
+
+def body_binding_note(name: str, body: 'BodyBinding | None', *, before: str,
+                      suggest_final: bool = False) -> str:
+    """The rejection's pointer at the class-body binding `body` of `name`
+    a read written before `before` (`the default`) reads, which a reader
+    would otherwise take for the module's binding of that name."""
+    if body is None:
+        return ""
+    note = (f"; the class body binds '{name}' to a {body.value} "
+            f"before {before}")
+    if suggest_final and body in (BodyBinding.FIELD, BodyBinding.CONSTANT):
+        note += f" (declare it '{name}: Final = ...' to make it a constant)"
+    return note
+
+
 class BindingKind(Enum):
     """The kind of name binding."""
     VARIABLE = auto()       # Local or global variable
@@ -44,7 +89,7 @@ class NameBinding:
     func_infos: Optional[list[FunctionInfo]] = None  # For FUNCTION (single or @overload group)
     record_info: Optional[RecordInfo] = None  # For RECORD
     enum_type: Optional[NominalType] = None   # For ENUM (NominalType with TypeDef.enum)
-    import_source: Optional[tuple[str, str]] = None  # For IMPORTED_NAME: (module, original_name)
+    import_source: Optional[tuple[str, str]] = None  # For IMPORTED_NAME / an imported VARIABLE: (module, original_name)
     # RECORD only: sema introduced this binding under a name that is not the
     # record's own and has no C++ spelling of its own (`cls` in a
     # @classmethod), so consumers must spell the record, never the binding.
@@ -61,6 +106,13 @@ class NameBinding:
     # later -- a name the module's statements bind only inside a block is
     # a local of `__tpy_init` instead. Kept across a rebind of the name.
     module_slot: bool = False
+    # VARIABLE only: the module `Final` or class constant the binding is,
+    # which a constant initializer may read (`ConstantReads`). Kept across
+    # a rebind of the name, as `module_slot` is.
+    constant: Optional[ConstantDecl] = None
+    # A class body's own binding of the name (a class constant
+    # initializer's namespace): what the body binds it to.
+    class_body: Optional[BodyBinding] = None
 
 
 @dataclass(frozen=True, eq=False)
@@ -98,24 +150,40 @@ class Namespace:
     automatically shadow outer ones.
     """
 
-    def __init__(self, parent: Optional[Namespace] = None):
+    def __init__(self, parent: Optional[Namespace] = None, *,
+                 class_body: bool = False):
         self.parent = parent
         self._bindings: dict[str, NameBinding] = {}
         # A function root's local names (`Blocked`): a lookup of one that
         # this level does not bind stops here instead of reaching the parent.
         self.barrier: 'Mapping[str, SourceLocation | None] | None' = None
+        self.class_body = class_body
+
+    def nested_parent(self) -> Namespace:
+        """The level a nested scope written here (a comprehension, a
+        lambda) encloses: Python's class scope does not enclose one, so
+        a class body's is its parent's."""
+        return (self.parent if self.class_body and self.parent is not None
+                else self)
 
     def bind(self, binding: NameBinding) -> None:
         """Add a binding to this namespace."""
         prior = self._bindings.get(binding.name)
-        if (prior is not None and prior.module_slot
-                and binding.kind == BindingKind.VARIABLE):
-            binding.module_slot = True
+        if prior is not None and binding.kind == BindingKind.VARIABLE:
+            if prior.module_slot:
+                binding.module_slot = True
+            if binding.constant is None:
+                binding.constant = prior.constant
         self._bindings[binding.name] = binding
 
-    def bind_variable(self, name: str, typ: TpyType) -> None:
-        """Convenience method to bind a variable."""
-        self.bind(NameBinding(kind=BindingKind.VARIABLE, name=name, type=typ))
+    def bind_variable(self, name: str, typ: TpyType, *,
+                      constant: ConstantDecl | None = None,
+                      import_source: tuple[str, str] | None = None) -> None:
+        """Convenience method to bind a variable: a constant declaration
+        (`constant`), or one imported from `import_source` (module,
+        original name)."""
+        self.bind(NameBinding(kind=BindingKind.VARIABLE, name=name, type=typ,
+                              constant=constant, import_source=import_source))
 
     def bind_capture(self, name: str, typ: TpyType, *,
                      frame_exempt: bool) -> None:

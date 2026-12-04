@@ -600,7 +600,7 @@ class LocalTypeDeduction:
         if name in func.current_nonlocal_names:
             return name in func.enclosing_annotation_lines
         if name in func.global_declarations:
-            return name in self.ctx.preregistered_globals
+            return name in self.ctx.annotated_globals
         return False
 
     def annotation_line(self, name: str) -> int | None:
@@ -626,7 +626,7 @@ class LocalTypeDeduction:
                      if outer is not None else "the enclosing function")
             return ForeignSlot(owner, func.enclosing_binding_lines.get(name))
         if name in func.global_declarations:
-            if name in self.ctx.preregistered_globals:
+            if name in self.ctx.annotated_globals:
                 return None
             return ForeignSlot("its module",
                                self.ctx.top_level_decls.get(name))

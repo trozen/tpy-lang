@@ -1,0 +1,1 @@
+main.py:7: error: cannot redeclare ClassVar 'N' from base 'Mid' as Final; the child's read-only declaration would conflict with the parent's mutable storage

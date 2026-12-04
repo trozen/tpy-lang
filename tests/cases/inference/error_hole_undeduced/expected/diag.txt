@@ -1,0 +1,1 @@
+main.py:7: error: cannot deduce '_' in 'list[_]' from '[]'; write the type (e.g. 'list[int32]')

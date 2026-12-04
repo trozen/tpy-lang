@@ -12,10 +12,10 @@ namespace tpyapp::main {
 //     print(s.voice(c))
 void main() {
     Speaker s = Speaker();
-    ::tpy::Union<Cat, Dog> __slot_1 = Dog();
+    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_1 = Dog();
     ::tpy::Union<Cat*, Dog*> d = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
     std::cout << s.voice(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d)) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<Cat, Dog> __slot_2 = Cat();
+    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_2 = Cat();
     ::tpy::Union<Cat*, Dog*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
     std::cout << s.voice(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
 }

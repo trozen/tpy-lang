@@ -39,13 +39,13 @@ void describe(::tpy::Union<const Circle*, const Rect*, const Triangle*> s) {
 //     t: Circle | Rect | Triangle = Triangle(4.0)
 //     describe(t)
 void main() {
-    ::tpy::Union<Circle, Rect, Triangle> __slot_1 = Circle(1.0);
+    ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect, ::tpyapp::main::Triangle> __slot_1 = Circle(1.0);
     ::tpy::Union<Circle*, Rect*, Triangle*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*, ::tpyapp::main::Triangle*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*, const ::tpyapp::main::Triangle*>, ::tpy::uc::pass_all>(c));
-    ::tpy::Union<Circle, Rect, Triangle> __slot_2 = Rect(2.0, 3.0);
+    ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect, ::tpyapp::main::Triangle> __slot_2 = Rect(2.0, 3.0);
     ::tpy::Union<Circle*, Rect*, Triangle*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*, ::tpyapp::main::Triangle*>, ::tpy::uc::ref_all>(__slot_2);
     ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*, const ::tpyapp::main::Triangle*>, ::tpy::uc::pass_all>(r));
-    ::tpy::Union<Circle, Rect, Triangle> __slot_3 = Triangle(4.0);
+    ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect, ::tpyapp::main::Triangle> __slot_3 = Triangle(4.0);
     ::tpy::Union<Circle*, Rect*, Triangle*> t = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*, ::tpyapp::main::Triangle*>, ::tpy::uc::ref_all>(__slot_3);
     ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*, const ::tpyapp::main::Triangle*>, ::tpy::uc::pass_all>(t));
 }

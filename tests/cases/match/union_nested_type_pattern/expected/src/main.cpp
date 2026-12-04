@@ -89,17 +89,17 @@ std::string mixed(::tpy::Union<const Pair<int32_t>*, const Pair<std::string>*> x
 //     print(mixed(c))
 //     print(mixed(d))
 void main() {
-    ::tpy::Union<Box<int32_t>, Box<std::string>> __slot_1 = Box<std::string>("hello");
+    ::tpy::Union<::tpyapp::main::Box<::std::int32_t>, ::tpyapp::main::Box<::std::string>> __slot_1 = Box<std::string>("hello");
     ::tpy::Union<Box<int32_t>*, Box<std::string>*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Box<::std::int32_t>*, ::tpyapp::main::Box<::std::string>*>, ::tpy::uc::ref_all>(__slot_1);
-    ::tpy::Union<Box<int32_t>, Box<std::string>> __slot_2 = Box<int32_t>(42);
+    ::tpy::Union<::tpyapp::main::Box<::std::int32_t>, ::tpyapp::main::Box<::std::string>> __slot_2 = Box<int32_t>(42);
     ::tpy::Union<Box<int32_t>*, Box<std::string>*> b = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Box<::std::int32_t>*, ::tpyapp::main::Box<::std::string>*>, ::tpy::uc::ref_all>(__slot_2);
     std::cout << ::tpyapp::main::unwrap(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Box<::std::int32_t>*, const ::tpyapp::main::Box<::std::string>*>, ::tpy::uc::pass_all>(a)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::unwrap(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Box<::std::int32_t>*, const ::tpyapp::main::Box<::std::string>*>, ::tpy::uc::pass_all>(b)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Box<::std::int32_t>*, const ::tpyapp::main::Box<::std::string>*>, ::tpy::uc::pass_all>(a)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Box<::std::int32_t>*, const ::tpyapp::main::Box<::std::string>*>, ::tpy::uc::pass_all>(b)) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<Pair<int32_t>, Pair<std::string>> __slot_3 = Pair<std::string>("abc", "xyz");
+    ::tpy::Union<::tpyapp::main::Pair<::std::int32_t>, ::tpyapp::main::Pair<::std::string>> __slot_3 = Pair<std::string>("abc", "xyz");
     ::tpy::Union<Pair<int32_t>*, Pair<std::string>*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Pair<::std::int32_t>*, ::tpyapp::main::Pair<::std::string>*>, ::tpy::uc::ref_all>(__slot_3);
-    ::tpy::Union<Pair<int32_t>, Pair<std::string>> __slot_4 = Pair<int32_t>(99, "end");
+    ::tpy::Union<::tpyapp::main::Pair<::std::int32_t>, ::tpyapp::main::Pair<::std::string>> __slot_4 = Pair<int32_t>(99, "end");
     ::tpy::Union<Pair<int32_t>*, Pair<std::string>*> d = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Pair<::std::int32_t>*, ::tpyapp::main::Pair<::std::string>*>, ::tpy::uc::ref_all>(__slot_4);
     std::cout << ::tpyapp::main::mixed(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Pair<::std::int32_t>*, const ::tpyapp::main::Pair<::std::string>*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::mixed(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Pair<::std::int32_t>*, const ::tpyapp::main::Pair<::std::string>*>, ::tpy::uc::pass_all>(d)) << "\n" << ::tpy::check_signals;

@@ -1,0 +1,1 @@
+main.py:10: error: Final variable 'K' requires a compile-time constant initializer; cross-module Final references are not yet supported ('counter' is imported from 'counter_source')

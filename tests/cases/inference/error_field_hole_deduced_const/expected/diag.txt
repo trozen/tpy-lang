@@ -1,0 +1,1 @@
+main.py:13: error: field 'level' takes its type from its default 'Limits.TOP', a class constant whose type is deduced from its value too; write the type of one of them

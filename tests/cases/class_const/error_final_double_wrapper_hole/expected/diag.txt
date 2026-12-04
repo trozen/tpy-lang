@@ -1,0 +1,1 @@
+main.py:7: error: Final[Final[_]] is not supported; only primitive types (int, float, bool, str, StrView, char, IntN) and tuple are allowed

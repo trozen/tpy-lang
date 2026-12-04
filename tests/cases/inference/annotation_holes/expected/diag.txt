@@ -1,0 +1,27 @@
+part_twins.py:47: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
+part_twins.py:48: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
+part_callables.py:70: warning: Integer literal 5000000000 is outside default int32 range; inferring int (BigInt).
+part_callables.py:71: warning: Integer literal 5000000000 is outside default int32 range; inferring int (BigInt).
+part_module.py:19: warning: ALL_CAPS variable 'GV' without Final annotation; use Final[StrView] if this is a constant
+part_module.py:36: warning: ALL_CAPS variable 'GC' without Final annotation; use Final[StrView] if this is a constant
+part_module.py:37: warning: ALL_CAPS variable 'GC_T' without Final annotation; use Final[StrView] if this is a constant
+part_partial.py:67: warning: `Ptr[int32] | None` is redundant -- `Ptr[int32]` is already nullable; drop the `| None`
+part_partial.py:69: warning: `Optional[Ptr[int32]]` is redundant -- `Ptr[int32]` is already nullable; use `Ptr[int32]` directly
+part_partial.py:75: warning: Integer literal 5000000000 is outside default int32 range; inferring int (BigInt).
+part_partial.py:76: warning: Integer literal 5000000000 is outside default int32 range; inferring int (BigInt).
+part_partial.py:77: warning: Integer literal 5000000000 is outside default int32 range; inferring int (BigInt).
+part_resolve.py:48: warning: `Optional[Ptr[int32]]` is redundant -- `Ptr[int32]` is already nullable; use `Ptr[int32]` directly
+part_resolve.py:49: warning: `Optional[Ptr[int32]]` is redundant -- `Ptr[int32]` is already nullable; use `Ptr[int32]` directly
+part_resolve.py:127: warning: Own[T | None] param 'x' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_resolve.py:179: warning: Own[V | None] param 'x' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_resolve.py:38: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
+part_resolve.py:39: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
+part_resolve.py:45: warning: `Optional[Ptr[int32]]` is redundant -- `Ptr[int32]` is already nullable; use `Ptr[int32]` directly
+part_resolve.py:46: warning: `Ptr[int32] | None` is redundant -- `Ptr[int32]` is already nullable; drop the `| None`
+part_resolve.py:60: warning: `Optional[Ptr[int32]]` is redundant -- `Ptr[int32]` is already nullable; use `Ptr[int32]` directly
+part_resolve.py:61: warning: `Optional[Ptr[int32]]` is redundant -- `Ptr[int32]` is already nullable; use `Ptr[int32]` directly
+part_views.py:13: warning: may copy T into field if not a value type; use copy() to make this explicit
+part_views.py:102: warning: copies list[StrView] into owned storage; use copy() to make this explicit
+part_views.py:103: warning: copies list[StrView] into owned storage; use copy() to make this explicit
+main.py:20: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
+main.py:25: warning: may copy T into owned storage if not a value type; use copy() to make this explicit

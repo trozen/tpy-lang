@@ -28,7 +28,7 @@ from dataclasses import replace as dc_replace
 
 from ..parse.resolve_refs import (_merged_method_scope, _record_scope, _walk_body,
                                   promote_bare_nominals, resolve_method_body_refs)
-from ..macro_api import ClassInfo
+from ..macro_api import ClassConstantView, ClassInfo
 from ..macro_loader import validate_and_call_macro, call_macro_field_function
 from ..diagnostics import SemanticError
 from ..symbol_binding import is_macro_kind, walk_attribute_chain
@@ -55,25 +55,30 @@ def _resolve_macro_through_attributes(
     return (ult_mod, ult_name)
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Iterable, Sequence
 
     from ..parse.nodes import SourceLocation, TpyFunction, TpyRecord
     from ..typesys import FunctionInfo, TypeRegistry
     from .context import SemanticContext
 
 
-def run_macro_phase_for_record(record: 'TpyRecord', ctx: 'SemanticContext') -> None:
+def run_macro_phase_for_record(
+        record: 'TpyRecord', ctx: 'SemanticContext',
+        class_constants: 'Sequence[ClassConstantView]' = ()) -> None:
     """Apply class macros and resolve any TypeRefNodes they left behind.
+    `class_constants` are the record's class-body `Final` / `ClassVar`
+    declarations, which the macros see beside its fields.
 
     No-op when the record carries no pending macros and contains no
     TypeRefNodes in its method bodies; safe to call unconditionally.
     """
-    _apply_class_macros(record, ctx)
-    _apply_deferred_class_macros(record, ctx)
+    _apply_class_macros(record, ctx, class_constants)
+    _apply_deferred_class_macros(record, ctx, class_constants)
     _resolve_macro_added_method_bodies(record, ctx)
 
 
-def _apply_class_macros(record: 'TpyRecord', ctx: 'SemanticContext') -> None:
+def _apply_class_macros(record: 'TpyRecord', ctx: 'SemanticContext',
+                        class_constants: 'Sequence[ClassConstantView]') -> None:
     """Apply pending class macros to a record.
 
     Macros may read resolved field types (set by `register_record`'s
@@ -106,7 +111,8 @@ def _apply_class_macros(record: 'TpyRecord', ctx: 'SemanticContext') -> None:
                     qname = f"{ult_mod}.{ult_name}"
         if macro_fn is None:
             raise SemanticError(f"Unknown macro '{qname}'", record.loc)
-        cls_info = ClassInfo(record, ctx, macro_origin=func_name)
+        cls_info = ClassInfo(record, ctx, macro_origin=func_name,
+                             class_constants=class_constants)
         # Call macro-module functions in field defaults (e.g. `field()` -> Field).
         for fld in cls_info.fields:
             if fld.default_expr is not None and isinstance(fld.default_expr, (TpyCall, TpyMethodCall)):
@@ -121,6 +127,7 @@ def _apply_class_macros(record: 'TpyRecord', ctx: 'SemanticContext') -> None:
 
 def _apply_deferred_class_macros(
     record: 'TpyRecord', ctx: 'SemanticContext',
+    class_constants: 'Sequence[ClassConstantView]',
 ) -> None:
     """Run callbacks registered via `ClassInfo.defer_until_macros_complete`.
 
@@ -135,7 +142,8 @@ def _apply_deferred_class_macros(
     callbacks = list(record.pending_deferred_macros)
     record.pending_deferred_macros.clear()
     for origin, callback in callbacks:
-        cls_info = ClassInfo(record, ctx, macro_origin=origin)
+        cls_info = ClassInfo(record, ctx, macro_origin=origin,
+                             class_constants=class_constants)
         try:
             callback(cls_info)
         except MacroError as e:

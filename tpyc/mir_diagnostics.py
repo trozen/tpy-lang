@@ -265,10 +265,7 @@ class CallSites:
     def source_text(self, loc: SourceLocation) -> str | None:
         """The source text a one-line span covers: how a warning spells an
         expression's temporary storage."""
-        lines = self._module.source_lines
-        if loc.end_line != loc.line or loc.end_column is None or not 0 < loc.line <= len(lines):
-            return None
-        return lines[loc.line - 1][loc.column:loc.end_column] or None
+        return loc.span_text(self._module.source_lines)
 
     def argument(self, call: MIRCall, index: int, name: str, resolved: tuple[str, str | None]) -> TpyExpr | None:
         """The analyzed argument a call binds to parameter `index` (`name`),

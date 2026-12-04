@@ -10,13 +10,14 @@ from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
 from enum import Enum, auto
-from typing import (Any, Callable, Iterable, Iterator, NamedTuple,
-                    TYPE_CHECKING)
+from typing import (Any, Callable, Iterable, Iterator, NamedTuple, NoReturn,
+                    Sequence, TYPE_CHECKING)
 
 from ..holders import Holder, IterHolder
 from ..identity_map import IdentityMap, IdentitySet
 from ..macro_loader import MacroRegistry
-from ..parse.nodes import SourceLocation, TryTier, bound_callee, name_path
+from ..parse.nodes import (DefaultReferent, SourceLocation, TryTier,
+                          binds_before, bound_callee, name_path)
 from ..parse.imports import EvalKind
 from .. import qnames
 from . import own_copy
@@ -43,10 +44,11 @@ if TYPE_CHECKING:
     from .protocols import ProtocolChecker
 
 from ..typesys import (
-    unwrap_send_sync,
+    unwrap_send_sync, FinalType,
     CallArgWrites, body_open_type_params, is_value_type_bound, LiteralValue, contains_type_kind_param,
     nests_pending_view, generic_opt_trait_type, open_type_param, NoneType, CallableType,
     global_tuple_binding_type, disambiguated_pair,
+    contains_hole, replace_holes, undeduced_hole_message,
     TpyType, TypeRegistry, ContainerLiteralInfo, ListLiteralInfo, ViewTypeFamily, ViewVarInfo, TypeParamKind, IntLiteralType,
     INT32, BIGINT, NominalType, ReadonlyType, OwnType, OptionalType, TupleType,
     PtrType,
@@ -65,10 +67,13 @@ from ..typesys import (
 )
 from ..modules.type_resolution import traversed_once
 from ..compilation_context import get_current_compiler
-from ..namespace import BindingKind, Blocked, NameBinding, Namespace
+from ..namespace import (BindingKind, Blocked, BodyBinding, ConstantDecl,
+                         ConstantKind, NameBinding, Namespace,
+                         body_binding_note)
 from ..symbol_binding import (SymbolBinding, SymbolKind, lookup_imported,
-                              resolve_definer,
+                              install_binding, resolve_definer,
                               resolve_type_path, walk_attribute_chain)
+from ..run_bindings import ModuleBindings, RunBinding, RunBindingKind
 from ..type_def_registry import (TypeDef, enum_info_of, get_type_def,
                                  int_traits_of, is_borrowing_view_type)
 from ..parse import (
@@ -2428,6 +2433,10 @@ class FunctionTrackingState:
     # walks DOWN into a lambda/comprehension child and UP to the module, so
     # this is the boundary that says whether a name is bound HERE.
     own_ns: 'Namespace | None' = None
+    # The constant initializer under analysis, whose reads are admitted
+    # where they resolve (`SemanticContext.constant_reads`); a function state
+    # made inside it (a generator expression's) inherits it.
+    constant_reads: 'ConstantReads | None' = None
     # Mutation marks attempted while analyzing a nested-def body (recorded on
     # the NESTED tracking state, which is otherwise discarded on restore).
     # _analyze_nested_def replays the captured, nonlocal and receiver subset
@@ -2822,7 +2831,72 @@ def seed_identity_objects(value: object, memo: dict,
 # barrier stopped would then be taken for one an enclosing function's did.
 LIVE_HANDLE_FIELDS = frozenset((
     'current_scope', 'current_ns', 'current_function', 'own_ns',
+    # The refusal it records outlives an overload trial's restore.
+    'constant_reads',
 ))
+
+
+@dataclass
+class ConstantReads:
+    """A module `Final` / class-constant initializer under analysis, which
+    reads only literals, callees and the constants `kinds` admits declared
+    before `at` (`SemanticContext.check_constant_read`). `root` is the
+    namespace level the initializer is analyzed in: a binding below it (a
+    lambda parameter, a comprehension variable) is the initializer's own.
+    `scope_record` is the class whose body holds a class constant. `init`,
+    `label` and `where` word the refusal; `refusal` is the first one, raised
+    again once the initializer's analysis ends, whatever caught it.
+    `runtime_reads` are the admitted name reads of a `Final` computed at
+    program start (`ConstantDecl.runtime`)."""
+    kinds: frozenset[ConstantKind]
+    at: 'SourceLocation | None'
+    root: 'Namespace | None'
+    scope_record: str | None
+    init: 'TpyExpr'
+    label: str
+    where: 'TpyStmt | SourceLocation'
+    refusal: SemanticError | None = None
+    runtime_reads: IdentitySet = field(default_factory=IdentitySet)
+
+    def admits(self, decl: ConstantDecl | None) -> bool:
+        """Whether a binding declaring `decl` is a constant this initializer
+        may read: one of its kinds, declared before it."""
+        return (decl is not None and decl.kind in self.kinds
+                and binds_before(decl.loc, self.at))
+
+    def holds(self, owner: 'Namespace | None') -> bool:
+        """Whether namespace level `owner` is the initializer's root or
+        one past it, whose bindings the rule decides."""
+        ns = self.root
+        while ns is not None:
+            if ns is owner:
+                return True
+            ns = ns.parent
+        return owner is None
+
+
+def nonconstant_message(label: str, name: str | None, *, whole: bool,
+                        imported_from: str | None,
+                        native: bool = False, unbound: bool = False) -> str:
+    """The refusal of constant initializer `label` reading `name` (None: a
+    sub-expression no name spells), `whole` when the read is the whole
+    initializer, `imported_from` when the name is imported from there,
+    `native` when it names a native constant (`ConstantKind.NATIVE`),
+    `unbound` when it names a constant the module declares only after."""
+    prefix = f"{label} requires a compile-time constant initializer"
+    if name is None:
+        return prefix
+    if unbound:
+        return f"{prefix}; '{name}' is bound only later in the module"
+    if imported_from is not None:
+        return (f"{prefix}; cross-module Final references are not yet "
+                f"supported ('{name}' is imported from '{imported_from}')")
+    if native:
+        return (f"{prefix}; '{name}' is a native constant, whose value is "
+                f"not known at compile time")
+    if whole:
+        return prefix
+    return f"{prefix}; '{name}' is not a Final constant"
 
 
 @dataclass
@@ -3213,6 +3287,9 @@ class SemanticContext:
     # can reach it via `CallMacroContext.module_data`. None for parser-produced
     # modules. (Function macros instead receive it as an explicit argument.)
     macro_data: 'Any' = None
+    # The current module's source, for a diagnostic that quotes a value as
+    # written. Set in `bind_imports`.
+    source_lines: 'Sequence[str]' = ()
     # Reference to the current module's `CompiledModule.exports`. Set by
     # `Compiler._finalize_declarations` so the registration paths can
     # find pre-populated skeleton RecordInfo / FunctionInfo /
@@ -3265,7 +3342,8 @@ class SemanticContext:
     # per body at `own_copy_mark` / `own_copy_drain`, rather than held on
     # `func`: nested-def analysis deep-copies and then discards that state,
     # which would strand a closure's obligations away from the placeholder
-    # they hold.
+    # they hold. The edge instantiating a discarded generator expression's
+    # frame is cleared to None in place.
     own_copy_forwards: list = field(default_factory=list)
     # The spans of both lists a genexpr's function filled while it was analyzed
     # in the middle of an enclosing body: that function drained them already,
@@ -3277,11 +3355,14 @@ class SemanticContext:
     composite_leaves_noted: 'IdentityMap[TpyFunction, set[str]]' = field(
         default_factory=IdentityMap)
 
-    # Top-level names `register_globals` put in `global_scope` from their
-    # ANNOTATION, before any statement was analyzed. Distinct from the
-    # scope's membership, which also carries inferred top-level bindings
-    # once their init has been analyzed.
-    preregistered_globals: set[str] = field(default_factory=set)
+    # Top-level names whose module slot an annotation declares: a typed
+    # global `register_globals` put in `global_scope` before any statement
+    # was analyzed, a holed one once its statement fills it, a whole `_`
+    # once its init is analyzed (stored as the unannotated global is). A
+    # function's `global` write converts to such a slot's type. Distinct
+    # from the scope's membership, which also carries inferred top-level
+    # bindings once their init has been analyzed.
+    annotated_globals: set[str] = field(default_factory=set)
 
     # Module globals some function in this module rebinds through `global`,
     # mapped to that function's name (`global_write_facts`). Decided before
@@ -3291,13 +3372,23 @@ class SemanticContext:
 
     # --- Final globals ---
     final_globals: set[str] = field(default_factory=set)
-    analyzed_finals: set[str] = field(default_factory=set)
+    # The names the module's statements bind, nested defs aside: a constant
+    # initializer reading one that is not bound yet reads no constant.
+    module_bound_names: frozenset[str] = frozenset()
+    # What the module's top-level statements bind, in source order: the
+    # binding a constant initializer's head name holds when it runs.
+    module_bindings: ModuleBindings | None = None
     # The module's Final globals whose initializer is not a C++ constant
     # expression (`final_is_runtime`): codegen defines them `const`, not
     # `constexpr`, a Final reading one is runtime too, and the module's
     # export carries it (`ModuleVarInfo.runtime_final`). A class constant's
     # fact is on its record (`RecordInfo.runtime_class_constants`).
     runtime_finals: set[str] = field(default_factory=set)
+    # Checks of a field default that reads a class constant whose type its
+    # value fills, run once every member of the import component has typed
+    # its constants (`SemanticAnalyzer.prepare_bodies`).
+    deferred_constant_reads: list[Callable[[], None]] = field(
+        default_factory=list)
 
     # --- Builtins ---
     builtin_names: dict[str, TpyType] = field(default_factory=dict)
@@ -3528,7 +3619,9 @@ class SemanticContext:
     # --- Generator-expression functions ---
     # Set by the analyzer: registers and analyzes a genexpr's function at the
     # expression that creates it, under a function state of its own.
-    analyze_genexpr_function: 'Callable[[TpyFunction, tuple[tuple[str, LoanInfo], ...]], None] | None' = None
+    # The function it replaces, one an earlier analysis of the same
+    # expression built, is discarded first.
+    analyze_genexpr_function: 'Callable[..., None] | None' = None
     # Installed by the analyzer: promotes a loop-bound local read after its
     # loop (`ExpressionAnalyzer._promote_pending_loop_var`), True when it
     # did -- the one way `resolve_name` answers a `Blocked` read.
@@ -3537,6 +3630,14 @@ class SemanticContext:
     # storage (`TypeCompatibility.read_owns_storage`), which the
     # value-category verdicts asked of this context read.
     read_owns_storage: 'Callable[[TpyName], bool] | None' = None
+    # Installed by the analyzer: the type a unary operator gives on an
+    # operand type (`OperatorResolver.unaryop_result`), for a constant
+    # typed without the analyzer (`literal_utils.const_expr_type`).
+    unaryop_result: 'Callable[[TpyType, str], TpyType | None] | None' = None
+    # Installed by the analyzer: a type resolved from a written annotation
+    # after the module's annotations were finalized, finalized as they were
+    # (imported aliases expanded, generic recursive aliases minted).
+    finalize_written_type: 'Callable[[TpyType], TpyType] | None' = None
     # The analyzer's protocol checker: the declared-step fact lives there,
     # and the loan reader needs it without an analyzer in hand.
     protocols: 'ProtocolChecker | None' = None
@@ -3691,8 +3792,16 @@ class SemanticContext:
         return self.func.current_ns or self.global_ns
 
     def _scope_binding(self, name: str) -> 'NameBinding | Blocked | None':
+        """What the head `name` of a module or type path binds; a read a
+        constant initializer makes (`check_constant_read`)."""
         ns = self._scope_ns()
-        return ns.lookup(name) if ns is not None else None
+        if ns is None:
+            return None
+        found, owner = ns.lookup_owned(name)
+        reads = self.func.constant_reads
+        if reads is not None and not isinstance(found, Blocked):
+            self.check_constant_read(reads, name, found, owner, None)
+        return found
 
     def _module_of_path(self, root: str, segments: 'list[str]') -> str | None:
         """The module `root.segments...` names: a name bound to an imported
@@ -3864,6 +3973,37 @@ class SemanticContext:
     def error(self, message: str, node: TpyExpr | TpyStmt | None = None) -> SemanticError:
         """Create a SemanticError with location from a node."""
         return SemanticError(message, self._resolve_loc(node))
+
+    def undeduced_hole_error(self, annotation: TpyType, value: TpyExpr,
+                             at: 'TpyExpr | TpyStmt | SourceLocation',
+                             spelled: 'SourceLocation | None' = None
+                             ) -> SemanticError:
+        """The refusal of a declaration annotated `annotation` whose
+        `value` leaves one of its holes open (`xs: list[_] = []`), at
+        `at`. `spelled` locates the annotation as written, quoted when
+        `annotation` holds no hole (an alias dropped each `_`)."""
+        text = (value.loc.span_text(self.source_lines)
+                if value.loc is not None else None)
+        example = replace_holes(
+            annotation,
+            lambda h: (self.default_int_type
+                       if h.kind == TypeParamKind.TYPE else 1))  # type: ignore[arg-type,return-value]
+        written = (spelled.span_text(self.source_lines)
+                   if spelled is not None and not contains_hole(annotation)
+                   else None)
+        return self.error_at(
+            undeduced_hole_message(written or annotation, text or "its value",
+                                   example),
+            at)
+
+    def error_at(self, message: str,
+                 at: 'TpyExpr | TpyStmt | SourceLocation | None'
+                 ) -> SemanticError:
+        """`error` at a node, or at a location the caller already has (a
+        class constant's, which has no statement)."""
+        if isinstance(at, SourceLocation) or at is None:
+            return self.error_from_loc(message, at)
+        return self.error(message, at)
 
     def ambiguity_error(self, message: str,
                         node: TpyExpr | TpyStmt | None = None
@@ -4396,7 +4536,8 @@ class SemanticContext:
         seen: set = set()
         forwards = []
         for i, edge in enumerate(self.own_copy_forwards[mark[1]:], mark[1]):
-            if not outside(i, 1):
+            # None: a discarded generator expression's frame edge.
+            if edge is None or not outside(i, 1):
                 continue
             key = edge.key()
             if key in seen:
@@ -5694,7 +5835,246 @@ class SemanticContext:
                                 type=fs.current_scope.bound_type(name))
         if found is not None:
             self._check_binding_reaches(name, found, owner, node)
+        if fs.constant_reads is not None:
+            self.check_constant_read(fs.constant_reads, name, found, owner,
+                                     node)
         return found, owner
+
+    @contextmanager
+    def constant_reads(self, kind: ConstantKind, init: 'TpyExpr', *,
+                       label: str, where: 'TpyStmt | SourceLocation',
+                       scope_record: str | None = None
+                       ) -> Iterator[ConstantReads]:
+        """Analyze constant initializer `init` of a `kind` constant declared
+        at `where` (labelled `label` in a refusal; in the body of class
+        `scope_record`): every read is admitted or refused where it resolves
+        (`check_constant_read`), and the reads come back. The first refusal
+        stands, even when an overload trial caught it or a later error
+        pre-empted it."""
+        at = where if isinstance(where, SourceLocation) else where.loc
+        kinds = (frozenset((ConstantKind.FINAL,))
+                 if kind is ConstantKind.FINAL
+                 else frozenset((ConstantKind.FINAL, ConstantKind.CLASS_VAR)))
+        reads = ConstantReads(kinds, at, self.func.current_ns, scope_record,
+                              init, label, where)
+        outer = self.func.constant_reads
+        self.func.constant_reads = reads
+        try:
+            yield reads
+        except SemanticError:
+            if reads.refusal is not None:
+                raise reads.refusal from None
+            raise
+        finally:
+            self.func.constant_reads = outer
+        if reads.refusal is not None:
+            raise reads.refusal
+
+    def check_constant_read(self, reads: ConstantReads, name: str,
+                            found: 'NameBinding | None',
+                            owner: 'Namespace | None',
+                            node: 'TpyExpr | TpyStmt | None') -> None:
+        """Admit or refuse a read of `name` in constant initializer `reads`,
+        resolved to `found` at namespace level `owner`: a binding of the
+        initializer's own (below its root) and a callee, class or module
+        pass when the module binds the name to it where the constant runs
+        (`check_head_binding`); a value is admitted only as a constant
+        `reads` admits -- a class body's field, method or native constant
+        never is (`NameBinding.class_body`); a module name not bound yet
+        holds no constant. A class constant's
+        read of a module constant is stamped with it
+        (`DefaultReferent.module_var`)."""
+        if not reads.holds(owner):
+            return
+        if found is None:
+            if name in self.module_bound_names:
+                self.refuse_constant_read(
+                    reads, name, node,
+                    unbound=self._first_binds_later_final(name, reads.at))
+            return
+        if found.kind not in (BindingKind.VARIABLE, BindingKind.BUILTIN):
+            if owner is self.global_ns or owner is self.builtins_ns:
+                self.check_head_binding(reads, name, found,
+                                        owner is self.global_ns)
+            return
+        if not reads.admits(found.constant):
+            later = (owner is self.global_ns and found.import_source is None
+                     and found.constant is not None
+                     and found.constant.kind in reads.kinds
+                     and not binds_before(found.constant.loc, reads.at))
+            self.refuse_constant_read(reads, name, node, found,
+                                      unbound=later)
+        if (owner is self.global_ns and found.constant is not None
+                and (found.import_source is not None
+                     or found.constant.loc is not None)):
+            self.check_head_binding(reads, name, found, True)
+        if found.constant is not None and found.constant.runtime:
+            reads.runtime_reads.add(node)
+        if (reads.scope_record is not None and owner is self.global_ns
+                and isinstance(node, TpyName)):
+            # A class body's C++ scope finds an inherited, enclosing or
+            # later member of the same name before the module's constant.
+            node.default_referent = DefaultReferent(
+                module_var=(self.cpp_module_name, name))
+
+    def check_head_binding(self, reads: ConstantReads, name: str,
+                           found: NameBinding, module_level: bool) -> None:
+        """Refuse constant initializer `reads` when the module binding of
+        its head `name` in force where the constant runs, by source order,
+        is not `found`, the one TPy resolved (`module_level`: in the
+        module's namespace, else a builtin): CPython reads that other
+        binding there, or none (NameError). A binding inside a block or a
+        function's `global` write counts as a rebinding."""
+        order = self.module_bindings
+        k = (order.statement_at(reads.at)
+             if order is not None and reads.at is not None else None)
+        if order is None or k is None or not order.runs_at_import(k):
+            return
+        prefix = f"{reads.label} requires a compile-time constant initializer"
+        writer = self.rebound_globals.get(name)
+        if writer is not None:
+            self._refuse_head(reads, (
+                f"{prefix}; '{name}' may be rebound before this constant "
+                f"by function '{writer}' through 'global'"))
+        # What CPython reads there: the latest binding a simple statement
+        # made, unless a block may have rebound the name since.
+        current: RunBinding | None = None
+        block: RunBinding | None = None
+        late: RunBinding | None = None
+        # A module Final declared in this constant's own block, before it
+        # (`ConstantReads.admits`): that declaration is the binding read,
+        # whatever bound the name earlier.
+        own_block = (found.import_source is None
+                     and found.constant is not None
+                     and found.constant.loc is not None
+                     and order.statement_at(found.constant.loc) == k)
+        for b in order.of(name):
+            if b.kind is RunBindingKind.STAR and not self._star_binds(
+                    b, name, found):
+                continue
+            if own_block and (b.index < k
+                              or (b.index == k and not b.certain)):
+                continue
+            if b.index > k or (b.index == k and b.certain):
+                late = late or b
+            elif b.certain:
+                current = b
+            elif block is None:
+                block = b
+        if current is not None and not self._binding_is(current, found):
+            target = current.target
+            what = (f"the {current.kind.value} on line {current.line}"
+                    if target is None
+                    else f"the import of module '{target.module}' on line "
+                         f"{current.line}"
+                    if target.name is None
+                    else f"the import of '{target.module}.{target.name}' on "
+                         f"line {current.line}")
+            self._refuse_head(reads, (
+                f"{prefix}; '{name}' is bound by {what} before this constant"))
+        if block is not None:
+            # A simple statement is uncertain only through a skipped walrus.
+            where = (f"the assignment on line {block.line}"
+                     if block.node is not None and not block.node.sub_bodies()
+                     else f"the block on line {block.stmt.line}")
+            self._refuse_head(reads, (
+                f"{prefix}; '{name}' may be rebound before this constant "
+                f"by {where}"))
+        if current is None and late is not None and module_level:
+            verb = ("imported" if late.kind in (RunBindingKind.IMPORT,
+                                                RunBindingKind.STAR)
+                    else f"bound by the {late.kind.value}")
+            self._refuse_head(reads, (
+                f"{prefix}; '{name}' is {verb} only after this constant, "
+                f"on line {late.line}"))
+
+    def _star_binds(self, star: RunBinding, name: str,
+                    found: NameBinding) -> bool:
+        """Whether star import `star` binds `name` to `found`: TPy's star
+        bucket of its module holds the name."""
+        assert star.target is not None
+        module = star.target.module
+        if found.import_source is None:
+            return False
+        if found.import_source[0] == module:
+            return True
+        bucket = self.imports.get(module)
+        return (isinstance(bucket, set)
+                and any(local == name for _original, local in bucket))
+
+    def _binding_is(self, binding: RunBinding, found: NameBinding) -> bool:
+        """Whether module binding `binding` binds its name to `found`."""
+        if binding.kind is RunBindingKind.STAR:
+            return True
+        if binding.kind is RunBindingKind.DEFINITION:
+            return (found.import_source is None
+                    and found.kind in (BindingKind.FUNCTION,
+                                       BindingKind.RECORD, BindingKind.ENUM))
+        if binding.kind is RunBindingKind.ASSIGNMENT:
+            # The module's own constant, by the declaration sema bound.
+            constant = found.constant
+            return (found.import_source is None and constant is not None
+                    and binding.node is not None
+                    and binding.node.loc == constant.loc)
+        if binding.kind is not RunBindingKind.IMPORT:
+            return False
+        target = binding.target
+        assert target is not None
+        if found.kind is BindingKind.MODULE:
+            module = (found.import_source[0] if found.import_source
+                      else found.name)
+            spelled = (target.module if target.name is None
+                       else f"{target.module}.{target.name}")
+            return module == spelled
+        if found.import_source is None or target.name is None:
+            return False
+        # A re-export of one definition is the same binding.
+        return (resolve_definer(self.registry, target.module, target.name)
+                == resolve_definer(self.registry, *found.import_source))
+
+    def _refuse_head(self, reads: ConstantReads, message: str) -> NoReturn:
+        err = self.error_at(message, reads.where)
+        if reads.refusal is None:
+            reads.refusal = err
+        raise err
+
+    def _first_binds_later_final(self, name: str,
+                                 at: SourceLocation) -> bool:
+        """Whether the module's first binding of `name` is a `Final`
+        declared after `at`, which a constant initializer there cannot
+        read yet."""
+        bindings = (self.module_bindings.of(name)
+                    if self.module_bindings is not None else [])
+        first = bindings[0].node if bindings else None
+        return (isinstance(first, TpyVarDecl)
+                and isinstance(first.type, FinalType)
+                and not binds_before(first.loc, at))
+
+    def refuse_constant_read(self, reads: ConstantReads, name: str | None,
+                             node: 'TpyExpr | TpyStmt | None',
+                             found: 'NameBinding | None' = None,
+                             *, unbound: bool = False) -> NoReturn:
+        """Refuse constant initializer `reads` at its read `node` of `name`
+        (None for a member read), which resolved to `found` (`unbound`: a
+        constant the module declares only after this one); the first
+        refusal is recorded (`constant_reads`)."""
+        source = found.import_source if found is not None else None
+        # Named by the module defining it, past any re-export.
+        definer = (resolve_definer(self.registry, *source,
+                                   SymbolKind.VARIABLE)[0]
+                   if source is not None else None)
+        body = found.class_body if found is not None else None
+        native = (found is not None and found.constant is not None
+                  and found.constant.kind is ConstantKind.NATIVE)
+        err = self.error_at(nonconstant_message(
+            reads.label, name, whole=node is reads.init and not native,
+            imported_from=definer, native=native, unbound=unbound) + (
+                body_binding_note(name, body, before="the initializer")
+                if name is not None and body is not BodyBinding.FINAL_CONSTANT
+                else ""), reads.where)
+        if reads.refusal is None:
+            reads.refusal = err
+        raise err
 
     def _level_of(self, owner: 'Namespace | None') -> str:
         """Whose binding a namespace level holds: "own" (this function's
@@ -6208,6 +6588,23 @@ class SemanticContext:
         namespace-scope storage: a direct element of the module's statement
         list, not one nested in a block body and not a synthetic init temp."""
         return self.is_top_level and stmt is self.current_module_stmt
+
+    def preregister_global(self, stmt: 'TpyVarDecl',
+                           actual_type: 'TpyType', *,
+                           constant: ConstantDecl | None = None) -> None:
+        """Bind the module's own declaration `stmt` as a global of type
+        `actual_type` before the statements that read it are analyzed: an
+        annotated slot to every `global` writer and importer; a module
+        `Final` declares `constant`."""
+        actual_type = self.define_module_global(
+            stmt.name, actual_type, stmt.loc.line if stmt.loc else 0)
+        self.annotated_globals.add(stmt.name)
+        self.global_ns.bind_variable(stmt.name, actual_type,
+                                     constant=constant)
+        install_binding(
+            self.module_attributes, stmt.name,
+            SymbolKind.VARIABLE, actual_type,
+        )
 
     def define_module_global(self, name: str, var_type: 'TpyType | None',
                              line: int) -> 'TpyType | None':

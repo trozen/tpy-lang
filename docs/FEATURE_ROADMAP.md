@@ -196,9 +196,7 @@ don't get lost.
 
 | Feature | Parent | Notes |
 |---------|--------|-------|
-| Bare `Final` | A1 | Infer type from initializer (`x: Final = 1`) |
-| Final arithmetic initializers | A1 | Needs constexpr checked ops or plain-op codegen |
-| Final for class/local constants | A1 | Extend beyond module-level |
+| Final for local constants | A1 | Class constants are D24; a function-local `Final` is refused (`BUGS.md#final-local-rejected`) |
 | Final for non-primitive types | A1 | `Final[list[T]]` -- needs deep immutability |
 | Cross-module Final references | A1 | Use imported Finals in initializers |
 | Virtual methods in inheritance | B4 | `@dynamic` protocols cover the use case; class-based virtual dispatch is a distant future consideration |
@@ -892,6 +890,9 @@ mixed unions (primitives + records), return values, local variables, fields
 **Done.** `Final[T]` for module-level constants. Emits `inline constexpr` (or
 `extern const` for BigInt). Supports fixed-width ints, float, bool, str, char, BigInt.
 `__name__` is a synthetic `Final[str]`. ALL_CAPS without `Final` warns.
+A bare `Final` (or `Final[_]`) on a top-level declaration takes its type from
+the value, as the unannotated binding would (`X: Final = 5` is `Final[int32]`);
+an initializer reads only literals and earlier module `Final`s.
 See Future Extensions table for planned enhancements.
 
 ---
@@ -1369,10 +1370,11 @@ the Final variant of Phase 5 are future extensions -- see below. See
   `Literal[str]`, `Literal[bool]`, `Literal[int]`. Out-of-set assignments (init and
   reassignment) are rejected with a clear diagnostic. Bare `x = "r"` deliberately stays
   `StrType` (Option A was rejected -- would ripple through 45+ `isinstance(StrType)`
-  sites). The Final variant (`x: Final = "r"` infers `Literal["r"]`) is deferred: it
-  requires three A1 future-extensions (bare `Final`, local `Final`, `Final[Literal[...]]`)
-  all not started today (the first and last are also filed as rejects-valid defects,
-  `BUGS.md#bare-final-annotation-rejects` and `BUGS.md#final-literal-annotation-rejected`).
+  sites). The Final variant (`x: Final = "r"` infers `Literal["r"]`) is deferred.
+  Bare `Final` works and deduces the value's type (`str` for `"r"`, not the
+  `Literal`); still needed are local `Final` (`BUGS.md#final-local-rejected`),
+  `Final[Literal[...]]` (`BUGS.md#final-literal-annotation-rejected`) and keeping
+  the `Literal` when a bare `Final` deduces.
 - **Phase 6 (return position and fields done; union flattening deferred)**: Literal as
   a general type. Return positions (`def get_mode() -> Literal["r", "rb"]`) work --
   `LiteralType` in return position is accepted by parser/sema, and codegen emits
@@ -2867,7 +2869,8 @@ writes, aug-assign on both forms, MRO walk for `Child.X` -> `Parent::X`
 the accessing module never imported), side-effecting and optional
 receivers handled cleanly on both read and write sides,
 `native_field("rename")` per-symbol rename on `@native` class
-constants, subclass shadow of non-final `ClassVar` with
+constants, bare `Final = value` / `ClassVar = value` (and `Final[_]`,
+`ClassVar[_]`) taking the type from the value, subclass shadow of non-final `ClassVar` with
 same-type/finality (multi-base validates against every declaring
 ancestor), T-independent class constants on generic classes
 (`class C[T]: MAX: Final[int32] = 10`, accessed via instance or self

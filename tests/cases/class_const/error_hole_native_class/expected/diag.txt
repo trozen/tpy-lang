@@ -1,0 +1,1 @@
+main.py:11: error: '_' needs a value to deduce its type from, and a constant of a @native class has none; write the type

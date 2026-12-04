@@ -51,7 +51,7 @@ int32_t show_amp(::tpy::Union<const A*, const ::Amp*> u) {
 //     # master (part_last_use).
 //     xs.append(a)
 void append_pinned(std::vector<::tpy::Union<A, ::PinnedValue>>& xs, ::tpy::Union<const A*, const ::PinnedValue*> t) {
-    ::tpy::Union<A, ::PinnedValue> __slot_1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::PinnedValue>, ::tpy::uc::deref_all>(t);
+    ::tpy::Union<::tpyapp::main::A, ::PinnedValue> __slot_1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::PinnedValue>, ::tpy::uc::deref_all>(t);
     ::tpy::Union<A*, ::PinnedValue*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::PinnedValue*>, ::tpy::uc::ref_all>(__slot_1);
     xs.push_back(::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::PinnedValue>, ::tpy::uc::deref_all>(a));
 }
@@ -61,7 +61,7 @@ void append_pinned(std::vector<::tpy::Union<A, ::PinnedValue>>& xs, ::tpy::Union
 //     # Copied in whole at the last use, as on master (part_last_use).
 //     xs.append(a)
 void append_stuck(std::vector<::tpy::Union<A, ::Stuck>>& xs, ::tpy::Union<const A*, const ::Stuck*> t) {
-    ::tpy::Union<A, ::Stuck> __slot_1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::Stuck>, ::tpy::uc::deref_all>(t);
+    ::tpy::Union<::tpyapp::main::A, ::Stuck> __slot_1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::Stuck>, ::tpy::uc::deref_all>(t);
     ::tpy::Union<A*, ::Stuck*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::Stuck*>, ::tpy::uc::ref_all>(__slot_1);
     xs.push_back(::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::Stuck>, ::tpy::uc::deref_all>(a));
 }
@@ -96,7 +96,7 @@ int32_t twice_n(::tpy::Union<const ::PinnedValue*, const Twice*> u) {
 //     # (part_last_use's TODO entry): two __copy__ calls past copy()'s.
 //     xs.append(u)
 void append_twice(std::vector<::tpy::Union<::PinnedValue, Twice>>& xs, ::tpy::Union<const ::PinnedValue*, const Twice*> t) {
-    ::tpy::Union<::PinnedValue, Twice> __slot_1 = ::tpy::union_convert<::tpy::Union<::PinnedValue, ::tpyapp::main::Twice>, ::tpy::uc::deref_all>(t);
+    ::tpy::Union<::PinnedValue, ::tpyapp::main::Twice> __slot_1 = ::tpy::union_convert<::tpy::Union<::PinnedValue, ::tpyapp::main::Twice>, ::tpy::uc::deref_all>(t);
     ::tpy::Union<::PinnedValue*, Twice*> u = ::tpy::union_convert<::tpy::Union<::PinnedValue*, ::tpyapp::main::Twice*>, ::tpy::uc::ref_all>(__slot_1);
     xs.push_back(::tpy::union_convert<::tpy::Union<::PinnedValue, ::tpyapp::main::Twice>, ::tpy::uc::deref_all>(u));
 }
@@ -117,16 +117,16 @@ void append_twice_scalar(std::vector<Twice>& xs, const Twice& t) {
 //     # rvalue (BUGS.md#union-nomove-fallback-copies-lvalue).
 //     return [a]
 std::vector<::tpy::Union<A, ::Stuck>> lit_stuck(::tpy::Union<const A*, const ::Stuck*> t) {
-    ::tpy::Union<A, ::Stuck> __slot_1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::Stuck>, ::tpy::uc::deref_all>(t);
+    ::tpy::Union<::tpyapp::main::A, ::Stuck> __slot_1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::Stuck>, ::tpy::uc::deref_all>(t);
     ::tpy::Union<A*, ::Stuck*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::Stuck*>, ::tpy::uc::ref_all>(__slot_1);
-    return ::tpy::make_vector<::tpy::Union<A, ::Stuck>>(::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::Stuck>, ::tpy::uc::steps<::tpy::uc::take<0>, ::tpy::uc::deref<1>>>(a));
+    return ::tpy::make_vector<::tpy::Union<::tpyapp::main::A, ::Stuck>>(::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::Stuck>, ::tpy::uc::steps<::tpy::uc::take<0>, ::tpy::uc::deref<1>>>(a));
 }
 
 // def ret_tally(t: A | Tally) -> Own[A | Tally]:
 //     u = copy(t)
 //     return u  # the owned local's last use: the buffer moves out
 ::tpy::Union<A, ::Tally> ret_tally(::tpy::Union<const A*, const ::Tally*> t) {
-    ::tpy::Union<A, ::Tally> __slot_1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::Tally>, ::tpy::uc::deref_all>(t);
+    ::tpy::Union<::tpyapp::main::A, ::Tally> __slot_1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::Tally>, ::tpy::uc::deref_all>(t);
     ::tpy::Union<A*, ::Tally*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::Tally*>, ::tpy::uc::ref_all>(__slot_1);
     return ::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::Tally>, ::tpy::uc::take_all>(u);
 }
@@ -204,7 +204,7 @@ int32_t show_item(::tpy::Union<const A*, const ::sdk::Item*> u) {
 //     print("native_adl", show_item(its[0]), show_item(its[1]))
 //     part_last_use.main()
 void main() {
-    ::tpy::Union<A, ::Handle> __slot_1 = A(4);
+    ::tpy::Union<::tpyapp::main::A, ::Handle> __slot_1 = A(4);
     ::tpy::Union<A*, ::Handle*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::Handle*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpyapp::main::bump(u);
     std::cout << "native_alias" << " " << ::tpyapp::main::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::Handle*>, ::tpy::uc::pass_all>(u)) << "\n" << ::tpy::check_signals;

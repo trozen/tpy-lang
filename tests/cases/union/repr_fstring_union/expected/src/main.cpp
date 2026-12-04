@@ -44,7 +44,7 @@ namespace tpyapp::main {
 void main() {
     ::tpy::Union<int32_t, std::string> a = ::tpyapp::main::make_iu();
     ::tpy::Union<int32_t, std::string> b = ::tpyapp::main::make_su();
-    ::tpy::Union<Point, int32_t, std::string> __slot_1 = ::tpyapp::main::make_3u();
+    ::tpy::Union<::tpyapp::main::Point, ::std::int32_t, ::std::string> __slot_1 = ::tpyapp::main::make_3u();
     ::tpy::Union<Point*, int32_t*, std::string*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Point*, ::std::int32_t*, ::std::string*>, ::tpy::uc::ref_all>(__slot_1);
     std::cout << std::string(::tpy::repr_of(a)) << "\n" << ::tpy::check_signals;
     std::cout << std::string(::tpy::repr_of(b)) << "\n" << ::tpy::check_signals;

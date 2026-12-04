@@ -1,0 +1,1 @@
+main.py:11: error: class constant 'C.K' requires a compile-time constant initializer; 'echo' is bound by the assignment on line 7 before this constant

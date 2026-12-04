@@ -35,9 +35,9 @@ int32_t describe(::tpy::Union<const Cat*, const Dog*> a) {
 //     print(describe(d))
 //     print(describe(c))
 void main() {
-    ::tpy::Union<Cat, Dog> __slot_1 = Dog(5);
+    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_1 = Dog(5);
     ::tpy::Union<Cat*, Dog*> d = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
-    ::tpy::Union<Cat, Dog> __slot_2 = Cat(3);
+    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_2 = Cat(3);
     ::tpy::Union<Cat*, Dog*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
     std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;

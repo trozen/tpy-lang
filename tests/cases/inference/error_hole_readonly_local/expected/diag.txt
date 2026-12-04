@@ -1,0 +1,1 @@
+main.py:7: error: readonly[list[int32]] cannot be used as a variable type. Readonly on locals is deduced from initialization

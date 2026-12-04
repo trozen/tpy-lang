@@ -70,9 +70,8 @@ sema: one implementation per concept
 Features
 
 - `Final` infers its type from the value, bare (`X: Final = 5`, PEP 591)
-  and through the wildcard (`X: Final[_] = 5`), with `_` accepted in
-  annotations generally -- `BUGS.md#bare-final-annotation-rejects`,
-  `BUGS.md#type-arg-wildcard-in-annotations-unknown`
+  and through the wildcard (`X: Final[_] = 5`), and `_` in any annotation
+  that has a value (`xs: list[_] = [1, 2]`) -- landed
 - SIMD foundations: the `Simd[T, N]` library type over vector extensions
   (spelling decided at design) -- TODO: "A `Simd[T, N]` library type";
   with it, as far as it gets, TODO: "numeric-primitives layer below"

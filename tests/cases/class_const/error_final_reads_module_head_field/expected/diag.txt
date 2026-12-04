@@ -1,0 +1,1 @@
+main.py:12: error: class constant 'C.X' requires a compile-time constant initializer; 'read_macros' is not a Final constant; the class body binds 'read_macros' to a field before the initializer

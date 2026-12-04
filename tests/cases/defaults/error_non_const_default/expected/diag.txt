@@ -1,1 +1,1 @@
-main.py:6: error: Default parameter value 'x' must be a module-level Final[T] constant
+main.py:6: error: Default parameter value 'x' must be a module-level Final constant

@@ -1,0 +1,1 @@
+main.py:11: error: Unsupported qualified type: shapes.Point

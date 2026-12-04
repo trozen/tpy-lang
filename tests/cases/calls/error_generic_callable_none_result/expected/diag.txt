@@ -1,0 +1,1 @@
+main.py:19: error: 'show' cannot be passed as Callable[[int32], None]: it returns None where None is expected

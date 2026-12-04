@@ -25,16 +25,23 @@ std::string describe(::tpy::Union<const ::tpyapp::shapes::Circle*, const ::tpyap
 //     r: Shape = Rect(int32(3))
 //     print(describe(c))
 //     print(describe(r))
+//     # Two modules declaring the same union under their own alias.
+//     part_a.main()
+//     part_b.main()
 void main() {
-    Shape __slot_1 = ::tpyapp::shapes::Circle(10);
+    ::tpy::Union<::tpyapp::shapes::Circle, ::tpyapp::shapes::Rect> __slot_1 = ::tpyapp::shapes::Circle(10);
     ::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*>, ::tpy::uc::ref_all>(__slot_1);
-    Shape __slot_2 = ::tpyapp::shapes::Rect(3);
+    ::tpy::Union<::tpyapp::shapes::Circle, ::tpyapp::shapes::Rect> __slot_2 = ::tpyapp::shapes::Rect(3);
     ::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*>, ::tpy::uc::ref_all>(__slot_2);
     std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::shapes::Circle*, const ::tpyapp::shapes::Rect*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::shapes::Circle*, const ::tpyapp::shapes::Rect*>, ::tpy::uc::pass_all>(r)) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_a::main();
+    ::tpyapp::part_b::main();
 }
 
 // from shapes import Circle, Rect, Shape
+// import part_a
+// import part_b
 //
 // main()
 void __tpy_init() {

@@ -201,23 +201,23 @@ int32_t size(::tpy::Union<const RBase*, const int32_t*> u) {
 //     if isinstance(pu, RBase):
 //         print("pick", len(pu.items), len(pt.items))
 void main() {
-    ::tpy::Union<int32_t, std::vector<int32_t>> __slot_1 = ::tpyapp::part_faces::fin_union();
+    ::tpy::Union<::std::int32_t, ::std::vector<::std::int32_t>> __slot_1 = ::tpyapp::part_faces::fin_union();
     ::tpy::Union<int32_t*, std::vector<int32_t>*> f = ::tpy::union_convert<::tpy::Union<::std::int32_t*, ::std::vector<::std::int32_t>*>, ::tpy::uc::ref_all>(__slot_1);
     if (std::holds_alternative<std::vector<int32_t>*>(f)) {
         auto& __f = *std::get<std::vector<int32_t>*>(f);
         std::cout << "fin" << " " << ::tpy::__len__(__f) << " " << ::tpy::__len__(::tpyapp::part_faces::fin_twin()) << "\n" << ::tpy::check_signals;
     }
     RBase p = RBase();
-    ::tpy::Union<RBase, int32_t> __slot_2 = ::tpyapp::part_faces::mixed_union(p, true);
+    ::tpy::Union<::tpyapp::part_faces::RBase, ::std::int32_t> __slot_2 = ::tpyapp::part_faces::mixed_union(p, true);
     ::tpy::Union<RBase*, int32_t*> m = ::tpy::union_convert<::tpy::Union<::tpyapp::part_faces::RBase*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_2);
     RBase t = ::tpyapp::part_faces::mixed_twin(p, true);
     std::cout << "mixed" << " " << ::tpyapp::part_faces::size(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_faces::RBase*, const ::std::int32_t*>, ::tpy::uc::pass_all>(m)) << " " << ::tpy::__len__(t.items) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<RBase, int32_t> __slot_3 = ::tpyapp::part_faces::closure_union();
+    ::tpy::Union<::tpyapp::part_faces::RBase, ::std::int32_t> __slot_3 = ::tpyapp::part_faces::closure_union();
     ::tpy::Union<RBase*, int32_t*> cu = ::tpy::union_convert<::tpy::Union<::tpyapp::part_faces::RBase*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_3);
     RBase c = ::tpyapp::part_faces::closure_twin();
     std::cout << "closure" << " " << ::tpyapp::part_faces::size(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_faces::RBase*, const ::std::int32_t*>, ::tpy::uc::pass_all>(cu)) << " " << ::tpy::__len__(c.items) << "\n" << ::tpy::check_signals;
     Holder h = Holder();
-    ::tpy::Union<RBase, int32_t> __slot_4 = ::tpyapp::part_faces::walrus_union(h);
+    ::tpy::Union<::tpyapp::part_faces::RBase, ::std::int32_t> __slot_4 = ::tpyapp::part_faces::walrus_union(h);
     ::tpy::Union<RBase*, int32_t*> w = ::tpy::union_convert<::tpy::Union<::tpyapp::part_faces::RBase*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_4);
     RBase wt = ::tpyapp::part_faces::walrus_twin(h);
     std::cout << "walrus" << " " << ::tpyapp::part_faces::size(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_faces::RBase*, const ::std::int32_t*>, ::tpy::uc::pass_all>(w)) << " " << ::tpy::__len__(wt.items) << "\n" << ::tpy::check_signals;

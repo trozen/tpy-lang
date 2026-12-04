@@ -1,0 +1,1 @@
+main.py:9: error: Final variable 'K' requires a compile-time constant initializer; 'N' is a native constant, whose value is not known at compile time

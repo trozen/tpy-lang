@@ -543,13 +543,13 @@ int32_t same_capture(::tpy::Union<const OptN*, const PlainN*> subject, bool flag
 //           same_capture(OptN(None), False), same_capture(PlainN(5), False),
 //           same_capture(PlainN(-1), False))
 void main() {
-    ::tpy::Union<Cat, Dog> __slot_1 = Dog("Rex");
+    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_1 = Dog("Rex");
     ::tpy::Union<Cat*, Dog*> d1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
-    ::tpy::Union<Cat, Dog> __slot_2 = Dog("Buddy");
+    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_2 = Dog("Buddy");
     ::tpy::Union<Cat*, Dog*> d2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
-    ::tpy::Union<Cat, Dog> __slot_3 = Cat("Whiskers");
+    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_3 = Cat("Whiskers");
     ::tpy::Union<Cat*, Dog*> c1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_3);
-    ::tpy::Union<Cat, Dog> __slot_4 = Cat("Luna");
+    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_4 = Cat("Luna");
     ::tpy::Union<Cat*, Dog*> c2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_4);
     std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d1)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d2)) << "\n" << ::tpy::check_signals;

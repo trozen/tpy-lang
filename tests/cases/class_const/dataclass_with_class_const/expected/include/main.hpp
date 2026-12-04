@@ -8,6 +8,9 @@
 namespace tpyapp::main {
 
 struct Counter;
+struct Limits;
+struct Bounded;
+struct Tagged;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -21,7 +24,7 @@ struct Counter {
     int32_t count;
     // label: str
     std::string label;
-    // DEFAULT_STEP: Final[int32] = 1
+    // DEFAULT_STEP: Final[int32] = 1  # tpyc: warning(/'DEFAULT_STEP' is a class constant in TPy, but CPython makes a `Final` in a dataclass an instance field/)
     static constexpr int32_t DEFAULT_STEP = 1;
 
     Counter() = default;
@@ -42,6 +45,70 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
     return os;
 }
 
+// class Limits:
+struct Limits {
+    // MAX_STEP: Final[int32] = 10  # tpyc: ok
+    static constexpr int32_t MAX_STEP = 10;
+
+    Limits() = default;
+    static constexpr std::string_view __tpy_class_name__ = "__main__.Limits";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const Limits& obj) {
+    ::tpy::print_object_default(os, Limits::__tpy_class_name__, obj);
+    return os;
+}
+
+// @dataclass
+// class Tagged:
+struct Tagged {
+    // kind: int32
+    int32_t kind;
+    // value: kind = 7  # tpyc: ok
+    static inline int32_t value = 7;
+
+    Tagged() = default;
+    explicit Tagged(int32_t kind);
+
+    bool __eq__(const Tagged& other) const;
+
+    std::string __repr__() const;
+
+    friend bool operator==(const Tagged& lhs, const Tagged& other) {
+        return lhs.__eq__(other);
+    }
+    static constexpr std::string_view __tpy_class_name__ = "__main__.Tagged";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const Tagged& obj) {
+    os << obj.__repr__();
+    return os;
+}
+
+// @dataclass
+// class Bounded(Limits):
+struct Bounded : Limits {
+    // value: int32
+    int32_t value;
+
+    Bounded() = default;
+    explicit Bounded(int32_t value);
+
+    bool __eq__(const Bounded& other) const;
+
+    std::string __repr__() const;
+
+    friend bool operator==(const Bounded& lhs, const Bounded& other) {
+        return lhs.__eq__(other);
+    }
+    static constexpr std::string_view __tpy_class_name__ = "__main__.Bounded";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const Bounded& obj) {
+    os << obj.__repr__();
+    return os;
+}
+
 
 inline Counter::Counter(int32_t count, std::string_view label)
     : count(count),
@@ -53,6 +120,28 @@ inline bool Counter::__eq__(const Counter& other) const {
 
 inline std::string Counter::__repr__() const {
     return std::format("Counter(count={}, label={})", std::string(::tpy::repr_of(this->count)), std::string(::tpy::repr_of(this->label)));
+}
+
+inline Tagged::Tagged(int32_t kind) : kind(kind) {}
+
+inline bool Tagged::__eq__(const Tagged& other) const {
+    return (this->kind == other.kind);
+}
+
+inline std::string Tagged::__repr__() const {
+    return std::format("Tagged(kind={})", std::string(::tpy::repr_of(this->kind)));
+}
+
+inline Bounded::Bounded(int32_t value)
+    : Limits(),
+      value(value) {}
+
+inline bool Bounded::__eq__(const Bounded& other) const {
+    return (this->value == other.value);
+}
+
+inline std::string Bounded::__repr__() const {
+    return std::format("Bounded(value={})", std::string(::tpy::repr_of(this->value)));
 }
 void __tpy_init();
 } // namespace tpyapp::main

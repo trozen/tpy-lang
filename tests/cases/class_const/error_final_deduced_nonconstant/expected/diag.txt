@@ -1,0 +1,1 @@
+main.py:7: error: Final variable 'X' requires a compile-time constant initializer; 'x' is not a Final constant

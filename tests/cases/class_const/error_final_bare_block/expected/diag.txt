@@ -1,0 +1,1 @@
+main.py:7: error: Final variable 'X' takes its type from its value only at the top level of the module; inside a block write the type ('Final[T]')

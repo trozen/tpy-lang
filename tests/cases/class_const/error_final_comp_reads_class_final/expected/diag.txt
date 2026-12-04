@@ -1,0 +1,1 @@
+main.py:14: error: class constant 'C.V' requires a compile-time constant initializer; 'K' is not a Final constant

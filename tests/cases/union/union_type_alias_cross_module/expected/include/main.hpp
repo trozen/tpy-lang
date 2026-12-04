@@ -4,6 +4,8 @@
 #include <tpy/tpy.hpp>
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
+#include "part_a.hpp"
+#include "part_b.hpp"
 #include "shapes.hpp"
 
 namespace tpyapp::main {

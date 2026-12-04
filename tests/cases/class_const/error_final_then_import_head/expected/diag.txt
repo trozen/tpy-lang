@@ -1,0 +1,1 @@
+main.py:7: error: Final variable 'K' requires a compile-time constant initializer; 'X' is bound by the import of 'lib.X' on line 6 before this constant

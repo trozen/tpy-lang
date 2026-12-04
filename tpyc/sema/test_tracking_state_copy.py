@@ -26,7 +26,7 @@ from ..identity_map import IdentityMap, IdentitySet
 from ..parse import nodes as N
 from ..parse.nodes import is_parse_node
 from ..diagnostics import Diagnostic, DiagnosticLevel, Scope
-from ..namespace import Namespace
+from ..namespace import ConstantKind, Namespace
 from ..prescan import LiteralLocals
 from ..thir.testutil import _compile, _entry
 from ..typesys import (INT32, FunctionInfo, MutationCallEdge, TypeRegistry,
@@ -35,7 +35,7 @@ from .alias_rebind import BindKind
 from .pending_num import DeferredIntOp
 from .source_records import LeafPermission, SinkRead
 from .context import (BindingProvenance, BorrowKind, BorrowTracker,
-                      ConsumeCause,
+                      ConsumeCause, ConstantReads,
                       CompTarget, FunctionTrackingState, LoanInfo,
                       NestedMutationMark, NonOwningNotes, OwnIterMove,
                       PendingCopy, PendingLocal, SemanticContext, SitedKey,
@@ -165,6 +165,9 @@ def _populated() -> FunctionTrackingState:
         current_ns=_namespace_with_function(),
         own_ns=_namespace_with_function(),
         current_scope=Scope(namespace=_namespace_with_function()),
+        constant_reads=ConstantReads(
+            frozenset((ConstantKind.FINAL,)), loc, None, None,
+            N.TpyName("k"), "Final variable 'K'", loc),
     )
 
 
@@ -204,6 +207,7 @@ _FIXTURE_FIELDS = {
     'comp_targets',
     'current_call_edges', 'current_awaited_subframes',
     'pending_generic_instances', 'current_ns', 'own_ns', 'current_scope',
+    'constant_reads',
 }
 
 # Classes that cannot hold a parse node or a FunctionInfo, however they are

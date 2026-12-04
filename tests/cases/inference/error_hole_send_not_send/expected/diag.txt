@@ -1,0 +1,1 @@
+main.py:16: error: `Send[C]`: 'C' is not Send

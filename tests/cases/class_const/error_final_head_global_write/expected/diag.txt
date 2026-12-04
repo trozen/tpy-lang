@@ -1,0 +1,1 @@
+main.py:14: error: Final variable 'K' requires a compile-time constant initializer; 'echo' may be rebound before this constant by function 'replace' through 'global'

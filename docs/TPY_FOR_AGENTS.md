@@ -362,7 +362,9 @@ behaviour; the auto-consuming case above is fine almost always.
 ## 6. Writing idiomatic TPy
 
 - **Annotate function signatures; let the compiler infer locals.** Only
-  annotate a local when inference would pick the wrong type.
+  annotate a local when inference would pick the wrong type. A `_` in an
+  annotation with a value is deduced from it as if written
+  (`xs: list[_] = [1, 2]` is `list[int32]`; `X: Final = 5` is `Final[int32]`).
 - **Prefer plain literals** (`1`, `"hello"`, `{1, 2}`) over explicit
   constructors and variable annotations.
 - **Put logic inside functions**, not at module top level. Top-level code

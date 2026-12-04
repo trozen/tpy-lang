@@ -30,7 +30,7 @@ void main() {
             std::cout << s << "\n" << ::tpy::check_signals;
         }
     }
-    ::tpy::Union<Cat, Dog> __slot_1 = Cat("tom");
+    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_1 = Cat("tom");
     ::tpy::Union<Cat*, Dog*> pet = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
     {
         auto __src_2 = ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pet));

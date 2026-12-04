@@ -19,9 +19,13 @@ from dataclasses import dataclass, replace
 from enum import Enum, auto
 from typing import Callable, Sequence
 
-from ..parse.nodes import (TpyArrayLiteral, TpyDictLiteral, TpyExpr, TpyFieldAccess,
-                           TpyFloatLiteral, TpyIntLiteral, TpyListRepeat,
-                           TpyNamedExpr, TpySetLiteral, TpySlice, TpySubscript, TpyTupleLiteral)
+from ..parse.nodes import (TpyArrayLiteral, TpyBinOp, TpyDictComprehension,
+                           TpyDictLiteral, TpyExpr, TpyFieldAccess,
+                           TpyFloatLiteral, TpyIfExpr, TpyIntLiteral,
+                           TpyListComprehension, TpyListRepeat,
+                           TpyNamedExpr, TpySetComprehension, TpySetLiteral,
+                           TpySlice, TpySubscript, TpyTupleLiteral,
+                           TpyCoerce)
 from ..typesys import (BIGINT, IntLiteralType, FloatLiteralType,
                        LiteralType, NominalType, OptionalType, OwnType,
                        PendingDictType, PendingNumType, PendingListType,
@@ -317,20 +321,53 @@ def _literal_children(e: TpyExpr) -> list[tuple[int, TpyExpr]] | None:
 
 
 def _path_leaves(e: TpyExpr, path: tuple[int, ...]) -> list[TpyExpr] | None:
-    e = peel_coerce(e)
-    if not path:
-        return [e]
-    k, rest = path[0], path[1:]
-    children = [c for i, c in _literal_children(e) or [] if i == k]
-    if not children:
+    reached = path_reach(e, path, arms=False)
+    if any(rest for _, rest in reached):
         return None
-    out: list[TpyExpr] = []
-    for child in children:
-        leaves = _path_leaves(child, rest)
-        if leaves is None:
-            return None
-        out.extend(leaves)
-    return out
+    return [leaf for leaf, _ in reached]
+
+
+def path_reach(e: TpyExpr, path: tuple[int, ...], *, arms: bool
+               ) -> list[tuple[TpyExpr, tuple[int, ...]]]:
+    """The nodes below `e` that supply the value at child path `path`
+    (`literal_peer_children` order), each with the part of the path left
+    below it: a container literal is descended, and with `arms` also a
+    comprehension's element (a dict comprehension's key 0, value 1) and
+    both arms of a select (a ternary, a value `and` / `or` -- one with a
+    path to follow is no bool). A node it stops at with path left is not
+    descended: an expression, or a literal with no child there (`[]`).
+    A node it stops at is the one written, past its coercions only: a
+    `cast(StrView, s)` supplies a value of the cast's type, a select it
+    casts (`cast(StrView, a if f else b)`) included."""
+    written = e
+    while isinstance(written, TpyCoerce):
+        written = written.expr
+    e = peel_coerce(e)
+    if not path and written is not e:
+        return [(written, path)]
+    if arms and (isinstance(e, TpyIfExpr)
+                 or (isinstance(e, TpyBinOp) and e.op in ("&&", "||"))):
+        pair = ((e.then_expr, e.else_expr) if isinstance(e, TpyIfExpr)
+                else (e.left, e.right))
+        return [r for arm in pair for r in path_reach(arm, path, arms=arms)]
+    if not path:
+        return [(written, path)]
+    k, rest = path[0], path[1:]
+    children = _literal_children(e)
+    if children is None and arms:
+        children = _comprehension_children(e)
+    picked = [c for i, c in children or [] if i == k]
+    if not picked:
+        return [(written, path)]
+    return [r for c in picked for r in path_reach(c, rest, arms=arms)]
+
+
+def _comprehension_children(e: TpyExpr) -> list[tuple[int, TpyExpr]] | None:
+    if isinstance(e, (TpyListComprehension, TpySetComprehension)):
+        return [(0, e.element_expr)]
+    if isinstance(e, TpyDictComprehension):
+        return [(0, e.key_expr), (1, e.value_expr)]
+    return None
 
 
 def float_left_open(mix: InferredJoin, peers: Sequence[TpyExpr],

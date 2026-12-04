@@ -7,7 +7,6 @@ Registers builtin types, records, protocols, and functions.
 from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace as dc_replace, fields as _dc_fields
-from enum import Enum
 from collections.abc import Iterable, Iterator, Mapping
 from typing import TYPE_CHECKING
 
@@ -32,7 +31,7 @@ from .may_interrupt import warn_dead_interrupt_handlers
 from .overloads import OverloadAmbiguityError, call_ranking
 from .arg_binding import callable_with_no_argument
 from .record_traits import derive_record_traits
-from ..facts import FactInvariantError, Seal, is_published, seal_instance
+from ..facts import FactInvariantError, Seal, at_seal, is_published, provides, seal_instance
 from ..emitted_members import clone_families
 from ..typesys import (ElementEffect, is_any_int_type, unwrap_own,
     readonly_reason, param_readonly_as_declared,
@@ -47,9 +46,10 @@ from ..typesys import (ElementEffect, is_any_int_type, unwrap_own,
     is_c_abi_allowed, c_abi_type_hint, C_ABI_TYPE_ERROR,
     type_contains_own,
     IMPLICIT_READONLY_METHODS, CONST_PARAMS_METHODS, FinalType, make_span, make_varargs,
-    is_final_allowed_inner, FINAL_INNER_TYPE_ERROR, try_unwrap_class_constant,
+    try_unwrap_class_constant, contains_hole, is_final_allowed_inner,
+    FINAL_INNER_TYPE_ERROR, is_classvar_allowed_inner, CLASSVAR_INNER_TYPE_ERROR,
+    hole_needs_value_message,
     is_void_like_type,
-    is_classvar_allowed_inner, CLASSVAR_INNER_TYPE_ERROR,
     STRVIEW, INT8, INT16, INT32, INT64, UINT8, UINT16, UINT32, UINT64, BIGINT, BOOL, NONE, VOID, TupleType, final_type_str_to_strview,
     make_awaitable,
     make_cancellable,
@@ -76,18 +76,21 @@ from ..parse import (
     TpyRecord, TpyProtocol, TpyEnum, TpyFunction, TpyExpr, TpyStmt, TpyVarDecl, RecordLinkage,
     TpyFieldAccess, TpyName, TpyBinOp, TpyReturn, TpyMethodCall, TpyCall, TpyExprStmt,
     TpyNoneLiteral, TpyStrLiteral, TpyRaise, TpyTry, collect_name_refs,
-    TpyForEach, TpyNestedDef, TpyWith, TpyUnaryOp,
+    TpyForEach, TpyNestedDef, TpyWith, TpyUnaryOp, TpyBoolLiteral,
+    TpyFloatLiteral, TpyIntLiteral,
 )
 from .call_lends import NO_CALLS, lends_by_signature, stub_result_lenders
 from .storage_walk import holder_root
 from .landings import default_boundary, union_members
 from ..parse.nodes import (COPY_HOOK, INIT_METHOD, DefaultReferent,
-                          NON_CONSTANT_DEFAULT_MSG, OverloadForm,
-                          SourceLocation,
+                          binds_in_class_body, NON_CONSTANT_DEFAULT_MSG,
+                          const_tuple_index,
+                          OverloadForm, SourceLocation,
                           is_base_init_call, walk_body_stmts, written_names)
 from ..identity_map import IdentityMap, IdentitySet
 from ..parse.parser import auto_declare_fields_from_init, reorder_fields_by_init
-from ..namespace import NameBinding, BindingKind
+from ..namespace import (BindingKind, BodyBinding, NameBinding,
+                         body_binding_note)
 from .send_chain import why_not_send, why_not_sync, render_chain
 from ..type_def_registry import (
     is_fixed_int_type, int_traits_of,
@@ -102,10 +105,10 @@ from .method_expansion import (copy_overload_implementation,
                                expand_methods_for_record)
 from .type_ops import VALUE_TYPE_PROTOCOL, int_type_param_as_type_error
 from ..value_category import (frame_param_lends, iterator_source_callee,
-                              param_type_can_lend)
+                              param_type_can_lend, peel_coerce)
 from .macros import promote_macro_types, run_macro_phase_for_record
 from .operators import DUNDER_CPP_TEMPLATES, OPERATOR_DUNDERS
-from ..macro_api import expr_to_cpp_default
+from ..macro_api import ClassConstantView, expr_to_cpp_default
 from .literal_utils import (const_expr_type, is_char_literal_init,
                             literal_member, literal_value_from_expr,
                             proven_literal, enriched_literal,
@@ -417,7 +420,7 @@ def _check_member_default(
             raise SemanticError(
                 f"Default {target_noun} value "
                 f"'{'.'.join((*path, expr.field))}' must name an enum "
-                f"member, a class constant or a module-level Final[T] "
+                f"member, a class constant or a module-level Final "
                 f"constant" + _body_binding_note(path[0], head), loc)
         owner = (resolve_type_path(ctx, head.nested.defining_module,
                                    head.nested.canonical_name, path[1:])
@@ -447,13 +450,23 @@ def _check_member_default(
     expr.class_constant_owner = holder
     if compat is None or target_type is None:
         return True
-    refusal = default_refusal(ctx, compat, expr, target_type)
-    if refusal is None:
-        commit_default_landing(ctx, compat, expr, target_type)
+
+    def check() -> None:
+        assert compat is not None and target_type is not None
+        refusal = default_refusal(ctx, compat, expr, target_type)
+        if refusal is None:
+            commit_default_landing(ctx, compat, expr, target_type)
+        else:
+            compat.check_type_compatible(
+                refusal.actual, refusal.target, f"{target_noun} default", loc,
+                source_expr=refusal.source_expr)
+
+    if contains_hole(holder.class_constants[expr.field].type):
+        # The constants step fills it (an import-cycle peer's, maybe
+        # after this module's): checked once every member's ran.
+        ctx.deferred_constant_reads.append(check)
     else:
-        compat.check_type_compatible(
-            refusal.actual, refusal.target, f"{target_noun} default", loc,
-            source_expr=refusal.source_expr)
+        check()
     return True
 
 
@@ -521,7 +534,7 @@ def resolve_default(ctx: 'SemanticContext', expr: TpyExpr,
         if referent is None:
             raise ctx.error(
                 f"Default parameter value '{expr.name}' must be a module-level "
-                f"Final[T] constant"
+                f"Final constant"
                 + _body_binding_note(expr.name, head, suggest_final=True),
                 expr)
         expr.default_referent = referent
@@ -548,7 +561,7 @@ def resolve_default(ctx: 'SemanticContext', expr: TpyExpr,
         if not var.is_final:
             raise SemanticError(
                 f"Default parameter value '{spelled}' must be a module-level "
-                f"Final[T] constant", loc)
+                f"Final constant", loc)
         expr.module_var_access = (module, expr.field)
         return {module}
     if isinstance(expr, TpyCall):
@@ -598,16 +611,6 @@ def _record_module(record: RecordInfo) -> str:
     return record.defining_module or record.module or ""
 
 
-class BodyBinding(Enum):
-    """What the class body holding a default binds a name to before the
-    default (`DefaultScopeName.body`)."""
-    TYPE = "nested class"
-    FINAL_CONSTANT = "Final class constant"
-    CONSTANT = "class variable"
-    METHOD = "method"
-    FIELD = "field"
-
-
 @dataclass(frozen=True)
 class DefaultScopeName:
     """What a name read in a parameter default binds where the default is
@@ -635,14 +638,14 @@ def default_scope_name(ctx: 'SemanticContext', name: str,
     through; each admits or rejects by the binding's kind."""
     holder = (ctx.registry.get_record(scope_record)
               if scope_record is not None else None)
-    if holder is not None and name in holder.body_locs and _binds_before(
-            holder.body_locs[name], at):
-        return _body_binding(ctx, holder, name)
+    if holder is not None and binds_in_class_body(holder, name, at):
+        return body_binding(ctx, holder, name)
     return DefaultScopeName(module=ctx.global_ns.lookup(name))
 
 
-def _body_binding(ctx: 'SemanticContext', holder: RecordInfo,
-                  name: str) -> DefaultScopeName:
+def body_binding(ctx: 'SemanticContext', holder: RecordInfo,
+                 name: str) -> DefaultScopeName:
+    """What the body of class `holder` binds `name` to (it binds it)."""
     if name in holder.class_constants:
         return DefaultScopeName(
             holder=holder,
@@ -671,14 +674,8 @@ def _body_binding_note(name: str, head: DefaultScopeName, *,
                        suggest_final: bool = False) -> str:
     """The rejection's pointer at the class-body binding a default reads,
     which a reader would otherwise take for the module's of that name."""
-    if head.body is None:
-        return ""
-    note = (f"; the class body binds '{name}' to a {head.body.value} "
-            f"before the default")
-    if suggest_final and head.body in (BodyBinding.FIELD,
-                                       BodyBinding.CONSTANT):
-        note += f" (declare it '{name}: Final[...]' to make it a constant)"
-    return note
+    return body_binding_note(name, head.body, before="the default",
+                             suggest_final=suggest_final)
 
 
 def _name_referent(ctx: 'SemanticContext', name: str,
@@ -712,20 +709,35 @@ def _callee_referent(ctx: 'SemanticContext', func: TpyName,
     non-constant-default rejection when the name binds anything but a
     class there (a method, a function); None when it binds nothing, which
     the call's own analysis reports."""
+    ctor = _class_callee(ctx, func.name, head)
+    if ctor is not None:
+        return DefaultReferent(ctor=ctor)
+    if head.holder is not None:
+        raise SemanticError(
+            NON_CONSTANT_DEFAULT_MSG + _body_binding_note(func.name, head),
+            func.loc)
+    if head.module is None:
+        return None
+    raise SemanticError(NON_CONSTANT_DEFAULT_MSG, func.loc)
+
+
+def _class_callee(ctx: 'SemanticContext', name: str,
+                  head: DefaultScopeName) -> NameBinding | None:
+    """The binding of the class callee `name` of a default constructs
+    (`head`, from `default_scope_name`); None when it binds no class
+    there (nothing, a method, a function)."""
     if head.holder is not None:
         nested = head.nested
         if nested is None or nested.kind != SymbolKind.RECORD:
-            raise SemanticError(
-                NON_CONSTANT_DEFAULT_MSG + _body_binding_note(func.name, head),
-                func.loc)
-        return DefaultReferent(ctor=NameBinding(
-            kind=BindingKind.RECORD, name=func.name, record_info=nested.info))
+            return None
+        return NameBinding(kind=BindingKind.RECORD, name=name,
+                           record_info=nested.info)
     if head.module is None:
         return None
-    ref = ctx.type_ref_bound_path(head.module, [func.name])
+    ref = ctx.type_ref_bound_path(head.module, [name])
     if ref is None or ref.kind != SymbolKind.RECORD:
-        raise SemanticError(NON_CONSTANT_DEFAULT_MSG, func.loc)
-    return DefaultReferent(ctor=head.module)
+        return None
+    return head.module
 
 
 def _body_locs(record: TpyRecord) -> dict[str, 'SourceLocation | None']:
@@ -742,25 +754,6 @@ def _body_locs(record: TpyRecord) -> dict[str, 'SourceLocation | None']:
                             if b[1] is not None else (0, 0)):
         locs.setdefault(name, loc)
     return locs
-
-
-def _binds_before(decl: 'SourceLocation | None',
-                  at: 'SourceLocation | None') -> bool:
-    """Whether a class-body binding at `decl` is executed before the
-    statement at `at`. A name is bound once its whole statement ran: `K:
-    Final = K` and a default in the signature of a method named like it
-    read the enclosing scope's, while a statement earlier on the same line
-    (`R: int32 = 11; x: int32 = R.real`) binds. A read is located by
-    `_leaf_at`; a position still unknown counts as after the binding, which
-    rejects rather than silently reading the module's binding of the
-    name."""
-    if decl is None or at is None:
-        return True
-    if decl.end_line is None:
-        return (decl.line, decl.column) < (at.line, at.column)
-    if decl.end_column is None:
-        return decl.end_line <= at.line
-    return (decl.end_line, decl.end_column) <= (at.line, at.column)
 
 
 def referent_type(ctx: 'SemanticContext', *,
@@ -817,7 +810,85 @@ def default_written_type(ctx: 'SemanticContext',
             return referent_type(ctx, class_owner=default.class_constant_owner,
                                  member=default.field)
         return None
-    return const_expr_type(default)
+    return const_expr_type(default, ctx.unaryop_result)
+
+
+# The literal defaults a field's `_` takes its type from as written. A
+# `None` alone says nothing about the type it is the absence of, and a
+# `bytes` literal is no default a spelled `bytes` field takes.
+_HOLE_LITERALS = (TpyBoolLiteral, TpyIntLiteral, TpyFloatLiteral,
+                  TpyStrLiteral)
+
+
+def field_hole_default_type(ctx: 'SemanticContext', default: TpyExpr,
+                            scope_record: str, loc: object
+                            ) -> 'TpyType | None':
+    """The type a field's `_` takes from resolved default `default`, as
+    its spelled twin's default check types it (`default_written_type`),
+    for the defaults that check types exactly: a bool, int, float or str
+    literal, a minus over an int or float literal, an enum member, a class
+    constant, or a plain call `Name(<int literal>)` of the fixed-int class
+    `Name` imports, unshadowed, and binds where the class body runs
+    (`default_scope_name`), the literal in its range. None for any other
+    default (None alone included), which leaves the `_` undeduced."""
+    expr = peel_coerce(default)
+    if isinstance(expr, TpyFieldAccess):
+        shaped = (expr.enum_member_of is not None
+                  or expr.class_constant_owner is not None)
+    elif isinstance(expr, TpyUnaryOp):
+        operand = peel_coerce(expr.operand)
+        shaped = (expr.op == "-"
+                  and isinstance(operand, (TpyIntLiteral, TpyFloatLiteral)))
+    elif isinstance(expr, TpyCall):
+        shaped = _literal_fixed_int_ctor(ctx, expr, scope_record, loc)
+    else:
+        shaped = isinstance(expr, _HOLE_LITERALS)
+    return default_written_type(ctx, default) if shaped else None
+
+
+def _default_callee_class(ctx: 'SemanticContext', path: list[str],
+                          scope_record: str, at: 'SourceLocation | None'
+                          ) -> RecordInfo | None:
+    """The class the default callee spelled `path` (`Point`, `m.Point`)
+    names where the class body runs, read at `at` (`_class_callee` for a
+    bare name); None when it names no class."""
+    head = default_scope_name(ctx, path[0], scope_record, at)
+    if len(path) == 1:
+        ctor = _class_callee(ctx, path[0], head)
+        return ctx.class_of_binding(ctor) if ctor is not None else None
+    if head.holder is not None or head.module is None:
+        return None
+    ref = ctx.type_ref_bound_path(head.module, path)
+    return ref.info if ref is not None and ref.kind == SymbolKind.RECORD else None
+
+
+def _literal_fixed_int_ctor(ctx: 'SemanticContext', call: TpyCall,
+                            scope_record: str, loc: object) -> bool:
+    """Whether default `call` is a plain `Name(<int literal>)` -- one
+    positional argument, no keyword, unpacking or subscript -- of the
+    fixed-int class its spelling names and `Name` binds where the class
+    body runs, the literal in its range."""
+    func = call.func
+    # A fixed-int class reaches a module only by an import; a `def` or
+    # assignment of the module rebinding the name leaves the import in the
+    # namespace read here, and only the parser's import resolution (no
+    # `resolved_import`) sees it.
+    if not (isinstance(func, TpyName) and len(call.args) == 1
+            and not call.kwargs and call.double_star_unpack is None
+            and not call.type_args and call.call_type is None
+            and call.subscript_callee is None
+            and call.resolved_import is not None):
+        return False
+    value = const_tuple_index(peel_coerce(call.args[0]))
+    record = (_default_callee_class(ctx, [func.name], scope_record,
+                                    _leaf_at(func, loc))
+              if value is not None else None)
+    built = (builtin_modules.get_builtin_type_obj(record.builtin_type_key)
+             if record is not None and record.builtin_type_key else None)
+    traits = int_traits_of(built) if built is not None else None
+    return (traits is not None and value is not None
+            and built == const_expr_type(call)
+            and traits.min_value <= value <= traits.max_value)
 
 
 @dataclass(frozen=True)
@@ -854,7 +925,7 @@ def default_refusal(ctx: 'SemanticContext',
     # range whatever the slot is.
     if (isinstance(default, TpyCall) and default.args
             and is_fixed_int_type(actual)):
-        inner = const_expr_type(default.args[0])
+        inner = const_expr_type(default.args[0], ctx.unaryop_result)
         if inner is not None and not compat.is_type_compatible(inner, actual):
             return DefaultRefusal(inner, actual, None)
     if compat.is_type_compatible(_ranked_default(default, actual, target),
@@ -917,7 +988,7 @@ def check_default_value_type(expr: TpyExpr, target_type: 'TpyType | None',
     """
     if compat is None or target_type is None or contains_type_param(target_type):
         return
-    if const_expr_type(expr) is None:
+    if const_expr_type(expr, compat.ctx.unaryop_result) is None:
         return
     refusal = default_refusal(compat.ctx, compat, expr, target_type)
     if refusal is None:
@@ -926,6 +997,53 @@ def check_default_value_type(expr: TpyExpr, target_type: 'TpyType | None',
     compat.check_type_compatible(refusal.actual, refusal.target,
                                  f"{target_noun} '{target_name}'", loc,
                                  source_expr=refusal.source_expr)
+
+
+def is_extern_call(expr: 'TpyExpr | None', name: str) -> bool:
+    """Whether `expr` calls `tpy.extern.<name>`, bare or dotted."""
+    return (isinstance(expr, (TpyCall, TpyMethodCall))
+            and expr.resolved_import == ("tpy.extern", name))
+
+
+def is_native_field_call(expr: 'TpyExpr | None') -> bool:
+    """Whether field default `expr` is a `native_field(...)` binding, which
+    names a C++ member instead of giving a value."""
+    return is_extern_call(expr, "native_field")
+
+
+def constant_storage_type(ctx: 'SemanticContext', inner: TpyType,
+                          is_final: bool,
+                          at: 'TpyStmt | SourceLocation | None') -> TpyType:
+    """The storage type of a constant declaring `inner`: for a `Final`,
+    a `str` is a view (string literals have static lifetime, so constexpr
+    storage is sound); a mutable ClassVar can store a view into a
+    temporary, so its str/StrView are refused, never rewritten. The type
+    must be one the constant's form supports."""
+    if is_final:
+        storage = final_type_str_to_strview(inner)
+        if not is_final_allowed_inner(storage):
+            raise ctx.error_at(
+                f"Final[{inner}] is not supported; {FINAL_INNER_TYPE_ERROR}",
+                at)
+        return storage
+    if not is_classvar_allowed_inner(inner):
+        raise ctx.error_at(
+            f"ClassVar[{inner}] is not supported; {CLASSVAR_INNER_TYPE_ERROR}",
+            at)
+    return inner
+
+
+@provides(FieldInfo.written_type)
+def publish_written_type(ctx: 'SemanticContext', cc: FieldInfo,
+                         written: TpyType) -> None:
+    """Publish class constant `cc`'s written type, once its type is
+    settled: at its class's registration when spelled, by the constants
+    step when filled from its value -- both before the module's
+    `signatures` seal."""
+    assert ctx.completed_phase < Seal.SIGNATURES.phase, ctx.completed_phase
+    with at_seal(seal_instance(Seal.SIGNATURES, ctx.module_name,
+                               ctx.cpp_module_name)):
+        FieldInfo.written_type.publish(cc, written)
 
 
 def _validate_const_field_default(expr: TpyExpr, loc: object,
@@ -1491,19 +1609,14 @@ class TypeRegistrar:
 
     def _check_class_constant_conflicts(
         self, record: TpyRecord, class_constants: dict[str, FieldInfo],
-        finality: dict[str, bool],
     ) -> None:
         """Reject class-constant names that collide with instance fields,
-        methods, nested types on the same class, or with Final class
-        constants on any ancestor. Non-final ClassVar redeclarations are
-        permitted as Phase 8 shadows when the child's finality and type
-        match the parent's (each declaring class gets its own
-        `static inline` slot).
+        methods or nested types on the same class. A shadow of an
+        ancestor's constant is checked once every class is registered and
+        typed (`check_class_constant_shadows`).
 
         Runs after `_partition_class_constants` so `record.fields` only holds
-        instance fields. The ancestor walk is BFS over `record.bases` using
-        already-registered parent `RecordInfo`s (parents are guaranteed to be
-        registered first by the compiler-pipeline topological sort).
+        instance fields.
         """
         same_class_names: dict[str, str] = {}
         for fld in record.fields:
@@ -1523,72 +1636,48 @@ class TypeRegistrar:
                     f"and {article} {kind}",
                     loc=cc_fld.loc,
                 )
-        if not class_constants:
-            return
-        # Validate against every ancestor that declares the same name --
-        # not just the nearest. Multi-base inheritance can have multiple
-        # depth-1 parents declaring `X` (e.g. C(A, B) where A and B both
-        # declare X independently); the shadow must satisfy *each* parent's
-        # finality and type, otherwise C could silently override A's Final
-        # by matching B first or skip B's type check entirely.
-        cc_keys = class_constants.keys()
-        seen_bases: set[int] = set()
-        queue: list[NominalType] = [b for b in record.bases if isinstance(b, NominalType)]
-        while queue:
-            base = queue.pop(0)
-            parent = self.ctx.registry.get_record_for_type(base)
-            if parent is None or id(parent) in seen_bases:
-                continue
-            seen_bases.add(id(parent))
-            for cc_name in cc_keys & parent.class_constants.keys():
-                self._check_class_constant_shadow(
-                    record, parent, cc_name, class_constants, finality,
-                )
-            for grandparent in parent.parents:
-                if isinstance(grandparent, NominalType):
-                    queue.append(grandparent)
 
-    def _check_class_constant_shadow(
-        self, record: TpyRecord, parent: RecordInfo, cc_name: str,
-        class_constants: dict[str, FieldInfo], finality: dict[str, bool],
-    ) -> None:
-        """Validate that `record`'s declaration of `cc_name` is a permitted
-        Phase 8 shadow of `parent`'s declaration. Final blocks override
-        entirely; non-final ClassVar permits same-finality, same-type
-        shadow (each class gets its own `static inline` slot, matching
-        Python's per-`__dict__` shadowing semantics).
-        """
-        parent_final = parent.is_final_class_constant(cc_name)
-        child_final = finality.get(cc_name, True)
-        cc_fld = class_constants[cc_name]
-        if parent_final:
-            raise SemanticError(
-                f"cannot override Final class constant '{cc_name}' "
-                f"from base '{parent.name}'",
-                loc=cc_fld.loc,
-            )
-        if child_final:
-            raise SemanticError(
-                f"cannot redeclare ClassVar '{cc_name}' from base "
-                f"'{parent.name}' as Final; the child's read-only "
-                f"declaration would conflict with the parent's mutable "
-                f"storage",
-                loc=cc_fld.loc,
-            )
-        parent_type = parent.class_constants[cc_name].type
-        child_type = cc_fld.type
-        if child_type != parent_type:
-            raise SemanticError(
-                f"ClassVar '{cc_name}' on '{record.name}' shadows base "
-                f"'{parent.name}.{cc_name}' with incompatible type "
-                f"'{child_type}' (expected '{parent_type}')",
-                loc=cc_fld.loc,
-            )
+    def check_class_constant_shadows(self, info: RecordInfo) -> None:
+        """Validate each class constant of `info` that shadows an
+        ancestor's -- every ancestor declaring the name, not just the
+        nearest, so a second base cannot hide a first one's `Final`. A
+        `Final` blocks the override entirely; a non-final ClassVar permits a
+        same-finality, same-type shadow (each class gets its own `static
+        inline` slot, matching Python's per-`__dict__` shadowing). Asked
+        once both types are settled, so a base declared after the class
+        deriving from it gets the same verdict."""
+        for parent in self.ctx.registry.iter_ancestor_records(info):
+            for cc_name in info.class_constants.keys() & parent.class_constants.keys():
+                cc_fld = info.class_constants[cc_name]
+                if parent.is_final_class_constant(cc_name):
+                    raise SemanticError(
+                        f"cannot override Final class constant '{cc_name}' "
+                        f"from base '{parent.name}'",
+                        loc=cc_fld.loc,
+                    )
+                if info.is_final_class_constant(cc_name):
+                    raise SemanticError(
+                        f"cannot redeclare ClassVar '{cc_name}' from base "
+                        f"'{parent.name}' as Final; the child's read-only "
+                        f"declaration would conflict with the parent's mutable "
+                        f"storage",
+                        loc=cc_fld.loc,
+                    )
+                child_type = cc_fld.type
+                parent_type = parent.class_constants[cc_name].type
+                if child_type != parent_type:
+                    raise SemanticError(
+                        f"ClassVar '{cc_name}' on '{info.name}' shadows base "
+                        f"'{parent.name}.{cc_name}' with incompatible type "
+                        f"'{child_type}' (expected '{parent_type}')",
+                        loc=cc_fld.loc,
+                    )
 
     def _extract_native_field_rename(self, fld: 'FieldInfo', is_native: bool) -> None:
         """Strip a `native_field("name")` call from `fld.default_expr` and
         record the rename on `fld.native_name`. Caller has already verified
-        `fld.default_expr` is a TpyCall to `tpy.extern.native_field`.
+        `fld.default_expr` is a call to `tpy.extern.native_field`
+        (`is_native_field_call`).
 
         Validates that the surrounding class is `@native` and that the call's
         single positional argument is a string literal. Clears `default_expr`
@@ -1596,13 +1685,13 @@ class TypeRegistrar:
         a real initializer.
         """
         call = fld.default_expr
-        assert isinstance(call, TpyCall)
+        assert isinstance(call, (TpyCall, TpyMethodCall))
         if not is_native:
             raise SemanticError(
                 "native_field() is only allowed on @native classes",
                 fld.loc,
             )
-        if len(call.args) != 1 or call.kwargs:
+        if len(call.args) != 1 or call.kwargs or call.double_star_unpack is not None:
             raise SemanticError(
                 "native_field() takes exactly 1 positional string argument",
                 fld.loc,
@@ -1648,7 +1737,7 @@ class TypeRegistrar:
 
     def _partition_class_constants(
         self, record: TpyRecord,
-    ) -> tuple[dict[str, FieldInfo], dict[str, bool]]:
+    ) -> tuple[dict[str, FieldInfo], dict[str, bool], set[str]]:
         """Split class-body Final/ClassVar annotations off `record.fields` into
         a class_constants dict (PEP 591 implicit-`ClassVar` rule for
         `Final[T] = value`; PEP 526 `ClassVar[T] = value` for mutable
@@ -1656,9 +1745,10 @@ class TypeRegistrar:
 
         Mutates `record.fields` in place to drop routed entries so the rest of
         register_record (and downstream sema/codegen) only sees instance fields.
-        Returns (class_constants, finality) -- the second dict maps each entry's
-        name to True (Final, read-only, `static constexpr`) or False (mutable
-        ClassVar, `static inline`).
+        Returns (class_constants, finality, in_class_var) -- the second dict
+        maps each entry's name to True (Final, read-only, `static constexpr`)
+        or False (mutable ClassVar, `static inline`); the set names the
+        entries the source wrapped in `ClassVar`.
         """
         is_native = record.linkage != RecordLinkage.DEFAULT
         is_native_c = record.linkage == RecordLinkage.NATIVE_C
@@ -1666,6 +1756,7 @@ class TypeRegistrar:
 
         class_constants: dict[str, FieldInfo] = {}
         finality: dict[str, bool] = {}
+        in_class_var: set[str] = set()
         remaining: list[FieldInfo] = []
         partitioned_any = False
         for fld in record.fields:
@@ -1673,7 +1764,7 @@ class TypeRegistrar:
             if unwrapped is None:
                 remaining.append(fld)
                 continue
-            inner_wrap, is_final = unwrapped
+            inner_wrap, is_final, wrapped_in_class_var = unwrapped
             partitioned_any = True
 
             if is_generic:
@@ -1721,9 +1812,7 @@ class TypeRegistrar:
             # handling at the top of register_record, but partitioning runs first
             # so we extract here for class constants. ClassVar on @native is
             # rejected below before this matters.
-            if (is_final
-                    and isinstance(fld.default_expr, TpyCall)
-                    and fld.default_expr.resolved_import == ("tpy.extern", "native_field")):
+            if is_final and is_native_field_call(fld.default_expr):
                 self._extract_native_field_rename(fld, is_native)
             if is_native:
                 if not is_final:
@@ -1740,6 +1829,11 @@ class TypeRegistrar:
                         "or remove `@native` if you want TPy to own the constant",
                         loc=fld.loc,
                     )
+                if contains_hole(inner_wrap):
+                    raise SemanticError(
+                        hole_needs_value_message(
+                            "a constant of a @native class"),
+                        loc=fld.loc)
             else:
                 if fld.default_expr is None:
                     if is_final:
@@ -1753,24 +1847,14 @@ class TypeRegistrar:
                         "use `ClassVar[T] = value`",
                         loc=fld.loc,
                     )
-            # Final[str] -> StrView (string literals have static lifetime, so
-            # constexpr storage is sound). For mutable ClassVar, mutation can
-            # store a view into a temporary, so str/StrView are rejected --
-            # don't rewrite either.
-            if is_final:
-                inner = final_type_str_to_strview(inner_wrap)
-                if not is_final_allowed_inner(inner):
-                    raise SemanticError(
-                        f"Final[{inner}] is not supported; {FINAL_INNER_TYPE_ERROR}",
-                        loc=fld.loc,
-                    )
-            else:
-                inner = inner_wrap
-                if not is_classvar_allowed_inner(inner):
-                    raise SemanticError(
-                        f"ClassVar[{inner}] is not supported; {CLASSVAR_INNER_TYPE_ERROR}",
-                        loc=fld.loc,
-                    )
+            # A spelled type is settled here, before the class's own
+            # registration reads it (a field default naming the constant);
+            # one the value fills is settled once the constants step fills it
+            # (`StatementAnalyzer.type_constant`).
+            written = inner_wrap
+            if not contains_hole(inner_wrap):
+                inner_wrap = constant_storage_type(
+                    self.ctx, inner_wrap, is_final, fld.loc)
             if fld.name in class_constants:
                 raise SemanticError(
                     f"Duplicate class constant '{fld.name}' in '{record.name}'",
@@ -1778,17 +1862,22 @@ class TypeRegistrar:
                 )
             class_constants[fld.name] = FieldInfo(
                 name=fld.name,
-                type=inner,
+                type=inner_wrap,
                 default_value=fld.default_value,
                 default_expr=fld.default_expr,
                 is_factory_default=fld.is_factory_default,
                 loc=fld.loc,
                 native_name=fld.native_name,
             )
+            if not contains_hole(written):
+                publish_written_type(self.ctx, class_constants[fld.name],
+                                     written)
             finality[fld.name] = is_final
+            if wrapped_in_class_var:
+                in_class_var.add(fld.name)
         if partitioned_any:
             record.fields[:] = remaining
-        return class_constants, finality
+        return class_constants, finality, in_class_var
 
     def _set_generator_yield_type(self, func: TpyFunction,
                                   resolved_return: TpyType | None = None) -> None:
@@ -1878,6 +1967,93 @@ class TypeRegistrar:
                 f"implemented yet",
                 loc=fld.loc,
             )
+
+    def _fill_field_holes(self, fld: FieldInfo, record: TpyRecord) -> None:
+        """Fill each `_` of instance field `fld`'s annotation, as written,
+        from its default, for a default the field typer types exactly
+        (`field_hole_default_type`): `n: _ = 5` is `n: int32 = 5`. Any
+        other default is refused, also where an alias drops every `_`
+        (`First[int32, _]`), so the field's default is the same whatever
+        its holes' fate."""
+        default = fld.default_expr
+        assert default is not None, "a field without a default refuses '_'"
+        # A member default (`C.LIMIT`, `Color.RED`) is typed through what
+        # it names, stamped here; its check against the filled type runs
+        # with the other defaults'.
+        check_type_member_default(self.ctx, default, None, fld.loc,
+                                  target_noun="field",
+                                  scope_record=record.name)
+        value_type = field_hole_default_type(self.ctx, default, record.name,
+                                             fld.loc)
+        if (isinstance(default, TpyFieldAccess)
+                and default.class_constant_owner is not None
+                and value_type is not None):
+            # A hole stands for the type as the source spells it: a class
+            # constant's declaration's, not its storage (`Final[str]` is a
+            # `str`).
+            cc = default.class_constant_owner.class_constants[default.field]
+            if not contains_hole(cc.type):
+                value_type = cc.written_type
+        if value_type is None:
+            # An imported helper that is no class (a macro's `field(...)`)
+            # says why.
+            imported = (getattr(default, "resolved_import", None)
+                        if isinstance(default, (TpyCall, TpyMethodCall))
+                        else None)
+            obj_path = (name_path(default.obj)
+                        if isinstance(default, TpyMethodCall) else None)
+            callee = (name_path(default.func) if isinstance(default, TpyCall)
+                      else [*obj_path, default.method] if obj_path
+                      else None)
+            at = _leaf_at(default, fld.loc)
+            # A class-body binding of the callee's name, or of a dotted
+            # callee's head (`tpy.int64`), hides the import, so the import
+            # says nothing about the default.
+            in_body = callee is not None and default_scope_name(
+                self.ctx, callee[0], record.name, at).holder is not None
+            if imported is not None and not in_body and not (
+                    callee is not None
+                    and _default_callee_class(self.ctx, callee,
+                                              record.name, at)):
+                raise SemanticError(
+                    f"field '{fld.name}' takes its type from its default, "
+                    f"and a {imported[1]}(...) default does not give it one "
+                    f"yet; write the type", fld.loc)
+            if isinstance(default, TpyNoneLiteral):
+                raise self.ctx.undeduced_hole_error(
+                    fld.type, default, fld.loc,
+                    spelled=record.written_annotations[fld.name].ref.loc)
+            # The default may well have a type; the field typer does not
+            # take its form yet (TODO.md "Field and parameter defaults
+            # judged by the analyzer").
+            raise SemanticError(
+                f"field '{fld.name}' takes its type from its default, which "
+                f"for now must be an int, float, bool or str literal (or "
+                f"its negation), an enum member, a class constant or a "
+                f"fixed-int constructor of an in-range literal (int64(5)); "
+                f"write the type", fld.loc)
+        if not contains_hole(fld.type):
+            # An alias dropped every `_`.
+            return
+        if contains_hole(value_type):
+            assert isinstance(default, TpyFieldAccess)
+            raise SemanticError(
+                f"field '{fld.name}' takes its type from its default "
+                f"'{'.'.join((*(name_path(default.obj) or ()), default.field))}', "
+                f"a class constant whose type is deduced from its value too; "
+                f"write the type of one of them", fld.loc)
+        # A default is a literal or a constant the class reads, judged as
+        # a local's value is: a whole `_` keeps a constant's view
+        # (`v: _ = Source.V` is a `StrView`, as `v: StrView = Source.V`
+        # is), while `_ | None` owns it, as `str | None` does. The
+        # default's own check types it only later.
+        filled = self.type_ops.fill_type_holes(
+            fld.type, value_type, record.written_annotations[fld.name],
+            warn_node=default, at=fld.loc, value=default,
+            leaf_value_type=value_type)
+        if filled is None:
+            raise self.ctx.undeduced_hole_error(fld.type, default, fld.loc)
+        fld.type = filled
 
     def _validate_instance_field(
         self, fld: FieldInfo, record: TpyRecord, is_generic: bool,
@@ -2055,14 +2231,28 @@ class TypeRegistrar:
             placeholder.body_locs = body_locs
             self.ctx.registry.records[record.name] = placeholder
 
+        for fld in record.fields:
+            # A native field binds a C++ member: no value fills a `_`, even
+            # one an alias drops (`First[int32, _]`).
+            if (fld.name in record.written_annotations
+                    and is_native_field_call(fld.default_expr)):
+                raise SemanticError(
+                    hole_needs_value_message("a native field"), fld.loc)
         # Partition class-body Final/ClassVar annotations into class_constants
         # (PEP 591 implicit-ClassVar rule for `Final[T] = value`; PEP 526
         # `ClassVar[T] = value` for mutable storage). The remainder of
         # register_record only sees instance fields.
-        class_constants, class_constants_finality = self._partition_class_constants(record)
-        self._check_class_constant_conflicts(record, class_constants, class_constants_finality)
+        class_constants, class_constants_finality, in_class_var = (
+            self._partition_class_constants(record))
+        self._check_class_constant_conflicts(record, class_constants)
 
         self._reject_interior_field_markers(record)
+
+        # A field's `_` is filled from its default before anything reads
+        # the field's type (validation, the class macros, the seal).
+        for fld in record.fields:
+            if fld.name in record.written_annotations:
+                self._fill_field_holes(fld, record)
 
         # Resolve record-level type param bounds first: every type spelled in
         # the record is checked in them.
@@ -2178,7 +2368,11 @@ class TypeRegistrar:
         # Macro phase: apply class macros (@dataclass, @model, ...)
         # then resolve any TypeRefNodes in macro-added method bodies.
         # See `sema/macros.py` for why this runs inside sema.
-        run_macro_phase_for_record(record, self.ctx)
+        run_macro_phase_for_record(record, self.ctx, [
+            ClassConstantView(
+                name, None if contains_hole(cc.type) else cc.type,
+                class_constants_finality[name], name in in_class_var, cc.loc)
+            for name, cc in class_constants.items()])
 
         self._refuse_constructor_set(record)
         # Each `typing.overload` set becomes its copies, before expansion,
@@ -2218,9 +2412,7 @@ class TypeRegistrar:
         # doesn't see it. Class-constant fields are handled separately in
         # `_partition_class_constants` (which runs earlier, before macros).
         for fld in record.fields:
-            if not isinstance(fld.default_expr, TpyCall):
-                continue
-            if fld.default_expr.resolved_import != ("tpy.extern", "native_field"):
+            if not is_native_field_call(fld.default_expr):
                 continue
             self._extract_native_field_rename(fld, is_native)
 
@@ -6064,23 +6256,14 @@ class TypeRegistrar:
         for list literal type inference.
         """
         for stmt in stmts:
-            if isinstance(stmt, TpyVarDecl) and stmt.type:
-                actual_type = stmt.type
-                # Detect Final[T]: unwrap, record finality, register inner type
-                if isinstance(actual_type, FinalType):
-                    actual_type = final_type_str_to_strview(actual_type.wrapped)
-                    stmt.is_final = True
-                    self.ctx.final_globals.add(stmt.name)
-                # This walk is over the module's statement list itself, so
-                # every decl it sees is a module slot by construction.
-                actual_type = self.ctx.define_module_global(
-                    stmt.name, actual_type, stmt.loc.line if stmt.loc else 0)
-                self.ctx.preregistered_globals.add(stmt.name)
-                self.ctx.global_ns.bind_variable(stmt.name, actual_type)
-                install_binding(
-                    self.ctx.module_attributes, stmt.name,
-                    SymbolKind.VARIABLE, actual_type,
-                )
+            # A `Final` is typed and bound by the module-constants step,
+            # which reads its value; a declaration whose annotation leaves
+            # a part of its type to the value (`G: list[_] = [1]`) is bound
+            # where its statement fills it (`_fill_declaration_holes`).
+            if (isinstance(stmt, TpyVarDecl) and stmt.type
+                    and not isinstance(stmt.type, FinalType)
+                    and not contains_hole(stmt.type)):
+                self.ctx.preregister_global(stmt, stmt.type)
 
 
 def truth_result_may_be_valid(registry: 'TypeRegistry', method: str,

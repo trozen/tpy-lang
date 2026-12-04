@@ -15,7 +15,7 @@ class C:
         pass
 
     # The subject: `K` is the ClassVar above, not the module's Final.
-    def f(self, x: int32 = K) -> int32:  # tpyc: error(/Default parameter value 'K' must be a module-level Final\[T\] constant/)
+    def f(self, x: int32 = K) -> int32:  # tpyc: error(/Default parameter value 'K' must be a module-level Final constant/)
         return x
 
 

@@ -47,7 +47,7 @@ void main() {
     Dog d = Dog("Rex");
     ::tpy::Union<std::monostate, Cat*, Dog*> init_pet{&(d)};
     Shelter s = Shelter(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(init_pet));
-    ::tpy::Union<std::monostate, Cat, Dog> __slot_1 = Cat("Whiskers");
+    ::tpy::Union<::std::monostate, ::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_1 = Cat("Whiskers");
     ::tpy::Union<std::monostate, Cat*, Dog*> new_pet = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_1);
     s.pet = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::deref<1>, ::tpy::uc::deref<2>>>(new_pet);
     ::tpy::Union<std::monostate, Cat*, Dog*> p = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(s.pet);
@@ -70,7 +70,7 @@ void main() {
     if ((std::holds_alternative<std::monostate>(p3))) {
         std::cout << "cleared" << "\n" << ::tpy::check_signals;
     }
-    ::tpy::Union<std::monostate, Cat, Dog> __slot_2 = Dog("Buddy");
+    ::tpy::Union<::std::monostate, ::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_2 = Dog("Buddy");
     ::tpy::Union<std::monostate, Cat*, Dog*> another = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_2);
     s.pet = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::take<1>, ::tpy::uc::take<2>>>(another);
     ::tpy::Union<std::monostate, Cat*, Dog*> p4 = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(s.pet);

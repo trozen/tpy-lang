@@ -1,0 +1,1 @@
+main.py:12: error: ClassVar 'N' on 'Sub' shadows base 'Base.N' with incompatible type 'float' (expected 'int32')

@@ -36,10 +36,10 @@ void describe(::tpy::Union<const Child*, const Other*> s) {
 //     o: Child | Other = Other(9.0)
 //     describe(o)
 void main() {
-    ::tpy::Union<Child, Other> __slot_1 = Child(1.0, 2.0, 3.0);
+    ::tpy::Union<::tpyapp::main::Child, ::tpyapp::main::Other> __slot_1 = Child(1.0, 2.0, 3.0);
     ::tpy::Union<Child*, Other*> obj = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Child*, ::tpyapp::main::Other*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Child*, const ::tpyapp::main::Other*>, ::tpy::uc::pass_all>(obj));
-    ::tpy::Union<Child, Other> __slot_2 = Other(9.0);
+    ::tpy::Union<::tpyapp::main::Child, ::tpyapp::main::Other> __slot_2 = Other(9.0);
     ::tpy::Union<Child*, Other*> o = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Child*, ::tpyapp::main::Other*>, ::tpy::uc::ref_all>(__slot_2);
     ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Child*, const ::tpyapp::main::Other*>, ::tpy::uc::pass_all>(o));
 }

@@ -1,0 +1,1 @@
+main.py:4: error: cannot deduce '_' in 'list[_ | None]' from '[None]'; write the type (e.g. 'list[int32 | None]')

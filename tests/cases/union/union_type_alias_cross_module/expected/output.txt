@@ -1,2 +1,6 @@
 circle
 rect
+part_a: square 11
+part_a: tri
+part_b: square 11
+part_b: tri

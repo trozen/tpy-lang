@@ -165,9 +165,19 @@ class FieldInfo:
     is_factory_default: bool
     loc: SourceLocation | None
 
+class ClassConstantView:           # a class-body Final / ClassVar (read-only)
+    name: str
+    type: TpyType | None           # None when taken from the value (bare `Final`, `_`):
+                                   # class macros, deferred callbacks included, run at
+                                   # the class's registration, before values are typed
+    is_final: bool
+    in_class_var: bool             # written inside `ClassVar[...]`
+    loc: SourceLocation | None
+
 class ClassInfo:
     name: str
     fields: list[FieldInfo]        # own fields only
+    class_constants: tuple[ClassConstantView, ...]  # own class constants, not in `fields`
     type_params: list[str]
     parent: TypeInfo | None
     is_frozen: bool                # settable

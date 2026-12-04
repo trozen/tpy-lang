@@ -1,0 +1,2 @@
+main.py:11: warning: `Optional[readonly[Ptr[int32]]]` is redundant -- `readonly[Ptr[int32]]` is already nullable; use `readonly[Ptr[int32]]` directly
+main.py:11: error: readonly[Ptr[int32]] cannot be used as a variable type. Readonly on locals is deduced from initialization

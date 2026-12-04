@@ -1,5 +1,11 @@
 main::__tpy_init: uncovered (module initialization)
-main::main@15:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+main::main@36:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
 main::Counter.__eq__: covered (storage: no_proof_required)
 main::Counter.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+main::Bounded.__eq__: covered (storage: no_proof_required)
+main::Bounded.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+main::Tagged.__eq__: covered (storage: no_proof_required)
+main::Tagged.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
 main::Counter.__init__: covered (storage: no_proof_required), summary: known
+main::Bounded.__init__: uncovered (base definition: missing constructor definition), summary: opaque (base definition: missing constructor definition)
+main::Tagged.__init__: covered (storage: no_proof_required), summary: known

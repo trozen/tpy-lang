@@ -1,0 +1,1 @@
+main.py:5: error: Type mismatch in variable 'x' (tuple element 1): expected T, got str

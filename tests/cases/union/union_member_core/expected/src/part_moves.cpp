@@ -82,7 +82,7 @@ void captured_narrowed(int32_t k) {
 //     if isinstance(u, A):
 //         print("moves-captured-rec", len(u.xs))
 void captured_narrowed_rec(int32_t k) {
-    ::tpy::Union<A, int32_t> __slot_1 = A(k);
+    ::tpy::Union<::tpyapp::part_moves::A, ::std::int32_t> __slot_1 = A(k);
     ::tpy::Union<A*, int32_t*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_moves::A*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     auto inner = [&u]() -> ::tpy::Union<A, int32_t> {
         if (std::holds_alternative<A*>(u)) {
@@ -92,7 +92,7 @@ void captured_narrowed_rec(int32_t k) {
         auto& __u = *std::get<int32_t*>(u);
         return 0;
     };
-    ::tpy::Union<A, int32_t> __slot_2 = inner();
+    ::tpy::Union<::tpyapp::part_moves::A, ::std::int32_t> __slot_2 = inner();
     ::tpy::Union<A*, int32_t*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::part_moves::A*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_2);
     if (std::holds_alternative<A*>(r)) {
         auto& __r = *std::get<A*>(r);
@@ -148,7 +148,7 @@ void captured_narrowed_rec(int32_t k) {
 //             print("moves-narrowed-finally-rec", len(u.xs))
 //     return 0
 ::tpy::Union<A, int32_t> narrowed_finally_rec(int32_t k) {
-    ::tpy::Union<A, std::string> __slot_1 = A(k);
+    ::tpy::Union<::tpyapp::part_moves::A, ::std::string> __slot_1 = A(k);
     ::tpy::Union<A*, std::string*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_moves::A*, ::std::string*>, ::tpy::uc::ref_all>(__slot_1);
     if (true) {
         auto& __u = *std::get<A*>(u);
@@ -390,7 +390,7 @@ void main() {
         std::cout << "moves-narrowed-finally" << " " << __nf.s << "\n" << ::tpy::check_signals;
     }
     ::tpyapp::part_moves::captured_narrowed_rec(2);
-    ::tpy::Union<A, int32_t> __slot_1 = ::tpyapp::part_moves::narrowed_finally_rec(5);
+    ::tpy::Union<::tpyapp::part_moves::A, ::std::int32_t> __slot_1 = ::tpyapp::part_moves::narrowed_finally_rec(5);
     ::tpy::Union<A*, int32_t*> nfr = ::tpy::union_convert<::tpy::Union<::tpyapp::part_moves::A*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     if (std::holds_alternative<A*>(nfr)) {
         auto& __nfr = *std::get<A*>(nfr);

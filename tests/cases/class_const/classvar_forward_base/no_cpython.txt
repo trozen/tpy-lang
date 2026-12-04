@@ -1,0 +1,1 @@
+A base class referenced before its definition is a NameError under CPython; TPy resolves forward bases.

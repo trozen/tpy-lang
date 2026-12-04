@@ -1,0 +1,3 @@
+The call macros read the slot's expected type and count expansions at compile
+time; under CPython the macro module is a compile-time-only module and
+`hinted()` / `expansions()` have no runtime definition.

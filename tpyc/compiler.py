@@ -18,8 +18,8 @@ from typing import Any, Callable, Iterable, Iterator, NamedTuple, TYPE_CHECKING
 
 from .parse import Parser, ParseError, TpyModule, TpyImport, TpyVarDecl, RelativeImportKey, SourceLocation, is_module_declaration, runs_no_init_code
 from .parse.imports import (
-    _IMPLICIT_MODULES, _PRIVATE_MODULE_PUBLIC_NAMES, module_init_candidates,
-    route_stdlib_name,
+    _IMPLICIT_MODULES, _PRIVATE_MODULE_PUBLIC_NAMES, ReexportStop,
+    module_init_candidates, route_stdlib_name,
 )
 from .parse.module_settings import NATIVE_MODULE as _NATIVE_MODULE, read_source_settings
 from .identity_map import IdentityMap, IdentitySet
@@ -917,7 +917,7 @@ class Compiler:
         self.return_exception_names: set[str] = set(BUILTIN_RETURN_EXCEPTIONS)
         self.protocol_modules: dict[str, str] = {}
         self.union_alias_names: dict[tuple[TpyType, ...], str] = {}
-        # Canonical short name per union body (defining-module perspective).
+        # Canonical name per union body (defining-module perspective).
         # Populated by sema's alias registration; consumed by
         # `UnionType.__str__` so diagnostics show the user-spelled name
         # (`Shape`) instead of the expanded form (`Circle | Rect`).
@@ -2982,9 +2982,10 @@ class Compiler:
 
     def _lookup_defining_module(
         self, surface_module: str, name: str,
-    ) -> tuple[str, str] | None:
+    ) -> tuple[str, str] | ReexportStop | None:
         """Return the (defining_module, canonical_name) tuple for a
-        re-exported record/enum/protocol, or None if nothing to rewrite.
+        re-exported record/enum/protocol, `ReexportStop.VALUE` when the
+        chain ends at a function or variable, or None if nothing to rewrite.
 
         The surface module in parser's name_index is the *public*
         identity (`public_module_name` applied at import time, plus the
@@ -3058,9 +3059,12 @@ class Compiler:
     def _lookup_in_module(
         self, module_name: str, name: str,
         _seen: set[str] | None = None,
-    ) -> tuple[str, str] | None:
+    ) -> tuple[str, str] | ReexportStop | None:
         """Parser-level (defining_module, canonical_name) lookup for
-        record / enum / protocol type names.
+        record / enum / protocol type names. The chase stops at the first
+        module of the chain binding `name` itself by anything else: a
+        function or variable gives `ReexportStop.VALUE` (the name binds no
+        type), a `type` alias gives None.
 
         Local definitions are read from `compiled.module_attributes`,
         populated by `_pre_populate_decl_exports` before any module's
@@ -3112,6 +3116,15 @@ class Compiler:
             or self._macro_registry.get_builder_macro(module_name, name) is not None
         ):
             return (module_name, name)
+        # A local `type` alias, function or value binding of `name`
+        # replaces any import of it, so the name re-exports no class.
+        if name in ast.type_aliases:
+            return None
+        if cell is not None and cell.binding.defining_module is None:
+            return (ReexportStop.VALUE
+                    if cell.binding.kind in (SymbolKind.FUNCTION,
+                                             SymbolKind.VARIABLE)
+                    else None)
         # Re-export chase: scan `ast.imports` for an entry whose local
         # name matches `name`, then recurse into the source module.
         if ast.imports:

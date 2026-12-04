@@ -1,0 +1,9 @@
+macro: 1 1 1
+deferred macro: 8 3
+nested: 0 0 0
+runtime shadow: 0 1
+annotation-only: 0 2
+module reads macro: 2 2 8
+star import: 4
+rebound module: 4 7
+rebound after class: 5 3

@@ -1,0 +1,7 @@
+inferred: 9
+explicit: 9
+declaration: 9
+whole: 3 3
+lambda once: 1 1 1 1
+lambda part: 9 9
+elements once: (1, 1) {'a': 1}

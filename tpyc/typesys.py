@@ -14,7 +14,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace as dc_replace
 from enum import Enum
-from typing import Any, Callable, Collection, Iterable, Iterator, Mapping, NamedTuple, Optional, Sequence, TYPE_CHECKING, TypeVar
+from typing import Any, Callable, Collection, Iterable, Iterator, Mapping, NamedTuple, NoReturn, Optional, Sequence, TYPE_CHECKING, TypeVar
 
 from .module_names import public_module_name
 from .compilation_context import get_current_compiler, require_current_compiler
@@ -337,26 +337,11 @@ def register_recursive_alias_cpp_name(qname: str, cpp_name: str) -> None:
 
 def union_storage_cpp(ptr_u: 'UnionType') -> str:
     """The value-variant STORAGE spelling for a ptr-variant union slot
-    (`__slot_N`): a NAMED plain union alias (`type Shape = A | B`) spells its
-    C++ name, everything else the expanded `std::variant<...>`. The codegen
-    `union_alias_names` registry is not populated until header emission (after
-    lowering), so the sema-time `union_display_names` is the lowering-visible
-    source. The two agree for every slot lowering reaches: a module-LOCAL alias keys
-    the same short name in both, and a NON-renamed cross-module alias registers
-    that same short name under both the defining module's `setdefault` (display)
-    and the importing module's `register_union_alias` (alias). A RENAMED
-    cross-module alias (`from mod import Shape as MyShape`) is the only shape
-    where they DIVERGE -- display keeps "Shape", alias becomes "MyShape" -- but
-    that form is currently rejected at sema (the local-decl annotation cannot
-    resolve the renamed name; see BUGS.md + error_union_type_alias_cross_module
-    _renamed), so no such slot reaches this function. If that rejection is
-    lifted, this must read `union_alias_names` instead."""
-    compiler = get_current_compiler()
-    if compiler is not None:
-        alias = compiler.union_display_names.get(ptr_u.members)
-        if alias is not None:
-            return alias
-    return ptr_u.to_cpp()
+    (`__slot_N`): the expanded union, fully qualified. An alias name could
+    belong to a module the slot's translation unit never includes, or be
+    shadowed there by a local of the same name."""
+    with qualify_shadowed_nominals(scalars=True):
+        return ptr_u.to_cpp()
 
 
 def register_union_alias(members: tuple['TpyType', ...], alias_name: str) -> None:
@@ -1313,6 +1298,90 @@ class TypeParamRef(TpyType):
         if self.kind == TypeParamKind.INT or self.is_value_type():
             return ReturnPassing.VALUE
         return ReturnPassing.TRAIT
+
+
+@dataclass(frozen=True)
+class TypeHole(TpyType):
+    """A type the source leaves to the value: `_` in an annotation, or the
+    argument a bare `Final` / `ClassVar` stands for. Every hole is filled
+    from its declaration's value (`TypeOps.fill_type_holes`) before
+    anything reads that declaration's type, so a hole reaching a C++ or
+    trait question is a compiler defect, raised rather than answered.
+    `hole_id` tells two source `_`s apart."""
+    hole_id: int
+    kind: TypeParamKind = TypeParamKind.TYPE
+
+    def _unfilled(self) -> NoReturn:
+        raise RuntimeError("internal: type hole '_' read before it was filled")
+
+    def __str__(self) -> str:
+        return "_"
+
+    def to_cpp(self) -> str:
+        self._unfilled()
+
+    def is_value_type(self) -> bool:
+        self._unfilled()
+
+    def value_form(self) -> 'ValueForm':
+        self._unfilled()
+
+    def is_send(self) -> bool:
+        self._unfilled()
+
+    def is_sync(self) -> bool:
+        self._unfilled()
+
+
+def contains_hole(t: 'TpyType | int') -> bool:
+    """Whether `t` is, or holds at any depth, a `TypeHole`; walked as
+    `contains_type_param` walks, so an INT-kind hole in `Array[T, _]`
+    counts."""
+    if isinstance(t, TypeHole):
+        return True
+    if not isinstance(t, TpyType):
+        return False
+    if isinstance(t, NominalType) and t.type_args:
+        return any(contains_hole(a) for a in t.type_args)
+    return any(contains_hole(inner) for inner in t.inner_types())
+
+
+def hole_needs_value_message(position: str) -> str:
+    """The refusal of a `_` at `position` (with its article: "a
+    parameter"), a type no value comes with to deduce it from."""
+    return (f"'_' needs a value to deduce its type from, and {position} "
+            f"has none; write the type")
+
+
+def undeduced_hole_message(annotation: 'TpyType | str', value: str,
+                           example: TpyType) -> str:
+    """The refusal of a declaration whose value leaves a hole of its
+    `annotation` open (`[]`, `None`); `value` is the value as written and
+    `example` the annotation with a type in each hole."""
+    return (f"cannot deduce '_' in '{annotation}' from '{value}'; write the "
+            f"type (e.g. '{example}')")
+
+
+def hole_param(hole: 'TypeHole') -> 'TypeParamRef':
+    """The type parameter hole `hole` stands for where it is solved as one
+    (`TypeOps.fill_type_holes`) or left open (a lambda's result)."""
+    return TypeParamRef(f"_#{hole.hole_id}", kind=hole.kind)
+
+
+def replace_holes(t: 'TpyType', fn: Callable[['TypeHole'], 'TpyType']
+                  ) -> 'TpyType':
+    """`t` with each hole replaced by `fn(hole)`, an INT-kind one in a
+    nominal type's arguments included."""
+    if isinstance(t, TypeHole):
+        return fn(t)
+    if type(t) is NominalType and t.type_args:
+        args = tuple(replace_holes(a, fn) if isinstance(a, TpyType) else a
+                     for a in t.type_args)
+        if all(a is b for a, b in zip(args, t.type_args)):
+            return t
+        return NominalType(t.name, args, t.is_protocol, t._module_qname,
+                           t.is_dynamic_protocol)
+    return t.map_inner_types(lambda inner: replace_holes(inner, fn))
 
 
 @dataclass(frozen=True, eq=False)
@@ -3325,6 +3394,20 @@ def unwrap_send_sync(typ: 'TpyType') -> 'TpyType':
     return typ
 
 
+def callable_part(typ: 'TpyType') -> 'TpyType':
+    """The callable a slot of type `typ` takes a callable argument as:
+    wrappers that leave its shape alone peeled -- a Send / Sync marker,
+    which constrains only the conversion, an `Own` at a consuming slot,
+    and one `Optional`, whose inner callable a lambda or a function
+    reference meets before coercing into the optional slot. Not peeled:
+    `Send[Callable] | None`, whose marker sits inside the Optional (TODO.md
+    "Optional-`Callable` param: excluded shapes", item (c))."""
+    typ = unwrap_own(unwrap_send_sync(typ))
+    if isinstance(typ, OptionalType):
+        typ = typ.inner
+    return unwrap_own(typ)
+
+
 def _marker_persists(t: 'TpyType') -> bool:
     """Whether Send/Sync-ness of `t` is a per-value property (erased impl
     or unsubstituted type param) rather than a static type-level fact."""
@@ -3335,10 +3418,15 @@ def _marker_persists(t: 'TpyType') -> bool:
         return True
     if is_dyn_protocol(base):
         return True
-    return isinstance(base, TypeParamRef)
+    if isinstance(base, TypeParamRef):
+        return True
+    # A `_` at any depth is asked once its declaration's value fills it
+    # (`TypeOps.fill_type_holes`), as a type parameter is once substituted.
+    return contains_hole(base)
 
 
-def _make_marker(inner: 'TpyType', trait: str, *, lenient: bool) -> 'TpyType':
+def _make_marker(inner: 'TpyType', trait: str, *, lenient: bool,
+                 assume_holds: bool = False) -> 'TpyType':
     """Shared canonicalization for Send[inner] / Sync[inner].
 
     - distributes over unions and optionals (None stays unwrapped)
@@ -3347,16 +3435,22 @@ def _make_marker(inner: 'TpyType', trait: str, *, lenient: bool) -> 'TpyType':
       conversion sites)
     - otherwise a static assertion: returns inner when the trait holds,
       raises MarkerAssertionError when not (lenient callers keep the
-      wrapper instead, so conversion sites reject every incoming value)
+      wrapper instead, so conversion sites reject every incoming value);
+      `assume_holds` asks no trait and takes it as holding
     """
     is_send_marker = trait == "Send"
     if isinstance(inner, OptionalType):
-        return inner.with_inner(_make_marker(inner.inner, trait, lenient=lenient))
+        return inner.with_inner(_make_marker(
+            inner.inner, trait, lenient=lenient, assume_holds=assume_holds))
     if isinstance(inner, UnionType):
         return make_union(*(
-            m if isinstance(m, VoidType) else _make_marker(m, trait, lenient=lenient)
+            m if isinstance(m, VoidType) else _make_marker(
+                m, trait, lenient=lenient, assume_holds=assume_holds)
             for m in inner.members
         ))
+    if isinstance(inner, CallableType) and inner.is_template and assume_holds:
+        # Refused where the assertion is asked.
+        return SendType(inner) if is_send_marker else SyncType(inner)
     if isinstance(inner, CallableType) and inner.is_template:
         raise MarkerAssertionError(
             f"{trait}[Fn[...]] is not supported -- Fn lowers to a template "
@@ -3373,10 +3467,12 @@ def _make_marker(inner: 'TpyType', trait: str, *, lenient: bool) -> 'TpyType':
             return inner
         if isinstance(inner, SendType):
             # Canonical order: Send outermost (Sync[Send[T]] -> Send[Sync[T]])
-            return SendType(_make_marker(inner.wrapped, "Sync", lenient=lenient))
+            return SendType(_make_marker(inner.wrapped, "Sync", lenient=lenient,
+                                         assume_holds=assume_holds))
     if _marker_persists(inner):
         return SendType(inner) if is_send_marker else SyncType(inner)
-    holds = inner.is_send() if is_send_marker else inner.is_sync()
+    holds = assume_holds or (inner.is_send() if is_send_marker
+                             else inner.is_sync())
     if holds:
         return inner
     if lenient:
@@ -3440,14 +3536,18 @@ class FrameType(TpyType):
         return f"<{self.kind} frame: {len(self.slots)} slots>"
 
 
-def make_send_marker(inner: 'TpyType', *, lenient: bool = False) -> 'TpyType':
+def make_send_marker(inner: 'TpyType', *, lenient: bool = False,
+                     assume_holds: bool = False) -> 'TpyType':
     """Canonicalize Send[inner]; see _make_marker."""
-    return _make_marker(inner, "Send", lenient=lenient)
+    return _make_marker(inner, "Send", lenient=lenient,
+                        assume_holds=assume_holds)
 
 
-def make_sync_marker(inner: 'TpyType', *, lenient: bool = False) -> 'TpyType':
+def make_sync_marker(inner: 'TpyType', *, lenient: bool = False,
+                     assume_holds: bool = False) -> 'TpyType':
     """Canonicalize Sync[inner]; see _make_marker."""
-    return _make_marker(inner, "Sync", lenient=lenient)
+    return _make_marker(inner, "Sync", lenient=lenient,
+                        assume_holds=assume_holds)
 
 
 @dataclass(frozen=True)
@@ -4453,20 +4553,30 @@ def unwrap_final(typ: 'TpyType') -> 'TpyType':
     return typ
 
 
-def try_unwrap_class_constant(typ: 'TpyType') -> 'tuple[TpyType, bool] | None':
-    """Recognize class-body Final/ClassVar annotations and return (inner, is_final).
+class ClassConstantAnnotation(NamedTuple):
+    """A class-body `Final` / `ClassVar` annotation taken apart: the type
+    it declares, whether it is read-only, and whether the source wrapped
+    it in `ClassVar` -- `ClassVar[Final[T]]` is a constant to a
+    `@dataclass` too, a bare `Final[T]` is a field there under CPython."""
+    inner: 'TpyType'
+    is_final: bool
+    in_class_var: bool
+
+
+def try_unwrap_class_constant(typ: 'TpyType') -> 'ClassConstantAnnotation | None':
+    """Recognize class-body Final/ClassVar annotations.
 
     Returns None when `typ` is neither a class-constant annotation. PEP 591
     treats `Final[T] = value` in a class body as implicit-ClassVar, and
     `ClassVar[Final[T]] = value` is the explicit alias.
     """
     if isinstance(typ, FinalType):
-        return typ.wrapped, True
+        return ClassConstantAnnotation(typ.wrapped, True, False)
     if isinstance(typ, ClassVarType):
         wrapped = typ.wrapped
         if isinstance(wrapped, FinalType):
-            return wrapped.wrapped, True
-        return wrapped, False
+            return ClassConstantAnnotation(wrapped.wrapped, True, True)
+        return ClassConstantAnnotation(wrapped, False, True)
     return None
 
 
@@ -7327,6 +7437,18 @@ class UnknownElementType(TpyType):
 UNKNOWN_ELEMENT = UnknownElementType()
 
 
+def contains_unknown_element(t: 'TpyType | int') -> bool:
+    """Whether `t` holds, at any depth, an empty literal's element type
+    nothing decided yet."""
+    if isinstance(t, UnknownElementType):
+        return True
+    if not isinstance(t, TpyType):
+        return False
+    if isinstance(t, NominalType) and t.type_args:
+        return any(contains_unknown_element(a) for a in t.type_args)
+    return any(contains_unknown_element(i) for i in t.inner_types())
+
+
 def contains_pending_num(t: TpyType) -> bool:
     """Whether `t` is, or holds at any depth, a pending number."""
     if isinstance(t, PendingNumType):
@@ -9200,6 +9322,14 @@ class FieldInfo:
     is_factory_default: bool = False  # True for field(default_factory=...)
     loc: Optional[Any] = None  # SourceLocation from parse.py (avoid circular import)
     native_name: Optional[str] = None  # C++ member name override from native_field(...)
+
+    @fact(Seal.SIGNATURES, Kind.DERIVED)
+    def written_type(self) -> 'TpyType':  # type: ignore[empty-body]
+        """A class constant's type as its declaration writes it, its `_`
+        filled, where `type` is its storage (`Final[str]` writes `str` and
+        stores a view). Published where the type is settled: a spelled
+        one's at its class's registration, a filled one's by the constants
+        step. Instance fields have none."""
 
 
 @dataclass

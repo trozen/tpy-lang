@@ -23,9 +23,9 @@ void show(::tpy::Union<const Cat*, const Dog*> a) {
 //         more: list[Cat | Dog] = [a, b]
 //         print(len(more))
 void main() {
-    ::tpy::Union<Cat, Dog> __slot_1 = Cat("x");
+    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_1 = Cat("x");
     ::tpy::Union<Cat*, Dog*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
-    ::tpy::Union<Cat, Dog> __slot_2 = Dog("y");
+    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_2 = Dog("y");
     ::tpy::Union<Cat*, Dog*> b = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
     std::vector<::tpy::Union<Cat, Dog>> items = {::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(a), ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(b)};
     ::tpyapp::main::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(a));
@@ -33,7 +33,7 @@ void main() {
     std::cout << ::tpy::__len__(items) << "\n" << ::tpy::check_signals;
     if (true) {
         auto& __a = *std::get<Cat*>(a);
-        std::vector<::tpy::Union<Cat, Dog>> more = ::tpy::make_vector<::tpy::Union<Cat, Dog>>(__a, ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::take_all>(b));
+        std::vector<::tpy::Union<Cat, Dog>> more = ::tpy::make_vector<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>>(__a, ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::take_all>(b));
         std::cout << ::tpy::__len__(more) << "\n" << ::tpy::check_signals;
     }
 }

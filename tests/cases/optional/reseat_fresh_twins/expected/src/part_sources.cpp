@@ -51,9 +51,9 @@ void literal_temps() {
 //         u.append(9)
 //         print("union call", len(u), u[0])
 void union_call() {
-    ::tpy::Union<P, std::vector<int32_t>> __slot_1 = P(1);
+    ::tpy::Union<::tpyapp::part_sources::P, ::std::vector<::std::int32_t>> __slot_1 = P(1);
     ::tpy::Union<P*, std::vector<int32_t>*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_sources::P*, ::std::vector<::std::int32_t>*>, ::tpy::uc::ref_all>(__slot_1);
-    std::optional<::tpy::Union<P, std::vector<int32_t>>> __slot_2;
+    std::optional<::tpy::Union<::tpyapp::part_sources::P, ::std::vector<::std::int32_t>>> __slot_2;
     __slot_2.emplace(::tpyapp::part_sources::make_list(4));
     u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_sources::P*, ::std::vector<::std::int32_t>*>, ::tpy::uc::ref_all>(*__slot_2);
     if (std::holds_alternative<std::vector<int32_t>*>(u)) {

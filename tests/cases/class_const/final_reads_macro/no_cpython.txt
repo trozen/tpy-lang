@@ -1,0 +1,1 @@
+Call and class macros run only under tpyc: CPython has no macro expansion.

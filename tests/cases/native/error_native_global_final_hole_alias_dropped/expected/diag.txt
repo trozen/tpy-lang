@@ -1,0 +1,1 @@
+main.py:12: error: '_' needs a value to deduce its type from, and a native global has none; write the type

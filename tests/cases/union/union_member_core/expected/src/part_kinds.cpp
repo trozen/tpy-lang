@@ -176,7 +176,7 @@ void main() {
     A a = A(3);
     std::cout << "proto" << " " << ::tpyapp::part_kinds::proto_union(a) << " " << ::tpyapp::part_kinds::proto_twin(a) << "\n" << ::tpy::check_signals;
     std::cout << "ro" << " " << ::tpyapp::part_kinds::ro_union(::tpy::Union<const A*, const int32_t*>{&(a)}) << " " << ::tpyapp::part_kinds::ro_twin(a) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<std::monostate, A, B> __slot_1 = ::tpyapp::part_kinds::opt_union(true);
+    ::tpy::Union<::std::monostate, ::tpyapp::part_kinds::A, ::tpyapp::part_kinds::B> __slot_1 = ::tpyapp::part_kinds::opt_union(true);
     ::tpy::Union<std::monostate, A*, B*> r = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::part_kinds::A*, ::tpyapp::part_kinds::B*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_1);
     if (std::holds_alternative<A*>(r)) {
         auto& __r = *std::get<A*>(r);

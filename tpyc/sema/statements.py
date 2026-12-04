@@ -6,10 +6,10 @@ Statement analysis including variable declarations, assignments, and control flo
 
 from __future__ import annotations
 import enum
-from contextlib import contextmanager
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 import dataclasses
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Callable, Iterator, Mapping
+from typing import TYPE_CHECKING, Callable, Iterator, NamedTuple
 
 from ..holders import Holder, IterHolder
 from ..typesys import pending_view_of, protocol_param_alternatives, substitute_inner_types, generic_opt_trait_type
@@ -20,7 +20,7 @@ from ..typesys import (frame_module_qual, unwrap_qualifiers, bound_as_spelled, c
 from ..typesys import (
     TpyType, IntLiteralType, FloatLiteralType, OwnType, ReadonlyType, make_readonly,
     is_indirection_type, lands_in_indirection,
-    FinalType,
+    FinalType, TypeHole, contains_hole, hole_needs_value_message,
     PendingListType, PendingDictType, make_list, PendingNumType, PendingSetType, PendingStrType, PendingBytesType, PendingViewType, NominalType, TypeParamRef,
     ListLiteralInfo, ContainerLiteralInfo, ViewVarInfo, PtrType, is_readonly_ptr, NoneType, OptionalType, AnyType, UnionType, UnknownElementType,
     is_c_abi_allowed, is_c_abi_element_allowed, c_abi_type_hint,
@@ -32,10 +32,11 @@ from ..typesys import (
     collapse_tuple_own_elements,
     global_binds_by_reference, type_contains_own,
     LiteralType,
-    ViewTypeFamily, view_family_for_type, VIEW_TYPE_FAMILIES,
+    ViewTypeFamily, view_family_for_type, view_family_of,
     PendingGenericInstanceType, contains_fn_type,
     INT32, VOID, BIGINT, FLOAT, STRVIEW, BYTES, BYTESVIEW, BOOL, is_protocol_type, is_protocol_union, final_type_str_to_strview,
-    is_final_allowed_inner, FINAL_INNER_TYPE_ERROR, is_constexpr_eligible,
+    is_final_allowed_inner, is_constexpr_eligible,
+    try_unwrap_class_constant, ClassVarType,
     qualify_exception_name, is_return_exception, is_exception_record, error_return_matches,
     record_owner,
     FunctionInfo, ParamInfo, RecordInfo,
@@ -67,8 +68,8 @@ from ..parse import (
 )
 from ..coercions import (Coercion, CoercionContext, int_payload,
                          peel_identity_coercions)
-from ..namespace import BindingKind, NameBinding
-from ..symbol_binding import SymbolKind, lookup_imported
+from ..namespace import BindingKind, ConstantDecl, ConstantKind, NameBinding
+from ..symbol_binding import SymbolKind, resolve_definer
 from ..prescan import (
     bound_names_of, walrus_names_of, scope_bound_names,
     ScanResult,
@@ -91,6 +92,7 @@ from ..parse.nodes import (
 )
 from .arg_binding import source_view
 from .calls import class_callee, filled_default
+from .registration import constant_storage_type, is_extern_call
 from .scope_tracker import register_binder, unregister_binder
 from .may_interrupt import body_may_interrupt, stamp_may_interrupt
 from .call_lends import (
@@ -100,7 +102,7 @@ from .call_lends import (
     path_holds_root,
 )
 from .context import (
-    ParkedFunctionState,
+    ConstantReads, ParkedFunctionState, nonconstant_message,
     BindingSource, CallOperands, ConsumeCause, OwnSlot, binding_source, literal_element_source, reads_readonly, PendingLocal,
     LoopClauseEdges,
     record_borrow_binding, record_stmt_borrow_binding,
@@ -148,6 +150,7 @@ from .own_copy import (copy_result_under_write,
                        type_has_type_param, warn_value_call_binding)
 from .value_range import ValueRange
 if TYPE_CHECKING:
+    from ..parse import WrittenAnnotation
     from .context import SemanticContext, BorrowTracker
     from .type_ops import TypeOperations
     from .compatibility import TypeCompatibility
@@ -167,8 +170,8 @@ from .alias_rebind import (binding_roots, decide_rebind_storage,
                            UnpackTarget, target_indices,
                            unpack_target_records)
 from .storage_policy import first_binding_storage
-from .landings import (binding_boundary, boundary_of, landing_exempt,
-                       member_at, move_holder)
+from .landings import (Boundary, binding_boundary, boundary_of,
+                       landing_exempt, member_at, move_holder)
 from .numeric_lattice import same_width_family
 from .type_join import (expression_spelling, operand_spelling,
                         python_type_name, user_type_name,
@@ -911,6 +914,18 @@ def _mark_rebound_roots(an: 'StatementAnalyzer | ExpressionAnalyzer',
         mark_roots(ctx, storage_roots(source.value, Use.PLACE,
                                       ctx.get_expr_type, MayLend(ctx)),
                    MarkRequest())
+
+
+class TypedConstant(NamedTuple):
+    """A constant typed from its declaration (`type_constant`): its
+    storage type, its initializer as coerced to it, the initializer's own
+    type, whether a `Final`'s value is computed at run time, and the type
+    its declaration writes (its `_` filled), before the storage form."""
+    declared: TpyType
+    init: TpyExpr
+    init_type: TpyType
+    runtime: bool
+    written: TpyType
 
 
 class StatementAnalyzer:
@@ -5777,75 +5792,57 @@ class StatementAnalyzer:
             self.ctx.func.global_declarations.add(name)
 
     def validate_compile_time_constant(
-        self, init: TpyExpr, target_type: 'TpyType | None', label: str, loc: object,
+        self, init: TpyExpr, target_type: 'TpyType | None', label: str,
+        loc: 'TpyExpr | TpyStmt | SourceLocation',
     ) -> None:
         """Validate that `init` is a compile-time constant; raise a uniform
         diagnostic otherwise. Shared between module-level `Final` decls and
         class constants -- callers pass `label` (e.g. `"Final variable 'X'"`
         or `"class constant 'C.X'"`) to customize the noun phrase.
         """
-        bad = self._find_nonconstant_leaf(init, target_type)
-        if bad is None:
-            return
-        prefix = f"{label} requires a compile-time constant initializer"
-        if isinstance(bad, TpyName):
-            imp = lookup_imported(
-                self.ctx.module_attributes, bad.name, SymbolKind.VARIABLE)
-            if imp is not None:
-                src_mod, _ = imp
-                raise self.ctx.error(
-                    f"{prefix}; cross-module Final references are not yet supported "
-                    f"('{bad.name}' is imported from '{src_mod}')",
-                    loc,
-                )
-        if bad is not init and isinstance(bad, TpyName):
-            raise self.ctx.error(
-                f"{prefix}; '{bad.name}' is not a Final constant",
-                loc,
-            )
-        raise self.ctx.error(prefix, loc)
+        if self._find_nonconstant_leaf(init, target_type) is not None:
+            raise self.ctx.error_at(nonconstant_message(
+                label, None, whole=True, imported_from=None), loc)
 
     def final_is_runtime(self, typ: TpyType, init: TpyExpr,
-                         class_scope: Mapping[str, bool] | None = None,
-                         ) -> bool:
+                         reads: ConstantReads) -> bool:
         """Whether a Final of type `typ` runs its compile-time-constant
         initializer at program start rather than as a C++ constant
         expression: its type has no constexpr form, or the initializer
         computes an `int` (BigInt) value on the way (an 8/16-bit operation
         under the BigInt default int), or reads a Final that is runtime
-        itself. `class_scope` holds the earlier constants of the class body
-        being analyzed, with their facts; they shadow module Finals."""
+        itself (`reads`, the initializer's admitted reads)."""
         return (not is_constexpr_eligible(typ)
-                or self._init_is_runtime(init, class_scope or {}))
+                or self._init_is_runtime(init, reads))
 
-    def _init_is_runtime(self, init: TpyExpr,
-                         class_scope: Mapping[str, bool]) -> bool:
+    def _init_is_runtime(self, init: TpyExpr, reads: ConstantReads) -> bool:
         macro_exp = getattr(init, "macro_expansion", None)
         if macro_exp is not None:
-            return self._init_is_runtime(macro_exp, class_scope)
+            return self._init_is_runtime(macro_exp, reads)
         t = self.ctx.get_expr_type(init)
         if t is not None and is_big_int_type(unwrap_readonly(t)):
             return True
-        if self._reads_runtime_final(init, class_scope):
+        if (isinstance(init, TpyBinOp) and init.op == "div"
+                and not any(is_any_float_type(unwrap_readonly(o))
+                            for o in (self.ctx.get_expr_type(init.left),
+                                      self.ctx.get_expr_type(init.right))
+                            if o is not None)):
+            # The runtime's integer true division is no constant
+            # expression at any width: it raises on a zero divisor, and a
+            # 64-bit operand past 2**53 computes in `int`.
             return True
-        return any(self._init_is_runtime(c, class_scope)
-                   for c in init.children())
+        if self._reads_runtime_final(init, reads):
+            return True
+        return any(self._init_is_runtime(c, reads) for c in init.children())
 
     def _reads_runtime_final(self, node: TpyExpr,
-                             class_scope: Mapping[str, bool]) -> bool:
+                             reads: ConstantReads) -> bool:
         """Whether `node` reads a Final whose initializer runs at program
-        start: a class constant (its record's fact), a module Final of this
-        module, or another module's (its export's fact)."""
+        start: a name read admitted as one (`reads`), a class constant read
+        through its class (its record's fact) or another module's variable
+        (its export's fact)."""
         if isinstance(node, TpyName):
-            if node.name in class_scope:
-                return class_scope[node.name]
-            if node.name in self.ctx.final_globals:
-                return node.name in self.ctx.runtime_finals
-            imp = lookup_imported(self.ctx.module_attributes, node.name,
-                                  SymbolKind.VARIABLE)
-            var = (self.ctx.registry.module_variable(*imp)
-                   if imp is not None else None)
-            return var is not None and var.runtime_final
+            return node in reads.runtime_reads
         if isinstance(node, TpyFieldAccess):
             owner = node.class_constant_owner
             if owner is not None:
@@ -5864,8 +5861,9 @@ class StatementAnalyzer:
         Returns None if the expression is a valid compile-time constant,
         or the offending sub-expression otherwise.
 
-        Accepts: literals, unary ops on constant operands, references to other
-        Final globals, @call_macro expansions that reduce to a constant,
+        Accepts: literals, unary ops on constant operands, names (each read
+        was admitted where it resolved, `SemanticContext.constant_reads`),
+        @call_macro expansions that reduce to a constant,
         primitive type constructor calls with constant args, binary ops on
         constant operands (when target_type is numeric/bool), and tuple
         literals with all-constant elements.
@@ -5878,7 +5876,7 @@ class StatementAnalyzer:
             return None
         if isinstance(expr, TpyUnaryOp):
             return self._find_nonconstant_leaf(expr.operand, target_type)
-        if isinstance(expr, TpyName) and expr.name in self.ctx.analyzed_finals:
+        if isinstance(expr, TpyName):
             return None
         if isinstance(expr, TpyBinOp) and is_numeric_type(target_type):
             return (self._find_nonconstant_leaf(expr.left, target_type)
@@ -6105,10 +6103,7 @@ class StatementAnalyzer:
         # rejected at the decl site, never promoted).
         if (family is None and not annotated and init_expr is not None
                 and is_borrowing_view_type(var_type)):
-            for fam in VIEW_TYPE_FAMILIES:
-                if fam.is_any_member(var_type):
-                    family = fam
-                    break
+            family = view_family_of(var_type)
         if family is not None:
             pending = self._infer_new_local_view_type(
                 name, var_type, init_expr, init_type, line, family,
@@ -6521,11 +6516,126 @@ class StatementAnalyzer:
         self.expr.refuse_cls_value(target, binding)
         self.expr.variable_type(target, binding, read=False)
 
-    def _analyze_var_decl(self, stmt: TpyVarDecl) -> None:
-        """Analyze a variable declaration."""
-        self._reject_nested_self_rebind(stmt.name, stmt)
-        if stmt.rebinds_existing:
-            self._check_rebinds_existing(stmt)
+    def refuse_native_global_hole(self, stmt: TpyVarDecl) -> None:
+        """Refuse a `_` in the annotation of `stmt` when it binds a C/C++
+        global (`native_global(...)`), which gives no value to fill it --
+        even one an alias drops (`First[int32, _]`)."""
+        if (stmt.written_annotation is not None
+                and (self.is_native_global_call(stmt.init)
+                     or self._is_dotted_native_global(stmt.init))):
+            raise self.ctx.error(
+                hole_needs_value_message("a native global"), stmt)
+
+    def _is_dotted_native_global(self, init: TpyExpr | None) -> bool:
+        """Whether `init` is `m.native_global(...)` with `m` naming the
+        extern module where it is read (a local or parameter of that name
+        shadows the module)."""
+        if not (isinstance(init, TpyMethodCall)
+                and is_extern_call(init, "native_global")):
+            return False
+        module = self.ctx.module_named_by(init.obj)
+        registry = self.ctx.registry
+        return (module is not None
+                and resolve_definer(registry, module, "native_global")
+                == resolve_definer(registry, "tpy.extern", "native_global"))
+
+    def is_native_global_call(self, init: TpyExpr | None) -> bool:
+        """Whether `init` is a `native_global(...)` binding, which binds a
+        C/C++ global instead of computing a value."""
+        if not (isinstance(init, TpyCall) and isinstance(init.func, TpyName)
+                and self.ctx.func.current_ns):
+            return False
+        binding = self.ctx.func.current_ns.lookup(init.func_name)
+        return (isinstance(binding, NameBinding)
+                and binding.kind == BindingKind.IMPORTED_NAME
+                and bool(binding.import_source)
+                and binding.import_source[0] == "tpy.extern"
+                and binding.import_source[1] == "native_global")
+
+    def analyze_module_constant(self, stmt: TpyVarDecl) -> None:
+        """Type and bind module-level `Final` declaration `stmt`
+        (`type_constant`) before the module's statements and parameter
+        defaults read it; the statement walk keeps only the binding's
+        bookkeeping (`_analyze_var_decl`)."""
+        assert isinstance(stmt.type, FinalType)
+        label = f"Final variable '{stmt.name}'"
+        if stmt.name in self.ctx.final_globals:
+            raise self.ctx.error(
+                f"Cannot re-declare Final variable '{stmt.name}'", stmt)
+        if stmt.init is None:
+            raise self.ctx.error(
+                f"Final variable '{stmt.name}' must have an initializer", stmt)
+        self.refuse_native_global_hole(stmt)
+        if self.is_native_global_call(stmt.init):
+            # Bound as declared; the statement walk decides its linkage. A
+            # C/C++ global is no constant an initializer may read.
+            self.resolve_decl_type(stmt)
+            declared = final_type_str_to_strview(stmt.type.wrapped)
+            stmt.is_final = True
+            self.ctx.final_globals.add(stmt.name)
+            self.ctx.preregister_global(stmt, declared, constant=ConstantDecl(
+                ConstantKind.NATIVE, stmt.loc))
+            return
+        if not contains_hole(stmt.type):
+            self.resolve_decl_type(stmt)
+        typed = self.type_constant(
+            stmt.init, stmt.type, label=label, at=stmt,
+            coerce_label=f"variable '{stmt.name}'",
+            boundary=boundary_of(stmt, "init"),
+            written=stmt.written_annotation)
+        stmt.type = typed.declared
+        stmt.init = typed.init
+        stmt.is_final = True
+        self.ctx.final_globals.add(stmt.name)
+        if typed.runtime:
+            self.ctx.runtime_finals.add(stmt.name)
+        # A later constant's initializer knows its value range (a divisor
+        # proven non-zero), as a later statement does.
+        self.narrowing.update_after_write(stmt.name, typed.declared,
+                                          typed.init_type, stmt.init)
+        self.ctx.preregister_global(stmt, typed.declared, constant=ConstantDecl(
+            ConstantKind.FINAL, stmt.loc, typed.runtime))
+
+    def type_constant(
+            self, init: TpyExpr, annotation: 'FinalType | ClassVarType', *,
+            label: str, at: 'TpyStmt | SourceLocation', coerce_label: str,
+            boundary: 'Boundary | None', scope_record: str | None = None,
+            written: 'WrittenAnnotation | None' = None,
+    ) -> 'TypedConstant':
+        """Type a module `Final` or a class constant of `scope_record`
+        declared `annotation` (written as `written` when it holds a `_`)
+        from its initializer `init`, which reads only what
+        `SemanticContext.constant_reads` admits."""
+        # Exactly one wrapper: a `Final` inside it (`Final[Final[T]]`) is
+        # the declared type, which no constant supports.
+        unwrapped = try_unwrap_class_constant(annotation)
+        assert unwrapped is not None
+        is_final = unwrapped.is_final
+        with self.ctx.constant_reads(
+                ConstantKind.FINAL if is_final else ConstantKind.CLASS_VAR,
+                init, label=label, where=at,
+                scope_record=scope_record) as reads:
+            inner = unwrapped.inner
+            if isinstance(inner, (FinalType, ClassVarType)):
+                # Refused as the spelled twin is, before a `_` in it is
+                # deduced from a value it cannot match.
+                constant_storage_type(self.ctx, inner, is_final, at)
+            if contains_hole(inner):
+                assert written is not None
+                inner = self.deduce_holes(init, inner, annotation, written, at)
+            declared = constant_storage_type(self.ctx, inner, is_final, at)
+            init_type = self.expr.analyze_at_slot(init, declared,
+                                                  CoercionContext.INIT)
+        self.validate_compile_time_constant(init, declared, label, at)
+        if not is_char_literal_init(declared, init_type, init):
+            init = self.compat.coerce_expr(
+                init, unwrap_readonly(init_type), declared, coerce_label,
+                coercion_ctx=CoercionContext.INIT, boundary=boundary)
+        runtime = is_final and self.final_is_runtime(declared, init, reads)
+        return TypedConstant(declared, init, init_type, runtime, inner)
+
+    def resolve_decl_type(self, stmt: TpyVarDecl) -> None:
+        """Resolve and validate declaration `stmt`'s annotation in place."""
         # Type alias expansion: replace NominalType("Shape") with the alias
         # target (one level; recurses into the target's inner types; _seen
         # guards self-referential aliases). Must run before `resolve_type`
@@ -6618,10 +6728,107 @@ class StatementAnalyzer:
                 stmt
             )
 
+    def _block_final_reads(self, stmt: TpyVarDecl, settled: bool
+                           ) -> 'AbstractContextManager[ConstantReads | None]':
+        """The reads a `Final` in a module-level block may make in its
+        value (`SemanticContext.constant_reads`); none for any other
+        declaration, nor for a module `Final` the constants step `settled`."""
+        if not stmt.is_final or settled or stmt.init is None:
+            return nullcontext()
+        return self.ctx.constant_reads(
+            ConstantKind.FINAL, stmt.init,
+            label=f"Final variable '{stmt.name}'", where=stmt)
+
+    def _fill_declaration_holes(self, stmt: TpyVarDecl) -> None:
+        """Fill each `_` of `stmt`'s annotation from its value
+        (`deduce_holes`): from then on the declaration is its spelled twin
+        (`xs: list[_] = [1, 2]` is `xs: list[int32] = [1, 2]`), whose value
+        is met at the filled type as the spelled one's is. A module global
+        the module's statement list declares is bound here, as
+        `register_globals` binds a spelled one; a whole `_` is bound where
+        the unannotated global is."""
+        assert stmt.type is not None and stmt.init is not None
+        if isinstance(stmt.type, (FinalType, ClassVarType)):
+            # The value fills the type the qualifiers wrap
+            # (`ClassVar[Final[_]]`); their own checks then run as on the
+            # spelled twin.
+            wrappers: list[type[FinalType] | type[ClassVarType]] = []
+            inner = stmt.type
+            while isinstance(inner, (FinalType, ClassVarType)):
+                wrappers.append(type(inner))
+                inner = inner.wrapped
+            filled = self.deduce_holes(stmt.init, inner, stmt.type,
+                                       stmt.written_annotation, stmt)
+            for wrap in reversed(wrappers):
+                filled = wrap(filled)
+            stmt.type = filled
+            return
+        whole = isinstance(stmt.type, TypeHole)
+        filled = self.deduce_holes(stmt.init, stmt.type, stmt.type,
+                                   stmt.written_annotation, stmt)
+        stmt.type = filled
+        if (not whole and self.ctx.is_module_slot_stmt(stmt)
+                and stmt.name not in self.ctx.annotated_globals):
+            self.ctx.preregister_global(stmt, filled)
+
+    def deduce_holes(self, value: TpyExpr, pattern: TpyType,
+                     annotation: TpyType,
+                     written: 'WrittenAnnotation | None',
+                     at: 'TpyStmt | SourceLocation') -> TpyType:
+        """`pattern`, the part of declaration annotation `annotation` the
+        value fills, with each `_` filled from `value`, as a call
+        `f[_](value)` binds `def f[H](v: P[H])`: the value is analyzed at
+        the probe's slot, where the parts of `pattern` spelled whole type
+        their positions as the spelled twin's annotation does
+        (`t: tuple[_, int64] = (1, 5000000000)`: the second element is an
+        int64) and a part holding a `_` is no hint; the caller then meets
+        it at the filled type, the committed slot. Refused at `at` when the
+        value leaves a hole open (`xs: list[_] = []`)."""
+        params = self.type_ops.hole_params(pattern)
+        with self.ctx.probe_slot_scope(True):
+            value_type = self.expr.calls.open_arg_type(
+                value, params[0], frozenset(p.name for p in params[1].values()))
+        assert written is not None, "a holed annotation keeps its spelling"
+        filled = self.type_ops.fill_type_holes(pattern, value_type, written,
+                                               warn_node=value, at=at,
+                                               params=params, value=value)
+        if filled is None:
+            raise self.ctx.undeduced_hole_error(annotation, value, at)
+        return filled
+
+    def _analyze_var_decl(self, stmt: TpyVarDecl) -> None:
+        """Analyze a variable declaration."""
+        self._reject_nested_self_rebind(stmt.name, stmt)
+        if stmt.rebinds_existing:
+            self._check_rebinds_existing(stmt)
+        if isinstance(stmt.type, FinalType) and contains_hole(stmt.type):
+            # A module-level constant's type was deduced by the constants
+            # step, which reaches only the module's own statement list.
+            if not self.ctx.is_top_level:
+                raise self.ctx.error(
+                    "Final can only be used at module level", stmt)
+            raise self.ctx.error(
+                f"Final variable '{stmt.name}' takes its type from its value "
+                f"only at the top level of the module; inside a block write "
+                f"the type ('Final[T]')", stmt)
+        # The module-constants step analyzed a module `Final` already: its
+        # type and value are settled (`analyze_module_constant`).
+        settled_constant = stmt.is_final and stmt.init is not None
+        self.refuse_native_global_hole(stmt)
+        # A `_` in the annotation is filled from the value; from then on the
+        # declaration is its spelled twin.
+        holed = contains_hole(stmt.type)
+        whole_hole = isinstance(stmt.type, TypeHole)
+        if holed:
+            self._fill_declaration_holes(stmt)
+        self.resolve_decl_type(stmt)
+
         # Final[T] validation
         # Detect FinalType from annotation (covers function-level where register_globals didn't run)
+        final_inner = None
         if stmt.type and isinstance(stmt.type, FinalType):
-            stmt.type = final_type_str_to_strview(stmt.type.wrapped)
+            final_inner = stmt.type.wrapped
+            stmt.type = final_type_str_to_strview(final_inner)
             stmt.is_final = True
         if stmt.is_final:
             if not self.ctx.is_top_level:
@@ -6629,7 +6836,9 @@ class StatementAnalyzer:
                     f"Final can only be used at module level",
                     stmt
                 )
-            if stmt.name in self.ctx.analyzed_finals:
+            prior = self.ctx.global_ns.lookup_local(stmt.name)
+            if (not settled_constant and prior is not None
+                    and prior.constant is not None):
                 raise self.ctx.error(
                     f"Cannot re-declare Final variable '{stmt.name}'",
                     stmt
@@ -6639,12 +6848,9 @@ class StatementAnalyzer:
                     f"Final variable '{stmt.name}' must have an initializer",
                     stmt
                 )
-            inner = stmt.type
-            if not is_final_allowed_inner(inner):
-                raise self.ctx.error(
-                    f"Final[{inner}] is not supported; {FINAL_INNER_TYPE_ERROR}",
-                    stmt
-                )
+            if final_inner is not None:
+                stmt.type = constant_storage_type(self.ctx, final_inner, True,
+                                                  stmt)
 
         # Declared-type ALL_CAPS decls warn here with the concrete annotation;
         # an inferred (unannotated) decl warns after its init type is known
@@ -6664,71 +6870,66 @@ class StatementAnalyzer:
                 )
 
         # Detect native global import: x: T = native_global("name")
-        if isinstance(stmt.init, TpyCall) and isinstance(stmt.init.func, TpyName) and self.ctx.func.current_ns:
-            binding = self.ctx.func.current_ns.lookup(stmt.init.func_name)
-            if (isinstance(binding, NameBinding)
-                    and binding.kind == BindingKind.IMPORTED_NAME
-                    and binding.import_source
-                    and binding.import_source[0] == "tpy.extern"
-                    and binding.import_source[1] == "native_global"):
-                func_name = binding.import_source[1]
-                if not self.ctx.is_top_level:
+        if self.is_native_global_call(stmt.init):
+            assert isinstance(stmt.init, TpyCall)
+            func_name = "native_global"
+            if not self.ctx.is_top_level:
+                raise self.ctx.error(
+                    f"{func_name}() can only be used at module level",
+                    stmt
+                )
+            if stmt.type is None:
+                raise self.ctx.error(
+                    f"{func_name}() requires a type annotation",
+                    stmt
+                )
+            native_name = None
+            if len(stmt.init.args) == 1:
+                if not isinstance(stmt.init.args[0], TpyStrLiteral):
                     raise self.ctx.error(
-                        f"{func_name}() can only be used at module level",
+                        f"{func_name}() argument must be a string literal",
                         stmt
                     )
-                if stmt.type is None:
+                native_name = stmt.init.args[0].value
+            elif len(stmt.init.args) > 1:
+                raise self.ctx.error(
+                    f"{func_name}() takes 0 or 1 arguments",
+                    stmt
+                )
+            # Determine linkage from kwargs
+            kw_binding = stmt.init.kwargs.get("binding")
+            kw_array = stmt.init.kwargs.get("array")
+            is_c_binding = (isinstance(kw_binding, TpyStrLiteral)
+                            and kw_binding.value == "C")
+            is_array = (isinstance(kw_array, TpyBoolLiteral)
+                        and kw_array.value is True)
+            if is_c_binding and is_array:
+                stmt.linkage = VarLinkage.NATIVE_C_ARRAY
+            elif is_c_binding:
+                stmt.linkage = VarLinkage.NATIVE_C
+            else:
+                stmt.linkage = VarLinkage.NATIVE
+            if is_c_binding:
+                # Emitted verbatim as `extern "C" <type> <name>;` -- the
+                # array form emits the POINTEE as the element type, so
+                # that is what has to be spellable in C there.
+                checked = stmt.type
+                as_element = is_array and isinstance(checked, PtrType)
+                if as_element:
+                    checked = checked.pointee
+                allowed = (is_c_abi_element_allowed(checked) if as_element
+                           else is_c_abi_allowed(checked))
+                if not allowed:
+                    kind = "element type" if as_element else "type"
                     raise self.ctx.error(
-                        f"{func_name}() requires a type annotation",
+                        f"native_global '{stmt.name}': {kind} "
+                        f"'{checked}' {C_ABI_TYPE_ERROR}; "
+                        f"{c_abi_type_hint(checked, is_element=as_element)}",
                         stmt
                     )
-                native_name = None
-                if len(stmt.init.args) == 1:
-                    if not isinstance(stmt.init.args[0], TpyStrLiteral):
-                        raise self.ctx.error(
-                            f"{func_name}() argument must be a string literal",
-                            stmt
-                        )
-                    native_name = stmt.init.args[0].value
-                elif len(stmt.init.args) > 1:
-                    raise self.ctx.error(
-                        f"{func_name}() takes 0 or 1 arguments",
-                        stmt
-                    )
-                # Determine linkage from kwargs
-                kw_binding = stmt.init.kwargs.get("binding")
-                kw_array = stmt.init.kwargs.get("array")
-                is_c_binding = (isinstance(kw_binding, TpyStrLiteral)
-                                and kw_binding.value == "C")
-                is_array = (isinstance(kw_array, TpyBoolLiteral)
-                            and kw_array.value is True)
-                if is_c_binding and is_array:
-                    stmt.linkage = VarLinkage.NATIVE_C_ARRAY
-                elif is_c_binding:
-                    stmt.linkage = VarLinkage.NATIVE_C
-                else:
-                    stmt.linkage = VarLinkage.NATIVE
-                if is_c_binding:
-                    # Emitted verbatim as `extern "C" <type> <name>;` -- the
-                    # array form emits the POINTEE as the element type, so
-                    # that is what has to be spellable in C there.
-                    checked = stmt.type
-                    as_element = is_array and isinstance(checked, PtrType)
-                    if as_element:
-                        checked = checked.pointee
-                    allowed = (is_c_abi_element_allowed(checked) if as_element
-                               else is_c_abi_allowed(checked))
-                    if not allowed:
-                        kind = "element type" if as_element else "type"
-                        raise self.ctx.error(
-                            f"native_global '{stmt.name}': {kind} "
-                            f"'{checked}' {C_ABI_TYPE_ERROR}; "
-                            f"{c_abi_type_hint(checked, is_element=as_element)}",
-                            stmt
-                        )
-                stmt.native_name = native_name
-                stmt.init = None
-                return
+            stmt.native_name = native_name
+            stmt.init = None
+            return
 
         # Handle `global x` declarations: treat as reassignment of the global variable
         is_global_declared = stmt.name in self.ctx.func.global_declarations
@@ -6746,15 +6947,17 @@ class StatementAnalyzer:
             # Top-level typed globals are pre-registered before statement analysis.
             # For an earlier unannotated write to the same name, treat this as a
             # fresh local write and let a later annotation retro-validate history.
-            is_preregistered_global_write = (
+            # (A holed or whole-`_` global joins `annotated_globals` only once
+            # its own statement has bound it, so it never matches here.)
+            is_annotated_global_write = (
                 self.ctx.is_top_level
                 and stmt.type is None
                 and stmt.init is not None
                 and stmt.name not in self.ctx.func.current_scope.bindings
-                and stmt.name in self.ctx.preregistered_globals
+                and stmt.name in self.ctx.annotated_globals
                 and stmt.name not in self.ctx.func.authoritative_types
             )
-            if is_preregistered_global_write:
+            if is_annotated_global_write:
                 existing_type = None
             elif (existing_type is not None
                     and self.compat.write_binds_local(stmt.name)):
@@ -6790,6 +6993,9 @@ class StatementAnalyzer:
             self._check_nonvalue_rebinding(stmt.name, stmt)
 
         init_type: TpyType | None = None
+        # A Final in a module-level block: the constant it declares.
+        block_constant: ConstantDecl | None = None
+        final_reads: ConstantReads | None = None
         pending_cell = (self.pend.cell_for(stmt.name)
                         if stmt.type is None and not is_global_declared
                         else None)
@@ -6800,7 +7006,13 @@ class StatementAnalyzer:
             ctor_td = generic_constructor_factory(self.ctx, stmt.init)
             is_generic_constructor = ctor_td is not None
 
-            if (is_empty_literal or is_generic_constructor) and stmt.type:
+            if settled_constant:
+                # Coerced to its declared type by the constants step.
+                init_type = stmt.type
+            elif ((is_empty_literal or is_generic_constructor) and stmt.type
+                  and not holed):
+                # (A filled declaration's value was analyzed already: it is
+                # met again at the filled type below, as any annotated one.)
                 # Check if annotation matches the constructor's generic type
                 annotation_matches = False
                 # An empty `[]` can also target a recursive-union annotation
@@ -6913,7 +7125,9 @@ class StatementAnalyzer:
                                  or isinstance(stmt.init, TpyMethodCall))
                             else None)
                 with self.pend.sink(stmt.init if takes_pending else None), \
-                        self.pend.list_sink(alias or row_read):
+                        self.pend.list_sink(alias or row_read), \
+                        self._block_final_reads(
+                            stmt, settled_constant) as final_reads:
                     if type_hint is None and not is_global_declared:
                         init_type = self._analyze_fresh_binding(stmt.init)
                     else:
@@ -6935,12 +7149,15 @@ class StatementAnalyzer:
 
             # Deferred Final constant check: runs after init analysis so that
             # @call_macro expansions are available via macro_expansion attr.
-            if stmt.is_final:
+            if stmt.is_final and not settled_constant:
                 self.validate_compile_time_constant(
-                    stmt.init, stmt.type, f"Final variable '{stmt.name}'", stmt,
-                )
-                self.ctx.analyzed_finals.add(stmt.name)
-                if self.final_is_runtime(stmt.type, stmt.init):
+                    stmt.init, stmt.type, f"Final variable '{stmt.name}'",
+                    stmt)
+                assert final_reads is not None
+                block_constant = ConstantDecl(
+                    ConstantKind.FINAL, stmt.loc,
+                    self.final_is_runtime(stmt.type, stmt.init, final_reads))
+                if block_constant.runtime:
                     self.ctx.runtime_finals.add(stmt.name)
 
             # Track container literal to variable mapping for mutation/type inference.
@@ -6975,8 +7192,11 @@ class StatementAnalyzer:
                     )
                     ann_line = stmt.loc.line if stmt.loc else None
                     self.deduction.retro_validate_against_annotation(stmt.name, stmt.type, annotation_line=ann_line)
-                if is_char_literal_init(stmt.type, init_type, stmt.init):
-                    pass  # the literal renders as a C++ char; no coercion exists
+                if settled_constant or is_char_literal_init(
+                        stmt.type, init_type, stmt.init):
+                    # A settled constant is coerced already; a char literal
+                    # renders as a C++ char, no coercion exists.
+                    pass
                 else:
                     # Unwrap ReadonlyType for coercion -- readonly is tracked
                     # via type deduction, not the compatibility check.
@@ -7285,10 +7505,18 @@ class StatementAnalyzer:
             self.ctx.declare_local(stmt.name, self.ctx.func.current_scope.depth)
         # Deferred type inference for new locals (PendingViewType, list alias, etc.)
         if not is_global_declared and existing_type is None:
+            # A whole `_` stores its value as `x = <value>` does: a view value
+            # (an alias of an undecided str local, a slice) takes the view
+            # rule's verdict for that value, not the filled class's.
+            infer_type = var_type
+            if whole_hole and init_type is not None and (
+                    pending_view_of(init_type) is not None
+                    or is_borrowing_view_type(init_type)):
+                infer_type = init_type
             var_type = self._infer_new_local_type(
-                stmt.name, var_type, stmt.init, init_type,
+                stmt.name, infer_type, stmt.init, init_type,
                 line=(stmt.loc.line if stmt.loc else None),
-                annotated=stmt.type is not None,
+                annotated=stmt.type is not None and not whole_hole,
             )
             if pending_view_of(var_type) is not None:
                 stmt.type = var_type
@@ -7310,6 +7538,10 @@ class StatementAnalyzer:
                 var_type = bound
                 self.ctx.var_types[stmt] = var_type
                 self.ctx.func.current_scope.define(stmt.name, var_type)
+            if whole_hole:
+                # Stored as the unannotated global is, but still annotated:
+                # a function's `global` write converts to its type.
+                self.ctx.annotated_globals.add(stmt.name)
         if stmt.init is None:
             # A bare re-declaration drops the tuple-member hazards the name's
             # old binding had; a binding's are the binder's.
@@ -7429,7 +7661,8 @@ class StatementAnalyzer:
                                     members=frozenset((stmt.name,)))
                 stmt.then_type_facts = self._filter_union_codegen_facts(facts)
         if self.ctx.func.current_ns:
-            self.ctx.func.current_ns.bind_variable(stmt.name, var_type)
+            self.ctx.func.current_ns.bind_variable(stmt.name, var_type,
+                                                   constant=block_constant)
         # Track first var_decl for later type updates on reassignment-driven inference.
         # Every declaration: a later block may declare the name again.
         self.ctx.func.fresh_bindings.append((stmt.name, stmt, var_type))

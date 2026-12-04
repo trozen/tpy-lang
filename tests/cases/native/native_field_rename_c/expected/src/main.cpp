@@ -11,18 +11,22 @@ namespace tpyapp::main {
 //     print(a.port)
 //     a.port = uint16(8080)
 //     print(a.port)
+//     d = SockAddrDotted(uint16(2), uint16(80))
+//     print("dotted:", d.port)
 void main() {
     ::sockaddr_like a = ::sockaddr_like{2, 443};
     std::cout << a.sin_family << "\n" << ::tpy::check_signals;
     std::cout << a.sin_port << "\n" << ::tpy::check_signals;
     a.sin_port = 8080;
     std::cout << a.sin_port << "\n" << ::tpy::check_signals;
+    ::sockaddr_like d = ::sockaddr_like{2, 80};
+    std::cout << "dotted:" << " " << d.sin_port << "\n" << ::tpy::check_signals;
 }
 
 // # native_field() on a @native(binding="C") struct -- matches the _bindings/ use
 // # case where a C struct (e.g. struct timeval with tv_sec/tv_usec) is exposed
 // # under friendlier Python field names.
-// from tpy.extern import native, native_field
+// import tpy.extern as ex
 //
 // main()
 void __tpy_init() {

@@ -1,0 +1,1 @@
+main.py:5: error: Final variable 'K' requires a compile-time constant initializer; 'int32' is imported only after this constant, on line 6

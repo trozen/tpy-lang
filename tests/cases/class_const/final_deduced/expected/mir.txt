@@ -1,0 +1,36 @@
+main::__tpy_init: uncovered (module initialization)
+main::with_default@47:0: covered (storage: no_proof_required), summary: known
+main::named@54:0: uncovered (no body to lower)
+main::named@56:0: uncovered (no body to lower)
+main::stepped@62:0: covered (storage: no_proof_required), summary: known
+main::main@66:0: uncovered (unsupported view source), summary: opaque (unsupported view source)
+part_alias::__tpy_init: uncovered (module initialization)
+part_alias::ident@55:0: uncovered (generic body)
+part_alias::main@59:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+part_class::__tpy_init: uncovered (module initialization)
+part_class::main@69:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_class::Limits.scaled@18:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_class::Holder.__init__@47:4: uncovered (generic constructor)
+part_class::Window.__init__@55:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_consts::__tpy_init: uncovered (module initialization)
+part_dataclass::__tpy_init: uncovered (module initialization)
+part_dataclass::main@25:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_dataclass::Counter.__eq__: covered (storage: no_proof_required)
+part_dataclass::Counter.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_dataclass::Gauge.__eq__: covered (storage: no_proof_required)
+part_dataclass::Gauge.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_dataclass::Counter.__init__: covered (storage: no_proof_required), summary: known
+part_dataclass::Gauge.__init__: covered (storage: no_proof_required), summary: known
+part_holes::__tpy_init: uncovered (module initialization)
+part_holes::main@17:0: uncovered (tuple needs local payload), summary: opaque (tuple needs local payload)
+part_module_reads::__tpy_init: uncovered (module initialization)
+part_module_reads::main@49:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_module_reads::FieldShadow.__init__@45:4: covered (storage: no_proof_required), summary: known
+part_reads::__tpy_init: uncovered (module initialization)
+part_reads::main@25:0: uncovered (unsupported metadata: cpp), summary: opaque (unsupported metadata: cpp)
+part_rebound_ctor::__tpy_init: uncovered (module initialization)
+part_rebound_ctor::local_conv@16:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_rebound_ctor::main@52:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_underscore::__tpy_init: uncovered (module initialization)
+part_underscore::main@15:0: covered (storage: no_proof_required), summary: known
+part_underscore::_.__init__@11:4: covered (storage: no_proof_required), summary: known

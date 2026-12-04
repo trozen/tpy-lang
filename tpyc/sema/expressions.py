@@ -17,8 +17,8 @@ from ..typesys import canonical_readonly, inner_type_param_names, make_iterable,
 from ..typesys import none_identity_of, pointer_repr_optional, readonly_access, repr_shape, pointer_param_form
 from ..typesys import (own_tuple_target, pending_view_of, strip_own_type_args,
                        view_family_for_type, ViewTypeFamily, bare_protocol_param)
-from ..typesys import binds_runtime_symbol, body_function_info, param_takes_ownership
-from ..typesys import call_spelling, CallSpellingKind
+from ..typesys import binds_runtime_symbol, body_function_info, callable_part
+from ..typesys import param_takes_ownership, call_spelling, CallSpellingKind
 from ..typesys import contains_reference_type, loan_class, Loan, classify_result_representation, ResultPosition, ResultRepresentation, bound_as_spelled, is_void_like_type
 from ..typesys import answers_as_call, element_access_getitem, store_slot_type, store_takes_elements
 from ..typesys import (ParamPassing, frame_module_qual,
@@ -683,6 +683,39 @@ def _carried(expr: TpyExpr) -> list[TpyExpr]:
     return expr.children()
 
 
+def _same_lambda_params(was: SlotHint | None, now: SlotHint | None) -> bool:
+    """Whether a lambda met at slot `now` after `was` gets the same
+    parameter types: its body reads the same names, only its result's
+    slot differs."""
+    if was is None or now is None:
+        return False
+    a, b = peel_value(was.shape)[0], peel_value(now.shape)[0]
+    return (isinstance(a, CallableType) and isinstance(b, CallableType)
+            and a.param_types == b.param_types)
+
+
+def _lambda_open_result(slot: SlotHint) -> bool | None:
+    """How a lambda meets callable slot `slot`: None when a parameter type
+    is still open (there is nothing for its parameter to take), else
+    whether its result is open -- left to the body, as a callee's type
+    parameter there is."""
+    shape = slot.shape
+    assert isinstance(shape, CallableType)
+    open_ = set(slot.open_params)
+    if any(contains_type_param(p, open_) for p in shape.param_types):
+        return None
+    return contains_type_param(shape.return_type, open_)
+
+
+def _owns_analyzed(node: TpyExpr) -> bool:
+    """Whether the analysis of `node` built something of its own: a call
+    macro's expansion, a generator expression's function."""
+    if isinstance(node, (TpyCall, TpyMethodCall)):
+        return node.macro_expansion is not None
+    return (isinstance(node, TpyGeneratorExpression)
+            and node.frame_func is not None)
+
+
 def _all_children(expr: TpyExpr) -> list[TpyExpr]:
     """Every child of `expr`, a lambda's body included."""
     if isinstance(expr, TpyLambda):
@@ -734,6 +767,13 @@ def _narrows(branch: Branch, on_true: bool) -> bool:
     """`narrows_past_literal` over one path of a test."""
     return narrows_past_literal(branch.proven_types(on_true))
 
+
+
+def _expected_of(hint: SlotHint | None) -> TpyType | None:
+    """The type a container literal's element is checked against under
+    `hint`: none where a position is still open, which only types the
+    element's closed parts."""
+    return hint.type if hint is not None else None
 
 class ExpressionAnalyzer:
     """Core expression analysis."""
@@ -1116,7 +1156,8 @@ class ExpressionAnalyzer:
         child -- keeps its record when no child's completed type changed.
         A lambda is analyzed again whole: its slot decides what it is."""
         if self._reanalyzed_whole(expr):
-            self.forget(expr)
+            self.forget(expr, keep_analyzed=_same_lambda_params(
+                rec.slot, slot))
             return self._run_analysis(expr, slot, coercion_ctx, hinted)
         # A call typed from its slot (an empty factory) decides it again.
         completes = not (isinstance(expr, TpyCall)
@@ -1218,13 +1259,18 @@ class ExpressionAnalyzer:
         each slot."""
         return isinstance(expr, TpyLambda)
 
-    def forget(self, expr: TpyExpr) -> None:
+    def forget(self, expr: TpyExpr, *, keep_analyzed: bool = False) -> None:
         """Drop the analysis records of `expr` and everything below it,
-        for an analysis of the whole again."""
+        for an analysis of the whole again. `keep_analyzed`: a node below
+        owning what its analysis built (`_owns_analyzed`) keeps its record,
+        so the analysis meets what it built again rather than building it
+        anew."""
         records = self.ctx.analysis_records
         stack = [expr]
         while stack:
             node = stack.pop()
+            if keep_analyzed and node is not expr and _owns_analyzed(node):
+                continue
             if node in records:
                 del records[node]
             stack.extend(_all_children(node))
@@ -1359,20 +1405,36 @@ class ExpressionAnalyzer:
         self.ctx.set_expr_type(expr, forced)
         return forced
 
-    def _probe_keeps_open(self, expr: TpyExpr,
-                          *hints: SlotHint | None) -> bool:
-        """Whether written dict or set literal `expr`, analyzed with no
-        declared slot (`hints`), meets the probe of a call whose candidates
-        all declare its parameter plainly (`OpenCallArgs.declares_plainly`):
-        a pure type decision there, it is ranked as the literal it is
-        written as -- its numbers the literals written, as a list literal's
-        always are -- and the winner's slot step decides its record."""
-        if (not self.ctx.at_probe_slot or self.ctx.trial_depth
-                or any(h is not None and h.is_declared for h in hints)
+    def _probe_keeps_open(
+            self, expr: TpyExpr,
+            *parts: tuple[TpyType, SlotHint | None]) -> bool:
+        """Whether written dict or set literal `expr`, analyzed at a probe
+        with `parts` (each part's type and slot), keeps its record open as
+        the literal it is written as -- its numbers the literals written,
+        as a list literal's always are -- for the slot step to decide: when
+        an open part (a declaration's `_`, a generic callee's type
+        parameter being inferred) holds a wide int literal, which the
+        binding then widens and warns about as the unannotated binding does
+        (`set[_] = {5000000000}`); or, with no declared part, when it meets
+        the probe of a call whose candidates all declare its parameter
+        plainly (`OpenCallArgs.declares_plainly`), a pure type decision
+        there."""
+        if not self.ctx.at_probe_slot or self.ctx.trial_depth:
+            return False
+        if any(h is not None and not h.is_closed and self._holds_wide_literal(t)
+               for t, h in parts):
+            return True
+        if (any(h is not None and h.is_declared for _, h in parts)
                 or not is_body_like_scope(self.ctx.func.current_function)):
             return False
         scope = self.ctx.call_scope_of_node(expr)
         return scope is not None and scope.declares_plainly(expr)
+
+    def _holds_wide_literal(self, t: TpyType) -> bool:
+        """Whether `t` holds an int literal the default int does not fit."""
+        if isinstance(t, IntLiteralType):
+            return self.ctx.default_int_for_literal(t) != self.ctx.default_int_type
+        return any(self._holds_wide_literal(inner) for inner in t.inner_types())
 
     def _new_literal_id(self) -> int:
         literal_id = self.ctx.literal_counter
@@ -2214,6 +2276,7 @@ class ExpressionAnalyzer:
         then follows -- unless that would turn the ints it holds into the
         hint's floats (`_hint_converts_int`)."""
         if (not isinstance(typ, PendingListType)
+                or list_hint.type is None
                 or self._hint_converts_int(typ, list_hint)):
             return
         info = self.ctx.list_literal(typ.literal_id)
@@ -2259,6 +2322,10 @@ class ExpressionAnalyzer:
         if typ is not None:
             self.read_slot(expr)
             return typ
+        if not slot.is_closed:
+            # An open position types nothing: only the shapes that hand its
+            # closed parts on (`_analyze_hinted_shape`) read it.
+            return self._first_analysis(expr, None)
         # Fall back to regular analysis, propagating hint through context
         # for functions that need it (e.g. unsafe_cast). The caller's gate
         # is the node's one gate: it knows the slot.
@@ -2271,29 +2338,27 @@ class ExpressionAnalyzer:
         """The type of `expr` when it is a shape typed from `slot` (a
         lambda, a function reference or a class at a callable slot, a
         select, a container literal or comprehension, ...); None for any
-        other expression, which regular analysis types."""
+        other expression, which regular analysis types. An open hint
+        (`SlotHint.open`) types only its closed parts: the shapes read its
+        structure (`shape`), a consumer of the whole type its `type`,
+        which an open hint does not have."""
         type_hint = slot.type
+        open_hint = type_hint is None
 
         # Lambda with Fn/Callable type hint: infer param types from the hint.
-        # Transparent wrappers don't change the callable's shape, so peel them
-        # before the is_callable_type check: Send/Sync markers (which only
-        # constrain the conversion, checked by _check_compat), Own at consuming
-        # slots, and a single Optional (a `Callable[...] | None` param
-        # exposes its inner callable to a lambda/function-ref arg, which coerces
-        # back into the optional slot afterwards). `Send[Callable] | None` is NOT
-        # handled: its marker sits inside the Optional, and narrowing + the call
-        # path would also need to peel it -- see TODO.
-        def callable_part(t: TpyType) -> TpyType:
-            t = unwrap_own(unwrap_send_sync(t))
-            if isinstance(t, OptionalType):
-                t = t.inner
-            return unwrap_own(t)
         lambda_slot = slot.map(callable_part, peel=True)
-        lambda_hint = lambda_slot.type
+        lambda_hint = lambda_slot.shape if lambda_slot is not None else None
+        if lambda_slot is not None and not lambda_slot.is_closed:
+            # An open callable slot is fitted as a generic call's callable
+            # phase fits it: the open params are the ones it infers.
+            lambda_slot = lambda_slot.as_callable_fit(expr)
         if isinstance(expr, TpyLambda) and is_callable_type(lambda_hint):
-            typ = self._analyze_lambda_with_fn_hint(expr, lambda_slot)
-            self.ctx.set_expr_type(expr, typ)
-            return typ
+            open_result = _lambda_open_result(lambda_slot)
+            if open_result is not None:
+                typ = self._analyze_lambda_with_fn_hint(
+                    expr, lambda_slot, open_result=open_result)
+                self.ctx.set_expr_type(expr, typ)
+                return typ
 
         # Named function reference with Fn/Callable hint: resolve as function value.
         if isinstance(expr, TpyName) and is_callable_type(lambda_hint):
@@ -2338,7 +2403,7 @@ class ExpressionAnalyzer:
             return typ
 
         # T() default-construction: resolves to whatever T maps to
-        if isinstance(expr, TpyTypeParamConstruct):
+        if isinstance(expr, TpyTypeParamConstruct) and not open_hint:
             self.ctx.warning(
                 "T() default-construction syntax is not supported in CPython; "
                 "use make_default() from tpy instead", expr)
@@ -2347,7 +2412,7 @@ class ExpressionAnalyzer:
 
         # Tuple literal with TupleType hint: pass per-element hints
         tuple_slot = slot.map(unwrap_own)
-        tuple_hint = tuple_slot.type
+        tuple_hint = tuple_slot.shape
         if isinstance(expr, TpyTupleLiteral) and isinstance(tuple_hint, TupleType):
             if len(expr.elements) == len(tuple_hint.element_types):
                 hints = [tuple_slot.map(element(k))
@@ -2363,7 +2428,7 @@ class ExpressionAnalyzer:
         # Check for empty list literal []
         is_empty_literal = isinstance(expr, TpyArrayLiteral) and not expr.elements
 
-        if is_generic_constructor or is_empty_literal:
+        if (is_generic_constructor or is_empty_literal) and not open_hint:
             # Unwrap ReadonlyType/OwnType so hints like Own[list[T]] work
             inner_hint = unwrap_readonly(type_hint)
             if isinstance(inner_hint, OwnType):
@@ -2420,7 +2485,7 @@ class ExpressionAnalyzer:
         # (e.g. return [x, y] with -> Own[list[T]], or x: list[int32|None] = [1, None])
         if isinstance(expr, TpyArrayLiteral) and expr.elements:
             inner = self._bare_hint(slot)
-            inner_hint = inner.type
+            inner_hint = inner.shape
             if is_array(inner_hint) or is_list(inner_hint):
                 result = self._analyze_array_literal(
                     expr, inner.map(type_arg(0)))
@@ -2431,7 +2496,7 @@ class ExpressionAnalyzer:
             # Recursive union type with a list member: propagate the union
             # as element hint so nested list literals infer as list[Tree]
             # (e.g. x: Tree = [1, [3, 4]] where type Tree = int | list[Tree])
-            if inner_hint.needs_wrapper():
+            if not open_hint and inner_hint.needs_wrapper():
                 list_member = _find_list_member(inner_hint)
                 if list_member is not None:
                     result = self._analyze_array_literal(expr, inner)
@@ -2443,7 +2508,7 @@ class ExpressionAnalyzer:
         # List comprehension with list type hint: propagate element type
         if isinstance(expr, TpyListComprehension):
             inner = self._bare_hint(slot)
-            if is_list(inner.type) or is_array(inner.type):
+            if is_list(inner.shape) or is_array(inner.shape):
                 typ = self._analyze_list_comprehension(
                     expr, expected_elem=inner.map(type_arg(0)))
                 self._mark_list_annotated(typ, inner, None)
@@ -2453,7 +2518,7 @@ class ExpressionAnalyzer:
         # Dict comprehension with dict type hint: propagate key/value types
         if isinstance(expr, TpyDictComprehension):
             inner = self._bare_hint(slot)
-            if is_dict(inner.type):
+            if is_dict(inner.shape):
                 typ = self._analyze_dict_comprehension(
                     expr, key_hint=inner.map(type_arg(0)),
                     value_hint=inner.map(type_arg(1)))
@@ -2463,18 +2528,18 @@ class ExpressionAnalyzer:
         # Dict literal with dict type hint
         if isinstance(expr, TpyDictLiteral):
             inner = self._bare_hint(slot)
-            if isinstance(inner.type, OptionalType) and is_dict(inner.type.inner):
+            if isinstance(inner.shape, OptionalType) and is_dict(inner.shape.inner):
                 # A literal at an `Optional[dict]` slot is the dict member's:
                 # the None alternative cannot be written as a literal, so the
                 # member is the only annotation the key/value can take.
                 inner = inner.map(optional_inner)
-            inner_hint = inner.type
+            inner_hint = inner.shape
             if is_dict(inner_hint):
                 result = self._analyze_dict_literal(
                     expr, inner.map(type_arg(0)), inner.map(type_arg(1)))
                 self.ctx.set_expr_type(expr, result)
                 return result
-            if inner_hint.needs_wrapper():
+            if not open_hint and inner_hint.needs_wrapper():
                 dict_member = _find_dict_member(inner_hint)
                 if dict_member is not None:
                     result = self._analyze_dict_literal(
@@ -2486,7 +2551,7 @@ class ExpressionAnalyzer:
         # Set comprehension with set type hint: propagate element type
         if isinstance(expr, TpySetComprehension):
             inner = self._bare_hint(slot)
-            if is_set(inner.type):
+            if is_set(inner.shape):
                 typ = self._analyze_set_comprehension(
                     expr, expected_elem=inner.map(type_arg(0)))
                 self.ctx.set_expr_type(expr, typ)
@@ -2495,7 +2560,7 @@ class ExpressionAnalyzer:
         # Non-empty set literal with set type hint
         if isinstance(expr, TpySetLiteral) and expr.elements:
             inner = self._bare_hint(slot)
-            if is_set(inner.type):
+            if is_set(inner.shape):
                 result = self._analyze_set_literal(
                     expr, inner.map(type_arg(0)))
                 self.ctx.set_expr_type(expr, result)
@@ -4640,6 +4705,12 @@ class ExpressionAnalyzer:
             return referent_type(
                 self.ctx, module_var=expr.module_var_access,
                 class_owner=expr.class_constant_owner, member=expr.field)
+        # A member read (`C.K`, `m.X`, `Color.RED`, `C().v`, a property) is
+        # no compile-time constant leaf: refused in a constant initializer
+        # before the member's type, which may still be deduced, is read.
+        reads = self.ctx.func.constant_reads
+        if reads is not None:
+            self.ctx.refuse_constant_read(reads, None, expr)
         if not self.receiver_is_value(expr.obj):
             # A module variable: `sys.argv`, `pkg.sub.X`.
             module_name = self.ctx.module_named_by(expr.obj)
@@ -4982,7 +5053,7 @@ class ExpressionAnalyzer:
             self.ctx.set_expr_type(expr, typ)
             return typ
 
-        expected_elem = expected.type if expected is not None else None
+        expected_elem = _expected_of(expected)
         # Analyze all elements, propagating expected type as hint when available
         if expected is not None:
             elem_types = [self.analyze_at_slot(e, expected, CoercionContext.INIT)
@@ -5733,14 +5804,17 @@ class ExpressionAnalyzer:
         float literals only adopt the hint when it's a float type.
         """
         hint = slot.type if slot is not None else None
+        # An open part is no authority for the literal's type; its closed
+        # parts still are (a tuple's).
+        whole = _expected_of(slot)
         # An inferred hint leaves an int an int (`_hint_converts_int`).
         if isinstance(t, IntLiteralType):
-            return (hint if hint is not None
+            return (whole if whole is not None
                     and not self._hint_converts_int(t, slot)
                     else self.ctx.default_int_for_literal(t))
         if isinstance(t, FloatLiteralType):
             return hint if is_float_type(hint) else FLOAT
-        if (hint is not None and self._pending_matches_hint(t, hint)
+        if (whole is not None and self._pending_matches_hint(t, whole)
                 and not self._hint_converts_int(t, slot)):
             # The enclosing slot's annotation is the authority for a nested
             # literal's type, one level at a time: the literal's own elements
@@ -5798,8 +5872,8 @@ class ExpressionAnalyzer:
         value_hint: SlotHint | None = None,
     ) -> TpyType:
         """Analyze a dict literal {key: value, ...}"""
-        expected_key = key_hint.type if key_hint is not None else None
-        expected_value = value_hint.type if value_hint is not None else None
+        expected_key = _expected_of(key_hint)
+        expected_value = _expected_of(value_hint)
         if not expr.keys:
             # Hint from LHS / param / return type pins K, V directly -- no
             # usage-based inference needed.
@@ -5943,7 +6017,8 @@ class ExpressionAnalyzer:
                 for v, vt in zip(expr.values, value_types):
                     self._warn_storage_element_copy(v, vt)
 
-        if self._probe_keeps_open(expr, key_hint, value_hint):
+        if self._probe_keeps_open(expr, (key_type, key_hint),
+                                  (value_type, value_hint)):
             info = DictLiteralInfo(literal_id=self.literal_id_for(expr),
                                    expr=expr, key_type=key_type,
                                    value_type=value_type)
@@ -5976,7 +6051,7 @@ class ExpressionAnalyzer:
 
         elem_types = [self._analyze_and_strip(e, elem_hint)
                       for e in expr.elements]
-        expected_elem = elem_hint.type if elem_hint is not None else None
+        expected_elem = _expected_of(elem_hint)
         # As for a dict literal: an element the hint would convert keeps
         # its own type.
         if self._converting_element(elem_types, elem_hint) is not None:
@@ -6039,7 +6114,7 @@ class ExpressionAnalyzer:
             for elem, et in zip(expr.elements, elem_types):
                 self._warn_storage_element_copy(elem, et)
 
-        if self._probe_keeps_open(expr, elem_hint):
+        if self._probe_keeps_open(expr, (elem_type, elem_hint)):
             info = SetLiteralInfo(literal_id=self.literal_id_for(expr),
                                   expr=expr, element_type=elem_type)
             self.keep_literal(info)
@@ -6544,10 +6619,13 @@ class ExpressionAnalyzer:
         gen.iter_borrow_unplaceable = (source_storage is not None
                                        and source_storage.unplaceable)
         assert self.ctx.analyze_genexpr_function is not None
+        # An earlier analysis of this node built a function of its own (an
+        # overload trial's, a lambda's at other parameter types): this one
+        # replaces it.
         self.ctx.analyze_genexpr_function(
             func, source_loans,
             enclosing_scope_facts(self.ctx, set(written)),
-            self._genexpr_scope_owner())
+            self._genexpr_scope_owner(), expr.frame_func)
         # The frame's stores reach the enclosing variables from its creation
         # on: a consumer in this statement pulls it here.
         for name in written + sorted(written_globals):
@@ -6727,7 +6805,7 @@ class ExpressionAnalyzer:
             result_elem_type = self._enter_comp_scope(expr, elem_type, expected)
             moves, = self._settle_comp_consumption(
                 expr, [(expr.element_expr, True)])
-        expected_elem = expected.type if expected is not None else None
+        expected_elem = _expected_of(expected)
         if self._converting_element([result_elem_type], expected) is not None:
             expected_elem = None
 
@@ -6886,8 +6964,8 @@ class ExpressionAnalyzer:
                 expr, elem_type, (key_hint, value_hint))
             key_moves, value_moves = self._settle_comp_consumption(
                 expr, sinks)
-        expected_key = key_hint.type if key_hint is not None else None
-        expected_value = value_hint.type if value_hint is not None else None
+        expected_key = _expected_of(key_hint)
+        expected_value = _expected_of(value_hint)
         if self._converting_element([key_type], key_hint) is not None:
             expected_key = None
         if self._converting_element([value_type], value_hint) is not None:
@@ -7277,7 +7355,12 @@ class ExpressionAnalyzer:
         elem_types = []
         for i, elem in enumerate(expr.elements):
             elem_slot = element_hints[i] if element_hints and i < len(element_hints) else None
-            if elem_slot is not None:
+            if elem_slot is not None and elem_slot.type is None:
+                # An open element: its closed parts type it, its type is
+                # its own, as an unhinted element's.
+                self.analyze_expr_with_hint(elem, elem_slot)
+                elem_types.append(self.ctx.get_expr_type(elem))
+            elif elem_slot is not None:
                 hint = elem_slot.type
                 analyzed = (self.analyze_at_slot(elem, elem_slot, coercion_ctx)
                             if coercion_ctx is not None
@@ -8083,7 +8166,8 @@ class ExpressionAnalyzer:
         its own result form (`lambda_result_form`).
         """
         fn_slot = SlotHint.of(fn_hint)
-        fn_type = fn_slot.type
+        fn_type = fn_slot.shape
+        assert isinstance(fn_type, CallableType)
         if as_class is not None:
             origin = f"'{as_class}' used as a '{fn_type}'"
             try:
@@ -8138,11 +8222,17 @@ class ExpressionAnalyzer:
                 self.ctx.func.definitely_assigned.add(pname)
 
             # The body is the lambda's return value, so it takes the return
-            # slot as its hint like a `return` statement does -- unless the
-            # slot is still being inferred from the body.
+            # slot as its hint like a `return` statement does; a slot still
+            # being inferred from the body hints only its closed parts
+            # (`tuple[H, int32]`: the second element is an int32).
             ret_hint = fn_type.return_type
             ret_slot = fn_slot.map(callable_return)
-            if (ret_hint is None or isinstance(ret_hint, VoidType)
+            ret_open = (ret_slot is not None and not ret_slot.is_closed
+                        and not (isinstance(ret_hint, TypeParamRef)
+                                 and ret_hint.name in ret_slot.open_params))
+            if ret_open:
+                body_type = self.analyze_expr_with_hint(expr.body, ret_slot)
+            elif (ret_hint is None or isinstance(ret_hint, VoidType)
                     or open_result or contains_type_param(ret_hint)):
                 body_type = self.analyze_expr(expr.body)
             else:
@@ -8183,9 +8273,12 @@ class ExpressionAnalyzer:
             # use the body's inferred type and return a concrete CallableType.
             # An inferred hint's float return does not convert an int body
             # either: the lambda returns what its body does.
-            # Resolve IntLiteralType so overload resolution sees a concrete int type.
+            # Resolve IntLiteralType so overload resolution sees a concrete
+            # int type. An open result is the lambda's own: a default int
+            # that does not fit warns, as for `x: _ = 5000000000`.
             if isinstance(body_type, IntLiteralType):
-                body_type = self.ctx.default_int_for_literal(body_type)
+                body_type = self.ctx.default_int_for_literal(
+                    body_type, warn_node=expr.body if open_result else None)
             elif open_ret:
                 body_type = self.lambda_result_form(expr, body_type,
                                                     factory_of)
@@ -8537,9 +8630,13 @@ class ExpressionAnalyzer:
         its place. None when the name is not a class."""
         if not self._names_class(expr):
             return None
-        lam = self._class_factory_lambda(expr, len(hint.type.param_types))
+        open_result = _lambda_open_result(hint)
+        if open_result is None:
+            return None
+        lam = self._class_factory_lambda(expr, len(hint.shape.param_types))
         typ = self._analyze_lambda_with_fn_hint(
-            lam, hint, as_class=".".join(name_path(expr) or ()))
+            lam, hint, as_class=".".join(name_path(expr) or ()),
+            open_result=open_result)
         self.ctx.set_expr_type(lam, typ)
         expr.factory_expansion = lam
         return typ
@@ -8580,7 +8677,7 @@ class ExpressionAnalyzer:
         Returns a concrete Fn/Callable type if a matching function is found,
         None to fall through to normal name analysis.
         """
-        hint = slot.type
+        hint = slot.shape
         assert isinstance(hint, CallableType)
         matched_data = None
         nested_def = False
@@ -8732,10 +8829,12 @@ class ExpressionAnalyzer:
         ``function_ref_info``, ``function_ref_type_args``) commit those
         themselves after a winning candidate is chosen.
         """
-        hint = slot.type
+        hint = slot.shape
         assert isinstance(hint, CallableType)
-        fit = slot.callable_fit_at(err_node)
-        wildcards, owning = fit.open_params, fit.owning
+        # The slot's open params (a declaration's `_`, the type params a
+        # call still infers) are the positions any type fits at.
+        wildcards = slot.open_params
+        owning = slot.callable_fit_at(err_node).owning
         hint_params = hint.param_types
         candidates: list[FunctionRefMatch] = []
         misfits: list[tuple[FunctionInfo, CallableFit]] = []

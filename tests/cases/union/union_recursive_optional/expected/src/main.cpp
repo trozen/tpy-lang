@@ -135,7 +135,7 @@ void main() {
     std::cout << ::tpyapp::main::describe(&(leaf)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::describe(&(branch)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::describe(nullptr) << "\n" << ::tpy::check_signals;
-    std::vector<Tree> items = ::tpy::make_vector<Tree>(std::move(branch), std::move(leaf));
+    std::vector<Tree> items = ::tpy::make_vector<::tpyapp::main::Tree>(std::move(branch), std::move(leaf));
     Tree* r = ::tpyapp::main::first_or_none(items);
     std::cout << ::tpyapp::main::maybe_depth(r) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::maybe_depth(::tpyapp::main::first_or_none(::tpy::as_mut_lvalue(std::vector<Tree>{}))) << "\n" << ::tpy::check_signals;

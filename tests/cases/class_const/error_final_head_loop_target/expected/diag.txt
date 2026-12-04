@@ -1,0 +1,1 @@
+main.py:9: error: Final variable 'K' requires a compile-time constant initializer; 'int32' may be rebound before this constant by the block on line 7

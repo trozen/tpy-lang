@@ -30,6 +30,13 @@ _PRIVATE_MODULE_PUBLIC_NAMES: dict[str, str] = {
 }
 
 
+class ReexportStop(Enum):
+    """Where a re-export chase (`Compiler._lookup_in_module`) ends at a
+    module's own binding that is no type: a function or a variable, which
+    replaces whatever that module imports under the name."""
+    VALUE = "value"
+
+
 def module_init_candidates(imported: str, *, module_name: str,
                            user_module_imports,
                            all_user_modules: 'set[str]') -> list[str]:
@@ -341,6 +348,9 @@ class ImportProcessor:
         # builtin-module lookups are NOT canonicalized and so stay as
         # bare `NominalType` without a qname.
         self._canonical_imports: set[str] = set()
+        # Local names whose import chain ends at a function or variable
+        # binding (`ReexportStop.VALUE`): they name no type.
+        self._value_imports: set[str] = set()
         self.records: list[ImportRecord] = []
         self.future_annotations = False
 
@@ -382,7 +392,8 @@ class ImportProcessor:
         return self._name_index.get(local_name)
 
     def canonicalize_name_index(
-        self, lookup: Callable[[str, str], tuple[str, str] | None],
+        self,
+        lookup: Callable[[str, str], tuple[str, str] | ReexportStop | None],
     ) -> None:
         """Rewrite name-index entries to point at defining modules.
 
@@ -395,15 +406,25 @@ class ImportProcessor:
         `_module_qname` on its first pass -- but only for names whose
         lookup succeeded (records / enums / protocols), keeping aliases
         and other non-type imports free of qname pollution that would
-        suppress downstream resolution passes.
+        suppress downstream resolution passes. A chain ending at a
+        function or variable (`ReexportStop.VALUE`) marks the name as
+        binding no type (`imports_value`).
         """
         for local_name, (surface, original) in list(self._name_index.items()):
             target = lookup(surface, original)
+            if target is ReexportStop.VALUE:
+                self._value_imports.add(local_name)
+                continue
             if target is None:
                 continue
             if target != (surface, original):
                 self._name_index[local_name] = target
             self._canonical_imports.add(local_name)
+
+    def imports_value(self, local_name: str) -> bool:
+        """True if `local_name`'s import chain ends at a module's own
+        function or variable binding, so the name binds no type."""
+        return local_name in self._value_imports
 
     def is_canonical(self, local_name: str) -> bool:
         """True if `local_name`'s import tuple was canonicalized and

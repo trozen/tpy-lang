@@ -13,7 +13,7 @@ from __future__ import annotations
 import copy
 import textwrap
 from dataclasses import dataclass, field, fields
-from typing import Any, Callable, Literal, NoReturn, TYPE_CHECKING
+from typing import Any, Callable, Literal, NoReturn, Sequence, TYPE_CHECKING
 
 from .parse.nodes import ParseError as _ParseError, unshare as _unshare, assignment as _assignment
 from .typesys import (
@@ -1521,6 +1521,24 @@ class FieldInfo:
 
 
 # ---------------------------------------------------------------------------
+# ClassConstantView -- read-only view of a class constant
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class ClassConstantView:
+    """A class-body `Final` / `ClassVar` declaration as a macro sees it:
+    TPy makes it a class constant, not an instance field. `type` is the
+    declared type, or None when the constant takes it from its value
+    (not known while class macros run). `in_class_var` says the source
+    wrapped it in `ClassVar` (`ClassVar[Final[T]]` is read-only too)."""
+    name: str
+    type: TpyType | None
+    is_final: bool
+    in_class_var: bool
+    loc: Any = None
+
+
+# ---------------------------------------------------------------------------
 # MethodInfo -- read-only view of a method
 # ---------------------------------------------------------------------------
 
@@ -1550,6 +1568,7 @@ class ClassInfo:
         record: TpyRecord,
         ctx: SemanticContext,
         macro_origin: str | None = None,
+        class_constants: Sequence[ClassConstantView] = (),
     ) -> None:
         self._record = record
         self._ctx = ctx
@@ -1567,6 +1586,10 @@ class ClassInfo:
         self.fields: list[FieldInfo] = [
             FieldInfo.from_internal(f) for f in record.fields
         ]
+        # The class body's `Final` / `ClassVar` declarations, which are
+        # not in `fields`.
+        self.class_constants: tuple[ClassConstantView, ...] = tuple(
+            class_constants)
         self.parent: TypeInfo | None = (
             TypeInfo.from_tpy_type(record.bases[0])
             if record.bases else None

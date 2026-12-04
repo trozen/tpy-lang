@@ -14,6 +14,7 @@ attribute on the owner class; a read before publication raises
 
 | Fact | Owner.attribute | Type | Kind | Seal | Provider |
 |---|---|---|---|---|---|
+| `field.written_type` | `FieldInfo.written_type` | `TpyType` | derived | `signatures` | `sema.registration.publish_written_type` |
 | `record.nocopy` | `RecordInfo.is_nocopy` | `bool` | derived | `types` | `sema.record_traits.derive_record_traits` |
 | `record.nocopy_cause` | `RecordInfo.nocopy_cause` | `str \| None` | derived | `types` | `sema.record_traits.derive_record_traits` |
 | `record.send` | `RecordInfo.is_send` | `bool` | derived | `types` | `sema.record_traits.derive_record_traits` |
@@ -23,6 +24,7 @@ attribute on the owner class; a read before publication raises
 | `module.has_runtime_init` | `ModuleInfo.has_runtime_init` | `bool` | workspace | `workspace` | `compiler.Compiler._decide_init_work` |
 | `module.init_calls` | `ModuleInfo.init_calls` | `tuple[tuple[TpyImport, tuple[str, ...]], ...]` | workspace | `workspace` | `compiler.Compiler._decide_init_work` |
 
+- **`field.written_type`**: A class constant's type as its declaration writes it, its `_` filled, where `type` is its storage (`Final[str]` writes `str` and stores a view). Published where the type is settled: a spelled one's at its class's registration, a filled one's by the constants step. Instance fields have none.
 - **`record.nocopy`** (on an import-cycle peer before its seal, a read answers a default: BUGS.md#import-cycle-peer-record-traits): The record cannot be copied: it is declared @nocopy, or a field, a base or a type argument is non-copyable and it defines no __copy__. The declaration alone is `declared_nocopy`.
 - **`record.nocopy_cause`** (on an import-cycle peer before its seal, a read answers a default: BUGS.md#import-cycle-peer-record-traits): Why the record is nocopy, for the generated C++ comment: the first non-copyable field's name, or None (declared, a base, or copyable).
 - **`record.send`** (on an import-cycle peer before its seal, a read answers a default: BUGS.md#import-cycle-peer-record-traits): The record may move across threads: every field and base is Send (a field naming a type parameter counts as Send here and is checked per instantiation), unless @unsafe_send / @nosend decides.

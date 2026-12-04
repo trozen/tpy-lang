@@ -48,6 +48,17 @@ if TYPE_CHECKING:
 
 _REF_TYPES = (TpyTypeRef, TpyUnionRef, TpyCallableRef, TpyLiteralRef)
 
+# The positions a `_` is refused at, named in the refusal: no value comes
+# with them to deduce its type from.
+_PARAMETER = "a parameter"
+_RETURN = "a return type"
+
+
+def _decl_hole_position(has_value: bool) -> str | None:
+    """The position `admit_holes` refuses a `_` at in a declaration's
+    annotation: none when the declaration has a value to fill it."""
+    return None if has_value else "a variable without a value"
+
 
 def promote_bare_nominals(typ: TpyType, registry) -> TpyType:
     """Return `typ` with every bare `NominalType` whose short name
@@ -215,13 +226,18 @@ def _resolve_signature(func: TpyFunction, resolver: TypeResolver,
                        scope: dict[str, TypeParamKind] | None) -> None:
     """Resolve a function's parameter / return / *args / **kwargs refs in
     place under `scope`; already-resolved slots pass through."""
-    func.params = [(n, _resolve_value_position(resolver, t, scope))
-                   for (n, t) in func.params]
-    func.return_type = _resolve_return_slot(resolver, func.return_type, scope)
-    if func.vararg_type is not None:
-        func.vararg_type = _resolve_value_position(resolver, func.vararg_type, scope)
-    if func.kwarg_type is not None:
-        func.kwarg_type = _resolve_value_position(resolver, func.kwarg_type, scope)
+    with resolver.hole_position(_PARAMETER):
+        func.params = [(n, _resolve_value_position(resolver, t, scope))
+                       for (n, t) in func.params]
+        if func.vararg_type is not None:
+            func.vararg_type = _resolve_value_position(
+                resolver, func.vararg_type, scope)
+        if func.kwarg_type is not None:
+            func.kwarg_type = _resolve_value_position(
+                resolver, func.kwarg_type, scope)
+    with resolver.hole_position(_RETURN):
+        func.return_type = _resolve_return_slot(
+            resolver, func.return_type, scope)
 
 
 def _walk_body(stmts, call_scope, resolver, *, promote_registry=None):
@@ -236,7 +252,10 @@ def _walk_body(stmts, call_scope, resolver, *, promote_registry=None):
     for stmt in stmts:
         if isinstance(stmt, TpyVarDecl) and stmt.type is not None:
             if isinstance(stmt.type, _REF_TYPES):
-                stmt.type = _resolve_value_position(resolver, stmt.type, call_scope)
+                # A local `Final` is refused where its finality is checked.
+                stmt.type, stmt.written_annotation = resolver.resolve_declared(
+                    stmt.type, call_scope, class_body=False,
+                    position=_decl_hole_position(stmt.init is not None))
             elif promote_registry is not None:
                 # Only promote bare NominalTypes when sema explicitly
                 # asks (post-macro-deps pass).  Parse-time walks use
@@ -289,7 +308,12 @@ def _walk_type_args(expr, call_scope, resolver):
     for ta in expr.type_args:
         if isinstance(ta, _REF_TYPES):
             try:
-                new_args.append(_resolve_value_position(resolver, ta, call_scope))
+                # `f[_](x)` is no ref (the parser leaves the argument to
+                # inference); a `_` nested in one is not deduced yet.
+                with resolver.hole_position(
+                        "a type nested in a call's type argument"):
+                    new_args.append(
+                        _resolve_value_position(resolver, ta, call_scope))
             except ParseError as e:
                 expr.type_args = ()
                 if expr.type_args_parse_error is None:
@@ -342,7 +366,8 @@ def resolve_refs(module: TpyModule) -> None:
     def _resolve_bounds(bounds, scope=None):
         if not bounds:
             return bounds
-        return {name: _resolve(t, scope) for name, t in bounds.items()}
+        with resolver.hole_position("a type parameter bound"):
+            return {name: _resolve(t, scope) for name, t in bounds.items()}
 
     # Type alias RHS: resolve each `type` statement after the aliases its
     # body names (`_aliases_by_dependency`), passing `pending_alias=alias_name` to the
@@ -371,7 +396,8 @@ def resolve_refs(module: TpyModule) -> None:
             later = (frozenset(alias_names[positions[alias_name] + 1:])
                      if module.alias_eval_kinds.get(alias_name) is EvalKind.EAGER
                      else frozenset())
-            with resolver.hiding_aliases(later):
+            with resolver.hole_position("a type alias"), \
+                    resolver.hiding_aliases(later):
                 alias_type = _resolve_value_position(
                     resolver, alias_ref, alias_scope, pending_alias=alias_name)
             # Tag self-referential aliases as recursive; the indirection
@@ -434,7 +460,8 @@ def resolve_refs(module: TpyModule) -> None:
     for record in module.all_records():
         scope = _record_scope(record)
         record.type_param_bounds = _resolve_bounds(record.type_param_bounds, scope)
-        with resolver.evaluated(EvalKind.EAGER):
+        with resolver.evaluated(EvalKind.EAGER), \
+                resolver.hole_position("a base class"):
             record.bases = [_resolve(b, scope) for b in record.bases]
         for fld in record.fields:
             if isinstance(fld.type, TpyInferFromDefaultRef):
@@ -450,18 +477,28 @@ def resolve_refs(module: TpyModule) -> None:
                         loc=fld.type.loc,
                     )
                 fld.type = inferred
-            else:
-                fld.type = _annotation(fld.type, scope)
+            elif isinstance(fld.type, _REF_TYPES):
+                # A class constant without a value is refused where the
+                # class body's constants are partitioned.
+                with resolver.evaluated(annotation_kind):
+                    fld.type, written = resolver.resolve_declared(
+                        fld.type, scope, class_body=True,
+                        position=(None if fld.default_expr is not None
+                                  else "a field without a default"))
+                if written is not None:
+                    record.written_annotations[fld.name] = written
         for method in record.methods:
             method_scope = _merged_method_scope(scope, method)
-            method.params = [(n, _annotation(t, method_scope)) for (n, t) in method.params]
-            method.return_type = _resolve_return_type(method.return_type, method_scope)
-            if method.vararg_type is not None:
-                method.vararg_type = _annotation(method.vararg_type, method_scope)
-            if method.self_annotation is not None:
-                method.self_annotation = _annotation(method.self_annotation, method_scope)
-            if method.kwarg_type is not None:
-                method.kwarg_type = _annotation(method.kwarg_type, method_scope)
+            with resolver.hole_position(_PARAMETER):
+                method.params = [(n, _annotation(t, method_scope)) for (n, t) in method.params]
+                if method.vararg_type is not None:
+                    method.vararg_type = _annotation(method.vararg_type, method_scope)
+                if method.self_annotation is not None:
+                    method.self_annotation = _annotation(method.self_annotation, method_scope)
+                if method.kwarg_type is not None:
+                    method.kwarg_type = _annotation(method.kwarg_type, method_scope)
+            with resolver.hole_position(_RETURN):
+                method.return_type = _resolve_return_type(method.return_type, method_scope)
             method.type_param_bounds = _resolve_bounds(method.type_param_bounds, method_scope)
 
     # Protocol MethodSignatures + field types: resolve under the
@@ -469,21 +506,26 @@ def resolve_refs(module: TpyModule) -> None:
     for protocol in module.protocols:
         scope = _record_scope(protocol)
         protocol.type_param_bounds = _resolve_bounds(protocol.type_param_bounds, scope)
-        with resolver.evaluated(EvalKind.EAGER):
+        with resolver.evaluated(EvalKind.EAGER), \
+                resolver.hole_position("a base protocol"):
             protocol.parent_protocols = [
                 _resolve(p, scope) for p in protocol.parent_protocols
             ]
-        protocol.fields = [
-            (fname, _annotation(ftype, scope)) for fname, ftype in protocol.fields
-        ]
+        with resolver.hole_position("a protocol field"):
+            protocol.fields = [
+                (fname, _annotation(ftype, scope)) for fname, ftype in protocol.fields
+            ]
         for msig in protocol.methods:
-            msig.params = [(n, _annotation(t, scope)) for (n, t) in msig.params]
-            msig.return_type = _resolve_return_type(msig.return_type, scope)
+            with resolver.hole_position(_PARAMETER):
+                msig.params = [(n, _annotation(t, scope)) for (n, t) in msig.params]
+            with resolver.hole_position(_RETURN):
+                msig.return_type = _resolve_return_type(msig.return_type, scope)
             if msig.self_annotation is not None:
                 # Only a readonly one is kept, for registration to refuse
                 # (`refuse_readonly_self_requirement`): the others are the
                 # receiver every requirement takes.
-                resolved = _annotation(msig.self_annotation, scope)
+                with resolver.hole_position(_PARAMETER):
+                    resolved = _annotation(msig.self_annotation, scope)
                 msig.self_annotation_loc = (
                     getattr(msig.self_annotation, "loc", None) or protocol.loc)
                 msig.self_annotation = (resolved if isinstance(
@@ -491,8 +533,11 @@ def resolve_refs(module: TpyModule) -> None:
 
     # Top-level TpyVarDecls
     for stmt in module.top_level_stmts:
-        if isinstance(stmt, TpyVarDecl) and stmt.type is not None:
-            stmt.type = _annotation(stmt.type)
+        if isinstance(stmt, TpyVarDecl) and isinstance(stmt.type, _REF_TYPES):
+            with resolver.evaluated(annotation_kind):
+                stmt.type, stmt.written_annotation = resolver.resolve_declared(
+                    stmt.type, None, class_body=False,
+                    position=_decl_hole_position(stmt.init is not None))
 
     # Resolve body-level type refs: in-body `TpyVarDecl.type`
     # annotations, `TpyCall.call_type`, `TpyCall.type_args`,

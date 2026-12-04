@@ -1,0 +1,1 @@
+main.py:7: error: cannot deduce '_' in 'Send[_] | None' from 'None'; write the type (e.g. 'Send[int32] | None')

@@ -23,9 +23,9 @@ int32_t dup_v(::tpy::Union<const Dup*, const Leaf*> u) {
 //         u = Leaf(k)
 //     xs.append(u)  # copied in at its last use, as on master: one __copy__
 void append_hook(std::vector<::tpy::Union<Dup, Leaf>>& xs, int32_t k) {
-    ::tpy::Union<Dup, Leaf> __slot_1 = Dup(k);
+    ::tpy::Union<::tpyapp::part_last_use::Dup, ::tpyapp::part_last_use::Leaf> __slot_1 = Dup(k);
     ::tpy::Union<Dup*, Leaf*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_last_use::Dup*, ::tpyapp::part_last_use::Leaf*>, ::tpy::uc::ref_all>(__slot_1);
-    std::optional<::tpy::Union<Dup, Leaf>> __slot_2;
+    std::optional<::tpy::Union<::tpyapp::part_last_use::Dup, ::tpyapp::part_last_use::Leaf>> __slot_2;
     if ((k > 100)) {
         __slot_2.emplace(Leaf(k));
         u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_last_use::Dup*, ::tpyapp::part_last_use::Leaf*>, ::tpy::uc::ref_all>(*__slot_2);
@@ -60,9 +60,9 @@ int32_t p_val(::tpy::Union<const P1*, const P2*> u) {
 //         u = P2(k)
 //     xs.append(u)  # @nomove TPy members: copied in too, as on master
 void append_nomove(std::vector<::tpy::Union<P1, P2>>& xs, int32_t k) {
-    ::tpy::Union<P1, P2> __slot_1 = P1(k);
+    ::tpy::Union<::tpyapp::part_last_use::P1, ::tpyapp::part_last_use::P2> __slot_1 = P1(k);
     ::tpy::Union<P1*, P2*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_last_use::P1*, ::tpyapp::part_last_use::P2*>, ::tpy::uc::ref_all>(__slot_1);
-    std::optional<::tpy::Union<P1, P2>> __slot_2;
+    std::optional<::tpy::Union<::tpyapp::part_last_use::P1, ::tpyapp::part_last_use::P2>> __slot_2;
     if ((k > 100)) {
         __slot_2.emplace(P2(k));
         u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_last_use::P1*, ::tpyapp::part_last_use::P2*>, ::tpy::uc::ref_all>(*__slot_2);

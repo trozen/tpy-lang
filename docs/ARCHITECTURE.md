@@ -361,7 +361,27 @@ settles -- generic yield slots, deferred escapes, one frame-close
 fixpoint -- and before its Phase 2 runs once over the union of the
 members' functions; only then does each member publish the inferred
 const-ness onto its AST. A phase-counter assertion enforces the
-ordering per analyzer. No set records which bodies are still to come:
+ordering per analyzer. Inside `register_signatures`, right after the
+annotated globals are registered and before parameter defaults resolve
+and the module's statements run, the **constants step**
+(`_analyze_constants`) types every constant from its declaration: the
+module's `Final` globals in source order, then each class's constants
+(`Final` / `ClassVar`), a base's before its subclasses'. A constant's
+initializer reads only literals and earlier constants, so its type depends
+on declarations alone. That is decided at name resolution: a module
+`Final` or class-constant binding carries its declaration
+(`NameBinding.constant`, a `ConstantDecl`: kind, location, whether it is
+computed at program start), and while an initializer is analyzed
+`SemanticContext.constant_reads` admits a read only of a constant of a
+kind it allows declared before it (`check_constant_read`, call-macro
+arguments included; a member read is refused), and a head name or a
+module `Final` it reads must be the binding in force where the constant
+runs, by the module's source-order bindings (`check_head_binding` over
+`run_bindings.ModuleBindings`); a bare `Final` / `ClassVar` (`Final[_]`) is a
+`TypeHole` the step fills from the value (`TypeOps.fill_type_holes`, the
+binder a call's `f[_](v)` uses) before anything reads the declaration.
+Field defaults that read a class constant are checked once the step is
+done. No set records which bodies are still to come:
 a callee's borrow fact is pending while it is unset and sema analyzes
 a body for it (`typesys.return_borrow_fact_pending`: the def the
 FunctionInfo was registered from -- a `typing.overload` stub's is its
@@ -2040,6 +2060,43 @@ construction's arguments, and in `TypeOps.result_bindings` binds only the type
 parameters that neither the arguments nor a `@type_param_default` bind. A
 lambda gets none, as a declared local's probe gives it no hint. A generic
 candidate takes the local's type as its return-hint seed like any generic call.
+
+A hint's structure is its `shape`; the type params `shape` and `pattern` name
+are in its `params`, each SEEDED (an inferred local decides the position) or
+OPEN (`PatternParam.OPEN`: still being inferred -- a single known callee's own
+type parameter, a declaration's `_`). An OPEN position types nothing: while
+`shape` names one, the hint is not closed and its `type` is None, so a
+consumer of the whole type (a conversion, an empty construction, a call
+macro's expected type) sees no hint and an open hint is never published to
+`slot_hint_scope`; only the shapes that read a hint's structure (a tuple's
+elements, a container's type arguments, a lambda's parameters and result) take
+its closed parts, through `map`, whose projection of an open part is again an
+open hint (`open_params`). A callable slot that is open is handed to the
+argument it fits as declared, its open params the positions any type fits at
+(`as_callable_fit`, `fitting`); the slot's `NodeBinding` carries only what one
+argument node takes alone (a fill-only scope, the element-fed positions). The
+per-argument operation of a single known callee, `CallAnalyzer.open_arg_type`,
+types an argument under its parameter with the call's open params open (or
+fits it at a callable parameter, `_callable_arg_type`); the call driver
+(`_infer_arg_types_in`) and a holed declaration (`deduce_holes`, each `_` a
+fresh type parameter) both go through it. Overload trials rank by closed hints
+only (`seeded_arg_hint`).
+
+A holed declaration keeps its written annotation (`WrittenAnnotation`: the
+parse-form ref, its holes by site, the type parameters in scope and
+whether a class body admits a bare `ClassVar`) -- `TpyVarDecl.written_annotation`, a field's by name on
+`TpyRecord.written_annotations`. The first resolve admits each `_` as a
+`TypeHole` and defers construction checks on the parts holding one. Once
+the binder fills the holes (`TypeOps.fill_type_holes`), the annotation is
+resolved again as written (`TypeResolver.resolve_written`), each `_`
+replaced in its slot by a `TpyResolvedRef` of its filled type (a raw int at
+an `Array` length): every resolver construction rule, warning and refusal
+meets the filled annotation exactly as it meets the spelled twin, with its
+texts and locations, reported through sema
+(`TypeOps.resolve_filled_annotation`); a field's marker assertion runs
+after the types seal, as the spelled field's does. A field's `_` is filled
+before that, at registration, from the defaults the field typer types
+exactly (`registration.field_hole_default_type`).
 
 ### Circular imports
 

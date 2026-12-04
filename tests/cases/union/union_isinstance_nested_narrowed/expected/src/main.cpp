@@ -43,7 +43,7 @@ namespace tpyapp::main {
 //         return v.x
 //     return -1
 ::tpy::BigInt assign_then_check() {
-    ::tpy::Union<A, B> __slot_1 = A(::tpy::BigInt(7));
+    ::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B> __slot_1 = A(::tpy::BigInt(7));
     ::tpy::Union<A*, B*> v = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_1);
     if (true) {
         auto& __v = *std::get<A*>(v);

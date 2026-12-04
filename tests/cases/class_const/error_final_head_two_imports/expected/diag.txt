@@ -1,0 +1,1 @@
+main.py:6: error: Final variable 'K' requires a compile-time constant initializer; 'conv' is bound by the import of 'tpy.int32' on line 5 before this constant

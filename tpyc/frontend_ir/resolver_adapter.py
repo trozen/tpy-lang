@@ -4,7 +4,7 @@ plugin-lowered modules unchanged.
 `TypeResolver` reads a handful of attributes off its owning `Parser`
 (see the TypeResolver docstring for the contract): `registry`,
 `_imports`, `_type_param_scope`, `_module_class_names`,
-`_module_type_alias_names`, `_module_aliases`, `_reverse_module_aliases`,
+`_module_type_alias_names`, `_live_type_aliases`, `_module_aliases`, `_reverse_module_aliases`,
 `_nested_type_scope`, `_local_defs`, `_bare_module_imports`. Plus
 three methods: `_resolve_type_name`, `_raise_unresolved_import_error`,
 `_warn_at_loc`.
@@ -54,8 +54,10 @@ class _PluginParserAdapter:
         # walk, so all of these stay empty -- TypeResolver still consults
         # them but they correctly answer "nothing here" in every case.
         self._local_defs: frozenset[str] = frozenset()
+        self._underscore_imported = False
         self._module_class_names: frozenset[str] = frozenset()
         self._module_type_alias_names: frozenset[str] = frozenset()
+        self._live_type_aliases: set[str] = set()
         self._module_aliases: dict[str, str] = {}
         self._reverse_module_aliases: dict[str, str] = {}
         self._bare_module_imports: set[str] = set()

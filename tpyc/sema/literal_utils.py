@@ -4,7 +4,7 @@ Handles bare `str` / `int` / `bool` literals plus the unary-minus form
 `-<int_literal>` (CPython encodes `-1` as `TpyUnaryOp("-", TpyIntLiteral(1))`),
 and peels a single `TpyCoerce` wrapper so callers don't have to.
 """
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Callable
 
 from ..parse import (
     TpyBytesLiteral, TpyCall, TpyExpr, TpyFloatLiteral, TpyName,
@@ -142,8 +142,14 @@ def is_char_literal_init(target: TpyType, actual: TpyType, expr: TpyExpr) -> boo
             and expr.value.isascii())
 
 
-def const_expr_type(expr: TpyExpr) -> 'TpyType | None':
+def const_expr_type(
+        expr: TpyExpr,
+        unaryop: 'Callable[[TpyType, str], TpyType | None] | None' = None,
+) -> 'TpyType | None':
     """Type of a constant default expression, or None when unjudgeable.
+    `unaryop` types a unary operator on a typed operand by the analyzer's
+    rule (`SemanticContext.unaryop_result`); without it such an operand is
+    unjudgeable.
 
     Covers the grammar the parser admits in default position (see
     `_validate_const_default`) minus the two shapes resolved elsewhere: an
@@ -170,9 +176,13 @@ def const_expr_type(expr: TpyExpr) -> 'TpyType | None':
     if const is not None and not const.is_float and const.value is not None:
         return IntLiteralType(const.value)
     if isinstance(expr, TpyUnaryOp) and expr.op == "-":
-        inner = const_expr_type(expr.operand)
+        inner = const_expr_type(expr.operand, unaryop)
         if isinstance(inner, FloatLiteralType) and inner.value is not None:
             return FloatLiteralType(-inner.value)
+        # A negated fixed-int constructor is typed as the analyzer types the
+        # operator (`-int64(5)` an int64, `-uint8(5)` the default int).
+        if (inner in _FIXED_INT_BY_NAME.values() and unaryop is not None):
+            return unaryop(inner, "-")
         return None
     if (isinstance(expr, TpyCall) and isinstance(expr.func, TpyName)
             and expr.func_name in _FIXED_INT_BY_NAME):

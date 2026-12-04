@@ -25,9 +25,9 @@ int32_t dup_v(::tpy::Union<const Dup*, const ::tpyapp::fixtures::Leaf*> u) {
 //     # copy-observable section is union_convert_native's part_last_use.
 //     xs.append(u)  # an owned local's last use
 void append_last(std::vector<::tpy::Union<::tpyapp::fixtures::Node, int32_t>>& xs, int32_t k) {
-    ::tpy::Union<::tpyapp::fixtures::Node, int32_t> __slot_1 = ::tpyapp::fixtures::Node(k);
+    ::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t> __slot_1 = ::tpyapp::fixtures::Node(k);
     ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
-    std::optional<::tpy::Union<::tpyapp::fixtures::Node, int32_t>> __slot_2;
+    std::optional<::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t>> __slot_2;
     if ((k > 100)) {
         __slot_2.emplace(0);
         u = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(*__slot_2);
@@ -59,9 +59,9 @@ int32_t bag_len(::tpy::Union<const Bag*, const int32_t*> u) {
 //         u.items.append(k)
 //     print("append_reuse", bag_len(u))
 void append_reuse(std::vector<::tpy::Union<Bag, int32_t>>& xs, int32_t k) {
-    ::tpy::Union<Bag, int32_t> __slot_1 = Bag(k);
+    ::tpy::Union<::tpyapp::part_sinks::Bag, ::std::int32_t> __slot_1 = Bag(k);
     ::tpy::Union<Bag*, int32_t*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_sinks::Bag*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
-    std::optional<::tpy::Union<Bag, int32_t>> __slot_2;
+    std::optional<::tpy::Union<::tpyapp::part_sinks::Bag, ::std::int32_t>> __slot_2;
     if ((k > 100)) {
         __slot_2.emplace(0);
         u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_sinks::Bag*, ::std::int32_t*>, ::tpy::uc::ref_all>(*__slot_2);
@@ -99,9 +99,9 @@ std::vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>> re
 //         u = Leaf(k)
 //     return u
 ::tpy::Union<Dup, ::tpyapp::fixtures::Leaf> hooked(int32_t k) {
-    ::tpy::Union<Dup, ::tpyapp::fixtures::Leaf> __slot_1 = Dup(k);
+    ::tpy::Union<::tpyapp::part_sinks::Dup, ::tpyapp::fixtures::Leaf> __slot_1 = Dup(k);
     ::tpy::Union<Dup*, ::tpyapp::fixtures::Leaf*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_sinks::Dup*, ::tpyapp::fixtures::Leaf*>, ::tpy::uc::ref_all>(__slot_1);
-    std::optional<::tpy::Union<Dup, ::tpyapp::fixtures::Leaf>> __slot_2;
+    std::optional<::tpy::Union<::tpyapp::part_sinks::Dup, ::tpyapp::fixtures::Leaf>> __slot_2;
     if ((k > 100)) {
         __slot_2.emplace(::tpyapp::fixtures::Leaf(k));
         u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_sinks::Dup*, ::tpyapp::fixtures::Leaf*>, ::tpy::uc::ref_all>(*__slot_2);
@@ -118,7 +118,7 @@ std::vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>> re
 //     ds = [d] * 2
 //     return dup_v(us[0]) == ds[0].v and dup_v(us[1]) == ds[1].v
 bool repeat_hook(int32_t k) {
-    ::tpy::Union<Dup, ::tpyapp::fixtures::Leaf> __slot_1 = ::tpyapp::part_sinks::hooked(k);
+    ::tpy::Union<::tpyapp::part_sinks::Dup, ::tpyapp::fixtures::Leaf> __slot_1 = ::tpyapp::part_sinks::hooked(k);
     ::tpy::Union<Dup*, ::tpyapp::fixtures::Leaf*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_sinks::Dup*, ::tpyapp::fixtures::Leaf*>, ::tpy::uc::ref_all>(__slot_1);
     Dup d = Dup(k);
     std::array<::tpy::Union<Dup, ::tpyapp::fixtures::Leaf>, 2> us = ({
@@ -139,7 +139,7 @@ bool repeat_hook(int32_t k) {
 //     ad: Array[Dup, 2] = [d] * 2
 //     return dup_v(au[0]) == ad[0].v and dup_v(au[1]) == ad[1].v
 bool repeat_hook_array(int32_t k) {
-    ::tpy::Union<Dup, ::tpyapp::fixtures::Leaf> __slot_1 = ::tpyapp::part_sinks::hooked(k);
+    ::tpy::Union<::tpyapp::part_sinks::Dup, ::tpyapp::fixtures::Leaf> __slot_1 = ::tpyapp::part_sinks::hooked(k);
     ::tpy::Union<Dup*, ::tpyapp::fixtures::Leaf*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_sinks::Dup*, ::tpyapp::fixtures::Leaf*>, ::tpy::uc::ref_all>(__slot_1);
     Dup d = Dup(k);
     std::array<::tpy::Union<Dup, ::tpyapp::fixtures::Leaf>, 2> au = ({

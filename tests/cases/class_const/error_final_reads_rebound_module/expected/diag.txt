@@ -1,0 +1,1 @@
+main.py:9: error: Final variable 'X' requires a compile-time constant initializer; 'math' is bound by the assignment on line 8 before this constant

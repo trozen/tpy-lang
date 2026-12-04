@@ -37,9 +37,9 @@ bool boxed_param(::tpy::Union<const A*, const B*> u) {
 //     a: Any = u  # tpyc: ok
 //     return bool(a)
 bool boxed_local(bool f) {
-    ::tpy::Union<A, B> __slot_1 = A(true);
+    ::tpy::Union<::tpyapp::part_unions::A, ::tpyapp::part_unions::B> __slot_1 = A(true);
     ::tpy::Union<A*, B*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_unions::A*, ::tpyapp::part_unions::B*>, ::tpy::uc::ref_all>(__slot_1);
-    std::optional<::tpy::Union<A, B>> __slot_2;
+    std::optional<::tpy::Union<::tpyapp::part_unions::A, ::tpyapp::part_unions::B>> __slot_2;
     if ((!(f))) {
         __slot_2.emplace(B());
         u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_unions::A*, ::tpyapp::part_unions::B*>, ::tpy::uc::ref_all>(*__slot_2);
@@ -96,13 +96,13 @@ bool narrowed_sub(::tpy::Union<const A*, const C**, const int32_t*> x) {
 //         r += 10
 //     return r
 int32_t scalar_member() {
-    ::tpy::Union<A, int32_t> __slot_1 = 0;
+    ::tpy::Union<::tpyapp::part_unions::A, ::std::int32_t> __slot_1 = 0;
     ::tpy::Union<A*, int32_t*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_unions::A*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     int32_t r = 0;
     if (((std::holds_alternative<A*>(u)) ? ((*std::get<A*>(u)).__bool__()) : (static_cast<bool>((*std::get<int32_t*>(u)))))) {
         r = ::tpy::add_check<int32_t>(r, 1);
     }
-    std::optional<::tpy::Union<A, int32_t>> __slot_2;
+    std::optional<::tpy::Union<::tpyapp::part_unions::A, ::std::int32_t>> __slot_2;
     __slot_2.emplace(A(true));
     u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_unions::A*, ::std::int32_t*>, ::tpy::uc::ref_all>(*__slot_2);
     if (((std::holds_alternative<A*>(u)) ? ((*std::get<A*>(u)).__bool__()) : (static_cast<bool>((*std::get<int32_t*>(u)))))) {
@@ -151,9 +151,9 @@ void main() {
     std::cout << "union boxed" << " " << ::tpy::print_bool(::tpyapp::part_unions::boxed_param(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(true)))})) << " " << ::tpy::print_bool(::tpyapp::part_unions::boxed_param(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B()))})) << " " << ::tpy::print_bool(::tpyapp::part_unions::boxed_local(true)) << " " << ::tpy::print_bool(::tpyapp::part_unions::boxed_local(false)) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::Union<A, std::tuple<int32_t, int32_t>>> xs = {A(false), A(true)};
     std::cout << "union boxed tuple" << " " << ::tpy::ListPrinter(::tpyapp::part_unions::boxed_tuple(xs)) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<A, C> __slot_1 = ::tpyapp::part_unions::boxed_own(::tpyapp::part_unions::mk_own(true));
+    ::tpy::Union<::tpyapp::part_unions::A, ::tpyapp::part_unions::C> __slot_1 = ::tpyapp::part_unions::boxed_own(::tpyapp::part_unions::mk_own(true));
     ::tpy::Union<A*, C*> kept = ::tpy::union_convert<::tpy::Union<::tpyapp::part_unions::A*, ::tpyapp::part_unions::C*>, ::tpy::uc::ref_all>(__slot_1);
-    std::optional<::tpy::Union<A, C>> __slot_2;
+    std::optional<::tpy::Union<::tpyapp::part_unions::A, ::tpyapp::part_unions::C>> __slot_2;
     __slot_2.emplace(::tpyapp::part_unions::boxed_own(::tpyapp::part_unions::mk_own(false)));
     kept = ::tpy::union_convert<::tpy::Union<::tpyapp::part_unions::A*, ::tpyapp::part_unions::C*>, ::tpy::uc::ref_all>(*__slot_2);
     std::cout << "union scalar member" << " " << ::tpyapp::part_unions::scalar_member() << "\n" << ::tpy::check_signals;

@@ -1,0 +1,1 @@
+main.py:17: error: Final[C.Inner] is not supported; only primitive types (int, float, bool, str, StrView, char, IntN) and tuple are allowed

@@ -490,6 +490,9 @@ class _EmitState:
     # with (the THIRResumableReturn, indent_level). None outside resumable
     # leaves.
     resumable_return_hook: 'Callable[[object, int], str] | None' = None
+    # A class constant's reads of module constants, by their qualified
+    # spelling (`thir.constants.lower_constant`).
+    name_cpp: 'Mapping[str, str]' = field(default_factory=dict)
     iter_counter: IterCounter = field(default_factory=IterCounter)
     slot_counter: int = 0
     # Slot spelling for the module-init walk: codegen's SlotState switches the
@@ -1785,7 +1788,8 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
         # arg) renders `(*p)`. A pre-spelled native/imported global (`cpp`)
         # renders verbatim -- `qualify_native_name` / `imported_variable_cpp`
         # output is already spelled, never escaped.
-        name = e.cpp if e.cpp is not None else escape_cpp_name(e.name)
+        name = (e.cpp if e.cpp is not None
+                else state.name_cpp.get(e.name) or escape_cpp_name(e.name))
         if (e.deref and state.frame_shadow_probe is not None
                 and state.frame_shadow_probe(e.name)):
             return name

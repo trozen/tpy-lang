@@ -1,0 +1,1 @@
+main.py:7: error: cannot override Final class constant 'N' from base 'Mid'

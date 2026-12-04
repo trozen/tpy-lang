@@ -97,12 +97,12 @@ void main() {
         auto& __pp = *std::get<::tpyapp::fixtures::Node*>(pp);
         std::cout << "null_ro" << " " << ::tpyapp::part_nullable::ro(pet, __pp) << "\n" << ::tpy::check_signals;
     }
-    ::tpy::Union<std::monostate, ::tpyapp::fixtures::Node, int32_t> __slot_1 = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::fixtures::Node, ::std::int32_t>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::deref<1>, ::tpy::uc::deref<2>>>(a);
+    ::tpy::Union<::std::monostate, ::tpyapp::fixtures::Node, ::std::int32_t> __slot_1 = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::fixtures::Node, ::std::int32_t>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::deref<1>, ::tpy::uc::deref<2>>>(a);
     ::tpy::Union<std::monostate, ::tpyapp::fixtures::Node*, int32_t*> c = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_1);
     ::tpyapp::part_nullable::bump_n(c);
     std::cout << "null_copy" << " " << ::tpyapp::part_nullable::describe(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(a)) << " " << ::tpyapp::part_nullable::describe(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(c)) << "\n" << ::tpy::check_signals;
     ::tpy::Union<std::monostate, ::tpyapp::fixtures::Node*, int32_t*> v = std::monostate{};
-    ::tpy::Union<std::monostate, ::tpyapp::fixtures::Node, int32_t> __slot_2 = ::tpyapp::fixtures::Node(30);
+    ::tpy::Union<::std::monostate, ::tpyapp::fixtures::Node, ::std::int32_t> __slot_2 = ::tpyapp::fixtures::Node(30);
     v = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_2);
     ::tpyapp::part_nullable::bump_n(v);
     std::cout << "inline_slot" << " " << ::tpyapp::part_nullable::describe(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(v)) << "\n" << ::tpy::check_signals;

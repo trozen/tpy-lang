@@ -1,0 +1,20 @@
+function: 3 3
+method: 6 4
+constructor: 40 5
+select: 1
+or: 1
+and: 0
+select: 1
+or: 2
+and: 1
+markers: 6 6 12 7
+composite: 1
+nested: 3
+optional: 2
+own: 3
+method: 4
+constructor: 5
+class: 3
+genexpr: 6 6
+trial: 15
+losing trial: 6

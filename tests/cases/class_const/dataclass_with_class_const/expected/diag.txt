@@ -1,0 +1,1 @@
+main.py:14: warning: 'DEFAULT_STEP' is a class constant in TPy, but CPython makes a `Final` in a dataclass an instance field; write `ClassVar[Final[...]]` to keep it a constant

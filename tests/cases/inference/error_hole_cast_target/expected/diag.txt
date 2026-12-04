@@ -1,0 +1,1 @@
+main.py:7: error: '_' needs a value to deduce its type from, and a cast() target has none; write the type

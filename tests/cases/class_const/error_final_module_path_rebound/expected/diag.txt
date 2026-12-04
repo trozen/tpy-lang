@@ -1,0 +1,1 @@
+main.py:12: error: Final variable 'K' requires a compile-time constant initializer; 'echo_macro' is bound by the assignment on line 8 before this constant

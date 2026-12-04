@@ -23,9 +23,9 @@ void main();
 // class Consts:
 struct Consts {
     // X: Final[int8] = G8 + 1  # tpyc: ok
-    static inline const int8_t X = ((::tpy::add_check<::tpy::BigInt>(G8, 1))).to_fixed_check<int8_t>();
+    static inline const int8_t X = ((::tpy::add_check<::tpy::BigInt>(::tpyapp::main::G8, 1))).to_fixed_check<int8_t>();
     // Y: Final[int16] = G16  # tpyc: ok
-    static inline const int16_t Y = G16;
+    static inline const int16_t Y = ::tpyapp::main::G16;
 
     Consts() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Consts";

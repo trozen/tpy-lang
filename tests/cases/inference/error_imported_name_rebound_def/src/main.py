@@ -1,0 +1,12 @@
+# An imported name names what its module binds, here the function `Renamed`
+# that replaced the class imported under that name: the plain-name twin of
+# error_hole_imported_underscore_rebound_def.
+from bridge import Renamed
+from leaf import Original
+
+
+def ident(x: Renamed) -> Renamed:  # tpyc: error(/Unknown type: Renamed/)
+    return x
+
+
+print(ident(Original()))

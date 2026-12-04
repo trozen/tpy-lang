@@ -27,7 +27,7 @@ void main() {
     a = static_cast<std::string>("hi");
     std::cout << ::tpy::__str__(a) << "\n" << ::tpy::check_signals;
     std::cout << std::string(::tpy::__str__(a)) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<Counter, std::string> __slot_1 = Counter(1);
+    ::tpy::Union<::tpyapp::main::Counter, ::std::string> __slot_1 = Counter(1);
     ::tpy::Union<Counter*, std::string*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Counter*, ::std::string*>, ::tpy::uc::ref_all>(__slot_1);
     std::cout << ::tpy::__str__(u) << "\n" << ::tpy::check_signals;
     std::cout << std::string(::tpy::__str__(u)) << "\n" << ::tpy::check_signals;

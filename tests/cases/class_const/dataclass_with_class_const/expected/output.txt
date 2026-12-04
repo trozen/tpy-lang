@@ -1,3 +1,5 @@
 0
 hits
 1
+inherited: 3 10 Bounded(value=3)
+unbound wrapper name: Tagged(kind=3) 7

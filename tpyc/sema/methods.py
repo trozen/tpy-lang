@@ -2167,6 +2167,10 @@ class MethodAnalyzer:
             return self._analyze_generic_method_call(
                 expr, method_info, record_info, type_subst)
 
+        # A subscript that spells no type (`c.m[list[_]](x)`) is refused as
+        # at a generic method.
+        if expr.type_args_parse_error:
+            raise self.ctx.error(expr.type_args_parse_error, expr)
         return self._resolve_and_check_args(
             expr, overloads, type_subst, is_readonly_receiver=is_readonly_receiver,
             is_consuming_receiver=is_consuming_receiver)
@@ -2190,6 +2194,10 @@ class MethodAnalyzer:
         - New params: type params not in the class (e.g. U on def transform[U])
         - Constrained class params: class type params with an additional method-level bound
         """
+        # A subscript that spells no type (`c.m[list[_]](x)`), as at a
+        # function call (`CallAnalyzer._generic_candidate`).
+        if expr.type_args_parse_error:
+            raise self.ctx.error(expr.type_args_parse_error, expr)
         # A method type param is a class param only in the DECLARING record's
         # scope, as the substitution's hygiene reads it: `list.__contains__[U,
         # T]` seen through `class GL[U](list[U])` keeps its own `U` fresh,

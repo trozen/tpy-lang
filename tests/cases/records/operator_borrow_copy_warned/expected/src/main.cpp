@@ -41,7 +41,7 @@ void main() {
     if ((x != nullptr)) {
         std::cout << "optional" << " " << x->v << "\n" << ::tpy::check_signals;
     }
-    ::tpy::Union<A, B> __slot_2 = ::tpyapp::main::pos(h);
+    ::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B> __slot_2 = ::tpyapp::main::pos(h);
     ::tpy::Union<A*, B*> y = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_2);
     if (std::holds_alternative<A*>(y)) {
         auto& __y = *std::get<A*>(y);

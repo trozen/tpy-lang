@@ -9,10 +9,10 @@ from dataclasses import replace as dc_replace
 from contextlib import AbstractContextManager, nullcontext
 from typing import Callable, Iterator, Optional, Sequence
 
-from ..typesys import make_iterator, readonly_reason, resolve_int_literals
+from ..typesys import contains_hole, make_iterator, readonly_reason, resolve_int_literals
 from ..typesys import (
     make_readonly,
-    TpyType, TypeRegistry, NominalType, AliasRef, UnionType, FinalType, STR, VoidType, VOID,
+    TpyType, TypeRegistry, NominalType, AliasRef, UnionType, FinalType, ClassVarType, STR, VoidType, VOID,
     NoneType, INT32, unwrap_readonly, canonical_readonly, unwrap_optional_own, unwrap_send_sync, OwnType, OptionalType, RecordInfo, FieldInfo,
     RecursiveUnionInfo, RecursiveAliasInstanceType,
     FunctionInfo, ParamInfo, MethodSignature, is_any_str_type, BIGINT, FLOAT,
@@ -29,17 +29,18 @@ from ..typesys import (
     PendingListType, PendingDictType, PendingSetType, PendingViewType,
     PendingNumType,
 )
-from ..coercions import CoercionContext
 from ..type_def_registry import ParamPassing, is_span, is_varargs, protocol_mro
 from ..identity_map import IdentityMap, IdentitySet
 from ..compilation_context import get_current_compiler
 from ..module_names import public_module_name
-from ..namespace import Namespace, NameBinding, BindingKind
+from ..namespace import (BindingKind, ConstantDecl, ConstantKind, Namespace,
+                         NameBinding)
 from ..parse import TpyModule, TpyRecord, TpyFunction, TpyExpr, TpyStmt, TpyVarDecl, is_super_del_call, is_base_init_call, is_init_trivia, init_leading_run_end, ParseError
 from ..parse.nodes import RecordLinkage, value_capture_lambdas
 from .registration import (
     receiver_self_type, named_default_type, default_refusal, commit_default_landing, _vararg_span_type, skipped_base_ctor_error,
-    skipped_base_init_warning, skipped_base_inits,
+    skipped_base_init_warning, skipped_base_inits, publish_written_type,
+    DefaultScopeName, body_binding,
 )
 from ..parse.nodes import (
     TpyStrLiteral, TpyAssign, TpyIf, TpyWhile, TpyForEach,
@@ -127,8 +128,9 @@ from .statements import StatementAnalyzer
 from .nonlocal_binding import (EnclosingScopeFacts, bind_nonlocals,
                                enter_enclosing_scope)
 
-from ..prescan import ScanResult
+from ..prescan import ScanResult, local_names_of
 from .alias_rebind import finalize_pointer_tuples, global_write_facts
+from ..run_bindings import ModuleBindings
 from .frame_close import decide_frame_close, stamp_close_materials
 from .record_traits import derive_record_traits
 from ..facts import Seal, current_state, note_seal, seal_instance, standalone_facts
@@ -350,6 +352,23 @@ def _declares_only(stmt: TpyStmt) -> bool:
                 and stmt.linkage != VarLinkage.DEFAULT))
 
 
+
+def _body_name_binding(name: str, head: 'DefaultScopeName') -> NameBinding:
+    """The class-body namespace's binding of a name the body binds to
+    something no constant initializer reads as a value (`head`): a nested
+    class names that class; a field, a method or a native constant is a
+    body binding the initializer's reads refuse
+    (`SemanticContext.check_constant_read`)."""
+    nested = head.nested
+    if nested is not None and nested.kind == SymbolKind.RECORD:
+        return NameBinding(kind=BindingKind.RECORD, name=name,
+                           record_info=nested.info, class_body=head.body)
+    if nested is not None and nested.kind == SymbolKind.ENUM:
+        return NameBinding(kind=BindingKind.ENUM, name=name,
+                           enum_type=nested.info, class_body=head.body)
+    return NameBinding(kind=BindingKind.VARIABLE, name=name,
+                       class_body=head.body)
+
 class SemanticAnalyzer:
     """Semantic analyzer for TurboPython."""
 
@@ -397,6 +416,7 @@ class SemanticAnalyzer:
         self.registrar = TypeRegistrar(self.ctx, self.type_ops, self.protocols, self.compat)
         self.operators = OperatorResolver(self.ctx, self.type_ops, self.protocols,
                                           self.compat)
+        self.ctx.unaryop_result = self.operators.unaryop_result
 
         self.pend = PendingNums(self.ctx, self.compat)
         self.compat.pend = self.pend
@@ -683,10 +703,12 @@ class SemanticAnalyzer:
         # Set here -- before any body/top-level analysis -- so it is live for
         # every call-macro expansion in the module.
         self.ctx.macro_data = module.macro_data
+        self.ctx.source_lines = module.source_lines
         # Builder-trace expansion (phase 7) needs to splice synthesized
         # records/functions into the module while bodies are being analyzed.
         self._module = module
         self.ctx.analyze_genexpr_function = self._analyze_genexpr_function
+        self.ctx.finalize_written_type = self._finalize_written_type
         self.ctx.promote_pending_loop_var = self.expr._promote_pending_loop_var
         self._genexpr_enclosing: list = []
         # Module resolver -- consumed by `_infer_field_type_from_default`
@@ -1112,16 +1134,18 @@ class SemanticAnalyzer:
         # modules' `from X import VAR` resolve at decl-time, which the
         # workspace-wide two-pass sema needs (Phase 5 split).
         self.registrar.register_globals(module.top_level_stmts)
-        if resolve_defaults:
-            self.registrar.resolve_defaults()
         bodies = [*module.functions,
                   *(m for r in module.all_records() for m in r.methods),
                   *_block_defs(module.top_level_stmts or [])]
         # A borrow return rooted in a module global is certified durable
         # while the body that RESEATS that global may only be analyzed
         # afterwards, so the rebind fact is decided here, over every body at
-        # once, before the first return is checked.
+        # once, before the first return is checked -- and before the
+        # constants, whose head names it may rebind.
         declared_globals, self.ctx.rebound_globals = global_write_facts(bodies)
+        self._analyze_constants(module)
+        if resolve_defaults:
+            self.registrar.resolve_defaults()
         # Top-level statement analysis also moves into the declaration
         # sub-phases. It populates `global_scope` with names assigned via
         # top-level expressions, including tuple-unpacks
@@ -1149,17 +1173,18 @@ class SemanticAnalyzer:
         )
 
     def prepare_bodies(self, module: TpyModule) -> None:
-        """Body phase 1: class-constant initializers, function-macro and
-        builder-trace expansion.
+        """Body phase 1: function-macro and builder-trace expansion.
         """
         # Every member of the component has registered its declarations.
         self.protocols.declarations_settled = True
+        # ... and typed its constants: the field defaults reading a deduced
+        # class constant are checked now.
+        deferred = self.ctx.deferred_constant_reads
+        self.ctx.deferred_constant_reads = []
+        for check in deferred:
+            check()
         self._check_dynamic_slot_conflicts(module)
         self._check_subprotocol_substitutes(module)
-        # Runs after `_analyze_top_level` so module-level Final globals are
-        # in scope, and before the method bodies so they see typed constants.
-        for record in module.all_records():
-            self._analyze_class_constants(record)
 
         self._expand_function_macros(module)
         self._expand_builder_traces(module)
@@ -1993,6 +2018,11 @@ class SemanticAnalyzer:
         self.ctx.func.current_function = func
         self.ctx.func.body_root = (self._genexpr_enclosing[-1].body_root
                                    if func.is_genexpr else func)
+        if func.is_genexpr:
+            # A generator expression in a constant initializer reads as the
+            # initializer does.
+            self.ctx.func.constant_reads = (
+                self._genexpr_enclosing[-1].constant_reads)
         # Async def bodies are analyzed normally. The await-expression
         # analyzer (sema/expressions.py:_analyze_await) handles the supported
         # v1 forms (direct call to async def, Task[T], Future[T], structural
@@ -2178,9 +2208,12 @@ class SemanticAnalyzer:
             self, func: TpyFunction,
             source_loans: tuple[tuple[str, LoanInfo], ...],
             enclosing: 'EnclosingScopeFacts',
-            scope_owner: 'TpyFunction | None') -> None:
+            scope_owner: 'TpyFunction | None',
+            replaces: 'TpyFunction | None') -> None:
         """Analyze a generator expression's function at the expression that
-        creates it, in the middle of the enclosing body's analysis.
+        creates it, in the middle of the enclosing body's analysis. The
+        function an earlier analysis of the expression built (`replaces`)
+        is discarded: nothing creates its frame.
 
         The enclosing function's state is set aside whole and put back as
         itself -- the inner analysis starts from a fresh state and never sees
@@ -2189,6 +2222,8 @@ class SemanticAnalyzer:
         The function joins `module.functions` so the later passes (const
         inference, mutation propagation, frame emission) reach it like any
         other generator; pass 7 skips it, since this is its analysis."""
+        if replaces is not None:
+            self._discard_genexpr_function(replaces)
         live = self.ctx.func
         self._genexpr_enclosing.append(live)
         in_comprehension = self.ctx.in_comprehension
@@ -2225,6 +2260,41 @@ class SemanticAnalyzer:
                 frame_fi, {n: TypeParamRef(n) for n in sorted(open_params)},
                 inline=True)
         self._module.functions.append(func)
+
+    def _discard_genexpr_function(self, func: TpyFunction) -> None:
+        """Drop generator-expression function `func` from the module and
+        the tables its analysis entered it in, the enclosing body's
+        instantiation of its frame included (`OwnCopyEdge.inline`)."""
+        functions = self._module.functions
+        functions[:] = [f for f in functions if f is not func]
+        frame_fi = body_function_info(self.ctx.registry, func)
+        if frame_fi is not None:
+            # Cleared in place: the forwards are sliced by index
+            # (`own_copy_mark`), so an entry is never removed.
+            forwards = self.ctx.own_copy_forwards
+            for i, edge in enumerate(forwards):
+                if (edge is not None and edge.inline
+                        and edge.callee is frame_fi):
+                    forwards[i] = None
+            # The creation's mutation edges would fold the discarded
+            # frame's facts -- unpropagated, as it left the registry --
+            # into the enclosing body.
+            calls = self.ctx.func.current_call_edges
+            calls[:] = [e for e in calls if e.callee_fi is not frame_fi]
+            # Replaced, not removed: a trial truncates this list by length.
+            bindings = self.ctx.binding_edges
+            for i, e in enumerate(bindings):
+                if e.callee_fi is frame_fi:
+                    bindings[i] = dc_replace(e, bindings={})
+            del self.ctx.registry.functions[func.name]
+            self.ctx.global_ns.unbind(func.name)
+            if self.ctx.module_attributes is not None:
+                self.ctx.module_attributes.pop(func.name, None)
+        self.function_scan_results.pop(func, None)
+        self.function_frame_local_roots.pop(func, None)
+        self.ctx.genexpr_roots.pop(func, None)
+        for creations in self.ctx.genexpr_creators.values():
+            creations[:] = [g for g in creations if g.func is not func]
 
     def _hand_up_pending_types(self) -> None:
         """A genexpr's function can read a container literal of the ENCLOSING
@@ -3023,19 +3093,22 @@ class SemanticAnalyzer:
         return substitute_inner_types(
             typ, lambda t: SemanticAnalyzer._resolve_alias(t, aliases, _seen, _skip))
 
-    def _resolve_imported_aliases(self, module: TpyModule) -> None:
-        """Substitute imported alias NominalTypes in module AST type annotations."""
-        # Exclude generic aliases from the substitution pool: their bodies
-        # contain unbound TypeParamRefs that would leak into annotations if
-        # _resolve_alias rewrote a bare NominalType(name) placeholder.
-        # Generic alias use sites go through the parse-resolution path
-        # (`_resolve_generic_alias_use`) which substitutes correctly with
-        # the supplied type args.
-        aliases = {
+    def _alias_pool(self) -> dict[str, TpyType]:
+        """The aliases `_resolve_alias` expands, by name."""
+        # Generic aliases stay out: their bodies contain unbound
+        # TypeParamRefs that would leak into annotations if `_resolve_alias`
+        # rewrote a bare NominalType(name) placeholder. Their use sites go
+        # through the parse-resolution path (`_resolve_generic_alias_use`),
+        # which substitutes the supplied type args.
+        return {
             n: info.body
             for n, info in self.ctx.registry.type_aliases.items()
             if not info.type_params
         }
+
+    def _resolve_imported_aliases(self, module: TpyModule) -> None:
+        """Substitute imported alias NominalTypes in module AST type annotations."""
+        aliases = self._alias_pool()
         skip = frozenset(module.recursive_union_names)
         for func in module.functions:
             self._resolve_func_aliases(func, aliases, skip)
@@ -3047,6 +3120,15 @@ class SemanticAnalyzer:
         for stmt in module.top_level_stmts:
             if isinstance(stmt, TpyVarDecl) and stmt.type is not None:
                 stmt.type = self._resolve_alias(stmt.type, aliases, _skip=skip)
+
+    def _finalize_written_type(self, typ: TpyType) -> TpyType:
+        """`typ`, resolved from a written annotation after the module's
+        annotations were finalized, finalized as they were: an imported
+        alias expanded (`_resolve_imported_aliases`), a generic recursive
+        alias minted (`_finalize_alias_refs`)."""
+        typ = self._resolve_alias(
+            typ, self._alias_pool(), _skip=frozenset(self._module.recursive_union_names))
+        return self._finalize_alias_refs(typ)
 
     @staticmethod
     def _resolve_func_aliases(func: TpyFunction, aliases: dict[str, TpyType],
@@ -3268,65 +3350,113 @@ class SemanticAnalyzer:
             for body in stmt.sub_bodies():
                 self._finalize_stmts_aliases(body)
 
+    def _analyze_constants(self, module: TpyModule) -> None:
+        """Type every constant of the module from its declaration, before
+        parameter defaults, the module's statements and the bodies read
+        them: the module's `Final` globals in source order, then each
+        class's constants, a base's before its subclasses'. A constant's
+        initializer reads only literals and earlier constants, so its type
+        depends on declarations alone; one whose annotation leaves the type
+        to the value (`Final`, `Final[_]`, `ClassVar`) is deduced here."""
+        stmts = module.top_level_stmts or []
+        nested_defs = {f.name for f in _block_defs(stmts)}
+        self.ctx.module_bound_names = frozenset(local_names_of(stmts)) - nested_defs
+        self.ctx.module_bindings = ModuleBindings(module.run_statements)
+        finals = [s for s in stmts
+                  if isinstance(s, TpyVarDecl) and isinstance(s.type, FinalType)]
+        if finals:
+            self._enter_constant_context()
+            try:
+                for stmt in finals:
+                    self.stmts.analyze_module_constant(stmt)
+            finally:
+                self._exit_constant_context()
+        records = module.all_records()
+        for record in records:
+            self._analyze_class_constants(record)
+        # A base may be declared after a class deriving from it, so a
+        # shadow is checked once every class is registered and typed.
+        for record in records:
+            info = self.ctx.registry.get_record(record.name)
+            if info is not None and info.class_constants:
+                self.registrar.check_class_constant_shadows(info)
+
+    def _enter_constant_context(self, *, class_body: bool = False) -> None:
+        """Analyze constant initializers in a scope of their own under the
+        module's (a class body's, when `class_body`), so name resolution
+        reads module-level bindings."""
+        self.ctx.reset_function_tracking()
+        self.ctx.func.current_function = CLASS_CONSTANT_CONTEXT
+        self.ctx.func.current_scope = Scope(parent=self.ctx.global_scope)
+        self.ctx.func.current_ns = Namespace(parent=self.ctx.global_ns,
+                                             class_body=class_body)
+
+    def _exit_constant_context(self) -> None:
+        self.ctx.func.current_function = None
+        self.ctx.func.current_scope = None
+        self.ctx.func.current_ns = None
+
     def _analyze_class_constants(self, record: TpyRecord) -> None:
-        """Analyze each class constant's initializer and validate it is a
-        compile-time constant. Earlier constants in declaration order are
-        bound into the class-body namespace so later constants can reference
-        them (e.g. `B: Final[int] = A + 1`).
+        """Type each class constant and validate its initializer is a
+        compile-time constant. The initializers are analyzed in the class
+        body's namespace, which binds in source order each name the body
+        gives a value before them -- classified as a default's names are
+        (`body_binding`): an earlier constant with its declaration, so a
+        later one may read it as its kind allows
+        (`SemanticContext.constant_reads`); a nested class as that class;
+        a field, a method or a native constant as a body binding no
+        initializer reads. An annotation-only field binds nothing, as in
+        CPython.
         """
         record_info = self.ctx.registry.get_record(record.name)
         if record_info is None or not record_info.class_constants:
             return
+        bindings = sorted(
+            [*record_info.body_locs.items(),
+             *((name, cc.loc) for name, cc in record_info.class_constants.items()
+               if cc.default_expr is None and name not in record_info.body_locs)],
+            key=lambda b: (b[1].line, b[1].column) if b[1] is not None else (0, 0))
 
-        # Class-body context: a scope of its own under the module's, so the
-        # const-validity check (`_find_nonconstant_leaf`) accepts Final names
-        # via `analyzed_finals`, and so name resolution inherits module-level
-        # bindings. Class-constant names get added to scope/ns as analysis
-        # progresses (so later constants can forward-ref earlier ones).
-        self.ctx.reset_function_tracking()
-        self.ctx.func.current_function = CLASS_CONSTANT_CONTEXT
-        self.ctx.func.current_scope = Scope(parent=self.ctx.global_scope)
-        self.ctx.func.current_ns = Namespace(parent=self.ctx.global_ns)
-
-        # Class-constant names get added to `analyzed_finals` so the
-        # const-validity check accepts forward refs. Track adds and roll
-        # back at the end -- avoids cloning the full module Finals set.
-        added_finals: list[str] = []
-        # Each earlier constant of the body with its runtime fact: a later
-        # one reading it, or shadowing a module Final, sees this one.
-        class_scope: dict[str, bool] = {}
-
+        self._enter_constant_context(class_body=True)
+        body_ns = self.ctx.func.current_ns
         try:
-            for cc_name, cc_fld in record_info.class_constants.items():
-                if cc_fld.default_expr is None:
-                    # @native extern binding: no initializer to analyze.
+            for name, _loc in bindings:
+                head = body_binding(self.ctx, record_info, name)
+                cc_fld = record_info.class_constants.get(name)
+                if cc_fld is None or cc_fld.default_expr is None:
+                    # @native extern binding: no initializer to analyze, its
+                    # spelled type settled at registration.
+                    body_ns.bind(_body_name_binding(name, head))
                     continue
-                label = f"class constant '{record.name}.{cc_name}'"
-                init_type = self.expr.analyze_at_slot(
-                    cc_fld.default_expr, cc_fld.type, CoercionContext.INIT)
-                self.stmts.validate_compile_time_constant(
-                    cc_fld.default_expr, cc_fld.type, label, cc_fld.loc,
-                )
-                cc_fld.default_expr = self.compat.coerce_expr(
-                    cc_fld.default_expr, unwrap_readonly(init_type),
-                    cc_fld.type, label, CoercionContext.INIT,
-                    boundary=boundary_of(cc_fld, "default"))
-                runtime = (record_info.is_final_class_constant(cc_name)
-                           and self.stmts.final_is_runtime(
-                               cc_fld.type, cc_fld.default_expr, class_scope))
-                if runtime:
-                    record_info.runtime_class_constants.add(cc_name)
-                class_scope[cc_name] = runtime
-                # Bind so later class constants in the same body can reference it.
-                self.ctx.func.current_scope.define(cc_name, cc_fld.type)
-                self.ctx.func.current_ns.bind_variable(cc_name, cc_fld.type)
-                self.ctx.analyzed_finals.add(cc_name)
-                added_finals.append(cc_name)
+                is_final = record_info.is_final_class_constant(name)
+                holed = contains_hole(cc_fld.type)
+                typed = self.stmts.type_constant(
+                    cc_fld.default_expr,
+                    FinalType(cc_fld.type) if is_final
+                    else ClassVarType(cc_fld.type),
+                    label=f"class constant '{record.name}.{name}'",
+                    at=cc_fld.loc,
+                    coerce_label=f"class constant '{record.name}.{name}'",
+                    boundary=boundary_of(cc_fld, "default"),
+                    scope_record=record.name,
+                    written=record.written_annotations.get(name))
+                cc_fld.type = typed.declared
+                if holed:
+                    # A spelled type's written form was published where the
+                    # registration settled its storage.
+                    publish_written_type(self.ctx, cc_fld, typed.written)
+                cc_fld.default_expr = typed.init
+                if typed.runtime:
+                    record_info.runtime_class_constants.add(name)
+                body_ns.bind(NameBinding(
+                    kind=BindingKind.VARIABLE, name=name, type=cc_fld.type,
+                    constant=ConstantDecl(
+                        ConstantKind.FINAL if is_final
+                        else ConstantKind.CLASS_VAR,
+                        cc_fld.loc, typed.runtime),
+                    class_body=head.body))
         finally:
-            self.ctx.analyzed_finals.difference_update(added_finals)
-            self.ctx.func.current_function = None
-            self.ctx.func.current_scope = None
-            self.ctx.func.current_ns = None
+            self._exit_constant_context()
 
     def _analyze_record_methods(self, record: TpyRecord) -> None:
         """Analyze all methods of a record."""
@@ -3976,7 +4106,9 @@ class SemanticAnalyzer:
             return False
         var_info = module_info.variables[original_name]
         self.ctx.global_scope.define(local_name, var_info.type)
-        self.ctx.global_ns.bind_variable(local_name, var_info.type)
+        self.ctx.global_ns.bind_variable(
+            local_name, var_info.type,
+            import_source=(module_name, original_name))
         # Install into the attribute table so use-site checks that read
         # `module_attributes` (e.g. the imported-global seeding of THIR's
         # global scope, `pointer_globals`) find non-value imports and emit the right deref / pointer
@@ -4297,7 +4429,9 @@ class SemanticAnalyzer:
         if module_info.variables and original_name in module_info.variables:
             var_info = module_info.variables[original_name]
             self.ctx.global_scope.define(local_name, var_info.type)
-            self.ctx.global_ns.bind_variable(local_name, var_info.type)
+            self.ctx.global_ns.bind_variable(
+                local_name, var_info.type,
+                import_source=(module_name, original_name))
             # Install with the chain-flattened ultimate defining module
             # so the consumer's `.hpp` renders the definer's qname
             # directly (matters when the immediate source is a

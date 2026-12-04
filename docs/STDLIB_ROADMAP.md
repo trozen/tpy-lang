@@ -1014,6 +1014,7 @@ Current: `lib/tpy/dataclasses.py` -- macro module.
 | `fields(cls)`, `is_dataclass` | Missing | Needs compile-time or runtime reflection |
 | `field(metadata=...)` | Missing | Currently ignored |
 | `MISSING` sentinel | Missing | |
+| `Final` field (no `ClassVar`) | Partial | TPy keeps it a class constant where CPython makes it an instance field: warned (BUGS.md#dataclass-final-field-dropped); `ClassVar[Final[T]]` is a constant in both |
 
 Tests: multiple `tplib/json_model_*` cases exercise @dataclass.
 
@@ -1027,7 +1028,7 @@ Current: `lib/tpy/typing.py` -- re-export from `tpy._typing`.
 | `Self` | Done | |
 | `overload`, `override` | Done | |
 | `Sized`, `Iterable`, `Iterator`, `Sequence`, `MutableSequence` | Done | |
-| `Optional`, `Final` | Done | |
+| `Optional`, `Final` | Done | Bare `Final` (and class-body `ClassVar`) takes its type from the value |
 | `Callable` | Done | |
 | `Literal` | Done | |
 | `TypedDict`, `Unpack` | Done | |

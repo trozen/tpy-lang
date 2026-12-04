@@ -82,7 +82,7 @@ void main() {
     HolderTwin ht = HolderTwin(Sub(1), 2, "a");
     ht.set(Sub(3), 5, "bb");
     std::cout << "set-twin" << " " << ht.u.n << " " << ht.w << " " << ht.s << "\n" << ::tpy::check_signals;
-    ::tpy::Union<RBase, int32_t> __slot_1 = ::tpyapp::part_stores::with_union();
+    ::tpy::Union<::tpyapp::part_stores::RBase, ::std::int32_t> __slot_1 = ::tpyapp::part_stores::with_union();
     ::tpy::Union<RBase*, int32_t*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::part_stores::RBase*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     RBase t = ::tpyapp::part_stores::with_twin();
     if (std::holds_alternative<RBase*>(r)) {

@@ -1,0 +1,1 @@
+main.py:11: error: Final variable 'A' requires a compile-time constant initializer; 'X' is bound only later in the module

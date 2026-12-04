@@ -607,7 +607,7 @@ void record_read(::tpy::Union<const Indexed*, const int32_t*> x) {
 //     record_read(indexed)
 void main() {
     ::tpy::Union<int32_t, std::string> text = static_cast<std::string>("abc");
-    ::tpy::Union<::tpy::ByteArray, int32_t> __slot_1 = ::tpyapp::main::make_buffer();
+    ::tpy::Union<::tpy::ByteArray, ::std::int32_t> __slot_1 = ::tpyapp::main::make_buffer();
     ::tpy::Union<::tpy::ByteArray*, int32_t*> buffer = ::tpy::union_convert<::tpy::Union<::tpy::ByteArray*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpy::BigInt index = ::tpy::BigInt::from_str(std::string_view("1"));
     ::tpyapp::main::string_reads(text, index);
@@ -646,7 +646,7 @@ void main() {
     }
     Counter counter = Counter();
     ::tpyapp::main::conditional_reads(text, counter);
-    ::tpy::Union<int32_t, std::vector<int32_t>> __slot_2 = ::tpyapp::main::make_list();
+    ::tpy::Union<::std::int32_t, ::std::vector<::std::int32_t>> __slot_2 = ::tpyapp::main::make_list();
     ::tpy::Union<int32_t*, std::vector<int32_t>*> items = ::tpy::union_convert<::tpy::Union<::std::int32_t*, ::std::vector<::std::int32_t>*>, ::tpy::uc::ref_all>(__slot_2);
     Indexed indexed = Indexed();
     ::tpyapp::main::list_read(::tpy::union_convert<::tpy::Union<const ::std::int32_t*, const ::std::vector<::std::int32_t>*>, ::tpy::uc::pass_all>(items));

@@ -36,9 +36,9 @@ int32_t node_val(::tpy::Union<const Node*, const P2*> u) {
 //         u = P2(k)
 //     return u  # the owned local's last use: P1 moves out, no __copy__
 ::tpy::Union<P1, P2> mk(int32_t k) {
-    ::tpy::Union<P1, P2> __slot_1 = P1(k);
+    ::tpy::Union<::tpyapp::part_nomove::P1, ::tpyapp::part_nomove::P2> __slot_1 = P1(k);
     ::tpy::Union<P1*, P2*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_nomove::P1*, ::tpyapp::part_nomove::P2*>, ::tpy::uc::ref_all>(__slot_1);
-    std::optional<::tpy::Union<P1, P2>> __slot_2;
+    std::optional<::tpy::Union<::tpyapp::part_nomove::P1, ::tpyapp::part_nomove::P2>> __slot_2;
     if ((k > 100)) {
         __slot_2.emplace(P2(k));
         u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_nomove::P1*, ::tpyapp::part_nomove::P2*>, ::tpy::uc::ref_all>(*__slot_2);
@@ -52,14 +52,14 @@ int32_t node_val(::tpy::Union<const Node*, const P2*> u) {
 //         u = P2(k)
 //     return [u]  # moved into the literal's element
 std::vector<::tpy::Union<P1, P2>> lit(int32_t k) {
-    ::tpy::Union<P1, P2> __slot_1 = P1(k);
+    ::tpy::Union<::tpyapp::part_nomove::P1, ::tpyapp::part_nomove::P2> __slot_1 = P1(k);
     ::tpy::Union<P1*, P2*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_nomove::P1*, ::tpyapp::part_nomove::P2*>, ::tpy::uc::ref_all>(__slot_1);
-    std::optional<::tpy::Union<P1, P2>> __slot_2;
+    std::optional<::tpy::Union<::tpyapp::part_nomove::P1, ::tpyapp::part_nomove::P2>> __slot_2;
     if ((k > 100)) {
         __slot_2.emplace(P2(k));
         u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_nomove::P1*, ::tpyapp::part_nomove::P2*>, ::tpy::uc::ref_all>(*__slot_2);
     }
-    return ::tpy::make_vector<::tpy::Union<P1, P2>>(::tpy::union_convert<::tpy::Union<::tpyapp::part_nomove::P1, ::tpyapp::part_nomove::P2>, ::tpy::uc::take_all>(u));
+    return ::tpy::make_vector<::tpy::Union<::tpyapp::part_nomove::P1, ::tpyapp::part_nomove::P2>>(::tpy::union_convert<::tpy::Union<::tpyapp::part_nomove::P1, ::tpyapp::part_nomove::P2>, ::tpy::uc::take_all>(u));
 }
 
 // def app_mixed(xs: list[Node | P2], k: int32) -> None:
@@ -68,9 +68,9 @@ std::vector<::tpy::Union<P1, P2>> lit(int32_t k) {
 //         u = P2(k)
 //     xs.append(u)  # a @nomove member beside a movable one: copied, as on master
 void app_mixed(std::vector<::tpy::Union<Node, P2>>& xs, int32_t k) {
-    ::tpy::Union<Node, P2> __slot_1 = Node(k);
+    ::tpy::Union<::tpyapp::part_nomove::Node, ::tpyapp::part_nomove::P2> __slot_1 = Node(k);
     ::tpy::Union<Node*, P2*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_nomove::Node*, ::tpyapp::part_nomove::P2*>, ::tpy::uc::ref_all>(__slot_1);
-    std::optional<::tpy::Union<Node, P2>> __slot_2;
+    std::optional<::tpy::Union<::tpyapp::part_nomove::Node, ::tpyapp::part_nomove::P2>> __slot_2;
     if ((k > 100)) {
         __slot_2.emplace(P2(k));
         u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_nomove::Node*, ::tpyapp::part_nomove::P2*>, ::tpy::uc::ref_all>(*__slot_2);

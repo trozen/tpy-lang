@@ -32,13 +32,13 @@ double area(::tpy::Union<const Circle*, const Rect*, const Triangle*> s) {
 //     t: Circle | Rect | Triangle = Triangle(6.0, 8.0)
 //     print(area(t))
 void main() {
-    ::tpy::Union<Circle, Rect, Triangle> __slot_1 = Circle(5.0);
+    ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect, ::tpyapp::main::Triangle> __slot_1 = Circle(5.0);
     ::tpy::Union<Circle*, Rect*, Triangle*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*, ::tpyapp::main::Triangle*>, ::tpy::uc::ref_all>(__slot_1);
     std::cout << ::tpy::print_float(::tpyapp::main::area(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*, const ::tpyapp::main::Triangle*>, ::tpy::uc::pass_all>(c))) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<Circle, Rect, Triangle> __slot_2 = Rect(3.0, 4.0);
+    ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect, ::tpyapp::main::Triangle> __slot_2 = Rect(3.0, 4.0);
     ::tpy::Union<Circle*, Rect*, Triangle*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*, ::tpyapp::main::Triangle*>, ::tpy::uc::ref_all>(__slot_2);
     std::cout << ::tpy::print_float(::tpyapp::main::area(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*, const ::tpyapp::main::Triangle*>, ::tpy::uc::pass_all>(r))) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<Circle, Rect, Triangle> __slot_3 = Triangle(6.0, 8.0);
+    ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect, ::tpyapp::main::Triangle> __slot_3 = Triangle(6.0, 8.0);
     ::tpy::Union<Circle*, Rect*, Triangle*> t = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*, ::tpyapp::main::Triangle*>, ::tpy::uc::ref_all>(__slot_3);
     std::cout << ::tpy::print_float(::tpyapp::main::area(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*, const ::tpyapp::main::Triangle*>, ::tpy::uc::pass_all>(t))) << "\n" << ::tpy::check_signals;
 }

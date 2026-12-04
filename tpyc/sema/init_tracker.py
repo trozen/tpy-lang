@@ -514,7 +514,7 @@ NOT_NAME_KEYED_FIELDS = (
     "pending_num_splices", "int_tparam_reads", "in_nested_def",
     "nested_def_name", "nested_def_first_literal", "outer_self_is_receiver",
     "nested_def_escapes", "closure_captured_defs",
-    "own_ns", "pending_yield_root_checks", "yields_ternary",
+    "own_ns", "constant_reads", "pending_yield_root_checks", "yields_ternary",
     "pending_view_storage_checks",
     "current_call_edges", "current_self_mutated",
     "current_self_struct_mutated", "current_awaited_subframes",
@@ -528,6 +528,7 @@ NAMES_NOT_VARIABLES = {
     "pending_elem_type_fields": "an attribute of the node it is keyed by",
     "arm_decl_sites": "the name its declaring statement binds",
     "gate_sites": "the names its statement binds",
+    "constant_reads": "a class's name and a diagnostic's label",
 }
 # Records whose name-like fields name no variable: the test does not look
 # inside them.

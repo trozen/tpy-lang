@@ -38,10 +38,23 @@ def field(*, default=_MISSING, default_factory=_MISSING) -> Field:
     return Field(default=default, default_factory=default_factory)
 
 
+def _warn_final_fields(cls: ClassInfo) -> None:
+    """A `Final` not wrapped in `ClassVar` is a class constant in TPy, but
+    an instance field of a CPython dataclass."""
+    for const in cls.class_constants:
+        if const.is_final and not const.in_class_var:
+            cls.warning(
+                f"'{const.name}' is a class constant in TPy, but CPython "
+                f"makes a `Final` in a dataclass an instance field; write "
+                f"`ClassVar[Final[...]]` to keep it a constant", const.loc)
+
+
 @class_macro
 def dataclass(cls: ClassInfo, *, frozen: bool = False, order: bool = False) -> None:
     """Transform a class into a dataclass with auto-generated methods."""
     cls.is_frozen = frozen
+
+    _warn_final_fields(cls)
 
     _process_field_defaults(cls)
 

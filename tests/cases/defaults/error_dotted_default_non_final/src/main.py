@@ -5,7 +5,7 @@ from tpy import int32
 import consts
 
 
-def scaled(n: int32 = consts.limit) -> int32:  # tpyc: error(/Default parameter value 'consts.limit' must be a module-level Final\[T\] constant/)
+def scaled(n: int32 = consts.limit) -> int32:  # tpyc: error(/Default parameter value 'consts.limit' must be a module-level Final constant/)
     return n * 2
 
 

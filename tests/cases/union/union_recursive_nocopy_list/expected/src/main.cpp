@@ -14,9 +14,9 @@ namespace tpyapp::main {
 //     empty: list[Item] = []
 //     print(len(empty))
 void main() {
-    std::vector<Item> items = ::tpy::make_vector<Item>(Heavy(1), Light(2), Heavy(3));
+    std::vector<Item> items = ::tpy::make_vector<::tpy::Union<::tpyapp::main::Heavy, ::tpyapp::main::Light>>(Heavy(1), Light(2), Heavy(3));
     std::cout << ::tpy::__len__(items) << "\n" << ::tpy::check_signals;
-    std::vector<Item> single = ::tpy::make_vector<Item>(Light(42));
+    std::vector<Item> single = ::tpy::make_vector<::tpy::Union<::tpyapp::main::Heavy, ::tpyapp::main::Light>>(Light(42));
     std::cout << ::tpy::__len__(single) << "\n" << ::tpy::check_signals;
     std::vector<Item> empty = std::vector<Item>{};
     std::cout << ::tpy::__len__(empty) << "\n" << ::tpy::check_signals;

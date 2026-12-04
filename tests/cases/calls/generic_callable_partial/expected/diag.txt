@@ -1,0 +1,3 @@
+part_slots.py:31: warning: may copy H into field if not a value type; use copy() to make this explicit
+part_slots.py:78: warning: may copy V into owned storage if not a value type; use copy() to make this explicit
+main.py:30: warning: may copy H into field if not a value type; use copy() to make this explicit

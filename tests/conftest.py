@@ -56,6 +56,7 @@ from tpyc.codegen_cpp.context import ThirRejectError
 from tpyc.compilation_context import activate_compiler
 from tpyc.identity_map import IdentityMap
 from tpyc.parse import Parser, ParseError
+from tpyc.parse.parser import split_source_lines
 from tpyc.parse.module_settings import module_kind
 from tpyc.sema import (SemanticAnalyzer, SemanticError, Diagnostic,
                        DiagnosticLevel, format_diagnostics)
@@ -2686,7 +2687,7 @@ def parse_annotations(source: str) -> list[Annotation]:
 
     standalone_re = re.compile(r'^#\s*tpyc:\s')
 
-    for lineno, line in enumerate(source.splitlines(), start=1):
+    for lineno, line in enumerate(split_source_lines(source), start=1):
         stripped = line.lstrip()
         if stripped.startswith('#'):
             # Standalone annotation (e.g. "# tpyc: warning(...)") applies to next line
@@ -2825,7 +2826,7 @@ def parse_type_annotations(source: str) -> list[TypeAnnotation]:
     annotations = []
     pattern = re.compile(r'#\s*tpyc:\s*type\(\s*(.+?)\s*\)')
 
-    for lineno, line in enumerate(source.splitlines(), start=1):
+    for lineno, line in enumerate(split_source_lines(source), start=1):
         stripped = line.lstrip()
         if stripped.startswith('#'):
             continue
@@ -2858,7 +2859,7 @@ def validate_type_annotations(
         # (`for n in xs:`, `for u, v in pairs:`). For tuple targets the first
         # name is checked -- targets of the same unpack share the resolved
         # element type, so one is sufficient.
-        line_text = source.splitlines()[ann.line - 1]
+        line_text = split_source_lines(source)[ann.line - 1]
         var_match = _VAR_NAME_RE.match(line_text) or _FOR_LOOP_VAR_RE.match(line_text)
         if not var_match:
             errors.append(f"Line {ann.line}: could not extract variable name from line")
@@ -2906,7 +2907,7 @@ def parse_non_null_annotations(source: str) -> list[NonNullAnnotation]:
     annotations = []
     pattern = re.compile(r'#\s*tpyc:\s*(non_null|nullable)\(\s*([\w.]+)\s*\)')
 
-    for lineno, line in enumerate(source.splitlines(), start=1):
+    for lineno, line in enumerate(split_source_lines(source), start=1):
         stripped = line.lstrip()
         if stripped.startswith('#'):
             continue
@@ -2970,7 +2971,7 @@ def parse_bounds_annotations(source: str) -> list[BoundsSafeAnnotation]:
     annotations = []
     pattern = re.compile(r'#\s*tpyc:\s*(bounds_safe|bounds_checked)\(\s*(\w+)\s*\)')
 
-    for lineno, line in enumerate(source.splitlines(), start=1):
+    for lineno, line in enumerate(split_source_lines(source), start=1):
         stripped = line.lstrip()
         if stripped.startswith('#'):
             continue
@@ -3034,7 +3035,7 @@ def parse_div_annotations(source: str) -> list[DivSafeAnnotation]:
     annotations = []
     pattern = re.compile(r'#\s*tpyc:\s*(div_safe|div_checked)\(\s*(\w+)\s*\)')
 
-    for lineno, line in enumerate(source.splitlines(), start=1):
+    for lineno, line in enumerate(split_source_lines(source), start=1):
         stripped = line.lstrip()
         if stripped.startswith('#'):
             continue
@@ -3098,7 +3099,7 @@ def parse_cast_annotations(source: str) -> list[CastSafeAnnotation]:
     annotations = []
     pattern = re.compile(r'#\s*tpyc:\s*(cast_safe|cast_checked)\(\s*(\w+)\s*\)')
 
-    for lineno, line in enumerate(source.splitlines(), start=1):
+    for lineno, line in enumerate(split_source_lines(source), start=1):
         stripped = line.lstrip()
         if stripped.startswith('#'):
             continue
@@ -3166,7 +3167,7 @@ def parse_send_sync_annotations(source: str) -> list[SendSyncAnnotation]:
     comment_re = re.compile(r'#\s*tpyc:(.*)$')
     trait_re = re.compile(r'\b(is_send|is_sync)\(\s*(yes|no)\s*\)')
 
-    for lineno, line in enumerate(source.splitlines(), start=1):
+    for lineno, line in enumerate(split_source_lines(source), start=1):
         stripped = line.lstrip()
         if stripped.startswith('#'):
             continue
@@ -3198,7 +3199,7 @@ def validate_send_sync_annotations(
     errors = []
 
     for ann in annotations:
-        line_text = source.splitlines()[ann.line - 1]
+        line_text = split_source_lines(source)[ann.line - 1]
         var_match = _VAR_NAME_RE.match(line_text) or _FOR_LOOP_VAR_RE.match(line_text)
         if not var_match:
             errors.append(f"Line {ann.line}: could not extract variable name from line")
@@ -3233,7 +3234,7 @@ def parse_frame_annotations(source: str) -> list[SendSyncAnnotation]:
     comment_re = re.compile(r'#\s*tpyc:(.*)$')
     trait_re = re.compile(r'\b(frame_send|frame_sync)\(\s*(yes|no)\s*\)')
 
-    for lineno, line in enumerate(source.splitlines(), start=1):
+    for lineno, line in enumerate(split_source_lines(source), start=1):
         stripped = line.lstrip()
         if stripped.startswith('#'):
             continue
@@ -3263,7 +3264,7 @@ def validate_frame_annotations(
     errors = []
 
     for ann in annotations:
-        line_text = source.splitlines()[ann.line - 1]
+        line_text = split_source_lines(source)[ann.line - 1]
         def_match = _DEF_NAME_RE.match(line_text)
         if not def_match:
             errors.append(f"Line {ann.line}: could not extract function name from line")
@@ -3307,7 +3308,7 @@ def parse_mir_annotations(source: str) -> list[MirAnnotation]:
     """Parse # tpyc: mir(...) / mir_summary(...) annotations (on def lines)."""
     annotations = []
     comment_re = re.compile(r'#\s*tpyc:(.*)$')
-    for lineno, line in enumerate(source.splitlines(), start=1):
+    for lineno, line in enumerate(split_source_lines(source), start=1):
         if line.lstrip().startswith('#'):
             continue
         comment = comment_re.search(line)
@@ -3369,7 +3370,7 @@ def validate_mir_annotations(
         if ann.pattern is not None and ann.verdict in ("covered", "certified", "known"):
             errors.append(f"Line {ann.line}: {spelled} takes no /regex/")
             continue
-        line_text = source.splitlines()[ann.line - 1]
+        line_text = split_source_lines(source)[ann.line - 1]
         def_match = _DEF_NAME_RE.match(line_text)
         if not def_match:
             errors.append(f"Line {ann.line}: could not extract function name from line")
@@ -3440,7 +3441,7 @@ def parse_mir_fact_annotations(source: str) -> list[MirFactAnnotation]:
     is kept with its problem, so a misspelling fails instead of passing."""
     annotations = []
     comment_re = re.compile(r'#\s*tpyc:(.*)$')
-    for lineno, line in enumerate(source.splitlines(), start=1):
+    for lineno, line in enumerate(split_source_lines(source), start=1):
         if line.lstrip().startswith('#'):
             continue
         comment = comment_re.search(line)

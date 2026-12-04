@@ -30,7 +30,7 @@ int32_t spot(::tpy::Union<const Spot*, const int32_t*> u) {
 //     u: Node | int32 = Node(k)
 //     return u  # owned last-use return moves the pointee out
 ::tpy::Union<::tpyapp::fixtures::Node, int32_t> make(int32_t k) {
-    ::tpy::Union<::tpyapp::fixtures::Node, int32_t> __slot_1 = ::tpyapp::fixtures::Node(k);
+    ::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t> __slot_1 = ::tpyapp::fixtures::Node(k);
     ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     return ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t>, ::tpy::uc::take_all>(u);
 }
@@ -101,10 +101,10 @@ void main() {
         std::cout << "ret_borrow" << " " << ::tpyapp::main::field_val(h) << "\n" << ::tpy::check_signals;
     }
     std::cout << "ret_owned" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::main::make(4)))) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<::tpyapp::fixtures::Node, int32_t> __slot_1 = ::tpyapp::fixtures::Node(7);
+    ::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t> __slot_1 = ::tpyapp::fixtures::Node(7);
     ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpyapp::fixtures::bump(r);
-    std::optional<::tpy::Union<::tpyapp::fixtures::Node, int32_t>> __slot_2;
+    std::optional<::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t>> __slot_2;
     __slot_2.emplace(::tpyapp::fixtures::Node(20));
     r = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(*__slot_2);
     ::tpyapp::fixtures::bump(r);

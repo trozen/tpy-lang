@@ -9,7 +9,7 @@ from .nodes import (
     ParseError, SourceLocation, RecordLinkage, FunctionLinkage, VarLinkage,
     RebindStorage, TryTier, DeferredCapture,
     TpyTypeRef, TpyUnionRef, TpyCallableRef, TpyLiteralRef, TpyInferFromDefaultRef,
-    ResolverInputNode, TypeRefNode,
+    ResolverInputNode, TypeRefNode, TpyResolvedRef, WrittenAnnotation,
     TpyExpr, TpyIntLiteral, TpyFloatLiteral, TpyStrLiteral, TpyBytesLiteral,
     TpyFStringValue, TpyFString, FormatSpecFields,
     FSTRING_CONV_NONE, FSTRING_CONV_STR, FSTRING_CONV_REPR, FSTRING_CONV_ASCII,
@@ -61,7 +61,7 @@ from .parser import Parser
 __all__ = [
     # nodes
     "ParseError", "SourceLocation", "RecordLinkage", "FunctionLinkage", "VarLinkage",
-    "RebindStorage", "TryTier", "DeferredCapture",
+    "RebindStorage", "TryTier", "DeferredCapture", "TpyResolvedRef", "WrittenAnnotation",
     "TpyExpr", "TpyIntLiteral", "TpyFloatLiteral", "TpyStrLiteral", "TpyBytesLiteral",
     "TpyFStringValue", "TpyFString", "FormatSpecFields",
     "FSTRING_CONV_NONE", "FSTRING_CONV_STR", "FSTRING_CONV_REPR", "FSTRING_CONV_ASCII",

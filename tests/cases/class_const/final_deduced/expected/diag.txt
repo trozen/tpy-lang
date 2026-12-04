@@ -1,0 +1,3 @@
+part_dataclass.py:15: warning: 'STEP' is a class constant in TPy, but CPython makes a `Final` in a dataclass an instance field; write `ClassVar[Final[...]]` to keep it a constant
+part_rebound_ctor.py:9: warning: 'int32' shadows the tpy type 'int32' for the rest of this module; consider renaming
+main.py:31: warning: Integer literal 5000000000 is outside default int32 range; inferring int (BigInt).

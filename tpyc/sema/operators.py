@@ -798,6 +798,13 @@ class OperatorResolver:
                       for p in params]
         return params
 
+    def unaryop_result(self, operand_type: TpyType,
+                       op: str) -> TpyType | None:
+        """The type unary `op` gives on `operand_type`, as the expression
+        analyzer types it (`resolve_unaryop`); None when none answers."""
+        resolved = self.resolve_unaryop(operand_type, op)
+        return resolved.method.return_type if resolved is not None else None
+
     def resolve_unaryop(
         self, operand_type: TpyType, op: str, loc_node=None,
     ) -> ResolvedUnaryop | None:

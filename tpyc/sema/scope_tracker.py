@@ -164,7 +164,7 @@ class ScopeTracker:
             # Nothing harvests this region; it exists so `loop_var` binds
             # the comprehension variable into an enclosing region in every
             # construct, and the variable does not leak past the expression.
-            inner_scope.namespace = Namespace(parent=old_ns)
+            inner_scope.namespace = Namespace(parent=old_ns.nested_parent())
             self.ctx.func.current_ns = inner_scope.namespace
         self.ctx.func.current_scope = inner_scope
         self.ctx.in_comprehension += 1
@@ -195,7 +195,8 @@ class ScopeTracker:
         self.ctx.in_consuming_method = False
         self.ctx.func.current_scope = inner_scope
         if self.ctx.func.current_ns:
-            inner_ns = Namespace(parent=self.ctx.func.current_ns)
+            inner_ns = Namespace(
+                parent=self.ctx.func.current_ns.nested_parent())
             self.ctx.func.current_ns = inner_ns
         try:
             with self.deferred_body():

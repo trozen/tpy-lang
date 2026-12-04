@@ -1,0 +1,1 @@
+main.py:3: error: cannot deduce '_' in '_' from 'None'; write the type (e.g. 'int32')

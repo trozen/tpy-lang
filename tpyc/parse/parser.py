@@ -9,6 +9,7 @@ from __future__ import annotations
 import ast
 import copy
 import dataclasses
+import re
 import textwrap
 from typing import Any, Literal, NoReturn, TYPE_CHECKING
 
@@ -25,7 +26,7 @@ from ..type_def_registry import (
     is_bool_type, is_str_type, type_def_of,
     find_factory_by_simple_name, find_factory_in_module,
 )
-from .type_resolver import TypeResolver
+from .type_resolver import TypeResolver, BARE_WRAPPER_HOLE
 from .desugar_suspensions import desugar_suspension_positions
 from .genexpr_walrus import genexpr_walrus_used_outside
 
@@ -72,7 +73,7 @@ from .. import qnames
 # shadowing them is routine (e.g. user-defined `copy` replacing tpy.copy).
 _PARSER_KEYWORD_MODULES = frozenset({"typing", "enum"})
 
-# Decorator names that mark stdlib stubs (builtin types, decorators, functions).
+
 # Definitions with these decorators are excluded from _local_defs because they
 # intentionally re-define imported names (e.g. @builtin_type class Protocol).
 # Checked via raw AST name (_decorator_raw_name) since import resolution hasn't
@@ -285,6 +286,27 @@ def _attr_chain_to_dotted(node: ast.expr) -> str | None:
         parts.reverse()
         return ".".join(parts)
     return None
+
+
+def split_source_lines(source: str) -> list[str]:
+    """`source` split at the line ends the AST counts lines by; unlike
+    `str.splitlines`, never at a U+2028 or a form feed inside a literal."""
+    lines = re.split(r"\r\n|\r|\n", source)
+    if lines and lines[-1] == "":
+        lines.pop()
+    return lines
+
+
+def _bare_class_constant_ref(resolved: tuple[str, str] | None,
+                             loc: SourceLocation | None) -> TpyTypeRef | None:
+    """A bare `Final` / `ClassVar` (any import spelling) as the wrapper it
+    stands for, `Final[_]` / `ClassVar[_]`: its type comes from the value.
+    None for any other name."""
+    if resolved is None or resolved[0] != "typing" or resolved[1] not in (
+            "Final", "ClassVar"):
+        return None
+    hole = TpyTypeRef(BARE_WRAPPER_HOLE, (), loc)
+    return TpyTypeRef(f"typing:{resolved[1]}", (hole,), loc)
 
 
 def _collect_bitor_arms(node: ast.BinOp) -> list[ast.expr]:
@@ -560,9 +582,20 @@ class Parser:
         # All module-level definitions (def, class, assignment) pre-scanned
         # to detect when local names shadow imports for parser keyword resolution.
         self._local_defs: frozenset[str] = frozenset()
+        # Module `type` aliases bound at the statement being parsed: unlike
+        # the other definitions, an alias shadows an import only from its
+        # statement until a later import rebinds the name.
+        self._live_type_aliases: set[str] = set()
+        # Whether the module imports a name as `_`, which an annotation's
+        # `_` then names rather than leaving a hole (as a class or a `type`
+        # alias named `_` does).
+        self._underscore_imported = False
         # Maps short nested type names to dotted names while inside a class body.
         # E.g., while parsing class Message: class Kind(Enum): ..., maps "Kind" -> "Message.Kind"
         self._nested_type_scope: dict[str, str] = {}
+        # The names a class body binds above the field annotation being
+        # parsed: there `Final` / `ClassVar` may name the class's own value.
+        self._class_bound_names: frozenset[str] = frozenset()
         # Type-ref resolver: holds a back-reference to this parser so it
         # reads live state (registry, imports, local_defs, ...) each call.
         # Attached to TpyModule.resolver at end of parse(); sema delegates
@@ -649,9 +682,11 @@ class Parser:
 
         Checks explicit imports, then Python builtins, then local @builtin_type
         definitions. Returns None when the name is shadowed by a module-level
-        def/class/assignment (excluding @builtin_type/decorator/function stubs).
+        def/class/assignment (excluding @builtin_type/decorator/function stubs)
+        or by a module `type` alias live at the statement being parsed
+        (`_live_type_aliases`; every alias of the module after the walk).
         """
-        if local_name in self._local_defs:
+        if local_name in self._local_defs or local_name in self._live_type_aliases:
             return None
         source = self._imports.get_import_source(local_name)
         if source:
@@ -735,7 +770,7 @@ class Parser:
         attached to record / protocol / enum-placeholder registrations;
         import resolution still uses the original `module_name`.
         """
-        self.source_lines = source.splitlines()
+        self.source_lines = split_source_lines(source)
         self._warnings = []
         self._is_entry_point = is_entry_point
         self._imports = ImportProcessor(self._warn, module_name=module_name,
@@ -927,11 +962,14 @@ class Parser:
         self._module_type_alias_names = frozenset(
             node.name.id for node in tree.body if isinstance(node, ast.TypeAlias)
         )
-        # Pre-scan all module-level definitions (def, class, assignment) so that
-        # _resolve_type_name returns None for shadowed imports.  This prevents
+        # Pre-scan all module-level definitions (def, class, assignment)
+        # so that _resolve_type_name returns None for
+        # shadowed imports.  This prevents
         # parser keywords (Enum, Protocol, auto, decorators, type names) from
-        # being misresolved when shadowed by a local name.
+        # being misresolved when shadowed by a local name. An import of `_`
+        # makes an annotation's `_` name it (`TypeResolver.spells_hole`).
         local_defs: set[str] = set()
+        underscore_imported = False
         for node in tree.body:
             if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
                 if not any(self._decorator_raw_name(d) in _BUILTIN_DEC_NAMES
@@ -943,7 +981,12 @@ class Parser:
                         local_defs.add(target.id)
             elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
                 local_defs.add(node.target.id)
+            elif isinstance(node, (ast.Import, ast.ImportFrom)):
+                underscore_imported |= any(
+                    (alias.asname or alias.name.split(".", 1)[0]) == "_"
+                    for alias in node.names)
         self._local_defs = frozenset(local_defs)
+        self._underscore_imported = underscore_imported
         records = []
         functions = []
         protocols = []
@@ -960,9 +1003,14 @@ class Parser:
         self._imports.imports = imports
 
         run_statements: list[RunStatement] = []
+        self._live_type_aliases = set()
         for node, all_update in zip(tree.body, all_updates):
             # What the statement binds when CPython runs it (`RunStatement`).
             run_node: RunNode = None
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                self._live_type_aliases.difference_update(
+                    alias.asname or alias.name.split(".", 1)[0]
+                    for alias in node.names)
             if isinstance(node, ast.ImportFrom):
                 recorded = len(self._imports.records)
                 self._imports.process_import_from(node, imports, user_module_imports, top_level_stmts, module_aliases)
@@ -1059,6 +1107,7 @@ class Parser:
                     if schema is not None:
                         self._decorator_schemas[func.builtin_decorator_key] = schema
             elif isinstance(node, ast.TypeAlias):
+                self._live_type_aliases.add(node.name.id)
                 tp_names, tp_kinds = self._parse_alias_type_params(node)
                 self._register_type_alias(
                     node.name.id, node.value, type_aliases,
@@ -1085,6 +1134,9 @@ class Parser:
                 SourceLocation(node.end_lineno or node.lineno,
                                node.end_col_offset or 0),
                 run_node))
+        # Only the walk above decides a wrapper by the statement's binding;
+        # a plain name resolved later sees every alias of the module.
+        self._live_type_aliases = set(self._module_type_alias_names)
 
         # Pre-sema: rewrite suspensions out of conditional / repeated
         # expression positions so evaluation order survives the
@@ -1892,6 +1944,9 @@ class Parser:
         # Save and extend nested type scope so short names resolve inside the class body
         old_nested_scope = self._nested_type_scope
         self._nested_type_scope = dict(old_nested_scope)
+        # What the body binds so far, in CPython's class namespace: a field
+        # with a value, an assignment, a def, a nested class.
+        class_bound: set[str] = set()
 
         for item in node.body:
             if isinstance(item, ast.AnnAssign):
@@ -1899,9 +1954,18 @@ class Parser:
                 if not isinstance(item.target, ast.Name):
                     raise ParseError("Invalid field declaration", item)
                 field_name = item.target.id
+                # CPython stores the value before it evaluates the
+                # annotation, so `kind: kind = 7` reads its own field.
+                if item.value is not None:
+                    class_bound.add(field_name)
                 # Emit a TypeRefNode.  The post-parse `resolve_refs` pass
                 # pre-pass resolves it before any reader consumes fld.type.
-                field_type = self._parse_type_ref(item.annotation, type_param_scope)
+                self._class_bound_names = frozenset(class_bound)
+                try:
+                    field_type = self._parse_type_ref(item.annotation,
+                                                      type_param_scope)
+                finally:
+                    self._class_bound_names = frozenset()
                 default_val = None
                 default_expr = None
                 if item.value is not None:
@@ -1923,6 +1987,7 @@ class Parser:
                 if len(item.targets) != 1 or not isinstance(item.targets[0], ast.Name):
                     raise ParseError("Invalid field declaration", item)
                 field_name = item.targets[0].id
+                class_bound.add(field_name)
                 # Emit a marker; sema's field-resolution pass runs the
                 # inferrer on FieldInfo.default_expr, raising only on
                 # genuine failure.  Keeping inference out of the parser
@@ -1938,6 +2003,7 @@ class Parser:
                     raise ParseError(f"Methods are not allowed on TypedDict '{node.name}'", item)
                 parsed = self._parse_method(item, node.name, type_param_scope, property_names,
                                             record_linkage=linkage)
+                class_bound.add(item.name)
                 self._check_element_access_twin_above(parsed, item, node.name, methods)
                 if parsed.is_property_getter:
                     property_names.add(parsed.name)
@@ -1961,6 +2027,7 @@ class Parser:
                 # top-level qualified-name binding pattern). The broad-linkage
                 # rejection below catches any other nested class.
                 nested = self._parse_class(item)
+                class_bound.add(item.name)
                 if isinstance(nested, TpyProtocol):
                     raise ParseError("Protocols cannot be nested inside classes", item)
                 if isinstance(nested, TpyRecord):
@@ -3238,12 +3305,14 @@ class Parser:
         type_params, type_param_kinds, type_param_bounds = self._parse_type_params(
             node, f"Function '{node.name}'")
 
-        # Set scope for parsing parameter and return types
-        type_param_scope = (
-            {tp: kind for tp, kind in zip(type_params, type_param_kinds)}
-            if type_params else None
-        )
+        # Set scope for parsing parameter and return types. An enclosing
+        # def's or class's type params stay in scope, as the resolver reads
+        # them (`resolve_refs`), so they shadow an import of the same name.
         old_scope = self._type_param_scope
+        type_param_scope = {
+            **(old_scope or {}),
+            **{tp: kind for tp, kind in zip(type_params, type_param_kinds)},
+        } or None
         self._type_param_scope = type_param_scope
 
         params = []
@@ -3568,12 +3637,24 @@ class Parser:
             # emits TpyTypeRef("Message.Kind", ...) directly.
             if name in self._nested_type_scope:
                 return TpyTypeRef(self._nested_type_scope[name], (), loc)
+            # A type parameter shadows an imported name (`Final as T`), and
+            # so does a class-body binding above a field.
+            if ((not type_param_scope or name not in type_param_scope)
+                    and name not in self._class_bound_names):
+                bare = _bare_class_constant_ref(
+                    self._resolve_type_name(name), loc)
+                if bare is not None:
+                    return bare
             return TpyTypeRef(name, (), loc)
 
         if isinstance(node, ast.Subscript):
             return self._parse_subscript_type_ref(node, type_param_scope, loc)
 
         if isinstance(node, ast.Attribute):
+            bare = _bare_class_constant_ref(
+                self._resolve_qualified_type_name(node), loc)
+            if bare is not None:
+                return bare
             dotted = self._dotted_type_ref_name(node)
             if dotted is not None:
                 return TpyTypeRef(dotted, (), loc)
@@ -5166,7 +5247,7 @@ class FragmentParser(Parser):
         """
         source = textwrap.dedent(source).strip()
         parser = cls()
-        parser.source_lines = source.splitlines()
+        parser.source_lines = split_source_lines(source)
         tree = ast.parse(source)
         parser._genexpr_walrus_outside = genexpr_walrus_used_outside(tree, source)
 

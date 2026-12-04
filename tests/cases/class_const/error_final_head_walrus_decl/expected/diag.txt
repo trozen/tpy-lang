@@ -1,0 +1,1 @@
+main.py:7: error: Final variable 'X' requires a compile-time constant initializer; 'float' is bound by the assignment on line 6 before this constant

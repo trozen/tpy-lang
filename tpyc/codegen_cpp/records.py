@@ -37,7 +37,8 @@ from ..sema.registration import build_record_self_type, receiver_self_type
 from .. import qnames
 from . import emit_prims
 from .context import (
-    INDENT, CodeGenError, escape_cpp_name, enum_member_cpp, forward_param)
+    INDENT, CodeGenError, escape_cpp_name, enum_member_cpp, forward_param,
+    module_variable_cpp)
 from ..parse import TpyNoneLiteral
 from .functions import NULL_PROTOCOL_ARG_CPP, factory_default_to_cpp, type_member_default_cpp, union_default_cpp
 from .protocols import (
@@ -832,7 +833,9 @@ class RecordGenerator:
             cc_fld.default_expr, cc_fld.type, self.ctx.analyzer,
             const_scope=const_scope,
             render_type=self.types.type_to_cpp,
-            render_resolve=self.types.resolve_type)
+            render_resolve=self.types.resolve_type,
+            qualify=lambda module, name: module_variable_cpp(
+                self.ctx.analyzer.registry, module, name)[0])
         if init is None:
             reject_attempt("class_const",
                            where=f"in the initializer of '{cc_name}'",

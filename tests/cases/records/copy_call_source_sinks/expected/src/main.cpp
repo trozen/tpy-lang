@@ -60,14 +60,14 @@ int32_t qualified_decl(Holder& h) {
 //         return dup.n
 //     return 0
 int32_t variant_copy(bool pick) {
-    ::tpy::Union<Cat, Dog> __slot_1 = Dog(1);
+    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_1 = Dog(1);
     ::tpy::Union<Cat*, Dog*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
-    std::optional<::tpy::Union<Cat, Dog>> __slot_2;
+    std::optional<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>> __slot_2;
     if ((!(pick))) {
         __slot_2.emplace(Cat(2));
         u = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(*__slot_2);
     }
-    ::tpy::Union<Cat, Dog> __slot_3 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(u);
+    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_3 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(u);
     ::tpy::Union<Cat*, Dog*> dup = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_3);
     if (std::holds_alternative<Dog*>(u)) {
         auto& __u = *std::get<Dog*>(u);

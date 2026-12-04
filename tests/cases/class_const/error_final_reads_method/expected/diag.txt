@@ -1,0 +1,1 @@
+main.py:14: error: class constant 'F.N' requires a compile-time constant initializer; 'm' is not a Final constant; the class body binds 'm' to a method before the initializer

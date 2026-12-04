@@ -20,7 +20,6 @@ their first import, with TPy's surface as their namespace.
 """
 from __future__ import annotations
 
-import bisect
 import os
 from dataclasses import dataclass, field
 from enum import Enum
@@ -32,7 +31,9 @@ from .parse.nodes import (
     AllUpdate, ImportRecord, RelativeImportKey, RunStatement, SourceLocation,
     TpyVarDecl,
 )
-from .prescan import local_names_of
+from .run_bindings import (
+    RunBindingKind, import_bindings, statement_at, statement_bindings,
+)
 from .symbol_binding import lookup_imported, star_exportable
 
 if TYPE_CHECKING:
@@ -151,10 +152,7 @@ class _Namespace:
 
     def statement_at(self, loc: SourceLocation) -> int | None:
         """The index of the run statement whose span holds `loc`."""
-        k = bisect.bisect_right(self._starts, (loc.line, loc.column)) - 1
-        if k >= 0 and self.statements[k].contains(loc):
-            return k
-        return None
+        return statement_at(self.statements, self._starts, loc)
 
 
 @dataclass(frozen=True)
@@ -280,37 +278,38 @@ class ImportOrder:
                 space.all_value = list(node.names)
                 space.all_unknown = False
             space.all_updates.append((space.steps[-1], node, stmt))
-        elif isinstance(node, list):
+        else:
             native = self._modules[space.name].ast.directives.native_module
-            for s in node:
-                if isinstance(s, TpyVarDecl):
+            for b in statement_bindings(len(space.steps) - 1, stmt):
+                if b.kind is RunBindingKind.DECLARATION:
                     # A bare declaration binds nothing -- except in a
                     # native module, whose C++ side provides the value.
-                    if s.init is not None or native:
-                        self._bind(space, s.name, OriginKind.BOUND, stmt)
-                    elif s.name not in space.names:
-                        space.declared.setdefault(s.name, (space.name, stmt))
+                    if native:
+                        self._bind(space, b.name, OriginKind.BOUND, stmt)
+                    elif b.name not in space.names:
+                        space.declared.setdefault(b.name, (space.name, stmt))
                     continue
-                for name in local_names_of([s]):
-                    self._bind(space, name, OriginKind.UNCERTAIN, stmt)
-        elif isinstance(node, str):
-            self._bind(space, node, OriginKind.BOUND, stmt)
-        elif node is not None:
-            self._bind(space, node.name, OriginKind.BOUND, stmt)
+                bound = (b.kind is not RunBindingKind.ASSIGNMENT
+                         or isinstance(b.node, TpyVarDecl))
+                self._bind(space, b.name,
+                           OriginKind.BOUND if bound else OriginKind.UNCERTAIN,
+                           stmt)
 
     def _execute_import(self, space: _Namespace, stmt: RunStatement,
                         record: ImportRecord) -> None:
+        bindings = import_bindings(len(space.steps) - 1, stmt, record)
         if record.from_module is None:
-            for dotted, alias in record.modules:
+            for (dotted, _alias), b in zip(record.modules, bindings):
                 self._load(space, stmt, dotted)
-                local = alias or dotted.split(".")[0]
-                self._bind(space, local, OriginKind.BOUND, stmt,
-                           module=dotted if alias else local)
+                assert b.target is not None
+                self._bind(space, b.name, OriginKind.BOUND, stmt,
+                           module=b.target.module)
             return
         source = record.from_module
         if RelativeImportKey.is_placeholder(source) or source not in self._modules:
-            for _original, local in record.names:
-                self._bind(space, local, OriginKind.BOUND, stmt)
+            for b in bindings:
+                if b.kind is RunBindingKind.IMPORT:
+                    self._bind(space, b.name, OriginKind.BOUND, stmt)
             return
         self._reads.add((space.name, source))
         self._load(space, stmt, source)
@@ -334,7 +333,9 @@ class ImportOrder:
             for original, _local in record.names:
                 if src.bound(original) is None:
                     self._load(space, stmt, f"{source}.{original}")
-        for original, local in record.names:
+        for b in bindings:
+            assert b.target is not None and b.target.name is not None
+            original, local = b.target.name, b.name
             origin = src.bound(original)
             sub = f"{source}.{original}"
             if origin is not None:

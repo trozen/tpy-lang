@@ -1,0 +1,1 @@
+main.py:7: error: class constant 'E.Z' requires a compile-time constant initializer; 'LATER' is bound only later in the module

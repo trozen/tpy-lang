@@ -97,11 +97,11 @@ std::string as_guard(::tpy::Union<const Cat*, const Dog*> a) {
 //     print(as_guard(d2))
 //     print(as_guard(c))
 void main() {
-    ::tpy::Union<Cat, Dog> __slot_1 = Dog("Rex");
+    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_1 = Dog("Rex");
     ::tpy::Union<Cat*, Dog*> d1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
-    ::tpy::Union<Cat, Dog> __slot_2 = Dog("Buddy");
+    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_2 = Dog("Buddy");
     ::tpy::Union<Cat*, Dog*> d2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
-    ::tpy::Union<Cat, Dog> __slot_3 = Cat("Luna");
+    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_3 = Cat("Luna");
     ::tpy::Union<Cat*, Dog*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_3);
     std::cout << ::tpyapp::main::classify(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d1), true) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::classify(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d2), true) << "\n" << ::tpy::check_signals;

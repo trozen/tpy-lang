@@ -18,7 +18,7 @@
 
 | Feature | Notes |
 |---------|-------|
-| Literal type in `Final` variables | `x: Final = "rb"` infers `Literal["rb"]`. Variant of Phase 5; blocked on three A1 future-extensions (bare `Final`, local `Final`, `Final[Literal[...]]`) all not started -- see FEATURE_ROADMAP A1. |
+| Literal type in `Final` variables | `x: Final = "rb"` infers `Literal["rb"]`. Variant of Phase 5. Bare `Final` works and deduces the value's type (`str` for `"rb"`, not the `Literal`); still needs local `Final` (`BUGS.md#final-local-rejected`), `Final[Literal[...]]` (`BUGS.md#final-literal-annotation-rejected`) and literal retention at the deduction -- see FEATURE_ROADMAP A1. |
 | TypedDict with Literal keys | `d["name"]` where key is `Literal`. Separate feature (D19) with own design. |
 | Cross-function literal propagation | Inferring `Literal` from callers. Not planned -- too complex and fragile. |
 | Collision-free name mangling | Current scheme replaces non-alnum with `_`, causing collisions (e.g. `Literal[","]` vs `Literal["_"]`). Switch to hex encoding for non-alnum chars (e.g. `,` -> `x2c`). Low priority -- only matters for unusual literal values. |
@@ -381,9 +381,11 @@ expected Literal[...], got <value>` diagnostic that fires from
 `Literal[bool]`, and `Literal[int]` annotated locals.
 
 The **Final variant** -- `x: Final = "rb"` retaining `Literal["rb"]` --
-is deferred. It requires three independent A1 future-extension features
-(bare `Final`, local `Final`, `Final[Literal[...]]`) that are not yet
-started; once those land, the literal-retention layer is a small follow-up.
+is deferred. Of the three A1 future-extension features it needs, bare
+`Final` works: it deduces the value's type (`str` for `"rb"`, not the
+`Literal`). Local `Final` (`BUGS.md#final-local-rejected`) and
+`Final[Literal[...]]` (`BUGS.md#final-literal-annotation-rejected`) remain;
+once they land, the literal-retention layer is a small follow-up.
 
 Bare unannotated locals (`x = "rb"`) keep their base type (`str`, the
 default int, `bool`); their values are a per-body prescan fact

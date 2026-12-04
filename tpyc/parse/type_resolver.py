@@ -21,10 +21,11 @@ from typing import TYPE_CHECKING, Callable, Iterator
 
 from ..typesys import (
     TpyType, NominalType, AliasRef, PtrType, OwnType, ReadonlyType, AutoReadonlyType,
-    AutoOwnType, InteriorMutableType, FinalType, ClassVarType, OptionalType, VoidType, UnionType, TupleType,
+    AutoOwnType, InteriorMutableType, FinalType, ClassVarType, OptionalType, VoidType, NoneType, UnionType, TupleType,
     CallableType, make_union, make_fn_type,
     SendType, SyncType, make_send_marker, make_sync_marker, MarkerAssertionError,
-    TypeParamRef, TypeParamKind, LiteralType, LiteralTag,
+    TypeParamRef, TypeParamKind, TypeHole, LiteralType, LiteralTag,
+    contains_hole, hole_needs_value_message,
     INT32, VOID, NONE, STR, STRING, STRVIEW, CHAR, BYTES, BYTEARRAY, BYTESVIEW,
     BOOL, FLOAT, FLOAT32, BIGINT, SELF, BASIC_SLICE, SLICE, ANY, AnyType,
     ALL_FIXED_INTS,
@@ -39,8 +40,9 @@ from ..type_def_registry import (
 from .nodes import (
     ParseError, ResolutionFailure, SourceLocation,
     TpyTypeRef, TpyUnionRef, TpyCallableRef, TpyLiteralRef, ResolverInputNode,
+    TpyResolvedRef, WrittenAnnotation,
 )
-from .imports import _IMPLICIT_MODULES, EvalKind
+from .imports import _IMPLICIT_MODULES, EvalKind, ReexportStop
 from ..symbol_binding import ModuleTables, SymbolKind, resolve_type_path
 
 if TYPE_CHECKING:
@@ -55,6 +57,11 @@ if TYPE_CHECKING:
 # only need name membership use a local `_FIXED_INT_NAMES` frozenset
 # instead of pulling in the singleton values.
 _FIXED_INT_MAP: dict[str, TpyType] = {str(t): t for t in ALL_FIXED_INTS}
+
+# The argument the walker gives a bare `Final` / `ClassVar`: the hole its
+# value fills. The `:` keeps it apart from any name the source can spell,
+# a user's `class _` included.
+BARE_WRAPPER_HOLE = "typing:_"
 
 
 def _compilation_default_int() -> TpyType:
@@ -103,14 +110,15 @@ def _is_ptr_shaped(t: TpyType) -> bool:
 class TypeResolver:
     """Resolves TypeRefNode -> TpyType using live parser state.
 
-    Holds a back-reference to its owning `Parser` and reads nine
+    Holds a back-reference to its owning `Parser` and reads ten
     parser attributes each call so container growth during parse --
     and per-parse re-assignment of mutable containers at the top of
     each `parse()` -- stays visible:
 
         registry, _imports, _type_param_scope, _module_class_names,
-        _module_type_alias_names, _reverse_module_aliases,
-        _nested_type_scope, _local_defs, _bare_module_imports
+        _module_type_alias_names, _live_type_aliases,
+        _reverse_module_aliases, _nested_type_scope, _local_defs,
+        _bare_module_imports
 
     Plus two parser-owned helpers that FragmentParser can override
     for lenient macro-fragment parsing:
@@ -137,12 +145,32 @@ class TypeResolver:
         self.local_alias_names: frozenset[str] = frozenset()
         # Set by `attach_module_tables`.
         self._module_tables = None
+        # Set by `canonicalize_import_table`: where an imported name's
+        # chain ends, for a dotted module member no import entry holds.
+        self._defining_lookup: 'Callable[[str, str], tuple[str, str] | ReexportStop | None] | None' = None
         self._current_module: str | None = None
         # Set by `attach_import_order`: the peers still being imported
         # while this module runs. `_eval_kind` is when CPython evaluates
         # the position being resolved (`evaluated`).
         self._import_view: ReaderView | None = None
         self._eval_kind = EvalKind.LAZY
+        # The wrappers whose argument may be a hole, set by `admit_holes`
+        # for a declaration whose value fills it.
+        self._holes_admitted: frozenset[str] = frozenset()
+        # Whether a `_` anywhere in the annotation is a hole its
+        # declaration's value fills (`admit_holes`), and the position a
+        # `_` is refused at otherwise (`hole_position`).
+        self._free_holes = False
+        self._hole_position = "this position"
+        self._next_hole_id = 0
+        # While a declaration's annotation is resolved (`resolve_declared`):
+        # each `_` it holds with its hole, and the warnings it gives, kept
+        # back for the resolve once its value fills it.
+        self._hole_sites: list[tuple[TpyTypeRef, TypeHole]] | None = None
+        self._warning_sink: list[tuple[str, SourceLocation | None]] | None = None
+        # Whether a Send / Sync assertion is taken as holding, for a
+        # filled annotation resolved before the records are solved.
+        self._assume_markers = False
 
     @property
     def registry(self):
@@ -151,7 +179,8 @@ class TypeResolver:
         return self._parser.registry
 
     def canonicalize_import_table(
-        self, lookup: 'Callable[[str, str], tuple[str, str] | None]',
+        self,
+        lookup: 'Callable[[str, str], tuple[str, str] | ReexportStop | None]',
     ) -> None:
         """Canonicalize the parser's import table to (defining_module, name).
 
@@ -160,6 +189,7 @@ class TypeResolver:
         symbols and can mint authoritative `_module_qname` on the first
         pass.
         """
+        self._defining_lookup = lookup
         self._parser._imports.canonicalize_name_index(lookup)
 
     def refresh_module_aliases(self) -> None:
@@ -256,7 +286,8 @@ class TypeResolver:
         unknown-name sites). Structural errors (Own-in-union, Callable
         arity, etc.) surface as plain `ParseError` and still propagate.
         Non-`TpyTypeRef` inputs are not leniency targets -- they delegate
-        to `resolve()` unchanged.
+        to `resolve()` unchanged; a `TpyResolvedRef` is a type already and
+        never fails.
         """
         try:
             return self.resolve(ref, type_param_scope, is_type_arg=is_type_arg)
@@ -282,6 +313,22 @@ class TypeResolver:
         `is_type_arg` see `resolve()` docstring -- forwarded into the
         bare-`None` branch and into `_resolve_primitive_type`.
         """
+        if isinstance(ref, TpyResolvedRef):
+            # The type a filled `_` stands as, read as its spelling would be
+            # in this slot: `None` in a return slot is no value.
+            if isinstance(ref.type, NoneType) and not is_type_arg:
+                return VOID
+            return ref.type
+        if self._holes_admitted and not (
+                isinstance(ref, TpyTypeRef) and ref.args
+                and ref.name in ("typing:Final", "typing:ClassVar")):
+            # A hole is admitted only as a `Final` / `ClassVar` argument.
+            admitted, self._holes_admitted = self._holes_admitted, frozenset()
+            try:
+                return self._resolve_ref(ref, type_param_scope,
+                                         is_type_arg=is_type_arg)
+            finally:
+                self._holes_admitted = admitted
         parser = self._parser
         if type_param_scope is None:
             type_param_scope = parser._type_param_scope
@@ -334,7 +381,7 @@ class TypeResolver:
             if non_none_count == 1 and any(isinstance(t, VoidType) for t in parsed):
                 non_none = next(t for t in parsed if not isinstance(t, VoidType))
                 if _is_ptr_shaped(non_none):
-                    parser._warn_at_loc(
+                    self._warn(
                         f"`{non_none} | None` is redundant -- `{non_none}` is "
                         f"already nullable; drop the `| None`",
                         ref.loc,
@@ -405,14 +452,21 @@ class TypeResolver:
                 "tpy:auto_readonly", "tpy:auto_own", "tpy:unsafe_interior_mutable",
                 "tpy:Send", "tpy:Sync",
             ) or is_type_arg
-            inner = self.resolve(
-                inner_arg, type_param_scope, is_type_arg=inner_is_type_arg,
-            )
+            if name in ("typing:Final", "typing:ClassVar"):
+                inner = self._constant_wrapper_inner(
+                    name, inner_arg, ref.loc, type_param_scope,
+                    inner_is_type_arg)
+            else:
+                inner = self.resolve(
+                    inner_arg, type_param_scope, is_type_arg=inner_is_type_arg,
+                )
             if name in ("tpy:Send", "tpy:Sync"):
                 try:
                     if name == "tpy:Send":
-                        return make_send_marker(inner)
-                    return make_sync_marker(inner)
+                        return make_send_marker(
+                            inner, assume_holds=self._assume_markers)
+                    return make_sync_marker(
+                        inner, assume_holds=self._assume_markers)
                 except MarkerAssertionError as e:
                     raise ParseError(str(e), loc=ref.loc)
             if name == "tpy:Ptr":
@@ -441,7 +495,7 @@ class TypeResolver:
                         loc=ref.loc,
                     )
                 if _is_ptr_shaped(inner):
-                    parser._warn_at_loc(
+                    self._warn(
                         f"`Optional[{inner}]` is redundant -- `{inner}` is "
                         f"already nullable; use `{inner}` directly",
                         ref.loc,
@@ -484,21 +538,13 @@ class TypeResolver:
                 if path_type is not None:
                     return path_type
                 if resolved_q:
+                    self._refuse_value_import(name, resolved_q, ref)
                     registered = self._resolve_registered_type(
                         resolved_q[1], loc=ref.loc, resolved=resolved_q,
                         spelled=name)
                     if registered is not None:
                         return self._upgrade_from_type_def(
                             registered, resolved_q, loc=ref.loc)
-                    # Submodule-import path (`from pkg import submod`):
-                    # `attr` is not in the importer's local registry but
-                    # is exported by the source module. Consult the source
-                    # module directly so the type carries its cross-module
-                    # qname.
-                    cross = self._resolve_qualified_cross_module(
-                        *resolved_q, loc=ref.loc)
-                    if cross is not None:
-                        return cross
                 # Helpful error for unimported implicit module
                 self._raise_unresolved_qualified_error_str(name, ref.loc)
                 raise ResolutionFailure(
@@ -507,6 +553,7 @@ class TypeResolver:
 
             # Bare name resolution
             resolved = parser._resolve_type_name(name)
+            self._refuse_value_import(name, resolved, ref)
             if resolved:
                 primitive = self._resolve_primitive_type(
                     *resolved, loc=ref.loc, is_type_arg=is_type_arg)
@@ -515,6 +562,12 @@ class TypeResolver:
             resolved_name = resolved[1] if resolved else name
             registered = self._resolve_registered_type(
                 resolved_name, loc=ref.loc, resolved=resolved, spelled=name)
+            if (name == "_" and resolved is not None
+                    and not self._imports_type(name, *resolved)
+                    and registered == NominalType(resolved_name)):
+                # An imported `_` that binds no type: the annotation spells
+                # `_`, which the source name would not tell the reader.
+                raise ResolutionFailure("Unknown type: _", loc=ref.loc)
             if registered is not None:
                 # Mint _module_qname for cross-module user refs.  The
                 # builtin path handles type-factory-backed names (list,
@@ -558,6 +611,8 @@ class TypeResolver:
                             is_protocol, candidate_qname, is_dynamic_protocol,
                         )
                 return registered
+            if self.spells_hole(name):
+                return self._hole(ref)
             raise ResolutionFailure(f"Unknown type: {name}", loc=ref.loc)
 
         # Generic form (name + args) -- bare or dotted
@@ -594,6 +649,7 @@ class TypeResolver:
             resolved = self._module_member(name)
         else:
             resolved = parser._resolve_type_name(name)
+        self._refuse_value_import(name, resolved, ref)
 
         resolved_container = resolved[1] if resolved else name
 
@@ -715,22 +771,19 @@ class TypeResolver:
         caller then continues with the record / unknown-name fallback.
         """
         parser = self._parser
-        # Local registry first -- covers same-module aliases and aliases
-        # whose import was already materialised into the parser registry.
-        local = (None if name in self._hidden_aliases
-                 else parser.registry.get_type_alias_info(name))
-        if local is not None:
-            return local
-        # Cross-module: consult the source module's ModuleInfo for the
-        # original-named alias.  Works for both short-name imports
+        # Cross-module: the source module's ModuleInfo holds the
+        # original-named alias, for both short-name imports
         # (`resolved == (source_module, original_name)`) and dotted
-        # qualification.
+        # qualification; a local alias of the same short name is not it.
         if resolved is not None:
             source_module, original_name = resolved
             mod_info = parser.registry.modules.get(source_module)
             if mod_info is not None and mod_info.type_aliases:
                 return mod_info.type_aliases.get(original_name)
-        return None
+            return None
+        if name in self._hidden_aliases:
+            return None
+        return parser.registry.get_type_alias_info(name)
 
     def _resolve_generic_alias_use(
         self, ref: 'TpyTypeRef', use_name: str, alias_info: 'TypeAliasInfo',
@@ -958,7 +1011,13 @@ class TypeResolver:
             if parser.registry.get_record(dotted) is not None:
                 qname = self._user_record_qname(dotted, None)
                 return NominalType(dotted, _module_qname=qname)
-        if (user_protocol := self._named_protocol(name, resolved)) is not None:
+        if resolved is not None:
+            # An import names what its defining module binds: a local
+            # alias, enum or protocol sharing the short name is not it.
+            imported = self._imported_type(name, resolved, loc=loc)
+            if imported is not None:
+                return imported
+        elif (user_protocol := self._named_protocol(name, None)) is not None:
             if user_protocol.type_params:
                 from ..diagnostics import SemanticError
                 raise SemanticError(
@@ -972,17 +1031,6 @@ class TypeResolver:
                 is_dynamic_protocol=user_protocol.is_dynamic,
             )
         elif (enum_type := parser.registry.get_enum(name)) is not None:
-            # Mint qname for a cross-module enum reference, mirroring the user-
-            # record arm below. `get_enum(name)` is keyed by bare short name
-            # (`TypeRegistry.enums`), so a local declaration sharing the
-            # canonical name (which registers into the same slot, after any
-            # import) can silently overwrite an aliased import's entry --
-            # trusting the returned object's identity would then resolve the
-            # WRONG enum. When the name came from a canonicalized import
-            # tuple, that module is authoritative regardless of what
-            # currently occupies the bare-name slot.
-            if resolved is not None:
-                return NominalType(name, _module_qname=f"{resolved[0]}.{name}")
             return enum_type
         elif (alias_info := self._visible_alias(name, resolved, spelled)) is not None:
             if alias_info.type_params:
@@ -997,7 +1045,7 @@ class TypeResolver:
                     loc=loc,
                 )
             return alias_info.body
-        elif not resolved:
+        else:
             parser._raise_unresolved_import_error(name, node, loc=loc)
         if (resolved or parser.registry.is_known_type(name)
                 or name in parser._module_class_names
@@ -1010,7 +1058,10 @@ class TypeResolver:
             # fall back to `rinfo.module`. Builtin-type stubs carry their
             # qname in `builtin_type_key`; leave them bare so the downstream
             # builtin-path minting (is_builtin gate) stays authoritative.
-            rinfo = parser.registry.get_record(name)
+            info = (parser.registry.get_module(resolved[0])
+                    if resolved is not None else None)
+            rinfo = (info.records.get(resolved[1]) if info is not None
+                     else parser.registry.get_record(name))
             if rinfo is not None and rinfo.module and not rinfo.builtin_type_key:
                 module = resolved[0] if resolved is not None else rinfo.module
                 return NominalType(name, _module_qname=f"{module}.{name}")
@@ -1035,64 +1086,64 @@ class TypeResolver:
             return None
         return self._parser.registry.get_type_alias_info(name)
 
-    def _named_protocol(
-        self, name: str, resolved: tuple[str, str] | None,
-    ) -> 'ProtocolInfo | None':
-        """The protocol `name` denotes: the one `resolved`'s module defines
-        when the name came through a module (`m.P`, `from m import P`), so
-        a same-named protocol of this module never answers for it; else
-        this module's binding."""
-        if resolved is not None:
-            td = get_type_def(f"{resolved[0]}.{resolved[1]}")
-            if td is not None and td.protocol is not None:
-                return td.protocol
-        return self._parser.registry.scan_by_short_name(name)
-
-    def _resolve_qualified_cross_module(
-        self, source_module: str, attr: str,
-        *, loc: SourceLocation | None = None,
+    def _imported_type(
+        self, name: str, resolved: tuple[str, str],
+        *, loc: SourceLocation | None,
     ) -> TpyType | None:
-        """Resolve `attr` against the named source module's exports.
-
-        Used when ``submod.X`` qualifies a type from a submodule that the
-        importing module has bound (via `from pkg import submod`) but
-        whose type aliases / protocols are not in the importer's local
-        registry (classes and enums resolve through `type_path`). Returns
-        an alias type or a protocol NominalType with the correct
-        cross-module qname, or None.
-        """
-        parser = self._parser
-        mod_info = parser.registry.get_module(source_module)
-        if mod_info is None:
-            return None
-        if mod_info.type_aliases and attr in mod_info.type_aliases:
-            alias_info = mod_info.type_aliases[attr]
+        """The `type` alias, protocol or enum `resolved`'s module binds
+        `name` to, or None (a class, a recursive alias, or a name that
+        module's tables do not hold yet), which the caller mints from
+        `resolved` alone."""
+        module, original = resolved
+        info = self._parser.registry.get_module(module)
+        # A recursive alias is expanded by sema through the import's own
+        # table (`_resolve_imported_aliases`), not from its body here.
+        if (info is not None and original in info.type_aliases
+                and original not in info.recursive_union_names
+                and not info.type_aliases[original].is_recursive):
+            alias_info = info.type_aliases[original]
             if alias_info.type_params:
-                # Cross-module bare reference to a generic alias --
-                # require type arguments rather than leaking
-                # TypeParamRefs into the annotation.
                 from ..diagnostics import SemanticError
                 raise SemanticError(
-                    f"Generic type alias '{attr}' requires type arguments: "
-                    f"{attr}[{', '.join(alias_info.type_params)}]",
+                    f"Generic type alias '{name}' requires type arguments: "
+                    f"{name}[{', '.join(alias_info.type_params)}]",
                     loc=loc,
                 )
             return alias_info.body
-        if mod_info.protocols and attr in mod_info.protocols:
-            proto = mod_info.protocols[attr]
-            if proto.type_params:
+        if (user_protocol := self._named_protocol(name, resolved)) is not None:
+            if user_protocol.type_params:
                 from ..diagnostics import SemanticError
                 raise SemanticError(
-                    f"Generic protocol '{attr}' requires type arguments: "
-                    f"{attr}[{', '.join(proto.type_params)}]",
+                    f"Generic protocol '{name}' requires type arguments: "
+                    f"{name}[{', '.join(user_protocol.type_params)}]",
                     loc=loc,
                 )
-            qname = f"{source_module}.{attr}"
+            qname = f"{user_protocol.module}.{name}" if user_protocol.module else None
             return NominalType(
-                attr, is_protocol=True, _module_qname=qname,
-                is_dynamic_protocol=proto.is_dynamic,
+                name, is_protocol=True, _module_qname=qname,
+                is_dynamic_protocol=user_protocol.is_dynamic,
             )
+        td = get_type_def(f"{module}.{original}")
+        if ((info is not None and original in info.enums)
+                or (td is not None and td.enum is not None)):
+            return NominalType(name, _module_qname=f"{module}.{name}")
         return None
+
+    def _named_protocol(
+        self, name: str, resolved: tuple[str, str] | None,
+    ) -> 'ProtocolInfo | None':
+        """The protocol `name` denotes: the one `resolved`'s module binds
+        when the name came through a module (`m.P`, `from m import P`), so
+        a same-named protocol of this module never answers for it; else
+        this module's binding."""
+        if resolved is None:
+            return self._parser.registry.scan_by_short_name(name)
+        module, original = resolved
+        td = get_type_def(f"{module}.{original}")
+        if td is not None and td.protocol is not None:
+            return td.protocol
+        info = self._parser.registry.get_module(module)
+        return info.protocols.get(original) if info is not None else None
 
     def module_head(self, local: str) -> str | None:
         """The module a dotted head names (`m`, an alias `mm`, `pkg.sub.mod`,
@@ -1100,7 +1151,8 @@ class TypeResolver:
         bare-imported module or a module-level definition shadows it.
         `from X import ...` does NOT put the module name in scope."""
         parser = self._parser
-        if local.split(".", 1)[0] in parser._local_defs:
+        head = local.split(".", 1)[0]
+        if head in parser._local_defs or head in parser._live_type_aliases:
             return None
         canonical = parser._reverse_module_aliases.get(local, local)
         imports = parser._imports.imports
@@ -1155,6 +1207,246 @@ class TypeResolver:
         """Give the resolver the peers still being imported while this
         module runs (`ImportOrder.reader`), or None when there are none."""
         self._import_view = view
+
+    @contextmanager
+    def admit_holes(self, *, class_body: bool, position: str | None
+                    ) -> Iterator[None]:
+        """Resolve the annotation of a declaration that may have a value:
+        there a `Final` (and in a class body a `ClassVar`) may leave its
+        type to it (`Final`, `Final[_]`, `ClassVar[Final[_]]`). A
+        declaration that has none is refused where its initializer is
+        required. `position` None says the declaration has a value, so a
+        `_` anywhere in the annotation is a hole it fills; else it names
+        the declaration, which refuses a `_`."""
+        prev = self._holes_admitted
+        self._holes_admitted = (
+            frozenset({"typing:Final", "typing:ClassVar"}) if class_body
+            else frozenset({"typing:Final"}))
+        prev_free = self._free_holes
+        self._free_holes = position is None
+        try:
+            if position is None:
+                yield
+            else:
+                with self.hole_position(position):
+                    yield
+        finally:
+            self._holes_admitted = prev
+            self._free_holes = prev_free
+
+    @contextmanager
+    def hole_position(self, position: str) -> Iterator[None]:
+        """Resolve a position no value comes with (`position`, with its
+        article: "a parameter"): a `_` there is refused, naming it."""
+        prev, prev_free = self._hole_position, self._free_holes
+        self._hole_position, self._free_holes = position, False
+        try:
+            yield
+        finally:
+            self._hole_position, self._free_holes = prev, prev_free
+
+    def _hole(self, ref: TpyTypeRef,
+              kind: TypeParamKind = TypeParamKind.TYPE, *,
+              loc: SourceLocation | None = None) -> TypeHole:
+        """The `_` `ref`: a hole where its declaration's value fills it,
+        refused elsewhere."""
+        if not self._free_holes:
+            raise ResolutionFailure(
+                hole_needs_value_message(self._hole_position),
+                loc=loc or ref.loc)
+        return self._new_hole(ref, kind)
+
+    def _constant_wrapper_inner(
+        self, name: str, inner_arg: ResolverInputNode,
+        loc: SourceLocation | None,
+        type_param_scope: dict[str, TypeParamKind] | None,
+        is_type_arg: bool,
+    ) -> TpyType:
+        """The type a `Final[...]` / `ClassVar[...]` wraps: a hole for its
+        whole argument when that is `_` (not bound to a user name) or the
+        bare spelling's, at a declaration `admit_holes` admits; the
+        argument's type otherwise. Only the outermost wrapper (and the
+        `Final` a `ClassVar` wraps) of the annotation is admitted."""
+        admitted_set, self._holes_admitted = self._holes_admitted, frozenset()
+        admitted = name in admitted_set
+        try:
+            if isinstance(inner_arg, TpyTypeRef) and not inner_arg.args:
+                if inner_arg.name == BARE_WRAPPER_HOLE:
+                    if not admitted:
+                        bare = name.split(":", 1)[1]
+                        where = ("module-level or class-body constant"
+                                 if bare == "Final" else "class-body constant")
+                        raise ParseError(
+                            f"a bare '{bare}' takes its type from the value "
+                            f"only on a {where}; write the type "
+                            f"('{bare}[T]')", loc=loc)
+                    return self._new_hole(inner_arg)
+                if self.spells_hole(inner_arg.name):
+                    try:
+                        return self.resolve(inner_arg, type_param_scope,
+                                            is_type_arg=is_type_arg)
+                    except ResolutionFailure:
+                        if not admitted:
+                            raise
+                    return self._new_hole(inner_arg)
+            if (admitted and name == "typing:ClassVar"
+                    and isinstance(inner_arg, TpyTypeRef)
+                    and inner_arg.name == "typing:Final"):
+                self._holes_admitted = admitted_set
+            return self.resolve(inner_arg, type_param_scope,
+                                is_type_arg=is_type_arg)
+        finally:
+            self._holes_admitted = admitted_set
+
+    def _imports_type(self, local: str, module: str, original: str) -> bool:
+        """Whether the import binding `local` (`original` of `module`) is a
+        type of any kind (class, enum, protocol, `type` alias): a type of
+        the same name elsewhere (a function `int32` beside the builtin
+        class) is not what it names. The import canonicalization already
+        followed the re-exports: to a class, enum or protocol's defining
+        module, which that module's tables need not be visible here to
+        confirm, or to a function or variable binding (`imports_value`)."""
+        imports = self._parser._imports
+        if imports.imports_value(local):
+            return False
+        if imports.is_canonical(local):
+            return True
+        info = self._parser.registry.get_module(module)
+        return info is not None and any(
+            original in table for table in (
+                info.records, info.enums, info.protocols, info.type_aliases))
+
+    def _refuse_value_import(self, name: str,
+                             resolved: tuple[str, str] | None,
+                             ref: TpyTypeRef) -> None:
+        """Refuse the annotation name `name` when the import it resolves
+        to (`resolved`) ends at a function or variable binding, which
+        replaces any type of that name the chain imports before it. A
+        dotted module member (`m.X`) is in no import entry, so its chain
+        is looked up as an import's is."""
+        if resolved is None:
+            return
+        if "." in name:
+            value = (self._defining_lookup is not None
+                     and self._defining_lookup(*resolved) is ReexportStop.VALUE)
+        else:
+            value = self._parser._imports.imports_value(name)
+        if value:
+            raise ResolutionFailure(f"Unknown type: {name}", loc=ref.loc)
+
+    def spells_hole(self, name: str) -> bool:
+        """Whether `name` is a `_` that leaves its type to the value: a `_`
+        the module binds by a class, enum or `type` alias statement or by an
+        import names what it binds; a value binding (`_ = f()`,
+        `_: Final = 3`) or a function never makes it a type name."""
+        parser = self._parser
+        return (name == "_" and not parser._underscore_imported
+                and name not in parser._module_class_names
+                and name not in parser._module_type_alias_names)
+
+    def _new_hole(self, ref: TpyTypeRef,
+                  kind: TypeParamKind = TypeParamKind.TYPE) -> TypeHole:
+        self._next_hole_id += 1
+        hole = TypeHole(self._next_hole_id, kind)
+        if self._hole_sites is not None:
+            self._hole_sites.append((ref, hole))
+        return hole
+
+    def _warn(self, message: str, loc: SourceLocation | None) -> None:
+        if self._warning_sink is not None:
+            self._warning_sink.append((message, loc))
+        else:
+            self._parser._warn_at_loc(message, loc)
+
+    def resolve_declared(
+        self, ref: ResolverInputNode,
+        type_param_scope: dict[str, TypeParamKind] | None, *,
+        class_body: bool, position: str | None,
+    ) -> tuple[TpyType, WrittenAnnotation | None]:
+        """Resolve the annotation of a declaration (`admit_holes`), with
+        its written form when it spells a `_`. An annotation whose type
+        holds a hole the value fills is diagnosed once, as the spelled
+        one, where it is resolved again filled (`resolve_written`): the
+        warnings it gives here are dropped. One whose every `_` an alias
+        dropped is not resolved again, and warns here. An error raises as
+        for any annotation; one about a part holding a `_` cannot arise,
+        no rule answering on a hole."""
+        if type_param_scope is None:
+            type_param_scope = self._parser._type_param_scope
+        sites: list[tuple[TpyTypeRef, TypeHole]] = []
+        warnings: list[tuple[str, SourceLocation | None]] = []
+        prev = self._hole_sites, self._warning_sink
+        self._hole_sites, self._warning_sink = sites, warnings
+        try:
+            with self.admit_holes(class_body=class_body, position=position):
+                typ = self.resolve(ref, type_param_scope, is_type_arg=True)
+        finally:
+            self._hole_sites, self._warning_sink = prev
+        if not contains_hole(typ):
+            for message, loc in warnings:
+                self._warn(message, loc)
+        if sites:
+            return typ, WrittenAnnotation(ref, dict(type_param_scope or {}),
+                                          class_body, tuple(sites))
+        return typ, None
+
+    def resolve_written(
+        self, written: WrittenAnnotation,
+        fills: dict[int, TpyType | int], *, assume_markers: bool = False,
+    ) -> tuple[TpyType, list[tuple[str, SourceLocation | None]]]:
+        """`written` resolved again, as written, with each `_` replaced in
+        its slot by the type (an int at an `Array` length) its value
+        filled it with (`fills`, by hole id): every construction rule
+        meets it as it meets the spelled annotation, with its texts.
+        Returns the type and the warnings it gives; an error raises.
+        `assume_markers` takes a Send / Sync assertion as holding."""
+        # A hole an alias expansion dropped (`First[_, _]` with
+        # `type First[A, B] = A`) was filled by nothing; resolved again it
+        # is dropped again.
+        by_ref = [(site, fills[hole.hole_id]) for site, hole in written.holes
+                  if hole.hole_id in fills]
+
+        def fill(ref: ResolverInputNode | int) -> ResolverInputNode | int:
+            if isinstance(ref, int):
+                return ref
+            for site, value in by_ref:
+                if site is ref:
+                    if isinstance(value, int):
+                        return value
+                    if (isinstance(value, TypeParamRef)
+                            and value.kind == TypeParamKind.INT):
+                        # An integer parameter is spelled by its name, as
+                        # the written twin (`Array[int32, N]`) is.
+                        return TpyTypeRef(value.name, (), ref.loc)
+                    return TpyResolvedRef(value, ref.loc)
+            if isinstance(ref, TpyTypeRef) and ref.args:
+                return TpyTypeRef(ref.name, tuple(fill(a) for a in ref.args),
+                                  ref.loc, ref.quoted)
+            if isinstance(ref, TpyUnionRef):
+                return TpyUnionRef(tuple(fill(m) for m in ref.members),
+                                   ref.loc)
+            if isinstance(ref, TpyCallableRef):
+                return TpyCallableRef(ref.kind,
+                                      tuple(fill(p) for p in ref.params),
+                                      fill(ref.return_type), ref.loc)
+            return ref
+
+        filled = fill(written.ref)
+        assert not isinstance(filled, int)
+        warnings: list[tuple[str, SourceLocation | None]] = []
+        prev = (self._warning_sink, self._assume_markers, self._import_view)
+        # The import-time reads were noted where it was first resolved.
+        self._warning_sink, self._assume_markers, self._import_view = (
+            warnings, assume_markers, None)
+        try:
+            with self.admit_holes(class_body=written.class_body,
+                                  position=None):
+                typ = self.resolve(filled, dict(written.scope),
+                                   is_type_arg=True)
+        finally:
+            (self._warning_sink, self._assume_markers,
+             self._import_view) = prev
+        return typ, warnings
 
     @contextmanager
     def hiding_aliases(self, names: frozenset[str]) -> Iterator[None]:
@@ -1287,6 +1579,10 @@ class TypeResolver:
                             f"got type parameter '{param_name}'",
                             loc=ref.loc,
                         )
+                elif (isinstance(arg, TpyTypeRef)
+                      and self.spells_hole(arg.name) and not arg.args):
+                    parsed_args.append(self._hole(arg, TypeParamKind.INT,
+                                                  loc=arg.loc or ref.loc))
                 else:
                     raise ParseError(
                         f"{name} parameter {i + 1} must be an integer literal or int type parameter",

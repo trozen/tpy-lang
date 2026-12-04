@@ -1,0 +1,1 @@
+main.py:11: error: isinstance() does not accept the union alias '_' -- a type-alias name is not a runtime class. Use the inline union `isinstance(x, int32 | str)` or a tuple of the concrete members.

@@ -341,7 +341,7 @@ int32_t fixed_uni(H& h) {
 //     v = copy(u)
 //     return heldunion(u, v)  # tpyc: ok
 int32_t fixed_union(::tpy::Union<const H*, const P*> u) {
-    ::tpy::Union<H, P> __slot_1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::H, ::tpyapp::main::P>, ::tpy::uc::deref_all>(u);
+    ::tpy::Union<::tpyapp::main::H, ::tpyapp::main::P> __slot_1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::H, ::tpyapp::main::P>, ::tpy::uc::deref_all>(u);
     ::tpy::Union<H*, P*> v = ::tpy::union_convert<::tpy::Union<::tpyapp::main::H*, ::tpyapp::main::P*>, ::tpy::uc::ref_all>(__slot_1);
     return ::tpyapp::main::heldunion(u, v);
 }

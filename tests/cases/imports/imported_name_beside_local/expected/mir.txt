@@ -1,0 +1,25 @@
+bridge::__tpy_init: uncovered (module initialization)
+defs::__tpy_init: uncovered (module initialization)
+defs::Point.__init__@13:4: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::wide@43:0: covered (storage: no_proof_required), summary: known
+main::ident@48:0: covered (storage: no_proof_required), summary: known
+main::bump@52:0: certified, summary: known
+main::main@57:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+main::Total.__init__@35:4: covered (storage: no_proof_required), summary: known
+part_wc_alias::__tpy_init: uncovered (module initialization)
+part_wc_alias::wide@9:0: covered (storage: no_proof_required), summary: known
+part_wc_alias::main@14:0: covered (storage: no_proof_required), summary: known
+part_wc_bridge::__tpy_init: uncovered (module initialization)
+part_wc_bridge::main@8:0: covered (storage: no_proof_required), summary: known
+part_wc_class::__tpy_init: uncovered (module initialization)
+part_wc_class::main@13:0: certified, summary: known
+part_wc_class::Total.__init__@9:4: covered (storage: no_proof_required), summary: known
+part_wc_enum::__tpy_init: uncovered (module initialization)
+part_wc_enum::main@13:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_wc_proto::__tpy_init: uncovered (module initialization)
+part_wc_proto::bump@14:0: certified, summary: known
+part_wc_proto::main@19:0: certified, summary: known
+part_wc_str::__tpy_init: uncovered (module initialization)
+part_wc_str::ident@10:0: covered (storage: no_proof_required), summary: known
+part_wc_str::main@14:0: covered (storage: no_proof_required), summary: known

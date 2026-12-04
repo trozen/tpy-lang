@@ -19,7 +19,7 @@ from ..typesys import (
     named_class_types,
     TpyType, TypeParamRef, NominalType, RecursiveAliasInstanceType, PtrType, is_readonly_ptr, OwnType, ReadonlyType, AutoReadonlyType, AutoOwnType, InteriorMutableType,
     bound_as_spelled, make_array, make_list, PendingListType, PendingViewType, GenExprType, SelfType, OptionalType, UnionType,
-    TupleType, FinalType, ClassVarType,
+    TupleType, FinalType, ClassVarType, try_unwrap_class_constant,
     IntLiteralType, FloatLiteralType, LiteralType, TypeParamKind, BIGINT, NONE, UnknownElementType,
     is_value_type_bound,
     NoneType, VoidType, SendType, SyncType, unwrap_send_sync, substitute_inner_types,
@@ -30,8 +30,10 @@ from ..typesys import (
     is_void_like_type,
     is_open_type_param_return, contains_type_param, coro_struct_owner,
     type_param_names,
-    resolve_int_literals, INT_TYPE_ARG_MAX, unowned,
+    resolve_int_literals, INT_TYPE_ARG_MAX, unowned, replace_holes, hole_param,
+    contains_unknown_element, view_owned_leaf, peel_slot,
 )
+from ..facts import records_unsolved
 from ..coercions import resolve_coercion, CoercionContext, callable_value_fits
 from .dyn_erasure import inherits_in_cpp
 from ..diagnostics import SemanticError, nocopy_container_elem_error
@@ -42,23 +44,25 @@ from ..type_def_registry import (
     get_type_def, find_factory_by_simple_name, protocol_info_of, is_subtype,
     is_fixed_int_type, protocol_ancestor_at, type_def_of,
 )
-from ..parse import TpyFunction
+from ..parse import TpyFunction, SourceLocation, ParseError
 from ..parse.resolve_refs import promote_bare_nominals
 from tpyc import modules as builtin_modules
 from ..modules.type_resolution import adapter_contract
 from .arg_binding import positional_param_index
 from .overloads import call_ranking, operand_param_type
 from .slot_hint import SlotHint, params_at_inferred
-from .type_join import NumKind, numeric_kind
+from .type_join import NumKind, numeric_kind, path_reach
 from .numeric_lattice import join_numeric
 from .pending_num import leaves_as_numbers
 from .bound_check import type_param_bound_error
 
 # Each type parameter's known bounds (`declaration_bound_scope`).
 BoundScope = Mapping[str, tuple[TpyType, ...]]
+# A holed pattern with each hole a type parameter, and those by hole id.
+HoleParams = tuple[TpyType, dict[int, TypeParamRef]]
 
 if TYPE_CHECKING:
-    from ..parse import SourceLocation
+    from ..parse import TpyExpr, TpyStmt, WrittenAnnotation
     from .context import SemanticContext
     from .protocols import ProtocolChecker
     from .compatibility import TypeCompatibility
@@ -115,12 +119,114 @@ def partial_substitute(typ: TpyType, subst: dict[str, TpyType]) -> TpyType:
     return settled_substitution(typ, substitute_types_unsettled(typ, subst))
 
 
+def resolve_inferred_type_arg(
+    t: "TpyType | int", literal: Callable[[TpyType], TpyType],
+) -> "TpyType | int":
+    """Resolve literal/pending types in an inferred type arg for codegen,
+    an int literal to the type `literal` gives it.
+
+    Inferred values can be ints (integer-kind type params, e.g. N in
+    Array[T, N]) -- those pass through unchanged. A list literal is a
+    `list` at any depth (`[[1]]` is `list[list[int32]]`), as the binding
+    of the outer one is.
+    """
+    if isinstance(t, int):
+        return t
+
+    def close(x: TpyType) -> TpyType:
+        if isinstance(x, PendingListType):
+            return make_list(close(x.element_type))
+        if isinstance(x, (IntLiteralType, FloatLiteralType)):
+            return resolve_int_literals(x, literal)
+        return x.map_inner_types(close)
+    return close(t)
+
+
+def _pending_view_classes(t: "TpyType | int") -> "TpyType | int":
+    """`t` with each str/bytes local's undecided storage its class: the
+    type the source spells for such a local (`tmp = p.strip()` is a `str`
+    whose storage is decided later)."""
+    if isinstance(t, int):
+        return t
+    if isinstance(t, PendingViewType):
+        return t.family.owned_type
+    return t.map_inner_types(_pending_view_classes)  # type: ignore[arg-type]
+
+
+def _map_value_parts(
+        t: "TpyType | int", path: tuple[int, ...],
+        part: "Callable[[tuple[int, ...], TpyType], TpyType | None]",
+) -> "TpyType | int":
+    """`t` with `part(path, p)` in place of each part `p` it answers for,
+    walking the parts a value's literal structure supplies, at their child
+    paths (`type_join.path_reach`): a tuple's elements and a builtin
+    container's element / key / value types by position, an Optional's or
+    union's alternatives at the path of the whole, as is what a readonly or
+    a `Send` / `Sync` marker wraps. A user class's type arguments are no
+    such part."""
+    if isinstance(t, int):
+        return t
+    replaced = part(path, t)
+    if replaced is not None:
+        return replaced
+    if isinstance(t, (OptionalType, UnionType, ReadonlyType, SendType,
+                      SyncType)):
+        return t.map_inner_types(lambda x: _map_value_parts(x, path, part))  # type: ignore[arg-type,return-value]
+    if isinstance(t, TupleType) or (isinstance(t, NominalType) and (
+            is_list(t) or is_set(t) or is_dict(t) or is_array(t))):
+        inner = t.inner_types()
+        mapped = tuple(_map_value_parts(x, path + (i,), part)
+                       for i, x in enumerate(inner))
+        if all(a is b for a, b in zip(mapped, inner)):
+            return t
+        return t.with_inner_types(mapped)  # type: ignore[arg-type]
+    return t
+
+
 def _fills_none_arm(ptype: TpyType, arg_type: TpyType) -> bool:
-    """A `None` argument at a `T | None` parameter fills its None arm: it
-    says nothing about `T` unless nothing else does
+    """A `None` argument at a `T | None` parameter, whatever slot wrappers
+    it carries (`readonly[T | None]`, `Own[T | None]`), fills its None arm:
+    it says nothing about `T` unless nothing else does
     (`TypeOperations._bind_none_arms`)."""
     return (isinstance(arg_type, NoneType)
-            and isinstance(unwrap_ref_type(ptype), OptionalType))
+            and isinstance(peel_slot(ptype), OptionalType))
+
+
+def _none_payload_params(opt: OptionalType) -> frozenset[str]:
+    """The type parameters the payload of Optional `opt` names, under
+    its slot wrappers, nested Optionals and union members: a `None` at
+    `opt` binds nothing when the matching may solve none of them."""
+    return type_param_names(peel_slot(opt.inner))
+
+
+def _none_filled_params(opt: OptionalType) -> set[str]:
+    """The type parameters a `None` at Optional `opt` can be the payload
+    of: a payload that is one under its slot wrappers (`T | None`),
+    looked through a nested Optional and a union's members."""
+    payload = peel_slot(opt.inner)
+    members = (payload.members if isinstance(payload, UnionType)
+               else (payload,))
+    found: set[str] = set()
+    for member in members:
+        member = peel_slot(member)
+        if isinstance(member, TypeParamRef):
+            found.add(member.name)
+        elif isinstance(member, OptionalType):
+            found |= _none_filled_params(member)
+    return found
+
+
+def _optional_payload_params(t: TpyType) -> set[str]:
+    """The type parameters a `None` at an Optional `t` spells, at any
+    depth, can be the payload of (`_none_filled_params`)."""
+    found: set[str] = set()
+    stack = [t]
+    while stack:
+        current = stack.pop()
+        if isinstance(current, OptionalType):
+            found |= _none_filled_params(current)
+        stack.extend(current.inner_types())
+    return found
 
 
 # A merge of two exact constraints that disagree (`P` and `Own[P]`).
@@ -215,15 +321,22 @@ class InferenceBindings(dict):
     wrote (`Pair[T, _]`, explicit call type arguments, `spelled`). The
     provenance stays with the accumulator, so no entry carries it: a reader
     that never settles sees the plain `T`. Forks (`copy`) and merges
-    (`update`) take it along; a plain `dict(...)` copy drops it."""
-    __slots__ = ('class_args', 'spelled')
+    (`update`) take it along; a plain `dict(...)` copy drops it.
 
-    def __init__(self, src: 'Mapping[str, TpyType | int] | None' = None
-                 ) -> None:
+    `solvable`, when not None, names the type parameters the matching may
+    bind (a callee's own); any other one a pattern spells is rigid, the
+    enclosing body's own parameter, and matches only itself."""
+    __slots__ = ('class_args', 'spelled', 'solvable')
+
+    def __init__(self, src: 'Mapping[str, TpyType | int] | None' = None,
+                 *, solvable: 'Iterable[str] | None' = None) -> None:
         super().__init__(src or {})
         marked = isinstance(src, InferenceBindings)
         self.class_args: set[str] = set(src.class_args if marked else ())
         self.spelled: set[str] = set(src.spelled if marked else ())
+        self.solvable: frozenset[str] | None = (
+            frozenset(solvable) if solvable is not None
+            else src.solvable if marked else None)
 
     def copy(self) -> 'InferenceBindings':
         return InferenceBindings(self)
@@ -242,6 +355,7 @@ class InferenceBindings(dict):
         if isinstance(src, InferenceBindings):
             out.class_args = src.class_args & out.keys()
             out.spelled = src.spelled & out.keys()
+            out.solvable = src.solvable
         return out
 
     def update(self, other: 'Mapping[str, TpyType | int]' = (),
@@ -281,6 +395,35 @@ def note_class_arg(inferred: 'Mapping[str, TpyType | int]', name: str) -> None:
     (`InferenceBindings.class_args`)."""
     if isinstance(inferred, InferenceBindings):
         inferred.class_args.add(name)
+
+
+def solves(inferred: 'Mapping[str, TpyType | int]', name: str) -> bool:
+    """Whether the matching filling `inferred` may bind type parameter
+    `name` (`InferenceBindings.solvable`)."""
+    solvable = getattr(inferred, 'solvable', None)
+    return solvable is None or name in solvable
+
+
+def _match_value_arg(pt: 'TpyType | int', at: 'TpyType | int',
+                     inferred: dict[str, 'TpyType | int']) -> bool:
+    """Match the argument `at` at an integer position (`Array[T, N]`'s
+    size, a class's `N: int`) against pattern argument `pt`: a solvable
+    parameter there binds `at`, an int or the enclosing body's own integer
+    parameter (`Array[int32, N]`); a rigid one matches only itself. A `_`
+    at a class's position is solved here too, the resolver having no class
+    parameter kinds to give it."""
+    if isinstance(pt, TypeParamRef) and solves(inferred, pt.name) and (
+            isinstance(at, int) or (isinstance(at, TypeParamRef)
+                                    and at.kind == TypeParamKind.INT)):
+        bound = inferred.get(pt.name)
+        if bound is None:
+            inferred[pt.name] = at
+            return True
+        return bound == at
+    if isinstance(pt, TypeParamRef) or isinstance(at, TypeParamRef):
+        return (isinstance(pt, TypeParamRef) and isinstance(at, TypeParamRef)
+                and pt.name == at.name)
+    return pt == at
 
 
 def _bare_open_type_param(t: TpyType) -> bool:
@@ -500,6 +643,20 @@ def seeded_arg_hint(
     if seed is None or not seed.subst or slot is None:
         return None
     return seed.arg_hint(unwrap_ref_type(operand_param_type(params[slot])))
+
+
+def open_type_hint(ptype: TpyType, seed: ReturnSeed,
+                   open_params: Iterable[str]) -> SlotHint | None:
+    """The hint a single known callee's argument at parameter type `ptype`
+    is analyzed under: the seed substituted and the type params still
+    being inferred (`open_params`) open (`SlotHint.open`), so the closed
+    parts type their positions (`tuple[H, int64]`: the second element is
+    an int64) and an open one types nothing. None when the parameter is
+    wholly open."""
+    open_ = frozenset(open_params) - frozenset(seed.subst)
+    shape = _hint_shape(partial_substitute(ptype, seed.subst)
+                        if seed.subst else ptype)
+    return SlotHint.open(shape, open_, seed.slot(_hint_shape(ptype), shape))
 
 
 def _is_useful_seed_binding(t: object) -> bool:
@@ -1589,6 +1746,10 @@ class TypeOperations:
 
         # TypeParamRef -- infer or check consistency
         if isinstance(param_type, TypeParamRef):
+            if not solves(inferred, param_type.name):
+                bare = unwrap_readonly(unwrap_ref_type(arg_type))
+                return (isinstance(bare, TypeParamRef)
+                        and bare.name == param_type.name)
             arg_type = _constraint_entry(arg_type, arg_was_owned, exact)
             if exact and self._callable_pos is not None:
                 self._exact_origins.setdefault(
@@ -1711,6 +1872,13 @@ class TypeOperations:
 
         # Optional[T] -- unwrap and recurse (bare T can coerce to Optional[T])
         if isinstance(param_type, OptionalType):
+            if isinstance(arg_type, NoneType) and not any(
+                    solves(inferred, name)
+                    for name in _none_payload_params(param_type)):
+                # The None arm takes it; a payload naming no parameter this
+                # matching solves (`T | None` in a method of `C[T]`) has
+                # nothing to bind.
+                return True
             if isinstance(arg_type, OptionalType):
                 inner_arg = arg_type.inner
             else:
@@ -2035,20 +2203,7 @@ class TypeOperations:
         a_elem, a_size = arg_type.type_args[0], arg_type.type_args[1]
         if not self.match_type_with_inference(p_elem, a_elem, inferred):
             return False
-        # Match sizes
-        if isinstance(p_size, TypeParamRef):
-            if isinstance(a_size, int):
-                param_name = p_size.name
-                if param_name in inferred:
-                    if inferred[param_name] != a_size:
-                        return False
-                else:
-                    inferred[param_name] = a_size
-                return True
-            if isinstance(a_size, TypeParamRef):
-                return p_size.name == a_size.name
-            return False
-        return p_size == a_size
+        return _match_value_arg(p_size, a_size, inferred)
 
     def _match_record_with_inference(
         self,
@@ -2081,19 +2236,7 @@ class TypeOperations:
                 elif not self.match_type_with_inference(pt, at, inferred,
                                                         exact):
                     return False
-            elif isinstance(pt, TypeParamRef) and pt.kind == TypeParamKind.INT and isinstance(at, int):
-                if pt.name in inferred:
-                    if inferred[pt.name] != at:
-                        return False
-                else:
-                    inferred[pt.name] = at
-            elif isinstance(pt, int) and isinstance(at, int):
-                if pt != at:
-                    return False
-            elif isinstance(pt, TypeParamRef) and isinstance(at, TypeParamRef):
-                if pt.name != at.name:
-                    return False
-            else:
+            elif not _match_value_arg(pt, at, inferred):
                 return False
         return True
 
@@ -2217,7 +2360,7 @@ class TypeOperations:
         # A fill-only hint prefers no protocol form for the result.
         expected_return_type = (return_hint.type if return_hint is not None
                                 and not return_hint.is_fill else None)
-        inferred = InferenceBindings()
+        inferred = InferenceBindings(solvable=func.type_params)
         self._exact_origins = {}
         self._match_param = None
         if explicit_type_args:
@@ -2332,19 +2475,55 @@ class TypeOperations:
                     self._match_protocol_type_args_with_inference(
                         bound, unwrap_own(conformer), inferred)
 
+        if not self.close_inferred(
+                inferred, func.type_params,
+                literal=literal or self.ctx.default_int_for_literal,
+                spelled=frozenset(
+                    tp for tp, arg in zip(func.type_params,
+                                          explicit_type_args or ())
+                    if arg is not None),
+                type_param_defaults=func.type_param_defaults,
+                type_param_bounds=func.type_param_bounds):
+            return None
+        # A call binding the callee's own type parameter to the enclosing
+        # body's integer parameter has no C++ render (a generic function's
+        # parameters are types: TODO.md "Integer type parameters of a generic
+        # function"); only a hole (`fill_type_holes`) binds one.
+        if any(isinstance(inferred.get(tp), TypeParamRef)
+               and inferred[tp].kind == TypeParamKind.INT
+               for tp in func.type_params):
+            return None
+
+        for param_name, type_arg in inferred.items():
+            if check_bounds and param_name in func.type_param_bounds:
+                if not self.protocols.satisfies_bound(
+                        type_arg, func.type_param_bounds[param_name], inferred):
+                    # Return None to signal inference failure (allows overload resolution to try other candidates)
+                    return None
+
+        return inferred
+
+    def close_inferred(
+        self, inferred: 'InferenceBindings', type_params: 'Sequence[str]', *,
+        literal: 'Callable[[TpyType], TpyType]',
+        spelled: frozenset[str] = frozenset(),
+        type_param_defaults: 'Mapping[str, str] | None' = None,
+        type_param_bounds: 'Mapping[str, TpyType] | None' = None,
+    ) -> bool:
+        """Close the bindings matching left for `type_params`: pending and
+        literal kinds resolved (an int literal through `literal`), the
+        `@type_param_default` and `U: T` fallbacks applied, the constraint
+        kinds settled (`settle_inferred`; `spelled` names the positions
+        written out). False when a parameter is left unbound or bound only
+        by an empty literal. The one tail of a call's inference and of a
+        hole's (`fill_type_holes`)."""
         # Resolve pending types for codegen.
         # A literal nested in a binding (a tuple element) stays a literal
         # marker here: the arguments are classified against the binding, and
         # the commit resolves it (`resolve_inferred_type_arg`).
-        literal = literal or self.ctx.default_int_for_literal
         for k, v in list(inferred.items()):
             if isinstance(v, (IntLiteralType, FloatLiteralType)):
                 inferred[k] = resolve_int_literals(v, literal)
-            elif isinstance(v, VoidType):
-                # A `-> None` conformer method binds VoidType; the explicit
-                # `None` type arg spells NoneType -- canonicalize so both
-                # forms produce the same instantiation.
-                inferred[k] = NONE
             elif isinstance(v, PendingListType):
                 # Resolve PendingListType to list
                 elem_type = v.element_type
@@ -2355,14 +2534,14 @@ class TypeOperations:
         # An empty container literal pins T to UnknownElementType but
         # carries no real evidence -- treat it like an absent arg so the
         # @type_param_default fallback applies.
-        if func.type_param_defaults:
-            for tp in func.type_params:
-                if tp not in func.type_param_defaults:
+        if type_param_defaults:
+            for tp in type_params:
+                if tp not in type_param_defaults:
                     continue
                 current = inferred.get(tp)
                 if current is not None and not isinstance(current, UnknownElementType):
                     continue
-                sentinel = func.type_param_defaults[tp]
+                sentinel = type_param_defaults[tp]
                 if sentinel == qnames.DEFAULT_INT:
                     inferred[tp] = self.ctx.default_int_type
                 else:
@@ -2374,11 +2553,11 @@ class TypeOperations:
         # `def f[U: T](v: Own[U]) -> Own[Box[T]]`) a defined inference
         # outcome instead of "Cannot infer T". Multi-step chains
         # (`V: U`, `U: T`) iterate to a fixed point.
-        if func.type_param_bounds:
+        if type_param_bounds:
             changed = True
             while changed:
                 changed = False
-                for u_name, bound in func.type_param_bounds.items():
+                for u_name, bound in type_param_bounds.items():
                     if not isinstance(bound, TypeParamRef):
                         continue
                     t_name = bound.name
@@ -2393,24 +2572,208 @@ class TypeOperations:
         # substituted param types surfaces later as the indirect
         # pending-list resolver error; failing here lets the caller emit
         # a clean "Cannot infer type arguments" diagnostic instead.
-        for tp in func.type_params:
+        for tp in type_params:
             if tp not in inferred:
-                return None
+                return False
             if isinstance(inferred[tp], UnknownElementType):
+                return False
+
+        settle_inferred(inferred, spelled)
+        for k, v in list(inferred.items()):
+            if isinstance(v, VoidType):
+                # A `-> None` callable or conformer method binds VoidType,
+                # also through a borrow or `Own` constraint; the explicit
+                # `None` type arg spells NoneType -- canonicalize so both
+                # forms produce the same instantiation.
+                inferred[k] = NONE
+        return True
+
+    def hole_params(self, pattern: TpyType) -> 'HoleParams':
+        """`pattern` with each hole a fresh type parameter, and those
+        parameters by hole id: the signature of the call `f[_](v)` a
+        declaration's value is typed and bound as."""
+        names: dict[int, TypeParamRef] = {}
+        # A local's annotation meets the module's aliases only where it is
+        # resolved, after this.
+        assert self.ctx.finalize_written_type is not None
+        params_pattern = replace_holes(
+            self.ctx.finalize_written_type(pattern),
+            lambda h: names.setdefault(h.hole_id, hole_param(h)))
+        return params_pattern, names
+
+    def fill_type_holes(self, pattern: TpyType, value_type: TpyType,
+                        written: 'WrittenAnnotation', *,
+                        warn_node: 'TpyExpr | TpyStmt | None',
+                        at: 'TpyExpr | TpyStmt | SourceLocation',
+                        params: 'HoleParams | None' = None,
+                        value: 'TpyExpr | None',
+                        leaf_value_type: TpyType | None = None,
+                        ) -> TpyType | None:
+        """`pattern`, the part of declaration annotation `written` the
+        value fills, with each hole filled from `value_type`, the type of
+        the declaration's value: the binding a call `f[_](v)` makes for
+        `def f[H](v: P[H])`, every hole a fresh type parameter and the
+        rest of the pattern rigid. An int literal a hole takes gets the
+        default int (`warn_node` warns once when it does not fit, as the
+        unannotated binding does). The annotation is then resolved again
+        with the holes filled (`resolve_filled_annotation`), so it is the
+        spelled twin's, refused or warned at `at` as that one is. None
+        when the value leaves a hole open (`[]`, or `None` alone at an
+        Optional's `None` arm). `params` is `hole_params(pattern)` when the
+        caller already made it.
+
+        A str/bytes view a hole's fill holds takes its family's owning
+        class where `value`, the declaration's value, builds it
+        (`_own_built_views`): `list[_ | None] = [p.strip()]` owns, as
+        `list[str | None]` does, while `list[_] = vs` shares `vs`.
+        `leaf_value_type` is `value`'s type when `value` is a leaf the
+        expression table does not type yet (a field's default, a literal
+        or a constant, checked later): it supplies only the value itself,
+        so a field `_ | None` owns a view default as a local's does, and a
+        whole `_` keeps it."""
+        params_pattern, names = params or self.hole_params(pattern)
+        # The value as the spelled declaration's own check reads it: a
+        # borrow of it and its top-level readonly are the binding's (a
+        # local's readonly is deduced from its initializer), not its type.
+        while isinstance(value_type, (RefType, ReadonlyType)):
+            value_type = value_type.wrapped
+        # An enclosing `T` binds here too and is dropped below (no
+        # `solvable`), so a disagreeing value meets the twin's own check.
+        inferred = InferenceBindings()
+        direct = _direct_fixed_int_binding(params_pattern, value_type)
+        if direct is not None:
+            if not self._bind_direct_fixed_ints(
+                    direct[0], [(params_pattern, direct[1])], inferred, None):
                 return None
+        elif not self.match_type_with_inference(
+                params_pattern, value_type, inferred):
+            return None
 
-        settle_inferred(inferred, frozenset(
-            tp for tp, arg in zip(func.type_params, explicit_type_args or ())
-            if arg is not None))
+        def literal(t: TpyType) -> TpyType:
+            return self.ctx.default_int_for_literal(t, warn_node=warn_node)
 
-        for param_name, type_arg in inferred.items():
-            if check_bounds and param_name in func.type_param_bounds:
-                if not self.protocols.satisfies_bound(
-                        type_arg, func.type_param_bounds[param_name], inferred):
-                    # Return None to signal inference failure (allows overload resolution to try other candidates)
-                    return None
+        # Only the holes are solved: an enclosing `T` the pattern spells is
+        # rigid, so a value disagreeing with it is refused where the filled
+        # declaration checks its value, as the spelled twin's is. A hole
+        # stands for the type as the source would spell it: one bound to an
+        # enclosing `T` is `T`, not its storage form.
+        hole_params = [p.name for p in names.values()]
+        inferred = inferred.subset(hole_params)
+        if any(isinstance(inferred.get(name), NoneType)
+               for name in _optional_payload_params(params_pattern)):
+            # Unlike a call, which binds such a parameter when nothing else
+            # does, a hole is the declaration's own type: the `None` an
+            # Optional's `None` arm takes says nothing about it, at any
+            # depth (`list[_ | None] = [None]`).
+            return None
+        if not self.close_inferred(inferred, hole_params, literal=literal,
+                                   spelled=frozenset(hole_params)):
+            return None
+        hole_paths: dict[str, list[tuple[int, ...]]] = {}
+        if value is not None:
+            def spot(path: tuple[int, ...], t: TpyType) -> TpyType | None:
+                if isinstance(t, TypeParamRef) and t.name in hole_params:
+                    hole_paths.setdefault(t.name, []).append(path)
+                    return t
+                return None
+            _map_value_parts(params_pattern, (), spot)
+        fills: dict[int, TpyType | int] = {}
+        for hole_id, param in names.items():
+            fill = _pending_view_classes(
+                resolve_inferred_type_arg(inferred[param.name], literal))
+            if param.name in hole_paths:
+                assert value is not None
+                whole = (isinstance(params_pattern, TypeParamRef)
+                         and params_pattern.name == param.name)
+                fill = self._own_built_views(fill, hole_paths[param.name],
+                                            value, whole=whole,
+                                            leaf_type=leaf_value_type)
+            if contains_unknown_element(fill):
+                return None
+            fills[hole_id] = fill
+        filled = self.resolve_filled_annotation(written, fills, at)
+        # The part `pattern` is: inside the one `Final` / `ClassVar` /
+        # `ClassVar[Final]` wrapper it holds.
+        unwrapped = try_unwrap_class_constant(filled)
+        return unwrapped.inner if unwrapped is not None else filled
 
-        return inferred
+    def _own_built_views(self, fill: TpyType | int,
+                        hole_at: list[tuple[int, ...]], value: 'TpyExpr',
+                        *, whole: bool = False,
+                        leaf_type: TpyType | None = None) -> TpyType | int:
+        """`fill`, the type of a hole at child paths `hole_at` of `value`,
+        with each str/bytes view it holds its family's owning class where a
+        literal or comprehension position of `value` supplies that view
+        directly (`[v]`, `[s.strip() for s in xs]`), as the spelled
+        `list[str]` twin takes it; a view inside the type of anything else
+        (a name, a call result, `[vs]`) keeps that value's type. A view the
+        value itself is, under an Optional or a union, owns whatever supplies
+        it (`o: _ | None = v`), as `str | None` does. A `whole` hole (`x: _ = v`)
+        leaves the view the value itself is to the unannotated binding's
+        view rule, as `x = v` does. A `leaf_type` value supplies only
+        itself, at the empty path, with that type."""
+        def supplies(path: tuple[int, ...]) -> bool:
+            if leaf_type is None:
+                return self._supplies_view(value, path)
+            return not path and view_owned_leaf(
+                unwrap_qualifiers(leaf_type)) is not None
+
+        def decide(sub: tuple[int, ...], t: TpyType) -> TpyType | None:
+            owner = view_owned_leaf(t)
+            if owner is None:
+                return None
+            if whole and not sub:
+                return t
+            if any(supplies(path + sub) for path in hole_at):
+                return owner
+            return t
+        return _map_value_parts(fill, (), decide)
+
+    def _supplies_view(self, value: 'TpyExpr', path: tuple[int, ...]
+                       ) -> bool:
+        """Whether some expression of `value` supplies the view at child
+        path `path` itself: one whose own type is the view, reached down
+        literal / comprehension positions (and at the empty path, the
+        value under `_ | None` itself) with no path left. A `None` fills
+        an Optional's None arm, not the view; an expression stopped at
+        with path left (`vs`, `list()`) or one whose type wraps the view
+        (`o` of type `StrView | None`) gives a part of a value whose type
+        it already has."""
+        return any(
+            not rest and view_owned_leaf(unwrap_qualifiers(
+                self.ctx.get_expr_type(supplier))) is not None
+            for supplier, rest in path_reach(value, path, arms=True))
+
+    def resolve_filled_annotation(
+            self, written: 'WrittenAnnotation', fills: dict[int, TpyType | int],
+            at: 'TpyExpr | TpyStmt | SourceLocation') -> TpyType:
+        """Declaration annotation `written` resolved again with each hole
+        filled (`TypeResolver.resolve_written`): its construction rules'
+        refusals and warnings are the spelled twin's, reported at `at`.
+        Its Send / Sync assertions are asked once the records they can
+        reach are solved, as the spelled field's would be, its type
+        meanwhile the one it has once they hold."""
+        resolver = self.ctx.parser_resolver
+        assert resolver is not None
+        loc = at if isinstance(at, SourceLocation) else at.loc
+        unsolved = records_unsolved()
+
+        def resolve(assume: bool) -> TpyType:
+            try:
+                typ, warnings = resolver.resolve_written(
+                    written, fills, assume_markers=assume)
+            except ParseError as e:
+                raise SemanticError(e.message, e.loc or loc)
+            if not assume or not unsolved:
+                for message, where in warnings:
+                    self.ctx.warning_from_loc(message, where or loc)
+            return typ
+
+        typ = resolve(unsolved)
+        if unsolved:
+            self.ctx.after_types(lambda: resolve(False))
+        assert self.ctx.finalize_written_type is not None
+        return self.ctx.finalize_written_type(typ)
 
     def _bind_none_arms(self, none_arms: list[tuple[TpyType, TpyType]],
                         inferred: dict[str, TpyType]) -> bool:
@@ -2418,7 +2781,8 @@ class TypeOperations:
         (`_fills_none_arm`) alone decide: a type parameter nothing else
         bound. False when one does not match."""
         for ptype, none_t in none_arms:
-            only_none: dict[str, TpyType] = {}
+            only_none = InferenceBindings(
+                solvable=getattr(inferred, 'solvable', None))
             if not self.match_type_with_inference(ptype, none_t, only_none):
                 return False
             for name, t in only_none.items():

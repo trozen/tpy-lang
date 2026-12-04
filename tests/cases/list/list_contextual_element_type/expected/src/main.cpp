@@ -77,7 +77,7 @@ void main() {
     Rect r = Rect();
     r.w = 10;
     r.h = 20;
-    std::vector<::tpy::Union<Circle, Rect>> shapes = ::tpy::make_vector<::tpy::Union<Circle, Rect>>(std::move(r), Circle());
+    std::vector<::tpy::Union<Circle, Rect>> shapes = ::tpy::make_vector<::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect>>(std::move(r), Circle());
     std::cout << ::tpy::__len__(shapes) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::Union<Circle, Rect>> shapes2 = {Rect(), Circle()};
     std::cout << ::tpy::__len__(shapes2) << "\n" << ::tpy::check_signals;

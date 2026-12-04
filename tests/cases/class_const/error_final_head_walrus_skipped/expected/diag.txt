@@ -1,0 +1,1 @@
+main.py:8: error: Final variable 'K' requires a compile-time constant initializer; 'conv' may be rebound before this constant by the assignment on line 7

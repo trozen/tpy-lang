@@ -11,12 +11,12 @@ import copy
 from dataclasses import dataclass, field, is_dataclass, replace
 from enum import Enum, IntEnum
 from typing import (Any, Callable, Iterable, Iterator, Literal, NamedTuple,
-                    Optional, TYPE_CHECKING)
+                    Optional, Sequence, TYPE_CHECKING)
 
 from ..typesys import (
     TpyType, NominalType, FieldInfo, FunctionInfo,
     MethodSignature, TypeParamKind, LiteralValue, FunctionLinkage,
-    LiteralType, param_takes_ownership, whole_readonly_declared,
+    LiteralType, TypeHole, param_takes_ownership, whole_readonly_declared,
 )
 
 class NarrowFacts(dict[str, TpyType]):
@@ -48,6 +48,45 @@ class SourceLocation:
     end_line: int | None = None  # 1-indexed last line of the node, when known
     end_column: int | None = None  # 0-indexed column just past the node's end
 
+    def span_text(self, lines: Sequence[str]) -> str | None:
+        """The source text this one-line span covers in `lines`, the
+        module's source: how a diagnostic quotes an expression as written.
+        None for a span over several lines or out of `lines`."""
+        if (self.end_line != self.line or self.end_column is None
+                or not 0 < self.line <= len(lines)):
+            return None
+        # The columns are the Python AST's UTF-8 byte offsets.
+        line = lines[self.line - 1].encode()
+        return line[self.column:self.end_column].decode(
+            errors="replace") or None
+
+
+def binds_before(decl: 'SourceLocation | None',
+                 at: 'SourceLocation | None') -> bool:
+    """Whether a binding declared at `decl` is executed before the
+    statement at `at`. A name is bound once its whole statement ran: `K:
+    Final = K` and a default in the signature of a method named like it
+    read the enclosing scope's, while a statement earlier on the same line
+    (`R: int32 = 11; x: int32 = R.real`) binds. A position still unknown
+    counts as after the binding, which rejects rather than silently
+    reading an outer binding of the name."""
+    if decl is None or at is None:
+        return True
+    if decl.end_line is None:
+        return (decl.line, decl.column) < (at.line, at.column)
+    if decl.end_column is None:
+        return decl.end_line <= at.line
+    return (decl.end_line, decl.end_column) <= (at.line, at.column)
+
+
+def binds_in_class_body(holder: 'RecordInfo | None', name: str,
+                        at: 'SourceLocation | None') -> bool:
+    """Whether the body of class `holder` binds `name` before `at`
+    (`RecordInfo.body_locs`): a read written there at `at` sees that
+    binding, not the module's of the name."""
+    return (holder is not None and name in holder.body_locs
+            and binds_before(holder.body_locs[name], at))
+
 
 class ParseError(Exception):
     """Error during parsing.
@@ -61,6 +100,7 @@ class ParseError(Exception):
                  *, loc: Optional['SourceLocation'] = None):
         self.node = node
         self.message = message
+        self.loc = loc
         if node is not None and hasattr(node, 'lineno'):
             self.lineno = node.lineno
         elif loc is not None:
@@ -149,6 +189,30 @@ class TpyLiteralRef:
 
 
 @dataclass(frozen=True)
+class TpyResolvedRef:
+    """A type already resolved, standing in a written annotation for the
+    `_` its declaration's value filled (`TypeResolver.resolve_written`):
+    the resolver takes it as the type a source spelling of it would give
+    in that slot."""
+    type: TpyType
+    loc: SourceLocation | None = None
+
+
+@dataclass(frozen=True, eq=False)
+class WrittenAnnotation:
+    """A declaration's annotation as written when it holds a `_` its value
+    fills, with what resolving it read: the type parameters in `scope`,
+    whether a class body admits a bare `ClassVar`, and each `_` (or the
+    bare `Final` / `ClassVar` argument) it holds with the hole it resolved
+    to. `TypeResolver.resolve_written` resolves it again, each hole filled,
+    as the spelled annotation."""
+    ref: 'ResolverInputNode'
+    scope: dict[str, TypeParamKind]
+    class_body: bool
+    holes: tuple[tuple['TpyTypeRef', TypeHole], ...]
+
+
+@dataclass(frozen=True)
 class TpyInferFromDefaultRef:
     """Pending marker used by the parser on a FieldInfo whose type could
     not be inferred from its default-value expression at parse time
@@ -173,14 +237,17 @@ def quoted_ref(ref: 'ResolverInputNode') -> 'ResolverInputNode':
     if isinstance(ref, TpyCallableRef):
         return replace(ref, params=tuple(quoted_ref(p) for p in ref.params),
                        return_type=quoted_ref(ref.return_type))
+    # A literal names nothing; a resolved type was looked up already.
     return ref
 
 
 # ResolverInputNode is the subset of TypeRefNode that TypeResolver.resolve
-# accepts: four parser-walker outputs (named ref, union, callable, literal).
-# TpyInferFromDefaultRef is NOT a resolver input -- it's a field-storage
-# marker that sema catches explicitly before calling the resolver.
-type ResolverInputNode = TpyTypeRef | TpyUnionRef | TpyCallableRef | TpyLiteralRef
+# accepts: four parser-walker outputs (named ref, union, callable, literal)
+# and the resolved type a filled `_` stands as. TpyInferFromDefaultRef is
+# NOT a resolver input -- it's a field-storage marker that sema catches
+# explicitly before calling the resolver.
+type ResolverInputNode = (TpyTypeRef | TpyUnionRef | TpyCallableRef
+                          | TpyLiteralRef | TpyResolvedRef)
 type TypeRefNode = ResolverInputNode | TpyInferFromDefaultRef
 
 
@@ -243,6 +310,7 @@ class TruthTest:
 
 
 if TYPE_CHECKING:
+    from ..typesys import RecordInfo
     from ..coercions import Coercion
     from ..sema.arg_binding import ArgBinding
     from ..holders import Holder
@@ -332,8 +400,9 @@ class TpyNoneLiteral(TpyExpr):
 
 @dataclass
 class DefaultReferent:
-    """What a name in a parameter default names in the scope the default
-    is written in, as CPython binds it once at the `def`: a module variable
+    """What a name in a parameter default (or a module constant a class
+    constant's initializer reads) names in the scope it is written in, as
+    CPython binds it once at the `def`: a module variable
     (`module_var`: its defining module and name), a class constant of the
     class whose body holds the `def` (`class_owner`), or, for a call's
     callee, the callee binding (`ctor`: a class, or a function such as a
@@ -1583,6 +1652,10 @@ class TpyVarDecl(TpyStmt):
     # The rebinding walrus this statement is the binding of, if any.
     walrus: 'TpyNamedExpr | None' = field(default=None, repr=False,
                                           compare=False, kw_only=True)
+    # The annotation as written when it holds a `_`, resolved again once
+    # the value fills it (`TypeResolver.resolve_written`).
+    written_annotation: 'WrittenAnnotation | None' = field(
+        default=None, repr=False, compare=False, kw_only=True)
     # Written as an assignment by a frontend or macro (the frontend IR's
     # `Assign`): it writes a binding that must already exist, so a name
     # nothing binds here is refused as a read of it would be, never made a
@@ -2888,6 +2961,12 @@ class TpyRecord:
     # (`__enum_<Name>`): the enum's name. The companion is never bound in the
     # module namespace; only the enum's EnumInfo reaches it.
     enum_companion_of: str | None = None
+    # By field name, the annotation of a class-body declaration (an
+    # instance field or a class constant) as written when it holds a `_`,
+    # resolved again once the value fills it
+    # (`TypeResolver.resolve_written`).
+    written_annotations: 'dict[str, WrittenAnnotation]' = field(
+        default_factory=dict, repr=False)
 
     @property
     def display_name(self) -> str:

@@ -1,0 +1,1 @@
+main.py:6: error: '_' needs a value to deduce its type from, and a parameter has none; write the type

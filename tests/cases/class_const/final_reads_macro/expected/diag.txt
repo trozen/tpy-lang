@@ -1,0 +1,1 @@
+main.py:28: warning: deferred class constants [('S', True), ('M', False)]

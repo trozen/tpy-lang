@@ -54,7 +54,7 @@ from ..parse import (
     TupleElemCapture, iter_capture_bindings,
 )
 from ..parse.nodes import (RebindStorage, read_names,
-                           value_capture_lambdas, walk_body_stmts,
+                           value_capture_lambdas, written_names, walk_body_stmts,
                            walk_expr_tree, walrus_bindings)
 from ..storage_trace import StepKind, is_unbound_field, trace
 from ..prescan import (bound_names_of, loop_bindings_of, scope_bound_names,
@@ -1297,10 +1297,11 @@ def global_write_facts(
                 # so this scan is the whole-body declaration set.
                 declared.update(s.names)
             elif isinstance(s, TpyNestedDef):
+                bound.add(s.func.name)
                 scope(s.func.body, owner)
                 continue
             else:
-                bound.update(bound_names_of(s))
+                bound.update(written_names(s, walrus=False))
                 bound.update(walrus_names_of(s))
             for body in s.sub_bodies():
                 walk(body, declared, bound, owner)

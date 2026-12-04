@@ -15,7 +15,7 @@ class C:
         pass
 
     # The subject: `K` is the field above, not the module's Final.
-    def m(self, x: int32 = K, y: int32 = 0) -> int32:  # tpyc: error(/Default parameter value 'K' must be a module-level Final\[T\] constant; the class body binds 'K' to a field/)
+    def m(self, x: int32 = K, y: int32 = 0) -> int32:  # tpyc: error(/Default parameter value 'K' must be a module-level Final constant; the class body binds 'K' to a field/)
         return x * 10 + y
 
 

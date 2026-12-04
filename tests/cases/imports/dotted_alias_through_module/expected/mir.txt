@@ -1,0 +1,12 @@
+bridge::__tpy_init: uncovered (module initialization)
+leaf::__tpy_init: uncovered (module initialization)
+leaf::Item.val@11:4: covered (storage: no_proof_required), summary: known
+leaf::Item.__init__@8:4: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::bump_dotted@22:0: covered (storage: no_proof_required), summary: known
+main::bump_renamed@26:0: covered (storage: no_proof_required), summary: known
+main::through_bridge@30:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+main::bound@34:0: uncovered (generic body)
+main::main@38:0: uncovered (unsupported metadata: constructs), summary: opaque (unsupported metadata: constructs)
+main::Item.val@18:4: covered (storage: no_proof_required), summary: known
+main::Item.__init__@15:4: covered (storage: no_proof_required), summary: known

@@ -8,13 +8,15 @@ namespace tpyapp::main {
 //     print(BuildOpts.FLAG)
 //     print(BuildOpts.MAX_RETRIES)
 //     print(BuildOpts.RELEASE_TAG)
+//     print("dotted:", BuildOpts.RETRIES_DOTTED)
 void main() {
     std::cout << ::tpy::print_bool(::BuildOpts::g_flag) << "\n" << ::tpy::check_signals;
     std::cout << ::BuildOpts::kMaxRetries << "\n" << ::tpy::check_signals;
     std::cout << ::BuildOpts::RELEASE_TAG << "\n" << ::tpy::check_signals;
+    std::cout << "dotted:" << " " << ::BuildOpts::kMaxRetries << "\n" << ::tpy::check_signals;
 }
 
-// from tpy.extern import native, native_field
+// import tpy.extern as ex
 //
 // main()
 void __tpy_init() {

@@ -9,15 +9,24 @@ namespace tpyapp::main {
 //     print(c.count)
 //     print(c.label)
 //     print(Counter.DEFAULT_STEP)
+//     b = Bounded(value=3)
+//     print("inherited:", b.value, Bounded.MAX_STEP, b)
+//     t = Tagged(kind=3)
+//     print("unbound wrapper name:", t, Tagged.value)
 void main() {
     Counter c = Counter(0, "hits");
     std::cout << c.count << "\n" << ::tpy::check_signals;
     std::cout << c.label << "\n" << ::tpy::check_signals;
     std::cout << Counter::DEFAULT_STEP << "\n" << ::tpy::check_signals;
+    Bounded b = Bounded(3);
+    std::cout << "inherited:" << " " << b.value << " " << Limits::MAX_STEP << " " << b << "\n" << ::tpy::check_signals;
+    Tagged t = Tagged(3);
+    std::cout << "unbound wrapper name:" << " " << t << " " << Tagged::value << "\n" << ::tpy::check_signals;
 }
 
 // # Class constants live separately from instance fields, so @dataclass-style
-// # synthesized __init__ does not include them.
+// # synthesized __init__ does not include them. A `Final` not wrapped in
+// # `ClassVar` is an instance field under CPython, so @dataclass warns at it.
 // from dataclasses import dataclass
 //
 // main()

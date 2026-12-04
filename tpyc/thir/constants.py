@@ -8,8 +8,8 @@ uses, and the domain includes overflow-checked arithmetic
 would therefore be a second copy of the arithmetic renderer, so the
 position routes through the ordinary `_lower_expr` arms instead, seeded
 with the only scope a constant can see: the other compile-time constants
-sema accepted as leaf references (`analyzed_finals`), which render bare at
-namespace and class scope alike.
+sema admitted as reads (`SemanticContext.constant_reads`), which render
+bare at namespace and class scope alike.
 
 Sits above `lower/` and `emit.py` rather than inside either: it is the one
 seam that both lowers and emits, which the `lower/` layering forbids.
@@ -18,11 +18,13 @@ seam that both lowers and emits, which the `lower/` layering forbids.
 from __future__ import annotations
 
 import contextlib
+from typing import Callable
 
 from ..codegen_cpp.context import CondRegion
 from ..namespace import BindingKind
 from ..parse.nodes import (
-    TpyCall, TpyFunction, TpyMethodCall, TpyTupleLiteral,
+    TpyCall, TpyFunction, TpyMethodCall, TpyName, TpyTupleLiteral,
+    walk_expr_tree,
 )
 from ..typesys import TpyType, TupleType, VoidType, unwrap_readonly
 from .emit import _EmitState, _emit_expr
@@ -40,10 +42,10 @@ from .lower.predicates import _readonly_global_type, _value_tuple_global
 def final_global_scope(analyzer, final_names) -> 'dict[str, TpyType]':
     """The module's `Final` globals as a bare-reading constant scope.
 
-    Sema's `analyzed_finals` is the exact set a constant initializer may
-    reference by name, and a `Final` lives at namespace scope as a plain
-    `const T` -- so every read renders bare, like the read-only value
-    globals a function body seeds."""
+    A constant initializer may read the module's earlier `Final`s by name
+    (`SemanticContext.constant_reads`), and a `Final` lives at namespace
+    scope as a plain `const T` -- so every read renders bare, like the
+    read-only value globals a function body seeds."""
     scope: dict[str, TpyType] = {}
     for name in final_names:
         gt = analyzer.ctx.global_scope.lookup(name)
@@ -123,7 +125,9 @@ class _ConstPositionSink:
 def lower_constant(expr, target_type: 'TpyType | None', analyzer, *,
                    const_scope: 'dict[str, TpyType]',
                    render_type=None,
-                   render_resolve=None) -> 'str | None':
+                   render_resolve=None,
+                   qualify: 'Callable[[str, str], str] | None' = None
+                   ) -> 'str | None':
     """Render one compile-time-constant initializer through THIR, or None
     when it does not lower -- the caller turns that into a reject.
 
@@ -131,7 +135,9 @@ def lower_constant(expr, target_type: 'TpyType | None', analyzer, *,
     `Final` globals, and for a class constant the earlier constants of the
     same class body) mapped to their declared types -- the mirror of a
     function body's read-only global seeding, which is the only scope a
-    constant initializer can reference.
+    constant initializer can reference. `qualify` spells a module
+    constant a class constant reads (its module and name) by its qualified
+    name.
     """
     carrier = TpyFunction(name="__tpy_const", params=[],
                           return_type=VoidType(), body=[])
@@ -143,6 +149,8 @@ def lower_constant(expr, target_type: 'TpyType | None', analyzer, *,
     try:
         node = _lower_constant_expr(expr, target_type, lc, declared)
         state = _EmitState(
+                           name_cpp=(_module_constant_reads(expr, qualify)
+                                     if qualify is not None else {}),
                            temps=_ConstPositionSink(),
                            with_counter=_ConstPositionSink(),
                            try_counter=_ConstPositionSink(),
@@ -154,6 +162,26 @@ def lower_constant(expr, target_type: 'TpyType | None', analyzer, *,
     except ThirUnsupported as ex:
         note(ex.reason, ex.loc, ex.message)
         return None
+
+
+def _module_constant_reads(expr, qualify: 'Callable[[str, str], str]'
+                           ) -> 'dict[str, str]':
+    """The qualified spelling of each module constant a class constant's
+    initializer reads, as sema resolved the name
+    (`DefaultReferent.module_var`): the class's C++ scope would find an
+    inherited, enclosing or later member of the name first."""
+    out: dict[str, str] = {}
+
+    def visit(node) -> bool:
+        ref = node.default_referent if isinstance(node, TpyName) else None
+        if ref is not None and ref.module_var is not None:
+            out[node.name] = qualify(*ref.module_var)
+        # A macro call's `children()` is its expansion: the names it reads
+        # are the expansion's.
+        return True
+
+    walk_expr_tree(expr, visit)
+    return out
 
 
 def _lower_constant_expr(expr, target_type: 'TpyType | None',

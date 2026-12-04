@@ -105,11 +105,11 @@ std::string find(::tpy::Union<const Bird*, const Cat*, const Dog*> a) {
 //     print(find(c))
 //     print(find(b))
 void main() {
-    ::tpy::Union<Bird, Cat, Dog> __slot_1 = Dog("Rex");
+    ::tpy::Union<::tpyapp::main::Bird, ::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_1 = Dog("Rex");
     ::tpy::Union<Bird*, Cat*, Dog*> d = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Bird*, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
-    ::tpy::Union<Bird, Cat, Dog> __slot_2 = Cat("Luna");
+    ::tpy::Union<::tpyapp::main::Bird, ::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_2 = Cat("Luna");
     ::tpy::Union<Bird*, Cat*, Dog*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Bird*, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
-    ::tpy::Union<Bird, Cat, Dog> __slot_3 = Bird("Tweety");
+    ::tpy::Union<::tpyapp::main::Bird, ::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_3 = Bird("Tweety");
     ::tpy::Union<Bird*, Cat*, Dog*> b = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Bird*, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_3);
     std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d), true) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d), false) << "\n" << ::tpy::check_signals;

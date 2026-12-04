@@ -147,7 +147,7 @@ namespace tpyapp::part_mixed {
 //     else:
 //         print("mixed-field-zero", y)
 void main() {
-    ::tpy::Union<A, int32_t> __slot_1 = ::tpyapp::part_mixed::ret_zero();
+    ::tpy::Union<::tpyapp::part_mixed::A, ::std::int32_t> __slot_1 = ::tpyapp::part_mixed::ret_zero();
     ::tpy::Union<A*, int32_t*> r0 = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     if (std::holds_alternative<A*>(r0)) {
         auto& __r0 = *std::get<A*>(r0);
@@ -156,36 +156,36 @@ void main() {
         auto& __r0 = *std::get<int32_t*>(r0);
         std::cout << "mixed-ret-zero" << " " << ::tpy::__str__(__r0) << "\n" << ::tpy::check_signals;
     }
-    ::tpy::Union<A, int16_t, int64_t> __slot_2 = ::tpyapp::part_mixed::ret_narrow();
+    ::tpy::Union<::tpyapp::part_mixed::A, ::std::int16_t, ::std::int64_t> __slot_2 = ::tpyapp::part_mixed::ret_narrow();
     ::tpy::Union<A*, int16_t*, int64_t*> n = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::std::int16_t*, ::std::int64_t*>, ::tpy::uc::ref_all>(__slot_2);
     std::cout << "mixed-ret-narrow" << " " << ::tpy::print_bool(std::holds_alternative<int16_t*>(n)) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<A, ::tpy::BigInt, int64_t> __slot_3 = ::tpyapp::part_mixed::ret_wide();
+    ::tpy::Union<::tpyapp::part_mixed::A, ::tpy::BigInt, ::std::int64_t> __slot_3 = ::tpyapp::part_mixed::ret_wide();
     ::tpy::Union<A*, ::tpy::BigInt*, int64_t*> w = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::tpy::BigInt*, ::std::int64_t*>, ::tpy::uc::ref_all>(__slot_3);
     std::cout << "mixed-ret-wide" << " " << ::tpy::print_bool(std::holds_alternative<A*>(w)) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<A, int32_t, int64_t> __slot_4 = ::tpyapp::part_mixed::ret_int32_last();
+    ::tpy::Union<::tpyapp::part_mixed::A, ::std::int32_t, ::std::int64_t> __slot_4 = ::tpyapp::part_mixed::ret_int32_last();
     ::tpy::Union<A*, int32_t*, int64_t*> r1 = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::std::int32_t*, ::std::int64_t*>, ::tpy::uc::ref_all>(__slot_4);
     std::cout << "mixed-ret-int32-last" << " " << ::tpy::print_bool(std::holds_alternative<int64_t*>(r1)) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<A, int16_t, int32_t> __slot_5 = ::tpyapp::part_mixed::ret_int16_int32();
+    ::tpy::Union<::tpyapp::part_mixed::A, ::std::int16_t, ::std::int32_t> __slot_5 = ::tpyapp::part_mixed::ret_int16_int32();
     ::tpy::Union<A*, int16_t*, int32_t*> r2 = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::std::int16_t*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_5);
     std::cout << "mixed-ret-int16-int32" << " " << ::tpy::print_bool(std::holds_alternative<int16_t*>(r2)) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<A, double, int64_t> __slot_6 = ::tpyapp::part_mixed::ret_float_int64();
+    ::tpy::Union<::tpyapp::part_mixed::A, double, ::std::int64_t> __slot_6 = ::tpyapp::part_mixed::ret_float_int64();
     ::tpy::Union<A*, double*, int64_t*> r3 = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, double*, ::std::int64_t*>, ::tpy::uc::ref_all>(__slot_6);
     std::cout << "mixed-ret-float-int64" << " " << ::tpy::print_bool(std::holds_alternative<double*>(r3)) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<A, int64_t> __slot_7 = ::tpyapp::part_mixed::ret_int64();
+    ::tpy::Union<::tpyapp::part_mixed::A, ::std::int64_t> __slot_7 = ::tpyapp::part_mixed::ret_int64();
     ::tpy::Union<A*, int64_t*> r4 = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::std::int64_t*>, ::tpy::uc::ref_all>(__slot_7);
     std::cout << "mixed-ret-int64" << " " << ::tpy::print_bool(std::holds_alternative<A*>(r4)) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<std::monostate, A, int64_t> __slot_8 = ::tpyapp::part_mixed::ret_opt();
+    ::tpy::Union<::std::monostate, ::tpyapp::part_mixed::A, ::std::int64_t> __slot_8 = ::tpyapp::part_mixed::ret_opt();
     ::tpy::Union<std::monostate, A*, int64_t*> o = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::part_mixed::A*, ::std::int64_t*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_8);
     std::cout << "mixed-ret-opt" << " " << ::tpy::print_bool((std::holds_alternative<std::monostate>(o))) << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpy::BigInt, uint64_t> t = ::tpyapp::part_mixed::ret_big_twin();
     std::cout << "mixed-ret-big-twin" << " " << ::tpy::print_bool(std::holds_alternative<uint64_t>(t)) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<A, ::tpy::BigInt, uint64_t> __slot_9 = ::tpyapp::part_mixed::ret_big();
+    ::tpy::Union<::tpyapp::part_mixed::A, ::tpy::BigInt, ::std::uint64_t> __slot_9 = ::tpyapp::part_mixed::ret_big();
     ::tpy::Union<A*, ::tpy::BigInt*, uint64_t*> b = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::tpy::BigInt*, ::std::uint64_t*>, ::tpy::uc::ref_all>(__slot_9);
     std::cout << "mixed-ret-big" << " " << ::tpy::print_bool(std::holds_alternative<uint64_t*>(b)) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<A, float, ::tpy::BigInt> __slot_10 = ::tpyapp::part_mixed::ret_float();
+    ::tpy::Union<::tpyapp::part_mixed::A, float, ::tpy::BigInt> __slot_10 = ::tpyapp::part_mixed::ret_float();
     ::tpy::Union<A*, float*, ::tpy::BigInt*> f = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, float*, ::tpy::BigInt*>, ::tpy::uc::ref_all>(__slot_10);
     std::cout << "mixed-ret-float" << " " << ::tpy::print_bool(std::holds_alternative<::tpy::BigInt*>(f)) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<A, int32_t> __slot_11 = ::tpyapp::part_mixed::ret_record();
+    ::tpy::Union<::tpyapp::part_mixed::A, ::std::int32_t> __slot_11 = ::tpyapp::part_mixed::ret_record();
     ::tpy::Union<A*, int32_t*> rr = ::tpy::union_convert<::tpy::Union<::tpyapp::part_mixed::A*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_11);
     if (std::holds_alternative<A*>(rr)) {
         auto& __rr = *std::get<A*>(rr);

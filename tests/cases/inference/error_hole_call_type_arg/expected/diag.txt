@@ -1,0 +1,1 @@
+main.py:8: error: '_' needs a value to deduce its type from, and a type nested in a call's type argument has none; write the type

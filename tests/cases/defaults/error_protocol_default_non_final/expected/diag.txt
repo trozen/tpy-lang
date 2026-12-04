@@ -1,1 +1,1 @@
-main.py:11: error: Default parameter value 'STEP' must be a module-level Final[T] constant
+main.py:11: error: Default parameter value 'STEP' must be a module-level Final constant

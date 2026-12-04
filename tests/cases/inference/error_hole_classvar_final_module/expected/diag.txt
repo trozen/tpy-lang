@@ -1,0 +1,1 @@
+main.py:5: error: Type mismatch in variable 'X': expected ClassVar[Final[int32]], got int

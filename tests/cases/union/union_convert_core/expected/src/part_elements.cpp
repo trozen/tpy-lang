@@ -139,9 +139,9 @@ void main() {
         auto& __da = *std::get<::tpyapp::fixtures::Node*>(da);
         std::cout << "dict_param" << " " << ::tpyapp::fixtures::peek(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(d, "a")), __da) << "\n" << ::tpy::check_signals;
     }
-    ::tpy::Union<::tpyapp::fixtures::Node, int32_t> __slot_1 = ::tpyapp::fixtures::Node(2);
+    ::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t> __slot_1 = ::tpyapp::fixtures::Node(2);
     ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
-    ::tpy::Union<::tpyapp::fixtures::Node, int32_t> __slot_2 = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t>, ::tpy::uc::deref_all>(u);
+    ::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t> __slot_2 = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t>, ::tpy::uc::deref_all>(u);
     ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_2);
     ::tpyapp::fixtures::bump(c);
     std::cout << "copy" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::pass_all>(u)) << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;

@@ -918,9 +918,11 @@ def test_projection_keeps_only_a_fit_binding() -> None:
     pair = TupleType((INT32, INT32))
     part = SlotHint.fill(pair, node).map(element(0))
     assert part is not None and part.binding is None
-    fit = SlotHint.declared(pair).fitting(node, frozenset({"T"}), frozenset())
+    fit = SlotHint.declared(pair).fitting(node, frozenset({"T"}),
+                                          frozenset({0}))
+    assert fit.open_params == {"T"}
     part = fit.map(element(0))
-    assert part is not None and part.callable_fit_at(node).open_params == {"T"}
+    assert part is not None and part.callable_fit_at(node).owning == {0}
 
 
 _BASE = NominalType("Base", _module_qname="m.Base")

@@ -1,0 +1,1 @@
+main.py:12: error: Optional[Any] is redundant -- Any already accepts None

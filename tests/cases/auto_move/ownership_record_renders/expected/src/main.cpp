@@ -478,9 +478,9 @@ void nested_member(std::vector<std::tuple<std::tuple<A, int32_t>, int32_t>>& xs)
 //     # union pointer variant: the pointee the local owns moves
 //     h.u = another  # tpyc: ok
 void union_field(H& h, bool c) {
-    ::tpy::Union<A, B> __slot_1 = A(2);
+    ::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B> __slot_1 = A(2);
     ::tpy::Union<A*, B*> another = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_1);
-    std::optional<::tpy::Union<A, B>> __slot_2;
+    std::optional<::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B>> __slot_2;
     if (c) {
         __slot_2.emplace(B(3));
         another = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(*__slot_2);

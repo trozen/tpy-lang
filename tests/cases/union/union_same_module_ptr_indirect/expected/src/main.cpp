@@ -29,7 +29,7 @@ std::string describe(::tpy::Union<const BinOp*, const Lit*> e) {
 //     a: Expr = Lit(7)
 //     print(describe(a))
 void main() {
-    Expr __slot_1 = Lit(::tpy::BigInt(7));
+    ::tpy::Union<::tpyapp::main::BinOp, ::tpyapp::main::Lit> __slot_1 = Lit(::tpy::BigInt(7));
     ::tpy::Union<BinOp*, Lit*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::main::BinOp*, ::tpyapp::main::Lit*>, ::tpy::uc::ref_all>(__slot_1);
     std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::BinOp*, const ::tpyapp::main::Lit*>, ::tpy::uc::pass_all>(a)) << "\n" << ::tpy::check_signals;
 }

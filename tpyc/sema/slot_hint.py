@@ -35,7 +35,7 @@ from typing import Callable, NamedTuple, TYPE_CHECKING
 from .type_join import peel_value
 from ..typesys import (ANY, AnyType, CallableType, NominalType, OptionalType,
                        TpyType, TupleType, TypeParamRef, UnionType,
-                       contains_type_param, type_param_names,
+                       contains_hole, contains_type_param, type_param_names,
                        unwrap_qualifiers)
 
 if TYPE_CHECKING:
@@ -44,6 +44,15 @@ if TYPE_CHECKING:
 
 # The type param a wholly inferred hint's pattern consists of.
 _LOCAL = TypeParamRef("<inferred local>")
+
+
+class PatternParam(Enum):
+    """The state of a type param a hint's `shape` or `pattern` names."""
+    # An inferred local decides the position: it types, converts nothing.
+    SEEDED = auto()
+    # Still being inferred (a generic call's own type param, a declaration's
+    # `_`): the position types nothing, and the hint has no whole type.
+    OPEN = auto()
 
 
 class HintKind(Enum):
@@ -60,15 +69,15 @@ class NodeBinding:
     makes the hint fill-only (`SlotHint.fill`): it types `node` and no
     other. Otherwise the hint is in force as usual, and only fitting a
     function named at `node` to a generic call's callable parameter reads
-    the binding: the callee's type parameters the call is still inferring,
-    the only slot positions any type fits at (an enclosing function's `T`
-    is a type there), and the slot's parameter positions at which the call
-    hands over each element it passes (`element_fed_positions`). `fed`:
-    the parameter positions at which a truth test's callback is handed
-    the value in its storage form (`LambdaParamSite.element_fed`)."""
+    the binding: the callee's type parameters the call is still inferring
+    (the hint's own OPEN params, `SlotHint.open_params`), the only slot
+    positions any type fits at (an enclosing function's `T` is a type
+    there), and the slot's parameter positions at which the call hands
+    over each element it passes (`element_fed_positions`). `fed`: the
+    parameter positions at which a truth test's callback is handed the
+    value in its storage form (`LambdaParamSite.element_fed`)."""
     node: TpyExpr | None
     fill: bool = False
-    open_params: frozenset[str] = frozenset()
     owning: frozenset[int] = frozenset()
     fed: frozenset[int] = frozenset()
 
@@ -102,10 +111,11 @@ class ClassMember(NamedTuple):
 
 @dataclass(frozen=True)
 class SlotHint:
-    type: TpyType
-    # INFERRED only: the unsubstituted form of `type`.
+    # The hint's structure; may name OPEN params, which `type` never does.
+    shape: TpyType
+    # INFERRED only: the unsubstituted form of `shape`.
     pattern: TpyType | None = None
-    seeded: frozenset[str] = frozenset()
+    params: frozenset[tuple[str, PatternParam]] = frozenset()
     kind: HintKind = HintKind.DECLARED
     # The one argument node the hint carries something for alone
     # (`NodeBinding`); a callable-fit one is kept through every projection
@@ -116,6 +126,49 @@ class SlotHint:
     # name; no projection (`map`) is that member.
     member: ClassMember | None = field(default=None, compare=False)
 
+    def __post_init__(self) -> None:
+        assert not contains_hole(self.shape), self.shape
+
+    @property
+    def seeded(self) -> frozenset[str]:
+        return frozenset(n for n, s in self.params if s is PatternParam.SEEDED)
+
+    @property
+    def open_params(self) -> frozenset[str]:
+        return frozenset(n for n, s in self.params if s is PatternParam.OPEN)
+
+    @property
+    def is_closed(self) -> bool:
+        open_ = self.open_params
+        return not open_ or not contains_type_param(self.shape, set(open_))
+
+    @property
+    def type(self) -> TpyType | None:
+        """The whole type the hint gives its value; None while a position
+        is still open (`PatternParam.OPEN`): only its closed parts type."""
+        return self.shape if self.is_closed else None
+
+    @staticmethod
+    def open(shape: TpyType, open_params: frozenset[str],
+             base: SlotHint | None = None) -> SlotHint | None:
+        """`shape`, naming the `open_params` still being inferred: no hint
+        when it is wholly one of them. `base` gives its provenance."""
+        if isinstance(shape, TypeParamRef) and shape.name in open_params:
+            return None
+        hint = base if base is not None else SlotHint.declared(shape)
+        return replace(hint, shape=shape, params=hint.params | frozenset(
+            (n, PatternParam.OPEN) for n in open_params))
+
+    def as_callable_fit(self, node: TpyExpr) -> SlotHint:
+        """An open callable slot as a generic call's callable phase hands it
+        to the argument `node`: declared, its open params the positions
+        the fit still infers."""
+        b = self.binding
+        return self.fitting(
+            node, self.open_params,
+            b.owning if b is not None and not b.fill else frozenset(),
+            declared=True)
+
     @staticmethod
     def declared(t: TpyType) -> SlotHint:
         return SlotHint(t)
@@ -124,7 +177,8 @@ class SlotHint:
     def inferred_local(t: TpyType) -> SlotHint:
         """`t` decided wholly by an inferred local: the reassigned
         unannotated local's own type."""
-        return SlotHint(t, _LOCAL, frozenset({_LOCAL.name}), HintKind.INFERRED)
+        return SlotHint(t, _LOCAL, _seeds(frozenset({_LOCAL.name})),
+                        HintKind.INFERRED)
 
     @staticmethod
     def fill(t: TpyType, node: TpyExpr) -> SlotHint:
@@ -157,7 +211,7 @@ class SlotHint:
     @staticmethod
     def partly_inferred(t: TpyType, pattern: TpyType,
                         seeded: frozenset[str]) -> SlotHint:
-        return SlotHint(t, pattern, seeded, HintKind.INFERRED)
+        return SlotHint(t, pattern, _seeds(seeded), HintKind.INFERRED)
 
     @staticmethod
     def of(hint: SlotHint | TpyType | None) -> SlotHint | None:
@@ -181,12 +235,16 @@ class SlotHint:
                 and self.pattern.name in self.seeded)
 
     def fitting(self, node: TpyExpr, open_params: frozenset[str],
-                owning: frozenset[int]) -> SlotHint:
+                owning: frozenset[int], *, declared: bool = False,
+                ) -> SlotHint:
         """This hint for the argument `node` of a call still inferring
-        `open_params` and handing each element over at the callable
-        positions `owning` (`NodeBinding`)."""
-        return replace(self, binding=NodeBinding(
-            node, open_params=open_params, owning=owning))
+        `open_params` (OPEN) and handing each element over at the callable
+        positions `owning` (`NodeBinding`); `declared`: every closed
+        position declared."""
+        base = SlotHint(self.shape, member=self.member) if declared else self
+        return replace(base, params=base.params | frozenset(
+            (n, PatternParam.OPEN) for n in open_params),
+            binding=NodeBinding(node, owning=owning))
 
     def callable_fit_at(self, node: TpyExpr) -> NodeBinding:
         """What fitting a function at `node` takes from the call; nothing
@@ -217,9 +275,21 @@ class SlotHint:
 
     def _project(self, fn: Callable[[TpyType], TpyType | None],
                  ) -> SlotHint | None:
-        t = fn(self.type)
+        t = fn(self.shape)
         if t is None:
             return None
+        out = self._project_closed(fn, t)
+        open_ = frozenset(n for n in self.open_params
+                          if contains_type_param(t, {n}))
+        if not open_:
+            return out
+        # A part landing on an open param is an open hint, never None:
+        # a caller peeling wrappers dereferences what it gets.
+        return replace(out, params=out.params | frozenset(
+            (n, PatternParam.OPEN) for n in open_))
+
+    def _project_closed(self, fn: Callable[[TpyType], TpyType | None],
+                        t: TpyType) -> SlotHint:
         if self.kind is not HintKind.INFERRED:
             return SlotHint(t, kind=self.kind)
         if self.is_declared:
@@ -240,7 +310,11 @@ class SlotHint:
         inferred positions."""
         if self.kind is not HintKind.INFERRED or self.is_declared:
             return None
-        return _view(self.pattern, self.type, set(self.seeded))
+        return _view(self.pattern, self.shape, set(self.seeded))
+
+
+def _seeds(names: frozenset[str]) -> frozenset[tuple[str, PatternParam]]:
+    return frozenset((n, PatternParam.SEEDED) for n in names)
 
 
 # Projections for `SlotHint.map`: the part of a type, or None.

@@ -13,7 +13,7 @@ from ..identity_map import IdentitySet
 from ..compilation_context import require_current_compiler
 
 from ..typesys import (
-    contains_reference_type, lands_in_indirection, make_readonly,
+    contains_reference_type, lands_in_indirection, make_readonly, hole_needs_value_message,
     pointer_param_form,
     substitute_type_params_structural,
     substitute_cpp_ret, expand_type_placeholders, ArgPos, bound_as_spelled,
@@ -37,7 +37,7 @@ from ..typesys import (
     is_any_int_type,
     is_callable_type, is_float_type, is_readonly_span, varargs_is_readonly, unwrap_qualifiers,
     PendingContainerType,
-    unwrap_send_sync,
+    unwrap_send_sync, callable_part,
     param_has_mutable_borrow_surface, contains_type_param, contains_type_kind_param,
     del_suppresses_default_ctor, owned_tuple_storage_type, peel_slot,
     is_binding, recorded_return_borrow_sources)
@@ -126,8 +126,8 @@ from .protocols import (
     is_runtime_checkable, protocol_methods,
 )
 from .dyn_erasure import erased_source
-from .type_ops import (ConstraintOrigin, InferenceBindings, ReturnSeed, _fills_none_arm, partial_substitute, settle_inferred,
-                       seeded_arg_hint)
+from .type_ops import (ConstraintOrigin, InferenceBindings, ReturnSeed, _fills_none_arm, partial_substitute, resolve_inferred_type_arg, settle_inferred,
+                       seeded_arg_hint, open_type_hint)
 from .expressions import star_source_element_type
 from .slot_hint import ClassMember, SlotHint
 from .pending_num import (bare_slot, literal_entries, pending_leaves, receives_pending,
@@ -688,22 +688,6 @@ def _lambda_hint(ptype: TpyType, partial: dict[str, TpyType]) -> TpyType:
     return dc_replace(sub, return_type=ptype.return_type)
 
 
-def resolve_inferred_type_arg(
-    t: "TpyType | int", literal: Callable[[TpyType], TpyType],
-) -> "TpyType | int":
-    """Resolve literal/pending types in an inferred type arg for codegen,
-    an int literal to the type `literal` gives it.
-
-    Inferred values can be ints (integer-kind type params, e.g. N in
-    Array[T, N]) -- those pass through unchanged.
-    """
-    if isinstance(t, int):
-        return t
-    if isinstance(t, PendingListType):
-        return make_list(resolve_int_literals(t.element_type, literal))
-    return resolve_int_literals(t, literal)
-
-
 # The marker protocols a composite bound's failure note names, and what each
 # asks of the type.
 _MARKER_NOUNS = {
@@ -892,9 +876,8 @@ def own_fed_iterable_params(
 
 
 def _is_fn_slot_param(ptype: TpyType) -> bool:
-    """A parameter that takes a callable argument. `Send`/`Sync` are
-    unwrapped because `Send[Callable[...]]` is a callable slot too."""
-    return is_callable_type(unwrap_send_sync(unwrap_ref_type(ptype)))
+    """A parameter that takes a callable argument (`callable_part`)."""
+    return is_callable_type(callable_part(unwrap_ref_type(ptype)))
 
 
 def _held_instance_copy_text(payload: TpyType, call: str) -> str:
@@ -2841,12 +2824,14 @@ class CallAnalyzer:
     def _type_operand(
         self, arg: TpyExpr, expr: TpyCall, *, allow_any: bool = False,
         allow_bare_generic: bool = False,
+        position: str = "an isinstance() type",
     ) -> TpyType | None:
         """The type an isinstance / cast type operand names: a class
         through the type-path resolver (`C`, `m.Outer.Inner`), else a bare
         builtin or alias name (`_resolve_isinstance_type`). None when the
         operand is no name at all, so the caller reports its own shape
-        error."""
+        error. `position` names the operand where an unbound `_` is
+        refused."""
         path = name_path(arg)
         if path is None:
             return None
@@ -2855,6 +2840,9 @@ class CallAnalyzer:
         if (ref is not None and ref.kind == SymbolKind.RECORD
                 and not ref.info.is_keyword_stub):
             return self.ctx.type_of_ref(ref)
+        if (path == ["_"] and head is None
+                and self.ctx.parser_resolver.spells_hole("_")):
+            raise self.ctx.error(hole_needs_value_message(position), expr)
         target = (self.ctx.spelled_type_target(head, arg.name)
                   if isinstance(arg, TpyName) else None)
         if target is not None:
@@ -3608,7 +3596,8 @@ class CallAnalyzer:
         # allow_any=True resolves bare `Any` and aliased imports (`from
         # typing import Any as A`) to AnyType rather than raising; we reject
         # Any with a cast-flavoured message in one place below.
-        target_type = self._type_operand(expr.args[0], expr, allow_any=True)
+        target_type = self._type_operand(expr.args[0], expr, allow_any=True,
+                                         position="a cast() target")
         if target_type is None:
             raise self.ctx.error(
                 "typing.cast() target must be a concrete type, not a union "
@@ -4987,16 +4976,27 @@ class CallAnalyzer:
         (`element_fed_positions`).
         """
         seed = seed or ReturnSeed()
+        open_params = frozenset(func.type_params)
 
-        def _analyze_arg(k: int, arg: TpyExpr,
-                         hint: SlotHint | None) -> TpyType:
+        def _consumed(arg: TpyExpr, hint: SlotHint | None) -> TpyType:
+            # The winner's parameter decides a handle it lends, as for
+            # a probed argument (`probe_arg`).
+            with self.ctx.consuming(arg, awaits=True):
+                return self.expr.analyze_call_arg(arg, hint)
+
+        def _analyze_arg(k: int, arg: TpyExpr, slot: int | None) -> TpyType:
             if overloads is None:
-                # The winner's parameter decides a handle it lends, as for
-                # a probed argument (`probe_arg`).
-                with self.ctx.consuming(arg, awaits=True):
-                    return self.expr.analyze_call_arg(arg, hint)
+                if slot is None:
+                    return _consumed(arg, None)
+                # A single callee: its per-argument operation, the one a
+                # holed declaration's value goes through.
+                return self.open_arg_type(
+                    arg, operand_param_type(func.params[slot]), open_params,
+                    seed=seed, analyze=_consumed)
+            # An overload trial ranks candidates by their closed hints.
             return self.probe_arg(arg, overloads, shape,
-                                  ats[k] if ats is not None else k, hint)
+                                  ats[k] if ats is not None else k,
+                                  seeded_arg_hint(func.params, slot, seed))
 
         # Quick check: if no Fn/Callable params, analyze all args directly.
         # Only an argument its context types (a lambda, a function named as
@@ -5004,18 +5004,18 @@ class CallAnalyzer:
         # rest, as Regime C pre-analyzes it.
         fn_positions = {k for k, (slot, arg) in enumerate(evidence)
                         if slot is not None
-                        and _is_fn_slot_param(func.params[slot].type)
-                        and self._is_contextual_fn_arg(arg)}
+                        and self._callable_phase_arg(
+                            arg, operand_param_type(func.params[slot]))}
+
         if not fn_positions:
-            return [_analyze_arg(k, arg, seeded_arg_hint(func.params, slot, seed))
+            return [_analyze_arg(k, arg, slot)
                     for k, (slot, arg) in enumerate(evidence)]
 
         # Phase 1: analyze non-Fn args (seeded per-arg hint when available)
         arg_types: list[TpyType | None] = [None] * len(evidence)
         for k, (slot, arg) in enumerate(evidence):
             if k not in fn_positions:
-                arg_types[k] = _analyze_arg(
-                    k, arg, seeded_arg_hint(func.params, slot, seed))
+                arg_types[k] = _analyze_arg(k, arg, slot)
 
         # Phase 2: partial inference from known args, then resolve Fn args.
         # Start from the seed so Fn args see seeded type params even before
@@ -5048,50 +5048,106 @@ class CallAnalyzer:
             elif isinstance(v, TpyType):
                 partial_inferred[k] = resolve_int_literals(v, literal)
 
-        # A non-generic callee's callable parameter is its hint as it is.
-        if partial_inferred or not func.type_params:
-            for k in fn_positions:
-                slot, arg = evidence[k]
-                ptype = unwrap_ref_type(func.params[slot].type)
-                # A named non-generic function brings its own declared
-                # signature, which binds exactly: nothing the neutral
-                # arguments gave is substituted before it is fitted.
-                named = self._names_plain_function(arg)
-                concrete_hint = (ptype if named
-                                 else _lambda_hint(ptype, partial_inferred)
-                                 if isinstance(arg, TpyLambda)
-                                 else partial_substitute(ptype,
-                                                         partial_inferred))
-                if is_callable_type(concrete_hint):
-                    # Only the callee's OWN un-inferred type params block using
-                    # this hint to type the lambda; an enclosing-scope type
-                    # param (the caller's `T`, e.g. in `list[tuple[T, int32]]`)
-                    # is a real in-scope type the lambda params can bind to.
-                    callee_unresolved = (set(func.type_params) if named else
-                                         set(func.type_params) - set(partial_inferred.keys()))
-                    has_unresolved = not named and any(
-                        contains_type_param(p, callee_unresolved)
-                        for p in concrete_hint.param_types
-                    )
-                    if not has_unresolved:
-                        owning = (element_fed_positions(
-                            (func.params[s] for s, _ in evidence
-                             if s is not None), ptype)
-                            if feeds_elements else frozenset())
-                        fn_hint = dc_replace(
-                            seed.slot(ptype, concrete_hint).fitting(
-                                arg, frozenset(callee_unresolved), owning),
-                            member=self.class_member_param(
-                                func, func.params[slot].name))
-                        arg_types[k] = self.expr.analyze_expr_with_hint(
-                            arg, fn_hint)
+        for k in fn_positions:
+            slot, arg = evidence[k]
+            ptype = operand_param_type(func.params[slot])
+            owning = (element_fed_positions(
+                (func.params[s] for s, _ in evidence if s is not None),
+                unwrap_ref_type(ptype))
+                if feeds_elements else frozenset())
+            member = self.class_member_param(func, func.params[slot].name)
+            if overloads is None:
+                arg_types[k] = self.open_arg_type(
+                    arg, ptype, open_params, seed=seed,
+                    partial=partial_inferred, owning=owning, member=member,
+                    analyze=_consumed)
+                continue
+            arg_types[k] = self._callable_arg_type(
+                arg, ptype, partial_inferred, open_params, seed, owning,
+                member)
 
         # Fallback: analyze any remaining unresolved args without hints
         for k, (_, arg) in enumerate(evidence):
             if arg_types[k] is None:
-                arg_types[k] = _analyze_arg(k, arg, None)
+                arg_types[k] = (_consumed(arg, None) if overloads is None
+                                else self.probe_arg(
+                                    arg, overloads, shape,
+                                    ats[k] if ats is not None else k, None))
 
         return arg_types
+
+    def _callable_phase_arg(self, arg: TpyExpr, ptype: TpyType) -> bool:
+        """Whether `arg` at parameter `ptype` waits for the callable phase:
+        a callable slot, and an argument its context types (a lambda, a
+        function named as a value, a class)."""
+        return _is_fn_slot_param(ptype) and self._is_contextual_fn_arg(arg)
+
+    def open_arg_type(
+            self, arg: TpyExpr, ptype: TpyType, open_params: frozenset[str],
+            *, seed: ReturnSeed | None = None,
+            partial: dict[str, TpyType] | None = None,
+            owning: frozenset[int] = frozenset(),
+            member: 'ClassMember | None' = None,
+            analyze: 'Callable[[TpyExpr, SlotHint | None], TpyType] | None'
+            = None,
+    ) -> TpyType:
+        """The per-argument operation of a single known callee: the type
+        of `arg` at its parameter `ptype`, the call still inferring
+        `open_params` (`seed` pre-binding some, `partial` what the other
+        arguments bound). A callable it fits at a callable slot
+        (`_callable_arg_type`), else -- or when the slot's parameters are
+        still open -- analyzed by `analyze` under the parameter's closed
+        parts (`open_type_hint`). A holed declaration's value is this
+        operation's argument (`deduce_holes`)."""
+        seed = seed or ReturnSeed()
+        analyze = analyze or self.expr.analyze_call_arg
+        if self._callable_phase_arg(arg, ptype):
+            typ = self._callable_arg_type(arg, ptype, partial or {},
+                                          open_params, seed, owning, member)
+            return typ if typ is not None else analyze(arg, None)
+        return analyze(arg, open_type_hint(unwrap_ref_type(ptype), seed,
+                                           open_params))
+
+    def _callable_arg_type(
+            self, arg: TpyExpr, param_type: TpyType,
+            partial_inferred: dict[str, TpyType],
+            callee_params: frozenset[str], seed: ReturnSeed,
+            owning: frozenset[int], member: 'ClassMember | None',
+    ) -> TpyType | None:
+        """The callable phase of a generic call's argument `arg` at callable
+        parameter `param_type`, `partial_inferred` binding what the other
+        arguments gave: fitted under the substituted slot; None when the
+        slot's parameter types still name `callee_params`. The callable
+        is fitted as the slot takes it (`callable_part`); the argument
+        meets the parameter itself where it is checked."""
+        ptype = callable_part(unwrap_ref_type(param_type))
+        # A named non-generic function brings its own declared
+        # signature, which binds exactly: nothing the neutral
+        # arguments gave is substituted before it is fitted.
+        named = self._names_plain_function(arg)
+        concrete_hint = (ptype if named
+                         else _lambda_hint(ptype, partial_inferred)
+                         if isinstance(arg, TpyLambda)
+                         else partial_substitute(ptype, partial_inferred))
+        if not is_callable_type(concrete_hint):
+            return None
+        # Only the callee's OWN un-inferred type params block using
+        # this hint to type the lambda; an enclosing-scope type
+        # param (the caller's `T`, e.g. in `list[tuple[T, int32]]`)
+        # is a real in-scope type the lambda params can bind to.
+        callee_unresolved = (set(callee_params) if named else
+                             set(callee_params) - set(partial_inferred.keys()))
+        has_unresolved = not named and any(
+            contains_type_param(p, callee_unresolved)
+            for p in concrete_hint.param_types
+        )
+        if has_unresolved:
+            return None
+        fn_hint = dc_replace(
+            seed.slot(ptype, concrete_hint).fitting(
+                arg, frozenset(callee_unresolved), owning),
+            member=member)
+        return self.expr.analyze_expr_with_hint(arg, fn_hint)
 
     @staticmethod
     def _mark_key_lambda(key_arg: TpyExpr | None) -> None:

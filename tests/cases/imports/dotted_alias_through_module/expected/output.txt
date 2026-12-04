@@ -1,0 +1,5 @@
+dotted alias: 3
+renamed alias: 4
+re-exported: 9
+protocol bound: 4
+local: 42

@@ -25,10 +25,10 @@ double area(::tpy::Union<const Circle*, const Rect*> s) {
 //     r: Circle | Rect = Rect(3.0, 4.0)
 //     print(area(r))
 void main() {
-    ::tpy::Union<Circle, Rect> __slot_1 = Circle(5.0);
+    ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect> __slot_1 = Circle(5.0);
     ::tpy::Union<Circle*, Rect*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::ref_all>(__slot_1);
     std::cout << ::tpy::print_float(::tpyapp::main::area(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::pass_all>(c))) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<Circle, Rect> __slot_2 = Rect(3.0, 4.0);
+    ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect> __slot_2 = Rect(3.0, 4.0);
     ::tpy::Union<Circle*, Rect*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::ref_all>(__slot_2);
     std::cout << ::tpy::print_float(::tpyapp::main::area(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::pass_all>(r))) << "\n" << ::tpy::check_signals;
 }

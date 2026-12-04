@@ -1,0 +1,1 @@
+main.py:6: error: a bare 'Final' takes its type from the value only on a module-level or class-body constant; write the type ('Final[T]')

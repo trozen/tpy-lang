@@ -1,0 +1,7 @@
+enum: True Color.RED
+class: 5
+alias: 5000000001
+protocol: 2
+reexport class: 12 12
+reexport beside alias: 8
+reexport enum: True
