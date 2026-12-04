@@ -91,6 +91,7 @@ inline std::ostream& operator<<(std::ostream& os, const Leave& obj) {
 // class Shutdown:
 struct Shutdown {
 
+    Shutdown() = default;
 
     // def stop(self, code: int32) -> None:
     void stop(int32_t code) const;
@@ -105,6 +106,7 @@ inline std::ostream& operator<<(std::ostream& os, const Shutdown& obj) {
 // class BadInput(Exception, ReturnException):
 struct BadInput : ::tpy::ReturnException {
 
+    BadInput() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.BadInput";
 };
 

@@ -250,6 +250,7 @@ namespace tpyapp::main {
 // class Bad(Exception, ReturnException):
 struct Bad : ::tpy::ReturnException {
 
+    Bad() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bad";
 };
 
@@ -261,6 +262,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bad& obj) {
 // class Ctx:
 struct Ctx {
 
+    Ctx() = default;
 
     // def __enter__(self) -> int32:
     int32_t __enter__() const;

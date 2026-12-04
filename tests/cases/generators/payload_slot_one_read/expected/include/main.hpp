@@ -245,6 +245,7 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 // class Ctx:
 struct Ctx {
 
+    Ctx() = default;
 
     // def __enter__(self) -> int32:
     int32_t __enter__() const;

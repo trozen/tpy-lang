@@ -35,6 +35,7 @@ inline std::ostream& operator<<(std::ostream& os, const Product& obj) {
 // class Factory:
 struct Factory {
 
+    Factory() = default;
 
     // def create(self) -> Own[Product]:
     Product create() const;

@@ -84,6 +84,7 @@ inline std::ostream& operator<<(std::ostream& os, const Acc& obj) {
 // class Empty(Exception, ReturnException):
 struct Empty : ::tpy::ReturnException {
 
+    Empty() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Empty";
 };
 

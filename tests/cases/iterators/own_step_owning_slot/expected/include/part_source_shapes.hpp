@@ -127,6 +127,7 @@ inline std::ostream& operator<<(std::ostream& os, const Popper<T>& obj) {
 // class PopBag:
 struct PopBag {
 
+    PopBag() = default;
 
     // def __iter__(self) -> Own[Popper[Tok]]:
     Popper<::tpyapp::fixtures::Tok> __iter__() const;
@@ -167,6 +168,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
 // class HolderBag:
 struct HolderBag {
 
+    HolderBag() = default;
 
     // def __iter__(self) -> Own[Holder[Cell]]:
     Holder<::tpyapp::fixtures::Cell> __iter__() const;

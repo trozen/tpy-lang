@@ -19,6 +19,7 @@ inline constexpr std::string_view __name__ = "fixtures";
 // class SubBag(Bag):
 struct SubBag : ::Bag {
 
+    SubBag() = default;
     static constexpr std::string_view __tpy_class_name__ = "fixtures.SubBag";
 };
 

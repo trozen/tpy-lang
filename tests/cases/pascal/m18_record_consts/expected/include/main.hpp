@@ -20,6 +20,7 @@ struct point {
     // x, y: integer;
     int32_t y;
 
+    point() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.point";
 };
 
@@ -36,6 +37,7 @@ struct color {
     // r, g, b: integer;
     int32_t b;
 
+    color() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.color";
 };
 

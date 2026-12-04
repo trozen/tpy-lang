@@ -102,6 +102,7 @@ inline std::ostream& operator<<(std::ostream& os, const Sink& obj) {
 // class Fail(Exception, ReturnException):
 struct Fail : ::tpy::ReturnException {
 
+    Fail() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Fail";
 };
 

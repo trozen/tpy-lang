@@ -18,6 +18,7 @@ std::expected<::tpy::BigInt, ParseError> parse_int(std::string_view s);
 // class ParseError(Exception, ReturnException):
 struct ParseError : ::tpy::ReturnException {
 
+    ParseError() = default;
     static constexpr std::string_view __tpy_class_name__ = "errors_impl.ParseError";
 };
 

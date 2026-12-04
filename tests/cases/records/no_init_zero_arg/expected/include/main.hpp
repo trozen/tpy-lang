@@ -21,6 +21,7 @@ struct Foo {
     // y: int32
     int32_t y;
 
+    Foo() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Foo";
 };
 

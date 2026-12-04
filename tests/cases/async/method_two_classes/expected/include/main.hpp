@@ -24,6 +24,7 @@ __coro_main_coro main_coro();
 // class A:
 struct A {
 
+    A() = default;
 
     __coro_A_tag tag() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.A";
@@ -37,6 +38,7 @@ inline std::ostream& operator<<(std::ostream& os, const A& obj) {
 // class B:
 struct B {
 
+    B() = default;
 
     __coro_B_tag tag() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.B";

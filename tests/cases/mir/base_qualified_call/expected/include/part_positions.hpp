@@ -24,6 +24,7 @@ void main();
 // class Fail(Exception, ReturnException):
 struct Fail : ::tpy::ReturnException {
 
+    Fail() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Fail";
 };
 

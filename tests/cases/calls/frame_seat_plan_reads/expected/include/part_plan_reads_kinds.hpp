@@ -75,6 +75,7 @@ inline std::ostream& operator<<(std::ostream& os, const Src& obj) {
 // class Maker:
 struct Maker {
 
+    Maker() = default;
 
     // def __call__(self, n: int32) -> Own[Src]:
     Src __call__(int32_t n) const;

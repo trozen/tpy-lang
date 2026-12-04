@@ -84,6 +84,7 @@ inline std::ostream& operator<<(std::ostream& os, const Reader& obj) {
 // class Writer:
 struct Writer {
 
+    Writer() = default;
 
     // def pick(self, a: Point) -> readonly[Point]:  # tpyc: ok
     const Point& pick(const Point& a) const;

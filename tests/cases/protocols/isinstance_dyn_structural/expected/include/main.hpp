@@ -39,6 +39,7 @@ void main();
 // class Dog(Pet):                  # inheritance conformer
 struct Dog : Pet {
 
+    Dog() = default;
 
     // def name(self) -> str:
     std::string name() override;

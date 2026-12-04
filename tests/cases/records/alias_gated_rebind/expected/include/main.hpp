@@ -174,6 +174,7 @@ inline std::ostream& operator<<(std::ostream& os, const Counted& obj) {
 // class Fail(Exception, ReturnException):
 struct Fail : ::tpy::ReturnException {
 
+    Fail() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Fail";
 };
 
@@ -236,6 +237,7 @@ inline std::ostream& operator<<(std::ostream& os, const Built& obj) {
 // class Runner:
 struct Runner {
 
+    Runner() = default;
 
     // def run(self) -> None:
     void run() const;
@@ -250,6 +252,7 @@ inline std::ostream& operator<<(std::ostream& os, const Runner& obj) {
 // class Guard:
 struct Guard {
 
+    Guard() = default;
 
     // def __enter__(self) -> None:
     void __enter__() const;

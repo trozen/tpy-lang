@@ -42,6 +42,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
 // class Pile:
 struct Pile {
 
+    Pile() = default;
 
     // def total[T](self, *boxes: Box[T]) -> int32:
     template<typename T>

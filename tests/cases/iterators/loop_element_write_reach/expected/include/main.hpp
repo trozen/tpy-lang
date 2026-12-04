@@ -196,6 +196,7 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 // class Poker:
 struct Poker {
 
+    Poker() = default;
 
     // def poke(self, p: P) -> None:
     void poke(P& p) const;
@@ -249,6 +250,7 @@ inline std::ostream& operator<<(std::ostream& os, const Q& obj) {
 // class W:
 struct W {
 
+    W() = default;
 
     // def run(self, ps: list[P]) -> None:
     void run(std::vector<P>& ps) const;
@@ -283,6 +285,7 @@ inline std::ostream& operator<<(std::ostream& os, const Init& obj) {
 // class Cm:
 struct Cm {
 
+    Cm() = default;
 
     // def __enter__(self) -> "Cm":
     Cm& __enter__();

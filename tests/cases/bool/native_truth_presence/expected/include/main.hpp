@@ -39,6 +39,7 @@ void main();
 // class SubLit(Lit):
 struct SubLit : ::Lit {
 
+    SubLit() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.SubLit";
 };
 

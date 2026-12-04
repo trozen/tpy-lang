@@ -43,6 +43,7 @@ void main();
 // class IntBox:
 struct IntBox {
 
+    IntBox() = default;
 
     // def get(self) -> int32:
     int32_t get() const;
@@ -57,6 +58,7 @@ inline std::ostream& operator<<(std::ostream& os, const IntBox& obj) {
 // class StrBox:
 struct StrBox {
 
+    StrBox() = default;
 
     // def get(self) -> str:
     std::string get() const;

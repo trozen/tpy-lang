@@ -41,6 +41,7 @@ void main();
 // class Dog(Pet):
 struct Dog : Pet {
 
+    Dog() = default;
 
     // def name(self) -> str:
     std::string name() override;
@@ -58,6 +59,7 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 // class Cat:                       # structural conformer, no inheritance
 struct Cat {
 
+    Cat() = default;
 
     // def name(self) -> str:
     std::string name() const;

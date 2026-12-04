@@ -72,6 +72,7 @@ void main();
 // class Guard:
 struct Guard {
 
+    Guard() = default;
 
     // def __enter__(self) -> int:
     ::tpy::BigInt __enter__() const;

@@ -35,6 +35,7 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 // class Picker:
 struct Picker {
 
+    Picker() = default;
 
     // def run(self) -> int32:
     int32_t run() const;

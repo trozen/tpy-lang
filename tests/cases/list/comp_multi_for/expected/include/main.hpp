@@ -333,6 +333,7 @@ inline std::ostream& operator<<(std::ostream& os, const Pairs& obj) {
 // class Ctx:
 struct Ctx {
 
+    Ctx() = default;
 
     // def __enter__(self) -> "Ctx":
     Ctx& __enter__();
@@ -350,6 +351,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ctx& obj) {
 // class Odd(Exception, ReturnException):
 struct Odd : ::tpy::ReturnException {
 
+    Odd() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Odd";
 };
 

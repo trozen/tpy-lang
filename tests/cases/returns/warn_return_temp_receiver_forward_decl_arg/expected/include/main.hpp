@@ -35,6 +35,7 @@ inline std::ostream& operator<<(std::ostream& os, const Row& obj) {
 // class Holder:
 struct Holder {
 
+    Holder() = default;
 
     // def take(self, rows: list[Row]) -> Own[Row]:
     Row take(std::vector<Row>& rows) const;

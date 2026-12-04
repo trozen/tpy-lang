@@ -46,6 +46,7 @@ void main();
 // class TwoLens:
 struct TwoLens {
 
+    TwoLens() = default;
 
     // @dispatch
     // def __len__(self: Own[Self], k: int32) -> int32:

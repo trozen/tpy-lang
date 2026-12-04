@@ -21,6 +21,7 @@ struct RateLimiter {
     // _count: int32
     int32_t _count;
 
+    RateLimiter() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.RateLimiter";
 };
 
@@ -34,6 +35,7 @@ struct CacheStats {
     // _count: int32
     int32_t _count;
 
+    CacheStats() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.CacheStats";
 };
 

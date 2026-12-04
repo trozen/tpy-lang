@@ -51,6 +51,7 @@ struct Opts {
     // mode: Literal["r", "rb"] = "rb"  # tpyc: ok
     std::string mode = "rb";
 
+    Opts() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Opts";
 };
 

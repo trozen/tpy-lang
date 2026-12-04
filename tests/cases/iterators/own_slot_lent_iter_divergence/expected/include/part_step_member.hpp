@@ -56,6 +56,7 @@ inline std::ostream& operator<<(std::ostream& os, const Cell& obj) {
 // class ArgBag:
 struct ArgBag {
 
+    ArgBag() = default;
 
     __gen_ArgBag___iter____int32 __iter____int32(int32_t mode) const;
     __gen_ArgBag___iter____int32 __iter__(int32_t mode) const;
@@ -131,6 +132,7 @@ inline std::ostream& operator<<(std::ostream& os, const PinnedBag& obj) {
 // class DefaultIter:
 struct DefaultIter {
 
+    DefaultIter() = default;
 
     __gen_DefaultIter___iter__ __iter__(int32_t ignored = 0) const;
     static constexpr std::string_view __tpy_class_name__ = "part_step_member.DefaultIter";

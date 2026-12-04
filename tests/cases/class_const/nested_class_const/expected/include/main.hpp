@@ -23,10 +23,12 @@ struct Outer {
         // TAG: Final[str] = "inner"
         static constexpr std::string_view TAG = "inner";
 
+        Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.Outer.Inner";
     };
 
 
+    Outer() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 

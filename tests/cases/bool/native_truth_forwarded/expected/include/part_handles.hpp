@@ -25,6 +25,7 @@ void main();
 // class FloatLen:
 struct FloatLen {
 
+    FloatLen() = default;
 
     // def __len__(self) -> float:  # tpyc: warning(/returns 'float', not an integer/)
     double __len__() const;
@@ -41,6 +42,7 @@ inline std::ostream& operator<<(std::ostream& os, const FloatLen& obj) {
 // class CharLen:
 struct CharLen {
 
+    CharLen() = default;
 
     // def __len__(self) -> char:  # tpyc: warning(/returns 'char', not an integer/)
     char __len__() const;

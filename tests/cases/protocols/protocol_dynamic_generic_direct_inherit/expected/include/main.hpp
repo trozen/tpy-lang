@@ -41,6 +41,7 @@ void main();
 // class IntBox(Container[int32]):
 struct IntBox : Container<int32_t> {
 
+    IntBox() = default;
 
     // def get(self) -> int32:
     int32_t get() override;

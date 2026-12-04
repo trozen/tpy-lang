@@ -29,6 +29,7 @@ void main();
 // class Mgr:
 struct Mgr {
 
+    Mgr() = default;
 
     // def __enter__(self) -> None:
     void __enter__() const;

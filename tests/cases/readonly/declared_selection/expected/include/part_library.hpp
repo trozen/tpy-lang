@@ -52,6 +52,7 @@ void main();
 // class Buffer:
 struct Buffer {
 
+    Buffer() = default;
 
     // @readonly
     // def getvalue(self) -> bytes:

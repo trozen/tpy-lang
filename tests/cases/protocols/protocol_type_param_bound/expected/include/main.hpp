@@ -366,6 +366,7 @@ inline std::ostream& operator<<(std::ostream& os, const Keeps<U>& obj) {
 template<::tpy::ValueType T>
 struct Outer {
 
+    Outer() = default;
 
     // def use[U: Sized[T]](self, x: U) -> int32:  # tpyc: ok
     template<Sized<T> U>
@@ -449,6 +450,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ticker& obj) {
 // class TakeImpl:
 struct TakeImpl {
 
+    TakeImpl() = default;
 
     // def take(self, x: int32 | None) -> int32:
     int32_t take(std::optional<int32_t> x) const;

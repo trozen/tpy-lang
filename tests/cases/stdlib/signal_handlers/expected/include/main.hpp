@@ -213,6 +213,7 @@ inline std::ostream& operator<<(std::ostream& os, const Dropper& obj) {
 // class Napper:
 struct Napper {
 
+    Napper() = default;
 
     // def run(self) -> int32:
     int32_t run() const;
@@ -227,6 +228,7 @@ inline std::ostream& operator<<(std::ostream& os, const Napper& obj) {
 // class Installer:
 struct Installer {
 
+    Installer() = default;
 
     // def run(self) -> str:
     std::string run() const;

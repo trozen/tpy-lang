@@ -48,6 +48,7 @@ inline std::ostream& operator<<(std::ostream& os, const SortedPair<T>& obj) {
 // class DefaultPairFactory:
 struct DefaultPairFactory {
 
+    DefaultPairFactory() = default;
 
     // def make_pair(self, a: int32, b: int32) -> Own[SortedPair[int32]]:
     SortedPair<int32_t> make_pair(int32_t a, int32_t b) const;

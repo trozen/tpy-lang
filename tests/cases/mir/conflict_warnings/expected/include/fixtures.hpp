@@ -48,6 +48,7 @@ struct Bad : ::tpy::ReturnException {
     // code: int32
     int32_t code;
 
+    Bad() = default;
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Bad";
 };
 

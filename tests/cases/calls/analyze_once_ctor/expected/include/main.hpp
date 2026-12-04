@@ -138,6 +138,7 @@ inline std::ostream& operator<<(std::ostream& os, const Tagged<K, T>& obj) {
 // class Shelf:
 struct Shelf {
 
+    Shelf() = default;
 
     // @dispatch
     // def put(self, x: list[Bag[int64]]) -> str:

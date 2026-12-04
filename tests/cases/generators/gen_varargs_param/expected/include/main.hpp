@@ -102,6 +102,7 @@ inline std::ostream& operator<<(std::ostream& os, const Point& obj) {
 // class Trace:
 struct Trace {
 
+    Trace() = default;
 
     // def __enter__(self) -> "Trace":
     Trace& __enter__();

@@ -76,6 +76,7 @@ void main();
 // class Relay:
 struct Relay {
 
+    Relay() = default;
 
     // def relay[T](self, f: Fn[[T], T], a: T) -> T:
     template<typename T, typename __F0>

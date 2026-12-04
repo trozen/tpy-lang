@@ -41,6 +41,7 @@ void main();
 // class Dog(Pet):
 struct Dog : Pet {
 
+    Dog() = default;
 
     // def name(self) -> str:
     std::string name() override;
@@ -55,6 +56,7 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 // class Cat(Pet):
 struct Cat : Pet {
 
+    Cat() = default;
 
     // def name(self) -> str:
     std::string name() override;

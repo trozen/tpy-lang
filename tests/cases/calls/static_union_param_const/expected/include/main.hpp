@@ -53,6 +53,7 @@ inline std::ostream& operator<<(std::ostream& os, const Other& obj) {
 // class K:
 struct K {
 
+    K() = default;
 
     // @staticmethod
     // def read(v: R | Other) -> int32:

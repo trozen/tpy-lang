@@ -142,6 +142,7 @@ inline std::ostream& operator<<(std::ostream& os, const Base<T>& obj) {
 // class Leaf:
 struct Leaf {
 
+    Leaf() = default;
 
     // def f(self) -> int32:
     int32_t f() const;
@@ -204,6 +205,7 @@ struct Exprs {
     // e: M[list[Expr | None]]  # tpyc: ok
     std::vector<std::optional<Expr>> e;
 
+    Exprs() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_marker_rebuilds.Exprs";
 };
 
@@ -215,6 +217,7 @@ inline std::ostream& operator<<(std::ostream& os, const Exprs& obj) {
 // class ListSink(Sink[int32]):  # tpyc: ok
 struct ListSink {
 
+    ListSink() = default;
 
     // def put(self, xs: list[int32]) -> int32:
     int32_t put(const std::vector<int32_t>& xs) const;
@@ -245,6 +248,7 @@ inline std::ostream& operator<<(std::ostream& os, const Later& obj) {
 // class LaterGetter:
 struct LaterGetter {
 
+    LaterGetter() = default;
 
     // def get(self, x: Later) -> int32:
     int32_t get(const Later& x) const;
@@ -277,6 +281,7 @@ struct Slot {
     // field: T
     ::tpy::storage_t<T> field;
 
+    Slot() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_marker_rebuilds.Slot";
 };
 
@@ -304,6 +309,7 @@ inline std::ostream& operator<<(std::ostream& os, const Mid<T>& obj) {
 template<::tpy::ValueType U>
 struct TokSlot : Slot<std::tuple<Tok, ::tpy::storage_t<U>>> {
 
+    TokSlot() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_marker_rebuilds.TokSlot";
 };
 
@@ -316,6 +322,7 @@ inline std::ostream& operator<<(std::ostream& os, const TokSlot<U>& obj) {
 // class Closed(TokSlot[int32]):
 struct Closed : TokSlot<int32_t> {
 
+    Closed() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_marker_rebuilds.Closed";
 };
 

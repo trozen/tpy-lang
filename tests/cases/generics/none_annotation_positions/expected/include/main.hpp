@@ -38,6 +38,7 @@ inline std::ostream& operator<<(std::ostream& os, const Field& obj) {
 // class Guard:
 struct Guard {
 
+    Guard() = default;
 
     // def __enter__(self) -> 'Guard':
     Guard& __enter__();

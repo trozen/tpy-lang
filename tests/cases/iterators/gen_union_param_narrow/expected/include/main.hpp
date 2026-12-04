@@ -22,6 +22,7 @@ void main();
 // class Dog:
 struct Dog {
 
+    Dog() = default;
 
     // def sound(self) -> str:
     std::string sound() const;
@@ -36,6 +37,7 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 // class Cat:
 struct Cat {
 
+    Cat() = default;
 
     // def sound(self) -> str:
     std::string sound() const;
@@ -50,6 +52,7 @@ inline std::ostream& operator<<(std::ostream& os, const Cat& obj) {
 // class Owner:
 struct Owner {
 
+    Owner() = default;
 
     __gen_Owner_voices voices(::tpy::Union<const Cat*, const Dog*> a) const;
 

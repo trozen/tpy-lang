@@ -37,6 +37,7 @@ void main();
 template<std::size_t N>
 struct Wide {
 
+    Wide() = default;
 
     // def run(self) -> None:
     void run() const;
@@ -53,6 +54,7 @@ inline std::ostream& operator<<(std::ostream& os, const Wide<N>& obj) {
 template<std::size_t N>
 struct Wide64 {
 
+    Wide64() = default;
 
     // def run(self) -> None:
     void run() const;
@@ -69,6 +71,7 @@ inline std::ostream& operator<<(std::ostream& os, const Wide64<N>& obj) {
 template<std::size_t N>
 struct Unsigned {
 
+    Unsigned() = default;
 
     // def run(self) -> None:
     void run() const;
@@ -85,6 +88,7 @@ inline std::ostream& operator<<(std::ostream& os, const Unsigned<N>& obj) {
 template<std::size_t N>
 struct Narrow {
 
+    Narrow() = default;
 
     // def run(self) -> None:
     void run() const;
@@ -101,6 +105,7 @@ inline std::ostream& operator<<(std::ostream& os, const Narrow<N>& obj) {
 template<std::size_t N>
 struct Sizes {
 
+    Sizes() = default;
 
     // def empty(self, a: Array[int32, N] | None, s: FixStr[N] | None) -> bool:
     bool empty(const std::array<int32_t, N>* a, const ::tpystd::tplib::fix_str::FixStr<N>* s) const;
@@ -117,6 +122,7 @@ inline std::ostream& operator<<(std::ostream& os, const Sizes<N>& obj) {
 template<std::size_t N>
 struct Passes {
 
+    Passes() = default;
 
     // def empty(self, s: Sizes[N] | None) -> bool:
     bool empty(const Sizes<N>* s) const;
@@ -133,6 +139,7 @@ inline std::ostream& operator<<(std::ostream& os, const Passes<N>& obj) {
 template<std::size_t N>
 struct Floats {
 
+    Floats() = default;
 
     // def run(self) -> None:
     void run() const;
@@ -149,6 +156,7 @@ inline std::ostream& operator<<(std::ostream& os, const Floats<N>& obj) {
 template<std::size_t N>
 struct Built {
 
+    Built() = default;
 
     // def run(self) -> None:
     void run() const;
@@ -185,6 +193,7 @@ inline std::ostream& operator<<(std::ostream& os, const Pair<A, B>& obj) {
 template<std::size_t N>
 struct Edge {
 
+    Edge() = default;
 
     // def run(self) -> None:
     void run() const;

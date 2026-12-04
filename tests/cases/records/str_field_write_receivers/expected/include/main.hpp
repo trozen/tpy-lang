@@ -136,6 +136,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ctor& obj) {
 // class Guard:
 struct Guard {
 
+    Guard() = default;
 
     // def __enter__(self) -> None:
     void __enter__() const;

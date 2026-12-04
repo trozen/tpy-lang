@@ -38,6 +38,7 @@ void main();
 // class C:
 struct C {
 
+    C() = default;
 
     // @dispatch
     // def kind(self, x: bool) -> str:

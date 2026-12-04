@@ -116,6 +116,7 @@ inline std::ostream& operator<<(std::ostream& os, const HolderLate& obj) {
 // class Maker:
 struct Maker {
 
+    Maker() = default;
 
     // def make(self) -> int:
     ::tpy::BigInt make() const;

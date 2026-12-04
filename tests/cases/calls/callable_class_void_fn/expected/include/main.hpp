@@ -23,6 +23,7 @@ void main();
 // class Doubler:
 struct Doubler {
 
+    Doubler() = default;
 
     // def __call__(self, x: int32) -> int32:
     int32_t __call__(int32_t x) const;

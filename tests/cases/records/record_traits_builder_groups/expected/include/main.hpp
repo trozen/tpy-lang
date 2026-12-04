@@ -105,6 +105,7 @@ inline std::ostream& operator<<(std::ostream& os, const Parcel<T>& obj) {
 // class Recipe:
 struct Recipe {
 
+    Recipe() = default;
 
     // @staticmethod
     // def get() -> Own[Parcel[int32]]:
@@ -153,6 +154,7 @@ inline std::ostream& operator<<(std::ostream& os, const SendParcel<T>& obj) {
 // class SendRecipe:
 struct SendRecipe {
 
+    SendRecipe() = default;
 
     // @staticmethod
     // def get() -> Own[SendParcel[int32]]:
@@ -168,6 +170,7 @@ inline std::ostream& operator<<(std::ostream& os, const SendRecipe& obj) {
 // class Marked:
 struct Marked {
 
+    Marked() = default;
 
     // @staticmethod
     // def get() -> M[tuple[Plain, int32]]:
@@ -183,6 +186,7 @@ inline std::ostream& operator<<(std::ostream& os, const Marked& obj) {
 // class Treed:
 struct Treed {
 
+    Treed() = default;
 
     // @staticmethod
     // def get() -> Own[Tree[int32]]:

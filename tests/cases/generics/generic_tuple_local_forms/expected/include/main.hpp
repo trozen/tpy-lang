@@ -269,6 +269,7 @@ inline std::ostream& operator<<(std::ostream& os, const N& obj) {
 // class Neg(Exception, ReturnException):
 struct Neg : ::tpy::ReturnException {
 
+    Neg() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Neg";
 };
 
@@ -306,6 +307,7 @@ inline std::ostream& operator<<(std::ostream& os, const K<T>& obj) {
 template<::tpy::ValueType T>
 struct V {
 
+    V() = default;
 
     // def g(self, x: tuple[T, int32]) -> int32:
     int32_t g(const std::tuple<::tpy::storage_t<T>, int32_t>& x) const;

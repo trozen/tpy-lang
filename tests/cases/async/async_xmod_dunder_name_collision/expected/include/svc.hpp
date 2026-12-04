@@ -24,6 +24,7 @@ struct __coro_Svc_fetch;
 // class Gate:
 struct Gate {
 
+    Gate() = default;
 
     __coro_Gate___aenter__ __aenter__() const;
 
@@ -60,6 +61,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ticker& obj) {
 // class Svc:
 struct Svc {
 
+    Svc() = default;
 
     __coro_Svc_fetch fetch() const;
     static constexpr std::string_view __tpy_class_name__ = "svc.Svc";

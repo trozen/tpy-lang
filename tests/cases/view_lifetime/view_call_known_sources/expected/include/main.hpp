@@ -23,6 +23,7 @@ std::string_view below(std::string_view s);
 // class Label:
 struct Label {
 
+    Label() = default;
 
     // def text(self, s: str) -> StrView:
     std::string_view text(std::string_view s) const;

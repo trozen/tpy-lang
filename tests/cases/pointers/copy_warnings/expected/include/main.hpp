@@ -27,6 +27,7 @@ struct Point {
     // y: int32
     int32_t y;
 
+    Point() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Point";
 };
 
@@ -42,6 +43,7 @@ struct Rect {
     // width: int32
     int32_t width;
 
+    Rect() = default;
 
     // def set_corner(self, p: Point) -> None:
     void set_corner(const Point& p);
@@ -61,6 +63,7 @@ struct Container {
     // items: list[int32]
     std::vector<int32_t> items;
 
+    Container() = default;
 
     // def set_items(self, data: list[int32]) -> None:
     void set_items(const std::vector<int32_t>& data);
@@ -78,6 +81,7 @@ struct Holder {
     // value: T
     ::tpy::storage_t<T> value;
 
+    Holder() = default;
 
     // def set_value(self, v: T) -> None:
     void set_value(::tpy::param_val_or_ref_t<T> v);

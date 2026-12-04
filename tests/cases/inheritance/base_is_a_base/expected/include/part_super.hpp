@@ -205,6 +205,7 @@ inline std::ostream& operator<<(std::ostream& os, const SupP& obj) {
 // class SupVBase(SupAddable):
 struct SupVBase : SupAddable {
 
+    SupVBase() = default;
 
     // def __add__(self, o: int32) -> int32:
     int32_t __add__(int32_t o) const override;
@@ -402,6 +403,7 @@ inline std::ostream& operator<<(std::ostream& os, const SupQ& obj) {
 // class SupVChild(SupVBase):
 struct SupVChild : SupVBase {
 
+    SupVChild() = default;
 
     // @override
     // def __add__(self, o: int32) -> int32:

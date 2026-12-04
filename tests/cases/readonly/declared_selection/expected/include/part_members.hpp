@@ -34,6 +34,7 @@ void main();
 // class Picker:
 struct Picker {
 
+    Picker() = default;
 
     // @dispatch
     // def pick(self, x: Tagged, n: float) -> int32:
@@ -59,6 +60,7 @@ inline std::ostream& operator<<(std::ostream& os, const Picker& obj) {
 // class Base:
 struct Base {
 
+    Base() = default;
 
     // def read(self) -> int32:
     int32_t read() const;
@@ -73,6 +75,7 @@ inline std::ostream& operator<<(std::ostream& os, const Base& obj) {
 // class SealedBase:
 struct SealedBase {
 
+    SealedBase() = default;
 
     // @readonly
     // def read(self) -> int32:
@@ -88,6 +91,7 @@ inline std::ostream& operator<<(std::ostream& os, const SealedBase& obj) {
 // class Sub(Base):
 struct Sub : Base {
 
+    Sub() = default;
 
     // def tag(self) -> int32:
     int32_t tag() const;
@@ -102,6 +106,7 @@ inline std::ostream& operator<<(std::ostream& os, const Sub& obj) {
 // class SealedSub(SealedBase):
 struct SealedSub : SealedBase {
 
+    SealedSub() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_members.SealedSub";
 };
 

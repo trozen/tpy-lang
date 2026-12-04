@@ -54,6 +54,7 @@ struct Shape {
     // count: int32 = 0
     int32_t count = 0;
 
+    Shape() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shape";
 };
 
@@ -82,6 +83,7 @@ struct Pinned {
     // state: RemoteState = RemoteState.BUSY
     ::tpyapp::sidemod::RemoteState state = ::tpyapp::sidemod::RemoteState::BUSY;
 
+    Pinned() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pinned";
 };
 

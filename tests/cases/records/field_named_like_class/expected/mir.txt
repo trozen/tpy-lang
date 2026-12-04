@@ -1,0 +1,11 @@
+main::__tpy_init: uncovered (module initialization)
+main::twice@27:0: covered (storage: no_proof_required), summary: known
+main::bump@31:0: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+main::main@35:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::check@25:0: uncovered (unsupported parameter type)
+part_positions::held_value@50:0: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_positions::main@63:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_positions::R.n@21:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_positions::NonDef.__del__@41:4: covered (storage: no_proof_required)
+part_positions::NonDef.__init__@38:4: uncovered (custom record special member), summary: opaque (custom record special member)

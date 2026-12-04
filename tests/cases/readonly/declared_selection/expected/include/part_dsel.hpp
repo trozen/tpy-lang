@@ -153,6 +153,7 @@ inline std::ostream& operator<<(std::ostream& os, const Gauge& obj) {
 // class Meter:
 struct Meter {
 
+    Meter() = default;
 
     // @readonly
     // def read(self) -> int32:

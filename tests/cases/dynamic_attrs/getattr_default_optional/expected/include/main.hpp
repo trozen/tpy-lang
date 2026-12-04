@@ -17,6 +17,7 @@ void main();
 // class Bag:
 struct Bag {
 
+    Bag() = default;
 
     // def __getattr__(self, name: str) -> Optional[str]:
     std::optional<std::string> __getattr__(std::string_view name) const;

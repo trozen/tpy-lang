@@ -38,6 +38,7 @@ void main();
 // class Parrot:
 struct Parrot {
 
+    Parrot() = default;
 
     // def make_noise(self) -> str:
     std::string make_noise() const;

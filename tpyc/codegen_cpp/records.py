@@ -598,10 +598,9 @@ class RecordGenerator:
             else:
                 out.write(f"{INDENT}{cpp_rec_name}();\n")
         else:
-            # No __init__: plain records stay C++ aggregates (no ctor declared).
-            # Records with __del__/@nocopy/__copy__ get user-declared copy/move
-            # ops, which suppress the implicit default ctor -- restore it with
-            # `= default;` where the record has one (`emits_default_ctor`).
+            # No __init__: the record declares its default constructor, so it
+            # is no C++ aggregate whose `std::tuple` default-ctor probe would
+            # define member destructors over a still-incomplete type.
             if record_info and record_info.inherits_init_from is not None:
                 # `using Foo::Foo` only compiles if both halves match the C++
                 # class name. @native renames let the Python and C++ short
@@ -626,10 +625,21 @@ class RecordGenerator:
                     out.write(
                         f"{INDENT}explicit {cpp_rec_name}({parent_cpp} __base)"
                         f" : {parent_cpp}(std::move(__base)) {{}}\n")
-            if record_info and (record_info.copy_deleted
-                                or record_info.has_copy):
-                if emits_default_ctor(record_info):
-                    out.write(f"{INDENT}{cpp_rec_name}() = default;\n")
+            has_copy_ops = record_info is not None and (
+                record_info.copy_deleted or record_info.has_copy)
+            # TypedDicts and enum companions are built positionally; C++
+            # forbids a member named like its class once a ctor is declared
+            # (BUGS.md#field-named-like-class-cpp-member).
+            plain = (record_info is not None and not has_copy_ops
+                     and record_info.inherits_init_from is None
+                     and not record_info.is_typed_dict
+                     and record_info.enum_companion_of is None
+                     and not any(escape_cpp_name(f.name) == cpp_rec_name
+                                 for f in record.fields))
+            # As for a generic template, C++ defines a plain record's
+            # defaulted ctor as deleted when a member cannot default-construct.
+            if plain or (has_copy_ops and emits_default_ctor(record_info)):
+                out.write(f"{INDENT}{cpp_rec_name}() = default;\n")
 
         # Copy/move ops for @nocopy, __del__, or __copy__ classes: declared
         # here, defined at namespace scope like the constructor.

@@ -22,6 +22,7 @@ int32_t with_b();
 // class A:
 struct A {
 
+    A() = default;
 
     // def kind(self) -> int32:
     int32_t kind() const;

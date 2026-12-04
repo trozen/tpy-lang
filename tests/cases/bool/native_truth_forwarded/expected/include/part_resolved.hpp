@@ -26,6 +26,7 @@ void main();
 // class Shadow(Flag):
 struct Shadow : ::Flag {
 
+    Shadow() = default;
 
     // def is_on(self) -> bool:
     bool is_on() const;
@@ -40,6 +41,7 @@ inline std::ostream& operator<<(std::ostream& os, const Shadow& obj) {
 // class IntVecChild(Vec[int32]):
 struct IntVecChild : ::std::vector<int32_t> {
 
+    IntVecChild() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_resolved.IntVecChild";
 };
 
@@ -52,6 +54,7 @@ inline std::ostream& operator<<(std::ostream& os, const IntVecChild& obj) {
 template<typename U>
 struct CellChild : ::Cell<::tpy::storage_t<U>> {
 
+    CellChild() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_resolved.CellChild";
 };
 
@@ -82,6 +85,7 @@ inline std::ostream& operator<<(std::ostream& os, const LenOver& obj) {
 // class Counted:
 struct Counted {
 
+    Counted() = default;
 
     // def __len__(self) -> Own[Idx]:
     ::Idx __len__() const;

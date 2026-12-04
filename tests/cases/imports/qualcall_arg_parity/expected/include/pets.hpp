@@ -78,6 +78,7 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 // class K:
 struct K {
 
+    K() = default;
 
     // @staticmethod
     // def static_code(pet: Cat | Dog) -> int:

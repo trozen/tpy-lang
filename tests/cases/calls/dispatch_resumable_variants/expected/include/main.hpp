@@ -247,6 +247,7 @@ inline std::ostream& operator<<(std::ostream& os, const Twins& obj) {
 // class Plain:
 struct Plain {
 
+    Plain() = default;
 
     __gen_Plain_values values() const;
 
@@ -262,6 +263,7 @@ inline std::ostream& operator<<(std::ostream& os, const Plain& obj) {
 // class Base:
 struct Base {
 
+    Base() = default;
 
     __gen_Base_gen__int32 gen__int32(int32_t x) const;
     __gen_Base_gen__int32 gen(int32_t x) const;
@@ -353,6 +355,7 @@ inline std::ostream& operator<<(std::ostream& os, const Steps<T>& obj) {
 // class Other:
 struct Other {
 
+    Other() = default;
 
     __coro_Other___anext__ __anext__() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Other";
@@ -484,6 +487,7 @@ inline std::ostream& operator<<(std::ostream& os, const SyncManager& obj) {
 // class Child(Base):
 struct Child : Base {
 
+    Child() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Child";
 };
 

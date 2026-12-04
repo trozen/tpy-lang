@@ -38,6 +38,7 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
 // class Greeter:
 struct Greeter {
 
+    Greeter() = default;
 
     // @readonly
     // def greet(self) -> str:

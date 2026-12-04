@@ -24,6 +24,7 @@ void main();
 // class Base:
 struct Base {
 
+    Base() = default;
 
     // def __call__(self, x: int32) -> int32:
     int32_t __call__(int32_t x) const;
@@ -40,6 +41,7 @@ inline std::ostream& operator<<(std::ostream& os, const Base& obj) {
 // class Child(Base):
 struct Child : Base {
 
+    Child() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Child";
 };
 

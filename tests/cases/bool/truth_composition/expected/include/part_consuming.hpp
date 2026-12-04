@@ -70,6 +70,7 @@ inline std::ostream& operator<<(std::ostream& os, const Quiet& obj) {
 // class Span0:
 struct Span0 {
 
+    Span0() = default;
 
     // def __len__(self: Own[Self]) -> int32:
     int32_t __len__() const &&;

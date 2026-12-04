@@ -711,6 +711,7 @@ inline std::ostream& operator<<(std::ostream& os, const Shelf& obj) {
 // class Reader:
 struct Reader {
 
+    Reader() = default;
 
     // def __add__(self, tk: Own[Token]) -> int32:
     int32_t __add__(Token&& tk) const;
@@ -868,6 +869,7 @@ inline std::ostream& operator<<(std::ostream& os, const Seeded& obj) {
 // class Scope:
 struct Scope {
 
+    Scope() = default;
 
     // def __enter__(self) -> int32:
     int32_t __enter__() const;
@@ -885,6 +887,7 @@ inline std::ostream& operator<<(std::ostream& os, const Scope& obj) {
 // class Failed(Exception, ReturnException):
 struct Failed : ::tpy::ReturnException {
 
+    Failed() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Failed";
 };
 
@@ -953,6 +956,7 @@ inline std::ostream& operator<<(std::ostream& os, const EqV& obj) {
 // class OwnGet:
 struct OwnGet {
 
+    OwnGet() = default;
 
     // def __getitem__(self, k: Own[str]) -> int32:
     int32_t __getitem__(std::string k) const;

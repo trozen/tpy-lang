@@ -14,6 +14,7 @@ inline constexpr std::string_view __name__ = "other";
 // class Q:
 struct Q {
 
+    Q() = default;
     static constexpr std::string_view __tpy_class_name__ = "other.Q";
 };
 

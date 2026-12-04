@@ -18,6 +18,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // class Token:
 struct Token {
 
+    Token() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Token";
 };
 

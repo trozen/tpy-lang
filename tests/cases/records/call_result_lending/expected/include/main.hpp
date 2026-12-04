@@ -284,6 +284,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 // class Picker:
 struct Picker {
 
+    Picker() = default;
 
     // def pick(self, b: Box) -> Box:
     Box& pick(Box& b) const;
@@ -332,6 +333,7 @@ inline std::ostream& operator<<(std::ostream& os, const Tagged& obj) {
 // class ShelfUser:
 struct ShelfUser {
 
+    ShelfUser() = default;
 
     // def run(self, sh: "Shelf") -> None:
     void run(Shelf& sh) const;
@@ -346,6 +348,7 @@ inline std::ostream& operator<<(std::ostream& os, const ShelfUser& obj) {
 // class Shelf:
 struct Shelf {
 
+    Shelf() = default;
 
     // @overload
     // def get(self, bs: list[Box]) -> Box: ...

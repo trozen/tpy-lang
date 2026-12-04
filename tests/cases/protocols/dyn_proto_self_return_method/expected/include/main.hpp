@@ -42,6 +42,7 @@ void main();
 // class Dog(Cloneable):
 struct Dog : Cloneable {
 
+    Dog() = default;
 
     // @readonly
     // def replicate(self) -> Own[Cloneable]:

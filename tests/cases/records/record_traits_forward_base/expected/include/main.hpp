@@ -36,6 +36,7 @@ inline std::ostream& operator<<(std::ostream& os, const Root& obj) {
 // class OverBase:
 struct OverBase {
 
+    OverBase() = default;
 
     // @overload
     // def f(self, x: int32) -> int32: ...
@@ -73,6 +74,7 @@ inline std::ostream& operator<<(std::ostream& os, const Mid& obj) {
 // class OverSub(OverBase):
 struct OverSub : OverBase {
 
+    OverSub() = default;
 
     // def g(self, x: int32) -> int32:
     int32_t g(int32_t x) const;

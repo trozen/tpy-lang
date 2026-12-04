@@ -141,6 +141,7 @@ void main();
 // class E(Exception, ReturnException):
 struct E : ::tpy::ReturnException {
 
+    E() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.E";
 };
 
@@ -223,6 +224,7 @@ inline std::ostream& operator<<(std::ostream& os, const Built& obj) {
 // class Ctx:
 struct Ctx {
 
+    Ctx() = default;
 
     // def __enter__(self) -> "Ctx":
     Ctx& __enter__();
@@ -240,6 +242,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ctx& obj) {
 // class Suppress:
 struct Suppress {
 
+    Suppress() = default;
 
     // def __enter__(self) -> "Suppress":
     Suppress& __enter__();
@@ -257,6 +260,7 @@ inline std::ostream& operator<<(std::ostream& os, const Suppress& obj) {
 // class Plain:
 struct Plain {
 
+    Plain() = default;
 
     // def __enter__(self) -> "Plain":
     Plain& __enter__();
@@ -312,6 +316,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holds& obj) {
 // class AsyncCm:
 struct AsyncCm {
 
+    AsyncCm() = default;
 
     __coro_AsyncCm___aenter__ __aenter__();
 

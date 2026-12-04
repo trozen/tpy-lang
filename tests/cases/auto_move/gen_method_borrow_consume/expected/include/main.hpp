@@ -21,6 +21,7 @@ void main();
 // class Walker:
 struct Walker {
 
+    Walker() = default;
 
     __gen_Walker_walk walk(const std::vector<int32_t>& xs) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Walker";

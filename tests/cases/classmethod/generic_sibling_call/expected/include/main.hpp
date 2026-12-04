@@ -17,6 +17,7 @@ void main();
 // class Util:
 struct Util {
 
+    Util() = default;
 
     // @staticmethod
     // def pick[T](a: T, b: T) -> T:

@@ -418,6 +418,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bumper& obj) {
 // class Empty(Exception, ReturnException):
 struct Empty : ::tpy::ReturnException {
 
+    Empty() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Empty";
 };
 
@@ -429,6 +430,7 @@ inline std::ostream& operator<<(std::ostream& os, const Empty& obj) {
 // class Guard:
 struct Guard {
 
+    Guard() = default;
 
     // def __enter__(self) -> int32:
     int32_t __enter__() const;

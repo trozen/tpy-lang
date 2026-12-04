@@ -116,6 +116,7 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 // class Holder:
 struct Holder {
 
+    Holder() = default;
 
     // def check(self) -> bool:
     bool check() const;

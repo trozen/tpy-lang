@@ -45,6 +45,7 @@ void main();
 // class Bad(Exception, ReturnException):
 struct Bad : ::tpy::ReturnException {
 
+    Bad() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Bad";
 };
 
@@ -56,6 +57,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bad& obj) {
 // class Cm:
 struct Cm {
 
+    Cm() = default;
 
     // def __enter__(self) -> int:
     ::tpy::BigInt __enter__() const;

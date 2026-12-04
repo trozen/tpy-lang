@@ -280,6 +280,7 @@ inline std::ostream& operator<<(std::ostream& os, const Yes& obj) {
 // class Emp:
 struct Emp {
 
+    Emp() = default;
 
     // def empty(self) -> bool:
     bool empty() const;
@@ -294,6 +295,7 @@ inline std::ostream& operator<<(std::ostream& os, const Emp& obj) {
 // class EmpStr:
 struct EmpStr {
 
+    EmpStr() = default;
 
     // def empty(self) -> str:
     std::string empty() const;

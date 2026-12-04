@@ -51,6 +51,7 @@ void main();
 // class Runner:
 struct Runner {
 
+    Runner() = default;
 
     // def run(self, xs: list[str]) -> None:
     void run(std::vector<std::string>& xs) const;

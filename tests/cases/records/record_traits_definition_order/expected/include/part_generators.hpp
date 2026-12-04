@@ -37,6 +37,7 @@ inline std::ostream& operator<<(std::ostream& os, const Item& obj) {
 // class Source:
 struct Source {
 
+    Source() = default;
 
     __gen_Source_items__Item__int32 items__Item__int32(Item& r, int32_t x) const;
     __gen_Source_items__Item__int32 items(Item& r, int32_t x) const;

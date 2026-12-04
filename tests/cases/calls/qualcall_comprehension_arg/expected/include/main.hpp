@@ -35,6 +35,7 @@ inline std::ostream& operator<<(std::ostream& os, const Rec& obj) {
 // class Holder:
 struct Holder {
 
+    Holder() = default;
 
     // @staticmethod
     // def take_list(xs: list[int32]) -> int32:
@@ -63,6 +64,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 template<typename T>
 struct GHolder {
 
+    GHolder() = default;
 
     // @staticmethod
     // def take_list(xs: list[int32]) -> int32:

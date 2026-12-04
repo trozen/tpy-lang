@@ -51,6 +51,7 @@ inline std::ostream& operator<<(std::ostream& os, const Cat& obj) {
 // class Picker:
 struct Picker {
 
+    Picker() = default;
 
     // def choose(self, d: Dog) -> Dog | Cat:
     ::tpy::Union<Cat*, Dog*> choose(Dog& d) const;

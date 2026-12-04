@@ -165,6 +165,7 @@ inline std::ostream& operator<<(std::ostream& os, const IntCounter& obj) {
 // class Task:
 struct Task {
 
+    Task() = default;
 
     // def run(self) -> Own[list[str]]:
     std::vector<std::string> run() const;
@@ -200,6 +201,7 @@ inline std::ostream& operator<<(std::ostream& os, const CountIter& obj) {
 // class Holder:
 struct Holder {
 
+    Holder() = default;
 
     // def __iter__(self) -> Own[CountIter]:
     CountIter __iter__() const;
@@ -214,6 +216,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 // class Lender:
 struct Lender {
 
+    Lender() = default;
 
     // def token(self) -> int32:
     int32_t token() const;

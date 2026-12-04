@@ -17,6 +17,7 @@ void main();
 // class Calc:
 struct Calc {
 
+    Calc() = default;
 
     // @classmethod
     // def add(cls, a: int32, /, b: int32) -> int32:

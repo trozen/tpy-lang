@@ -46,6 +46,7 @@ inline std::ostream& operator<<(std::ostream& os, const Point& obj) {
 // class DefaultFactory:
 struct DefaultFactory {
 
+    DefaultFactory() = default;
 
     // def create_point(self, x: int32, y: int32) -> Own[Point]:
     Point create_point(int32_t x, int32_t y) const;

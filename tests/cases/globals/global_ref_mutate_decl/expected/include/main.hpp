@@ -18,6 +18,7 @@ void main();
 // class Writer:
 struct Writer {
 
+    Writer() = default;
 
     // def add(self, v: int):
     void add(const ::tpy::BigInt& v) const;

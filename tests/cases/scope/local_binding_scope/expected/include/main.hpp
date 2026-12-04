@@ -129,6 +129,7 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 // class Reader:
 struct Reader {
 
+    Reader() = default;
 
     // def read(self) -> int32:
     int32_t read() const;
@@ -158,6 +159,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ctor& obj) {
 // class Binder:
 struct Binder {
 
+    Binder() = default;
 
     // def bind(self) -> int32:
     int32_t bind() const;

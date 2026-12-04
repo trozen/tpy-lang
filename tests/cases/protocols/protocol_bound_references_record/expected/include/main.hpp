@@ -34,6 +34,7 @@ inline std::ostream& operator<<(std::ostream& os, const Foo& obj) {
 // class DefaultFooMaker:
 struct DefaultFooMaker {
 
+    DefaultFooMaker() = default;
 
     // def make(self) -> Own[Foo]:
     Foo make() const;

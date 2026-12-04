@@ -91,6 +91,7 @@ inline std::ostream& operator<<(std::ostream& os, const Hold<T>& obj) {
 // class VSink:
 struct VSink {
 
+    VSink() = default;
 
     // def put(self, x: V) -> int32:
     int32_t put(::tpyapp::fixtures::V x) const;

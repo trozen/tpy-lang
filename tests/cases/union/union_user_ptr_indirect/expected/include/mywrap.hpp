@@ -17,6 +17,7 @@ struct MyWrap {
     // _ptr: Ptr[T]
     ::tpy::storage_t<T>* _ptr;
 
+    MyWrap() = default;
     static constexpr std::string_view __tpy_class_name__ = "mywrap.MyWrap";
 };
 

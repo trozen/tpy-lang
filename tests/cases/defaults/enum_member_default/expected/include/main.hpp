@@ -45,6 +45,7 @@ void main();
 // class Painter:
 struct Painter {
 
+    Painter() = default;
 
     // def paint(self, c: Color = Color.BLUE) -> Color:
     Color paint(Color c = Color::BLUE) const;

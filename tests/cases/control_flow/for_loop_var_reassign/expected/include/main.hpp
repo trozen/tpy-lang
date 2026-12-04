@@ -121,6 +121,7 @@ inline std::ostream& operator<<(std::ostream& os, const Gate& obj) {
 // class MarkerError(Exception, ReturnException):
 struct MarkerError : ::tpy::ReturnException {
 
+    MarkerError() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.MarkerError";
 };
 

@@ -44,6 +44,7 @@ inline std::ostream& operator<<(std::ostream& os, const IntBox& obj) {
 template<typename R>
 struct Runner {
 
+    Runner() = default;
 
     // def pick[T: Container[R]](self, x: T) -> R:
     template<Container<R> T>

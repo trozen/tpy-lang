@@ -81,6 +81,7 @@ inline std::ostream& operator<<(std::ostream& os, const IntLen& obj) {
 // class EnumLen:
 struct EnumLen {
 
+    EnumLen() = default;
 
     // def __len__(self) -> Num:  # tpyc: ok
     Num __len__() const;
@@ -97,6 +98,7 @@ inline std::ostream& operator<<(std::ostream& os, const EnumLen& obj) {
 // class CharLen:
 struct CharLen {
 
+    CharLen() = default;
 
     // def __len__(self) -> char:  # tpyc: warning(/returns 'char', not an integer/)
     char __len__() const;
@@ -113,6 +115,7 @@ inline std::ostream& operator<<(std::ostream& os, const CharLen& obj) {
 // class AnyBool:
 struct AnyBool {
 
+    AnyBool() = default;
 
     // def __bool__(self) -> Any:  # tpyc: ok
     ::tpy::Any __bool__() const;
@@ -127,6 +130,7 @@ inline std::ostream& operator<<(std::ostream& os, const AnyBool& obj) {
 // class AnyLen:
 struct AnyLen {
 
+    AnyLen() = default;
 
     // def __len__(self) -> Any:  # tpyc: ok
     ::tpy::Any __len__() const;
@@ -141,6 +145,7 @@ inline std::ostream& operator<<(std::ostream& os, const AnyLen& obj) {
 // class NoneBool:
 struct NoneBool {
 
+    NoneBool() = default;
 
     // def __bool__(self) -> None:  # tpyc: warning(/returns 'None', not bool/)
     void __bool__() const;
@@ -193,6 +198,7 @@ inline std::ostream& operator<<(std::ostream& os, const IdxLen& obj) {
 // class StrLen:
 struct StrLen {
 
+    StrLen() = default;
 
     // def __len__(self) -> str:  # tpyc: warning(/returns 'str', not an integer/)
     std::string __len__() const;
@@ -207,6 +213,7 @@ inline std::ostream& operator<<(std::ostream& os, const StrLen& obj) {
 // class NoneLen:
 struct NoneLen {
 
+    NoneLen() = default;
 
     // def __len__(self) -> None:  # tpyc: warning(/returns 'None', not an integer/)
     void __len__() const;
@@ -263,6 +270,7 @@ inline std::ostream& operator<<(std::ostream& os, const GenRoBool<T>& obj) {
 // class TwoBools:
 struct TwoBools {
 
+    TwoBools() = default;
 
     // @dispatch
     // def __bool__(self) -> int32:  # tpyc: warning(/returns 'int32', not bool/)

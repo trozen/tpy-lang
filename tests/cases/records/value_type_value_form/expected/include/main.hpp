@@ -645,6 +645,7 @@ struct TagBase {
     // tag: int32 | str
     ::tpy::Union<int32_t, std::string> tag;
 
+    TagBase() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.TagBase";
 };
 
@@ -743,6 +744,7 @@ inline std::ostream& operator<<(std::ostream& os, const Walker& obj) {
 // class Ctx:
 struct Ctx {
 
+    Ctx() = default;
 
     // def __enter__(self) -> "Ctx":
     Ctx& __enter__();
@@ -760,6 +762,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ctx& obj) {
 // class Bad(Exception, ReturnException):
 struct Bad : ::tpy::ReturnException {
 
+    Bad() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bad";
 };
 

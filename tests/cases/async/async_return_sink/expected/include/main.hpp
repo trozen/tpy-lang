@@ -221,6 +221,7 @@ inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
 template<::tpy::ValueType T>
 struct V {
 
+    V() = default;
 
     // def f(self, x: Own[T]) -> T | None:
     ::tpy::opt_val_or_ptr_t<T> f(::tpy::storage_t<T> x) const;

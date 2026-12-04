@@ -24,6 +24,7 @@ struct Rect {
     // h: int32
     int32_t h;
 
+    Rect() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Rect";
 };
 
@@ -37,6 +38,7 @@ struct Circle {
     // r: int32
     int32_t r;
 
+    Circle() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Circle";
 };
 

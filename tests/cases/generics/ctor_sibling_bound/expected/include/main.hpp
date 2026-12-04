@@ -24,6 +24,7 @@ void main();
 // class IntGet:
 struct IntGet {
 
+    IntGet() = default;
 
     // def get(self) -> int:
     ::tpy::BigInt get() const;

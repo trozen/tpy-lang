@@ -971,6 +971,7 @@ inline std::ostream& operator<<(std::ostream& os, const Banner& obj) {
 // class Sign:
 struct Sign {
 
+    Sign() = default;
 
     // def text(self) -> Own[str]:
     std::string text() const;

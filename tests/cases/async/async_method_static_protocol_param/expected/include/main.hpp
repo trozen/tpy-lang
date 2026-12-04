@@ -29,6 +29,7 @@ void main();
 // class Runner:
 struct Runner {
 
+    Runner() = default;
 
     template <typename T>
     __coro_Runner_with_timeout<T> with_timeout(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro, double timeout) const;

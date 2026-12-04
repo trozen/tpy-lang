@@ -56,6 +56,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
 template<std::size_t N>
 struct Box {
 
+    Box() = default;
 
     // def run(self) -> None:
     void run() const;
@@ -75,6 +76,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box<N>& obj) {
 template<std::size_t M>
 struct Small {
 
+    Small() = default;
 
     // def run(self) -> None:
     void run() const;

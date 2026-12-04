@@ -434,6 +434,7 @@ struct RoB {
     // n: int32 = 5
     int32_t n = 5;
 
+    RoB() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.RoB";
 };
 
@@ -462,6 +463,7 @@ struct ArrB {
     // n: int32 = 5
     int32_t n = 5;
 
+    ArrB() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.ArrB";
 };
 
@@ -538,10 +540,12 @@ struct NameOuter {
         // n: int32 = 5
         int32_t n = 5;
 
+        Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.NameOuter.Inner";
     };
 
 
+    NameOuter() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.NameOuter";
 };
 
@@ -579,6 +583,7 @@ struct SibOuter {
         // n: int32 = 5
         int32_t n = 5;
 
+        Second() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.SibOuter.Second";
     };
 
@@ -593,6 +598,7 @@ struct SibOuter {
     };
 
 
+    SibOuter() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.SibOuter";
 };
 
@@ -752,6 +758,7 @@ namespace tpyapp::main {
 // class ProtoBase:
 struct ProtoBase {
 
+    ProtoBase() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.ProtoBase";
 };
 
@@ -765,6 +772,7 @@ struct ProtoConst {
     // N: Final[int32] = 5
     static constexpr int32_t N = 5;
 
+    ProtoConst() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.ProtoConst";
 };
 
@@ -783,10 +791,12 @@ struct ParamOuter {
         // n: int32 = 5
         int32_t n = 5;
 
+        Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.ParamOuter.Inner";
     };
 
 
+    ParamOuter() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.ParamOuter";
 };
 
@@ -803,6 +813,7 @@ inline std::ostream& operator<<(std::ostream& os, const ParamOuter::Inner& obj) 
 // class ParamUser:
 struct ParamUser {
 
+    ParamUser() = default;
 
     // def read(self, x: ParamOuter.Inner) -> int32:  # tpyc: ok
     int32_t read(const ParamOuter::Inner& x) const;
@@ -821,10 +832,12 @@ struct RetOuter {
         // n: int32 = 5
         int32_t n = 5;
 
+        Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.RetOuter.Inner";
     };
 
 
+    RetOuter() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.RetOuter";
 };
 
@@ -841,6 +854,7 @@ inline std::ostream& operator<<(std::ostream& os, const RetOuter::Inner& obj) {
 // class RetUser:
 struct RetUser {
 
+    RetUser() = default;
 
     // def make(self) -> Own[RetOuter.Inner]:  # tpyc: ok
     RetOuter::Inner make() const;
@@ -857,6 +871,7 @@ struct DedFirst {
     // N: Final[int32] = 5
     static constexpr int32_t N = 5;
 
+    DedFirst() = default;
 
     // def __iter__(self) -> Iterator[DedOuter.Inner]:  # tpyc: ok
     auto __iter__() const;
@@ -903,6 +918,7 @@ struct DedOuter {
         // n: int32 = 5
         int32_t n = 5;
 
+        Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.DedOuter.Inner";
     };
 
@@ -931,10 +947,12 @@ struct OvlOuter {
         // n: int32 = 5
         int32_t n = 5;
 
+        Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.OvlOuter.Inner";
     };
 
 
+    OvlOuter() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.OvlOuter";
 };
 
@@ -951,6 +969,7 @@ inline std::ostream& operator<<(std::ostream& os, const OvlOuter::Inner& obj) {
 // class OvlHolder:
 struct OvlHolder {
 
+    OvlHolder() = default;
 
     // @overload
     // def use(self, value: OvlOuter.Inner) -> int32: ...  # tpyc: ok
@@ -976,10 +995,12 @@ struct PropOuter {
         // n: int32 = 5
         int32_t n = 5;
 
+        Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.PropOuter.Inner";
     };
 
 
+    PropOuter() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.PropOuter";
 };
 
@@ -996,6 +1017,7 @@ inline std::ostream& operator<<(std::ostream& os, const PropOuter::Inner& obj) {
 // class PropHolder:
 struct PropHolder {
 
+    PropHolder() = default;
 
     // @property
     // def value(self) -> Own[PropOuter.Inner]:  # tpyc: ok
@@ -1018,10 +1040,12 @@ struct GenmOuter {
         // n: int32 = 5
         int32_t n = 5;
 
+        Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.GenmOuter.Inner";
     };
 
 
+    GenmOuter() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.GenmOuter";
 };
 
@@ -1038,6 +1062,7 @@ inline std::ostream& operator<<(std::ostream& os, const GenmOuter::Inner& obj) {
 // class GenmHolder:
 struct GenmHolder {
 
+    GenmHolder() = default;
 
     __gen_GenmHolder_values values(const GenmOuter::Inner& value) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.GenmHolder";
@@ -1055,10 +1080,12 @@ struct AsyOuter {
         // n: int32 = 5
         int32_t n = 5;
 
+        Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.AsyOuter.Inner";
     };
 
 
+    AsyOuter() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.AsyOuter";
 };
 
@@ -1075,6 +1102,7 @@ inline std::ostream& operator<<(std::ostream& os, const AsyOuter::Inner& obj) {
 // class AsyHolder:
 struct AsyHolder {
 
+    AsyHolder() = default;
 
     __coro_AsyHolder_value value(const AsyOuter::Inner& value) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.AsyHolder";
@@ -1090,6 +1118,7 @@ struct AliasLast {
     // n: int32 = 5
     int32_t n = 5;
 
+    AliasLast() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.AliasLast";
 };
 
@@ -1103,6 +1132,7 @@ struct AliasHolder {
     // value: TreeInline[AliasLast]  # tpyc: ok
     TreeInline<AliasLast> value;
 
+    AliasHolder() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.AliasHolder";
 };
 
@@ -1116,6 +1146,7 @@ struct HeapOuter {
     // class Inner:
     struct Inner {
 
+        Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.HeapOuter.Inner";
     };
 
@@ -1159,6 +1190,7 @@ struct HeapLast {
     // n: int32 = 1
     int32_t n = 1;
 
+    HeapLast() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.HeapLast";
 };
 
@@ -1191,6 +1223,7 @@ struct NkOuter {
     };
 
 
+    NkOuter() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.NkOuter";
 };
 
@@ -1234,6 +1267,7 @@ struct InlFirst {
     // N: Final[int32] = 5
     static constexpr int32_t N = 5;
 
+    InlFirst() = default;
 
     // @dispatch
     // def pick(self, value: int32) -> int32:
@@ -1281,10 +1315,12 @@ struct InlOuter {
         // n: int32 = 5
         int32_t n = 5;
 
+        Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.InlOuter.Inner";
     };
 
 
+    InlOuter() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.InlOuter";
 };
 
@@ -1303,6 +1339,7 @@ struct HbConst {
     // N: Final[int32] = 5
     static constexpr int32_t N = 5;
 
+    HbConst() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.HbConst";
 };
 

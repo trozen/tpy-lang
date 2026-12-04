@@ -22,6 +22,7 @@ std::string pick__int(const ::tpy::BigInt& x);
 template<std::size_t N>
 struct Box {
 
+    Box() = default;
 
     // def run(self) -> None:
     void run() const;

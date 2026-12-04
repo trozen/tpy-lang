@@ -28,6 +28,7 @@ void main();
 // class Svc:
 struct Svc {
 
+    Svc() = default;
 
     __coro_Svc_fetch fetch() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Svc";

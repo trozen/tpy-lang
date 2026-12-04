@@ -66,6 +66,7 @@ inline std::ostream& operator<<(std::ostream& os, const Err& obj) {
 // class Thrower:
 struct Thrower {
 
+    Thrower() = default;
 
     // def __enter__(self) -> int:
     ::tpy::BigInt __enter__() const;

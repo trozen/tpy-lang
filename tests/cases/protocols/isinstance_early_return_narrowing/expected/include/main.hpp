@@ -90,6 +90,7 @@ inline std::ostream& operator<<(std::ostream& os, const Pet& obj) {
 // class CM:
 struct CM {
 
+    CM() = default;
 
     // def __enter__(self) -> "CM":
     CM& __enter__();

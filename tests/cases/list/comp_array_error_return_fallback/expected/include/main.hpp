@@ -27,6 +27,7 @@ void main();
 // class MyErr(Exception, ReturnException):
 struct MyErr : ::tpy::ReturnException {
 
+    MyErr() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.MyErr";
 };
 

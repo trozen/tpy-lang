@@ -18,6 +18,7 @@ void main();
 template<typename T, std::size_t N>
 struct Container {
 
+    Container() = default;
 
     // def get_size_as_bigint(self) -> int:
     ::tpy::BigInt get_size_as_bigint() const;

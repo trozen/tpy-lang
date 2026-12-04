@@ -101,6 +101,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 // class Stop(Exception, ReturnException):
 struct Stop : ::tpy::ReturnException {
 
+    Stop() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Stop";
 };
 
@@ -112,6 +113,7 @@ inline std::ostream& operator<<(std::ostream& os, const Stop& obj) {
 // class Ctx:
 struct Ctx {
 
+    Ctx() = default;
 
     // def __enter__(self) -> int32:
     int32_t __enter__() const;

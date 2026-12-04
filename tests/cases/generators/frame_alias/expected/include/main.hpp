@@ -220,6 +220,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 // class ParseError(Exception, ReturnException):
 struct ParseError : ::tpy::ReturnException {
 
+    ParseError() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.ParseError";
 };
 

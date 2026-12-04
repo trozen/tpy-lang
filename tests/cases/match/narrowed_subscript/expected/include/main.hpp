@@ -72,6 +72,7 @@ void main();
 // class Indexed:
 struct Indexed {
 
+    Indexed() = default;
 
     // def __getitem__(self, index: int32) -> int32:
     int32_t __getitem__(int32_t index) const;
@@ -107,6 +108,7 @@ inline std::ostream& operator<<(std::ostream& os, const Reader& obj) {
 // class Guard:
 struct Guard {
 
+    Guard() = default;
 
     // def __enter__(self) -> "Guard":
     Guard& __enter__();
@@ -124,6 +126,7 @@ inline std::ostream& operator<<(std::ostream& os, const Guard& obj) {
 // class Err(Exception, ReturnException):
 struct Err : ::tpy::ReturnException {
 
+    Err() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Err";
 };
 

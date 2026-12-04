@@ -50,6 +50,7 @@ inline std::ostream& operator<<(std::ostream& os, const M& obj) {
 // class Ix:
 struct Ix {
 
+    Ix() = default;
 
     // def __index__(self) -> None:
     void __index__() const;

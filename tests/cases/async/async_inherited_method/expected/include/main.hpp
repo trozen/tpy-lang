@@ -26,6 +26,7 @@ void main();
 // class Pet:
 struct Pet {
 
+    Pet() = default;
 
     __coro_Pet_feed feed(int32_t n) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pet";
@@ -39,6 +40,7 @@ inline std::ostream& operator<<(std::ostream& os, const Pet& obj) {
 // class Dog(Pet):
 struct Dog : Pet {
 
+    Dog() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 

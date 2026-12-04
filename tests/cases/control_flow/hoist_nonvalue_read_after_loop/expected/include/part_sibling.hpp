@@ -50,6 +50,7 @@ void main();
 // class SibHolder:
 struct SibHolder {
 
+    SibHolder() = default;
 
     // def run(self) -> None:
     void run() const;

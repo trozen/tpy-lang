@@ -18,6 +18,7 @@ struct Limits {
     // GREETING: Final[str] = "hello"
     static constexpr std::string_view GREETING = "hello";
 
+    Limits() = default;
     static constexpr std::string_view __tpy_class_name__ = "limits.Limits";
 };
 

@@ -57,6 +57,7 @@ void main();
 // class Holder:
 struct Holder {
 
+    Holder() = default;
 
     // def run(self) -> None:
     void run() const;

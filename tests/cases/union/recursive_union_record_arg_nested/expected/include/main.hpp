@@ -4,6 +4,11 @@
 #include <tpy/tpy.hpp>
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
+#include "part_acyclic.hpp"
+#include "part_concrete.hpp"
+#include "part_generic.hpp"
+#include "part_nodefault.hpp"
+#include "part_plain_cycle.hpp"
 #include "wrap.hpp"
 
 namespace tpyapp::main {
@@ -25,6 +30,7 @@ struct Node {
     // w: Wrap[Node]
     ::tpyapp::wrap::Wrap<Node> w;
 
+    Node() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Node";
 };
 

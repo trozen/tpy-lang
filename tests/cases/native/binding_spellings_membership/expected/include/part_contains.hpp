@@ -62,6 +62,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ticker& obj) {
 // class RoTwin:
 struct RoTwin {
 
+    RoTwin() = default;
 
     // @readonly
     // def __contains__(self, n: Node) -> bool:

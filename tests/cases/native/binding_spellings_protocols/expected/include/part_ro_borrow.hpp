@@ -67,6 +67,7 @@ inline std::ostream& operator<<(std::ostream& os, const ReadRows& obj) {
 // class Inspector:
 struct Inspector {
 
+    Inspector() = default;
 
     // @readonly
     // def inspect(self, xs: list[int32]) -> int32:

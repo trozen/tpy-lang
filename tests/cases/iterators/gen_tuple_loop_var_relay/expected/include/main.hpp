@@ -45,6 +45,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 // class Hub:
 struct Hub {
 
+    Hub() = default;
 
     __gen_Hub_relay relay() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Hub";

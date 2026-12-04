@@ -18,6 +18,7 @@ void main();
 // class Negate:
 struct Negate {
 
+    Negate() = default;
 
     // @readonly
     // def __call__(self, x: int32) -> int32:

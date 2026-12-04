@@ -238,6 +238,7 @@ inline std::ostream& operator<<(std::ostream& os, const Keeper& obj) {
 // class Ctx:
 struct Ctx {
 
+    Ctx() = default;
 
     // def __enter__(self) -> None:
     void __enter__() const;
@@ -255,6 +256,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ctx& obj) {
 // class Missing(Exception, ReturnException):
 struct Missing : ::tpy::ReturnException {
 
+    Missing() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Missing";
 };
 

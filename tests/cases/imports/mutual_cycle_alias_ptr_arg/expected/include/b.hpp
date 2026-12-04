@@ -21,6 +21,7 @@ struct Item {
     // n: int32 = 5
     int32_t n = 5;
 
+    Item() = default;
     static constexpr std::string_view __tpy_class_name__ = "b.Item";
 };
 

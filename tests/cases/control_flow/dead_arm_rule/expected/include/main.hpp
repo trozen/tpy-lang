@@ -476,6 +476,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bat& obj) {
 // class Fault(Exception, ReturnException):
 struct Fault : ::tpy::ReturnException {
 
+    Fault() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Fault";
 };
 
@@ -544,6 +545,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ctor& obj) {
 // class Guard:
 struct Guard {
 
+    Guard() = default;
 
     // def __enter__(self) -> "Guard":
     Guard& __enter__();

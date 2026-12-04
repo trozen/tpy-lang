@@ -20,6 +20,7 @@ struct Counter {
     // x: int32 = 0
     int32_t x = 0;
 
+    Counter() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -35,6 +36,7 @@ struct Slot {
     // tag: int32 = 0
     int32_t tag = 0;
 
+    Slot() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Slot";
 };
 

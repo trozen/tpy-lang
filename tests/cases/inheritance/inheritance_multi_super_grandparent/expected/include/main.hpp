@@ -20,6 +20,7 @@ void main();
 // class GA:
 struct GA {
 
+    GA() = default;
 
     // def tag(self) -> str:
     std::string tag() const;
@@ -34,6 +35,7 @@ inline std::ostream& operator<<(std::ostream& os, const GA& obj) {
 // class B:
 struct B {
 
+    B() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.B";
 };
 
@@ -45,6 +47,7 @@ inline std::ostream& operator<<(std::ostream& os, const B& obj) {
 // class A(GA):
 struct A : GA {
 
+    A() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.A";
 };
 
@@ -56,6 +59,7 @@ inline std::ostream& operator<<(std::ostream& os, const A& obj) {
 // class C(A, B):
 struct C : A, B {
 
+    C() = default;
 
     // def tag(self) -> str:
     std::string tag() const;

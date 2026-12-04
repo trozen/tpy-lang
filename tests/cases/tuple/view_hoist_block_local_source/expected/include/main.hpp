@@ -132,6 +132,7 @@ inline std::ostream& operator<<(std::ostream& os, const H& obj) {
 // class Stop(Exception, ReturnException):
 struct Stop : ::tpy::ReturnException {
 
+    Stop() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Stop";
 };
 
@@ -210,6 +211,7 @@ struct K {
     // TAG: Final[str] = "class-constant-long-enough-to-defeat-sso-xxxxxxx"
     static constexpr std::string_view TAG = "class-constant-long-enough-to-defeat-sso-xxxxxxx";
 
+    K() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.K";
 };
 
@@ -240,6 +242,7 @@ inline std::ostream& operator<<(std::ostream& os, const M& obj) {
 // class Util:
 struct Util {
 
+    Util() = default;
 
     // @staticmethod
     // def head(s: str) -> StrView:

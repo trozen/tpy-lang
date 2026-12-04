@@ -22,6 +22,7 @@ struct Point {
     // y: int32
     int32_t y;
 
+    Point() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Point";
 };
 
@@ -35,6 +36,7 @@ struct Container {
     // val: int32
     int32_t val;
 
+    Container() = default;
 
     // def take(self, p: Own[Point] | None) -> None:
     void take(std::optional<Point> p);

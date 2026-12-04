@@ -21,6 +21,7 @@ void main();
 // class Sink:
 struct Sink {
 
+    Sink() = default;
 
     // def take(self, xs: list[int32]) -> None:
     void take(std::vector<int32_t>& xs) const;

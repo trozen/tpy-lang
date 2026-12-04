@@ -102,6 +102,7 @@ inline std::ostream& operator<<(std::ostream& os, const NC& obj) {
 // class Maker:
 struct Maker {
 
+    Maker() = default;
 
     // def pair(self) -> Own[tuple[list[str], int32]]:
     std::tuple<std::vector<std::string>, int32_t> pair() const;

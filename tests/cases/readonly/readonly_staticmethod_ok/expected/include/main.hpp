@@ -14,6 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // class Ops:
 struct Ops {
 
+    Ops() = default;
 
     // @staticmethod
     // @readonly

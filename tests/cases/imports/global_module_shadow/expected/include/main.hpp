@@ -22,6 +22,7 @@ struct Timer {
     // x: int32
     int32_t x;
 
+    Timer() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Timer";
 };
 

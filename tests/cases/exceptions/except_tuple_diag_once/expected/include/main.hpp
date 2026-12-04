@@ -24,6 +24,7 @@ void main();
 // class Plain:
 struct Plain {
 
+    Plain() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Plain";
 };
 
@@ -67,6 +68,7 @@ inline std::ostream& operator<<(std::ostream& os, const BErr& obj) {
 // class PSub(Plain):
 struct PSub : Plain {
 
+    PSub() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.PSub";
 };
 

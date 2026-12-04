@@ -56,6 +56,7 @@ inline std::ostream& operator<<(std::ostream& os, const Gate& obj) {
 // class Sup:
 struct Sup {
 
+    Sup() = default;
 
     // def __enter__(self) -> int:
     ::tpy::BigInt __enter__() const;

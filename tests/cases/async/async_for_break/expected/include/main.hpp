@@ -43,6 +43,7 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
 // class Counts:
 struct Counts {
 
+    Counts() = default;
 
     // def __aiter__(self) -> Own[Counter]:
     Counter __aiter__() const;

@@ -63,6 +63,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag<K, V>& obj) {
 // class Pos:
 struct Pos {
 
+    Pos() = default;
 
     // def __contains__(self, k: int32) -> bool:
     bool __contains__(int32_t k) const;

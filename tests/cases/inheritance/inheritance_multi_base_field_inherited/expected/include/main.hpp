@@ -22,6 +22,7 @@ struct Root {
     // token: int32
     int32_t token;
 
+    Root() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Root";
 };
 
@@ -35,6 +36,7 @@ struct Other {
     // token: str
     std::string token;
 
+    Other() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Other";
 };
 
@@ -46,6 +48,7 @@ inline std::ostream& operator<<(std::ostream& os, const Other& obj) {
 // class Middle(Root):
 struct Middle : Root {
 
+    Middle() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Middle";
 };
 

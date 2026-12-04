@@ -26,6 +26,7 @@ __coro_amain amain();
 // class Dog:
 struct Dog {
 
+    Dog() = default;
 
     // def sound(self) -> str:
     std::string sound() const;
@@ -40,6 +41,7 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 // class Cat:
 struct Cat {
 
+    Cat() = default;
 
     // def sound(self) -> str:
     std::string sound() const;

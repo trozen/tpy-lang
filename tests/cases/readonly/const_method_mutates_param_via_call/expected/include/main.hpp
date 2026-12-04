@@ -38,6 +38,7 @@ inline std::ostream& operator<<(std::ostream& os, const Sink& obj) {
 // class Renderer:
 struct Renderer {
 
+    Renderer() = default;
 
     // def via_call(self, out: Sink) -> None:
     void via_call(Sink& out) const;

@@ -153,6 +153,7 @@ struct Outer {
     };
 
 
+    Outer() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
@@ -169,6 +170,7 @@ inline std::ostream& operator<<(std::ostream& os, const Outer::Inner& obj) {
 // class Scope:
 struct Scope {
 
+    Scope() = default;
 
     // def __enter__(self) -> None:
     void __enter__() const;

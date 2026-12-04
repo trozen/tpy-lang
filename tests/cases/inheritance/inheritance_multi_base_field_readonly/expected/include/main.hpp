@@ -21,6 +21,7 @@ struct A {
     // buf: list[int32]
     std::vector<int32_t> buf;
 
+    A() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.A";
 };
 
@@ -34,6 +35,7 @@ struct B {
     // buf: list[str]
     std::vector<std::string> buf;
 
+    B() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.B";
 };
 

@@ -22,6 +22,7 @@ void main();
 // class Label:
 struct Label {
 
+    Label() = default;
 
     // def __enter__(self) -> str:
     std::string __enter__() const;
@@ -39,6 +40,7 @@ inline std::ostream& operator<<(std::ostream& os, const Label& obj) {
 // class Blob:
 struct Blob {
 
+    Blob() = default;
 
     // def __enter__(self) -> bytes:
     ::tpy::Bytes __enter__() const;

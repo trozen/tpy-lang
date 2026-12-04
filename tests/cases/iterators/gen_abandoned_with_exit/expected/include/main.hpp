@@ -21,6 +21,7 @@ void main();
 // class CM:
 struct CM {
 
+    CM() = default;
 
     // def __enter__(self) -> None:
     void __enter__() const;

@@ -46,6 +46,7 @@ inline std::ostream& operator<<(std::ostream& os, const Rec& obj) {
 // class User:
 struct User {
 
+    User() = default;
 
     // def run(self, p: Ptr[int32]) -> int32:
     int32_t run(int32_t* p) const;

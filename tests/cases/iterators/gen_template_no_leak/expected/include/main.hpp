@@ -39,6 +39,7 @@ void main();
 // class Doubler:
 struct Doubler {
 
+    Doubler() = default;
 
     __gen_Doubler_each_twice each_twice(const std::vector<int32_t>& it) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Doubler";

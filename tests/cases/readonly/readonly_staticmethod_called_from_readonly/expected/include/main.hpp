@@ -18,6 +18,7 @@ int32_t add_one(int32_t x);
 // class Ops:
 struct Ops {
 
+    Ops() = default;
 
     // @staticmethod
     // @readonly

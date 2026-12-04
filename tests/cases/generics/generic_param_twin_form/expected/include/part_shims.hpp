@@ -89,6 +89,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
 // class CSink:
 struct CSink {
 
+    CSink() = default;
 
     // def put(self, x: C) -> int32:
     int32_t put(::tpyapp::fixtures::C& x) const;

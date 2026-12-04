@@ -67,6 +67,7 @@ namespace tpyapp::fixtures {
 // class ModStat:
 struct ModStat {
 
+    ModStat() = default;
 
     // @staticmethod
     // def take[T](x: T, o: T | None) -> bool:

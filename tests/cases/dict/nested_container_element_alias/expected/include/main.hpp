@@ -63,6 +63,7 @@ inline std::ostream& operator<<(std::ostream& os, const Grid& obj) {
 // class Guard:
 struct Guard {
 
+    Guard() = default;
 
     // def __enter__(self) -> int32:
     int32_t __enter__() const;

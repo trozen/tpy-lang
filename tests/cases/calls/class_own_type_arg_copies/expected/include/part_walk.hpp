@@ -172,6 +172,7 @@ struct Perm {
     // right: list[Perm[B, A, C, D, E, F]]
     std::vector<Perm<::tpy::class_arg_t<B>, ::tpy::class_arg_t<A>, ::tpy::class_arg_t<C>, ::tpy::class_arg_t<D>, ::tpy::class_arg_t<E>, ::tpy::class_arg_t<F>>> right;
 
+    Perm() = default;
 
     // def get(self) -> A:
     ::tpy::val_or_ref_t<A> get();

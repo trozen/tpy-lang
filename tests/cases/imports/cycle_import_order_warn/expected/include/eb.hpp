@@ -38,6 +38,7 @@ void main();
 // class C(ea.Proto):  # tpyc: warning(/'ea.Proto' is read while 'ea' is still being imported.*AttributeError \(partially initialized module 'ea' has no attribute 'Proto'\)/)
 struct C {
 
+    C() = default;
 
     // def f(self) -> int:
     ::tpy::BigInt f() const;
@@ -54,6 +55,7 @@ struct Holder {
     // c: "ea.Color" = ea.Color.BLUE  # tpyc: warning(/'ea.Color' is read while 'ea'.*AttributeError/)
     ::tpyapp::ea::Color c = ::tpyapp::ea::Color::BLUE;
 
+    Holder() = default;
 
     // def m(self, c: "ea.Color" = ea.Color.RED) -> int:  # tpyc: warning(/'ea.Color' is read while 'ea'.*AttributeError/)
     ::tpy::BigInt m(::tpyapp::ea::Color c) const;

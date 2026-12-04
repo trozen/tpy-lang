@@ -135,6 +135,7 @@ void main_const();
 // class Ctx:
 struct Ctx {
 
+    Ctx() = default;
 
     // def __enter__(self) -> "Ctx":
     Ctx& __enter__();
@@ -153,6 +154,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ctx& obj) {
 template<typename T>
 struct Maker {
 
+    Maker() = default;
 
     // def empty(self) -> T | None:
     ::tpy::opt_val_or_ptr_t<T> empty() const;

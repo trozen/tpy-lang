@@ -43,6 +43,7 @@ inline std::ostream& operator<<(std::ostream& os, const IntBox& obj) {
 // class Runner:
 struct Runner {
 
+    Runner() = default;
 
     // def pick[R, T: Container[R]](self, x: T) -> R:
     template<typename R, Container<R> T>

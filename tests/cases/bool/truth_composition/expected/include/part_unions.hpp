@@ -61,6 +61,7 @@ inline std::ostream& operator<<(std::ostream& os, const A& obj) {
 // class B:
 struct B {
 
+    B() = default;
 
     // def __len__(self) -> int:
     ::tpy::BigInt __len__() const;

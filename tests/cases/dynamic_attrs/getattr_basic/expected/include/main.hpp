@@ -47,6 +47,7 @@ inline std::ostream& operator<<(std::ostream& os, const Config& obj) {
 // class Echo:
 struct Echo {
 
+    Echo() = default;
 
     // def __setattr__(self, name: str, value: int) -> None:
     void __setattr__(std::string_view name, const ::tpy::BigInt& value) const;

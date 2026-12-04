@@ -20,6 +20,7 @@ void main();
 // class NegBig:
 struct NegBig {
 
+    NegBig() = default;
 
     // def __len__(self) -> int:
     ::tpy::BigInt __len__() const;
@@ -36,6 +37,7 @@ inline std::ostream& operator<<(std::ostream& os, const NegBig& obj) {
 // class NegI32:
 struct NegI32 {
 
+    NegI32() = default;
 
     // def __len__(self) -> int32:
     int32_t __len__() const;
@@ -52,6 +54,7 @@ inline std::ostream& operator<<(std::ostream& os, const NegI32& obj) {
 // class Empty:
 struct Empty {
 
+    Empty() = default;
 
     // def __len__(self) -> int:
     ::tpy::BigInt __len__() const;
@@ -68,6 +71,7 @@ inline std::ostream& operator<<(std::ostream& os, const Empty& obj) {
 // class Full:
 struct Full {
 
+    Full() = default;
 
     // def __len__(self) -> int32:
     int32_t __len__() const;

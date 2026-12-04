@@ -53,6 +53,7 @@ inline std::ostream& operator<<(std::ostream& os, const Processor& obj) {
 // class Ruler:
 struct Ruler {
 
+    Ruler() = default;
 
     // def measure(self) -> int:
     ::tpy::BigInt measure() const;
@@ -67,6 +68,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ruler& obj) {
 // class Walker:
 struct Walker {
 
+    Walker() = default;
 
     // def walk(self) -> int:
     ::tpy::BigInt walk() const;

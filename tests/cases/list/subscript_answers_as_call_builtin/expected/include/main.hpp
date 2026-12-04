@@ -163,6 +163,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 // class TooLong(Exception, ReturnException):
 struct TooLong : ::tpy::ReturnException {
 
+    TooLong() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.TooLong";
 };
 

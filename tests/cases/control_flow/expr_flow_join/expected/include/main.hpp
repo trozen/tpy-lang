@@ -169,6 +169,7 @@ void back_gi();
 // class Haystack:
 struct Haystack {
 
+    Haystack() = default;
 
     // def __contains__(self, v: int32) -> bool:
     bool __contains__(int32_t v) const;
@@ -281,6 +282,7 @@ inline std::ostream& operator<<(std::ostream& os, const Clearing& obj) {
 // class PyMgr:
 struct PyMgr {
 
+    PyMgr() = default;
 
     // def __enter__(self) -> None:
     void __enter__() const;

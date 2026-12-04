@@ -99,6 +99,7 @@ inline std::ostream& operator<<(std::ostream& os, const Wrap<T>& obj) {
 // class SM(Maker[Own[Shape]]):
 struct SM : Maker<std::unique_ptr<Shape>> {
 
+    SM() = default;
 
     // def make(self) -> Own[Shape]:
     std::unique_ptr<Shape> make() override;

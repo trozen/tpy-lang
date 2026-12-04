@@ -1,1 +1,8 @@
 nested arg: True
+concrete tuple: False
+concrete: 4 3 True
+acyclic: 4 2 9 3
+generic: 1 1 1
+no default: True True
+defaulted: 1 1
+plain cycle: 1 2 3

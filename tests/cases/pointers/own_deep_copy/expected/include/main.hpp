@@ -22,6 +22,7 @@ struct Point {
     // x: int32
     int32_t x;
 
+    Point() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Point";
 };
 
@@ -35,6 +36,7 @@ struct Container {
     // items: list[Point]
     std::vector<Point> items;
 
+    Container() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 

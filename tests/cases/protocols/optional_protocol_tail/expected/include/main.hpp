@@ -176,6 +176,7 @@ void main();
 // class Ctx:
 struct Ctx {
 
+    Ctx() = default;
 
     // def __enter__(self) -> "Ctx":
     Ctx& __enter__();
@@ -231,6 +232,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 // class Missing(Exception, ReturnException):
 struct Missing : ::tpy::ReturnException {
 
+    Missing() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Missing";
 };
 
@@ -242,6 +244,7 @@ inline std::ostream& operator<<(std::ostream& os, const Missing& obj) {
 // class Len1:
 struct Len1 {
 
+    Len1() = default;
 
     // def __len__(self) -> int32:
     int32_t __len__() const;

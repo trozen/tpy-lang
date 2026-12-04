@@ -118,6 +118,7 @@ inline std::ostream& operator<<(std::ostream& os, const Consumed& obj) {
 // class Base(Tagged):
 struct Base : Tagged {
 
+    Base() = default;
 
     // def narrowed(self) -> None:
     void narrowed();

@@ -153,6 +153,7 @@ inline std::ostream& operator<<(std::ostream& os, const O& obj) {
 // class Scope:
 struct Scope {
 
+    Scope() = default;
 
     // def __enter__(self) -> "Scope":
     Scope& __enter__();

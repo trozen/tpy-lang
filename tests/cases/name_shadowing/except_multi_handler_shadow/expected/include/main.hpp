@@ -23,6 +23,7 @@ struct Registry {
     // code: ClassVar[int32] = 999
     static inline int32_t code = 999;
 
+    Registry() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Registry";
 };
 

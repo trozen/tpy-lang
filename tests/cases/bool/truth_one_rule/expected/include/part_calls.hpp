@@ -54,6 +54,7 @@ void main();
 // class NeedsArg:
 struct NeedsArg {
 
+    NeedsArg() = default;
 
     // def __bool__(self, number: int32) -> bool:
     bool __bool__(int32_t number) const;
@@ -68,6 +69,7 @@ inline std::ostream& operator<<(std::ostream& os, const NeedsArg& obj) {
 // class Index:
 struct Index {
 
+    Index() = default;
 
     // def __index__(self) -> int32:
     int32_t __index__() const;
@@ -82,6 +84,7 @@ inline std::ostream& operator<<(std::ostream& os, const Index& obj) {
 // class AnyIndexLen:
 struct AnyIndexLen {
 
+    AnyIndexLen() = default;
 
     // def __len__(self) -> Any:
     ::tpy::Any __len__() const;
@@ -96,6 +99,7 @@ inline std::ostream& operator<<(std::ostream& os, const AnyIndexLen& obj) {
 // class AnyEnumLen:
 struct AnyEnumLen {
 
+    AnyEnumLen() = default;
 
     // def __len__(self) -> Any:
     ::tpy::Any __len__() const;

@@ -28,6 +28,7 @@ struct Glyphs {
     // MARK: Final[char] = char(65)  # tpyc: ok
     static constexpr char MARK = ::tpy::chr(65);
 
+    Glyphs() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Glyphs";
 };
 

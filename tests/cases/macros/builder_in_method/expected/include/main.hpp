@@ -20,6 +20,7 @@ __tpy_builder_counter_1 __tpy_builder_build_counter_1();
 // class Holder:
 struct Holder {
 
+    Holder() = default;
 
     // def make(self) -> int32:
     int32_t make() const;

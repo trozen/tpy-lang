@@ -81,6 +81,7 @@ struct Outer {
     };
 
 
+    Outer() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
@@ -112,6 +113,7 @@ inline std::ostream& operator<<(std::ostream& os, const Palette& obj) {
 // class Bag:
 struct Bag {
 
+    Bag() = default;
 
     // def __contains__(self, c: Color) -> bool:
     bool __contains__(Color c) const;

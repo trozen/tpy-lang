@@ -52,6 +52,7 @@ void main();
 // class Picker:
 struct Picker {
 
+    Picker() = default;
 
     // def first_of(self, p: tuple[str, int32]) -> StrView:
     std::string_view first_of(const std::tuple<std::string, int32_t>& p) const;

@@ -46,6 +46,7 @@ void main();
 template<typename T>
 struct Bin {
 
+    Bin() = default;
 
     // @overload
     // def take(self, x: int32, y: T = T()) -> T: ...

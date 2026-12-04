@@ -48,6 +48,7 @@ void main();
 // class Worker:
 struct Worker {
 
+    Worker() = default;
 
     __coro_Worker_compute compute(::tpy::BigInt n) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Worker";
@@ -63,12 +64,14 @@ struct Outer {
     // class Inner:
     struct Inner {
 
+        Inner() = default;
 
         __coro_2_5_Outer_5_Inner_7_compute compute(::tpy::BigInt n) const;
         static constexpr std::string_view __tpy_class_name__ = "__main__.Outer.Inner";
     };
 
 
+    Outer() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
@@ -85,6 +88,7 @@ inline std::ostream& operator<<(std::ostream& os, const Outer::Inner& obj) {
 // class Gate:
 struct Gate {
 
+    Gate() = default;
 
     __coro_Gate___aenter__ __aenter__() const;
 

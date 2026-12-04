@@ -22,6 +22,7 @@ int32_t use_a(const ::tpyapp::pkg::a::A& a);
 // class B:
 struct B {
 
+    B() = default;
 
     // def kind(self) -> int32:
     int32_t kind() const;

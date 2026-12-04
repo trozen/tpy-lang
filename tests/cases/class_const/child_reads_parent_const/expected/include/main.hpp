@@ -20,6 +20,7 @@ struct Parent {
     // LIMIT: Final[int32] = 10
     static constexpr int32_t LIMIT = 10;
 
+    Parent() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Parent";
 };
 
@@ -31,6 +32,7 @@ inline std::ostream& operator<<(std::ostream& os, const Parent& obj) {
 // class Child(Parent):
 struct Child : Parent {
 
+    Child() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Child";
 };
 

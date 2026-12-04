@@ -98,6 +98,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
 // class Picker:
 struct Picker {
 
+    Picker() = default;
 
     // def pick(self, n: Node) -> Node:
     Node& pick(Node& n) const;

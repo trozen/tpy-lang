@@ -24,6 +24,7 @@ void main();
 // class C:
 struct C {
 
+    C() = default;
 
     // def __call__(self, p: P) -> int32:
     int32_t __call__(::PinnedValue p) const;

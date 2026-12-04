@@ -60,6 +60,7 @@ void main();
 // class Meter:
 struct Meter {
 
+    Meter() = default;
 
     // @readonly
     // def read(self) -> int32:

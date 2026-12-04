@@ -14,6 +14,7 @@ inline constexpr std::string_view __name__ = "helpers";
 // class Util:
 struct Util {
 
+    Util() = default;
 
     // @staticmethod
     // def second[T](a: T, b: T) -> T:

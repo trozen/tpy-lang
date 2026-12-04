@@ -20,6 +20,7 @@ void main();
 // class A:
 struct A {
 
+    A() = default;
 
     // def m(self) -> int:
     ::tpy::BigInt m() const;
@@ -57,6 +58,7 @@ inline std::ostream& operator<<(std::ostream& os, const L& obj) {
 // class B(A):
 struct B : A {
 
+    B() = default;
 
     // def show(self, xs: list[int]) -> None:  # tpyc: mir(uncovered /call needs finalized known summary/)
     void show(const std::vector<::tpy::BigInt>& xs) const;

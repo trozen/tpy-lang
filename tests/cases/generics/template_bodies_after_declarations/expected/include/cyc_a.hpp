@@ -50,6 +50,7 @@ std::string use_passing();
 // class Plain:
 struct Plain {
 
+    Plain() = default;
 
     // @overload
     // def f(self, x: int32) -> int32: ...
@@ -131,6 +132,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
 // class BagUser:
 struct BagUser {
 
+    BagUser() = default;
 
     // def total(self, b: Bag) -> int32:
     int32_t total(Bag& b) const;
@@ -164,6 +166,7 @@ inline std::ostream& operator<<(std::ostream& os, const Item& obj) {
 // class Maker:
 struct Maker {
 
+    Maker() = default;
 
     // @overload
     // def make(self, x: cyc_b.Val) -> Own[Item]: ...  # tpyc: ok
@@ -270,6 +273,7 @@ inline std::ostream& operator<<(std::ostream& os, const Adder& obj) {
 // class Refused(Exception, ReturnException):
 struct Refused : ::tpy::ReturnException {
 
+    Refused() = default;
     static constexpr std::string_view __tpy_class_name__ = "cyc_a.Refused";
 };
 
@@ -408,6 +412,7 @@ inline std::ostream& operator<<(std::ostream& os, const Opt& obj) {
 // class Box:
 struct Box {
 
+    Box() = default;
 
     // @overload
     // def f(self, x: Iterable[int32]) -> int32: ...

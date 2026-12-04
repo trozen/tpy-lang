@@ -159,6 +159,7 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 // class Err(Exception, ReturnException):
 struct Err : ::tpy::ReturnException {
 
+    Err() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Err";
 };
 

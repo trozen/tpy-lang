@@ -250,6 +250,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 // class Bumper:
 struct Bumper {
 
+    Bumper() = default;
 
     // def bump(self, c: Counter) -> None:
     void bump(Counter& c) const;

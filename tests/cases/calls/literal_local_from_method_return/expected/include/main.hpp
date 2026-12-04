@@ -17,6 +17,7 @@ void main();
 // class Config:
 struct Config {
 
+    Config() = default;
 
     // def get_mode(self) -> Literal["r", "w"]:
     std::string get_mode() const;

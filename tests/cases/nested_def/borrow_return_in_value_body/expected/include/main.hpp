@@ -47,6 +47,7 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 // class C:
 struct C {
 
+    C() = default;
 
     // def direct(self) -> int32:
     int32_t direct() const;

@@ -95,6 +95,7 @@ inline std::ostream& operator<<(std::ostream& os, const H& obj) {
 // class Var:
 struct Var {
 
+    Var() = default;
 
     // def __bool__(self, *args: int32) -> bool:
     bool __bool__(::tpy::varargs<const int32_t> args = {}) const;
@@ -109,6 +110,7 @@ inline std::ostream& operator<<(std::ostream& os, const Var& obj) {
 // class Prop:
 struct Prop {
 
+    Prop() = default;
 
     // @property
     // def __bool__(self) -> bool:

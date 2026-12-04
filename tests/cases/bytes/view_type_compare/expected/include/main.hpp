@@ -65,6 +65,7 @@ inline std::ostream& operator<<(std::ostream& os, const Entry& obj) {
 // class Bag:
 struct Bag {
 
+    Bag() = default;
 
     // def __contains__(self, value: Own[bytes]) -> bool:
     bool __contains__(::tpy::Bytes value) const;

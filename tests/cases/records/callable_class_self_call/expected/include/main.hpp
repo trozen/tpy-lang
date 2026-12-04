@@ -18,6 +18,7 @@ void main();
 // class Recursive:
 struct Recursive {
 
+    Recursive() = default;
 
     // def __call__(self, x: int32) -> int32:
     int32_t __call__(int32_t x) const;
@@ -34,6 +35,7 @@ inline std::ostream& operator<<(std::ostream& os, const Recursive& obj) {
 // class Fibonacci:
 struct Fibonacci {
 
+    Fibonacci() = default;
 
     // def __call__(self, n: int32) -> int32:
     int32_t __call__(int32_t n) const;

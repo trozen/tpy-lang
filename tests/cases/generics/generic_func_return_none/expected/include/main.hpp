@@ -26,6 +26,7 @@ void main();
 // class Int32One:
 struct Int32One {
 
+    Int32One() = default;
 
     // def __poll__(self, w: Waker) -> Own[Poll[int32]]:
     ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker w) const;
@@ -40,6 +41,7 @@ inline std::ostream& operator<<(std::ostream& os, const Int32One& obj) {
 // class Nothing:
 struct Nothing {
 
+    Nothing() = default;
 
     // def __poll__(self, w: Waker) -> Own[Poll[None]]:
     ::tpystd::tpy::Poll<std::monostate> __poll__(::tpystd::coro::Waker w) const;

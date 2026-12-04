@@ -119,6 +119,7 @@ void main();
 // class Failed(Exception, ReturnException):
 struct Failed : ::tpy::ReturnException {
 
+    Failed() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Failed";
 };
 
@@ -130,6 +131,7 @@ inline std::ostream& operator<<(std::ostream& os, const Failed& obj) {
 // class Ctx:
 struct Ctx {
 
+    Ctx() = default;
 
     // def __enter__(self) -> Ctx:
     Ctx& __enter__();
@@ -251,6 +253,7 @@ struct Consts {
     // Y: Final[int16] = X
     static constexpr int16_t Y = static_cast<int16_t>(X);
 
+    Consts() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Consts";
 };
 

@@ -17,6 +17,7 @@ struct Wrap {
     // xs: list[tuple[T, int32] | bool]
     std::vector<::tpy::Union<bool, std::tuple<::tpy::storage_t<T>, int32_t>>> xs;
 
+    Wrap() = default;
     static constexpr std::string_view __tpy_class_name__ = "wrap.Wrap";
 };
 

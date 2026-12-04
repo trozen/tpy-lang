@@ -25,6 +25,7 @@ void main();
 // class Dog(Pet):
 struct Dog : ::tpyapp::pet::Pet {
 
+    Dog() = default;
 
     // def speak(self) -> str:
     std::string speak() override;
@@ -39,6 +40,7 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 // class Cat:
 struct Cat {
 
+    Cat() = default;
 
     // def speak(self) -> str:
     std::string speak() const;

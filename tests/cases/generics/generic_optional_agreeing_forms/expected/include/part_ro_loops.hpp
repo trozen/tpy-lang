@@ -131,6 +131,7 @@ inline std::ostream& operator<<(std::ostream& os, const Lend<T>& obj) {
 // class Walk:
 struct Walk {
 
+    Walk() = default;
 
     // def enum[T: Get](self, xs: list[T], m: C) -> int32:
     template<::tpyapp::part_ro_loops::Get T>

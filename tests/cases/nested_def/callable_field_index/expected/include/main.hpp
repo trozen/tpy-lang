@@ -123,6 +123,7 @@ inline std::ostream& operator<<(std::ostream& os, const Generic<T>& obj) {
 // class Failure(Exception, ReturnException):
 struct Failure : ::tpy::ReturnException {
 
+    Failure() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Failure";
 };
 

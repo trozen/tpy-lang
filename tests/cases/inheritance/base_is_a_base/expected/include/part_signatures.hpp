@@ -41,6 +41,7 @@ void main();
 // class ChooseBase:
 struct ChooseBase {
 
+    ChooseBase() = default;
 
     // def choose[U](self, value: U) -> U:
     template<typename U>
@@ -57,6 +58,7 @@ inline std::ostream& operator<<(std::ostream& os, const ChooseBase& obj) {
 template<typename T>
 struct StaticG {
 
+    StaticG() = default;
 
     // @staticmethod
     // def ident(x: T) -> T:
@@ -78,6 +80,7 @@ inline std::ostream& operator<<(std::ostream& os, const StaticG<T>& obj) {
 // class StaticPlain:
 struct StaticPlain {
 
+    StaticPlain() = default;
 
     // @staticmethod
     // def pick[U](x: U) -> U:
@@ -132,6 +135,7 @@ inline std::ostream& operator<<(std::ostream& os, const FutConc& obj) {
 template<typename U>
 struct ChooseChild : ChooseBase {
 
+    ChooseChild() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_signatures.ChooseChild";
 };
 
@@ -145,6 +149,7 @@ inline std::ostream& operator<<(std::ostream& os, const ChooseChild<U>& obj) {
 template<typename U>
 struct StaticConcSub : StaticG<int32_t> {
 
+    StaticConcSub() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_signatures.StaticConcSub";
 };
 
@@ -157,6 +162,7 @@ inline std::ostream& operator<<(std::ostream& os, const StaticConcSub<U>& obj) {
 // class StaticSub(StaticG[int32]):
 struct StaticSub : StaticG<int32_t> {
 
+    StaticSub() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_signatures.StaticSub";
 };
 
@@ -169,6 +175,7 @@ inline std::ostream& operator<<(std::ostream& os, const StaticSub& obj) {
 template<typename U>
 struct StaticGS : StaticG<::tpy::class_arg_t<U>> {
 
+    StaticGS() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_signatures.StaticGS";
 };
 
@@ -182,6 +189,7 @@ inline std::ostream& operator<<(std::ostream& os, const StaticGS<U>& obj) {
 template<typename U>
 struct StaticPlainSub : StaticPlain {
 
+    StaticPlainSub() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_signatures.StaticPlainSub";
 };
 

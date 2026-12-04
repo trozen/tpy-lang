@@ -132,6 +132,7 @@ inline std::ostream& operator<<(std::ostream& os, const Tally& obj) {
 // class CM:
 struct CM {
 
+    CM() = default;
 
     // def __enter__(self) -> int32:
     int32_t __enter__() const;
@@ -149,6 +150,7 @@ inline std::ostream& operator<<(std::ostream& os, const CM& obj) {
 // class MyErr(Exception, ReturnException):
 struct MyErr : ::tpy::ReturnException {
 
+    MyErr() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.MyErr";
 };
 

@@ -17,6 +17,7 @@ struct Counter {
     // value: int32
     int32_t value;
 
+    Counter() = default;
     static constexpr std::string_view __tpy_class_name__ = "bases.Counter";
 };
 
@@ -30,6 +31,7 @@ struct Tag {
     // value: str
     std::string value;
 
+    Tag() = default;
     static constexpr std::string_view __tpy_class_name__ = "bases.Tag";
 };
 

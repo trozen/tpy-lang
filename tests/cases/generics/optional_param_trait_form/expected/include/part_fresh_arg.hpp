@@ -77,6 +77,7 @@ inline std::ostream& operator<<(std::ostream& os, const N& obj) {
 // class Shower:
 struct Shower {
 
+    Shower() = default;
 
     // def show[T](self, x: T | None) -> str:
     template<typename T>

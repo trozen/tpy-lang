@@ -62,6 +62,7 @@ inline std::ostream& operator<<(std::ostream& os, const Frog& obj) {
 // class Wrapper:
 struct Wrapper {
 
+    Wrapper() = default;
 
     // def wrap[T](self, value: Own[T]) -> Own[Rc[T]]:
     template<typename T>

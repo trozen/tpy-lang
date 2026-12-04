@@ -22,6 +22,7 @@ void main();
 // class Greeter:
 struct Greeter {
 
+    Greeter() = default;
 
     __coro_Greeter_run run() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Greeter";

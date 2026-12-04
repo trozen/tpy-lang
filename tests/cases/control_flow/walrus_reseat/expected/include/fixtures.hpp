@@ -182,6 +182,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ring& obj) {
 // class Err(Exception, ReturnException):
 struct Err : ::tpy::ReturnException {
 
+    Err() = default;
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Err";
 };
 

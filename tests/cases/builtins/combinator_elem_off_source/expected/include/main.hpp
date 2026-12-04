@@ -137,6 +137,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag2& obj) {
 // class Failed(Exception, ReturnException):
 struct Failed : ::tpy::ReturnException {
 
+    Failed() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Failed";
 };
 

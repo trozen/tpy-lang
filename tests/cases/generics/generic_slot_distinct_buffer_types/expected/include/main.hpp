@@ -49,6 +49,7 @@ void main();
 template<typename T>
 struct Peeker {
 
+    Peeker() = default;
 
     // def peek(self, xs: list[T], v: readonly[T]) -> bool:
     bool peek(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> v) const;

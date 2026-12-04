@@ -18,6 +18,7 @@ void main();
 template<typename T, std::size_t N>
 struct Container {
 
+    Container() = default;
 
     // def get_double(self) -> int32:
     int32_t get_double() const;

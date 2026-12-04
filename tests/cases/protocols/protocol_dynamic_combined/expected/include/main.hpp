@@ -56,6 +56,7 @@ void main();
 // class Dog(Describable, Noise):
 struct Dog : Describable, Noise {
 
+    Dog() = default;
 
     // def describe(self) -> str:
     std::string describe() override;
@@ -73,6 +74,7 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 // class Cat(Describable, Noise):
 struct Cat : Describable, Noise {
 
+    Cat() = default;
 
     // def describe(self) -> str:
     std::string describe() override;

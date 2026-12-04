@@ -29,6 +29,7 @@ struct Container {
     // val: T
     ::tpy::storage_t<T> val;
 
+    Container() = default;
 
     // def __repr__(self) -> str:
     std::string __repr__() const;

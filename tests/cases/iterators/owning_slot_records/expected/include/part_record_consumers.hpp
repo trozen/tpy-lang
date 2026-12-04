@@ -72,6 +72,7 @@ inline std::ostream& operator<<(std::ostream& os, const Steps& obj) {
 // class Source:
 struct Source {
 
+    Source() = default;
 
     // def __iter__(self: Own[Self]) -> Own[Steps]:
     Steps __iter__() &&;
@@ -86,6 +87,7 @@ inline std::ostream& operator<<(std::ostream& os, const Source& obj) {
 // class NamedSource:
 struct NamedSource {
 
+    NamedSource() = default;
 
     // def __iter__(self: Own[Self]) -> Own[NamedSteps]:
     NamedSteps __iter__() &&;

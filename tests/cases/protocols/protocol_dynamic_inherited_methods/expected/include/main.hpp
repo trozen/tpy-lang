@@ -45,6 +45,7 @@ void main();
 // class Dog(DynNamed):
 struct Dog : DynNamed {
 
+    Dog() = default;
 
     // def name(self) -> str:
     std::string name() override;
@@ -59,6 +60,7 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 // class Cat:
 struct Cat {
 
+    Cat() = default;
 
     // def name(self) -> str:
     std::string name() const;

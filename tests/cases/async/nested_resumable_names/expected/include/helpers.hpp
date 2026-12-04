@@ -30,6 +30,7 @@ struct Library {
     };
 
 
+    Library() = default;
     static constexpr std::string_view __tpy_class_name__ = "helpers.Library";
 };
 

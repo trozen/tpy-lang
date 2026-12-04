@@ -100,6 +100,7 @@ inline std::ostream& operator<<(std::ostream& os, const SyncBase<T>& obj) {
 template<typename T>
 struct Getter {
 
+    Getter() = default;
 
     // def get(self) -> int32:
     int32_t get() const;
@@ -280,6 +281,7 @@ inline std::ostream& operator<<(std::ostream& os, const SyncSubL& obj) {
 template<typename U>
 struct Mid : Getter<::tpy::storage_t<U>> {
 
+    Mid() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_markers.Mid";
 };
 
@@ -292,6 +294,7 @@ inline std::ostream& operator<<(std::ostream& os, const Mid<U>& obj) {
 // class Sub2E(Mid[Early]):
 struct Sub2E : Mid<Early> {
 
+    Sub2E() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_markers.Sub2E";
 };
 
@@ -303,6 +306,7 @@ inline std::ostream& operator<<(std::ostream& os, const Sub2E& obj) {
 // class Sub2L(Mid["Late"]):
 struct Sub2L : Mid<Late> {
 
+    Sub2L() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_markers.Sub2L";
 };
 

@@ -38,6 +38,7 @@ void main();
 // class Dog(Pet):
 struct Dog : Pet {
 
+    Dog() = default;
 
     // def sound(self) -> int32:
     int32_t sound() override;

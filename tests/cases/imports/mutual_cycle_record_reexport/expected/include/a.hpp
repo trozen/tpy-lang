@@ -18,6 +18,7 @@ inline constexpr std::string_view __name__ = "a";
 // class AType:
 struct AType {
 
+    AType() = default;
 
     // def make_b(self) -> Own[BType]:
     ::tpyapp::b::BType make_b() const;

@@ -37,6 +37,7 @@ inline std::ostream& operator<<(std::ostream& os, const B& obj) {
 // class Table:
 struct Table {
 
+    Table() = default;
 
     // @dispatch
     // def __getitem__(self, k: int32) -> str:

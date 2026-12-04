@@ -72,6 +72,7 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
 // class Bag:
 struct Bag {
 
+    Bag() = default;
 
     __gen_Bag___iter__ __iter__() const;
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Bag";
@@ -107,6 +108,7 @@ inline std::ostream& operator<<(std::ostream& os, const Tok& obj) {
 // class TokBag:
 struct TokBag {
 
+    TokBag() = default;
 
     __gen_TokBag___iter__ __iter__() const;
     static constexpr std::string_view __tpy_class_name__ = "fixtures.TokBag";

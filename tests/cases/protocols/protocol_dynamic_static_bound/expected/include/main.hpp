@@ -39,6 +39,7 @@ void main();
 // class Dog(Pet):
 struct Dog : Pet {
 
+    Dog() = default;
 
     // def make_noise(self) -> str:
     std::string make_noise() override;

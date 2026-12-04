@@ -87,6 +87,7 @@ inline std::ostream& operator<<(std::ostream& os, const Cat& obj) {
 // class Bird(Pet):
 struct Bird : Pet {
 
+    Bird() = default;
 
     // def speak(self) -> str:
     std::string speak() override;
@@ -101,6 +102,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bird& obj) {
 // class Shelter:
 struct Shelter {
 
+    Shelter() = default;
 
     // def house(self, p: Ptr[Pet]) -> str:
     std::string house(Pet* p) const;

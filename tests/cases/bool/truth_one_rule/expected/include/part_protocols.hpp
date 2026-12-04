@@ -146,6 +146,7 @@ inline std::ostream& operator<<(std::ostream& os, const Lamp& obj) {
 // class Both:
 struct Both {
 
+    Both() = default;
 
     // def __bool__(self) -> bool:
     bool __bool__() const;
@@ -165,6 +166,7 @@ inline std::ostream& operator<<(std::ostream& os, const Both& obj) {
 // class NoLen:
 struct NoLen {
 
+    NoLen() = default;
 
     // @readonly
     // def __bool__(self) -> bool:
@@ -180,6 +182,7 @@ inline std::ostream& operator<<(std::ostream& os, const NoLen& obj) {
 // class Empty:
 struct Empty {
 
+    Empty() = default;
 
     // @readonly
     // def __len__(self) -> int32:

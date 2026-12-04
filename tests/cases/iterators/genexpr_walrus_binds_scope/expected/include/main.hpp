@@ -115,6 +115,7 @@ __genexpr_async_body_8_frame<F_seen> __genexpr_async_body_8(const std::vector<in
 // class Acc:
 struct Acc {
 
+    Acc() = default;
 
     // def run(self, xs: list[int32]) -> int32:
     int32_t run(const std::vector<int32_t>& xs) const;
@@ -129,6 +130,7 @@ inline std::ostream& operator<<(std::ostream& os, const Acc& obj) {
 // class Ctx:
 struct Ctx {
 
+    Ctx() = default;
 
     // def __enter__(self) -> "Ctx":
     Ctx& __enter__();

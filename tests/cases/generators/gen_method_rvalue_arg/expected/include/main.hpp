@@ -40,6 +40,7 @@ inline std::ostream& operator<<(std::ostream& os, const Rec& obj) {
 // class Lim:
 struct Lim {
 
+    Lim() = default;
 
     __gen_Lim_first first(const std::vector<int32_t>& items, int32_t cap) const;
 

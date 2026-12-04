@@ -116,6 +116,7 @@ inline std::ostream& operator<<(std::ostream& os, const N& obj) {
 // class Ops:
 struct Ops {
 
+    Ops() = default;
 
     // def take[T](self, x: T) -> T:
     template<typename T>

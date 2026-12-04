@@ -41,6 +41,7 @@ struct Remote {
     // state: RemoteState = RemoteState.IDLE
     RemoteState state = RemoteState::IDLE;
 
+    Remote() = default;
     static constexpr std::string_view __tpy_class_name__ = "sidemod.Remote";
 };
 

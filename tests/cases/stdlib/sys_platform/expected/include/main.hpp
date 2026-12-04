@@ -36,6 +36,7 @@ void main();
 // class Probe:
 struct Probe {
 
+    Probe() = default;
 
     // def posix(self) -> bool:
     bool posix() const;

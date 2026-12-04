@@ -88,6 +88,7 @@ void main();
 // class View:
 struct View {
 
+    View() = default;
 
     __gen_View___iter__ __iter__() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.View";
@@ -102,6 +103,7 @@ inline std::ostream& operator<<(std::ostream& os, const View& obj) {
 template<typename T>
 struct GV {
 
+    GV() = default;
 
     __gen_GV___iter__<T> __iter__() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.GV";
@@ -157,6 +159,7 @@ inline std::ostream& operator<<(std::ostream& os, const It& obj) {
 // class Separate:
 struct Separate {
 
+    Separate() = default;
 
     // def __iter__(self) -> Own[It]:
     It __iter__() const;
@@ -171,6 +174,7 @@ inline std::ostream& operator<<(std::ostream& os, const Separate& obj) {
 // class PtView:
 struct PtView {
 
+    PtView() = default;
 
     __gen_PtView___iter__ __iter__() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.PtView";
@@ -184,6 +188,7 @@ inline std::ostream& operator<<(std::ostream& os, const PtView& obj) {
 // class SpanView:
 struct SpanView {
 
+    SpanView() = default;
 
     // def __iter__(self) -> SpanIter[Pt]:
     ::tpy::SpanIter<::tpyapp::fixtures::Pt> __iter__() const;
@@ -232,6 +237,7 @@ namespace tpyapp::main {
 // class KeyView:
 struct KeyView {
 
+    KeyView() = default;
 
     __gen_KeyView___iter__ __iter__() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.KeyView";
@@ -245,6 +251,7 @@ inline std::ostream& operator<<(std::ostream& os, const KeyView& obj) {
 // class Driver:
 struct Driver {
 
+    Driver() = default;
 
     // def run(self) -> None:
     void run() const;
@@ -259,6 +266,7 @@ inline std::ostream& operator<<(std::ostream& os, const Driver& obj) {
 // class Child(View):
 struct Child : View {
 
+    Child() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Child";
 };
 

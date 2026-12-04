@@ -20,6 +20,7 @@ void main();
 // class One:
 struct One {
 
+    One() = default;
 
     // def run(self) -> int:
     ::tpy::BigInt run() const;

@@ -47,6 +47,7 @@ inline std::ostream& operator<<(std::ostream& os, const Pair& obj) {
 // class Blob:
 struct Blob {
 
+    Blob() = default;
 
     // def __enter__(self) -> bytes:
     ::tpy::Bytes __enter__() const;

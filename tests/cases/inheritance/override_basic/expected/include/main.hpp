@@ -18,6 +18,7 @@ void main();
 // class Shape:
 struct Shape {
 
+    Shape() = default;
 
     // def area(self) -> int32:
     int32_t area() const;

@@ -38,6 +38,7 @@ inline std::ostream& operator<<(std::ostream& os, const WithGetattr& obj) {
 // class Mixin:
 struct Mixin {
 
+    Mixin() = default;
 
     // def helper(self) -> str:
     std::string helper() const;

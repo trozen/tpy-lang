@@ -20,10 +20,12 @@ struct Limits {
         // TAG: Final[str] = "inner-aliased"
         static constexpr std::string_view TAG = "inner-aliased";
 
+        Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "limits.Limits.Inner";
     };
 
 
+    Limits() = default;
     static constexpr std::string_view __tpy_class_name__ = "limits.Limits";
 };
 

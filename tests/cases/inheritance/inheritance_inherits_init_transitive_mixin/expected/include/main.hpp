@@ -36,6 +36,7 @@ inline std::ostream& operator<<(std::ostream& os, const Base& obj) {
 // class Mixin:
 struct Mixin {
 
+    Mixin() = default;
 
     // def hello(self) -> str:
     std::string hello() const;

@@ -115,6 +115,7 @@ inline std::ostream& operator<<(std::ostream& os, const OwnBoxed<T>& obj) {
 // class MyErr(Exception, ReturnException):
 struct MyErr : ::tpy::ReturnException {
 
+    MyErr() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.MyErr";
 };
 
@@ -126,6 +127,7 @@ inline std::ostream& operator<<(std::ostream& os, const MyErr& obj) {
 // class Ctx:
 struct Ctx {
 
+    Ctx() = default;
 
     // def __enter__(self) -> "Ctx":
     Ctx& __enter__();

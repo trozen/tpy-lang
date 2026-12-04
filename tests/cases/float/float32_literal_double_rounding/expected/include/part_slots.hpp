@@ -30,6 +30,7 @@ void main();
 // class C:
 struct C {
 
+    C() = default;
 
     // def m(self, x: float32) -> float:
     double m(float x) const;

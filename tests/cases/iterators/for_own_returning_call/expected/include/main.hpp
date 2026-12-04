@@ -23,6 +23,7 @@ void main();
 // class Maker:
 struct Maker {
 
+    Maker() = default;
 
     // def make(self, n: int32) -> Own[list[int32]]:
     std::vector<int32_t> make(int32_t n) const;

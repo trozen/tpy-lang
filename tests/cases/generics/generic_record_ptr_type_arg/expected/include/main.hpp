@@ -102,6 +102,7 @@ inline std::ostream& operator<<(std::ostream& os, const Owner& obj) {
 // class User:
 struct User {
 
+    User() = default;
 
     // def touch(self, q: Ptr[A]) -> None:
     void touch(A* q) const;

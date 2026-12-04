@@ -24,6 +24,7 @@ struct MyWrap {
     // _ptr: Ptr[T]
     ::tpy::storage_t<T>* _ptr;
 
+    MyWrap() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.MyWrap";
 };
 
@@ -58,6 +59,7 @@ struct BinOp {
     // right: MyWrap[Expr]
     MyWrap<::tpy::Union<BinOp, Lit>> right;
 
+    BinOp() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.BinOp";
 };
 

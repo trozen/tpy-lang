@@ -89,6 +89,7 @@ void main();
 // class View:
 struct View {
 
+    View() = default;
 
     __gen_View___iter__ __iter__() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.View";
@@ -102,6 +103,7 @@ inline std::ostream& operator<<(std::ostream& os, const View& obj) {
 // class Ints:
 struct Ints {
 
+    Ints() = default;
 
     __gen_Ints___iter__ __iter__() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ints";
@@ -180,6 +182,7 @@ inline std::ostream& operator<<(std::ostream& os, const OwnIt& obj) {
 // class OwnSeparate:
 struct OwnSeparate {
 
+    OwnSeparate() = default;
 
     // def __iter__(self) -> Own[OwnIt]:
     OwnIt __iter__() const;
@@ -270,6 +273,7 @@ inline std::ostream& operator<<(std::ostream& os, const TokCursor& obj) {
 // class Driver:
 struct Driver {
 
+    Driver() = default;
 
     // def run(self) -> None:
     void run() const;

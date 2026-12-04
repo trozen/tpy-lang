@@ -18,6 +18,7 @@ void main();
 template<std::size_t N>
 struct Box {
 
+    Box() = default;
 
     // def run(self) -> None:
     void run() const;

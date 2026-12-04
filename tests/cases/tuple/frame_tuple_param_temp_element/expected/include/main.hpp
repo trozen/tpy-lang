@@ -173,6 +173,7 @@ inline std::ostream& operator<<(std::ostream& os, const B& obj) {
 // class G:
 struct G {
 
+    G() = default;
 
     __gen_G_pair pair(std::tuple<A*, A*> p) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
@@ -201,6 +202,7 @@ inline std::ostream& operator<<(std::ostream& os, const H& obj) {
 // class E:
 struct E {
 
+    E() = default;
 
     // def edge_method(self, a: A) -> int:
     ::tpy::BigInt edge_method(A& a) const;
@@ -215,6 +217,7 @@ inline std::ostream& operator<<(std::ostream& os, const E& obj) {
 // class K:
 struct K {
 
+    K() = default;
 
     // def bump(self, p: tuple[A, int]) -> None:
     void bump(const std::tuple<A*, ::tpy::BigInt>& p) const;
@@ -268,6 +271,7 @@ inline std::ostream& operator<<(std::ostream& os, const Named& obj) {
 // class U:
 struct U {
 
+    U() = default;
 
     // def bump(self, a: A, s: str) -> int:
     ::tpy::BigInt bump(A& a, std::string_view s) const;

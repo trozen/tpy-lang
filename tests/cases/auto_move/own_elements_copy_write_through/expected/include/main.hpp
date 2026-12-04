@@ -124,6 +124,7 @@ namespace tpyapp::main {
 // class Each:
 struct Each {
 
+    Each() = default;
 
     template <typename T>
     __gen_Each_each<T> each(std::vector<::tpy::storage_t<T>>& xs) const;
@@ -139,6 +140,7 @@ inline std::ostream& operator<<(std::ostream& os, const Each& obj) {
 template<typename U>
 struct GEach {
 
+    GEach() = default;
 
     template <typename T>
     __gen_GEach_each<U, T> each(std::vector<::tpy::storage_t<T>>& xs) const;
@@ -181,6 +183,7 @@ inline std::ostream& operator<<(std::ostream& os, const It<U>& obj) {
 template<typename U>
 struct G {
 
+    G() = default;
 
     // @staticmethod
     // def wrap(xs: list[U]) -> Own[It[U]]:

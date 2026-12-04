@@ -19,6 +19,7 @@ void main();
 // class Root:
 struct Root {
 
+    Root() = default;
 
     // def identify(self) -> str:
     std::string identify() const;
@@ -33,6 +34,7 @@ inline std::ostream& operator<<(std::ostream& os, const Root& obj) {
 // class Middle(Root):
 struct Middle : Root {
 
+    Middle() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Middle";
 };
 
@@ -44,6 +46,7 @@ inline std::ostream& operator<<(std::ostream& os, const Middle& obj) {
 // class Leaf(Middle):
 struct Leaf : Middle {
 
+    Leaf() = default;
 
     // def delegate(self) -> str:
     std::string delegate() const;

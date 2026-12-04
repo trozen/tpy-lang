@@ -34,6 +34,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 // class Pile:
 struct Pile {
 
+    Pile() = default;
 
     // def sum_tail(self, *items: Box) -> int32:  # tpyc: ok
     int32_t sum_tail(::tpy::varargs<const Box> items = {}) const;

@@ -16,6 +16,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // class Animal:
 struct Animal {
 
+    Animal() = default;
 
     // def speak(self) -> None:
     void speak() const;
@@ -33,6 +34,7 @@ inline std::ostream& operator<<(std::ostream& os, const Animal& obj) {
 // class Dog(Animal):
 struct Dog : Animal {
 
+    Dog() = default;
 
     // def speak(self) -> None:
     void speak() const;

@@ -24,6 +24,7 @@ void main();
 // class Printer:
 struct Printer {
 
+    Printer() = default;
 
     // def show(self, s: str) -> None:
     void show(std::string_view s) const;

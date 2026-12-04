@@ -18,6 +18,7 @@ void main();
 // class Holder:
 struct Holder {
 
+    Holder() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 

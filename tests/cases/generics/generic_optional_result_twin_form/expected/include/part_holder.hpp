@@ -133,6 +133,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
 template<typename T>
 struct K {
 
+    K() = default;
 
     // def f(self, x: T | None = None) -> T | None:
     ::tpy::opt_val_or_ptr_t<T> f(::tpy::opt_val_or_ptr_t<T> x = {}) const;

@@ -150,6 +150,7 @@ inline std::ostream& operator<<(std::ostream& os, const B& obj) {
 // class F:
 struct F {
 
+    F() = default;
 
     // def __repr__(self) -> str:
     std::string __repr__() const;
@@ -167,6 +168,7 @@ inline std::ostream& operator<<(std::ostream& os, const F& obj) {
 // class Negative(Exception, ReturnException):
 struct Negative : ::tpy::ReturnException {
 
+    Negative() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Negative";
 };
 
@@ -225,6 +227,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 // class G(F):
 struct G : F {
 
+    G() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
 };
 

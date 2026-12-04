@@ -57,6 +57,7 @@ void main();
 // class BagErr(Exception, ReturnException):
 struct BagErr : ::tpy::ReturnException {
 
+    BagErr() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.BagErr";
 };
 
@@ -171,6 +172,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 // class Sinker:
 struct Sinker {
 
+    Sinker() = default;
 
     // def take(self, r: Rec) -> None:
     void take(Rec& r) const;

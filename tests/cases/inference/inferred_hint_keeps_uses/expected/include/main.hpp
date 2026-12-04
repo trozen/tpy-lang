@@ -148,6 +148,7 @@ void main();
 // class Maker:
 struct Maker {
 
+    Maker() = default;
 
     // def make_list[T](self, n: int32) -> Own[list[T]]:
     template<typename T>
@@ -181,6 +182,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
 template<typename T>
 struct Bag2 {
 
+    Bag2() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag2";
 };
 
@@ -209,6 +211,7 @@ inline std::ostream& operator<<(std::ostream& os, const Rec& obj) {
 // class Holder:
 struct Holder {
 
+    Holder() = default;
 
     // def rebind(self, xs: list[float], fs: list[float]) -> None:
     void rebind(std::vector<double>& xs, const std::vector<double>& fs) const;

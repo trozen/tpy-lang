@@ -65,6 +65,7 @@ struct Cfg {
     // WIDE: Final[uint32] = 6
     static constexpr uint32_t WIDE = 6;
 
+    Cfg() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_defaults.Cfg";
 };
 

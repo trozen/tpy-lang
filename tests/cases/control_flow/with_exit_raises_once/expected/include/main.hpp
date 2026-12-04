@@ -24,6 +24,7 @@ void main();
 // class Thrower:
 struct Thrower {
 
+    Thrower() = default;
 
     // def __enter__(self) -> int:
     ::tpy::BigInt __enter__() const;

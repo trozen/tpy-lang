@@ -22,6 +22,7 @@ struct Inner {
     // value: int32
     int32_t value;
 
+    Inner() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Inner";
 };
 
@@ -35,6 +36,7 @@ struct Holder {
     // inner: Inner
     Inner inner;
 
+    Holder() = default;
 
     // def set_with_tag(self, inner: Own[Inner], tag: int32) -> None:
     void set_with_tag(Inner&& inner, int32_t tag);

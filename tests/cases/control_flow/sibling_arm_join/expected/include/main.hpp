@@ -62,6 +62,7 @@ int64_t big_value();
 // class ParseError(Exception, ReturnException):
 struct ParseError : ::tpy::ReturnException {
 
+    ParseError() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.ParseError";
 };
 

@@ -215,6 +215,7 @@ inline std::ostream& operator<<(std::ostream& os, const Wrap& obj) {
 // class Driver:
 struct Driver {
 
+    Driver() = default;
 
     // def run(self, c: Counter) -> int32:  # tpyc: mir(covered)
     int32_t run(const Counter& c) const;

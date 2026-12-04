@@ -25,6 +25,7 @@ struct HttpClient {
     // ENABLED: Final[bool] = True
     static constexpr bool ENABLED = true;
 
+    HttpClient() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.HttpClient";
 };
 

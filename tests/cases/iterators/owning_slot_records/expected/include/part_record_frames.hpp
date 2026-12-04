@@ -144,6 +144,7 @@ inline std::ostream& operator<<(std::ostream& os, const SizedIter& obj) {
 // class SizedBag:
 struct SizedBag {
 
+    SizedBag() = default;
 
     // def __iter__(self: Own[Self]) -> Own[SizedIter]:
     SizedIter __iter__() &&;

@@ -21,6 +21,7 @@ void main();
 // class C2(ea.Proto):  # tpyc: warning(/'ea.Proto' is read while 'ea' is still being imported/)
 struct C2 {
 
+    C2() = default;
 
     // def f(self) -> int:
     ::tpy::BigInt f() const;

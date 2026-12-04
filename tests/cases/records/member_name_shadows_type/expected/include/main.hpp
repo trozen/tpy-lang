@@ -149,6 +149,7 @@ struct gauge {
     // day: Final[int32] = 3                   # class constant shadows type `day`
     static constexpr int32_t day = 3;
 
+    gauge() = default;
 
     // def read(self) -> Own[day]:
     ::tpyapp::main::day read() const;
@@ -163,6 +164,7 @@ inline std::ostream& operator<<(std::ostream& os, const gauge& obj) {
 // class base:
 struct base {
 
+    base() = default;
 
     // def day(self) -> int:                   # base method `day`...
     ::tpy::BigInt day() const;
@@ -177,6 +179,7 @@ inline std::ostream& operator<<(std::ostream& os, const base& obj) {
 // class factory:
 struct factory {
 
+    factory() = default;
 
     // @staticmethod
     // def day() -> Own[day]:                  # static method shadows type `day`
@@ -195,6 +198,7 @@ inline std::ostream& operator<<(std::ostream& os, const factory& obj) {
 // class canvas:
 struct canvas {
 
+    canvas() = default;
 
     // def shape(self) -> int:                 # method shadows protocol type `shape`
     ::tpy::BigInt shape() const;
@@ -212,6 +216,7 @@ inline std::ostream& operator<<(std::ostream& os, const canvas& obj) {
 // class meter:
 struct meter {
 
+    meter() = default;
 
     // def build(self) -> Own[day]:            # references type `day`...
     ::tpyapp::main::day build() const;
@@ -246,6 +251,7 @@ inline std::ostream& operator<<(std::ostream& os, const fbase& obj) {
 // class printer:
 struct printer {
 
+    printer() = default;
 
     // def emit(self) -> Own[day]:
     day emit() const;
@@ -279,6 +285,7 @@ inline std::ostream& operator<<(std::ostream& os, const holder& obj) {
 // class sub(base):
 struct sub : ::tpyapp::main::base {
 
+    sub() = default;
 
     // def build(self) -> Own[day]:            # ...inherited into sub, shadows `day`
     ::tpyapp::main::day build() const;

@@ -17,6 +17,7 @@ void main();
 // class Factory:
 struct Factory {
 
+    Factory() = default;
 
     // def make_adder(self, n: int32) -> Callable[[int32], int32]:
     std::function<int32_t(int32_t)> make_adder(int32_t n) const;

@@ -22,6 +22,7 @@ struct Box {
     // value: T
     ::tpy::storage_t<T> value;
 
+    Box() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -36,6 +37,7 @@ struct Label {
     // value: str
     std::string value;
 
+    Label() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Label";
 };
 

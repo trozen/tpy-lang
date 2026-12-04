@@ -18,6 +18,7 @@ void main();
 // class Base:
 struct Base {
 
+    Base() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 

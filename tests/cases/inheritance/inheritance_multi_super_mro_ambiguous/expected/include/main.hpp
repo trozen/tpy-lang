@@ -19,6 +19,7 @@ void main();
 // class Speaker:
 struct Speaker {
 
+    Speaker() = default;
 
     // def greet(self) -> str:
     std::string greet() const;
@@ -33,6 +34,7 @@ inline std::ostream& operator<<(std::ostream& os, const Speaker& obj) {
 // class Greeter:
 struct Greeter {
 
+    Greeter() = default;
 
     // def greet(self) -> str:
     std::string greet() const;
@@ -47,6 +49,7 @@ inline std::ostream& operator<<(std::ostream& os, const Greeter& obj) {
 // class Child(Speaker, Greeter):
 struct Child : Speaker, Greeter {
 
+    Child() = default;
 
     // def greet(self) -> str:
     std::string greet() const;

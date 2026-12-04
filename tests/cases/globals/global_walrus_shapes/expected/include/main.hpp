@@ -27,6 +27,7 @@ void main();
 // class Widget:
 struct Widget {
 
+    Widget() = default;
 
     // def retitle(self, t: str) -> int:
     ::tpy::BigInt retitle(std::string_view t) const;

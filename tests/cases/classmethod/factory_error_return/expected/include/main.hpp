@@ -18,6 +18,7 @@ void main();
 // class Invalid(Exception, ReturnException):
 struct Invalid : ::tpy::ReturnException {
 
+    Invalid() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Invalid";
 };
 

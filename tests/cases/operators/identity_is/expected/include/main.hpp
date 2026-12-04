@@ -257,6 +257,7 @@ inline std::ostream& operator<<(std::ostream& os, const Right& obj) {
 // class Empty:
 struct Empty {
 
+    Empty() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Empty";
 };
 
@@ -304,6 +305,7 @@ inline std::ostream& operator<<(std::ostream& os, const Res& obj) {
 // class Missing(Exception, ReturnException):
 struct Missing : ::tpy::ReturnException {
 
+    Missing() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Missing";
 };
 

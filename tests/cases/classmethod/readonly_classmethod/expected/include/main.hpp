@@ -19,6 +19,7 @@ struct Limits {
     // BASE: Final[int32] = 4
     static constexpr int32_t BASE = 4;
 
+    Limits() = default;
 
     // @readonly
     // @classmethod

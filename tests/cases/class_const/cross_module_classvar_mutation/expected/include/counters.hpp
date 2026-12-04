@@ -19,6 +19,7 @@ struct Counters {
     // total: ClassVar[int32] = 0
     static inline int32_t total = 0;
 
+    Counters() = default;
     static constexpr std::string_view __tpy_class_name__ = "counters.Counters";
 };
 

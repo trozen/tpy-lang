@@ -30,6 +30,7 @@ void main();
 // class LenBool:
 struct LenBool {
 
+    LenBool() = default;
 
     // def __len__(self) -> bool:
     bool __len__() const;
@@ -67,6 +68,7 @@ inline std::ostream& operator<<(std::ostream& os, const GenBool<T>& obj) {
 // class Idx2:
 struct Idx2 {
 
+    Idx2() = default;
 
     // def __index__(self) -> int:
     ::tpy::BigInt __index__() const;
@@ -81,6 +83,7 @@ inline std::ostream& operator<<(std::ostream& os, const Idx2& obj) {
 // class Idx:
 struct Idx {
 
+    Idx() = default;
 
     // def __index__(self) -> Own[Idx2]:
     Idx2 __index__() const;
@@ -95,6 +98,7 @@ inline std::ostream& operator<<(std::ostream& os, const Idx& obj) {
 // class IdxLen:
 struct IdxLen {
 
+    IdxLen() = default;
 
     // def __len__(self) -> Own[Idx]:
     Idx __len__() const;

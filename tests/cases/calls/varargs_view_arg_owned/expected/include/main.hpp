@@ -33,6 +33,7 @@ void main();
 // class Sink:
 struct Sink {
 
+    Sink() = default;
 
     // def joins(self, a: str, *parts: str) -> str:
     std::string joins(std::string_view a, ::tpy::varargs<const std::string> parts = {}) const;

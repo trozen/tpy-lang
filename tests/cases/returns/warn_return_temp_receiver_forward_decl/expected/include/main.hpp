@@ -18,6 +18,7 @@ void main();
 // class Wrapper:
 struct Wrapper {
 
+    Wrapper() = default;
 
     // def build(self, n: int32) -> Own['Point']:
     Point build(int32_t n) const;

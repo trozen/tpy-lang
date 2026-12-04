@@ -30,6 +30,7 @@ struct Version {
     // NESTED: Final[tuple[tuple[int32, int32], str]] = ((4, 5), "beta")
     static constexpr std::tuple<std::tuple<int32_t, int32_t>, std::string_view> NESTED = std::tuple<std::tuple<int32_t, int32_t>, std::string_view>{std::tuple<int32_t, int32_t>{4, 5}, "beta"};
 
+    Version() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Version";
 };
 

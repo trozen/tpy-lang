@@ -42,6 +42,7 @@ void main();
 // class Dog(Speakable):
 struct Dog : Speakable {
 
+    Dog() = default;
 
     // @readonly
     // def speak(self) -> str:
@@ -57,6 +58,7 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 // class Cat(Speakable):
 struct Cat : Speakable {
 
+    Cat() = default;
 
     // @readonly
     // def speak(self) -> str:

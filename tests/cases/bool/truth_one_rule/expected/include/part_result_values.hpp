@@ -144,6 +144,7 @@ inline std::ostream& operator<<(std::ostream& os, const UnionLen& obj) {
 // class AnyNoneLen:
 struct AnyNoneLen {
 
+    AnyNoneLen() = default;
 
     // def __len__(self) -> Any:
     ::tpy::Any __len__() const;
@@ -158,6 +159,7 @@ inline std::ostream& operator<<(std::ostream& os, const AnyNoneLen& obj) {
 // class ColLen:
 struct ColLen {
 
+    ColLen() = default;
 
     // def __len__(self) -> Col:  # tpyc: warning(/returns 'Col', not an integer/)
     Col __len__() const;
@@ -174,6 +176,7 @@ inline std::ostream& operator<<(std::ostream& os, const ColLen& obj) {
 // class Boom:
 struct Boom {
 
+    Boom() = default;
 
     // def __index__(self) -> str:
     std::string __index__() const;
@@ -188,6 +191,7 @@ inline std::ostream& operator<<(std::ostream& os, const Boom& obj) {
 // class BoomLen:
 struct BoomLen {
 
+    BoomLen() = default;
 
     // def __len__(self) -> Own[Boom]:
     Boom __len__() const;
@@ -259,6 +263,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ticks& obj) {
 // class TicksLen:
 struct TicksLen {
 
+    TicksLen() = default;
 
     // def __len__(self) -> Own[Ticks]:
     Ticks __len__() const;
@@ -273,6 +278,7 @@ inline std::ostream& operator<<(std::ostream& os, const TicksLen& obj) {
 // class NoneIdx:
 struct NoneIdx {
 
+    NoneIdx() = default;
 
     // def __index__(self) -> None:
     void __index__() const;
@@ -287,6 +293,7 @@ inline std::ostream& operator<<(std::ostream& os, const NoneIdx& obj) {
 // class NoneIdxLen:
 struct NoneIdxLen {
 
+    NoneIdxLen() = default;
 
     // def __len__(self) -> Own[NoneIdx]:
     NoneIdx __len__() const;
@@ -301,6 +308,7 @@ inline std::ostream& operator<<(std::ostream& os, const NoneIdxLen& obj) {
 // class Mixed:
 struct Mixed {
 
+    Mixed() = default;
 
     // @dispatch
     // @readonly
@@ -324,6 +332,7 @@ inline std::ostream& operator<<(std::ostream& os, const Mixed& obj) {
 // class DefaultLen:
 struct DefaultLen {
 
+    DefaultLen() = default;
 
     // def __len__(self, n: int32 = 0) -> int32:
     int32_t __len__(int32_t n = 0) const;

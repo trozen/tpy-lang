@@ -21,6 +21,7 @@ struct Named {
     // name: str
     std::string name;
 
+    Named() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Named";
 };
 
@@ -34,6 +35,7 @@ struct Counted {
     // count: int32
     int32_t count;
 
+    Counted() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counted";
 };
 

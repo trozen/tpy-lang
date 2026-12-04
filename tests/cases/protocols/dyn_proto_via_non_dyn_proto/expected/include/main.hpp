@@ -45,6 +45,7 @@ void main();
 // class Impl(Mid):
 struct Impl {
 
+    Impl() = default;
 
     // def base_method(self) -> str:
     std::string base_method() const;

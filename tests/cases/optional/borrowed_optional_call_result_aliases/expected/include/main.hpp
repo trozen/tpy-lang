@@ -102,6 +102,7 @@ void main();
 // class NotFound(Exception, ReturnException):
 struct NotFound : ::tpy::ReturnException {
 
+    NotFound() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.NotFound";
 };
 
@@ -207,6 +208,7 @@ inline std::ostream& operator<<(std::ostream& os, const C& obj) {
 // class Cm:
 struct Cm {
 
+    Cm() = default;
 
     // def __enter__(self) -> int32:
     int32_t __enter__() const;

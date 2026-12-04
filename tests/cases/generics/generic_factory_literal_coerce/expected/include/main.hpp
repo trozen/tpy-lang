@@ -26,6 +26,7 @@ void main();
 // class Converter:
 struct Converter {
 
+    Converter() = default;
 
     // def identity[U](self, val: U) -> U:
     template<typename U>

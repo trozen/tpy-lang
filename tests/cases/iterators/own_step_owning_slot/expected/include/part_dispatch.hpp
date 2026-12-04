@@ -53,6 +53,7 @@ void main();
 // class ArgTokBag:
 struct ArgTokBag {
 
+    ArgTokBag() = default;
 
     __gen_ArgTokBag___iter____int32 __iter____int32(int32_t mode) const;
     __gen_ArgTokBag___iter____int32 __iter__(int32_t mode) const;
@@ -70,6 +71,7 @@ inline std::ostream& operator<<(std::ostream& os, const ArgTokBag& obj) {
 // class KwTokBag:
 struct KwTokBag {
 
+    KwTokBag() = default;
 
     __gen_KwTokBag___iter____bool __iter____bool(bool unused) const;
     __gen_KwTokBag___iter____bool __iter__(bool unused) const;
@@ -90,6 +92,7 @@ inline std::ostream& operator<<(std::ostream& os, const KwTokBag& obj) {
 // class KwDefaultTokBag:
 struct KwDefaultTokBag {
 
+    KwDefaultTokBag() = default;
 
     __gen_KwDefaultTokBag___iter__ __iter__(int32_t mode = 0) const;
     static constexpr std::string_view __tpy_class_name__ = "part_dispatch.KwDefaultTokBag";
@@ -103,6 +106,7 @@ inline std::ostream& operator<<(std::ostream& os, const KwDefaultTokBag& obj) {
 // class ArgCursor:
 struct ArgCursor {
 
+    ArgCursor() = default;
 
     // def __iter__(self) -> Self:
     ArgCursor& __iter__();

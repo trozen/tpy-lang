@@ -90,6 +90,7 @@ inline std::ostream& operator<<(std::ostream& os, const Wrapper<T>& obj) {
 // class DefaultWrapperMaker:
 struct DefaultWrapperMaker {
 
+    DefaultWrapperMaker() = default;
 
     // def make(self, text: str) -> Own[Wrapper[Message]]:
     Wrapper<Message> make(std::string_view text) const;

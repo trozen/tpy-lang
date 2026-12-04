@@ -33,6 +33,7 @@ struct Inner {
     // value: int32
     int32_t value;
 
+    Inner() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Inner";
 };
 
@@ -122,6 +123,7 @@ struct OptHolder {
     // inner: Inner | None
     std::optional<Inner> inner;
 
+    OptHolder() = default;
 
     // def set(self, inner: Own[Inner]) -> None:
     void set(Inner&& inner);
@@ -141,6 +143,7 @@ struct Outer {
     // inner: Inner
     Inner inner;
 
+    Outer() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 

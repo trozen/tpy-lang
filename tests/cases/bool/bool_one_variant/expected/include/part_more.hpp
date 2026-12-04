@@ -203,6 +203,7 @@ inline std::ostream& operator<<(std::ostream& os, const View& obj) {
 // class Probe:
 struct Probe {
 
+    Probe() = default;
 
     // def m[T](self, x: T) -> bool:
     template<typename T>

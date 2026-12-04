@@ -12,10 +12,25 @@ bool value(Expr& x) {
 
 // def main() -> None:
 //     print("nested arg:", value(False))  # tpyc: ok
+//     part_concrete.main()
+//     part_acyclic.main()
+//     part_generic.main()
+//     part_nodefault.main()
+//     part_plain_cycle.main()
 void main() {
     std::cout << "nested arg:" << " " << ::tpy::print_bool(::tpyapp::main::value(::tpy::as_mut_lvalue(Expr(false)))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_concrete::main();
+    ::tpyapp::part_acyclic::main();
+    ::tpyapp::part_generic::main();
+    ::tpyapp::part_nodefault::main();
+    ::tpyapp::part_plain_cycle::main();
 }
 
+// import part_acyclic
+// import part_concrete
+// import part_generic
+// import part_nodefault
+// import part_plain_cycle
 // from wrap import Wrap
 //
 // main()

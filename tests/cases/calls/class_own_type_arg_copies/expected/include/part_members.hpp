@@ -95,6 +95,7 @@ struct Agg {
     // v: T
     ::tpy::storage_t<T> v;
 
+    Agg() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_members.Agg";
 };
 
@@ -110,6 +111,7 @@ struct Nest {
     // a: Agg[T]
     Agg<::tpy::class_arg_t<T>> a;
 
+    Nest() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_members.Nest";
 };
 

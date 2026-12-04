@@ -46,6 +46,7 @@ inline std::ostream& operator<<(std::ostream& os, const Item& obj) {
 // class Fresh:
 struct Fresh {
 
+    Fresh() = default;
 
     // def __enter__(self) -> Own[Item]:
     Item __enter__() const;

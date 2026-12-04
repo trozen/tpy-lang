@@ -27,6 +27,7 @@ void main();
 // class Base:
 struct Base {
 
+    Base() = default;
 
     __coro_Base_val val() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
@@ -40,6 +41,7 @@ inline std::ostream& operator<<(std::ostream& os, const Base& obj) {
 // class Derived(Base):
 struct Derived : Base {
 
+    Derived() = default;
 
     __coro_Derived_val val() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Derived";

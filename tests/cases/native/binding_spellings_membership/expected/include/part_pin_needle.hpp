@@ -23,6 +23,7 @@ void main();
 // class TwinBag:
 struct TwinBag {
 
+    TwinBag() = default;
 
     // def __contains__(self, x: int32) -> bool:
     bool __contains__(int32_t x) const;

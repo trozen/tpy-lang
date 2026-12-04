@@ -116,6 +116,7 @@ void main();
 // class NotFound(Exception, ReturnException):
 struct NotFound : ::tpy::ReturnException {
 
+    NotFound() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.NotFound";
 };
 

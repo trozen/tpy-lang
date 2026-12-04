@@ -99,6 +99,7 @@ inline std::ostream& operator<<(std::ostream& os, const Cell& obj) {
 // class Stop(Exception, ReturnException):
 struct Stop : ::tpy::ReturnException {
 
+    Stop() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Stop";
 };
 

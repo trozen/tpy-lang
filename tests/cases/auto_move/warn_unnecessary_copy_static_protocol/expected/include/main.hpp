@@ -34,6 +34,7 @@ struct Point {
     // y: int32
     int32_t y;
 
+    Point() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Point";
 };
 
@@ -45,6 +46,7 @@ inline std::ostream& operator<<(std::ostream& os, const Point& obj) {
 // class MyHolder:
 struct MyHolder {
 
+    MyHolder() = default;
 
     // def store(self, p: Own[Point]) -> None:
     void store(Point&& p) const;
@@ -59,6 +61,7 @@ inline std::ostream& operator<<(std::ostream& os, const MyHolder& obj) {
 // class Factory:
 struct Factory {
 
+    Factory() = default;
 
     // @staticmethod
     // def consume(p: Own[Point]) -> int32:

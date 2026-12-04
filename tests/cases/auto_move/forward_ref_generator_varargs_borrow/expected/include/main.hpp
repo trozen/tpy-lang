@@ -34,6 +34,7 @@ int32_t drop(std::vector<int32_t>&& xs);
 // class Caller:
 struct Caller {
 
+    Caller() = default;
 
     // def run(self) -> int32:
     int32_t run() const;
@@ -48,6 +49,7 @@ inline std::ostream& operator<<(std::ostream& os, const Caller& obj) {
 // class Collector:
 struct Collector {
 
+    Collector() = default;
 
     __gen_Collector_sizes sizes(::tpy::varargs<const std::vector<int32_t>> xs) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Collector";

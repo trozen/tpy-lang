@@ -486,6 +486,7 @@ inline std::ostream& operator<<(std::ostream& os, const Drainer& obj) {
 // class Exiter:
 struct Exiter {
 
+    Exiter() = default;
 
     // def __enter__(self) -> None:
     void __enter__() const;

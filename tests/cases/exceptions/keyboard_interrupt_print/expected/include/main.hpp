@@ -59,6 +59,7 @@ void main();
 // class NotFound(Exception, ReturnException):
 struct NotFound : ::tpy::ReturnException {
 
+    NotFound() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.NotFound";
 };
 
@@ -112,6 +113,7 @@ inline std::ostream& operator<<(std::ostream& os, const Record& obj) {
 // class Worker:
 struct Worker {
 
+    Worker() = default;
 
     // def run(self) -> None:
     void run() const;

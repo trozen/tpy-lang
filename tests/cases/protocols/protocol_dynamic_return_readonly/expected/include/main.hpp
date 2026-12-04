@@ -42,6 +42,7 @@ void main();
 // class Dog(Pet):
 struct Dog : Pet {
 
+    Dog() = default;
 
     // @readonly
     // def name(self) -> str:
@@ -57,6 +58,7 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 // class Cat(Pet):
 struct Cat : Pet {
 
+    Cat() = default;
 
     // @readonly
     // def name(self) -> str:

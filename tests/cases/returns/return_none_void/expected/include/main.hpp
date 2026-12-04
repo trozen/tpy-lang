@@ -86,6 +86,7 @@ inline std::ostream& operator<<(std::ostream& os, const Rec& obj) {
 // class CM:
 struct CM {
 
+    CM() = default;
 
     // def __enter__(self) -> "CM":
     CM& __enter__();
@@ -103,6 +104,7 @@ inline std::ostream& operator<<(std::ostream& os, const CM& obj) {
 // class Bad(Exception, ReturnException):
 struct Bad : ::tpy::ReturnException {
 
+    Bad() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bad";
 };
 

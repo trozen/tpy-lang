@@ -20,6 +20,7 @@ void main();
 // class Outer:
 struct Outer {
 
+    Outer() = default;
 
     // def __enter__(self) -> int:
     ::tpy::BigInt __enter__() const;
@@ -37,6 +38,7 @@ inline std::ostream& operator<<(std::ostream& os, const Outer& obj) {
 // class Inner:
 struct Inner {
 
+    Inner() = default;
 
     // def __enter__(self) -> int:
     ::tpy::BigInt __enter__() const;

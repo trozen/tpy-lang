@@ -59,6 +59,7 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
 // class Fresh:
 struct Fresh {
 
+    Fresh() = default;
 
     // def __iter__(self) -> Own[Counter]:
     Counter __iter__() const;

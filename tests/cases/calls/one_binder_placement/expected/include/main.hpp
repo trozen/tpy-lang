@@ -278,6 +278,7 @@ inline std::ostream& operator<<(std::ostream& os, const Shape& obj) {
 // class Seven:
 struct Seven {
 
+    Seven() = default;
 
     // def value(self) -> int32:
     int32_t value() const;

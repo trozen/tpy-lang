@@ -19,6 +19,7 @@ struct Totals {
     // BASE: Final[int32] = 10
     static constexpr int32_t BASE = 10;
 
+    Totals() = default;
 
     // @classmethod
     // def plain_nested(cls) -> int32:

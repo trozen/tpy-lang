@@ -17,6 +17,7 @@ void sink(std::string_view msg);
 // class Neg(Exception, ReturnException):
 struct Neg : ::tpy::ReturnException {
 
+    Neg() = default;
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Neg";
 };
 

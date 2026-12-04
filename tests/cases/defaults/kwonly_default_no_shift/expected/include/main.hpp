@@ -158,6 +158,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
 // class Gen:
 struct Gen {
 
+    Gen() = default;
 
     // def pick[T](self, x: T, y: int64 = 7) -> T:
     template<typename T>
@@ -186,6 +187,7 @@ inline std::ostream& operator<<(std::ostream& os, const Opts& obj) {
 // class M:
 struct M {
 
+    M() = default;
 
     // def m(self, a: int64 = 0, **kw: Unpack[Opts]) -> int64:
     int64_t m(int64_t a, const Opts& kw) const;
@@ -200,6 +202,7 @@ inline std::ostream& operator<<(std::ostream& os, const M& obj) {
 // class Base:
 struct Base {
 
+    Base() = default;
 
     // def m(self, x: int64, *, k: int64 = 4) -> int64:
     int64_t m(int64_t x, int64_t k = 4) const;
@@ -232,6 +235,7 @@ inline std::ostream& operator<<(std::ostream& os, const Opt<T>& obj) {
 // class KwPick:
 struct KwPick {
 
+    KwPick() = default;
 
     // def pick[T](self, x: T, *, k: T) -> T:
     template<typename T>
@@ -247,6 +251,7 @@ inline std::ostream& operator<<(std::ostream& os, const KwPick& obj) {
 // class OptPick:
 struct OptPick {
 
+    OptPick() = default;
 
     // def pick[T](self, x: T, *, k: T | None = None) -> T:
     template<typename T>
@@ -280,6 +285,7 @@ inline std::ostream& operator<<(std::ostream& os, const OptBox<T>& obj) {
 // class Scaler:
 struct Scaler {
 
+    Scaler() = default;
 
     // def __call__(self, a: int64, *, k: int64 = 5) -> int64:
     int64_t __call__(int64_t a, int64_t k = 5) const;
@@ -307,6 +313,7 @@ struct Outer {
     };
 
 
+    Outer() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
@@ -347,6 +354,7 @@ inline std::ostream& operator<<(std::ostream& os, const Coded& obj) {
 // class Calc:
 struct Calc {
 
+    Calc() = default;
 
     // def scale(self, f: float | None = None) -> float:
     double scale(std::optional<double> f = std::nullopt) const;
@@ -384,6 +392,7 @@ inline std::ostream& operator<<(std::ostream& os, const Disp& obj) {
 // class Child(Base):
 struct Child : Base {
 
+    Child() = default;
 
     // def run(self) -> int64:
     int64_t run() const;

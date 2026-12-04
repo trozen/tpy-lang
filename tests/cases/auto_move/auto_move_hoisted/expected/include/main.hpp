@@ -23,6 +23,7 @@ struct Point {
     // x: int32
     int32_t x;
 
+    Point() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Point";
 };
 

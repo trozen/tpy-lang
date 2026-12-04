@@ -90,6 +90,7 @@ void main();
 // class Plain:
 struct Plain {
 
+    Plain() = default;
 
     // def read(self) -> int32:
     int32_t read() const;
@@ -114,6 +115,7 @@ inline std::ostream& operator<<(std::ostream& os, const Plain& obj) {
 // class Declared:
 struct Declared {
 
+    Declared() = default;
 
     // @readonly
     // def read(self) -> int32:
@@ -132,6 +134,7 @@ inline std::ostream& operator<<(std::ostream& os, const Declared& obj) {
 // class Left:
 struct Left {
 
+    Left() = default;
 
     // def __add__(self, other: DynReader) -> int32:
     int32_t __add__(const DynReader& other) const;
@@ -197,6 +200,7 @@ inline std::ostream& operator<<(std::ostream& os, const Service<T>& obj) {
 // class Task:
 struct Task {
 
+    Task() = default;
 
     // def __call__(self, n: int32) -> int32:
     int32_t __call__(int32_t n) const;
@@ -216,6 +220,7 @@ inline std::ostream& operator<<(std::ostream& os, const Task& obj) {
 // class DeclaredTask:
 struct DeclaredTask {
 
+    DeclaredTask() = default;
 
     // @readonly
     // def __call__(self, n: int32) -> int32:

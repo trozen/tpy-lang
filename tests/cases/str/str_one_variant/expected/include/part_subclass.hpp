@@ -205,6 +205,7 @@ inline std::ostream& operator<<(std::ostream& os, const AnyStr& obj) {
 // class PlainLetter:
 struct PlainLetter {
 
+    PlainLetter() = default;
 
     // def __str__(self) -> char:
     char __str__() const;
@@ -219,6 +220,7 @@ inline std::ostream& operator<<(std::ostream& os, const PlainLetter& obj) {
 // class PlainAny:
 struct PlainAny {
 
+    PlainAny() = default;
 
     // def __repr__(self) -> Any:
     ::tpy::Any __repr__() const;

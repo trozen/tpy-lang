@@ -34,6 +34,7 @@ void main();
 // class Slow:
 struct Slow {
 
+    Slow() = default;
 
     // def run(self) -> int32:
     int32_t run() const;
@@ -48,6 +49,7 @@ inline std::ostream& operator<<(std::ostream& os, const Slow& obj) {
 // class Owner:
 struct Owner {
 
+    Owner() = default;
 
     // def fail(self) -> None:
     void fail() const;

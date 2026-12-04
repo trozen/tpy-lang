@@ -90,6 +90,7 @@ struct Outer {
     };
 
 
+    Outer() = default;
     static constexpr std::string_view __tpy_class_name__ = "z_peer.Outer";
 };
 

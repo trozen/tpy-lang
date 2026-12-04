@@ -31,6 +31,7 @@ void main();
 template<typename T>
 struct MyTask {
 
+    MyTask() = default;
 
     // def __poll__(self, w: Waker) -> Own[Poll[T]]:
     ::tpystd::tpy::Poll<T> __poll__(::tpystd::coro::Waker w) const;

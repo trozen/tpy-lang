@@ -20,6 +20,7 @@ int32_t warm(Gauge& g);
 // class Gauge:
 struct Gauge {
 
+    Gauge() = default;
 
     // def read(self) -> int32:
     int32_t read() const;

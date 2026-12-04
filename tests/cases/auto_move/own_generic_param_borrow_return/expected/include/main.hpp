@@ -61,6 +61,7 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 template<::tpy::ValueType T>
 struct C {
 
+    C() = default;
 
     // def opt(self, x: Own[T]) -> T | None:
     ::tpy::opt_val_or_ptr_t<T> opt(::tpy::storage_t<T> x) const;

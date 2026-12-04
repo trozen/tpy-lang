@@ -30,6 +30,7 @@ void main();
 // class Counter:
 struct Counter {
 
+    Counter() = default;
 
     // def take(self, e: Expr) -> int32:
     int32_t take(const Expr& e) const;

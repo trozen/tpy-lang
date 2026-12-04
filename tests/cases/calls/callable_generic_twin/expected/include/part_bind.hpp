@@ -84,6 +84,7 @@ inline std::ostream& operator<<(std::ostream& os, const Q& obj) {
 // class Ops:
 struct Ops {
 
+    Ops() = default;
 
     // def via[T](self, f: Fn[[T], T], x: T) -> T:
     template<typename T, typename __F0>

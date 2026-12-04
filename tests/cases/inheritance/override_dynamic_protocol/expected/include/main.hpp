@@ -38,6 +38,7 @@ void main();
 // class Dog(Speaker):
 struct Dog : Speaker {
 
+    Dog() = default;
 
     // @override
     // def speak(self) -> str:  # tpyc: ok

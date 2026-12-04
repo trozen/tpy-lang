@@ -59,6 +59,7 @@ void main();
 // class E(Exception, ReturnException):
 struct E : ::tpy::ReturnException {
 
+    E() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_unwraps.E";
 };
 
@@ -100,6 +101,7 @@ inline std::ostream& operator<<(std::ostream& os, const H& obj) {
 // class Bag:
 struct Bag {
 
+    Bag() = default;
 
     // @error_return(E)
     // def __contains__(self, n: int32) -> bool:

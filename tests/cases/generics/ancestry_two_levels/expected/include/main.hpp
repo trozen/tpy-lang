@@ -58,6 +58,7 @@ inline std::ostream& operator<<(std::ostream& os, const G<T>& obj) {
 // class Mixin:
 struct Mixin {
 
+    Mixin() = default;
 
     // def describe(self) -> str:
     std::string describe() const;

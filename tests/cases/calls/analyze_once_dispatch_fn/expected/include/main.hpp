@@ -79,6 +79,7 @@ inline std::ostream& operator<<(std::ostream& os, const B& obj) {
 // class Runner:
 struct Runner {
 
+    Runner() = default;
 
     // def run(self) -> None:
     void run() const;

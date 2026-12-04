@@ -87,6 +87,7 @@ inline std::ostream& operator<<(std::ostream& os, const Loud& obj) {
 // class WideLen:
 struct WideLen {
 
+    WideLen() = default;
 
     // def __len__(self) -> int64:
     int64_t __len__() const;
@@ -103,6 +104,7 @@ inline std::ostream& operator<<(std::ostream& os, const WideLen& obj) {
 // class NegLen:
 struct NegLen {
 
+    NegLen() = default;
 
     // def __len__(self) -> int32:
     int32_t __len__() const;
@@ -119,6 +121,7 @@ inline std::ostream& operator<<(std::ostream& os, const NegLen& obj) {
 // class HugeLen:
 struct HugeLen {
 
+    HugeLen() = default;
 
     // def __len__(self) -> uint64:
     uint64_t __len__() const;
@@ -135,6 +138,7 @@ inline std::ostream& operator<<(std::ostream& os, const HugeLen& obj) {
 // class IntBool:
 struct IntBool {
 
+    IntBool() = default;
 
     // def __bool__(self) -> int32:  # tpyc: warning(/returns 'int32', not bool/)
     int32_t __bool__() const;

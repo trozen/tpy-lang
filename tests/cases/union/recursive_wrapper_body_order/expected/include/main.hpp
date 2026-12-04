@@ -43,6 +43,7 @@ struct Add {
     // class Cursor:
     struct Cursor {
 
+        Cursor() = default;
 
         // def make(self, v: int32) -> Own[Expr]:
         Expr make(int32_t v) const;
@@ -79,6 +80,7 @@ inline std::ostream& operator<<(std::ostream& os, const Add::Cursor& obj) {
 // class Summer:
 struct Summer {
 
+    Summer() = default;
 
     // def total(self, s: Stream) -> int32:
     int32_t total(const Stream& s) const;

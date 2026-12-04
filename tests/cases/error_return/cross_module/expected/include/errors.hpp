@@ -18,6 +18,7 @@ std::expected<int32_t, NotFound> find(const std::vector<int32_t>& items, int32_t
 // class NotFound(Exception, ReturnException):
 struct NotFound : ::tpy::ReturnException {
 
+    NotFound() = default;
     static constexpr std::string_view __tpy_class_name__ = "errors.NotFound";
 };
 

@@ -170,6 +170,7 @@ inline std::ostream& operator<<(std::ostream& os, const Tok& obj) {
 // class Gate:
 struct Gate {
 
+    Gate() = default;
 
     // def __enter__(self) -> None:
     void __enter__() const;

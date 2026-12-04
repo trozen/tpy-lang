@@ -27,6 +27,7 @@ struct Consts {
     // Y: Final[int16] = G16  # tpyc: ok
     static inline const int16_t Y = G16;
 
+    Consts() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Consts";
 };
 

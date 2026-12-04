@@ -42,6 +42,7 @@ inline std::ostream& operator<<(std::ostream& os, const B& obj) {
 // class O:
 struct O {
 
+    O() = default;
 
     // @dispatch
     // def m(self, x: B) -> str:

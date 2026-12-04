@@ -20,6 +20,7 @@ struct Parent {
     // token: int32
     int32_t token;
 
+    Parent() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Parent";
 };
 

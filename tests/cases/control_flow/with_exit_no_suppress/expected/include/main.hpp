@@ -17,6 +17,7 @@ void main();
 // class Bouncer:
 struct Bouncer {
 
+    Bouncer() = default;
 
     // def __enter__(self) -> int:
     ::tpy::BigInt __enter__() const;

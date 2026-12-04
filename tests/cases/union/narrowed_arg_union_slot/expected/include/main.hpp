@@ -170,6 +170,7 @@ inline std::ostream& operator<<(std::ostream& os, const B& obj) {
 // class Err(Exception, ReturnException):
 struct Err : ::tpy::ReturnException {
 
+    Err() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Err";
 };
 
@@ -197,6 +198,7 @@ inline std::ostream& operator<<(std::ostream& os, const Sink& obj) {
 // class Guard:
 struct Guard {
 
+    Guard() = default;
 
     // def __enter__(self) -> "Guard":
     Guard& __enter__();

@@ -109,6 +109,7 @@ inline std::ostream& operator<<(std::ostream& os, const LoudBytes& obj) {
 // class LenBase:
 struct LenBase {
 
+    LenBase() = default;
 
     // def __len__(self) -> int32:
     int32_t __len__() const;
@@ -125,6 +126,7 @@ inline std::ostream& operator<<(std::ostream& os, const LenBase& obj) {
 // class PlainBase:
 struct PlainBase {
 
+    PlainBase() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_boundaries.PlainBase";
 };
 
@@ -136,6 +138,7 @@ inline std::ostream& operator<<(std::ostream& os, const PlainBase& obj) {
 // class Mix:
 struct Mix {
 
+    Mix() = default;
 
     // def __bool__(self) -> bool:
     bool __bool__() const;
@@ -150,6 +153,7 @@ inline std::ostream& operator<<(std::ostream& os, const Mix& obj) {
 // class LenOne:
 struct LenOne {
 
+    LenOne() = default;
 
     // def __len__(self) -> int32:
     int32_t __len__() const;
@@ -166,6 +170,7 @@ inline std::ostream& operator<<(std::ostream& os, const LenOne& obj) {
 // class BoolSub(LenBase):
 struct BoolSub : LenBase {
 
+    BoolSub() = default;
 
     // def __bool__(self) -> bool:
     bool __bool__() const;
@@ -180,6 +185,7 @@ inline std::ostream& operator<<(std::ostream& os, const BoolSub& obj) {
 // class TruthSub(PlainBase):
 struct TruthSub : PlainBase {
 
+    TruthSub() = default;
 
     // def __bool__(self) -> bool:
     bool __bool__() const;
@@ -194,6 +200,7 @@ inline std::ostream& operator<<(std::ostream& os, const TruthSub& obj) {
 // class Mixed(PlainBase, Mix):
 struct Mixed : PlainBase, Mix {
 
+    Mixed() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_boundaries.Mixed";
 };
 
@@ -205,6 +212,7 @@ inline std::ostream& operator<<(std::ostream& os, const Mixed& obj) {
 // class LenBool(LenOne, Mix):
 struct LenBool : LenOne, Mix {
 
+    LenBool() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_boundaries.LenBool";
 };
 

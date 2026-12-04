@@ -1,0 +1,8 @@
+param: 17
+keyword: 5
+subclass: 1 100
+match: 17
+callable: 6
+protocol: True
+exception: bad
+nested generic: 6 9

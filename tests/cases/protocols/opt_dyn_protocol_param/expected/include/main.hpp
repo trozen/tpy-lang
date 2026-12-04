@@ -63,6 +63,7 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 // class Fish(Pet):
 struct Fish : Pet {
 
+    Fish() = default;
 
     // def name(self) -> str:
     std::string name() override;

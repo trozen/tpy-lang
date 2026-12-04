@@ -18,6 +18,7 @@ void main();
 template<std::size_t M>
 struct Small {
 
+    Small() = default;
 
     // def run(self) -> None:
     void run() const;

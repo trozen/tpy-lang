@@ -109,6 +109,7 @@ inline std::ostream& operator<<(std::ostream& os, const H& obj) {
 // class Bag:
 struct Bag {
 
+    Bag() = default;
 
     // def __add__(self, o: Rec) -> Rec:
     const Rec& __add__(const Rec& o) const;

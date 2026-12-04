@@ -159,6 +159,7 @@ inline std::ostream& operator<<(std::ostream& os, const MoveWrapper& obj) {
 // class Manager:
 struct Manager {
 
+    Manager() = default;
 
     // def __enter__(self) -> int32:
     int32_t __enter__() const;
@@ -176,6 +177,7 @@ inline std::ostream& operator<<(std::ostream& os, const Manager& obj) {
 // class Failure(Exception, ReturnException):
 struct Failure : ::tpy::ReturnException {
 
+    Failure() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Failure";
 };
 

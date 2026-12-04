@@ -23,6 +23,7 @@ void main();
 // class Engine:
 struct Engine {
 
+    Engine() = default;
 
     // def run(self, flags: uint32 = NOFLAG, limit: int32 = DEFAULT_LIMIT) -> int32:
     int32_t run(uint32_t flags = ::tpyapp::main::NOFLAG, int32_t limit = ::tpyapp::main::DEFAULT_LIMIT) const;

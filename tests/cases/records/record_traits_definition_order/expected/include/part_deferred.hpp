@@ -65,6 +65,7 @@ inline std::ostream& operator<<(std::ostream& os, const Item& obj) {
 // class Maker(Factory):  # tpyc: ok
 struct Maker {
 
+    Maker() = default;
 
     // def make(self, item: Item) -> Item:
     Item& make(Item& item) const;
@@ -79,6 +80,7 @@ inline std::ostream& operator<<(std::ostream& os, const Maker& obj) {
 // class CountMaker(Counter):  # tpyc: ok
 struct CountMaker {
 
+    CountMaker() = default;
 
     // def make(self, x: "Counted") -> "Counted":
     Counted& make(Counted& x) const;
@@ -93,6 +95,7 @@ inline std::ostream& operator<<(std::ostream& os, const CountMaker& obj) {
 // class Root:
 struct Root {
 
+    Root() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_deferred.Root";
 };
 
@@ -120,6 +123,7 @@ inline std::ostream& operator<<(std::ostream& os, const Base& obj) {
 // class BaseMaker(Factory2):  # tpyc: ok
 struct BaseMaker {
 
+    BaseMaker() = default;
 
     // def take(self, x: Base) -> Base:
     Base& take(Base& x) const;

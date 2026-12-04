@@ -37,6 +37,7 @@ void main();
 // class Box:
 struct Box {
 
+    Box() = default;
 
     // def make(self) -> None:
     void make() const;

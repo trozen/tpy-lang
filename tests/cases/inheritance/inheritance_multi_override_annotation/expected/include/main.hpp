@@ -19,6 +19,7 @@ void main();
 // class A:
 struct A {
 
+    A() = default;
 
     // def foo(self) -> str:
     std::string foo() const;
@@ -33,6 +34,7 @@ inline std::ostream& operator<<(std::ostream& os, const A& obj) {
 // class B:
 struct B {
 
+    B() = default;
 
     // def bar(self) -> str:
     std::string bar() const;
@@ -47,6 +49,7 @@ inline std::ostream& operator<<(std::ostream& os, const B& obj) {
 // class Both(A, B):
 struct Both : A, B {
 
+    Both() = default;
 
     // @override
     // def foo(self) -> str:  # tpyc: warning(/non-polymorphic/)

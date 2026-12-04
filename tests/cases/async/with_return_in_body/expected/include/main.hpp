@@ -26,6 +26,7 @@ __coro_main_coro main_coro();
 // class CM:
 struct CM {
 
+    CM() = default;
 
     __coro_CM___aenter__ __aenter__() const;
 

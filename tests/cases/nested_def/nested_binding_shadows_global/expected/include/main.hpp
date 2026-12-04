@@ -140,6 +140,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 // class Ctx:
 struct Ctx {
 
+    Ctx() = default;
 
     // def __enter__(self) -> int32:
     int32_t __enter__() const;
@@ -157,6 +158,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ctx& obj) {
 // class K:
 struct K {
 
+    K() = default;
 
     // def m(self) -> None:
     void m() const;

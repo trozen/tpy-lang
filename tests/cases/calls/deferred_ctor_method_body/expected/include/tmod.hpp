@@ -18,6 +18,7 @@ inline constexpr std::string_view __name__ = "tmod";
 // class TUser:
 struct TUser {
 
+    TUser() = default;
 
     // def count(self) -> int32:
     int32_t count() const;

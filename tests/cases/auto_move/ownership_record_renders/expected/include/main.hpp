@@ -229,6 +229,7 @@ inline std::ostream& operator<<(std::ostream& os, const N& obj) {
 // class EE(Exception, ReturnException):
 struct EE : ::tpy::ReturnException {
 
+    EE() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.EE";
 };
 

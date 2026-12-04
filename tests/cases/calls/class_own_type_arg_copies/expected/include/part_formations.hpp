@@ -115,6 +115,7 @@ inline std::ostream& operator<<(std::ostream& os, const Lot<T>& obj) {
 template<typename T>
 struct Lots {
 
+    Lots() = default;
 
     // @staticmethod
     // def count(f: Callable[[], T]) -> int32:

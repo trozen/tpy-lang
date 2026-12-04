@@ -20,6 +20,7 @@ void main();
 // class A:
 struct A {
 
+    A() = default;
 
     // def foo(self) -> str:
     std::string foo() const;
@@ -34,6 +35,7 @@ inline std::ostream& operator<<(std::ostream& os, const A& obj) {
 // class C:
 struct C {
 
+    C() = default;
 
     // def bar(self) -> str:
     std::string bar() const;
@@ -48,6 +50,7 @@ inline std::ostream& operator<<(std::ostream& os, const C& obj) {
 // class B(A):
 struct B : A {
 
+    B() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.B";
 };
 
@@ -59,6 +62,7 @@ inline std::ostream& operator<<(std::ostream& os, const B& obj) {
 // class D(B, C):
 struct D : B, C {
 
+    D() = default;
 
     // def describe(self) -> str:
     std::string describe() const;

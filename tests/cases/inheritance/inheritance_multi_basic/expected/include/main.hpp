@@ -21,6 +21,7 @@ struct Named {
     // name: str
     std::string name;
 
+    Named() = default;
 
     // def describe(self) -> str:
     std::string describe() const;
@@ -37,6 +38,7 @@ struct Counted {
     // count: int32
     int32_t count;
 
+    Counted() = default;
 
     // def inc(self) -> None:
     void inc();

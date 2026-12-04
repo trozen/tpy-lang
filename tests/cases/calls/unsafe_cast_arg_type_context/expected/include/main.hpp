@@ -21,6 +21,7 @@ int32_t take_ptr(void* p);
 // class Sink:
 struct Sink {
 
+    Sink() = default;
 
     // def put(self, p: Ptr[None]) -> int32:
     int32_t put(void* p) const;

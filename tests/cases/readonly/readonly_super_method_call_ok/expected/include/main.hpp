@@ -15,6 +15,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // class Base:
 struct Base {
 
+    Base() = default;
 
     // @readonly
     // def value(self) -> int32:
@@ -30,6 +31,7 @@ inline std::ostream& operator<<(std::ostream& os, const Base& obj) {
 // class Child(Base):
 struct Child : Base {
 
+    Child() = default;
 
     // @readonly
     // def value_plus_one(self) -> int32:

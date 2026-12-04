@@ -45,6 +45,7 @@ void main();
 // class Dog(NamedPet):
 struct Dog : NamedPet {
 
+    Dog() = default;
 
     // def speak(self) -> str:
     std::string speak() override;
@@ -62,6 +63,7 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 // class Parrot:
 struct Parrot {
 
+    Parrot() = default;
 
     // def speak(self) -> str:
     std::string speak() const;

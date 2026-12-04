@@ -41,6 +41,7 @@ struct Inline {
     // items: Array[T, N]
     std::array<::tpy::storage_t<T>, N> items;
 
+    Inline() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Inline";
 };
 
@@ -56,6 +57,7 @@ struct Ring {
     // items: Array[int32, N]
     std::array<int32_t, N> items;
 
+    Ring() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ring";
 };
 
@@ -69,6 +71,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ring<N>& obj) {
 template<std::size_t N>
 struct Holder {
 
+    Holder() = default;
 
     // def check(self) -> None:
     void check() const;

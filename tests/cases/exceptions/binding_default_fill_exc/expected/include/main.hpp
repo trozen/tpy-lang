@@ -159,6 +159,7 @@ inline std::ostream& operator<<(std::ostream& os, const EB<T>& obj) {
 // class CM:
 struct CM {
 
+    CM() = default;
 
     // def __enter__(self) -> "CM":
     CM& __enter__();

@@ -28,6 +28,7 @@ void main();
 // class Runner:
 struct Runner {
 
+    Runner() = default;
 
     __coro_Runner_run run() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";

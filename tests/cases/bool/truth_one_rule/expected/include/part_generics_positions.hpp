@@ -71,6 +71,7 @@ void main();
 // class E(Exception, ReturnException):
 struct E : ::tpy::ReturnException {
 
+    E() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_generics_positions.E";
 };
 
@@ -102,6 +103,7 @@ inline std::ostream& operator<<(std::ostream& os, const Probe& obj) {
 // class Guard:
 struct Guard {
 
+    Guard() = default;
 
     // def __enter__(self) -> "Guard":
     Guard& __enter__();

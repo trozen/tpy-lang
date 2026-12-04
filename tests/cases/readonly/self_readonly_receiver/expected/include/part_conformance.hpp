@@ -55,6 +55,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 // class Declared(Summer):
 struct Declared : Summer {
 
+    Declared() = default;
 
     // @readonly
     // def total(self, x: tuple[int32, readonly[Box]]) -> int32:
@@ -70,6 +71,7 @@ inline std::ostream& operator<<(std::ostream& os, const Declared& obj) {
 // class ReceiverOnly(Summer):
 struct ReceiverOnly : Summer {
 
+    ReceiverOnly() = default;
 
     // def total(self: readonly[Self], x: tuple[int32, readonly[Box]]) -> int32:  # tpyc: ok
     int32_t total(const std::tuple<int32_t, const Box*>& x) const override;

@@ -239,6 +239,7 @@ namespace tpyapp::part_recursive {
 // class ConcreteRoot:
 struct ConcreteRoot {
 
+    ConcreteRoot() = default;
 
     // @readonly
     // def prime(self) -> ConcreteHead:

@@ -21,6 +21,7 @@ struct Grand {
     // LIMIT: Final[int32] = 10
     static constexpr int32_t LIMIT = 10;
 
+    Grand() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Grand";
 };
 
@@ -32,6 +33,7 @@ inline std::ostream& operator<<(std::ostream& os, const Grand& obj) {
 // class Mid(Grand):
 struct Mid : Grand {
 
+    Mid() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Mid";
 };
 
@@ -43,6 +45,7 @@ inline std::ostream& operator<<(std::ostream& os, const Mid& obj) {
 // class Grandchild(Mid):
 struct Grandchild : Mid {
 
+    Grandchild() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Grandchild";
 };
 

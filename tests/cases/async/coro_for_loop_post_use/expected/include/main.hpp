@@ -40,6 +40,7 @@ inline std::ostream& operator<<(std::ostream& os, const Item& obj) {
 // class Container:
 struct Container {
 
+    Container() = default;
 
     __coro_Container_last_n last_n() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";

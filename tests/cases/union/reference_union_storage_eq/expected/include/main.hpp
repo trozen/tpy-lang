@@ -67,6 +67,7 @@ void main();
 // class Boom(Exception, ReturnException):
 struct Boom : ::tpy::ReturnException {
 
+    Boom() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Boom";
 };
 
@@ -78,6 +79,7 @@ inline std::ostream& operator<<(std::ostream& os, const Boom& obj) {
 // class Guard:
 struct Guard {
 
+    Guard() = default;
 
     // def __enter__(self) -> "Guard":
     Guard& __enter__();

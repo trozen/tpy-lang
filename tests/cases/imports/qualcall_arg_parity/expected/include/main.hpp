@@ -49,6 +49,7 @@ void main();
 // class Base:
 struct Base {
 
+    Base() = default;
 
     // def code(self, pet: Cat | Dog) -> int:
     ::tpy::BigInt code(::tpy::Union<const ::tpyapp::pets::Cat*, const ::tpyapp::pets::Dog*> pet) const;
@@ -91,6 +92,7 @@ inline std::ostream& operator<<(std::ostream& os, const GBox<T>& obj) {
 // class Holder:
 struct Holder {
 
+    Holder() = default;
 
     // @staticmethod
     // def take_list(xs: list[int]) -> int:
@@ -106,6 +108,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 // class Sub(Base):
 struct Sub : Base {
 
+    Sub() = default;
 
     // def code(self, pet: Cat | Dog) -> int:
     ::tpy::BigInt code(::tpy::Union<const ::tpyapp::pets::Cat*, const ::tpyapp::pets::Dog*> pet) const;

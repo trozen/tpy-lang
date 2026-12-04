@@ -115,6 +115,7 @@ inline std::ostream& operator<<(std::ostream& os, const Point& obj) {
 // class Ruler:
 struct Ruler {
 
+    Ruler() = default;
 
     // @readonly
     // def size(self) -> int32:
@@ -130,6 +131,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ruler& obj) {
 // class Adder:
 struct Adder {
 
+    Adder() = default;
 
     // def total(self, prefix: Sized, *xs: Point) -> int32:
     template<::tpystd::typing::Sized T_prefix>

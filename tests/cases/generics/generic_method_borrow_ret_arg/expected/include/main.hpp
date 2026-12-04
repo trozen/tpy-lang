@@ -71,6 +71,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 template<Bump T>
 struct Bumper {
 
+    Bumper() = default;
 
     // def bump_it(self, v: T) -> None:
     void bump_it(::tpy::param_val_or_ref_t<T> v) const;

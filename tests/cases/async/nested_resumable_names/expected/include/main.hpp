@@ -104,24 +104,28 @@ struct Outer {
         // class Deep:
         struct Deep {
 
+            Deep() = default;
 
             __coro_3_5_Outer_5_Layer_4_Deep_7_compute compute() const;
             static constexpr std::string_view __tpy_class_name__ = "__main__.Outer.Layer.Deep";
         };
 
 
+        Layer() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.Outer.Layer";
     };
 
     // class Layer_Deep:
     struct Layer_Deep {
 
+        Layer_Deep() = default;
 
         __coro_2_5_Outer_10_Layer_Deep_7_compute compute() const;
         static constexpr std::string_view __tpy_class_name__ = "__main__.Outer.Layer_Deep";
     };
 
 
+    Outer() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
@@ -174,12 +178,14 @@ struct Outer_Layer {
     // class Deep:
     struct Deep {
 
+        Deep() = default;
 
         __coro_2_11_Outer_Layer_4_Deep_7_compute compute() const;
         static constexpr std::string_view __tpy_class_name__ = "__main__.Outer_Layer.Deep";
     };
 
 
+    Outer_Layer() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer_Layer";
 };
 
@@ -196,6 +202,7 @@ inline std::ostream& operator<<(std::ostream& os, const Outer_Layer::Deep& obj) 
 // class Outer_Layer_Deep:
 struct Outer_Layer_Deep {
 
+    Outer_Layer_Deep() = default;
 
     __coro_Outer_Layer_Deep_compute compute() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer_Layer_Deep";

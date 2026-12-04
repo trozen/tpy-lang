@@ -26,6 +26,7 @@ void main();
 // class Worker:
 struct Worker {
 
+    Worker() = default;
 
     __coro_Worker_add add(int32_t n) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Worker";

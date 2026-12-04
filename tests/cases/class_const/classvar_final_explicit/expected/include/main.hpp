@@ -21,6 +21,7 @@ struct HttpClient {
     // MAX_RETRIES: ClassVar[Final[int32]] = 5
     static constexpr int32_t MAX_RETRIES = 5;
 
+    HttpClient() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.HttpClient";
 };
 

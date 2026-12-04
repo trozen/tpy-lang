@@ -167,6 +167,7 @@ inline std::ostream& operator<<(std::ostream& os, const Base& obj) {
 // class Namer:
 struct Namer {
 
+    Namer() = default;
 
     // def __call__(self, b: Base) -> str:
     std::string __call__(const Base& b) const;

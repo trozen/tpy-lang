@@ -36,6 +36,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 // class Registry:
 struct Registry {
 
+    Registry() = default;
 
     // def install(self, h: Ptr[Holder], v: int) -> None:
     void install(Holder* h, const ::tpy::BigInt& v) const;

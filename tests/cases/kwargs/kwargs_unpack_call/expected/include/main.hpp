@@ -41,6 +41,7 @@ inline std::ostream& operator<<(std::ostream& os, const Options& obj) {
 // class Conn:
 struct Conn {
 
+    Conn() = default;
 
     // def connect(self, **kwargs: Unpack[Options]) -> None:
     void connect(const Options& kwargs) const;

@@ -37,6 +37,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
 // class Logger:
 struct Logger {
 
+    Logger() = default;
 
     // def log(self, msg: str) -> None:
     void log(std::string_view msg) const;

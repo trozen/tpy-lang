@@ -87,6 +87,7 @@ inline std::ostream& operator<<(std::ostream& os, const Node& obj) {
 // class Holder:
 struct Holder {
 
+    Holder() = default;
 
     // def show(self, k: int32) -> None:
     void show(int32_t k) const;

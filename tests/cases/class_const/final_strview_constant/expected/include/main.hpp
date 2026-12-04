@@ -21,6 +21,7 @@ struct HttpClient {
     // SCHEME: Final[str] = "https"
     static constexpr std::string_view SCHEME = "https";
 
+    HttpClient() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.HttpClient";
 };
 

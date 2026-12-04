@@ -84,6 +84,7 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
 // class Scope:
 struct Scope {
 
+    Scope() = default;
 
     // def __enter__(self) -> None:
     void __enter__() const;
@@ -101,6 +102,7 @@ inline std::ostream& operator<<(std::ostream& os, const Scope& obj) {
 // class InvalidOperand(Exception, ReturnException):
 struct InvalidOperand : ::tpy::ReturnException {
 
+    InvalidOperand() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.InvalidOperand";
 };
 

@@ -86,6 +86,7 @@ struct Outer {
     // LIMIT: Final[int32] = 7
     static constexpr int32_t LIMIT = 7;
 
+    Outer() = default;
     static constexpr std::string_view __tpy_class_name__ = "m.Outer";
 };
 
@@ -180,6 +181,7 @@ inline std::ostream& operator<<(std::ostream& os, const Err& obj) {
 // class RErr(Exception, ReturnException):
 struct RErr : ::tpy::ReturnException {
 
+    RErr() = default;
     static constexpr std::string_view __tpy_class_name__ = "m.RErr";
 };
 

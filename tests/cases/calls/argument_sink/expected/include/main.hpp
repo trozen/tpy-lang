@@ -352,6 +352,7 @@ inline std::ostream& operator<<(std::ostream& os, const H& obj) {
 // class E:
 struct E {
 
+    E() = default;
 
     // def take(self, x: Own[str]) -> int32:
     int32_t take(std::string x) const;
@@ -551,6 +552,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
 template<std::size_t N>
 struct CBox {
 
+    CBox() = default;
 
     // def run(self) -> None:
     void run() const;
@@ -659,6 +661,7 @@ inline std::ostream& operator<<(std::ostream& os, const V3& obj) {
 // class Soak:
 struct Soak {
 
+    Soak() = default;
 
     // def soak(self, row: list[float]) -> int32:
     int32_t soak(std::vector<double>& row) const;
@@ -957,6 +960,7 @@ inline std::ostream& operator<<(std::ostream& os, const Pet& obj) {
 // class PetProbe:
 struct PetProbe {
 
+    PetProbe() = default;
 
     // def probe(self, p: Pet | None) -> int32:
     int32_t probe(const Pet* p) const;
@@ -1101,6 +1105,7 @@ inline std::ostream& operator<<(std::ostream& os, const Gauge& obj) {
 // class Container:
 struct Container {
 
+    Container() = default;
 
     // @staticmethod
     // def wrap_optional(v: int32) -> Own[A] | None:
@@ -1159,6 +1164,7 @@ inline std::ostream& operator<<(std::ostream& os, const GetH& obj) {
 // class Inc:
 struct Inc {
 
+    Inc() = default;
 
     // def __call__(self, n: int32) -> int32:
     int32_t __call__(int32_t n) const;
@@ -1175,6 +1181,7 @@ inline std::ostream& operator<<(std::ostream& os, const Inc& obj) {
 // class ApplyS:
 struct ApplyS {
 
+    ApplyS() = default;
 
     // def apply(self, f: Callable[[int32], int32]) -> int32:
     int32_t apply(std::function<int32_t(int32_t)> f) const;
@@ -1189,6 +1196,7 @@ inline std::ostream& operator<<(std::ostream& os, const ApplyS& obj) {
 // class TreeSink:
 struct TreeSink {
 
+    TreeSink() = default;
 
     // def take(self, t: RTree) -> int32:
     int32_t take(const RTree& t) const;
@@ -1226,6 +1234,7 @@ inline std::ostream& operator<<(std::ostream& os, const OwnKeyed& obj) {
 // class RoKeyed:
 struct RoKeyed {
 
+    RoKeyed() = default;
 
     // def __getitem__(self, k: readonly[A]) -> int32:
     int32_t __getitem__(const A& k) const;

@@ -20,6 +20,7 @@ void main();
 // class StopIteration(Exception, ReturnException):
 struct StopIteration : ::tpy::ReturnException {
 
+    StopIteration() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.StopIteration";
 };
 

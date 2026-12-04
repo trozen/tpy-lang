@@ -87,6 +87,7 @@ inline std::ostream& operator<<(std::ostream& os, const Third& obj) {
 // class Gate:
 struct Gate {
 
+    Gate() = default;
 
     // def __enter__(self) -> "Gate":
     Gate& __enter__();

@@ -46,6 +46,7 @@ struct BinOp {
     // right: MyWrap[Expr]
     ::tpyapp::mywrap::MyWrap<Expr> right;
 
+    BinOp() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.BinOp";
 };
 

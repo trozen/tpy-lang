@@ -34,6 +34,7 @@ void main();
 // class Source:
 struct Source {
 
+    Source() = default;
 
     __gen_Source_gen gen() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Source";

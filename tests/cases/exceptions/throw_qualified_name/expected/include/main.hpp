@@ -37,6 +37,7 @@ inline std::ostream& operator<<(std::ostream& os, const MyError& obj) {
 // class error:
 struct error {
 
+    error() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.error";
 };
 

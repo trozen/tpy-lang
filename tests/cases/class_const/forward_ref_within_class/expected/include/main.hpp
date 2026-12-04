@@ -23,6 +23,7 @@ struct Limits {
     // TRIPLE: Final[int32] = BASE + DOUBLE
     static constexpr int32_t TRIPLE = (::tpy::add_check<int32_t>(BASE, DOUBLE));
 
+    Limits() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Limits";
 };
 

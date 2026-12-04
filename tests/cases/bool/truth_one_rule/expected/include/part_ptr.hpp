@@ -61,6 +61,7 @@ void main();
 // class ArgFlag:
 struct ArgFlag {
 
+    ArgFlag() = default;
 
     // def __bool__(self, flag: bool) -> bool:
     bool __bool__(bool flag) const;
@@ -117,6 +118,7 @@ inline std::ostream& operator<<(std::ostream& os, const PtrHolder& obj) {
 // class Ix:
 struct Ix {
 
+    Ix() = default;
 
     // def __index__(self) -> int32:
     int32_t __index__() const;

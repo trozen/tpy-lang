@@ -42,6 +42,7 @@ inline std::ostream& operator<<(std::ostream& os, const Sink& obj) {
 // class Closed:
 struct Closed {
 
+    Closed() = default;
 
     // def write(self, text: str) -> int32:
     int32_t write(std::string_view text) const;
@@ -59,6 +60,7 @@ inline std::ostream& operator<<(std::ostream& os, const Closed& obj) {
 // class NoFlush:
 struct NoFlush {
 
+    NoFlush() = default;
 
     // def write(self, text: str) -> int32:
     int32_t write(std::string_view text) const;

@@ -44,6 +44,7 @@ inline std::ostream& operator<<(std::ostream& os, const Loud& obj) {
 // class Guard:
 struct Guard {
 
+    Guard() = default;
 
     // def __enter__(self) -> "Guard":
     Guard& __enter__();

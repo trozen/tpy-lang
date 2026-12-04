@@ -20,6 +20,7 @@ struct Base {
     // SCALE: Final[int32] = 10
     static constexpr int32_t SCALE = 10;
 
+    Base() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
@@ -35,6 +36,7 @@ struct Counter : Base {
     // calls: ClassVar[int32] = 0
     static inline int32_t calls = 0;
 
+    Counter() = default;
 
     // @classmethod
     // def bump(cls) -> int32:

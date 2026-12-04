@@ -88,6 +88,7 @@ inline std::ostream& operator<<(std::ostream& os, const A& obj) {
 // class PropFalse:
 struct PropFalse {
 
+    PropFalse() = default;
 
     // @property
     // def __bool__(self) -> Callable[[], bool]:

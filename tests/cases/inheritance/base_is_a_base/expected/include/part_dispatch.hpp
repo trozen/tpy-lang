@@ -158,6 +158,7 @@ inline std::ostream& operator<<(std::ostream& os, const Shelter& obj) {
 // class SpA(Meter):
 struct SpA : Meter {
 
+    SpA() = default;
 
     // def m(self) -> int32:
     int32_t m() override;
@@ -223,6 +224,7 @@ inline std::ostream& operator<<(std::ostream& os, const Cat& obj) {
 // class SpB(SpA):
 struct SpB : SpA {
 
+    SpB() = default;
 
     // @override
     // def m(self) -> int32:  # tpyc: ok

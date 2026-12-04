@@ -35,6 +35,7 @@ struct Box {
     // value: int32
     int32_t value;
 
+    Box() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -49,6 +50,7 @@ struct Container {
     // val: T
     ::tpy::storage_t<T> val;
 
+    Container() = default;
 
     // def forward_val(self) -> T:
     ::tpy::val_or_ref_t<T> forward_val();

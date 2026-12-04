@@ -41,6 +41,7 @@ void main();
 // class LeafCounter:
 struct LeafCounter {
 
+    LeafCounter() = default;
 
     // def count(self, t: Tree[int]) -> int32:
     int32_t count(const ::tpyapp::treelib::Tree<::tpy::BigInt>& t) const;

@@ -138,6 +138,7 @@ void main();
 // class Plain:
 struct Plain {
 
+    Plain() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Plain";
 };
 
@@ -153,6 +154,7 @@ struct Msg {
     };
 
 
+    Msg() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Msg";
 };
 

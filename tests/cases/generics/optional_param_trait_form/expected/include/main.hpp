@@ -68,6 +68,7 @@ void main();
 // class Stop(Exception, ReturnException):
 struct Stop : ::tpy::ReturnException {
 
+    Stop() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Stop";
 };
 
@@ -117,6 +118,7 @@ inline std::ostream& operator<<(std::ostream& os, const Pinned& obj) {
 // class Guard:
 struct Guard {
 
+    Guard() = default;
 
     // def __enter__(self) -> "Guard":
     Guard& __enter__();

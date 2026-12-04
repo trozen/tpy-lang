@@ -31,6 +31,7 @@ void main();
 // class Runner:
 struct Runner {
 
+    Runner() = default;
 
     template <::tpystd::typing::Iterable<int32_t> T_extra>
     __coro_Runner_go<T_extra> go(T_extra&& extra) const;

@@ -21,6 +21,7 @@ struct A {
     // X: ClassVar[int32] = 1
     static inline int32_t X = 1;
 
+    A() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.A";
 };
 
@@ -34,6 +35,7 @@ struct B {
     // X: ClassVar[int32] = 2
     static inline int32_t X = 2;
 
+    B() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.B";
 };
 
@@ -47,6 +49,7 @@ struct C : A, B {
     // X: ClassVar[int32] = 3
     static inline int32_t X = 3;
 
+    C() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 

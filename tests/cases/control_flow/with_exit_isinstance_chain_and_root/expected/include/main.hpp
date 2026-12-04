@@ -17,6 +17,7 @@ void main();
 // class Suppress:
 struct Suppress {
 
+    Suppress() = default;
 
     // def __enter__(self) -> int:
     ::tpy::BigInt __enter__() const;

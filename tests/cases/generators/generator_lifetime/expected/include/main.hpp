@@ -192,6 +192,7 @@ inline std::ostream& operator<<(std::ostream& os, const Cell& obj) {
 // class Ctx:
 struct Ctx {
 
+    Ctx() = default;
 
     // def __enter__(self) -> "Ctx":
     Ctx& __enter__();

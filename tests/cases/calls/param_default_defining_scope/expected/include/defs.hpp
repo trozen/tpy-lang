@@ -160,6 +160,7 @@ struct Holder {
     // K: Final[int32] = 7
     static constexpr int32_t K = 7;
 
+    Holder() = default;
     static constexpr std::string_view __tpy_class_name__ = "defs.Holder";
 };
 
@@ -180,6 +181,7 @@ struct LateDotted {
         // K: Final[int32] = 17
         static constexpr int32_t K = 17;
 
+        Holder() = default;
         static constexpr std::string_view __tpy_class_name__ = "defs.LateDotted.Holder";
     };
 
@@ -213,6 +215,7 @@ struct LateRec {
         // K: Final[int32] = 13
         static constexpr int32_t K = 13;
 
+        Holder() = default;
         static constexpr std::string_view __tpy_class_name__ = "defs.LateRec.Holder";
     };
 
@@ -377,6 +380,7 @@ struct CV {
     // V: ClassVar[int32] = 13
     static inline int32_t V = 13;
 
+    CV() = default;
     static constexpr std::string_view __tpy_class_name__ = "defs.CV";
 };
 

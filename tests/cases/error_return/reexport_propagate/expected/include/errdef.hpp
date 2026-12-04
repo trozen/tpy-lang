@@ -18,6 +18,7 @@ std::expected<int32_t, AppError> check(int32_t n);
 // class AppError(Exception, ReturnException):
 struct AppError : ::tpy::ReturnException {
 
+    AppError() = default;
     static constexpr std::string_view __tpy_class_name__ = "errdef.AppError";
 };
 

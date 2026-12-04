@@ -156,6 +156,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
 // class Quiet:
 struct Quiet {
 
+    Quiet() = default;
 
     // def __enter__(self) -> None:
     void __enter__() const;

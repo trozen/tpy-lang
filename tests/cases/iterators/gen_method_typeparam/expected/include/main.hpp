@@ -20,6 +20,7 @@ void main();
 // class Foo:
 struct Foo {
 
+    Foo() = default;
 
     template <typename U>
     __gen_Foo_items<U> items(::tpy::param_val_or_ref_t<U> x) const;

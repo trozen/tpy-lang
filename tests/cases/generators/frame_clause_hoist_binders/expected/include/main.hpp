@@ -213,6 +213,7 @@ inline std::ostream& operator<<(std::ostream& os, const Source& obj) {
 // class Guard:
 struct Guard {
 
+    Guard() = default;
 
     // def __enter__(self) -> int:
     ::tpy::BigInt __enter__() const;

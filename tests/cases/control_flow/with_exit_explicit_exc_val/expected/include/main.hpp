@@ -17,6 +17,7 @@ void main();
 // class Tracker:
 struct Tracker {
 
+    Tracker() = default;
 
     // def __enter__(self) -> int:
     ::tpy::BigInt __enter__() const;

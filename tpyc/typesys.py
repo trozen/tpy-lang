@@ -8910,10 +8910,13 @@ def del_suppresses_default_ctor(record_info: 'RecordInfo') -> bool:
 
 def cpp_default_init(typ: TpyType) -> CppDefaultInit:
     """`CppDefaultInit` of `typ`'s STORAGE form (a field, a value slot): "has
-    a default constructor" means exactly "codegen emitted one". A union
+    a default constructor" is a conservative verdict
+    (BUGS.md#literal-field-default-init-none): a plain record without `__init__` declares
+    `X() = default;` regardless and C++ decides from its members. A union
     default-constructs its first alternative (`std::variant`'s rule), a
     tuple / Array is built from its elements, a record is its own fact --
-    the one codegen decides its `X() = default;` by. Protocols and unknown
+    the one codegen decides a record with an `__init__` or copy operations
+    its `X() = default;` by. Protocols and unknown
     types have no default constructor."""
     return _type_fact(typ, set())[0]
 
@@ -8940,8 +8943,9 @@ def placeholder_value_inits(typ: TpyType) -> bool:
 
 
 def emits_default_ctor(rec: 'RecordInfo') -> bool:
-    """Whether codegen gives `rec` a C++ default constructor where it would
-    otherwise have none (its `X() = default;`). A generic template always
+    """Whether codegen gives `rec` -- a record with an `__init__` or copy
+    operations -- a C++ default constructor where it would otherwise have
+    none (its `X() = default;`). A generic template always
     gets it unless `__del__` suppresses it: C++ deletes it per
     instantiation, which the fact at the instance answers."""
     return _record_fact(rec, (), set())[0] is not CppDefaultInit.NONE

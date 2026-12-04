@@ -593,6 +593,7 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
 // class Bag:
 struct Bag {
 
+    Bag() = default;
 
     // @overload
     // def __contains__(self, x: int32, mode: Literal["r"] = "r") -> bool: ...
@@ -613,6 +614,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
 // class Animal(Pet):
 struct Animal : Pet {
 
+    Animal() = default;
 
     // def noise(self) -> str:
     std::string noise() override;
@@ -709,6 +711,7 @@ inline std::ostream& operator<<(std::ostream& os, const Rows& obj) {
 // class Bad(Exception, ReturnException):
 struct Bad : ::tpy::ReturnException {
 
+    Bad() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bad";
 };
 
@@ -854,6 +857,7 @@ struct Holder {
     // K: Final[int32] = 9
     static constexpr int32_t K = 9;
 
+    Holder() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -921,6 +925,7 @@ inline std::ostream& operator<<(std::ostream& os, const Chm& obj) {
 // class Dog(Animal):
 struct Dog : Animal {
 
+    Dog() = default;
 
     // def noise(self) -> str:
     std::string noise() override;

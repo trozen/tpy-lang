@@ -205,6 +205,7 @@ inline std::ostream& operator<<(std::ostream& os, const Chain& obj) {
 // class Base:
 struct Base {
 
+    Base() = default;
 
     // @dispatch
     // def m(self, x: int32) -> int32:
@@ -272,6 +273,7 @@ inline std::ostream& operator<<(std::ostream& os, const Base& obj) {
 // class St:
 struct St {
 
+    St() = default;
 
     // @staticmethod
     // @dispatch
@@ -310,6 +312,7 @@ inline std::ostream& operator<<(std::ostream& os, const m__str& obj) {
 // class Named:
 struct Named {
 
+    Named() = default;
 
     // @dispatch
     // def m(self, m__int32: int32) -> int32:
@@ -427,6 +430,7 @@ inline std::ostream& operator<<(std::ostream& os, const Pet& obj) {
 // class Keeper:
 struct Keeper {
 
+    Keeper() = default;
 
     // @dispatch
     // def m(self, x: Mammal) -> str:
@@ -485,6 +489,7 @@ inline std::ostream& operator<<(std::ostream& os, const Mix& obj) {
 // class Sum:
 struct Sum {
 
+    Sum() = default;
 
     // @overload
     // def f(self, xs: Iterable[int32]) -> int32: ...
@@ -510,6 +515,7 @@ inline std::ostream& operator<<(std::ostream& os, const Sum& obj) {
 // class Child(Base):
 struct Child : ::tpyapp::main::Base {
 
+    Child() = default;
 
     // @property
     // def q__int32(self) -> int32:
@@ -535,6 +541,7 @@ inline std::ostream& operator<<(std::ostream& os, const Child& obj) {
 // class Redef(Base):  # tpyc: warning(/hides .Base.m./)
 struct Redef : ::tpyapp::main::Base {
 
+    Redef() = default;
 
     // @dispatch
     // def m(self, x: int32) -> int32:
@@ -556,6 +563,7 @@ inline std::ostream& operator<<(std::ostream& os, const Redef& obj) {
 // class Grand(Child):
 struct Grand : ::tpyapp::main::Child {
 
+    Grand() = default;
 
     // def run(self) -> int32:
     int32_t run() const;

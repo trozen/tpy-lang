@@ -69,6 +69,7 @@ struct Box {
     // p: Ptr[readonly[P]] = None
     const P* p = nullptr;
 
+    Box() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 

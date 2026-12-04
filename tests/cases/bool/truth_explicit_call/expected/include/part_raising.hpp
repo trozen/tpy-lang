@@ -37,6 +37,7 @@ struct Attr {
     // __bool__: int32 = 1
     int32_t __bool__ = 1;
 
+    Attr() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_raising.Attr";
 };
 
@@ -48,6 +49,7 @@ inline std::ostream& operator<<(std::ostream& os, const Attr& obj) {
 // class Prop:
 struct Prop {
 
+    Prop() = default;
 
     // @property
     // def __bool__(self) -> bool:
@@ -63,6 +65,7 @@ inline std::ostream& operator<<(std::ostream& os, const Prop& obj) {
 // class Void:
 struct Void {
 
+    Void() = default;
 
     // def __bool__(self) -> None:  # tpyc: warning(/CPython raises TypeError/)
     void __bool__() const;
@@ -77,6 +80,7 @@ inline std::ostream& operator<<(std::ostream& os, const Void& obj) {
 // class Ok:
 struct Ok {
 
+    Ok() = default;
 
     // def __bool__(self) -> bool:
     bool __bool__() const;
@@ -91,6 +95,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ok& obj) {
 // class CallProp:
 struct CallProp {
 
+    CallProp() = default;
 
     // @property
     // def __bool__(self) -> Callable[[], bool]:

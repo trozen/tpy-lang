@@ -30,6 +30,7 @@ struct Ext {
     // a: Array[int32, N]
     std::array<int32_t, N> a;
 
+    Ext() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_default.Ext";
 };
 
@@ -45,6 +46,7 @@ struct ExtT {
     // a: Array[T, N]
     std::array<::tpy::storage_t<T>, N> a;
 
+    ExtT() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_default.ExtT";
 };
 
@@ -79,6 +81,7 @@ struct Base {
     // a: Array[T, N]
     std::array<::tpy::storage_t<T>, N> a;
 
+    Base() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_default.Base";
 };
 
@@ -94,6 +97,7 @@ struct Nest {
     // o: Ext[N]
     Ext<N> o;
 
+    Nest() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_default.Nest";
 };
 
@@ -107,6 +111,7 @@ inline std::ostream& operator<<(std::ostream& os, const Nest<N>& obj) {
 template<std::size_t N>
 struct Runner {
 
+    Runner() = default;
 
     // def run(self) -> None:
     void run() const;
@@ -123,6 +128,7 @@ inline std::ostream& operator<<(std::ostream& os, const Runner<N>& obj) {
 template<typename T, std::size_t N>
 struct RunT {
 
+    RunT() = default;
 
     // def run(self) -> None:
     void run() const;
@@ -141,6 +147,7 @@ struct Child : Base<::tpy::class_arg_t<T>, N> {
     // x: int32
     int32_t x;
 
+    Child() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_default.Child";
 };
 

@@ -66,6 +66,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 // class Taker:
 struct Taker {
 
+    Taker() = default;
 
     // def take(self, t: Own[tuple[Box, Box]]) -> int32:
     int32_t take(std::tuple<Box, Box> t) const;

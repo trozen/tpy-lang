@@ -18,6 +18,7 @@ void main();
 // class Shutdown:
 struct Shutdown {
 
+    Shutdown() = default;
 
     // def stop(self, code: int32) -> None:
     void stop(int32_t code) const;

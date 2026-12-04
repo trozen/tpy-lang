@@ -180,6 +180,7 @@ namespace tpyapp::fixtures {
 // class Failed(Exception, ReturnException):
 struct Failed : ::tpy::ReturnException {
 
+    Failed() = default;
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Failed";
 };
 

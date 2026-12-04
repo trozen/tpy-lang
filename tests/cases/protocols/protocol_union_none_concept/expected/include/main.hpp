@@ -38,6 +38,7 @@ void main();
 // class OnlyB:
 struct OnlyB {
 
+    OnlyB() = default;
 
     // def b(self) -> int32:
     int32_t b() const;

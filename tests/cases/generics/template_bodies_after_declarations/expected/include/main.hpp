@@ -45,6 +45,7 @@ inline std::ostream& operator<<(std::ostream& os, const Seed<T>& obj) {
 // class Eater:
 struct Eater {
 
+    Eater() = default;
 
     // def eat(self, s: Seed[int32]) -> int32:
     int32_t eat(const Seed<int32_t>& s) const;
@@ -217,6 +218,7 @@ inline std::ostream& operator<<(std::ostream& os, const Plain& obj) {
 // class Ov:
 struct Ov {
 
+    Ov() = default;
 
     // @overload
     // def f(self, x: int32) -> int32: ...
@@ -397,6 +399,7 @@ inline std::ostream& operator<<(std::ostream& os, const UsesHolder& obj) {
 // class Summer:
 struct Summer {
 
+    Summer() = default;
 
     // def total(self, c: Counts) -> int32:
     int32_t total(const Counts& c) const;
@@ -532,6 +535,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ops<T>& obj) {
 // class Applier:
 struct Applier {
 
+    Applier() = default;
 
     // def apply(self, f: Fn[[int32], int32], x: int32) -> Own[Later]:
     template<typename __F0>
@@ -724,6 +728,7 @@ struct Outer {
     // BONUS: Final[int32] = 1
     static constexpr int32_t BONUS = 1;
 
+    Outer() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
@@ -743,6 +748,7 @@ int32_t takes(const Outer::In& i, int32_t bonus = ::tpyapp::main::Outer::BONUS);
 // class Five:
 struct Five {
 
+    Five() = default;
 
     // def n(self) -> int32:
     int32_t n() const;

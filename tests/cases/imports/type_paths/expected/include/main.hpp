@@ -262,6 +262,7 @@ struct Outer {
     // N: Final[int32] = 3
     static constexpr int32_t N = 3;
 
+    Outer() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
@@ -455,6 +456,7 @@ struct Config {
     // label: str = Outer.NAME  # tpyc: ok
     std::string label = std::string(::tpyapp::main::Outer::NAME);
 
+    Config() = default;
 
     // def pick(self, mode: Mode = Mode.Y) -> int:  # tpyc: ok
     ::tpy::BigInt pick(Config::Mode mode = Config::Mode::Y) const;
@@ -494,6 +496,7 @@ struct Tree {
     };
 
 
+    Tree() = default;
 
     // def make(self) -> int:
     ::tpy::BigInt make() const;
@@ -513,6 +516,7 @@ inline std::ostream& operator<<(std::ostream& os, const Tree::Leaf& obj) {
 // class Factory:
 struct Factory {
 
+    Factory() = default;
 
     // def make(self, v: int) -> int:
     ::tpy::BigInt make(const ::tpy::BigInt& v) const;
@@ -591,6 +595,7 @@ struct Cfg {
     // N: Final[int32] = 5
     static constexpr int32_t N = 5;
 
+    Cfg() = default;
 
     // @staticmethod
     // def make() -> int:
@@ -631,6 +636,7 @@ struct Shade {
         // N: Final[int32] = 50
         static constexpr int32_t N = 50;
 
+        Cfg() = default;
 
         // @staticmethod
         // def make() -> int:
@@ -639,6 +645,7 @@ struct Shade {
     };
 
 
+    Shade() = default;
 
     // def run(self) -> None:
     void run() const;

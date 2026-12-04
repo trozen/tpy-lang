@@ -158,6 +158,7 @@ inline std::ostream& operator<<(std::ostream& os, const C& obj) {
 // class Bad(Exception, ReturnException):
 struct Bad : ::tpy::ReturnException {
 
+    Bad() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_ro_forms.Bad";
 };
 
@@ -186,6 +187,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
 // class Lens:
 struct Lens {
 
+    Lens() = default;
 
     // def tlen[T](self, xs: list[T]) -> int32:
     template<typename T>

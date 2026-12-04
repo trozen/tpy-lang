@@ -57,6 +57,7 @@ void main();
 // class Failed(Exception, ReturnException):
 struct Failed : ::tpy::ReturnException {
 
+    Failed() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_frames.Failed";
 };
 

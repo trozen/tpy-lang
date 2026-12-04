@@ -55,6 +55,7 @@ struct Tree {
 // class Counter:
 struct Counter {
 
+    Counter() = default;
 
     // def absorb(self, t: Tree[int32]) -> int32:
     int32_t absorb(const Tree<int32_t>& t) const;

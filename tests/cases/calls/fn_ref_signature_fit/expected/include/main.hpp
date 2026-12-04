@@ -368,6 +368,7 @@ inline std::ostream& operator<<(std::ostream& os, const Pet& obj) {
 // class Wide:
 struct Wide {
 
+    Wide() = default;
 
     // def __call__(self, x: int64) -> int64:
     int64_t __call__(int64_t x) const;

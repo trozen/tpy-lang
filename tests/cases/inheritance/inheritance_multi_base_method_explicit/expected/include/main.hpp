@@ -19,6 +19,7 @@ void main();
 // class Left:
 struct Left {
 
+    Left() = default;
 
     // def describe(self) -> str:
     std::string describe() const;
@@ -33,6 +34,7 @@ inline std::ostream& operator<<(std::ostream& os, const Left& obj) {
 // class Right:
 struct Right {
 
+    Right() = default;
 
     // def describe(self) -> str:
     std::string describe() const;
@@ -47,6 +49,7 @@ inline std::ostream& operator<<(std::ostream& os, const Right& obj) {
 // class Both(Left, Right):
 struct Both : Left, Right {
 
+    Both() = default;
 
     // def describe(self) -> str:
     std::string describe() const;

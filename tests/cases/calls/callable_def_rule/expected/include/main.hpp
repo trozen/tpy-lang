@@ -47,6 +47,7 @@ void main();
 // class Util:
 struct Util {
 
+    Util() = default;
 
     // @staticmethod
     // def same(p: P) -> P:

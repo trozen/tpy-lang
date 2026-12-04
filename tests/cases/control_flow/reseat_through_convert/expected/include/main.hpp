@@ -124,6 +124,7 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 // class Ctx:
 struct Ctx {
 
+    Ctx() = default;
 
     // def __enter__(self) -> "Ctx":
     Ctx& __enter__();
@@ -141,6 +142,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ctx& obj) {
 // class E(Exception, ReturnException):
 struct E : ::tpy::ReturnException {
 
+    E() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.E";
 };
 
@@ -299,6 +301,7 @@ inline std::ostream& operator<<(std::ostream& os, const V& obj) {
 // class K:
 struct K {
 
+    K() = default;
 
     // def ret(self, p: V) -> V:
     V& ret(V& p) const;
