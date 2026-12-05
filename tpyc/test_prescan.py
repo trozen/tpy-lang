@@ -49,6 +49,14 @@ class TestCollectFactKills:
         # A nested def's body does not run where it is defined.
         assert not _kills("def f():\n    def k():\n        g()\n").calls
 
+    def test_nested_handler_capture_is_a_delete(self):
+        # CPython deletes an `except ... as` name where its handler ends, at
+        # any depth of the region.
+        k = _kills("def f(c: bool):\n    if c:\n        try:\n"
+                   "            g()\n        except ValueError as e:\n"
+                   "            pass\n")
+        assert "e" in k.deletes
+
     def test_field_write_is_path_not_name(self):
         k = _kills("from tpy import *\ndef f(h: int32):\n    h.opt = None\n")
         assert "h.opt" in k.paths

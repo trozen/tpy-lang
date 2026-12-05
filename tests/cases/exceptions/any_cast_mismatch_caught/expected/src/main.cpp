@@ -17,7 +17,7 @@ void main() {
         try {
             ::tpy::BigInt n = ::tpy::any_cast_or_panic<::tpy::BigInt>(x);
             std::cout << n << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
+        } catch (const ::tpy::TypeError& __exc_e) {
             std::cout << "caught TypeError" << "\n" << ::tpy::check_signals;
         }
     }

@@ -594,11 +594,11 @@ __coro_async_capture async_capture(Inner* o, Inner* p) {
 //     return h.inner.n
 ::tpy::BigInt match_in_handler(Holder& h) {
     std::optional<Inner> __slot_1;
+    Inner* v;
     {
         try {
             throw ::tpy::ValueError("x");
         } catch (const ::tpy::ValueError&) {
-            Inner* v;
             auto& __match_subject_1 = h;
             if (__match_subject_1.inner.n == 1) {
                 v = &(h.inner);

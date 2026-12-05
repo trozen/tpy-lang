@@ -15,8 +15,8 @@ namespace tpyapp::main {
 //     print("after", y, s, t)
 void hoisted() {
     std::string_view s;
-    std::string_view t;
     int32_t y;
+    std::string_view t;
     {
         try {
             y = 5;

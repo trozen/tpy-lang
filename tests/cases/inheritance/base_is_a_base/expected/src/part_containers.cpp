@@ -225,15 +225,15 @@ void exceptions() {
     {
         try {
             throw ::tpy::ValueError("bad");
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "exc" << " " << ::tpyapp::part_containers::log(e) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << "exc" << " " << ::tpyapp::part_containers::log(__exc_e) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw AppError("app");
-        } catch (const AppError& e) {
-            std::cout << "exc" << " " << ::tpyapp::part_containers::log(e) << "\n" << ::tpy::check_signals;
+        } catch (const AppError& __exc_e_2) {
+            std::cout << "exc" << " " << ::tpyapp::part_containers::log(__exc_e_2) << "\n" << ::tpy::check_signals;
         }
     }
 }

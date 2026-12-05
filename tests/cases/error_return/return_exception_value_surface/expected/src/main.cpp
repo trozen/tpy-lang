@@ -103,8 +103,8 @@ std::expected<int32_t, ParseError> parse_relabelled(std::string_view s) {
         // except ParseError:
         __except_7:;
         {
-            auto& e = *__err_opt_7;
-            e.line = 99;
+            auto& __exc_e = *__err_opt_7;
+            __exc_e.line = 99;
             return ::tpy::make_unexpected(std::move(*__err_opt_7));
         }
         __after_try_7:;
@@ -166,8 +166,8 @@ std::expected<int32_t, ParseError> parse_logged(std::string_view s) {
         // except ParseError:
         __except_11:;
         {
-            auto& e = *__err_opt_11;
-            std::cout << "reraise: saw line" << " " << e.line << "\n" << ::tpy::check_signals;
+            auto& __exc_e = *__err_opt_11;
+            std::cout << "reraise: saw line" << " " << __exc_e.line << "\n" << ::tpy::check_signals;
             return ::tpy::make_unexpected(std::move(*__err_opt_11));
         }
         __after_try_11:;
@@ -306,8 +306,8 @@ void main() {
         // except StopIteration:
         __except_13:;
         {
-            auto& e = *__err_opt_13;
-            std::cout << "builtin: str empty" << " " << ::tpy::print_bool((std::string(::tpy::__str__(e)) == "")) << "\n" << ::tpy::check_signals;
+            auto& __exc_e = *__err_opt_13;
+            std::cout << "builtin: str empty" << " " << ::tpy::print_bool((std::string(::tpy::__str__(__exc_e)) == "")) << "\n" << ::tpy::check_signals;
         }
         __after_try_13:;
     }
@@ -324,8 +324,8 @@ void main() {
         // except Empty:
         __except_15:;
         {
-            auto& e = *__err_opt_15;
-            std::cout << "empty: str empty" << " " << ::tpy::print_bool((std::string(::tpy::__str__(e)) == "")) << "\n" << ::tpy::check_signals;
+            auto& __exc_e_2 = *__err_opt_15;
+            std::cout << "empty: str empty" << " " << ::tpy::print_bool((std::string(::tpy::__str__(__exc_e_2)) == "")) << "\n" << ::tpy::check_signals;
         }
         __after_try_15:;
     }
@@ -342,8 +342,8 @@ void main() {
         // except Missing:
         __except_17:;
         {
-            auto& e = *__err_opt_17;
-            std::cout << "message:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+            auto& __exc_e_3 = *__err_opt_17;
+            std::cout << "message:" << " " << std::string(::tpy::__str__(__exc_e_3)) << "\n" << ::tpy::check_signals;
         }
         __after_try_17:;
     }
@@ -360,8 +360,8 @@ void main() {
         // except ParseError:
         __except_19:;
         {
-            auto& e = *__err_opt_19;
-            std::cout << "fields:" << " " << e.line << " " << e.detail << "\n" << ::tpy::check_signals;
+            auto& __exc_e_4 = *__err_opt_19;
+            std::cout << "fields:" << " " << __exc_e_4.line << " " << __exc_e_4.detail << "\n" << ::tpy::check_signals;
         }
         __after_try_19:;
     }
@@ -378,8 +378,8 @@ void main() {
         // except ParseError:
         __except_21:;
         {
-            auto& e = *__err_opt_21;
-            std::cout << "propagate:" << " " << e.line << " " << e.detail << "\n" << ::tpy::check_signals;
+            auto& __exc_e_5 = *__err_opt_21;
+            std::cout << "propagate:" << " " << __exc_e_5.line << " " << __exc_e_5.detail << "\n" << ::tpy::check_signals;
         }
         __after_try_21:;
     }
@@ -396,8 +396,8 @@ void main() {
         // except ParseError:
         __except_23:;
         {
-            auto& e = *__err_opt_23;
-            std::cout << "reraise:" << " " << e.detail << "\n" << ::tpy::check_signals;
+            auto& __exc_e_6 = *__err_opt_23;
+            std::cout << "reraise:" << " " << __exc_e_6.detail << "\n" << ::tpy::check_signals;
         }
         __after_try_23:;
     }
@@ -414,8 +414,8 @@ void main() {
         // except Tracked:
         __except_25:;
         {
-            auto& e = *__err_opt_25;
-            std::cout << "dtor:" << " " << e.code << "\n" << ::tpy::check_signals;
+            auto& __exc_e_7 = *__err_opt_25;
+            std::cout << "dtor:" << " " << __exc_e_7.code << "\n" << ::tpy::check_signals;
         }
         __after_try_25:;
     }
@@ -432,8 +432,8 @@ void main() {
         // except Tracked:
         __except_27:;
         {
-            auto& e = *__err_opt_27;
-            std::cout << "dtor propagated:" << " " << e.code << "\n" << ::tpy::check_signals;
+            auto& __exc_e_8 = *__err_opt_27;
+            std::cout << "dtor propagated:" << " " << __exc_e_8.code << "\n" << ::tpy::check_signals;
         }
         __after_try_27:;
     }
@@ -450,8 +450,8 @@ void main() {
         // except Labelled:
         __except_29:;
         {
-            auto& e = *__err_opt_29;
-            std::cout << "own str:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+            auto& __exc_e_9 = *__err_opt_29;
+            std::cout << "own str:" << " " << std::string(::tpy::__str__(__exc_e_9)) << "\n" << ::tpy::check_signals;
         }
         __after_try_29:;
     }
@@ -468,8 +468,8 @@ void main() {
         // except ParseError:
         __except_31:;
         {
-            auto& e = *__err_opt_31;
-            std::cout << "mutate:" << " " << e.line << " " << e.detail << "\n" << ::tpy::check_signals;
+            auto& __exc_e_10 = *__err_opt_31;
+            std::cout << "mutate:" << " " << __exc_e_10.line << " " << __exc_e_10.detail << "\n" << ::tpy::check_signals;
         }
         __after_try_31:;
     }
@@ -486,8 +486,8 @@ void main() {
         // except Denied:
         __except_33:;
         {
-            auto& e = *__err_opt_33;
-            std::cout << "cross:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+            auto& __exc_e_11 = *__err_opt_33;
+            std::cout << "cross:" << " " << std::string(::tpy::__str__(__exc_e_11)) << "\n" << ::tpy::check_signals;
         }
         __after_try_33:;
     }
@@ -504,8 +504,8 @@ void main() {
         // except Coded:
         __except_35:;
         {
-            auto& e = *__err_opt_35;
-            std::cout << "parent init:" << " " << e.code << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+            auto& __exc_e_12 = *__err_opt_35;
+            std::cout << "parent init:" << " " << __exc_e_12.code << " " << std::string(::tpy::__str__(__exc_e_12)) << "\n" << ::tpy::check_signals;
         }
         __after_try_35:;
     }
@@ -522,8 +522,8 @@ void main() {
         // except Named:
         __except_37:;
         {
-            auto& e = *__err_opt_37;
-            std::cout << "parent init unbound:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+            auto& __exc_e_13 = *__err_opt_37;
+            std::cout << "parent init unbound:" << " " << std::string(::tpy::__str__(__exc_e_13)) << "\n" << ::tpy::check_signals;
         }
         __after_try_37:;
     }

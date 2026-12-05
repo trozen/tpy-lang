@@ -123,8 +123,8 @@ void closed_raises() {
         try {
             s.read();
             std::cout << "FAIL: read should raise" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "got ValueError on read:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << "got ValueError on read:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
 }

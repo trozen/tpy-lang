@@ -400,8 +400,8 @@ void run(std::string_view tag, T_g&& g) {
                 const ::tpy::BigInt& v = ::tpy::unwrap_ref(*__r_1);
                 std::cout << v << "\n" << ::tpy::check_signals;
             }
-        } catch (const Err& e) {
-            std::cout << std::format("caught code={}", (e.code).to_string()) << "\n" << ::tpy::check_signals;
+        } catch (const Err& __exc_e) {
+            std::cout << std::format("caught code={}", (__exc_e.code).to_string()) << "\n" << ::tpy::check_signals;
         }
     }
 }

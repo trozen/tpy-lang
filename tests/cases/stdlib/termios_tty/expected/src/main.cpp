@@ -128,8 +128,8 @@ void free_function() {
             ::tpystd::termios::tcgetattr(r);
         } catch (const ::tpy::OSError&) {
             std::cout << "free: wrong: termios.error is not an OSError" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpystd::termios::error& e) {
-            std::cout << "free: not a tty: termios.error" << " " << ::tpy::print_bool((std::string(::tpy::__str__(e)) == ::tpyapp::main::expected(::tpy_const_enotty))) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpystd::termios::error& __exc_e) {
+            std::cout << "free: not a tty: termios.error" << " " << ::tpy::print_bool((std::string(::tpy::__str__(__exc_e)) == ::tpyapp::main::expected(::tpy_const_enotty))) << "\n" << ::tpy::check_signals;
         }
     }
     auto __obj_0 = {master, slave, r, w};
@@ -364,8 +364,8 @@ void tcsetattr_errors() {
     {
         try {
             ::tpystd::termios::tcsetattr(slave, 99, attrs);
-        } catch (const ::tpystd::termios::error& e) {
-            std::cout << "seterr: bad action: EINVAL" << " " << ::tpy::print_bool((std::string(::tpy::__str__(e)) == ::tpyapp::main::expected(::tpy_const_einval))) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpystd::termios::error& __exc_e) {
+            std::cout << "seterr: bad action: EINVAL" << " " << ::tpy::print_bool((std::string(::tpy::__str__(__exc_e)) == ::tpyapp::main::expected(::tpy_const_einval))) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpystd::os::close(master);
@@ -373,8 +373,8 @@ void tcsetattr_errors() {
     {
         try {
             ::tpystd::termios::tcsetattr(slave, ::tpy_const_termios_tcsanow, attrs);
-        } catch (const ::tpystd::termios::error& e) {
-            std::cout << "seterr: closed fd: EBADF" << " " << ::tpy::print_bool((std::string(::tpy::__str__(e)) == ::tpyapp::main::expected(::tpy_const_ebadf))) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpystd::termios::error& __exc_e_2) {
+            std::cout << "seterr: closed fd: EBADF" << " " << ::tpy::print_bool((std::string(::tpy::__str__(__exc_e_2)) == ::tpyapp::main::expected(::tpy_const_ebadf))) << "\n" << ::tpy::check_signals;
         }
     }
     {
@@ -448,22 +448,22 @@ void negative_fd() {
     {
         try {
             ::tpystd::termios::tcgetattr(-1);
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "negfd: tcgetattr: ValueError" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << "negfd: tcgetattr: ValueError" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpystd::termios::tcsetattr(-5, ::tpy_const_termios_tcsanow, attrs);
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "negfd: tcsetattr: ValueError" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_2) {
+            std::cout << "negfd: tcsetattr: ValueError" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpystd::tty::setraw(-2);
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "negfd: setraw: ValueError" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_3) {
+            std::cout << "negfd: setraw: ValueError" << " " << std::string(::tpy::__str__(__exc_e_3)) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpystd::os::close(master);

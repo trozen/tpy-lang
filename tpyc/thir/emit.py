@@ -41,7 +41,7 @@ from ..type_def_registry import (
 from ..typesys import (NoneType, borrow_like_cpp, call_spelling, generic_opt_trait_cpp, qualify_shadowed_nominals, pointer_trait_cpp, substitute_cpp_ret, OptionalType, TpyType, TupleType,
                        TypeParamRef, UnionType, VoidType, is_void_like_type,
                        unwrap_qualifiers, view_family_for_type)
-from .source import TraitAbi
+from .source import BindingRepr, TraitAbi
 from .frame import LeafRole
 from .nodes import (deref_hops_cpp, SlotFill, SlotLift, UnionStep, THIRUnionSlotLift, THIRRebindSlot, THIRStoragePlacement, Form, PrintForm,
     PtrSlotKind, TruthinessMode, THIRArgTemp, THIRTempRead, THIRInlineTemp, BOUND_SOURCE_READ,
@@ -1497,6 +1497,13 @@ def _rvalue_reseat(out: TextIO, indent: str, name: str, val_cpp: str,
     out.write(f"{indent}{write};\n")
 
 
+def _binding_cpp(name: str, rec: 'BindingRepr | None') -> str:
+    """The C++ name of binding `name` for a node that carries its record
+    instead of a `THIRName` (`THIRName.spell`)."""
+    return THIRName.spell(name, rec.cpp_name if rec is not None
+                          and rec.name == name else None)
+
+
 def binding_write_parts(
         stmt: 'THIRPtrLocalRebind | THIRAssign | THIRStrAppend',
         state: '_EmitState') -> list[str]:
@@ -1512,10 +1519,10 @@ def binding_write_parts(
         # lowered lvalue (`recv.field += v`).
         tgt = (_emit_expr(stmt.target_expr, state)
                if stmt.target_expr is not None
-               else escape_cpp_name(stmt.target))
+               else _binding_cpp(stmt.target, stmt.binding))
         return [f"{tgt} += {_emit_expr(stmt.value, state)}"]
     if isinstance(stmt, THIRPtrLocalRebind):
-        name = escape_cpp_name(stmt.name)
+        name = _binding_cpp(stmt.name, stmt.binding)
         if stmt.kind is PtrSlotKind.FRAME_STORAGE_CALL:
             # The Own-declared optional call's frame-field fill + re-lift
             # (`__ptr_slot_fN = make_opt(3);` then
@@ -1575,7 +1582,7 @@ def binding_write_parts(
             # Source is another pointer-slot global: already a `T*`, so the
             # write copies the raw pointer (NOT the value-position deref).
             _witness("top_level.global_ptr_copy")
-            return [f"{name} = {escape_cpp_name(stmt.value.name)}"]
+            return [f"{name} = {stmt.value.name_cpp}"]
         if stmt.kind is PtrSlotKind.GLOBAL_REBIND:
             # Later rvalue write of a pointer-slot global: IN_PLACE writes
             # through the pointer into whichever static slot it aims at;
@@ -1599,7 +1606,7 @@ def binding_write_parts(
         # enclosing block's `std::optional` slot: frames are not
         # assignable, so it is emplaced.
         v = _emit_expr(stmt.value, state)
-        return [f"{escape_cpp_name(stmt.target.name)}.emplace({v})"]
+        return [f"{stmt.target.name_cpp}.emplace({v})"]
     if stmt.btuple_lent is not None and isinstance(stmt.target, THIRName):
         # Owning-call reseat of a nullable borrow-tuple local: emplace
         # into the binding's owning slot, then take the payload lent
@@ -1608,7 +1615,7 @@ def binding_write_parts(
         slot = _own_slot(state, stmt.own_slot)
         _witness("btuple.reseat_emplace_emit")
         return [f"{slot}.emplace({v})",
-                f"{escape_cpp_name(stmt.target.name)} = "
+                f"{stmt.target.name_cpp} = "
                 f"{stmt.btuple_opt_cpp}"
                 f"{{{_emit_lent(stmt.btuple_lent, slot, state)}}}"]
     if stmt.fill is not None:
@@ -1625,9 +1632,9 @@ def binding_write_parts(
             # local, a by-value one's lands in the slot it points at.
             slot = _own_slot(state, stmt.own_slot)
             return [f"::tpy::reseat_result<{stmt.open_reseat}>("
-                    f"{escape_cpp_name(stmt.target.name)}, {slot}, "
+                    f"{stmt.target.name_cpp}, {slot}, "
                     f"{value_cpp})"]
-        return [_rvalue_reseat_expr(escape_cpp_name(stmt.target.name),
+        return [_rvalue_reseat_expr(stmt.target.name_cpp,
                                     value_cpp, state, rebuild=stmt.rebuild,
                                     own_cpp=stmt.own_slot_cpp,
                                     own_slot=stmt.own_slot)]
@@ -1653,7 +1660,7 @@ def _fresh_write_parts(stmt: 'THIRAssign', state: '_EmitState') -> list[str]:
     (`THIRAssign.fill`): the storage takes the value as its fill says, and
     the local re-points at what it holds (`relift`)."""
     assert isinstance(stmt.target, THIRName)
-    name = escape_cpp_name(stmt.target.name)
+    name = stmt.target.name_cpp
     value_cpp = _emit_expr(stmt.value, state)
     if stmt.fill is SlotFill.IN_PLACE:
         return [f"(*{name}) = {value_cpp}"]
@@ -1741,8 +1748,9 @@ def own_slot_fill(slot: str, val_cpp: str, rebuild: bool) -> str:
 def _emit_hoist_decls(out: TextIO, indent: str, stmt: THIRStmt,
                       state: '_EmitState') -> None:
     """A compound statement's hoisted predeclarations."""
-    for name, cpp_type, init, _ in stmt.hoist_decls:
-        out.write(f"{indent}{cpp_type} {name}{init};\n")
+    for name, cpp_type, init, binding in stmt.hoist_decls:
+        out.write(f"{indent}{cpp_type} {_binding_cpp(name, binding)}"
+                  f"{init};\n")
 
 
 def _emit_tuple_target(out: TextIO, indent: str, stmt: THIRTupleUnpack,
@@ -1789,7 +1797,7 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
         # renders verbatim -- `qualify_native_name` / `imported_variable_cpp`
         # output is already spelled, never escaped.
         name = (e.cpp if e.cpp is not None
-                else state.name_cpp.get(e.name) or escape_cpp_name(e.name))
+                else state.name_cpp.get(e.name) or e.name_cpp)
         if (e.deref and state.frame_shadow_probe is not None
                 and state.frame_shadow_probe(e.name)):
             return name
@@ -2624,7 +2632,7 @@ def _emit_for_range(out: TextIO, stmt: THIRForRange, indent_level: int,
     saved_depth = _push_loop_frame(state, has_else=bool(stmt.orelse))
     n = state.next_loop_index()
     cpp_elem = stmt.elem_type.to_cpp()
-    var = escape_cpp_name(stmt.var)
+    var = _binding_cpp(stmt.var, stmt.binding)
     # Keep target writes and post-loop values independent of induction.
     separate_target = stmt.hoist_loop_var or stmt.target_written
     counter = f"__range_{n}" if separate_target else var
@@ -2778,7 +2786,7 @@ def _emit_for_each(out: TextIO, stmt: THIRForEach, indent_level: int,
     if stmt.hoisted_step is not None:
         step = _emit_lent(stmt.hoisted_step, beg, state)
     binding = loop_var_binding(stmt.binding.loop_binding, stmt.elem_type,
-                              escape_cpp_name(stmt.var), step,
+                              _binding_cpp(stmt.var, stmt.binding), step,
                               owned_step_expr=f"::tpy::take_elem({beg})",
                               owned_slot=_loop_owned_slot(stmt, n),
                               deduced_borrow=stmt.deduced_borrow)
@@ -2843,7 +2851,7 @@ def _emit_for_iter_proto(out: TextIO, stmt: THIRForIterProto,
     out.write(f"{inner}auto {r} = {itr}.__next__();\n")
     out.write(f"{inner}if (!{r}.has_value()) break;\n")
     binding = loop_var_binding(stmt.binding.loop_binding, stmt.elem_type,
-                               escape_cpp_name(stmt.var),
+                               _binding_cpp(stmt.var, stmt.binding),
                                f"::tpy::unwrap_ref(*{r})",
                                owned_step_expr=f"::tpy::own_bind(*{r})",
                                owned_slot=_loop_owned_slot(stmt, r_n),
@@ -3175,35 +3183,35 @@ def _emit_with_items(out: TextIO, stmt: THIRWith, indent_level: int,
                       f"(*{item.frame_ctx.name});\n")
         else:
             out.write(f"{indent}{ctx_bind} __ctx_{n} = {ctx_cpp};\n")
-        # The as-target spells the RAW source name while later reads escape
-        # it -- preserved, not fixed.
+        target = (_binding_cpp(item.target, item.binding)
+                  if item.target is not None else None)
         if item.target_arm is WithTargetArm.VALUE:
-            out.write(f"{indent}auto {item.target} = __ctx_{n}.__enter__();\n")
+            out.write(f"{indent}auto {target} = __ctx_{n}.__enter__();\n")
         elif item.target_arm is WithTargetArm.REF:
-            out.write(f"{indent}auto& {item.target} = __ctx_{n}.__enter__();\n")
+            out.write(f"{indent}auto& {target} = __ctx_{n}.__enter__();\n")
         elif item.target_arm is WithTargetArm.SCOPED_REF:
             assert names_out is not None and rebound is not None
             ptr = f"__with_target_{n}"
             names_out[0].write(
                 f"{names_out[1]}{item.target_cpp}* {ptr} = nullptr;\n")
-            rebound.append((item.target, ptr))
-            out.write(f"{indent}auto& {item.target} = __ctx_{n}.__enter__();\n")
-            out.write(f"{indent}{ptr} = &{item.target};\n")
+            rebound.append((target, ptr))
+            out.write(f"{indent}auto& {target} = __ctx_{n}.__enter__();\n")
+            out.write(f"{indent}{ptr} = &{target};\n")
         elif item.target_arm is WithTargetArm.PTR_DECL:
-            out.write(f"{indent}{item.target_cpp}* {item.target} = "
+            out.write(f"{indent}{item.target_cpp}* {target} = "
                       f"&(__ctx_{n}.__enter__());\n")
         elif item.target_arm is WithTargetArm.ASSIGN_PTR:
-            out.write(f"{indent}{item.target} = &(__ctx_{n}.__enter__());\n")
+            out.write(f"{indent}{target} = &(__ctx_{n}.__enter__());\n")
         elif item.target_arm is WithTargetArm.ASSIGN:
-            out.write(f"{indent}{item.target} = __ctx_{n}.__enter__();\n")
+            out.write(f"{indent}{target} = __ctx_{n}.__enter__();\n")
         elif item.target_arm is WithTargetArm.FRAME_SLOT:
-            out.write(f"{indent}{item.target}"
+            out.write(f"{indent}{target}"
                       f".emplace(__ctx_{n}.__enter__());\n")
         elif item.target_arm is WithTargetArm.FRAME_FIELD:
-            out.write(f"{indent}{item.target} = __ctx_{n}.__enter__();\n")
+            out.write(f"{indent}{target} = __ctx_{n}.__enter__();\n")
         elif item.target_arm is WithTargetArm.FRAME_POINTER:
             out.write(f"{indent}" + frame_with_pointer_bind(
-                item.target, f"__ctx_{n}.__enter__()",
+                target, f"__ctx_{n}.__enter__()",
                 item.target_field.name if item.target_field is not None
                 else None)
                 + "\n")
@@ -3345,11 +3353,11 @@ def _emit_frame_wrapped(out: TextIO, inner_level: int, state: _EmitState,
 def _emit_try_except(out: TextIO, stmt: THIRTry, level: int,
                      state: _EmitState) -> None:
     # The throw-tier try: the C++ try, one catch arm per handler (headers
-    # pre-rendered at lowering; the catch parameter IS the as-binding), else
-    # jumping past via the goto label drawn from the module-cumulative
-    # try_except_counter sink. Handlers close with `}` and the next header
-    # appends ` catch ... {` on the same line, the final `}` taking the
-    # newline.
+    # pre-rendered at lowering; the catch parameter IS the as-binding, under
+    # its own C++ name), else jumping past via the goto label drawn from the
+    # module-cumulative try_except_counter sink. Handlers close with `}` and
+    # the next header appends ` catch ... {` on the same line, the final `}`
+    # taking the newline.
     ind = INDENT * level
     label = ""
     if stmt.else_body:
@@ -3361,8 +3369,7 @@ def _emit_try_except(out: TextIO, stmt: THIRTry, level: int,
         if h.cpp_type is None:
             out.write(" catch (...) {\n")
         elif h.binding:
-            out.write(f" catch (const {h.cpp_type}& "
-                      f"{escape_cpp_name(h.binding)}) {{\n")
+            out.write(f" catch (const {h.cpp_type}& {h.binding_cpp}) {{\n")
         else:
             out.write(f" catch (const {h.cpp_type}&) {{\n")
         # A bare `raise` in a throw-tier handler re-throws even when the
@@ -3427,9 +3434,8 @@ def _emit_try_return(out: TextIO, stmt: THIRTry, inner_level: int,
         prev_tier = state.in_except_tier
         state.in_except_tier = TryTier.RETURN
         if h.binding and err_opt_var:
-            binding = escape_cpp_name(h.binding)
             o.write(f"{body_indent}{{\n")
-            o.write(f"{INDENT * (level + 1)}auto& {binding} = "
+            o.write(f"{INDENT * (level + 1)}auto& {h.binding_cpp} = "
                     f"*{err_opt_var};\n")
             _emit_stmts(o, h.body, level + 1, state)
             o.write(f"{body_indent}}}\n")
@@ -3569,7 +3575,7 @@ def _emit_match_binding(out: TextIO, binding: 'THIRMatchBinding | None',
         if bases is not None:
             bases[binding.name] = temp
         return
-    name = escape_cpp_name(binding.name)
+    name = _binding_cpp(binding.name, binding.binding)
     if bases is not None:
         bases[binding.name] = name
     if binding.mode == "assign":
@@ -4374,7 +4380,7 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
     state.stmt_indent_level = indent_level
     if isinstance(stmt, THIRVarDecl):
         assert stmt.storage_placement in (None, THIRStoragePlacement.SCOPE)
-        name = escape_cpp_name(stmt.name)
+        name = _binding_cpp(stmt.name, stmt.binding)
         if stmt.cpp_local_representation is LocalBinding.REBIND_SLOT:
             # F2d rvalue pointer-local: a direct init slot holding the value,
             # aliased by a reseatable pointer. Each rvalue reseat decides its
@@ -4458,7 +4464,7 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
         # allocation order: the OPT kinds allocate the init slot before the
         # rebind slot; the UNION rvalue kind allocates the value slot before
         # the rebind slot but EMITS the rebind pre-decl line first.
-        name = escape_cpp_name(stmt.name)
+        name = _binding_cpp(stmt.name, stmt.binding)
         # `const T*` only on the pointer line; the rebind `std::optional<T>`
         # slot backing a reseat stays non-const.
         cpfx = "const " if stmt.is_const else ""
@@ -4635,11 +4641,12 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
         if value_cpp.startswith("{") and stmt.cpp_type is not None:
             value_cpp = f"{stmt.cpp_type}{value_cpp}"
         state.temps.flush(out, indent)
-        out.write(f"{indent}{escape_cpp_name(stmt.name)}.emplace({value_cpp});\n")
+        out.write(f"{indent}{_binding_cpp(stmt.name, stmt.binding)}"
+                  f".emplace({value_cpp});\n")
     elif isinstance(stmt, THIRCoroHandleMove):
         # The NAME-source coro-handle write's two-line pair.
-        tgt = escape_cpp_name(stmt.target)
-        src = escape_cpp_name(stmt.source)
+        tgt = _binding_cpp(stmt.target, stmt.binding)
+        src = THIRName.spell(stmt.source, None)
         out.write(f"{indent}{tgt}.emplace(std::move(*{src}));\n")
         out.write(f"{indent}{src}.reset();\n")
     elif isinstance(stmt, THIRNarrowAlias):
@@ -4822,7 +4829,7 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
         tmp = f"__try_tmp_{n}"
         call_cpp = _emit_expr(stmt.call, state)
         state.temps.flush(out, indent)
-        name = escape_cpp_name(stmt.name)
+        name = _binding_cpp(stmt.name, stmt.binding)
         if stmt.decl_cpp is not None:
             init = emit_prims.placeholder_init(stmt.decl_type, stmt.decl_cpp)
             out.write(f"{indent}{stmt.decl_cpp} {name}{init};\n")

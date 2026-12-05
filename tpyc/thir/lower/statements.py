@@ -2439,7 +2439,8 @@ def _lower_rebind_ptr_frame_write(stmt: TpyVarDecl, lc: '_LowerCtx',
     storage = _rebind_storage(stmt, stmt.name, lc)
     value = rebind_ptr_frame_value(stmt.init, vtype, lc, declared, loc,
                                    reason, storage=storage)
-    target = THIRName(result_type=vtype, name=stmt.name, loc=loc)
+    target = THIRName(result_type=vtype, name=stmt.name,
+                      cpp_name=lc.name_cpp(stmt.name), loc=loc)
     if storage is RebindStorage.IN_PLACE:
         _witness("res.rebind_ptr_in_place")
         return THIRAssign(target=target, value=value,
@@ -2914,7 +2915,8 @@ def _lower_ptr_tuple_binding(stmt: TpyVarDecl, ptt: 'TupleType',
     return THIRTupleUnpack(
         source="", targets=(), target_cpps=(),
         source_bind=TupleSourceBind.RVALUE, source_expr=holder,
-        tuple_target=THIRName(result_type=ptt, name=stmt.name, loc=loc),
+        tuple_target=THIRName(result_type=ptt, name=stmt.name,
+                              cpp_name=lc.name_cpp(stmt.name), loc=loc),
         elem_targets=tuple(targets),
         tuple_decl_cpp=((ptt.to_cpp_return_const() if elem_const
                          else ptt.to_cpp_return())
@@ -4374,6 +4376,7 @@ def _lower_global_slot_write(stmt: TpyVarDecl, lc: _LowerCtx,
             _witness("top_level.global_opt_passthrough")
             return THIRAssign(
                 target=THIRName(result_type=vtype, name=stmt.name,
+                                cpp_name=lc.name_cpp(stmt.name),
                                 form=Form.BORROW, loc=loc),
                 value=_lower_expr(
                     stmt.init, lc, declared,
@@ -4391,6 +4394,7 @@ def _lower_global_slot_write(stmt: TpyVarDecl, lc: _LowerCtx,
             _witness("top_level.global_opt_field_lift")
             return THIRAssign(
                 target=THIRName(result_type=vtype, name=stmt.name,
+                                cpp_name=lc.name_cpp(stmt.name),
                                 form=Form.BORROW, loc=loc),
                 value=THIRFormConvert(
                     result_type=init_bare,
@@ -4452,6 +4456,7 @@ def _lower_global_slot_write(stmt: TpyVarDecl, lc: _LowerCtx,
             return THIRPtrLocalRebind(
                 name=stmt.name, kind=PtrSlotKind.GLOBAL_PTR_COPY,
                 value=THIRName(result_type=vtype, name=stmt.init.name,
+                               cpp_name=lc.name_cpp(stmt.init.name),
                                form=Form.BORROW, loc=loc),
                 loc=loc)
         _gsw_it = (unwrap_readonly(unwrap_ref_type(unwrap_send_sync(
@@ -4470,7 +4475,9 @@ def _lower_global_slot_write(stmt: TpyVarDecl, lc: _LowerCtx,
             return THIRPtrLocalRebind(
                 name=stmt.name, kind=PtrSlotKind.PTR_ADDR,
                 value=THIRName(result_type=declared[stmt.init.name],
-                               name=stmt.init.name, form=Form.BORROW,
+                               name=stmt.init.name,
+                               cpp_name=lc.name_cpp(stmt.init.name),
+                               form=Form.BORROW,
                                loc=loc),
                 loc=loc)
         note_detail("top_level.global_slot_shape")
@@ -5027,7 +5034,7 @@ def _lower_nested_def(stmt: TpyNestedDef, scope: '_LowerScope') -> THIRStmt:
                 if n == "self":
                     parts.append(self_capture)
                     continue
-                cpp_n = escape_cpp_name(n)
+                cpp_n = THIRName.spell(n, lc.name_cpp(n))
                 if n in stmt.storage_captures:
                     # A `capture_slot`, not a bare init-capture: `auto`
                     # deduction would copy a reference-type object, while
@@ -5055,7 +5062,8 @@ def _lower_nested_def(stmt: TpyNestedDef, scope: '_LowerScope') -> THIRStmt:
             capture = f"[{', '.join(parts)}]"
         else:
             capture = "[" + ", ".join(
-                self_capture if n == "self" else f"&{escape_cpp_name(n)}"
+                self_capture if n == "self"
+                else f"&{THIRName.spell(n, lc.name_cpp(n))}"
                 for n in stmt.captured_names) + "]"
     else:
         capture = "[]"
@@ -7044,7 +7052,8 @@ def _unpack_reseat(name: str, rec: BindingRepr, read: THIRExpr, slot: Slot,
     (`pointer_reseat_write`)."""
     return pointer_reseat_write(name, declared[name], declared[name], read,
                                 _unpack_read_plan(read, slot, lc, loc),
-                                rec.const, lc.analyzer, loc, binding=rec)
+                                rec.const, lc.analyzer, loc, binding=rec,
+                                cpp_name=lc.name_cpp(name))
 
 
 def _unpack_convert(r: ElemRead, slot: Slot, lc: '_LowerCtx', loc, *,
@@ -7315,7 +7324,9 @@ def _scope_unpack_write(stmt: TpyTupleUnpack, i: int, src: _UnpackElems,
             value = _unpack_convert(r, _unpack_local_slot(stmt, i,
                 tt, BindingForm.POINTER, SlotConstruct.ASSIGN, lc), lc, loc)
             _witness("stmt.tuple_unpack.global_ptr_target")
-            return THIRAssign(target=THIRName(name=name, result_type=tt),
+            return THIRAssign(target=THIRName(name=name,
+                                              cpp_name=lc.name_cpp(name),
+                                              result_type=tt),
                               value=value, binding=rec, loc=loc)
     if (is_ref and not owned and rec.reads_as_pointer
             and not rec.global_slot and name in declared
@@ -7347,7 +7358,9 @@ def _scope_unpack_write(stmt: TpyTupleUnpack, i: int, src: _UnpackElems,
     value = _unpack_convert(r, _unpack_local_slot(stmt, i, dt, BindingForm.VALUE,
                                            SlotConstruct.ASSIGN, lc), lc, loc)
     _witness("stmt.tuple_unpack.assign_target")
-    return THIRAssign(target=THIRName(name=name, result_type=dt),
+    return THIRAssign(target=THIRName(name=name,
+                                      cpp_name=lc.name_cpp(name),
+                                      result_type=dt),
                       value=value, binding=rec, loc=loc)
 
 
@@ -7378,7 +7391,9 @@ def _reseat_unpack_write(stmt: TpyTupleUnpack, i: int, rec: BindingRepr,
         note_detail("tuple_unpack.target_form")
         raise ThirUnsupported("stmt.tuple_unpack", loc=loc)
     value = _unpack_convert(r, slot, lc, loc)
-    return THIRAssign(target=THIRName(name=name, result_type=declared[name]),
+    return THIRAssign(target=THIRName(name=name,
+                                      cpp_name=lc.name_cpp(name),
+                                      result_type=declared[name]),
                       value=value, binding=rec, loc=loc)
 
 
@@ -7535,6 +7550,7 @@ def _frame_unpack_write(stmt: TpyTupleUnpack, i: int, src: _UnpackElems,
             raise _frame_unpack_reject("alias_const_verdict", loc)
         value = _unpack_convert(r, slot, lc, loc, reason="res.unpack")
         return THIRAssign(target=THIRName(name=name,
+                                          cpp_name=lc.name_cpp(name),
                                           result_type=declared[name]),
                           value=value, binding=rec, loc=loc)
     if lc.frame_local(name, FrameLocalClass.ALIAS_PTR):
@@ -7554,6 +7570,7 @@ def _frame_unpack_write(stmt: TpyTupleUnpack, i: int, src: _UnpackElems,
             SlotConstruct.ASSIGN, lc, const=rec.frame_const), lc, loc,
             reason="res.unpack")
         return THIRAssign(target=THIRName(name=name,
+                                          cpp_name=lc.name_cpp(name),
                                           result_type=declared[name]),
                           value=value, binding=rec, loc=loc)
     if is_ref or r.source.pointer_held or rec.pointer:
@@ -7575,7 +7592,9 @@ def _frame_unpack_write(stmt: TpyTupleUnpack, i: int, src: _UnpackElems,
     value = _unpack_convert(r, _unpack_local_slot(stmt, i, slot_t, BindingForm.VALUE,
                                            SlotConstruct.ASSIGN, lc), lc, loc,
                             reason="res.unpack")
-    return THIRAssign(target=THIRName(name=name, result_type=declared[name]),
+    return THIRAssign(target=THIRName(name=name,
+                                      cpp_name=lc.name_cpp(name),
+                                      result_type=declared[name]),
                       value=value, binding=rec, loc=loc)
 
 
@@ -7846,7 +7865,9 @@ def _alias_bind_source(stmt: 'TpyVarDecl | BindingSource', lc: '_LowerCtx',
         # tuple-literal unpack's user-name assign): both fields are `T*`,
         # so the bind is a bare pointer copy of the live alias, no
         # address-of.
-        return THIRName(name=init.name, result_type=pointer_type,
+        return THIRName(name=init.name,
+                        cpp_name=lc.name_cpp(init.name),
+                        result_type=pointer_type,
                         loc=init.loc), True
     if (isinstance(init, TpyFieldAccess)
             and _alias_field_source_ok(init, declared, analyzer,
@@ -7893,7 +7914,9 @@ def _lower_alias_bind(stmt: TpyVarDecl, lc: '_LowerCtx',
         raise ThirUnsupported("res.alias_bind")
     src, is_pointer = got
     _witness("res.alias_bind")
-    target = THIRName(name=stmt.name, result_type=declared[stmt.name],
+    target = THIRName(name=stmt.name,
+                      cpp_name=lc.name_cpp(stmt.name),
+                      result_type=declared[stmt.name],
                       loc=stmt.loc)
     if is_pointer:
         return THIRAssign(target=target, value=replace(src, loc=stmt.loc),
@@ -7946,6 +7969,7 @@ def _lower_borrow_tuple_frame_write(stmt: TpyVarDecl, lc: '_LowerCtx',
         _witness("res.btuple_write")
         return THIRAssign(
             target=THIRName(name=stmt.name,
+                            cpp_name=lc.name_cpp(stmt.name),
                             result_type=declared[stmt.name], loc=stmt.loc),
             value=converted(
                 _sub_src, local_slot(
@@ -7981,7 +8005,9 @@ def _lower_borrow_tuple_frame_write(stmt: TpyVarDecl, lc: '_LowerCtx',
         raise ThirUnsupported("res.btuple_source")
     _witness("res.btuple_write")
     return THIRAssign(
-        target=THIRName(name=stmt.name, result_type=declared[stmt.name],
+        target=THIRName(name=stmt.name,
+                        cpp_name=lc.name_cpp(stmt.name),
+                        result_type=declared[stmt.name],
                         loc=stmt.loc),
         value=value, loc=stmt.loc)
 
@@ -8111,7 +8137,9 @@ def _lower_erased_handle_write(stmt: TpyVarDecl, init: TpyExpr,
                                 retention=Retention.MEASURED)
     _witness("res.erased_handle_write")
     return THIRAssign(
-        target=THIRName(name=stmt.name, result_type=slot_t, loc=stmt.loc),
+        target=THIRName(name=stmt.name,
+                        cpp_name=lc.name_cpp(stmt.name),
+                        result_type=slot_t, loc=stmt.loc),
         value=value, loc=stmt.loc)
 
 
@@ -8133,7 +8161,9 @@ def _lower_frame_field_assign(stmt: TpyVarDecl, lc: '_LowerCtx',
                                       lc, declared, stmt.loc)
         _witness("res.frame_opt_trait")
         return THIRAssign(
-            target=THIRName(name=stmt.name, result_type=vtype, loc=stmt.loc),
+            target=THIRName(name=stmt.name,
+                            cpp_name=lc.name_cpp(stmt.name),
+                            result_type=vtype, loc=stmt.loc),
             value=value, loc=stmt.loc)
     if isinstance(init, TpyTupleLiteral):
         # A value-tuple literal at a bare tuple frame field renders the
@@ -8147,6 +8177,7 @@ def _lower_frame_field_assign(stmt: TpyVarDecl, lc: '_LowerCtx',
             _witness("res.frame_tuple_literal")
             return THIRAssign(
                 target=THIRName(name=stmt.name,
+                                cpp_name=lc.name_cpp(stmt.name),
                                 result_type=declared[stmt.name],
                                 loc=stmt.loc),
                 value=value, loc=stmt.loc)
@@ -8162,6 +8193,7 @@ def _lower_frame_field_assign(stmt: TpyVarDecl, lc: '_LowerCtx',
             _witness("res.frame_opt_none")
             return THIRAssign(
                 target=THIRName(name=stmt.name,
+                                cpp_name=lc.name_cpp(stmt.name),
                                 result_type=declared[stmt.name],
                                 loc=stmt.loc),
                 value=THIRLiteral(result_type=declared[stmt.name], value=None,
@@ -8184,6 +8216,7 @@ def _lower_frame_field_assign(stmt: TpyVarDecl, lc: '_LowerCtx',
             _witness("res.frame_union_call")
             return THIRAssign(
                 target=THIRName(name=stmt.name,
+                                cpp_name=lc.name_cpp(stmt.name),
                                 result_type=declared[stmt.name],
                                 loc=stmt.loc),
                 value=value, loc=stmt.loc)
@@ -8221,7 +8254,9 @@ def _lower_frame_field_assign(stmt: TpyVarDecl, lc: '_LowerCtx',
                          form=value.form, loc=stmt.loc)
     _witness("res.decl_assign")
     return THIRAssign(
-        target=THIRName(name=stmt.name, result_type=declared[stmt.name],
+        target=THIRName(name=stmt.name,
+                        cpp_name=lc.name_cpp(stmt.name),
+                        result_type=declared[stmt.name],
                         loc=stmt.loc),
         value=value, loc=stmt.loc)
 
@@ -8541,7 +8576,8 @@ def _deferred_capture_base(value: TpyName, lc: _LowerCtx, declared: dict
     if indirect and isinstance(obj_t, OptionalType):
         obj_t = obj_t.inner
     return (THIRName(result_type=declared[name], name=name,
-                     deref=frame_slot, loc=getattr(value, "loc", None)),
+                     cpp_name=lc.name_cpp(name), deref=frame_slot,
+                     loc=getattr(value, "loc", None)),
             indirect, obj_t)
 
 
@@ -9185,7 +9221,8 @@ def open_result_write(name: str, value: TpyExpr, site: object,
             val_cpp=frame_slot, rebind_storage=RebindStorage.OWN,
             open_reseat=reseat, loc=loc, binding=binding)
     return THIRAssign(
-        target=THIRName(result_type=vtype, name=name, loc=loc),
+        target=THIRName(result_type=vtype, name=name,
+                        cpp_name=lc.name_cpp(name), loc=loc),
         value=lowered, rebind_storage=RebindStorage.OWN,
         slot_cpp=lc.render_type(open_t), open_reseat=reseat, loc=loc,
         binding=binding)
@@ -9480,6 +9517,7 @@ def _assign_opt_trait(stmt: 'TpyVarDecl | BindingSource', lc: '_LowerCtx',
                              lc, declared, loc)
     _witness("reseat.opt_trait")
     return THIRAssign(target=THIRName(result_type=vtype, name=stmt.name,
+                                      cpp_name=lc.name_cpp(stmt.name),
                                       loc=loc),
                       value=value, loc=loc)
 
@@ -9872,6 +9910,7 @@ def _reseat_convert(stmt: 'TpyVarDecl | BindingSource',
     if ptr_u is not None:
         return THIRAssign(
             target=THIRName(result_type=ptr_u, name=stmt.name,
+                            cpp_name=lc.name_cpp(stmt.name),
                             form=Form.BORROW, loc=loc),
             value=_ptr_union_value(stmt.init, ptr_u, const, lc, declared,
                                    loc, reason,
@@ -9892,21 +9931,23 @@ def _reseat_convert(stmt: 'TpyVarDecl | BindingSource',
                      family="reseat.", reason=reason)
     _witness("reseat.convert")
     return pointer_reseat_write(stmt.name, t, vtype, src, plan, const, an,
-                                loc)
+                                loc, cpp_name=lc.name_cpp(stmt.name))
 
 
 def pointer_reseat_write(name: str, t: TpyType, vtype: 'TpyType | None',
                          src: THIRExpr, plan: Plan, const: bool,
                          an: 'SemanticAnalyzer', loc: 'SourceLocation | None',
-                         *, binding: 'BindingRepr | None' = None
-                         ) -> THIRStmt:
+                         *, binding: 'BindingRepr | None' = None,
+                         cpp_name: 'str | None' = None) -> THIRStmt:
     """The write re-pointing a slotless pointer local `name` (of type `t`)
     at `src`, converted by `plan`: the `PTR_ADDR` rebind where the plan
     takes the object's address, else the assignment of the converted
     value. `binding`: the record a write that binds a name carries (an
-    unpack target's)."""
+    unpack target's); `cpp_name`: the binding's own C++ name
+    (`_LowerCtx.name_cpp`)."""
     value = plan.expr
-    target = THIRName(result_type=vtype, name=name, loc=loc)
+    target = THIRName(result_type=vtype, name=name, cpp_name=cpp_name,
+                      loc=loc)
     opt = pointer_repr_optional(t)
     pointee = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(
         opt.inner if opt is not None else t)))
@@ -10076,7 +10117,8 @@ def _fresh_pointer_write(stmt: 'TpyVarDecl | BindingSource',
         value = (plan.expr if fill is SlotFill.IN_PLACE
                  else _spell_brace(plan.expr, pointee, lc))
     return THIRAssign(
-        target=THIRName(result_type=vtype, name=stmt.name, loc=loc),
+        target=THIRName(result_type=vtype, name=stmt.name,
+                        cpp_name=lc.name_cpp(stmt.name), loc=loc),
         value=value,
         rebind_storage=(RebindStorage.IN_PLACE if fill is SlotFill.IN_PLACE
                         else RebindStorage.OWN),
@@ -10218,6 +10260,7 @@ def _lower_existing_binding(stmt: 'TpyVarDecl | BindingSource',
             _witness("reseat.opt_storage_comp")
             return THIRAssign(
                 target=THIRName(result_type=target_t, name=stmt.name,
+                                cpp_name=lc.name_cpp(stmt.name),
                                 loc=loc),
                 value=_comprehensions._lower_comprehension(
                     stmt.init, target_t, lc, declared),
@@ -10240,6 +10283,7 @@ def _lower_existing_binding(stmt: 'TpyVarDecl | BindingSource',
         value = as_base_of_read(value, target_t, lc) or value
         return THIRAssign(
             target=THIRName(result_type=target_t, name=stmt.name,
+                            cpp_name=lc.name_cpp(stmt.name),
                             loc=loc),
             value=value,
             optional_record_assignment=(
@@ -10303,7 +10347,9 @@ def _lower_existing_binding(stmt: 'TpyVarDecl | BindingSource',
                     _witness("reseat.opt_frame_literal_in_place")
                     return THIRAssign(
                         target=THIRName(result_type=declared[stmt.name],
-                                        name=stmt.name, loc=loc),
+                                        name=stmt.name,
+                                        cpp_name=lc.name_cpp(stmt.name),
+                                        loc=loc),
                         value=lit,
                         rebind_storage=RebindStorage.IN_PLACE,
                         slot_cpp=lc.render_type(lit_pointee), loc=loc)
@@ -10394,7 +10440,9 @@ def _lower_existing_binding(stmt: 'TpyVarDecl | BindingSource',
                     _witness("reseat.opt_frame_in_place")
                     return THIRAssign(
                         target=THIRName(result_type=declared[stmt.name],
-                                        name=stmt.name, loc=loc),
+                                        name=stmt.name,
+                                        cpp_name=lc.name_cpp(stmt.name),
+                                        loc=loc),
                         value=value,
                         rebind_storage=RebindStorage.IN_PLACE,
                         slot_cpp=lc.render_type(pointee), loc=loc)
@@ -10531,9 +10579,13 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                     _witness("reseat.ptr_copy")
                     return THIRAssign(
                         target=THIRName(result_type=_fvt,
-                                        name=stmt.name, loc=loc),
+                                        name=stmt.name,
+                                        cpp_name=lc.name_cpp(stmt.name),
+                                        loc=loc),
                         value=THIRName(result_type=_fvt,
-                                       name=stmt.init.name, loc=loc),
+                                       name=stmt.init.name,
+                                       cpp_name=lc.name_cpp(stmt.init.name),
+                                       loc=loc),
                         loc=loc)
                 if (lc.declaring(stmt.name).pointer
                         and not lc.declaring(stmt.name).rebind_slot):
@@ -10848,7 +10900,8 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                 _witness("reseat.opt_btuple_none")
                 return THIRAssign(
                     target=THIRName(result_type=declared[stmt.name],
-                                    name=stmt.name, loc=loc),
+                                    name=stmt.name,
+                                    cpp_name=lc.name_cpp(stmt.name), loc=loc),
                     value=THIRLiteral(result_type=declared[stmt.name],
                                       value=None, form=Form.STORAGE,
                                       loc=loc),
@@ -10862,7 +10915,8 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                 _witness("reseat.opt_btuple_lift")
                 return THIRAssign(
                     target=THIRName(result_type=declared[stmt.name],
-                                    name=stmt.name, loc=loc),
+                                    name=stmt.name,
+                                    cpp_name=lc.name_cpp(stmt.name), loc=loc),
                     value=_opt_btuple_wrap(
                         converted(src, local_slot(
                             obt_t, BindingForm.BORROW_TUPLE, analyzer),
@@ -10882,7 +10936,8 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                 _witness("reseat.opt_btuple_slot")
                 return THIRAssign(
                     target=THIRName(result_type=declared[stmt.name],
-                                    name=stmt.name, loc=loc),
+                                    name=stmt.name,
+                                    cpp_name=lc.name_cpp(stmt.name), loc=loc),
                     value=v, btuple_lent=slot_payload_lent(obt_t, lc),
                     btuple_opt_cpp=oopt_cpp,
                     slot_cpp=lc.render_type(obt_t), loc=loc)
@@ -10928,6 +10983,7 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                          else "btuple.reseat_borrow_call")
                 return THIRAssign(
                     target=THIRName(result_type=bt_t, name=stmt.name,
+                                    cpp_name=lc.name_cpp(stmt.name),
                                     loc=loc),
                     value=_lower_expr(
                         stmt.init, lc, declared,
@@ -10974,7 +11030,8 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                     analyzer).expr
                 _witness("btuple.reseat_lift")
             return THIRAssign(
-                target=THIRName(result_type=bt_t, name=stmt.name, loc=loc),
+                target=THIRName(result_type=bt_t, name=stmt.name,
+                                cpp_name=lc.name_cpp(stmt.name), loc=loc),
                 value=value, loc=loc)
         node = _lower_existing_binding(stmt, vtype, lc, declared, scope,
                                        loc)
@@ -11567,7 +11624,8 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                 target=THIRName(
                     result_type=vtype, name=stmt.name,
                     global_binding=global_name_binding(stmt.name, vtype, lc),
-                    cpp=lc.prescan.global_write_cpp.get(stmt.name), loc=loc),
+                    cpp=lc.prescan.global_write_cpp.get(stmt.name),
+                    cpp_name=lc.name_cpp(stmt.name), loc=loc),
                 value=init,
                 loc=loc,
             )
@@ -13002,7 +13060,7 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                             or not (lc.func.is_generator or lc.func.is_async
                                     or lc.binding(name).optional_storage)):
                         raise ThirUnsupported("stmt.del_var:frame_storage")
-                    closes.append(escape_cpp_name(name))
+                    closes.append(THIRName.spell(name, lc.name_cpp(name)))
                     continue
                 if lc.binding(name).pointer:
                     # Only a pointer local every binding of which is fresh
@@ -13011,9 +13069,10 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                     # and a slot it owns dies at scope end.
                     if not lc.binding(name).fresh_only:
                         continue
-                    sinks.append((escape_cpp_name(name), True))
+                    sinks.append((THIRName.spell(name, lc.name_cpp(name)),
+                                  True))
                     continue
-                sinks.append((escape_cpp_name(name), False))
+                sinks.append((THIRName.spell(name, lc.name_cpp(name)), False))
             if closes:
                 _witness("stmt.close_local")
                 close = THIRCloseLocal(names=tuple(closes), loc=loc)
@@ -14121,6 +14180,8 @@ def _lower_try(stmt: TpyTry, lc: _LowerCtx, declared: dict[str, TpyType],
             _bindings.require_entered(lc, h)
             handlers.append(THIRExceptHandler(
                 cpp_type=cpp, binding=h.binding,
+                binding_cpp=(lc.binding(h.binding).cpp_name
+                             if h.binding else None),
                 body=_lower_scoped_stmts(
                     h.body, lc, h_declared, branch_decls_ok=True,
                     loop_depth=loop_depth),
@@ -14152,6 +14213,7 @@ def _lower_try(stmt: TpyTry, lc: _LowerCtx, declared: dict[str, TpyType],
         err_opt_cpp=err_opt_cpp,
         loc=loc,
     )
+
 
 def _lower_raise(stmt: TpyRaise, lc: _LowerCtx, declared: dict[str, TpyType],
                  loc) -> THIRRaise:
@@ -14451,8 +14513,13 @@ def _lower_with(stmt: TpyWith, lc: _LowerCtx, declared: dict[str, TpyType],
             target_field=(frame_ptr_slot_field(lc.frame, item)
                           if arm is WithTargetArm.FRAME_POINTER else None),
         ))
+        # A value target a later binding assigns again is declared where
+        # that binding sees it, as one read after is.
         item_types.append(
-            et if item.target is not None and item.target_read_after
+            et if item.target is not None and (
+                item.target_read_after
+                or (item.target_rebound_after
+                    and arm is WithTargetArm.VALUE))
             else None)
         if item.target is not None:
             declared[item.target] = et

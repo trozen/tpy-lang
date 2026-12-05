@@ -27,15 +27,15 @@ void main() {
     {
         try {
             ::tpyapp::main::fail();
-        } catch (const ::tpy::OverflowError& e) {
-            std::cout << "caught OverflowError:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::OverflowError& __exc_e) {
+            std::cout << "caught OverflowError:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::fail();
-        } catch (const ::tpy::ArithmeticError& e) {
-            std::cout << "caught via ArithmeticError:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ArithmeticError& __exc_e_2) {
+            std::cout << "caught via ArithmeticError:" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
 }

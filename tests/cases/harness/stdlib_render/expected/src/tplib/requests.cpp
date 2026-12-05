@@ -459,9 +459,9 @@ std::string _rebuild_method(std::string_view method, int32_t status) {
         try {
             conn.__deref__().request(method, target, body, &(hdrs));
             return conn.__deref__().getresponse();
-        } catch (const ::tpystd::ssl::SSLError& e) {
+        } catch (const ::tpystd::ssl::SSLError& __exc_e) {
             conn.__deref__().close();
-            throw SSLError((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat("TLS error for ", url)), ": ")), std::string(::tpy::__str__(e)))));
+            throw SSLError((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat("TLS error for ", url)), ": ")), std::string(::tpy::__str__(__exc_e)))));
         } catch (const ::tpy::TimeoutError&) {
             conn.__deref__().close();
             throw Timeout((::tpy::str_concat("request timed out: ", url)));
@@ -615,9 +615,9 @@ Response _request_on(::tpystd::tplib::box::Box<::tpystd::http::client::_Connecti
     {
         try {
             content = resp.read();
-        } catch (const ::tpystd::ssl::SSLError& e) {
+        } catch (const ::tpystd::ssl::SSLError& __exc_e) {
             conn.__deref__().close();
-            throw SSLError((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat("TLS error for ", url)), ": ")), std::string(::tpy::__str__(e)))));
+            throw SSLError((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat("TLS error for ", url)), ": ")), std::string(::tpy::__str__(__exc_e)))));
         } catch (const ::tpy::TimeoutError&) {
             conn.__deref__().close();
             throw Timeout((::tpy::str_concat("request timed out: ", url)));

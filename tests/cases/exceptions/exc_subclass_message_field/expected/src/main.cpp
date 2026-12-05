@@ -14,9 +14,9 @@ void main() {
     {
         try {
             throw AppError("boom");
-        } catch (const AppError& e) {
-            std::cout << e.detail() << "\n" << ::tpy::check_signals;
-            std::cout << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const AppError& __exc_e) {
+            std::cout << __exc_e.detail() << "\n" << ::tpy::check_signals;
+            std::cout << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
 }

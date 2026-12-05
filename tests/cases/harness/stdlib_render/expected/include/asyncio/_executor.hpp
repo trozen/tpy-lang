@@ -1024,10 +1024,10 @@ inline ::tpystd::tpy::Poll<T> TaskState<T>::__poll__(::tpystd::coro::Waker w) {
                 this->done = true;
             }
             return std::move((*p));
-        } catch (const ::tpy::BaseException& e) {
+        } catch (const ::tpy::BaseException& __exc_e) {
             this->_end_poll();
             this->done = true;
-            this->exc = ::tpystd::tplib::box::Box<::tpy::Throwable>(e.clone());
+            this->exc = ::tpystd::tplib::box::Box<::tpy::Throwable>(__exc_e.clone());
             throw;
         }
     }
@@ -1134,22 +1134,22 @@ inline bool TaskState<T>::poll_any(::tpystd::coro::Waker w) {
                 return true;
             }
             return false;
-        } catch (const ::tpy::SystemExit& e) {
+        } catch (const ::tpy::SystemExit& __exc_e) {
             this->_end_poll();
             this->done = true;
-            this->exc = ::tpystd::tplib::box::Box<::tpy::Throwable>(e.clone());
+            this->exc = ::tpystd::tplib::box::Box<::tpy::Throwable>(__exc_e.clone());
             this->awaiter.wake();
             throw;
-        } catch (const ::tpy::KeyboardInterrupt& e) {
+        } catch (const ::tpy::KeyboardInterrupt& __exc_e_2) {
             this->_end_poll();
             this->done = true;
-            this->exc = ::tpystd::tplib::box::Box<::tpy::Throwable>(e.clone());
+            this->exc = ::tpystd::tplib::box::Box<::tpy::Throwable>(__exc_e_2.clone());
             this->awaiter.wake();
             throw;
-        } catch (const ::tpy::BaseException& e) {
+        } catch (const ::tpy::BaseException& __exc_e_3) {
             this->_end_poll();
             this->done = true;
-            this->exc = ::tpystd::tplib::box::Box<::tpy::Throwable>(e.clone());
+            this->exc = ::tpystd::tplib::box::Box<::tpy::Throwable>(__exc_e_3.clone());
             this->awaiter.wake();
             return true;
         }

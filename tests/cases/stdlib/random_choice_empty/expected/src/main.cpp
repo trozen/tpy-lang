@@ -23,8 +23,8 @@ void main() {
         try {
             int32_t x = ::tpystd::random::choice<int32_t>(empty);
             std::cout << x << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::IndexError& e) {
-            std::cout << "IndexError:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::IndexError& __exc_e) {
+            std::cout << "IndexError:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpystd::random::Random rng = ::tpystd::random::Random();
@@ -32,8 +32,8 @@ void main() {
         try {
             int32_t y = rng.choice<int32_t>(empty);
             std::cout << y << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::IndexError& e) {
-            std::cout << "IndexError:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::IndexError& __exc_e_2) {
+            std::cout << "IndexError:" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
 }

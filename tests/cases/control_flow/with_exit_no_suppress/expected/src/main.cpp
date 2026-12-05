@@ -25,8 +25,8 @@ void main() {
                 __ctx_1.__exit__({}, nullptr, {});
                 throw;
             }
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << std::format("outer caught: {}", std::string(::tpy::__str__(e))) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << std::format("outer caught: {}", std::string(::tpy::__str__(__exc_e))) << "\n" << ::tpy::check_signals;
         }
     }
 }

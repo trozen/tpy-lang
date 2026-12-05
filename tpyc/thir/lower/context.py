@@ -2450,8 +2450,10 @@ class _LowerCtx:
                 frame_self=key[2],
                 module_globals=self.prescan.module_global_names))
             self._alias_taken_memo = memo
+        generated = (self.table.generated_names
+                     if self.table is not None else frozenset())
         return (memo[1] | self.narrow.live_aliases
-                | self.narrow.persistent_aliases)
+                | self.narrow.persistent_aliases | generated)
 
     @contextmanager
     def prelowering(self, node: object, value: 'THIRExpr | None'):
@@ -2575,6 +2577,13 @@ class _LowerCtx:
         at the cursor, and nothing else -- a miss is a name the table does
         not bind here."""
         return self.cursor[1].lookup(name)
+
+    def name_cpp(self, name: str) -> 'str | None':
+        """The C++ name of the binding `name` resolves to where the walk is,
+        where it is not the Python name (`BindingRepr.cpp_name`); a node
+        spells it through `THIRName.spell`."""
+        rec = self.lookup_binding(name)
+        return None if rec is None else rec.cpp_name
 
     def captures(self, name: str) -> bool:
         """Whether `name` reads an enclosing body's binding where the walk

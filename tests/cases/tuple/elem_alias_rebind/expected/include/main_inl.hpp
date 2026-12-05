@@ -119,9 +119,9 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_except::__next__()
     case S_JOIN_1: {
         try {
             throw BoxErr(4);
-        } catch (const BoxErr& a) {
+        } catch (const BoxErr& __exc_a) {
             __state = S_RESUME_0;
-            return ::tpy::__len__(a.xs);
+            return ::tpy::__len__(__exc_a.xs);
         } catch (...) {
             throw;
         }

@@ -1,0 +1,204 @@
+module else 7
+module read 1
+module capture in boom
+module loop 8
+module capture after after
+else_bound read 23
+else_bound left
+handlers_and_else read 1
+handlers_and_else read 2
+body_and_handler read 20
+body_and_handler read 10
+finally_rebinds fin 3
+finally_rebinds after 3
+finally_rebinds fin 3
+finally_rebinds after 3
+loop_in_body read 1
+loop_in_body read 5
+as_over_arm_name caught v
+as_over_arm_name 2 -1
+reference_join 1 102
+reference_join 101 102
+method 11
+constructor 1 2
+er_join 1 2
+handler_loop_else 33
+kept_generator 1
+kept_generator 2
+kept_generator 0 1
+unreachable_try 7 42
+nested False False 20
+nested False True -1
+nested True False 10
+nested True True -1
+retry got 300
+loop_capture_finally fin 1
+loop_capture_finally last 1
+loop_capture_finally skip 2
+loop_capture_finally fin 2
+loop_capture_finally fin 3
+loop_capture_finally last 3
+in_match 0 True zero-err
+in_match 0 False zero-ok
+in_match 1 False other
+numeric_join True
+numeric_join False
+nested_def_join 2 1
+keyword_name 2
+keyword_name 1
+rt as -1 12
+rt join 1 -5
+rt join 3 6
+rt fin -1
+rt after -1
+rt fin 4
+rt after 4
+rt handler_loop 0 0
+as handler e
+as after rebound
+as after rebound
+as first e
+as loop x
+as loop y
+pre handler 2
+pre fin 2
+pre after 2
+pre fin 3
+pre after 3
+fa handler
+fa after done
+fa after done
+fd fin 6
+fd after 7
+fd fin 5
+fd after 7
+with pre
+with body
+loop_credit_finally body 2 20
+loop_credit_finally fin 2 20
+loop_credit_rebound fin 10
+loop_credit_rebound fin 2
+loop_credit_with body 2
+loop_credit_with after 2
+nonlocal_after_loop 12
+nonlocal_after_loop 12
+nonlocal_loop_head 12
+nonlocal_genexpr_writer 3
+nonlocal_genexpr_writer 71
+nonlocal_declared 7 8
+nonlocal_declared 7 8
+dead_region_try 7 42
+dead_region_loop 7 42
+gen fin True
+gen fin False
+gen [-1, 10] [1, 2, 20]
+gen_def_in_finally fin
+gen_def_in_finally fin
+gen_def_in_finally [2] [1]
+gen_handler_return handler e
+gen_handler_return finally 33
+gen_handler_return finally 33
+gen_handler_return after 33
+gen_handler_return [0] [0, 1]
+gen_keyword_target [2]
+async 105 5
+coro_handler_return handler e
+coro_handler_return finally 33
+coro_handler_return finally 33
+coro_handler_return 1 33
+finally_loop 20
+finally_loop 20
+finally_loop_one_arm 10
+finally_loop_one_arm 20
+finally_loop_one_arm 10
+finally_loop_one_arm 20
+handler_loop finally
+handler_loop 10
+handler_loop 20
+handler_loop finally
+finally_loop_inner 7
+finally_loop_inner 8
+suppressed_loop 10
+suppressed_loop 20
+suppressed_loop 10
+suppressed_loop 20
+suppressed_arm_loop 10
+suppressed_arm_loop 20
+suppressed_arm_loop 10
+suppressed_arm_loop 20
+deleted_loop 10
+deleted_loop 20
+outer_slot 10
+outer_slot 20
+try_else_loop 20
+try_else_loop 2
+else_capture before
+else_capture caught boom
+else_capture after
+with_target_loop 10
+with_target_loop 20
+with_target_loop scoped 30
+with_target_loop scoped 40
+with_target_loop assigned 50
+with_target_loop walrus 60
+with_target_loop match 70
+param_loop 10
+param_loop 20
+param_loop 10
+param_loop 20
+param_loop 1 0
+gen_loop [20, 21] [20, 21]
+method_loop 30 30
+error_return_loop 20 20
+inner_capture handler one
+inner_capture finally two
+loop_only handler one
+loop_only finally 7
+loop_only finally 8
+throw_raise handler boom
+throw_raise finally 33
+throw_raise caught
+returns_through handler boom
+returns_through finally 33
+returns_through finally 33
+returns_through after 33
+rt_returns_through handler
+rt_returns_through finally 33
+rt_returns_through finally 33
+rt_returns_through 1 33
+rt_raise handler e
+rt_raise caught
+rt_raise after 33
+loop_exits handler v0
+loop_exits finally 5
+loop_exits handler v1
+loop_exits finally 6
+head_and_tuple handler one
+head_and_tuple loop 8
+head_and_tuple tuple 1 2
+handler_reads lambda 4
+handler_reads inner cap
+handler_reads inner finally cap
+handler_reads finally 9
+nested_def_read caught
+isinstance_read 3
+nested_same_name inner inner
+nested_same_name finally 5
+nested_same_name inner inner
+nested_same_name after inner
+nested_same_name finally 5
+nested_same_name 1 2
+suffix_names middle inner
+user_spelling param param caught
+user_spelling local local caught
+user_spelling nested caught nested
+inner_rebinds lambda 2
+inner_rebinds comp [0, 2, 4]
+inner_rebinds def 15 boom
+match_capture arm 7
+match_capture after 7
+match_capture caller 11
+walrus_write 7
+generic_fn boom
+generic_cls boom
+generic results 13 14

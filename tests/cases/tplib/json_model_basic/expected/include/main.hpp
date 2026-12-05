@@ -117,8 +117,8 @@ inline User User::from_json(std::string_view __s) {
         // except tplib.json.parser.JsonError:
         __except_1:;
         {
-            auto& __e = *__err_opt_1;
-            ::tpy::raise_assertion_error(__e.message);
+            auto& __exc___e = *__err_opt_1;
+            ::tpy::raise_assertion_error(__exc___e.message);
         }
         __after_try_1:;
     }

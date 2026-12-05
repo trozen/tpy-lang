@@ -38,8 +38,8 @@ void main() {
     {
         try {
             throw CodeError(3);
-        } catch (const CodeError& e) {
-            std::cout << "native exception:" << " " << e.code << "\n" << ::tpy::check_signals;
+        } catch (const CodeError& __exc_e) {
+            std::cout << "native exception:" << " " << __exc_e.code << "\n" << ::tpy::check_signals;
         }
     }
     {
@@ -52,8 +52,8 @@ void main() {
         // except Failed:
         __except_1:;
         {
-            auto& e = *__err_opt_1;
-            std::cout << "return exception:" << " " << e.code << "\n" << ::tpy::check_signals;
+            auto& __exc_e_2 = *__err_opt_1;
+            std::cout << "return exception:" << " " << __exc_e_2.code << "\n" << ::tpy::check_signals;
         }
         __after_try_1:;
     }

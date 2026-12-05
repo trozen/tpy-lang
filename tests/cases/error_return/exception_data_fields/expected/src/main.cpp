@@ -59,8 +59,8 @@ void main() {
         // except ParseError:
         __except_1:;
         {
-            auto& e = *__err_opt_1;
-            std::cout << e.line << "\n" << ::tpy::check_signals;
+            auto& __exc_e = *__err_opt_1;
+            std::cout << __exc_e.line << "\n" << ::tpy::check_signals;
         }
         __after_try_1:;
     }
@@ -80,10 +80,10 @@ void main() {
         // except ParseError:
         __except_3:;
         {
-            auto& e = *__err_opt_3;
-            std::cout << e.line << "\n" << ::tpy::check_signals;
-            std::cout << e.column << "\n" << ::tpy::check_signals;
-            std::cout << e.detail << "\n" << ::tpy::check_signals;
+            auto& __exc_e_2 = *__err_opt_3;
+            std::cout << __exc_e_2.line << "\n" << ::tpy::check_signals;
+            std::cout << __exc_e_2.column << "\n" << ::tpy::check_signals;
+            std::cout << __exc_e_2.detail << "\n" << ::tpy::check_signals;
         }
         __after_try_3:;
     }

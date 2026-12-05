@@ -38,15 +38,15 @@ void main() {
     {
         try {
             ::tpyapp::main::dotted_wildcard();
-        } catch (const Carrier& e) {
-            std::cout << "dotted" << " " << e.show() << "\n" << ::tpy::check_signals;
+        } catch (const Carrier& __exc_e) {
+            std::cout << "dotted" << " " << __exc_e.show() << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::bare_wildcard();
-        } catch (const Carrier& e) {
-            std::cout << "bare" << " " << e.show() << "\n" << ::tpy::check_signals;
+        } catch (const Carrier& __exc_e_2) {
+            std::cout << "bare" << " " << __exc_e_2.show() << "\n" << ::tpy::check_signals;
         }
     }
 }

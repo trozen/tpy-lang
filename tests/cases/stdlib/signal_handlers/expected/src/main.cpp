@@ -95,8 +95,8 @@ void exit_in_handler() {
                 }
                 std::cout << "exit: finally ran" << "\n" << ::tpy::check_signals;
             }
-        } catch (const ::tpy::SystemExit& e) {
-            std::cout << "exit: code" << " " << ::tpy::__str__(e.code) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::SystemExit& __exc_e) {
+            std::cout << "exit: code" << " " << ::tpy::__str__(__exc_e.code) << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -1720,8 +1720,8 @@ void errors() {
     {
         try {
             ::tpystd::signal::signal(::tpy_const_sigkill, count);
-        } catch (const ::tpy::OSError& e) {
-            std::cout << "errors: SIGKILL" << " " << e.error_number << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::OSError& __exc_e) {
+            std::cout << "errors: SIGKILL" << " " << __exc_e.error_number << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
     auto __obj_0 = {0, -1, 1000};
@@ -1732,16 +1732,16 @@ void errors() {
         {
             try {
                 ::tpystd::signal::signal(sig, count);
-            } catch (const ::tpy::ValueError& e) {
-                std::cout << "errors:" << " " << sig << " " << e << "\n" << ::tpy::check_signals;
+            } catch (const ::tpy::ValueError& __exc_e_2) {
+                std::cout << "errors:" << " " << sig << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
             }
         }
     }
     {
         try {
             (void)(::tpystd::types::FrameType());
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "errors: FrameType" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_3) {
+            std::cout << "errors: FrameType" << " " << __exc_e_3 << "\n" << ::tpy::check_signals;
         }
     }
 }

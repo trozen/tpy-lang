@@ -316,8 +316,8 @@ void sections_reentry() {
         {
             try {
                 ::tpyapp::main::raise_coded(static_cast<int64_t>((::tpy::add_check<int32_t>(n, 6))));
-            } catch (const Coded& e) {
-                std::cout << "raise-kw" << " " << e.code << "\n" << ::tpy::check_signals;
+            } catch (const Coded& __exc_e) {
+                std::cout << "raise-kw" << " " << __exc_e.code << "\n" << ::tpy::check_signals;
             }
         }
     }

@@ -17,8 +17,8 @@ void main() {
     {
         try {
             throw UErr(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(7))))});
-        } catch (const UErr& e) {
-            auto& __match_subject_1 = e.payload;
+        } catch (const UErr& __exc_e) {
+            auto& __match_subject_1 = __exc_e.payload;
             switch (__match_subject_1.index()) {
             case 0: {
                 auto& av = std::get<0>(__match_subject_1);

@@ -89,9 +89,9 @@ __coro_bad bad() {
             std::cout << "got" << " " << ::tpy::__len__((*results)) << "\n" << ::tpy::check_signals;
             __state = S_JOIN_0;
             continue;
-        } catch (const ::tpy::ValueError& e) {
+        } catch (const ::tpy::ValueError& __exc_e) {
             __sub_0.reset();
-            std::cout << "caught ValueError:" << " " << e << "\n" << ::tpy::check_signals;
+            std::cout << "caught ValueError:" << " " << __exc_e << "\n" << ::tpy::check_signals;
             __state = S_JOIN_0;
             continue;
         } catch (...) {
@@ -108,8 +108,8 @@ __coro_bad bad() {
             __sub_0.emplace((*tasks));
             __state = S_RESUME_0;
             continue;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "caught ValueError:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << "caught ValueError:" << " " << __exc_e << "\n" << ::tpy::check_signals;
             __state = S_JOIN_0;
             continue;
         } catch (...) {

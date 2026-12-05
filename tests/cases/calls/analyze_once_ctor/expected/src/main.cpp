@@ -128,8 +128,8 @@ void main() {
     {
         try {
             throw E(std::move(*c).take().v);
-        } catch (const E& e) {
-            std::cout << "raise-plain:" << " " << e.v << "\n" << ::tpy::check_signals;
+        } catch (const E& __exc_e) {
+            std::cout << "raise-plain:" << " " << __exc_e.v << "\n" << ::tpy::check_signals;
         }
     }
     std::optional<B> __slot_7;
@@ -137,8 +137,8 @@ void main() {
     {
         try {
             ::tpy::OSError(std::move(*c).take().v, std::string_view("seven")).__raise__();
-        } catch (const ::tpy::OSError& e) {
-            std::cout << "raise-group:" << " " << e.error_number << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::OSError& __exc_e_2) {
+            std::cout << "raise-group:" << " " << __exc_e_2.error_number << "\n" << ::tpy::check_signals;
         }
     }
     std::cout << "ctor-list-slot:" << " " << ::tpyapp::main::plain_bags(::tpy::as_mut_lvalue(std::vector<Bag<int64_t>>{Bag<int64_t>()})) << "\n" << ::tpy::check_signals;

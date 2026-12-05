@@ -46,7 +46,8 @@ void __tpy_init() {
 
     head = nullptr;
     int32_t __stop_0 = 0;
-    for (int32_t i = 5; i > __stop_0; --i) {
+    for (int32_t __range_0 = 5; __range_0 > __stop_0; --__range_0) {
+        i = __range_0;
         cur = static_cast<::tpy::storage_t<node>*>(::operator new(sizeof(::tpy::storage_t<node>), std::align_val_t(alignof(::tpy::storage_t<node>))));
         ::new(static_cast<void*>(cur)) ::tpy::storage_t<node>(node());
         ::tpy::none_attr(cur, "value").value = (::tpy::mul_check<int32_t>(i, i));

@@ -195,8 +195,8 @@ void except_as_position() {
         {
             try {
                 throw ::tpy::ValueError("boom");
-            } catch (const ::tpy::ValueError& tally) {
-                std::cout << "except_as caught:" << " " << tally << "\n" << ::tpy::check_signals;
+            } catch (const ::tpy::ValueError& __exc_tally) {
+                std::cout << "except_as caught:" << " " << __exc_tally << "\n" << ::tpy::check_signals;
             }
         }
         xs.push_back(6);

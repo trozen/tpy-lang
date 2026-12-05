@@ -93,8 +93,8 @@ void load_malformed() {
         try {
             ::tpystd::json::load(::tpy::as_mut_lvalue(::tpystd::io::StringIO("{not valid")));
             std::cout << "FAIL: expected JSONDecodeError" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpystd::json::JSONDecodeError& e) {
-            std::cout << "decode error at:" << " " << e.lineno << " " << e.colno << "\n" << ::tpy::check_signals;
+        } catch (const ::tpystd::json::JSONDecodeError& __exc_e) {
+            std::cout << "decode error at:" << " " << __exc_e.lineno << " " << __exc_e.colno << "\n" << ::tpy::check_signals;
         }
     }
 }

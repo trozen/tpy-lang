@@ -134,9 +134,9 @@ void missing_program() {
         try {
             (void)(::tpystd::subprocess::Popen(::tpy::as_mut_lvalue(std::vector<std::string>{"tpy-no-such-program-xyz"}), std::nullopt, std::nullopt, std::nullopt));
             std::cout << "missing: spawned" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::FileNotFoundError& e) {
-            std::cout << "missing:" << " " << e.error_number << " " << e.filename << "\n" << ::tpy::check_signals;
-            std::cout << "missing:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::FileNotFoundError& __exc_e) {
+            std::cout << "missing:" << " " << __exc_e.error_number << " " << __exc_e.filename << "\n" << ::tpy::check_signals;
+            std::cout << "missing:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -197,16 +197,16 @@ void broken_pipe() {
         try {
             (*p.stdin).flush();
             std::cout << "epipe: flushed" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::BrokenPipeError& e) {
-            std::cout << "epipe: flush" << " " << e.error_number << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::BrokenPipeError& __exc_e) {
+            std::cout << "epipe: flush" << " " << __exc_e.error_number << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             (*p.stdin).close();
             std::cout << "epipe: closed" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::BrokenPipeError& e) {
-            std::cout << "epipe: close" << " " << e.error_number << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::BrokenPipeError& __exc_e_2) {
+            std::cout << "epipe: close" << " " << __exc_e_2.error_number << "\n" << ::tpy::check_signals;
         }
     }
     std::cout << "epipe:" << " " << ::tpy::print_bool((*p.stdin).closed()) << "\n" << ::tpy::check_signals;
@@ -319,8 +319,8 @@ void bad_arguments() {
         try {
             (void)(::tpystd::subprocess::Popen(::tpy::as_mut_lvalue(std::vector<std::string>{"true"}), ::tpystd::subprocess::STDOUT));
             std::cout << "badarg: spawned" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::OSError& e) {
-            std::cout << "badarg:" << " " << e.error_number << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::OSError& __exc_e) {
+            std::cout << "badarg:" << " " << __exc_e.error_number << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpy::String nul_arg = (::tpy::str_concat((::tpy::str_concat("a", ::tpy::char_to_str(::tpy::chr(0)))), "b"));
@@ -328,16 +328,16 @@ void bad_arguments() {
         try {
             (void)(::tpystd::subprocess::Popen(::tpy::as_mut_lvalue(std::vector<std::string>{"echo", nul_arg}), std::nullopt, std::nullopt, std::nullopt));
             std::cout << "badarg: spawned" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "badarg:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_2) {
+            std::cout << "badarg:" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             (void)(::tpystd::subprocess::Popen(::tpy::as_mut_lvalue(std::vector<std::string>{}), std::nullopt, std::nullopt, std::nullopt));
             std::cout << "badarg: spawned" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::IndexError& e) {
-            std::cout << "badarg: IndexError" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::IndexError& __exc_e_3) {
+            std::cout << "badarg: IndexError" << " " << std::string(::tpy::__str__(__exc_e_3)) << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -401,16 +401,16 @@ void os_process() {
         try {
             std::tuple<int64_t, int64_t> res = ::tpystd::os::waitpid(p.pid, 0);
             std::cout << "osproc: waited" << " " << ::tpy::TuplePrinter(res) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ChildProcessError& e) {
-            std::cout << "osproc: ChildProcessError" << " " << e.error_number << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ChildProcessError& __exc_e) {
+            std::cout << "osproc: ChildProcessError" << " " << __exc_e.error_number << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpystd::os::kill(2147483647, 0);
             std::cout << "osproc: signalled" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ProcessLookupError& e) {
-            std::cout << "osproc: ProcessLookupError" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ProcessLookupError& __exc_e_2) {
+            std::cout << "osproc: ProcessLookupError" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
     std::cout << "osproc:" << " " << ::tpy::stdlib::os::waitstatus_to_exitcode(768) << "\n" << ::tpy::check_signals;
@@ -418,16 +418,16 @@ void os_process() {
         try {
             ::tpy::stdlib::os::waitstatus_to_exitcode(5119);
             std::cout << "osproc: converted" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "osproc:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_3) {
+            std::cout << "osproc:" << " " << std::string(::tpy::__str__(__exc_e_3)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpy::stdlib::os::waitstatus_to_exitcode(2687);
             std::cout << "osproc: converted" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "osproc:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_4) {
+            std::cout << "osproc:" << " " << std::string(::tpy::__str__(__exc_e_4)) << "\n" << ::tpy::check_signals;
         }
     }
     {
@@ -540,8 +540,8 @@ void exit_flush_fails() {
             __with_exit_2:
             __ctx_2.__exit__({}, nullptr, {});
             std::cout << "exitflush: no error" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::BrokenPipeError& e) {
-            std::cout << "exitflush: BrokenPipeError" << " " << e.error_number << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::BrokenPipeError& __exc_e) {
+            std::cout << "exitflush: BrokenPipeError" << " " << __exc_e.error_number << "\n" << ::tpy::check_signals;
         }
     }
     std::cout << "exitflush:" << " " << ::tpy::print_optional_val(p.returncode) << "\n" << ::tpy::check_signals;

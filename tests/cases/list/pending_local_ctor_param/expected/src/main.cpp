@@ -52,8 +52,8 @@ void main() {
     {
         try {
             throw DataError(zs);
-        } catch (const DataError& e) {
-            std::cout << e.n << "\n" << ::tpy::check_signals;
+        } catch (const DataError& __exc_e) {
+            std::cout << __exc_e.n << "\n" << ::tpy::check_signals;
         }
     }
     ::tpy::ordered_set<int32_t> ss = ::tpy::ordered_set<int32_t>({1, 2});

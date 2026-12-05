@@ -23,7 +23,8 @@ void __tpy_init() {
     initialized = true;
 
     int32_t __stop_0 = 6;
-    for (int32_t i = 1; i < __stop_0; ++i) {
+    for (int32_t __range_0 = 1; __range_0 < __stop_0; ++__range_0) {
+        i = __range_0;
         auto& __match_subject_1 = i;
         switch (__match_subject_1) {
         case 1: {

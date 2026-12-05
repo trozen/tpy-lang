@@ -158,8 +158,8 @@ void modes() {
             try {
                 ::tpystd::io::FileIO f = ::tpystd::io::FileIO(r, m, false);
                 std::cout << "mode:" << " " << m << " " << ::tpy::print_bool(f.readable()) << " " << ::tpy::print_bool(f.writable()) << "\n" << ::tpy::check_signals;
-            } catch (const ::tpy::ValueError& e) {
-                std::cout << "mode:" << " " << m << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+            } catch (const ::tpy::ValueError& __exc_e) {
+                std::cout << "mode:" << " " << m << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
             }
         }
     }
@@ -167,8 +167,8 @@ void modes() {
         try {
             (void)(::tpystd::io::FileIO(-1, "q"));
             std::cout << "mode: accepted" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "mode:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_2) {
+            std::cout << "mode:" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpystd::io::FileIO a = ::tpystd::io::FileIO(w, "a", false);
@@ -238,16 +238,16 @@ void access() {
         try {
             fw.read(1);
             std::cout << "access: read" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::OSError& e) {
-            std::cout << "access:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::OSError& __exc_e) {
+            std::cout << "access:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             fw.read();
             std::cout << "access: read" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::OSError& e) {
-            std::cout << "access:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::OSError& __exc_e_2) {
+            std::cout << "access:" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
     fw.close();
@@ -257,8 +257,8 @@ void access() {
         try {
             fr.write(::tpy::bytes_literal("no", 2));
             std::cout << "access: wrote" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::OSError& e) {
-            std::cout << "access:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::OSError& __exc_e_3) {
+            std::cout << "access:" << " " << std::string(::tpy::__str__(__exc_e_3)) << "\n" << ::tpy::check_signals;
         }
     }
     fr.close();
@@ -342,16 +342,16 @@ void closed_checks() {
         try {
             bool ok = f.readable();
             std::cout << "closed: FileIO readable" << " " << ::tpy::print_bool(ok) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "closed: FileIO readable" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << "closed: FileIO readable" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             bool ok = f.writable();
             std::cout << "closed: FileIO writable" << " " << ::tpy::print_bool(ok) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "closed: FileIO writable" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_2) {
+            std::cout << "closed: FileIO writable" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpystd::io::BufferedReader br = ::tpystd::io::BufferedReader(::tpy::make_adapter<::tpystd::io::RawBinaryIO>(::tpystd::io::FileIO(r, "r", false)));
@@ -360,8 +360,8 @@ void closed_checks() {
         try {
             bool ok = br.readable();
             std::cout << "closed: BufferedReader readable" << " " << ::tpy::print_bool(ok) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "closed: BufferedReader readable" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_3) {
+            std::cout << "closed: BufferedReader readable" << " " << std::string(::tpy::__str__(__exc_e_3)) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpystd::io::BufferedWriter bw = ::tpystd::io::BufferedWriter(::tpy::make_adapter<::tpystd::io::RawBinaryWriter>(::tpystd::io::FileIO(w, "w", false)));
@@ -370,8 +370,8 @@ void closed_checks() {
         try {
             bool ok = bw.writable();
             std::cout << "closed: BufferedWriter writable" << " " << ::tpy::print_bool(ok) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "closed: BufferedWriter writable" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_4) {
+            std::cout << "closed: BufferedWriter writable" << " " << std::string(::tpy::__str__(__exc_e_4)) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpystd::os::close(r);
@@ -382,24 +382,24 @@ void closed_checks() {
         try {
             bool ok = s.readable();
             std::cout << "closed: StringIO readable" << " " << ::tpy::print_bool(ok) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "closed: StringIO readable" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_5) {
+            std::cout << "closed: StringIO readable" << " " << std::string(::tpy::__str__(__exc_e_5)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             bool ok = s.writable();
             std::cout << "closed: StringIO writable" << " " << ::tpy::print_bool(ok) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "closed: StringIO writable" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_6) {
+            std::cout << "closed: StringIO writable" << " " << std::string(::tpy::__str__(__exc_e_6)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             bool ok = s.seekable();
             std::cout << "closed: StringIO seekable" << " " << ::tpy::print_bool(ok) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "closed: StringIO seekable" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_7) {
+            std::cout << "closed: StringIO seekable" << " " << std::string(::tpy::__str__(__exc_e_7)) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpystd::io::BytesIO b = ::tpystd::io::BytesIO();
@@ -408,24 +408,24 @@ void closed_checks() {
         try {
             bool ok = b.readable();
             std::cout << "closed: BytesIO readable" << " " << ::tpy::print_bool(ok) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "closed: BytesIO readable" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_8) {
+            std::cout << "closed: BytesIO readable" << " " << std::string(::tpy::__str__(__exc_e_8)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             bool ok = b.writable();
             std::cout << "closed: BytesIO writable" << " " << ::tpy::print_bool(ok) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "closed: BytesIO writable" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_9) {
+            std::cout << "closed: BytesIO writable" << " " << std::string(::tpy::__str__(__exc_e_9)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             bool ok = b.seekable();
             std::cout << "closed: BytesIO seekable" << " " << ::tpy::print_bool(ok) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "closed: BytesIO seekable" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_10) {
+            std::cout << "closed: BytesIO seekable" << " " << std::string(::tpy::__str__(__exc_e_10)) << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -453,8 +453,8 @@ void failing_close() {
         try {
             bw.close();
             std::cout << "failclose: closed" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::OSError& e) {
-            std::cout << "failclose:" << " " << e.error_number << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::OSError& __exc_e) {
+            std::cout << "failclose:" << " " << __exc_e.error_number << "\n" << ::tpy::check_signals;
         }
     }
     std::cout << "failclose:" << " " << ::tpy::print_bool(bw.closed()) << "\n" << ::tpy::check_signals;
@@ -525,16 +525,16 @@ void buffered_writer() {
         try {
             bw.write(::tpy::bytes_literal("late", 4));
             std::cout << "bufw: wrote after close" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "bufw:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << "bufw:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             bw.flush();
             std::cout << "bufw: flushed after close" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "bufw:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_2) {
+            std::cout << "bufw:" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpystd::os::close(r);
@@ -586,8 +586,8 @@ void small_buffer() {
             try {
                 (void)(::tpystd::io::BufferedWriter(::tpy::make_adapter<::tpystd::io::RawBinaryWriter>(::tpystd::io::FileIO(w2, "wb")), size));
                 std::cout << "smallbuf: accepted" << "\n" << ::tpy::check_signals;
-            } catch (const ::tpy::ValueError& e) {
-                std::cout << "smallbuf:" << " " << size << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+            } catch (const ::tpy::ValueError& __exc_e) {
+                std::cout << "smallbuf:" << " " << size << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
             }
         }
         ::tpystd::os::close(r2);

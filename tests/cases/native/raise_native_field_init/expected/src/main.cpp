@@ -61,8 +61,8 @@ void main() {
         // except NativeErr:
         __except_1:;
         {
-            auto& e = *__err_opt_1;
-            std::cout << "positional" << " " << e.code << "\n" << ::tpy::check_signals;
+            auto& __exc_e = *__err_opt_1;
+            std::cout << "positional" << " " << __exc_e.code << "\n" << ::tpy::check_signals;
         }
         __after_try_1:;
     }
@@ -76,16 +76,16 @@ void main() {
         // except NativeErr:
         __except_3:;
         {
-            auto& e = *__err_opt_3;
-            std::cout << "keyword" << " " << e.code << "\n" << ::tpy::check_signals;
+            auto& __exc_e_2 = *__err_opt_3;
+            std::cout << "keyword" << " " << __exc_e_2.code << "\n" << ::tpy::check_signals;
         }
         __after_try_3:;
     }
     {
         try {
             ::tpyapp::main::throw_tier(3);
-        } catch (const ::NativeThrow& t) {
-            std::cout << "throw" << " " << t.code << " " << t.extra << "\n" << ::tpy::check_signals;
+        } catch (const ::NativeThrow& __exc_t) {
+            std::cout << "throw" << " " << __exc_t.code << " " << __exc_t.extra << "\n" << ::tpy::check_signals;
         }
     }
 }

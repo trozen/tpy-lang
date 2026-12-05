@@ -149,7 +149,8 @@ def sec_blocks(o: Outer) -> None:
     try:
         ls: list[str] = [o.inner.name]  # tpyc: ok
     finally:
-        print("try", ls[0])
+        print("try finally")
+    print("try", ls[0])
     d: dict[str, int32] = {}
     match o.inner.n:
         case 2:

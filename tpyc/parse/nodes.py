@@ -2135,6 +2135,10 @@ class TpyWithItem:
     # than the borrow-escape question the manager's lifetime actually needs
     # (BUGS.md).
     target_read_after: bool = True
+    # Set by sema: a binding past the statement assigns the target's C++
+    # variable again (`note_with_target_rebound`), so it is declared where
+    # that binding sees it.
+    target_rebound_after: bool = False
     # Set by sema for `async with`: the DEFINING record of __aenter__ /
     # __aexit__ (an ancestor of the manager type when inherited). Codegen
     # names the sub-coro struct from these, not the manager's subclass type

@@ -41,8 +41,8 @@ void main() {
     {
         try {
             std::cout << ::tpy::__getitem__(xs, 5) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::LookupError& e) {
-            std::cout << "caught lookup:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::LookupError& __exc_e) {
+            std::cout << "caught lookup:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpy::ordered_map<std::string, ::tpy::BigInt> d = ::tpy::ordered_map<std::string, ::tpy::BigInt>({{"a", ::tpy::BigInt(1)}});
@@ -56,15 +56,15 @@ void main() {
     {
         try {
             throw ::tpy::LookupError("by hand");
-        } catch (const ::tpy::Exception& e) {
-            std::cout << "caught exception:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::Exception& __exc_e_2) {
+            std::cout << "caught exception:" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::__getitem__(xs, 9) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::Exception& e) {
-            std::cout << "index via Exception:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::Exception& __exc_e_3) {
+            std::cout << "index via Exception:" << " " << std::string(::tpy::__str__(__exc_e_3)) << "\n" << ::tpy::check_signals;
         }
     }
     {

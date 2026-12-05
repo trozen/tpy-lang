@@ -60,8 +60,8 @@ void test_missing_field() {
         // except JsonError:
         __except_3:;
         {
-            auto& e = *__err_opt_3;
-            std::cout << e.message << "\n" << ::tpy::check_signals;
+            auto& __exc_e = *__err_opt_3;
+            std::cout << __exc_e.message << "\n" << ::tpy::check_signals;
         }
         __after_try_3:;
     }
@@ -85,8 +85,8 @@ void test_invalid_enum() {
         // except JsonError:
         __except_5:;
         {
-            auto& e = *__err_opt_5;
-            std::cout << e.message << "\n" << ::tpy::check_signals;
+            auto& __exc_e = *__err_opt_5;
+            std::cout << __exc_e.message << "\n" << ::tpy::check_signals;
         }
         __after_try_5:;
     }
@@ -110,8 +110,8 @@ void test_malformed_with_describe() {
         // except JsonError:
         __except_7:;
         {
-            auto& e = *__err_opt_7;
-            std::cout << e.describe(data) << "\n" << ::tpy::check_signals;
+            auto& __exc_e = *__err_opt_7;
+            std::cout << __exc_e.describe(data) << "\n" << ::tpy::check_signals;
         }
         __after_try_7:;
     }

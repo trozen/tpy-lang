@@ -116,7 +116,6 @@ thir/lower/predicates -> codegen_cpp/param_const [top] decide_param_const
 thir/lower/predicates -> codegen_cpp/protocols [top] dyn_slot_cpp,dynamic_base_name
 thir/lower/predicates -> codegen_cpp/types [top] resolve_pending_container,resolve_tuple_pending,resolve_view_storage
 thir/lower/resumable -> codegen_cpp [pkg] <package>
-thir/lower/resumable -> codegen_cpp/context [top] escape_cpp_name
 thir/lower/resumable -> codegen_cpp/emit_prims [top] *
 thir/lower/resumable -> codegen_cpp/forms [top] is_plain_nonvalue
 thir/lower/statements -> codegen_cpp [pkg] <package>

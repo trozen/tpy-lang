@@ -9,9 +9,9 @@ would be undefined behavior in generated C++.
 from __future__ import annotations
 from typing import TYPE_CHECKING
 
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping, Set as AbstractSet
 from contextlib import contextmanager
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from functools import reduce
 
 from .flow_facts import (
@@ -313,18 +313,53 @@ class InitTracker:
         if kills is not None:
             self.apply_fact_kills(kills, keep_steps=True)
 
-    def join_entry_from_any_point(self, before: FlowFacts,
-                                  kills: FactKills,
-                                  consumed: frozenset[str]) -> None:
-        """Enter a point control may reach from anywhere in a region: a
-        loop's `break` exit, a `finally` body, the code after a suppressing
-        `with`. Only the check-elision facts that held at the region's start
-        and that nothing in it kills (`kills`) survive, joined with the
-        current ones; a name a traversal consumed anywhere in the region
-        (`consumed`, a returning branch's included) may be consumed here."""
+    def join_entry_from_any_point(
+            self, before: FlowFacts, kills: FactKills,
+            consumed: frozenset[str], *,
+            exits: 'list[frozenset[str]] | None' = None) -> None:
+        """Enter a point control may reach from anywhere in a region: an
+        exception handler, a `finally` body, the code after a suppressing
+        `with`, a loop's `break` exit. Only the facts that held at the
+        region's start and that nothing in it kills (`kills`) survive; a
+        name a traversal consumed anywhere in the region (`consumed`) may be
+        consumed here; a name is assigned on every recorded exit (`exits`,
+        a loop's breaks), else at the region's start and deleted nowhere in
+        it, since the region may be left before its first statement."""
         self.join_facts(before)
         self.apply_fact_kills(kills)
         self.join_consumed(consumed)
+        f = self.ctx.func
+        if before.init_terminated:
+            # The region itself is unreachable, and so is every point in it.
+            return
+        if exits is not None:
+            on_every = frozenset.intersection(*exits)
+            # With no other way out, the breaks leave the loop live.
+            if f.init_terminated:
+                f.definitely_assigned = set(on_every)
+                f.init_terminated = False
+            else:
+                f.definitely_assigned &= on_every
+            f.loop_bound_assigned &= on_every
+            return
+        # The two assignment sets split as `FlowFacts.merge` splits them.
+        assigned = before.definitely_assigned - kills.deletes
+        any_assigned = (before.definitely_assigned
+                        | before.loop_bound_assigned) - kills.deletes
+        if f.init_terminated:
+            here, here_any = assigned, any_assigned
+            f.init_terminated = False
+        else:
+            here = f.definitely_assigned & assigned
+            here_any = ((f.definitely_assigned | f.loop_bound_assigned)
+                        & any_assigned)
+        # Loop credit stands for an assignment only until a read declares
+        # the name (`_promote_pending_loop_var`); one the region declared
+        # was readable at its start, so it is assigned here too.
+        here |= {n for n in here_any - here
+                 if f.current_scope.bound_type(n) is not None}
+        f.definitely_assigned = set(here)
+        f.loop_bound_assigned = set(here_any - here)
 
     def join_consumed(self, consumed: frozenset[str]) -> None:
         """Names a traversal consumed at some point of a region control may
@@ -560,8 +595,9 @@ WHOLE_BODY_NAME_FIELDS = (
     "constant_locals", "unresolved_none_vars", "write_history",
     "authoritative_types", "authoritative_type_lines", "pending_num_names",
     "pending_num_excluded", "pending_num_rebound", "first_bindings",
-    "fresh_bindings",
+    "fresh_bindings", "branch_decl_sites",
     "pending_cell_of", "global_declarations", "outer_scope_locals",
+    "outer_assigned_locals",
     "current_nonlocal_names", "enclosing_declared_names",
     "enclosing_annotation_lines", "enclosing_binding_lines",
     "enclosing_loop_bound_lines", "enclosing_loop_vars",
@@ -582,18 +618,46 @@ WHOLE_BODY_NAME_FIELDS = (
 )
 
 
+@dataclass(frozen=True)
+class ArmEnd:
+    """Where one arm of a statement whose arms join as an `if`'s do ended:
+    its scope bindings, the pending loop variables then, the `Own`
+    parameters it consumed, whether it ended live, and the names an
+    earlier arm bound first that it was carried in with
+    (`_enter_sibling_arm`)."""
+    bindings: 'dict[str, TpyType]'
+    pending: frozenset[str]
+    consumed_own: frozenset[OwnSlot]
+    terminated: bool
+    carried: frozenset[str]
+
+
 class FlowJoin:
     """The ends of the paths through a construct that joins the way an `if`
     statement's branches do -- a comprehension's iterations, the guards a
-    `match` falls through -- and their `FlowFacts.merge`."""
+    `match` falls through, a `try` statement's arms -- and their
+    `FlowFacts.merge`. A statement's arm ends with `leave_arm`, which also
+    keeps what the steps after the join read (`arms`)."""
 
     def __init__(self, init: InitTracker):
         self._init = init
         self._ends: list[FlowFacts] = []
+        self.arms: list[ArmEnd] = []
 
     def leave(self, state: FlowFacts | None = None) -> None:
         """End a path: in `state`, or here."""
         self._ends.append(state if state is not None else self._init.save())
+
+    def leave_arm(self, carried: 'AbstractSet[str]' = frozenset()) -> None:
+        """End a statement's arm here."""
+        f = self._init.ctx.func
+        self.leave()
+        self.arms.append(ArmEnd(
+            bindings=dict(f.current_scope.bindings),
+            pending=frozenset(f.pending_loop_vars),
+            consumed_own=frozenset(f.current_consumed_own_params),
+            terminated=f.init_terminated,
+            carried=frozenset(carried)))
 
     def state(self) -> FlowFacts:
         """The merge of every path ended so far."""

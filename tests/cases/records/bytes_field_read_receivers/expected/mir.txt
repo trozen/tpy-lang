@@ -21,8 +21,8 @@ main::sec_hidden_call@197:0: uncovered (reference needs local name), summary: op
 main::sec_readonly_root@204:0: covered (storage: no_proof_required), summary: known
 main::sec_gen@232:0: uncovered (unsupported hoisted value)
 main::sec_blocks@252:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::sec_comp@275:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::main@280:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::sec_comp@276:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::main@281:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::Inner.rename@20:4: covered (storage: no_proof_required), summary: known
 main::Hidden.inner@191:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
 main::Hidden.inner@191:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known

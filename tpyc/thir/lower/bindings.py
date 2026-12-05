@@ -51,7 +51,8 @@ from ...parse.nodes import (RebindStorage, TpyArrayLiteral,
                             iter_capture_bindings, program_names,
                             walk_body_stmts, walk_expr_tree, walrus_bindings,
                             written_names)
-from ...prescan import scan_first_bindings, scope_bound_names
+from ...prescan import (scan_first_bindings, scan_reassigned_vars,
+                       scope_bound_names)
 from ...sema.alias_rebind import (BindKind, bind_kind_of,
                                   final_pointer_tuple_names, leaf_paths,
                                   pointer_tuple_owned, tuple_name_bindings)
@@ -105,9 +106,10 @@ from .frame_seat import (IterStep, iter_step,
                          loop_bound_element, step_binding)
 from .context import (BindingTableError,
                       FrameLocalClass, ValueOptKind, _LowerCtx,
-                      binding_source_sites, names_with, nested_def_prescan,
-                      prescan_without)
-from .predicates import (_bytes_name_form, _is_borrow_form_name,
+                      binding_source_sites, names_with, narrow_alias_taken,
+                      nested_def_prescan, prescan_without)
+from .predicates import (_bytes_name_form, _fresh_narrow_local,
+                         _is_borrow_form_name,
                          _is_string_owned, _nullable_static_protocol_param,
                          _optional_ptr_borrow_wide, _own_opt_storage_binding,
                          _protocol_auto_slot,
@@ -218,7 +220,7 @@ class BindingTable:
     """The records of one body, keyed by declaration site, and the scope
     node in effect at every statement and scoping expression."""
     __slots__ = ("root", "inp", "scope_at", "sites", "stmt_expr_scope",
-                 "entered", "frame_members")
+                 "entered", "frame_members", "generated_names")
 
     def __init__(self, root: ScopeNode, inp: 'PlanInputs') -> None:
         self.root = root
@@ -237,6 +239,9 @@ class BindingTable:
         # The keys the walk entered, kept only under the shadow collector
         # (`report_unentered`).
         self.entered: IdentitySet | None = None
+        # The C++ names the planner gave records (`BindingRepr.cpp_name`):
+        # a name the lowering synthesizes must not take one.
+        self.generated_names: set[str] = set()
 
     def lambda_scope(self, lam: TpyLambda, parent: ScopeNode, *,
                      fed: bool | None = None) -> ScopeNode:
@@ -3436,6 +3441,23 @@ def lambda_param_records(lam: TpyLambda, inp: PlanInputs, *,
 
 # --- the walk --------------------------------------------------------------
 
+def _nested_def_names(stmts: list[TpyStmt]) -> set[str]:
+    """Every name the defs nested in `stmts` bind, their parameters and
+    narrower-scoped bindings (comprehension targets, lambda parameters)
+    included, at any depth."""
+    out: set[str] = set()
+    for s in stmts:
+        if isinstance(s, TpyNestedDef):
+            params = {p for p, _ in s.func.params}
+            out |= params | scope_bound_names(s.func.body, params)
+            out |= scan_reassigned_vars(s.func.body, params).bound_names()
+            out |= _nested_def_names(s.func.body)
+            continue
+        for body in s.sub_bodies():
+            out |= _nested_def_names(body)
+    return out
+
+
 class _Planner:
     """The walk: one scope node per block, a new node after each declaring
     statement, and the node current at every statement and scoping
@@ -3455,17 +3477,39 @@ class _Planner:
         self.loop: TpyForEach | None = None
         # Each planned scope's `_non_fresh_names`, by function.
         self.non_fresh: IdentityMap = IdentityMap()
+        # The names a record's own C++ name must not take: every binding of
+        # the body and of the defs nested in it, the frame's fields, the
+        # module-scope names (globals, functions, classes, imports) and the
+        # names already given (`_own_cpp_name`).
+        pre = inp.prescan
+        self.names_taken: set[str] = set(narrow_alias_taken(
+            getattr(pre, "bound_names", ()),
+            inp.frame.fields if inp.frame is not None else (),
+            frame_self=True,
+            module_globals=(inp.module_globals
+                            | getattr(pre, "module_global_names",
+                                      frozenset()))))
+        self.names_taken |= _nested_def_names(getattr(inp.func, "body", ()))
+        # A C++ template parameter of the function or its class cannot be
+        # shadowed by a local of the body.
+        self.names_taken |= set(getattr(inp.func, "type_params", ()) or ())
+        ri = (inp.analyzer.registry.get_record(inp.record_name)
+              if inp.record_name else None)
+        if ri is not None:
+            self.names_taken |= set(ri.type_params or ())
 
     def _site(self, kind: str, node=None, init=None) -> _Site:
         return _Site(kind, node, init, in_branch=self.in_branch,
                      func=self.func, prescan=self.prescan,
                      nested=self.nested)
 
-    def _record(self, site: _Site, name: str, typ, node: ScopeNode
-                ) -> BindingRepr:
+    def _record(self, site: _Site, name: str, typ, node: ScopeNode, *,
+                cpp_name: str | None = None) -> BindingRepr:
         rec = self._fresh(classify_binding(site, name, typ, self.inp,
                                            node.lookup),
                           own_scope=site.own_scope, func=site.func)
+        if cpp_name is not None:
+            rec = replace(rec, cpp_name=cpp_name)
         self._key(site.node, rec)
         return rec
 
@@ -3483,6 +3527,15 @@ class _Planner:
             names = self.non_fresh[func] = _non_fresh_names(func,
                                                             self.analyzer)
         return rec if rec.name in names else replace(rec, fresh_only=True)
+
+    def _own_cpp_name(self, name: str) -> str:
+        """A fresh C++ name for a binding of `name` that must not be spelled
+        as the Python name (a handler capture): clear of every user binding
+        and of every name given before, so two captures never share one."""
+        cpp = _fresh_narrow_local(f"__exc_{name}", self.names_taken)
+        self.names_taken.add(cpp)
+        self.table.generated_names.add(cpp)
+        return cpp
 
     def _key(self, key: object, rec: BindingRepr) -> None:
         """Key `rec` at the one site that declares it: two records of a
@@ -3609,7 +3662,8 @@ class _Planner:
                 if h.binding is not None:
                     from .statements import _handler_binding_type
                     rec = self._record(self._site("except", h), h.binding,
-                                       _handler_binding_type(h, an), node)
+                                       _handler_binding_type(h, an), node,
+                                       cpp_name=self._own_cpp_name(h.binding))
                     hnode = node.child({h.binding: rec})
                 self.table.scope_at[h] = hnode
                 self.block(h.body, hnode)

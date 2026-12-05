@@ -95,8 +95,8 @@ void conditions(int32_t a, bool c) {
     {
         try {
             ::tpy::raise_assertion_error("zero");
-        } catch (const ::tpy::AssertionError& e) {
-            std::cout << "assert_zero:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AssertionError& __exc_e) {
+            std::cout << "assert_zero:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
 }

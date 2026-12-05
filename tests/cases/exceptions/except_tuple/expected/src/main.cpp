@@ -32,10 +32,10 @@ void with_binding(const ::tpy::BigInt& which) {
     {
         try {
             ::tpyapp::main::boom(which);
-        } catch (const AErr& e) {
-            std::cout << "tuple arm, code =" << " " << e.code << "\n" << ::tpy::check_signals;
-        } catch (const BErr& e) {
-            std::cout << "tuple arm, code =" << " " << e.code << "\n" << ::tpy::check_signals;
+        } catch (const AErr& __exc_e) {
+            std::cout << "tuple arm, code =" << " " << __exc_e.code << "\n" << ::tpy::check_signals;
+        } catch (const BErr& __exc_e_2) {
+            std::cout << "tuple arm, code =" << " " << __exc_e_2.code << "\n" << ::tpy::check_signals;
         } catch (const CErr&) {
             std::cout << "sibling C arm" << "\n" << ::tpy::check_signals;
         }

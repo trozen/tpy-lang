@@ -286,7 +286,7 @@ void nested_own_binders() {
                 if ((k > 0)) {
                     throw ::tpy::ValueError("x");
                 }
-            } catch (const ::tpy::ValueError& err) {
+            } catch (const ::tpy::ValueError& __exc_err) {
                 std::cout << "nested_binders caught" << "\n" << ::tpy::check_signals;
             }
         }
@@ -347,8 +347,8 @@ void except_and_del() {
     {
         try {
             throw ::tpy::ValueError("v");
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "except_inside" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << "except_inside" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
     int32_t x = 4;

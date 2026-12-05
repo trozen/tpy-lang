@@ -16,8 +16,8 @@ void out_of_range(int32_t n) {
         try {
             char c = ::tpy::chr(n);
             std::cout << "chr:" << " " << n << " " << std::string(::tpy::repr_of(c)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "chr:" << " " << n << " " << "ValueError:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << "chr:" << " " << n << " " << "ValueError:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -36,8 +36,8 @@ void ctor_out_of_range() {
         try {
             char c = ::tpy::chr(n);
             std::cout << "ctor:" << " " << std::string(::tpy::repr_of(c)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "ctor: ValueError:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << "ctor: ValueError:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
 }

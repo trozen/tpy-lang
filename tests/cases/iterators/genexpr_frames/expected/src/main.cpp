@@ -4397,8 +4397,8 @@ void main() {
     {
         try {
             std::cout << ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_main_62(xs)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "raises" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << "raises" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
     std::cout << "record_temp" << " " << ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_main_63(4)) << "\n" << ::tpy::check_signals;

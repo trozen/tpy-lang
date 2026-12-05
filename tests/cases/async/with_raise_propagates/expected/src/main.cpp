@@ -23,9 +23,9 @@ namespace tpyapp::main {
             __sub_0.reset();
             __state = S_JOIN_3;
             continue;
-        } catch (const ::tpy::ValueError& e) {
+        } catch (const ::tpy::ValueError& __exc_e) {
             __sub_0.reset();
-            std::cout << std::format("caught: {}", ::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+            std::cout << std::format("caught: {}", ::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
             __state = S_JOIN_0;
             continue;
         } catch (...) {
@@ -46,9 +46,9 @@ namespace tpyapp::main {
             }
             __state = S_JOIN_2;
             continue;
-        } catch (const ::tpy::ValueError& e) {
+        } catch (const ::tpy::ValueError& __exc_e) {
             __sub_1.reset();
-            std::cout << std::format("caught: {}", ::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+            std::cout << std::format("caught: {}", ::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
             __state = S_JOIN_0;
             continue;
         } catch (...) {
@@ -70,8 +70,8 @@ namespace tpyapp::main {
             __sub_0.emplace((*__with_ctx_0));
             __state = S_RESUME_0;
             continue;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << std::format("caught: {}", ::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << std::format("caught: {}", ::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
             __state = S_JOIN_0;
             continue;
         } catch (...) {
@@ -88,8 +88,8 @@ namespace tpyapp::main {
                 __state = S_JOIN_4;
                 continue;
             }
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << std::format("caught: {}", ::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << std::format("caught: {}", ::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
             __state = S_JOIN_0;
             continue;
         } catch (...) {

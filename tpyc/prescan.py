@@ -1627,6 +1627,12 @@ def collect_fact_kills(stmts: list[TpyStmt],
     return kills
 
 
+def handler_deletes(stmt: TpyTry) -> set[str]:
+    """The names a try's handlers delete on their way out: CPython deletes
+    a handler's `as` name where the handler ends."""
+    return {h.binding for h in stmt.handlers if h.binding}
+
+
 def _fact_kills_walk(block: BlockSummary, kills: FactKills) -> None:
     """The store and expression keys of `block`, read off the statements'
     current expressions; a nested def's body is its own scope."""
@@ -1641,6 +1647,8 @@ def _fact_kills_walk(block: BlockSummary, kills: FactKills) -> None:
             kills.rebinds |= ss.closure.closure_decls()
         if isinstance(stmt, TpyDelVar):
             kills.deletes.update(stmt.names)
+        elif isinstance(stmt, TpyTry):
+            kills.deletes |= handler_deletes(stmt)
         if isinstance(stmt, TpyWith):
             for item in stmt.items:
                 if item.exit_call is not None:

@@ -13,8 +13,8 @@ void main() {
     {
         try {
             throw BErr(::tpy::as_mut_lvalue(Bag({1, 2})));
-        } catch (const BErr& e) {
-            std::cout << e.total << "\n" << ::tpy::check_signals;
+        } catch (const BErr& __exc_e) {
+            std::cout << __exc_e.total << "\n" << ::tpy::check_signals;
         }
     }
 }

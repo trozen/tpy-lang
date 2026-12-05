@@ -19,8 +19,8 @@ void expect_error(std::string_view s) {
         try {
             ::tpystd::json::JsonValue v = ::tpystd::json::loads(s);
             std::cout << "UNEXPECTED OK" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpystd::json::JSONDecodeError& e) {
-            std::cout << e.lineno << " " << e.colno << "\n" << ::tpy::check_signals;
+        } catch (const ::tpystd::json::JSONDecodeError& __exc_e) {
+            std::cout << __exc_e.lineno << " " << __exc_e.colno << "\n" << ::tpy::check_signals;
         }
     }
 }

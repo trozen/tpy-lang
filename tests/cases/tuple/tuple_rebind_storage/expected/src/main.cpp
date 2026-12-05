@@ -1237,7 +1237,7 @@ void except_binder(Box& v) {
     {
         try {
             throw Oops("");
-        } catch (const Oops& p) {
+        } catch (const Oops& __exc_p) {
             std::cout << "except-binder caught" << "\n" << ::tpy::check_signals;
         }
     }
@@ -1274,7 +1274,7 @@ void except_binder_branches(bool c) {
     {
         try {
             throw Oops("");
-        } catch (const Oops& t) {
+        } catch (const Oops& __exc_t) {
             std::cout << "except-binder caught" << "\n" << ::tpy::check_signals;
         }
     }

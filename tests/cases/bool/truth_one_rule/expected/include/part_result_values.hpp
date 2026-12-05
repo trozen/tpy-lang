@@ -512,8 +512,8 @@ void type_error(std::string_view tag, std::string_view name, ::tpy::param_val_or
         try {
             bool r = ::tpy::truthy(x);
             std::cout << tag << " " << ::tpy::print_bool(r) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << tag << " " << "TypeError" << " " << ::tpy::print_bool((std::string(::tpy::__str__(e)).find(name) != std::string::npos)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e) {
+            std::cout << tag << " " << "TypeError" << " " << ::tpy::print_bool((std::string(::tpy::__str__(__exc_e)).find(name) != std::string::npos)) << "\n" << ::tpy::check_signals;
         }
     }
 }

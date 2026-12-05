@@ -15,8 +15,8 @@ void main() {
     {
         try {
             std::cout << h.join() << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "caught:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << "caught:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
 }

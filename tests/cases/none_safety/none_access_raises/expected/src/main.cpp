@@ -203,29 +203,29 @@ void positions() {
     {
         try {
             std::cout << ::tpy::none_attr(p, "x").x << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "func read:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e) {
+            std::cout << "func read:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpy::none_attr(p, "x").x = ::tpy::BigInt(2);
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "func write:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_2) {
+            std::cout << "func write:" << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::none_attr(p, "m").m() << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "func method:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_3) {
+            std::cout << "func method:" << " " << __exc_e_3 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << H().read() << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "method:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_4) {
+            std::cout << "method:" << " " << __exc_e_4 << "\n" << ::tpy::check_signals;
         }
     }
     Built b = Built(nullptr);
@@ -242,23 +242,23 @@ void positions() {
                     std::cout << "gen:" << " " << v << "\n" << ::tpy::check_signals;
                 }
             }
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "gen:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_5) {
+            std::cout << "gen:" << " " << __exc_e_5 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpystd::asyncio::run<::tpy::BigInt>(::tpy::make_adapter<::tpystd::coro::Cancellable<::tpy::BigInt>>(::tpyapp::main::coro(p))) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "async:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_6) {
+            std::cout << "async:" << " " << __exc_e_6 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::function<::tpy::BigInt()> fn = [p]() -> ::tpy::BigInt { return ::tpy::none_attr(p, "x").x; };
             std::cout << fn() << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "lambda:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_7) {
+            std::cout << "lambda:" << " " << __exc_e_7 << "\n" << ::tpy::check_signals;
         }
     }
     {
@@ -267,8 +267,8 @@ void positions() {
                 int32_t _ = int32_t(__i_2);
                 return ::tpy::none_attr(p, "x").x;
             })) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "comp:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_8) {
+            std::cout << "comp:" << " " << __exc_e_8 << "\n" << ::tpy::check_signals;
         }
     }
     {
@@ -288,8 +288,8 @@ void positions() {
             __with_exit_1:
             __ctx_1.__exit__({}, nullptr, {});
             __with_after_1:;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "with:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_9) {
+            std::cout << "with:" << " " << __exc_e_9 << "\n" << ::tpy::check_signals;
         }
     }
     {
@@ -303,15 +303,15 @@ void positions() {
                 }
                 std::cout << "finally: body" << "\n" << ::tpy::check_signals;
             }
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "finally:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_10) {
+            std::cout << "finally:" << " " << __exc_e_10 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpyapp::main::er_wrap(p) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "errret:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_11) {
+            std::cout << "errret:" << " " << __exc_e_11 << "\n" << ::tpy::check_signals;
         }
     }
     {
@@ -322,8 +322,8 @@ void positions() {
             } else {
                 std::cout << "match: other" << "\n" << ::tpy::check_signals;
             }
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "match:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_12) {
+            std::cout << "match:" << " " << __exc_e_12 << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -352,31 +352,31 @@ void slots() {
     {
         try {
             std::cout << ::tpyapp::main::ro_read(nullptr) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "readonly param:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e) {
+            std::cout << "readonly param:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
     H h = H();
     {
         try {
             std::cout << ::tpy::none_attr(h.p, "x").x << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "field:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_2) {
+            std::cout << "field:" << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
         }
     }
     std::vector<std::optional<P>> ps = {std::nullopt};
     {
         try {
             std::cout << ::tpy::none_attr(::tpy::__getitem__(ps, 0), "x").x << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "element:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_3) {
+            std::cout << "element:" << " " << __exc_e_3 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::none_attr(::tpyapp::main::pick(false, (*Q)), "x").x << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "call result:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_4) {
+            std::cout << "call result:" << " " << __exc_e_4 << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -419,51 +419,51 @@ void members() {
     {
         try {
             ::tpy::none_attr(p, "x").x = (::tpy::none_attr(p, "x").x) + (::tpy::BigInt(1));
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "aug write:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e) {
+            std::cout << "aug write:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::none_attr(p, "double").double_() << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "property:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_2) {
+            std::cout << "property:" << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::none_attr(p, "s").s() << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "staticmethod:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_3) {
+            std::cout << "staticmethod:" << " " << __exc_e_3 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::none_attr(p, "c").c() << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "classmethod:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_4) {
+            std::cout << "classmethod:" << " " << __exc_e_4 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ({ ::tpy::none_attr(p, "LIMIT"); P::LIMIT; }) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "class constant read:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_5) {
+            std::cout << "class constant read:" << " " << __exc_e_5 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpy::none_attr(p, "LIMIT");
             P::LIMIT = ::tpy::BigInt(5);
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "class constant write:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_6) {
+            std::cout << "class constant write:" << " " << __exc_e_6 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpyapp::main::read_x(nullptr) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "field body:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_7) {
+            std::cout << "field body:" << " " << __exc_e_7 << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -492,8 +492,8 @@ void subscripts() {
     {
         try {
             std::cout << ::tpy::__getitem__(::tpy::none_item(xs), 0) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "list index:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e) {
+            std::cout << "list index:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
     ::tpy::ordered_map<std::string, ::tpy::BigInt>* d = nullptr;
@@ -504,15 +504,15 @@ void subscripts() {
     {
         try {
             std::cout << ::tpy::__getitem__(::tpy::none_item(d), "k") << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "dict key:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_2) {
+            std::cout << "dict key:" << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpyapp::main::own_index(std::nullopt) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "own param:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_3) {
+            std::cout << "own param:" << " " << __exc_e_3 << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -602,116 +602,116 @@ void operands() {
     {
         try {
             std::cout << ((::tpy::none_operand(n, "+", "int")) + (::tpy::BigInt(1))) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "left +:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e) {
+            std::cout << "left +:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ((::tpy::BigInt(::tpy::BigInt(1))) + (::tpy::none_operand("int", "+", n))) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "right +:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_2) {
+            std::cout << "right +:" << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << (::tpy::mul_check<int32_t>(::tpy::none_operand(k, "*", "int"), 2)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "int32 *:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_3) {
+            std::cout << "int32 *:" << " " << __exc_e_3 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::print_float((std::pow(::tpy::none_operand(f, "**", "int"), 2))) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "float **:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_4) {
+            std::cout << "float **:" << " " << __exc_e_4 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::print_bool((::tpy::none_operand(n, "<", "int") < 3)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "left <:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_5) {
+            std::cout << "left <:" << " " << __exc_e_5 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::print_bool((::tpy::BigInt(3) < ::tpy::none_operand("int", "<", n))) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "right <:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_6) {
+            std::cout << "right <:" << " " << __exc_e_6 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << -(::tpy::none_operand("-", n)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "unary -:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_7) {
+            std::cout << "unary -:" << " " << __exc_e_7 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << static_cast<int32_t>(~(::tpy::none_operand("~", k))) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "unary ~:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_8) {
+            std::cout << "unary ~:" << " " << __exc_e_8 << "\n" << ::tpy::check_signals;
         }
     }
     H h = H();
     {
         try {
             std::cout << ((::tpy::none_operand(h.n, "+", "int")) + (::tpy::BigInt(1))) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "field +:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_9) {
+            std::cout << "field +:" << " " << __exc_e_9 << "\n" << ::tpy::check_signals;
         }
     }
     std::vector<std::optional<::tpy::BigInt>> ns = {std::nullopt};
     {
         try {
             std::cout << ((::tpy::none_operand(::tpy::__getitem__(ns, 0), "+", "int")) + (::tpy::BigInt(1))) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "element +:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_10) {
+            std::cout << "element +:" << " " << __exc_e_10 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ((::tpy::none_operand(::tpyapp::main::pick_int(false), "+", "int")) + (::tpy::BigInt(1))) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "call result +:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_11) {
+            std::cout << "call result +:" << " " << __exc_e_11 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::print_bool((::tpy::none_operand(h.n, "<", "int") < 3)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "field <:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_12) {
+            std::cout << "field <:" << " " << __exc_e_12 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::print_bool((::tpy::none_operand(::tpy::__getitem__(ns, 0), "<", "int") < 3)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "element <:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_13) {
+            std::cout << "element <:" << " " << __exc_e_13 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << -(::tpy::none_operand("-", h.n)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "field unary -:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_14) {
+            std::cout << "field unary -:" << " " << __exc_e_14 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::print_bool(::tpyapp::main::first_lt(std::tuple<std::optional<int32_t>, int32_t>{std::nullopt, 2})) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "tuple element <:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_15) {
+            std::cout << "tuple element <:" << " " << __exc_e_15 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::optional<::tpy::BigInt> m;
             std::cout << ::tpy::print_bool((::tpy::none_operand((m = ::tpyapp::main::pick_int(false)), "<", "int") < 3)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "walrus <:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_16) {
+            std::cout << "walrus <:" << " " << __exc_e_16 << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -740,8 +740,8 @@ void ptr_finally(P* p) {
             {
                 try {
                     std::cout << ::tpy::none_attr(p, "x").x << "\n" << ::tpy::check_signals;
-                } catch (const ::tpy::AttributeError& e) {
-                    std::cout << "flow finally:" << " " << e << "\n" << ::tpy::check_signals;
+                } catch (const ::tpy::AttributeError& __exc_e) {
+                    std::cout << "flow finally:" << " " << __exc_e << "\n" << ::tpy::check_signals;
                 }
             }
             throw;
@@ -749,8 +749,8 @@ void ptr_finally(P* p) {
         {
             try {
                 std::cout << ::tpy::none_attr(p, "x").x << "\n" << ::tpy::check_signals;
-            } catch (const ::tpy::AttributeError& e) {
-                std::cout << "flow finally:" << " " << e << "\n" << ::tpy::check_signals;
+            } catch (const ::tpy::AttributeError& __exc_e) {
+                std::cout << "flow finally:" << " " << __exc_e << "\n" << ::tpy::check_signals;
             }
         }
     }
@@ -782,8 +782,8 @@ void ptr_suppress(P* p) {
     {
         try {
             std::cout << ::tpy::none_attr(p, "x").x << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "flow after with:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e) {
+            std::cout << "flow after with:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -806,8 +806,8 @@ void assert_finally(const P* p) {
             {
                 try {
                     std::cout << ::tpy::none_attr(p, "x").x << "\n" << ::tpy::check_signals;
-                } catch (const ::tpy::AttributeError& e) {
-                    std::cout << "flow assert finally:" << " " << e << "\n" << ::tpy::check_signals;
+                } catch (const ::tpy::AttributeError& __exc_e) {
+                    std::cout << "flow assert finally:" << " " << __exc_e << "\n" << ::tpy::check_signals;
                 }
             }
             throw;
@@ -815,8 +815,8 @@ void assert_finally(const P* p) {
         {
             try {
                 std::cout << ::tpy::none_attr(p, "x").x << "\n" << ::tpy::check_signals;
-            } catch (const ::tpy::AttributeError& e) {
-                std::cout << "flow assert finally:" << " " << e << "\n" << ::tpy::check_signals;
+            } catch (const ::tpy::AttributeError& __exc_e) {
+                std::cout << "flow assert finally:" << " " << __exc_e << "\n" << ::tpy::check_signals;
             }
         }
     }
@@ -850,8 +850,8 @@ void assert_suppress(const P* p) {
     {
         try {
             std::cout << ::tpy::none_attr(p, "x").x << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "flow assert after with:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e) {
+            std::cout << "flow assert after with:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -881,8 +881,8 @@ void exit_clears(Clears& h) {
         {
             try {
                 std::cout << ::tpy::none_attr(h.p, "x").x << "\n" << ::tpy::check_signals;
-            } catch (const ::tpy::AttributeError& e) {
-                std::cout << "flow exit clears:" << " " << e << "\n" << ::tpy::check_signals;
+            } catch (const ::tpy::AttributeError& __exc_e) {
+                std::cout << "flow exit clears:" << " " << __exc_e << "\n" << ::tpy::check_signals;
             }
         }
     }
@@ -998,15 +998,15 @@ void finally_return(bool flag) {
             {
                 try {
                     std::cout << ::tpy::none_attr(p, "x").x << "\n" << ::tpy::check_signals;
-                } catch (const ::tpy::AttributeError& e) {
-                    std::cout << "finally return p:" << " " << e << "\n" << ::tpy::check_signals;
+                } catch (const ::tpy::AttributeError& __exc_e) {
+                    std::cout << "finally return p:" << " " << __exc_e << "\n" << ::tpy::check_signals;
                 }
             }
             {
                 try {
                     std::cout << ::tpy::none_attr(q, "x").x << "\n" << ::tpy::check_signals;
-                } catch (const ::tpy::AttributeError& e) {
-                    std::cout << "finally return q:" << " " << e << "\n" << ::tpy::check_signals;
+                } catch (const ::tpy::AttributeError& __exc_e_2) {
+                    std::cout << "finally return q:" << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
                 }
             }
             throw;
@@ -1014,15 +1014,15 @@ void finally_return(bool flag) {
         {
             try {
                 std::cout << ::tpy::none_attr(p, "x").x << "\n" << ::tpy::check_signals;
-            } catch (const ::tpy::AttributeError& e) {
-                std::cout << "finally return p:" << " " << e << "\n" << ::tpy::check_signals;
+            } catch (const ::tpy::AttributeError& __exc_e) {
+                std::cout << "finally return p:" << " " << __exc_e << "\n" << ::tpy::check_signals;
             }
         }
         {
             try {
                 std::cout << ::tpy::none_attr(q, "x").x << "\n" << ::tpy::check_signals;
-            } catch (const ::tpy::AttributeError& e) {
-                std::cout << "finally return q:" << " " << e << "\n" << ::tpy::check_signals;
+            } catch (const ::tpy::AttributeError& __exc_e_2) {
+                std::cout << "finally return q:" << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
             }
         }
     }
@@ -1062,15 +1062,15 @@ void finally_throw(bool flag) {
             {
                 try {
                     std::cout << ::tpy::none_attr(p, "x").x << "\n" << ::tpy::check_signals;
-                } catch (const ::tpy::AttributeError& e) {
-                    std::cout << "finally throw p:" << " " << e << "\n" << ::tpy::check_signals;
+                } catch (const ::tpy::AttributeError& __exc_e) {
+                    std::cout << "finally throw p:" << " " << __exc_e << "\n" << ::tpy::check_signals;
                 }
             }
             {
                 try {
                     std::cout << ::tpy::none_attr(q, "x").x << "\n" << ::tpy::check_signals;
-                } catch (const ::tpy::AttributeError& e) {
-                    std::cout << "finally throw q:" << " " << e << "\n" << ::tpy::check_signals;
+                } catch (const ::tpy::AttributeError& __exc_e_2) {
+                    std::cout << "finally throw q:" << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
                 }
             }
             throw;
@@ -1078,15 +1078,15 @@ void finally_throw(bool flag) {
         {
             try {
                 std::cout << ::tpy::none_attr(p, "x").x << "\n" << ::tpy::check_signals;
-            } catch (const ::tpy::AttributeError& e) {
-                std::cout << "finally throw p:" << " " << e << "\n" << ::tpy::check_signals;
+            } catch (const ::tpy::AttributeError& __exc_e) {
+                std::cout << "finally throw p:" << " " << __exc_e << "\n" << ::tpy::check_signals;
             }
         }
         {
             try {
                 std::cout << ::tpy::none_attr(q, "x").x << "\n" << ::tpy::check_signals;
-            } catch (const ::tpy::AttributeError& e) {
-                std::cout << "finally throw q:" << " " << e << "\n" << ::tpy::check_signals;
+            } catch (const ::tpy::AttributeError& __exc_e_2) {
+                std::cout << "finally throw q:" << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
             }
         }
     }
@@ -1171,8 +1171,8 @@ __coro_async_clear async_clear(PtrHolder& h) {
             {
                 try {
                     std::cout << ::tpy::none_attr(h.q, "x").x << "\n" << ::tpy::check_signals;
-                } catch (const ::tpy::AttributeError& e) {
-                    std::cout << "flow async header:" << " " << e << "\n" << ::tpy::check_signals;
+                } catch (const ::tpy::AttributeError& __exc_e) {
+                    std::cout << "flow async header:" << " " << __exc_e << "\n" << ::tpy::check_signals;
                 }
             }
             __state = S_JOIN_0;
@@ -1254,8 +1254,8 @@ void enter_clears_proved_global(ClearsGlobal& m) {
             try {
                 y = ::tpy::none_attr(GP, "x").x;
                 std::cout << y << "\n" << ::tpy::check_signals;
-            } catch (const ::tpy::AttributeError& e) {
-                std::cout << "flow enter clears proved:" << " " << e << "\n" << ::tpy::check_signals;
+            } catch (const ::tpy::AttributeError& __exc_e) {
+                std::cout << "flow enter clears proved:" << " " << __exc_e << "\n" << ::tpy::check_signals;
             }
         }
         goto __with_exit_7;
@@ -1293,15 +1293,15 @@ void enter_clears_global() {
         {
             try {
                 std::cout << ::tpy::none_attr(GP, "x").x << "\n" << ::tpy::check_signals;
-            } catch (const ::tpy::AttributeError& e) {
-                std::cout << "flow enter clears:" << " " << e << "\n" << ::tpy::check_signals;
+            } catch (const ::tpy::AttributeError& __exc_e) {
+                std::cout << "flow enter clears:" << " " << __exc_e << "\n" << ::tpy::check_signals;
             }
         }
         {
             try {
                 std::cout << ::tpy::none_attr(GP, "x").x << "\n" << ::tpy::check_signals;
-            } catch (const ::tpy::AttributeError& e) {
-                std::cout << "flow enter clears second:" << " " << e << "\n" << ::tpy::check_signals;
+            } catch (const ::tpy::AttributeError& __exc_e_2) {
+                std::cout << "flow enter clears second:" << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
             }
         }
         goto __with_exit_8;
@@ -1373,8 +1373,8 @@ void later_target(H& original, Lends& cm) {
         {
             try {
                 std::cout << ::tpy::none_attr(h->p, "x").x << "\n" << ::tpy::check_signals;
-            } catch (const ::tpy::AttributeError& e) {
-                std::cout << "flow later target:" << " " << e << "\n" << ::tpy::check_signals;
+            } catch (const ::tpy::AttributeError& __exc_e) {
+                std::cout << "flow later target:" << " " << __exc_e << "\n" << ::tpy::check_signals;
             }
         }
     }
@@ -1410,8 +1410,8 @@ void flow() {
     {
         try {
             ::tpyapp::main::ptr_finally(nullptr);
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "flow try:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e) {
+            std::cout << "flow try:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
     ::tpyapp::main::ptr_suppress(nullptr);
@@ -1471,8 +1471,8 @@ void callables() {
     {
         try {
             std::cout << ::tpy::none_call(h.cb)(::tpyapp::main::bump()) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "call:" << " " << e << " " << (::tpy::sub_check<int32_t>(calls, before)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e) {
+            std::cout << "call:" << " " << __exc_e << " " << (::tpy::sub_check<int32_t>(calls, before)) << "\n" << ::tpy::check_signals;
         }
     }
     h.cb = times10;
@@ -1483,8 +1483,8 @@ void callables() {
     {
         try {
             std::cout << ::tpy::none_call(g.cb)(::tpyapp::main::install(g)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "call install:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_2) {
+            std::cout << "call install:" << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -1529,30 +1529,30 @@ void pointers() {
     {
         try {
             std::cout << ::tpy::none_attr(p, "x").x << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "ptr read:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e) {
+            std::cout << "ptr read:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::none_attr(p, "m").m() << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "ptr method:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_2) {
+            std::cout << "ptr method:" << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ({ ::tpy::none_attr(p, "LIMIT"); P::LIMIT; }) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "ptr class constant:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_3) {
+            std::cout << "ptr class constant:" << " " << __exc_e_3 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpy::none_attr(p, "LIMIT");
             P::LIMIT = ::tpy::BigInt(6);
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "ptr class constant write:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_4) {
+            std::cout << "ptr class constant write:" << " " << __exc_e_4 << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -1676,8 +1676,8 @@ void __tpy_init() {
     {
         try {
             std::cout << ::tpy::none_attr(G, "x").x << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "module:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e) {
+            std::cout << "module:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
     ::tpyapp::main::main();

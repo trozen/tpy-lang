@@ -115,8 +115,8 @@ void loops() {
     {
         try {
             throw ESub(L);
-        } catch (const ESub& e) {
-            return static_cast<const EBase&>(e);
+        } catch (const ESub& __exc_e) {
+            return static_cast<const EBase&>(__exc_e);
         }
     }
     return 0;

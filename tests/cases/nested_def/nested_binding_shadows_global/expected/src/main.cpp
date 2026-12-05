@@ -277,8 +277,8 @@ void block_binders() {
         {
             try {
                 throw ::tpy::ValueError("boom");
-            } catch (const ::tpy::ValueError& err) {
-                std::cout << "except:" << " " << err << "\n" << ::tpy::check_signals;
+            } catch (const ::tpy::ValueError& __exc_err) {
+                std::cout << "except:" << " " << __exc_err << "\n" << ::tpy::check_signals;
             }
         }
     };

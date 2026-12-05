@@ -19,8 +19,8 @@ void main() {
     {
         try {
             throw ::tpyapp::ea::Err(::tpy::BigInt(9));
-        } catch (const ::tpyapp::ea::Err& e) {
-            std::cout << e.code << "\n" << ::tpy::check_signals;
+        } catch (const ::tpyapp::ea::Err& __exc_e) {
+            std::cout << __exc_e.code << "\n" << ::tpy::check_signals;
         }
     }
     ::tpyapp::eb::Err b = ::tpyapp::eb::Err("oops");

@@ -150,7 +150,8 @@ void __tpy_init() {
     initialized = true;
 
     int32_t __stop_0 = 9;
-    for (int32_t i = 0; i < __stop_0; ++i) {
+    for (int32_t __range_0 = 0; __range_0 < __stop_0; ++__range_0) {
+        i = __range_0;
         n = i;
         auto& __match_subject_1 = n;
         if (__match_subject_1 == 0) {

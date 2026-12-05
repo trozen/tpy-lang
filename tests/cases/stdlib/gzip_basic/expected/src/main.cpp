@@ -24,10 +24,10 @@ void attempt(std::string_view label, ::tpy::BytesView data) {
         try {
             int32_t n = ::tpy::__len__(::tpystd::gzip::decompress(data));
             std::cout << label << " " << "ok" << " " << n << "\n" << ::tpy::check_signals;
-        } catch (const ::tpystd::gzip::BadGzipFile& e) {
-            std::cout << label << " " << "BadGzipFile" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::EOFError& e) {
-            std::cout << label << " " << "EOFError" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpystd::gzip::BadGzipFile& __exc_e) {
+            std::cout << label << " " << "BadGzipFile" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::EOFError& __exc_e_2) {
+            std::cout << label << " " << "EOFError" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -89,10 +89,10 @@ void load_attempt(std::string_view label, std::string_view path) {
         try {
             int32_t n = ::tpy::__len__(::tpyapp::main::load(path));
             std::cout << label << " " << "ok" << " " << n << "\n" << ::tpy::check_signals;
-        } catch (const ::tpystd::gzip::BadGzipFile& e) {
-            std::cout << label << " " << "BadGzipFile" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::EOFError& e) {
-            std::cout << label << " " << "EOFError" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpystd::gzip::BadGzipFile& __exc_e) {
+            std::cout << label << " " << "BadGzipFile" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::EOFError& __exc_e_2) {
+            std::cout << label << " " << "EOFError" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -394,30 +394,30 @@ void files() {
     {
         try {
             f2.read();
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "closed read" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << "closed read" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             f2.readlines();
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "closed readlines" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_2) {
+            std::cout << "closed readlines" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             f2.read(-2);
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "closed first" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_3) {
+            std::cout << "closed first" << " " << std::string(::tpy::__str__(__exc_e_3)) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpystd::gzip::GzipFile f3 = ::tpystd::gzip::open("gzip_basic.gz");
     {
         try {
             f3.read(-2);
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "read -2" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_4) {
+            std::cout << "read -2" << " " << std::string(::tpy::__str__(__exc_e_4)) << "\n" << ::tpy::check_signals;
         }
     }
     f3.close();
@@ -433,8 +433,8 @@ void files() {
                 std::cout << "iter line" << " " << ::tpy::BytesPrinter(line) << "\n" << ::tpy::check_signals;
                 f4.close();
             }
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "closed mid-iteration" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_5) {
+            std::cout << "closed mid-iteration" << " " << std::string(::tpy::__str__(__exc_e_5)) << "\n" << ::tpy::check_signals;
         }
     }
     std::array<::tpy::Bytes, 3> payloads = {(::tpy::bytes_repeat(::tpy::bytes_literal("a", 1), 10)), (::tpy::bytes_repeat(::tpy::bytes_literal("b", 1), 100000)), ::tpy::Bytes{}};
@@ -526,16 +526,16 @@ void file_errors() {
     {
         try {
             ::tpystd::gzip::open("gzip_basic_missing.gz");
-        } catch (const ::tpy::FileNotFoundError& e) {
-            std::cout << "file missing" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::FileNotFoundError& __exc_e) {
+            std::cout << "file missing" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpystd::os::mkdir("gzip_basic_dir");
     {
         try {
             ::tpystd::gzip::open("gzip_basic_dir");
-        } catch (const ::tpy::IsADirectoryError& e) {
-            std::cout << "file directory" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::IsADirectoryError& __exc_e_2) {
+            std::cout << "file directory" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
 }

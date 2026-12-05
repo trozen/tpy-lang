@@ -115,7 +115,7 @@ from ...value_category import (AsyncReturnForm, async_return_form,
 from ...sema.call_lends import Retention
 from ...sema.own_copy import OptTraitKey
 from ...codegen_cpp import emit_prims
-from ...codegen_cpp.context import escape_cpp_name
+from ...cpp_names import escape_cpp_name
 from ...codegen_cpp.forms import is_plain_nonvalue
 from ..frame import (
     AwaitKind,
@@ -141,6 +141,7 @@ from ..frame import (
     THIRSuspend,
     THIRSuspensionPayload,
     THIRFallOff,
+    THIRTryRegion,
     THIRWithEnter,
     THIRWithRegion,
     THIRYieldSuspension,
@@ -1712,6 +1713,24 @@ def frame_local_class(lname: str, ltype, kind, analyzer,
     return None
 
 
+def _region_capture_cpp(cfg: THIRResumableFrame, lc: _LowerCtx
+                        ) -> IdentityMap:
+    """Each `except E as x` of the frame's try regions -> the C++ name its
+    record gives the capture (`BindingRepr.cpp_name`), which the handler
+    body's reads spell and the printer's catch parameter must declare."""
+    out = IdentityMap()
+    for bb in cfg.blocks.values():
+        for region in bb.region_stack:
+            if not isinstance(region, THIRTryRegion):
+                continue
+            for h in region.handlers:
+                if h.binding is not None and h not in out:
+                    rec = lc.table.declared_by(h, h.binding)
+                    if rec is None or rec.cpp_name is None:
+                        raise ThirUnsupported("res.handler_binding")
+                    out[h] = rec.cpp_name
+    return out
+
 def lower_resumable(frame: THIRResumableFrame, analyzer, render_type,
                     native_globals: 'Mapping[str, str] | None' = None,
                     ) -> 'THIRResumableLeaves | None':
@@ -2852,6 +2871,7 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
         pointer_sources=pointer_sources,
         unwrapped_sources=unwrapped_sources,
         owned_erased_operands=owned_erased_operands,
+        capture_cpp=_region_capture_cpp(cfg, lc),
         resume_extractions=_resume_extractions(
             cfg, lc, slot_types, declared, frozenset(narrow_aliases)),
         head_holders=tuple(lc.head_holders),

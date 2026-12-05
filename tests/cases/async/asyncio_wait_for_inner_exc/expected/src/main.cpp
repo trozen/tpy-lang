@@ -54,9 +54,9 @@ __coro_fails fails() {
             std::cout << v << "\n" << ::tpy::check_signals;
             __state = S_JOIN_0;
             continue;
-        } catch (const ::tpy::ValueError& e) {
+        } catch (const ::tpy::ValueError& __exc_e) {
             __sub_0.reset();
-            std::cout << e << "\n" << ::tpy::check_signals;
+            std::cout << __exc_e << "\n" << ::tpy::check_signals;
             __state = S_JOIN_0;
             continue;
         } catch (...) {
@@ -76,8 +76,8 @@ __coro_fails fails() {
             __sub_0.emplace(::tpy::make_adapter<::tpystd::coro::Cancellable<::tpy::BigInt>>(::tpyapp::main::fails()), 5.0);
             __state = S_RESUME_0;
             continue;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << __exc_e << "\n" << ::tpy::check_signals;
             __state = S_JOIN_0;
             continue;
         } catch (...) {

@@ -75,9 +75,9 @@ void gen_written_stmt() {
         try {
             std::vector<int32_t> __tmp_1 = zs;
             throw GenOwn<std::vector<int32_t>>(std::move(__tmp_1));
-        } catch (const Carrier& e) {
+        } catch (const Carrier& __exc_e) {
             zs.push_back(2);
-            std::cout << "gen-written-stmt" << " " << e.size() << " " << ::tpy::__len__(zs) << "\n" << ::tpy::check_signals;
+            std::cout << "gen-written-stmt" << " " << __exc_e.size() << " " << ::tpy::__len__(zs) << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -117,43 +117,43 @@ void main() {
     {
         try {
             ::tpyapp::main::own_twin(ps);
-        } catch (const OwnErr& e) {
+        } catch (const OwnErr& __exc_e) {
             ::tpy::__getitem__(ps, 0).v = 10;
-            std::cout << "own-twin" << " " << e.p.v << " " << ::tpy::__getitem__(ps, 0).v << "\n" << ::tpy::check_signals;
+            std::cout << "own-twin" << " " << __exc_e.p.v << " " << ::tpy::__getitem__(ps, 0).v << "\n" << ::tpy::check_signals;
         }
     }
     std::vector<P> qs = {P(1)};
     {
         try {
             ::tpyapp::main::own_stmt(qs);
-        } catch (const OwnErr& e) {
+        } catch (const OwnErr& __exc_e_2) {
             ::tpy::__getitem__(qs, 0).v = 10;
-            std::cout << "own-stmt" << " " << e.p.v << " " << ::tpy::__getitem__(qs, 0).v << "\n" << ::tpy::check_signals;
+            std::cout << "own-stmt" << " " << __exc_e_2.p.v << " " << ::tpy::__getitem__(qs, 0).v << "\n" << ::tpy::check_signals;
         }
     }
     std::vector<P> rs = {P(1), P(3)};
     {
         try {
             ::tpyapp::main::bump_twin(rs);
-        } catch (const Bump& e) {
-            std::cout << "bump-twin" << " " << e.v << " " << ::tpy::__getitem__(rs, 1).v << "\n" << ::tpy::check_signals;
+        } catch (const Bump& __exc_e_3) {
+            std::cout << "bump-twin" << " " << __exc_e_3.v << " " << ::tpy::__getitem__(rs, 1).v << "\n" << ::tpy::check_signals;
         }
     }
     std::vector<P> ss = {P(1), P(3)};
     {
         try {
             ::tpyapp::main::bump_stmt(ss);
-        } catch (const Bump& e) {
-            std::cout << "bump-stmt" << " " << e.v << " " << ::tpy::__getitem__(ss, 1).v << "\n" << ::tpy::check_signals;
+        } catch (const Bump& __exc_e_4) {
+            std::cout << "bump-stmt" << " " << __exc_e_4.v << " " << ::tpy::__getitem__(ss, 1).v << "\n" << ::tpy::check_signals;
         }
     }
     std::vector<int32_t> ys = {1};
     {
         try {
             ::tpyapp::main::gen_stmt(ys);
-        } catch (const Carrier& e) {
+        } catch (const Carrier& __exc_e_5) {
             ys.push_back(2);
-            std::cout << "gen-stmt" << " " << e.size() << " " << ::tpy::__len__(ys) << "\n" << ::tpy::check_signals;
+            std::cout << "gen-stmt" << " " << __exc_e_5.size() << " " << ::tpy::__len__(ys) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpyapp::main::gen_written_stmt();

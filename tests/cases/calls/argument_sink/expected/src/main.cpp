@@ -598,8 +598,8 @@ void base_init_args() {
     {
         try {
             throw TaggedError(5);
-        } catch (const TaggedError& e) {
-            std::cout << "base_init_format_spec" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const TaggedError& __exc_e) {
+            std::cout << "base_init_format_spec" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     FreshBufChild c = FreshBufChild();

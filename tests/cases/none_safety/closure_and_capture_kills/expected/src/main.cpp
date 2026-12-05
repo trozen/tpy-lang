@@ -94,7 +94,7 @@ void handler_as() {
                 {
                     try {
                         throw ::tpy::ValueError("b");
-                    } catch (const ::tpy::ValueError& err) {
+                    } catch (const ::tpy::ValueError& __exc_err) {
                     }
                 }
             }
@@ -549,7 +549,7 @@ void handler_other() {
                 {
                     try {
                         y.__raise__();
-                    } catch (const ::tpy::ValueError& e) {
+                    } catch (const ::tpy::ValueError& __exc_e) {
                     }
                 }
             }
@@ -581,11 +581,12 @@ void closure_try_nocall() {
         x = std::nullopt;
     };
     if ((x.has_value())) {
+        ::tpy::BigInt y;
         {
             try {
                 e.__raise__();
             } catch (const ::tpy::ValueError&) {
-                ::tpy::BigInt y = (*x);
+                y = (*x);
                 std::cout << "closure_try_nocall:" << " " << ((y) + (::tpy::BigInt(1))) << "\n" << ::tpy::check_signals;
             }
         }

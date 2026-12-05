@@ -280,7 +280,8 @@ __gen_sec_gen sec_gen(const Outer& o) {
 //     try:
 //         ft = o.mid.inner.tag  # tpyc: ok
 //     finally:
-//         print("try", ft)
+//         print("try finally")
+//     print("try", ft)
 //     k = take(o.inner.tag)
 //     match k:
 //         case 2:
@@ -315,11 +316,12 @@ void sec_blocks(const Outer& o) {
         try {
             ft = o.mid.inner.tag;
         } catch (...) {
-            std::cout << "try" << " " << ::tpy::BytesPrinter(ft) << "\n" << ::tpy::check_signals;
+            std::cout << "try finally" << "\n" << ::tpy::check_signals;
             throw;
         }
-        std::cout << "try" << " " << ::tpy::BytesPrinter(ft) << "\n" << ::tpy::check_signals;
+        std::cout << "try finally" << "\n" << ::tpy::check_signals;
     }
+    std::cout << "try" << " " << ::tpy::BytesPrinter(ft) << "\n" << ::tpy::check_signals;
     int32_t k = ::tpyapp::main::take(o.inner.tag);
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {

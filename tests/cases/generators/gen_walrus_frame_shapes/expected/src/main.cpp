@@ -154,8 +154,8 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_exc_binding::__next__() {
         try {
             __state = S_RESUME_1;
             return ::tpyapp::main::raiser(i);
-        } catch (const Boom& err) {
-            std::cout << "caught" << " " << caught.emplace(err).msg << "\n" << ::tpy::check_signals;
+        } catch (const Boom& __exc_err) {
+            std::cout << "caught" << " " << caught.emplace(__exc_err).msg << "\n" << ::tpy::check_signals;
             __state = S_RESUME_2;
             return 0;
         } catch (...) {
@@ -217,8 +217,8 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_exc_binding_for::__next__() {
         try {
             __state = S_RESUME_1;
             return ::tpyapp::main::raiser(i);
-        } catch (const Boom& err) {
-            std::cout << "caught" << " " << caught.emplace(err).msg << "\n" << ::tpy::check_signals;
+        } catch (const Boom& __exc_err) {
+            std::cout << "caught" << " " << caught.emplace(__exc_err).msg << "\n" << ::tpy::check_signals;
             __state = S_RESUME_2;
             return 0;
         } catch (...) {

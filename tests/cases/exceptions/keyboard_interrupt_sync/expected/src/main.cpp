@@ -342,8 +342,8 @@ void message() {
     {
         try {
             ::tpyapp::main::interrupt();
-        } catch (const ::tpy::KeyboardInterrupt& e) {
-            std::cout << (::tpy::str_concat("message: signal ", std::string(::tpy::repr_of(std::string(::tpy::__str__(e)))))) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::KeyboardInterrupt& __exc_e) {
+            std::cout << (::tpy::str_concat("message: signal ", std::string(::tpy::repr_of(std::string(::tpy::__str__(__exc_e)))))) << "\n" << ::tpy::check_signals;
         }
     }
     std::cout << (::tpy::str_concat("message: bare ", std::string(::tpy::repr_of(std::string(::tpy::__str__(::tpy::KeyboardInterrupt(""))))))) << "\n" << ::tpy::check_signals;

@@ -185,9 +185,9 @@ __coro_sleeper sleeper() {
             __sub_1 = nullptr;
             __state = S_JOIN_0;
             continue;
-        } catch (const ::tpy::CancelledError& e) {
+        } catch (const ::tpy::CancelledError& __exc_e) {
             __sub_1 = nullptr;
-            std::cout << "cancel-task" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(e)))) << "\n" << ::tpy::check_signals;
+            std::cout << "cancel-task" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(__exc_e)))) << "\n" << ::tpy::check_signals;
             __state = S_JOIN_0;
             continue;
         } catch (...) {
@@ -199,8 +199,8 @@ __coro_sleeper sleeper() {
         {
             try {
                 throw ::tpy::CancelledError("");
-            } catch (const ::tpy::CancelledError& e2) {
-                std::cout << "cancel-raise" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(e2)))) << "\n" << ::tpy::check_signals;
+            } catch (const ::tpy::CancelledError& __exc_e2) {
+                std::cout << "cancel-raise" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(__exc_e2)))) << "\n" << ::tpy::check_signals;
             }
         }
         std::cout << "cancel-direct" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(::tpy::CancelledError(""))))) << "\n" << ::tpy::check_signals;
@@ -279,8 +279,8 @@ void main() {
         // except RetErr:
         __except_1:;
         {
-            auto& e = *__err_opt_1;
-            std::cout << "return-only" << " " << e.code << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(e)))) << "\n" << ::tpy::check_signals;
+            auto& __exc_e = *__err_opt_1;
+            std::cout << "return-only" << " " << __exc_e.code << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(__exc_e)))) << "\n" << ::tpy::check_signals;
         }
         __after_try_1:;
     }
@@ -294,37 +294,37 @@ void main() {
         // except RetErrExplicit:
         __except_3:;
         {
-            auto& e2 = *__err_opt_3;
-            std::cout << "return-only-explicit" << " " << e2.code << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(e2)))) << "\n" << ::tpy::check_signals;
+            auto& __exc_e2 = *__err_opt_3;
+            std::cout << "return-only-explicit" << " " << __exc_e2.code << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(__exc_e2)))) << "\n" << ::tpy::check_signals;
         }
         __after_try_3:;
     }
     {
         try {
             throw Thrown();
-        } catch (const Thrown& t) {
-            std::cout << "thrown-subclass" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(t)))) << "\n" << ::tpy::check_signals;
+        } catch (const Thrown& __exc_t) {
+            std::cout << "thrown-subclass" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(__exc_t)))) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw ::tpy::ValueError("");
-        } catch (const ::tpy::ValueError& v) {
-            std::cout << "raise-builtin" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(v)))) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_v) {
+            std::cout << "raise-builtin" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(__exc_v)))) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw Plain("hello");
-        } catch (const Plain& p) {
-            std::cout << "inherited-arg" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(p)))) << "\n" << ::tpy::check_signals;
+        } catch (const Plain& __exc_p) {
+            std::cout << "inherited-arg" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(__exc_p)))) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw Plain("");
-        } catch (const Plain& p2) {
-            std::cout << "inherited-argless" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(p2)))) << "\n" << ::tpy::check_signals;
+        } catch (const Plain& __exc_p2) {
+            std::cout << "inherited-argless" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(__exc_p2)))) << "\n" << ::tpy::check_signals;
         }
     }
     ME<::tpy::BigInt> m = ME<::tpy::BigInt>(std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>{std::tuple<::tpy::BigInt, ::tpy::BigInt>{::tpy::BigInt(1), ::tpy::BigInt(2)}});
@@ -337,8 +337,8 @@ void main() {
     {
         try {
             throw EB<std::vector<int32_t>>(std::vector<int32_t>{1, 2});
-        } catch (const ::tpy::Exception& eb) {
-            std::cout << "raise-generic-inferred" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(eb)))) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::Exception& __exc_eb) {
+            std::cout << "raise-generic-inferred" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(__exc_eb)))) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpyapp::main::gen_section();

@@ -7,6 +7,7 @@ gen yield 1
 gen b'b2' s2 7
 comp s1 s2 b'b1' 2 1 s1-s2 ZZ
 with b'b2' 2
+try finally
 try s2
 match 1
 closure s2

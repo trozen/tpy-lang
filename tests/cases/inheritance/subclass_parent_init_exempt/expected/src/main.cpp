@@ -22,8 +22,8 @@ void main() {
     {
         try {
             throw TaggedError(7);
-        } catch (const TaggedError& e) {
-            std::cout << "multi-base native:" << " " << e.code << " " << e.tag << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const TaggedError& __exc_e) {
+            std::cout << "multi-base native:" << " " << __exc_e.code << " " << __exc_e.tag << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     Money m = Money(250);

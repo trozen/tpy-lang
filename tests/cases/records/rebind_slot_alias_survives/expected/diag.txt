@@ -3,4 +3,4 @@ main.py:322: warning: 'keep' will not keep the object it was given -- 'p' is reb
 main.py:335: warning: 'keep' will not keep the object it was given -- 'p' is rebound on each iteration and both names share its storage; use copy(p) for an independent value
 main.py:366: warning: 'keep' will not keep the object it was given -- 'p' is rebound on each iteration and both names share its storage; use copy(p) for an independent value
 main.py:409: warning: 'keep' will not keep the object it was given -- 'p' is rebound on each iteration and both names share its storage; use copy(p) for an independent value
-main.py:442: warning: 'keep' will not keep the object it was given -- 'p' is rebound on each iteration and both names share its storage; use copy(p) for an independent value
+main.py:445: warning: 'keep' will not keep the object it was given -- 'p' is rebound here and both names share its storage; bind 'keep' with copy(p), or bind the new value to a name of its own

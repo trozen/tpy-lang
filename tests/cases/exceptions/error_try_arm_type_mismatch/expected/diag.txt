@@ -1,0 +1,1 @@
+main.py:17: error: Type mismatch in reassignment to 'x': expected float, got str

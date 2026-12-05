@@ -3224,7 +3224,10 @@ class AsyncCoroCodegen:
             handler_throw_finallies = (region.finally_helper_name,)
         own_guard = self._active_region_guard(region)
         for handler in region.handlers:
-            emit_prims.emit_except_handler_header(self.ctx, out, handler)
+            captures = self._leaf.published.capture_cpp
+            emit_prims.emit_except_handler_header(
+                self.ctx, out, handler,
+                captures[handler] if handler.binding else None)
             self.ctx.indent_level += 1
             catch_indent = self.ctx.indent()
             # Reset the in-flight sub-future first action in catch.

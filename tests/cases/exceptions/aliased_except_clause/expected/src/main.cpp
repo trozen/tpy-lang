@@ -28,7 +28,7 @@ void main() {
     {
         try {
             ::tpystd::re::compile("(?P<>x)");
-        } catch (const ::tpystd::re::error& _exc) {
+        } catch (const ::tpystd::re::error& __exc__exc) {
             std::cout << "caught with binding" << "\n" << ::tpy::check_signals;
         }
     }

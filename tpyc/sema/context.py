@@ -2015,7 +2015,7 @@ class FunctionTrackingState:
     try_except_error_type: str | None = None
     # Set by the call check when a call's @error_return failure is admitted
     # BECAUSE `try_except_error_type` matches it; the enclosing
-    # `_analyze_try_return` reads it back into `TpyTry.handled_error_return`.
+    # `_analyze_try_body` reads it back into `TpyTry.handled_error_return`.
     try_except_error_handled: bool = False
     in_except_tier: TryTier | None = None
     # Whether the current except handler has an 'as e' binding (needed for return-tier re-raise)
@@ -2379,7 +2379,11 @@ class FunctionTrackingState:
     # the frame's own loop holds next to its loan on the source param, since
     # the two names reach one container.
     genexpr_source_loans: tuple[tuple[StorageKey, LoanInfo], ...] = ()
+    # Inside a nested-def analysis: the enclosing function's locals whose
+    # binding reaches the def, and those of them assigned on every path
+    # there -- only these read before the body assigns them.
     outer_scope_locals: set[str] = field(default_factory=set)
+    outer_assigned_locals: set[str] = field(default_factory=set)
     current_nonlocal_names: set[str] = field(default_factory=set)
     # The names the enclosing function DECLARES (an annotation or a
     # parameter): a `nonlocal` store that narrows into one converts with no
@@ -2514,12 +2518,17 @@ class FunctionTrackingState:
 
     # --- Variable declaration tracking (per-function) ---
     var_decl_by_name: dict[str, 'TpyVarDecl'] = field(default_factory=dict)
-    # Every binding that starts a local -- a walrus, an unpack target --
-    # and every declaration, which a later block may repeat
+    # Per name, every binding that starts the local -- a walrus, an unpack
+    # target -- and every declaration, which a later block may repeat
     # (`var_decl_by_name` keeps one per name), with the type it bound: what
-    # `note_opt_trait_slots` asks once the body's types settle.
-    fresh_bindings: list[tuple[str, 'TpyStmt | TpyExpr', 'TpyType | None']] = (
-        field(default_factory=list))
+    # `note_opt_trait_slots` asks once the body's types settle, and the
+    # declaration sites a loop head looks up (`_declaration_in_scope`).
+    fresh_bindings: dict[str, list[tuple['TpyStmt | TpyExpr',
+                                         'TpyType | None']]] = (
+        field(default_factory=dict))
+    # Per name, the statements `if_branch_decls` declares it in front of.
+    branch_decl_sites: dict[str, list['TpyStmt']] = field(
+        default_factory=dict)
     # Whether the generator yields a `T | None` ternary straight into its
     # yield slot: there its arms take the trait form, which
     # `note_opt_trait_slots` then records as the body's yielded value.
@@ -4381,7 +4390,9 @@ class SemanticContext:
                  and not func.is_genexpr else None)
         slots: list[tuple[TpyType | None, str, 'own_copy.OptTraitKey']] = [
             (func.return_type, f"result{inside}", (None, None, scope))]
-        for name, node, bound in self.func.fresh_bindings:
+        for name, node, bound in [(n, node, bound) for n, sites
+                                  in self.func.fresh_bindings.items()
+                                  for node, bound in sites]:
             # A declaration's settled type -- a deduction's included -- is
             # stamped on it after the fact; else it is the type it bound.
             t = None
@@ -5009,6 +5020,10 @@ class SemanticContext:
                 self._force_branch_decl_lists(typ)
         table = self.arm_branch_decls if per_arm else self.if_branch_decls
         if not per_arm:
+            for name in mapping:
+                sites = self.func.branch_decl_sites.setdefault(name, [])
+                if not sites or sites[-1] is not stmt:
+                    sites.append(stmt)
             # Declared in front of `stmt`: the block that holds it. A `stmt`
             # off the open stack (an arm's own statement) keeps the deeper
             # depth, which only owns a view more often.
@@ -6198,9 +6213,15 @@ class SemanticContext:
         local not definitely assigned where the nested def is written."""
         fs = self.func
         level = self._level_of(owner)
+        # A `nonlocal` name the def site does not see assigned reads only
+        # after this body assigns it.
+        if (name in fs.current_nonlocal_names
+                and name not in fs.outer_assigned_locals
+                and name not in fs.definitely_assigned):
+            raise self.error(not_assigned_message(name), node)
         # A binding with no storage of its own (`cls`, the record) cannot be
         # deleted or rebound, so it reaches every read.
-        if (level == "enclosing" and name not in fs.outer_scope_locals
+        if (level == "enclosing" and name not in fs.outer_assigned_locals
                 and name not in fs.current_nonlocal_names
                 and not binding.is_sema_alias):
             raise self.error(not_assigned_message(name), node)

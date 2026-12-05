@@ -474,8 +474,8 @@ void del_except() {
     {
         try {
             throw BoxErr(4);
-        } catch (const BoxErr& a) {
-            n = ::tpy::__len__(a.xs);
+        } catch (const BoxErr& __exc_a) {
+            n = ::tpy::__len__(__exc_a.xs);
         }
     }
     std::cout << "del_targets except" << " " << n << "\n" << ::tpy::check_signals;

@@ -16,16 +16,17 @@ namespace tpyapp::main {
 //         except BaseException:
 //             print("caught as BaseException -- slicing!")
 void main() {
+    std::optional<::tpystd::tplib::box::Box<::tpy::Throwable>> stored;
     {
         try {
             throw ParseError("unexpected token", 42);
-        } catch (const ::tpy::BaseException& e) {
-            ::tpystd::tplib::box::Box<::tpy::Throwable> stored = ::tpystd::tplib::box::Box<::tpy::Throwable>(e.clone());
+        } catch (const ::tpy::BaseException& __exc_e) {
+            stored = ::tpystd::tplib::box::Box<::tpy::Throwable>(__exc_e.clone());
             {
                 try {
-                    stored.__deref__().__raise__();
-                } catch (const ParseError& pe) {
-                    std::cout << "caught as ParseError:" << " " << pe.message << " " << pe.line << "\n" << ::tpy::check_signals;
+                    (*stored).__deref__().__raise__();
+                } catch (const ParseError& __exc_pe) {
+                    std::cout << "caught as ParseError:" << " " << __exc_pe.message << " " << __exc_pe.line << "\n" << ::tpy::check_signals;
                 } catch (const ::tpy::BaseException&) {
                     std::cout << "caught as BaseException -- slicing!" << "\n" << ::tpy::check_signals;
                 }

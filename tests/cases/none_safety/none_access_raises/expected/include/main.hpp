@@ -667,8 +667,8 @@ inline Built::Built(const P* p) : v(::tpy::BigInt(0)) {
     {
         try {
             this->v = ::tpy::none_attr(p, "x").x;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "ctor:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e) {
+            std::cout << "ctor:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
 }

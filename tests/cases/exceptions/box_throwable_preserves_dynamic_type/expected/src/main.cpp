@@ -16,16 +16,17 @@ namespace tpyapp::main {
 //         except BaseException:
 //             print("caught as BaseException -- slicing bug regressed!")
 void main() {
+    std::optional<::tpystd::tplib::box::Box<::tpy::Throwable>> stored;
     {
         try {
             throw ::tpy::ValueError("boom");
-        } catch (const ::tpy::BaseException& e) {
-            ::tpystd::tplib::box::Box<::tpy::Throwable> stored = ::tpystd::tplib::box::Box<::tpy::Throwable>(e.clone());
+        } catch (const ::tpy::BaseException& __exc_e) {
+            stored = ::tpystd::tplib::box::Box<::tpy::Throwable>(__exc_e.clone());
             {
                 try {
-                    stored.__deref__().__raise__();
-                } catch (const ::tpy::ValueError& v) {
-                    std::cout << "caught as ValueError:" << " " << v.message << "\n" << ::tpy::check_signals;
+                    (*stored).__deref__().__raise__();
+                } catch (const ::tpy::ValueError& __exc_v) {
+                    std::cout << "caught as ValueError:" << " " << __exc_v.message << "\n" << ::tpy::check_signals;
                 } catch (const ::tpy::BaseException&) {
                     std::cout << "caught as BaseException -- slicing bug regressed!" << "\n" << ::tpy::check_signals;
                 }

@@ -58,8 +58,8 @@ void test_try_load() {
         // except JsonError:
         __except_3:;
         {
-            auto& e = *__err_opt_3;
-            std::cout << (::tpy::str_concat("error: ", e.message)) << "\n" << ::tpy::check_signals;
+            auto& __exc_e = *__err_opt_3;
+            std::cout << (::tpy::str_concat("error: ", __exc_e.message)) << "\n" << ::tpy::check_signals;
         }
         __after_try_3:;
     }
@@ -101,8 +101,8 @@ void test_try_load_bad() {
         // except JsonError:
         __except_5:;
         {
-            auto& e = *__err_opt_5;
-            std::cout << (::tpy::str_concat("caught: ", e.message)) << "\n" << ::tpy::check_signals;
+            auto& __exc_e = *__err_opt_5;
+            std::cout << (::tpy::str_concat("caught: ", __exc_e.message)) << "\n" << ::tpy::check_signals;
         }
         __after_try_5:;
     }

@@ -147,24 +147,24 @@ void main() {
     {
         try {
             ::tpyapp::main::ret_out();
-        } catch (const ::tpy::RuntimeError& e) {
-            std::cout << std::format("caught: {}", std::string(::tpy::__str__(e))) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::RuntimeError& __exc_e) {
+            std::cout << std::format("caught: {}", std::string(::tpy::__str__(__exc_e))) << "\n" << ::tpy::check_signals;
         }
     }
     std::cout << "-- brk_out --" << "\n" << ::tpy::check_signals;
     {
         try {
             ::tpyapp::main::brk_out();
-        } catch (const ::tpy::RuntimeError& e) {
-            std::cout << std::format("caught: {}", std::string(::tpy::__str__(e))) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::RuntimeError& __exc_e_2) {
+            std::cout << std::format("caught: {}", std::string(::tpy::__str__(__exc_e_2))) << "\n" << ::tpy::check_signals;
         }
     }
     std::cout << "-- cont_out --" << "\n" << ::tpy::check_signals;
     {
         try {
             ::tpyapp::main::cont_out();
-        } catch (const ::tpy::RuntimeError& e) {
-            std::cout << std::format("caught: {}", std::string(::tpy::__str__(e))) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::RuntimeError& __exc_e_3) {
+            std::cout << std::format("caught: {}", std::string(::tpy::__str__(__exc_e_3))) << "\n" << ::tpy::check_signals;
         }
     }
     std::cout << "-- ret_out_suppressing --" << "\n" << ::tpy::check_signals;

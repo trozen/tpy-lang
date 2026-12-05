@@ -29,8 +29,8 @@ void main() {
         // except MyError:
         __except_1:;
         {
-            auto& e = *__err_opt_1;
-            std::cout << e.code << "\n" << ::tpy::check_signals;
+            auto& __exc_e = *__err_opt_1;
+            std::cout << __exc_e.code << "\n" << ::tpy::check_signals;
         }
         __after_try_1:;
     }

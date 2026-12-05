@@ -8,6 +8,7 @@ from __future__ import annotations
 import enum
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 import dataclasses
+import itertools
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Callable, Iterator, NamedTuple
 
@@ -71,7 +72,7 @@ from ..coercions import (Coercion, CoercionContext, int_payload,
 from ..namespace import BindingKind, ConstantDecl, ConstantKind, NameBinding
 from ..symbol_binding import SymbolKind, resolve_definer
 from ..prescan import (
-    bound_names_of, walrus_names_of, scope_bound_names,
+    bound_names_of, handler_deletes, walrus_names_of, scope_bound_names,
     ScanResult,
     scan_reassigned_vars, collect_in_place_writes,
     storage_spelling,
@@ -116,13 +117,14 @@ from .storage_walk import (EscapePosition, LoanSource, MarkRequest, Unkeyed,
                            path_key, receiver_leaves,
                            storage_key, storage_roots, StorageKey,
                            view_leaves)
+from .def_reach import def_reach
 from .flow_facts import FlowFacts, condition_walrus_targets
 from .literal_utils import bound_value_from_expr, is_char_literal_init
 from ..diagnostics import SemanticError, NOCOPY_REMEDIATION_HINT, not_assigned_message
 from .match import MatchAnalyzer
 from .narrowing import NarrowingTracker
 from .scope_tracker import ScopeTracker
-from .init_tracker import InitTracker
+from .init_tracker import FlowJoin, InitTracker
 from .receiver_calls import (
     check_implicit_readonly_receiver, credit_implicit_receiver_call,
     implicit_readonly_result_hint, receiver_is_readonly,
@@ -342,6 +344,27 @@ def note_binding_loans(ctx: SemanticContext, name: str,
         warn_value_call_binding(ctx, bare_init, f"local '{name}'")
 
 
+def note_with_target_rebound(ctx: SemanticContext, name: str,
+                             stmt: TpyStmt) -> None:
+    """`stmt`, past a `with` whose `as` target first bound `name`, binds
+    that target's C++ variable again: the lowering declares it outside the
+    scope the `with` head opens (`TpyWithItem.target_rebound_after`)."""
+    func = ctx.func.current_function
+    sites = ctx.func.fresh_bindings.get(name, ())
+    if not isinstance(func, TpyFunction) or not any(
+            isinstance(site, TpyWith) for site, _ in sites):
+        return
+    reach = def_reach(ctx.def_reach_cache, func, stmt)
+    for site, _ in sites:
+        if (isinstance(site, TpyWith)
+                and not any(open_ is site
+                            for open_ in ctx.func.compound_stack)
+                and reach.declared_before(site, stmt)):
+            for item in site.items:
+                if item.target == name:
+                    item.target_rebound_after = True
+
+
 def record_name_binding(an: 'StatementAnalyzer | ExpressionAnalyzer',
                         name: str, var_type: TpyType | None,
                         source: BindingSource, *, fresh: bool,
@@ -357,7 +380,13 @@ def record_name_binding(an: 'StatementAnalyzer | ExpressionAnalyzer',
     value = source.value
     if fresh and not isinstance(node, TpyVarDecl):
         # A declaration files its own, bound with or without a value.
-        ctx.func.fresh_bindings.append((name, node, var_type))
+        ctx.func.fresh_bindings.setdefault(name, []).append((node, var_type))
+    elif not fresh:
+        # The statement written in the body: a rebinding walrus binds
+        # through a statement of its own the body does not hold.
+        stmts = an if isinstance(an, StatementAnalyzer) else an.stmts
+        if stmts._stmt_stack:
+            note_with_target_rebound(ctx, name, stmts._stmt_stack[-1])
     if not source.path and value is not None:
         # A parser temporary is named as the target it holds.
         shown = (node.stands_for if isinstance(node, TpyVarDecl) else None)
@@ -1122,26 +1151,18 @@ class StatementAnalyzer:
         # binds, a walrus in a `while` head), body and `else`.
         cycle = self.ctx.fact_kills([stmt])
         if edges.breaks:
-            # A `break` contributes no facts, only kills: the loop may have
-            # left from any point of its cycle, where only the loop-entry
-            # facts hold -- not what the head proves on its FALSE path nor
-            # what the `else` clause establishes.
+            # Not what the head proves on its FALSE path nor what the `else`
+            # clause establishes: a `break` skips both.
             self.init.join_entry_from_any_point(
-                pre_loop, cycle, frozenset().union(*edges.break_consumed))
-            on_every_break = frozenset.intersection(*edges.breaks)
-            f = self.ctx.func
-            if f.init_terminated:
-                # The `else` clause never falls out of the loop: the breaks
-                # are its only way out, and they leave it live.
-                f.definitely_assigned = set(on_every_break)
-                f.init_terminated = False
-            else:
-                f.definitely_assigned &= on_every_break
-            f.loop_bound_assigned &= on_every_break
-        # An edge out of the body may leave through a `finally` that deletes
-        # a name the edge saw bound: what the cycle deletes is unbound after.
-        self.ctx.func.definitely_assigned -= cycle.deletes
-        self.ctx.func.loop_bound_assigned -= cycle.deletes
+                pre_loop, cycle, frozenset().union(*edges.break_consumed),
+                exits=edges.breaks)
+        # An edge out of the body may leave through a `finally` or a handler
+        # end that deletes a name the edge saw bound: what the body deletes
+        # is unbound after. The `else` clause ran in the flow state, so its
+        # own deletes are already counted.
+        body_deletes = self.ctx.fact_kills(stmt.body).deletes
+        self.ctx.func.definitely_assigned -= body_deletes
+        self.ctx.func.loop_bound_assigned -= body_deletes
 
     def _resolve_obj_storage(self, obj: TpyExpr) -> StorageKey | None:
         """This analyzer's spelling of `BorrowTracker.resolve_obj_storage`."""
@@ -2229,6 +2250,7 @@ class StatementAnalyzer:
         # CPython deletes the name when the handler ends, whatever it held
         # before the `try`: a read after it is unbound on this path.
         self.ctx.func.definitely_assigned.discard(name)
+        self.ctx.func.loop_bound_assigned.discard(name)
         if not self.ctx.func.current_ns:
             return
         if prev is not None:
@@ -2896,15 +2918,9 @@ class StatementAnalyzer:
             else_terminated = self.ctx.func.init_terminated
             bindings_after_else = dict(self.ctx.func.current_scope.bindings)
             self.init.merge_branches(then_state, else_state)
-            # Merge consumed Own[T] params: must be consumed on ALL non-terminated paths
-            if then_terminated and else_terminated:
-                self.ctx.func.current_consumed_own_params = consumed_after_then | consumed_after_else
-            elif then_terminated:
-                self.ctx.func.current_consumed_own_params = consumed_after_else
-            elif else_terminated:
-                self.ctx.func.current_consumed_own_params = consumed_after_then
-            else:
-                self.ctx.func.current_consumed_own_params = consumed_after_then & consumed_after_else
+            self._merge_consumed_arms(
+                [(then_terminated, consumed_after_then),
+                 (else_terminated, consumed_after_else)])
             self._merge_arm_readonly([bindings_after_then, bindings_after_else])
             # Sync scope/namespace with var_types for variables whose
             # declaration type was promoted inside a branch.
@@ -2912,8 +2928,10 @@ class StatementAnalyzer:
                 set(bindings_after_then) | set(bindings_after_else)
             )
             self._unbind_branch_pending(
-                scope_before, pending_before, pending_after_then,
-                set(bindings_after_then), set(bindings_after_else))
+                scope_before, pending_before,
+                [(pending_after_then, set(bindings_after_then)),
+                 (set(self.ctx.func.pending_loop_vars),
+                  set(bindings_after_else))])
             # Detect variables first declared inside branches that need
             # pre-declaration. Skip when both branches terminate (no code
             # after the if needs the variable).
@@ -3700,22 +3718,318 @@ class StatementAnalyzer:
         return TryTier.RETURN if has_cf else TryTier.THROW
 
     def _analyze_try(self, stmt: TpyTry) -> None:
-        """Analyze a try/except/else/finally statement.
-
-        Classifies the try block into tiers:
-        - RETURN: ReturnException handlers -> goto-based dispatch (existing)
-        - THROW: non-ReturnException handlers -> C++ try/catch
-        - FINALLY_ONLY: no handlers, just finally cleanup
-        """
+        """Analyze a try statement: its arms -- the normal path (the body,
+        then `else`) and each handler, entered from any point of the body --
+        join as an `if`'s do. The tier (`TryTier`) decides only the handler
+        dispatch and which names the emitted C++ shape forces in front."""
         tier = self._classify_try_tier(stmt)
         stmt.tier = tier
+        records = self._resolve_try_handlers(stmt, tier)
+        scope_before = set(self.ctx.func.current_scope.bindings)
+        pending_before = set(self.ctx.func.pending_loop_vars)
+        assigned_before = frozenset(self.ctx.func.definitely_assigned)
+        before = self.init.save()
+        consumed_before = self.ctx.func.current_consumed_own_params.copy()
+        bindings_before = dict(self.ctx.func.current_scope.bindings)
+        ns_types_before = self._save_ns_var_types()
+        consume_mark = len(self.ctx.func.consume_log)
+        cont_mark = self._continue_mark()
+        handler_conts: list[tuple[int, int, str]] = []
 
-        if tier is TryTier.FINALLY_ONLY:
-            self._analyze_try_finally_only(stmt)
-        elif tier is TryTier.RETURN:
-            self._analyze_try_return(stmt)
-        else:
-            self._analyze_try_throw(stmt)
+        self._analyze_try_body(stmt, tier, records)
+        consume_body_end = len(self.ctx.func.consume_log)
+        body_new = set(self.ctx.func.current_scope.bindings) - scope_before
+        if tier is TryTier.THROW and (stmt.finally_body or stmt.else_body):
+            # Declared in front of the try whatever the handlers do
+            # (`_try_forced_decls`), so a handler's `for` head rebinds them.
+            # Not the return tier, whose handler label a loop's temporaries
+            # cannot follow (BUGS.md#return-tier-handler-loop-crosses-init).
+            self._record_try_front(stmt, body_new - pending_before)
+        self.analyze_block(stmt.else_body)
+        join = self.init.join()
+        join.leave_arm()
+        try_kills = self.ctx.fact_kills(stmt.try_body)
+        for h, record in zip(stmt.handlers, records):
+            carried = self._enter_sibling_arm(
+                bindings_before, ns_types_before, before)
+            self.ctx.func.current_consumed_own_params = consumed_before.copy()
+            self.init.join_entry_from_any_point(
+                before, try_kills,
+                self.ctx.consumed_since(consume_mark, consume_body_end))
+            h_mark = self._continue_mark()
+            self._analyze_handler(h, record, tier)
+            if h.binding is not None and h_mark is not None:
+                handler_conts.append((h_mark, self._continue_mark(),
+                                      h.binding))
+            join.leave_arm(carried - {h.binding})
+        forced, pinned = self._try_forced_decls(
+            stmt, tier, join, body_new, scope_before, assigned_before)
+        # A name pending before the try keeps its declaration in front of it.
+        self._close_arm_join(join, scope_before, pending_before,
+                             keep=forced - pending_before)
+
+        self._continues_cross_cleanup(stmt, cont_mark, handler_conts)
+        if stmt.finally_body:
+            # The arms' forced names, declared in front before the finally
+            # rebinds any of them.
+            self._record_try_front(
+                stmt, ((set(self.ctx.func.current_scope.bindings) - scope_before)
+                       & forced) - pending_before)
+            self._analyze_finally_body(stmt, before, try_kills,
+                                       consume_mark=consume_mark)
+            # The finally body's bindings share the arms' slots.
+            arm_bindings = ([a.bindings for a in join.arms]
+                            + [dict(self.ctx.func.current_scope.bindings)])
+            self._merge_arm_readonly(arm_bindings)
+            self._sync_promoted_var_types(set().union(*arm_bindings))
+
+        branch_new, predecl = self._arm_join_predecl(scope_before,
+                                                     assigned_before)
+        # A forced name a later arm handed back to a loop's pending entry
+        # (`_enter_sibling_arm`) still has the declaration an earlier arm
+        # bound, which the C++ shape needs in front: at that arm's type.
+        arm_types: dict[str, TpyType] = {}
+        for a in join.arms:
+            for name, t in a.bindings.items():
+                arm_types.setdefault(name, t)
+        given_back = {n for n in forced - branch_new - pending_before
+                      - scope_before if n in arm_types}
+        predecl |= ((forced & branch_new) | given_back) - (
+            self.ctx.func.global_declarations)
+        predecl -= self._frame_block_keeps(
+            branch_new, predecl, "'try' statement",
+            keepable=branch_new - pinned)
+        if predecl:
+            # Adds to what `_record_try_front` recorded while the arms were
+            # analysed (a subset: those names are `pinned`), and refreshes
+            # their types.
+            self.ctx.record_branch_decls(stmt, {
+                name: (self.ctx.func.current_scope.bound_type(name)
+                       or arm_types[name])
+                for name in sorted(predecl)})
+            if tier is not TryTier.RETURN:
+                # The lowering keeps these in hoisted slots no use moves out of.
+                self.ctx.func.hoisted_vars |= predecl
+            self.deduction.promote_hoisted_views(predecl, branch_new - predecl)
+        self.ctx.block_locals_of[stmt] = branch_new - predecl
+        self._declare_carried_in_arms(
+            [(h.body, set(a.carried), a.bindings)
+             for h, a in zip(stmt.handlers, join.arms[1:])],
+            predecl)
+
+    def _continue_mark(self) -> int | None:
+        """How many `continue` edges the innermost loop's body has filed
+        (`LoopClauseEdges.continues`); None outside a loop body."""
+        stack = self.ctx.func.loop_clause_edges
+        return len(stack[-1].continues) if stack else None
+
+    def _continues_cross_cleanup(self, stmt: TpyTry, mark: int | None,
+                                 handler_conts: list[tuple[int, int, str]]
+                                 ) -> None:
+        """A `continue` filed in the try's body, handlers or `else` (from
+        `mark`) reaches the loop head only after the cleanup it crosses: the
+        handler's end retires its capture, the finally may delete names --
+        so the edge's state is what is left after both."""
+        if mark is None:
+            return
+        conts = self.ctx.func.loop_clause_edges[-1].continues
+        for start, end, capture in handler_conts:
+            for i in range(start, end):
+                conts[i] = conts[i] - {capture}
+        if stmt.finally_body:
+            deletes = self.ctx.fact_kills(stmt.finally_body).deletes
+            if deletes:
+                for i in range(mark, len(conts)):
+                    conts[i] = conts[i] - deletes
+
+    def _record_try_front(self, stmt: TpyTry, names: set[str]) -> None:
+        """Record `names` among the declarations in front of `stmt` while its
+        arms are still being analysed, for a loop head in a later arm
+        (`_declaration_in_scope`); the try's own record at its end keeps
+        them and adds the rest."""
+        names = names - self.ctx.func.global_declarations
+        if names:
+            self.ctx.record_branch_decls(stmt, {
+                name: self.ctx.func.current_scope.bound_type(name)
+                for name in sorted(names)})
+
+    def _try_forced_decls(self, stmt: TpyTry, tier: TryTier, join: FlowJoin,
+                          body_new: set[str], scope_before: set[str],
+                          assigned_before: frozenset[str]
+                          ) -> tuple[set[str], set[str]]:
+        """The names the emitted C++ shape declares in front of a try
+        whatever reads them, and those a generator may not stay in its arm
+        for (`_frame_block_keeps`): a return-tier handler is a goto target
+        no declaration may be jumped over; the `else`, the `finally` and
+        the code after a try whose handlers all leave are emitted outside
+        the throw-tier body's C++ block; a finally runs on every exit path,
+        sharing the arms' slots. A try no path leaves keeps its body's names
+        in front too, as the lowering cannot declare some of them in the
+        body (a protocol method's result). Read off the arms' bindings,
+        before `_unbind_branch_pending` takes any back."""
+        merged = join.state()
+        if tier is TryTier.RETURN:
+            forced = set().union(*(a.bindings for a in join.arms)) - scope_before
+            return forced, forced
+        if (stmt.finally_body or stmt.else_body
+                or (all(a.terminated for a in join.arms[1:])
+                    and not merged.init_terminated)):
+            forced = body_new | scope_bound_names(stmt.finally_body)
+            return forced, forced
+        if merged.init_terminated:
+            return (body_new & (merged.definitely_assigned - assigned_before),
+                    set())
+        return set(), set()
+
+    def _resolve_try_handlers(self, stmt: TpyTry,
+                              tier: TryTier) -> 'list[RecordInfo | None]':
+        """Validate the handlers for the tier's dispatch and resolve the class
+        each names (None: a bare `except:` or the ReturnException
+        catch-all)."""
+        if tier is TryTier.RETURN:
+            # The return tier dispatches on one error type.
+            if len(stmt.handlers) != 1:
+                if any(h.from_tuple_clause for h in stmt.handlers):
+                    raise self.ctx.error(
+                        "the 'except (A, B):' tuple form is not supported on a "
+                        "return-tier (ReturnException) try/except, which carries a "
+                        "single error type; catch one type per clause", stmt)
+                raise self.ctx.error(
+                    "return-tier (ReturnException) try/except supports only a single handler", stmt)
+            handler = stmt.handlers[0]
+            proto = self.ctx.registry.scan_by_short_name(handler.exception_type)
+            if (proto is not None and f"{proto.module}.{proto.name}"
+                    == qnames.RETURN_EXCEPTION):
+                if handler.binding:
+                    raise self.ctx.error(
+                        "'except ReturnException as' binding is not supported", stmt)
+                return [None]
+            record = self._handler_class(handler)
+            if record is None:
+                raise self.ctx.error(
+                    f"Unknown error type '{handler.exception_type}'", stmt)
+            handler.resolved_type = record_owner(record)
+            return [record]
+        records: list[RecordInfo | None] = []
+        for h in stmt.handlers:
+            if h.exception_type is None:
+                records.append(None)
+                continue
+            # Qualify before lookup so dotted forms (`re.error`) bypass any
+            # local class with the same bare name.
+            record = self._handler_class(h)
+            if not record:
+                raise self.ctx.error(
+                    f"Unknown exception type '{h.exception_type}'", stmt)
+            if not is_exception_record(record, self.ctx.registry):
+                raise self.ctx.error(
+                    f"'{h.exception_type}' is not an exception type; "
+                    f"it must inherit from Exception", stmt)
+            records.append(record)
+            h.exception_type = self._exception_qname(h.exception_type, record)
+            h.resolved_type = record_owner(record)
+        return records
+
+    def _analyze_try_body(self, stmt: TpyTry, tier: TryTier,
+                          records: 'list[RecordInfo | None]') -> None:
+        """The try body; a return-tier one under its handler's error type, so
+        call analysis admits the `@error_return` calls it catches."""
+        if tier is not TryTier.RETURN:
+            self.analyze_block(stmt.try_body)
+            return
+        prev_try_error = self.ctx.func.try_except_error_type
+        prev_handled = self.ctx.func.try_except_error_handled
+        self.ctx.func.try_except_error_handled = False
+        record = records[0]
+        self.ctx.func.try_except_error_type = (
+            "*" if record is None
+            else self._exception_qname(stmt.handlers[0].exception_type,
+                                       record))
+        self.analyze_block(stmt.try_body)
+        # The last analysis of this body wins. `trial_scope` rolls back the
+        # context but not AST mutations, so accumulating would let a
+        # discarded trial's True stand over a real analysis that says False
+        # -- a reject with no way back.
+        stmt.handled_error_return = self.ctx.func.try_except_error_handled
+        self.ctx.func.try_except_error_type = prev_try_error
+        self.ctx.func.try_except_error_handled = prev_handled
+
+    def _analyze_handler(self, h: TpyExceptHandler,
+                         record: 'RecordInfo | None', tier: TryTier) -> None:
+        """One handler arm. Its `as` name is an arm-local capture over the
+        function's one local of that name, as a match capture is: bound for
+        the body, then the name's previous binding comes back, unassigned
+        on this arm's path (CPython deletes it at the handler's end)."""
+        bindings = self.ctx.func.current_scope.bindings
+        binder_scope = self.ctx.func.current_scope
+        captures = h.binding is not None and record is not None
+        prev_scope_type = bindings.get(h.binding) if h.binding else None
+        prev_ns_binding = None
+        ns_bound = False
+        prev_binder = None
+        if captures:
+            exc_type = NominalType(record.name,
+                                   _module_qname=record.qualified_name())
+            bindings[h.binding] = exc_type
+            prev_binder = register_binder(self.ctx, binder_scope, h.binding, h)
+            self.init.mark_assigned(h.binding)
+            if self.ctx.func.current_ns:
+                prev_ns_binding = self.ctx.func.current_ns.lookup_local(h.binding)
+                self.ctx.func.current_ns.bind_capture(
+                    h.binding, exc_type, frame_exempt=True)
+                ns_bound = True
+        prev_except_tier = self.ctx.func.in_except_tier
+        prev_has_binding = self.ctx.func.in_except_has_binding
+        self.ctx.func.in_except_tier = (
+            TryTier.RETURN if tier is TryTier.RETURN else TryTier.THROW)
+        self.ctx.func.in_except_has_binding = h.binding is not None
+        self.analyze_block(h.body)
+        self.ctx.func.in_except_tier = prev_except_tier
+        self.ctx.func.in_except_has_binding = prev_has_binding
+        if captures:
+            # Read afresh: a nested def in the body restores the function
+            # state from a snapshot.
+            binder_scope = self.ctx.func.current_scope
+            bindings = binder_scope.bindings
+            if prev_scope_type is not None:
+                bindings[h.binding] = prev_scope_type
+            else:
+                bindings.pop(h.binding, None)
+            unregister_binder(binder_scope, h.binding, prev_binder)
+        self._retire_capture_binding(h.binding, prev_ns_binding, ns_bound)
+
+    def _close_arm_join(self, join: FlowJoin, scope_before: set[str],
+                        pending_before: set[str], *,
+                        keep: 'AbstractSet[str]' = frozenset()) -> None:
+        """Continue after a statement whose arms (`join.arms`) join as an
+        `if`'s do: the merged flow facts, the `Own` parameters consumed on
+        every live arm, one slot type per name (readonly when any arm left
+        it so), and a name one arm binds while another arm's loop body owns
+        it left to its pending entry -- unless it is declared in front of
+        the statement anyway (`keep`), which every arm then shares."""
+        join.close()
+        arms = join.arms
+        self._merge_consumed_arms([(a.terminated, a.consumed_own)
+                                   for a in arms])
+        bindings = [a.bindings for a in arms]
+        self._merge_arm_readonly(bindings)
+        self._sync_promoted_var_types(set().union(*bindings))
+        self._unbind_branch_pending(
+            scope_before, pending_before,
+            [(set(a.pending), set(a.bindings)) for a in arms], keep=keep)
+
+    def _arm_join_predecl(self, scope_before: set[str],
+                          assigned_before: frozenset[str]
+                          ) -> tuple[set[str], set[str]]:
+        """The names a statement's arms first bound, and those of them
+        declared in front of it for a read after it: the ones assigned on
+        every path out of it (none when no path continues)."""
+        f = self.ctx.func
+        branch_new = set(f.current_scope.bindings) - scope_before
+        if f.init_terminated:
+            return branch_new, set()
+        newly_assigned = f.definitely_assigned - assigned_before
+        return branch_new, (branch_new & newly_assigned) - f.global_declarations
 
     @staticmethod
     def _walk_deferred_return_names(stmts: list[TpyStmt],
@@ -3813,34 +4127,20 @@ class StatementAnalyzer:
                     self.ctx.finally_return_candidates.discard(leaf)
 
     def _analyze_finally_body(self, stmt: TpyTry, before: FlowFacts,
-                              try_kills: FactKills | None = None, *,
+                              try_kills: FactKills, *,
                               consume_mark: int) -> None:
-        """Analyze a finally body under all-paths entry facts.
-
-        The finally runs on the normal path AND on any mid-try (or
-        mid-handler) exception, so check-elision facts the try/else/handler
-        bodies may have killed -- or only established -- must not be assumed
-        inside it: its entry is the join of before (the state ahead of
-        the try statement) with the bodies' end state, minus their kills.
-        After the body, normal-path facts are restored for the code
-        following the try statement (they hold whenever control flows past
-        it normally), minus whatever the finally body itself killed.
-
-        ``try_kills`` lets callers that already scanned the try body for
-        handler entry pass the result in instead of re-scanning.
-        """
-        if not stmt.finally_body:
-            return
+        """Analyze a finally body, entered from any point of the statement
+        (`join_entry_from_any_point`); after it the normal path's facts hold
+        again, minus what the finally kills or deletes, plus what it
+        established."""
         entry_kills = FactKills()
-        entry_kills.update(try_kills if try_kills is not None
-                           else self.ctx.fact_kills(
-                               stmt.try_body))
+        entry_kills.update(try_kills)
         if stmt.else_body:
-            entry_kills.update(self.ctx.fact_kills(
-                stmt.else_body))
+            entry_kills.update(self.ctx.fact_kills(stmt.else_body))
         for h in stmt.handlers:
-            entry_kills.update(self.ctx.fact_kills(
-                h.body))
+            entry_kills.update(self.ctx.fact_kills(h.body))
+        entry_kills.deletes |= handler_deletes(stmt)
+        normal = self.init.save()
         normal_narrowed = dict(self.ctx.func.narrowed_types)
         normal_non_null = set(self.ctx.func.non_null_ptr_vars)
         normal_ranges = dict(self.ctx.func.value_ranges)
@@ -3864,376 +4164,32 @@ class StatementAnalyzer:
         self.ctx.func.narrowed_types = normal_narrowed
         self.ctx.func.non_null_ptr_vars = normal_non_null
         self.ctx.func.value_ranges = normal_ranges
-        self.init.apply_fact_kills(self.ctx.fact_kills(
-            stmt.finally_body))
+        finally_kills = self.ctx.fact_kills(stmt.finally_body)
+        self.init.apply_fact_kills(finally_kills)
         self.ctx.func.narrowed_types.update(after_narrowed)
         self.ctx.func.non_null_ptr_vars |= after_non_null
         self.ctx.func.value_ranges.update(after_ranges)
+        f = self.ctx.func
+        f.definitely_assigned |= (normal.definitely_assigned
+                                  - finally_kills.deletes)
+        f.loop_bound_assigned |= (normal.loop_bound_assigned
+                                  - finally_kills.deletes)
+        f.loop_bound_assigned -= f.definitely_assigned
+        f.init_terminated = f.init_terminated or normal.init_terminated
         # Past the statement the exception paths' consumptions do not hold
         # (control only gets there normally), the finally's own do.
         exc_only = joined - normal_consumed
-        self.ctx.func.consumed_vars -= (
-            exc_only - self.ctx.consumed_since(finally_mark))
+        f.consumed_vars -= exc_only - self.ctx.consumed_since(finally_mark)
 
-    def _analyze_try_finally_only(self, stmt: TpyTry) -> None:
-        """Analyze try/finally with no except handlers."""
-        scope_before = set(self.ctx.func.current_scope.bindings.keys())
-        before = self.init.save()
-        consume_mark = len(self.ctx.func.consume_log)
-        self.analyze_block(stmt.try_body)
-        try_bindings = dict(self.ctx.func.current_scope.bindings)
-        self._analyze_finally_body(stmt, before, consume_mark=consume_mark)
-        # Hoist try-body variables so they're accessible in the finally body,
-        # and finally-body first bindings so the duplicated finally emissions
-        # (catch path / normal path / return sites) all assign one function-
-        # scope slot -- which also keeps them visible after the try, per
-        # Python scoping. Mark as hoisted so non-value types use pointer
-        # indirection.
-        all_bindings = dict(try_bindings)
-        all_bindings.update(self.ctx.func.current_scope.bindings)
-        branch_new = set(all_bindings.keys()) - scope_before
-        predecl = branch_new - self.ctx.func.global_declarations
-        self._frame_block_keeps(branch_new, predecl, "'try' statement")
-        if predecl:
-            self.ctx.record_branch_decls(stmt, {
-                name: all_bindings[name]
-                for name in sorted(predecl)
-                if name in all_bindings
-            })
-            self.ctx.func.hoisted_vars |= predecl
-            self.deduction.promote_hoisted_views(predecl)
-
-    def _analyze_try_return(self, stmt: TpyTry) -> None:
-        """Analyze return-tier try/except (ReturnException, goto-based)."""
-        # Return tier supports single handler or ReturnException catch-all
-        if len(stmt.handlers) != 1:
-            if any(h.from_tuple_clause for h in stmt.handlers):
-                raise self.ctx.error(
-                    "the 'except (A, B):' tuple form is not supported on a "
-                    "return-tier (ReturnException) try/except, which carries a "
-                    "single error type; catch one type per clause", stmt)
-            raise self.ctx.error(
-                "return-tier (ReturnException) try/except supports only a single handler", stmt)
-        handler = stmt.handlers[0]
-
-        scope_before = set(self.ctx.func.current_scope.bindings.keys())
-        before = self.init.save()
-        consumed_before = self.ctx.func.current_consumed_own_params.copy()
-        bindings_before = dict(self.ctx.func.current_scope.bindings)
-        ns_types_before = self._save_ns_var_types()
-
-        # Detect except ReturnException catch-all
-        proto = self.ctx.registry.scan_by_short_name(handler.exception_type)
-        is_return_exception_catch_all = (
-            proto is not None
-            and f"{proto.module}.{proto.name}" == qnames.RETURN_EXCEPTION
-        )
-
-        if is_return_exception_catch_all and handler.binding:
-            raise self.ctx.error(
-                "'except ReturnException as' binding is not supported", stmt)
-
-        handler_record = None
-        if not is_return_exception_catch_all:
-            handler_record = self._handler_class(handler)
-            if handler_record is None:
-                raise self.ctx.error(
-                    f"Unknown error type '{handler.exception_type}'", stmt)
-            handler.resolved_type = record_owner(handler_record)
-
-        # Set try context so call analysis can allow error_return calls
-        prev_try_error = self.ctx.func.try_except_error_type
-        prev_handled = self.ctx.func.try_except_error_handled
-        self.ctx.func.try_except_error_handled = False
-        if is_return_exception_catch_all:
-            self.ctx.func.try_except_error_type = "*"
-        else:
-            self.ctx.func.try_except_error_type = self._exception_qname(
-                handler.exception_type, handler_record)
-
-        consume_mark = len(self.ctx.func.consume_log)
-        self.analyze_block(stmt.try_body)
-        consume_body_end = len(self.ctx.func.consume_log)
-
-        # The last analysis of this body wins. `trial_scope` rolls back the
-        # context but not AST mutations, so accumulating would let a
-        # discarded trial's True stand over a real analysis that says False
-        # -- a reject with no way back.
-        stmt.handled_error_return = self.ctx.func.try_except_error_handled
-        self.ctx.func.try_except_error_type = prev_try_error
-        self.ctx.func.try_except_error_handled = prev_handled
-
-        self.analyze_block(stmt.else_body)
-        then_state = self.init.save()
-        consumed_after_then = self.ctx.func.current_consumed_own_params.copy()
-        then_terminated = self.ctx.func.init_terminated
-        try_bindings = dict(self.ctx.func.current_scope.bindings)
-
-        # Restore to pre-try state for except branch. An exception can be
-        # thrown at ANY point in the try body, so facts the body may have
-        # killed must not be assumed in the handler.
-        self._enter_sibling_arm(bindings_before, ns_types_before, before)
-        try_kills = self.ctx.fact_kills(stmt.try_body)
-        self.init.apply_fact_kills(try_kills)
-        self.ctx.func.current_consumed_own_params = consumed_before.copy()
-        self.init.join_consumed(
-            self.ctx.consumed_since(consume_mark, consume_body_end))
-
-        # Register except binding -- use find_record_by_qname because
-        # handler.exception_type may be module-qualified (e.g. from macros).
-        prev_ns_binding = None
-        ns_bound = False
-        binder_scope = self.ctx.func.current_scope
-        prev_binder = None
-        if handler.binding:
-            exc_record = handler_record
-            if exc_record:
-                exc_type = NominalType(exc_record.name, _module_qname=exc_record.qualified_name())
-                self.ctx.func.current_scope.bindings[handler.binding] = exc_type
-                prev_binder = register_binder(
-                    self.ctx, binder_scope, handler.binding, handler)
-                self.init.mark_assigned(handler.binding)
-                if self.ctx.func.current_ns:
-                    prev_ns_binding = self.ctx.func.current_ns.lookup_local(
-                        handler.binding)
-                    self.ctx.func.current_ns.bind_capture(
-                        handler.binding, exc_type, frame_exempt=True)
-                    ns_bound = True
-
-        # Set in_except_tier for bare raise validation
-        prev_except_tier = self.ctx.func.in_except_tier
-        prev_has_binding = self.ctx.func.in_except_has_binding
-        self.ctx.func.in_except_tier = TryTier.RETURN
-        self.ctx.func.in_except_has_binding = handler.binding is not None
-        self.analyze_block(handler.body)
-        self.ctx.func.in_except_tier = prev_except_tier
-        self.ctx.func.in_except_has_binding = prev_has_binding
-
-        if handler.binding and handler.binding in self.ctx.func.current_scope.bindings:
-            del self.ctx.func.current_scope.bindings[handler.binding]
-        if handler.binding and handler_record:
-            unregister_binder(binder_scope, handler.binding, prev_binder)
-        self._retire_capture_binding(handler.binding, prev_ns_binding, ns_bound)
-        else_state = self.init.save()
-        consumed_after_else = self.ctx.func.current_consumed_own_params.copy()
-        else_terminated = self.ctx.func.init_terminated
-
-        self.init.merge_branches(then_state, else_state)
-        self._merge_consumed_own(
-            then_terminated, else_terminated,
-            consumed_after_then, consumed_after_else)
-
-        # Analyze finally body (runs on all paths, doesn't affect branch merging)
-        self._analyze_finally_body(stmt, before, try_kills,
-                                   consume_mark=consume_mark)
-        self._merge_arm_readonly([try_bindings,
-                                  dict(self.ctx.func.current_scope.bindings)])
-
-        # Hoist all declarations for goto-based dispatch
-        all_bindings = dict(try_bindings)
-        all_bindings.update(self.ctx.func.current_scope.bindings)
-        branch_new = set(all_bindings.keys()) - scope_before
-        if handler.binding:
-            branch_new.discard(handler.binding)
-        predecl = branch_new - self.ctx.func.global_declarations
-        self._frame_block_keeps(branch_new, predecl, "'try' statement")
-        if predecl:
-            self.ctx.record_branch_decls(stmt, {
-                name: all_bindings[name]
-                for name in sorted(predecl)
-                if name in all_bindings
-            })
-            self.deduction.promote_hoisted_views(predecl, branch_new - predecl)
-        self.ctx.block_locals_of[stmt] = branch_new - predecl
-
-    def _analyze_try_throw(self, stmt: TpyTry) -> None:
-        """Analyze throw-tier try/except (C++ try/catch)."""
-        scope_before = set(self.ctx.func.current_scope.bindings.keys())
-        before = self.init.save()
-        consumed_before = self.ctx.func.current_consumed_own_params.copy()
-        bindings_before = dict(self.ctx.func.current_scope.bindings)
-        ns_types_before = self._save_ns_var_types()
-        consume_mark = len(self.ctx.func.consume_log)
-
-        # Validate all handlers and save resolved records for binding.
-        # Qualify before lookup so dotted forms (`re.error`) bypass any local
-        # class with the same bare name.
-        handler_records: list[RecordInfo | None] = []
-        for h in stmt.handlers:
-            if h.exception_type is not None:
-                record = self._handler_class(h)
-                if not record:
-                    raise self.ctx.error(
-                        f"Unknown exception type '{h.exception_type}'", stmt)
-                if not is_exception_record(record, self.ctx.registry):
-                    raise self.ctx.error(
-                        f"'{h.exception_type}' is not an exception type; "
-                        f"it must inherit from Exception", stmt)
-                handler_records.append(record)
-                h.exception_type = self._exception_qname(h.exception_type, record)
-                h.resolved_type = record_owner(record)
-            else:
-                handler_records.append(None)
-
-        # Analyze try body
-        self.analyze_block(stmt.try_body)
-        consume_body_end = len(self.ctx.func.consume_log)
-        # Capture try-body bindings BEFORE else (else vars are scoped to the
-        # if(__ok) block in C++ and must not leak into post-try scope)
-        try_bindings = dict(self.ctx.func.current_scope.bindings)
-
-        # Analyze else body
-        self.analyze_block(stmt.else_body)
-        arm_bindings = [dict(self.ctx.func.current_scope.bindings)]
-        then_state = self.init.save()
-        consumed_after_then = self.ctx.func.current_consumed_own_params.copy()
-        then_terminated = self.ctx.func.init_terminated
-
-        # Analyze each except handler as a separate branch from pre-try state.
-        # An exception can be thrown at ANY point in the try body, so facts
-        # the body may have killed must not be assumed in any handler.
-        try_kills = self.ctx.fact_kills(stmt.try_body)
-        handler_states: list[tuple] = []
-        handler_carried: list[set[str]] = []
-        for i, h in enumerate(stmt.handlers):
-            handler_carried.append(self._enter_sibling_arm(
-                bindings_before, ns_types_before, before))
-            self.init.apply_fact_kills(try_kills)
-            self.ctx.func.current_consumed_own_params = consumed_before.copy()
-            self.init.join_consumed(
-                self.ctx.consumed_since(consume_mark, consume_body_end))
-
-            record = handler_records[i]
-            prev_ns_binding = None
-            ns_bound = False
-            binder_scope = self.ctx.func.current_scope
-            prev_binder = None
-            if h.binding and record is not None:
-                exc_type = NominalType(record.name, _module_qname=record.qualified_name())
-                self.ctx.func.current_scope.bindings[h.binding] = exc_type
-                prev_binder = register_binder(
-                    self.ctx, binder_scope, h.binding, h)
-                self.init.mark_assigned(h.binding)
-                if self.ctx.func.current_ns:
-                    prev_ns_binding = self.ctx.func.current_ns.lookup_local(
-                        h.binding)
-                    self.ctx.func.current_ns.bind_capture(
-                        h.binding, exc_type, frame_exempt=True)
-                    ns_bound = True
-
-            prev_except_tier = self.ctx.func.in_except_tier
-            self.ctx.func.in_except_tier = TryTier.THROW
-            self.analyze_block(h.body)
-            self.ctx.func.in_except_tier = prev_except_tier
-
-            if h.binding and h.binding in self.ctx.func.current_scope.bindings:
-                del self.ctx.func.current_scope.bindings[h.binding]
-            if h.binding and record is not None:
-                unregister_binder(binder_scope, h.binding, prev_binder)
-            self._retire_capture_binding(h.binding, prev_ns_binding, ns_bound)
-            arm_bindings.append(dict(self.ctx.func.current_scope.bindings))
-
-            handler_states.append((
-                self.init.save(),
-                self.ctx.func.current_consumed_own_params.copy(),
-                self.ctx.func.init_terminated,
-            ))
-
-        # Merge all branches: success path + all handler paths
-        all_states = [then_state] + [s for s, _, _ in handler_states]
-        all_terminated = [then_terminated] + [t for _, _, t in handler_states]
-        all_consumed = [consumed_after_then] + [c for _, c, _ in handler_states]
-
-        # Multi-branch merge: start from first, merge pairwise
-        merged = all_states[0]
-        for s in all_states[1:]:
-            self.init.merge_branches(merged, s)
-            merged = self.init.save()
-
-        # Merge consumed Own[T] params
-        if all(all_terminated):
-            result_consumed: set[str] = set()
-            for c in all_consumed:
-                result_consumed |= c
-        elif any(all_terminated):
-            result_consumed = set()
-            for t, c in zip(all_terminated, all_consumed):
-                if not t:
-                    result_consumed = result_consumed & c if result_consumed else c.copy()
-        else:
-            result_consumed = all_consumed[0].copy()
-            for c in all_consumed[1:]:
-                result_consumed &= c
-        self.ctx.func.current_consumed_own_params = result_consumed
-
-        # Analyze finally body. Bindings first introduced by the finally
-        # body hoist with the try-body vars below: the duplicated finally
-        # emissions (catch path / normal path / return sites) all need one
-        # function-scope slot, which also keeps them visible after the try,
-        # per Python scoping.
-        pre_finally_names = set(self.ctx.func.current_scope.bindings.keys())
-        self._analyze_finally_body(stmt, before, try_kills,
-                                   consume_mark=consume_mark)
-        finally_new = {
-            name: t for name, t in self.ctx.func.current_scope.bindings.items()
-            if name not in pre_finally_names and name not in scope_before}
-
-        # Throw-tier uses C++ try/catch with proper scoping -- no goto hoisting
-        # needed in general. BUT try-body variables must be hoisted when:
-        # - finally body exists: finally code runs after the try/catch block
-        # - else body exists: else code is emitted after the try/catch block
-        # - code continues after try/except and try-body vars are in scope
-        #   (all handlers terminate, so post-try code uses try-body vars)
-        all_handlers_terminate = all(t for _, _, t in handler_states)
-        # full hoist needs EVERY try-body var visible (even maybe-assigned),
-        # unlike the definitely-assigned-only da_new below.
-        needs_full_hoist = (stmt.finally_body or stmt.else_body
-                            or (all_handlers_terminate and not self.ctx.func.init_terminated))
-        # The finally body runs on every path, so its bindings count as an arm.
-        arm_bindings.append(dict(self.ctx.func.current_scope.bindings))
-        self.ctx.func.current_scope.bindings = dict(try_bindings)
-        self.ctx.func.current_scope.bindings.update(finally_new)
-        self._merge_arm_readonly(arm_bindings)
-        # The try-body snapshot predates the handlers, whose bindings of the
-        # same names joined into the one slot type.
-        self._sync_promoted_var_types(set(self.ctx.func.current_scope.bindings))
-        all_bindings = dict(self.ctx.func.current_scope.bindings)
-        branch_new = set(all_bindings.keys()) - scope_before
-        for h in stmt.handlers:
-            if h.binding:
-                branch_new.discard(h.binding)
-        # Else hoist only the definitely-assigned-on-every-path vars (the
-        # if/else `branch_new & newly_assigned` rule); otherwise they declare
-        # inside the try block and the post-try read won't compile.
-        da_new = branch_new & (self.ctx.func.definitely_assigned - before.definitely_assigned)
-        predecl = (branch_new if needs_full_hoist else da_new) - self.ctx.func.global_declarations
-        self._frame_block_keeps(branch_new, predecl, "'try' statement")
-        if predecl:
-            self.ctx.record_branch_decls(stmt, {
-                name: all_bindings[name]
-                for name in sorted(predecl)
-                if name in all_bindings
-            })
-            self.ctx.func.hoisted_vars |= predecl
-            self.deduction.promote_hoisted_views(predecl, branch_new - predecl)
-        self.ctx.block_locals_of[stmt] = branch_new - predecl
-        self._declare_carried_in_arms(
-            [(h.body, carried - {h.binding}, bindings)
-             for h, carried, bindings in zip(
-                 stmt.handlers, handler_carried, arm_bindings[1:])],
-            predecl)
-
-    def _merge_consumed_own(self, then_terminated: bool, else_terminated: bool,
-                            consumed_then: set[str], consumed_else: set[str]) -> None:
-        """Merge consumed Own[T] params from two branches."""
-        if then_terminated and else_terminated:
-            self.ctx.func.current_consumed_own_params = consumed_then | consumed_else
-        elif then_terminated:
-            self.ctx.func.current_consumed_own_params = consumed_else
-        elif else_terminated:
-            self.ctx.func.current_consumed_own_params = consumed_then
-        else:
-            self.ctx.func.current_consumed_own_params = consumed_then & consumed_else
+    def _merge_consumed_arms(
+            self, arms: 'list[tuple[bool, AbstractSet[OwnSlot]]]') -> None:
+        """Merge the consumed Own[T] params of sibling arms, each
+        (terminated, consumed): consumed on every live arm, or on any when
+        no arm continues."""
+        live = [set(c) for t, c in arms if not t]
+        self.ctx.func.current_consumed_own_params = (
+            set.intersection(*live) if live
+            else set().union(*(c for _, c in arms)))
 
     def _register_foreach_iter_loans(self, stmt: TpyForEach,
                                      iterable_type: TpyType) -> bool:
@@ -4449,8 +4405,12 @@ class StatementAnalyzer:
         kind_label = "async context manager" if stmt.is_async else "context manager"
 
         # A suppressing `__exit__` resumes after the statement from any
-        # point its manager covers: from the first item's `__enter__` on.
+        # point its manager covers: from the first suppressing item's target
+        # binding on (an earlier manager's exit lets an exception through).
         before: FlowFacts | None = None
+        region_start = 0
+        region_scope: set[str] = set()
+        region_pending: set[str] = set()
         consume_mark = 0
         pushed: list[tuple[str, Scope, object]] = []
         # A readonly manager runs its dunders as declared
@@ -4461,7 +4421,7 @@ class StatementAnalyzer:
         peel_readonly = not stmt.is_async and not (
             isinstance(cur, TpyFunction)
             and (cur.is_generator or cur.is_async))
-        for item in stmt.items:
+        for item_index, item in enumerate(stmt.items):
             ctx_type = unwrap_own(unwrap_ref_type(
                 self.expr.analyze_expr(item.context_expr)))
             if peel_readonly:
@@ -4651,13 +4611,21 @@ class StatementAnalyzer:
 
             # Register the as-variable if present
             if item.target is not None:
-                if self.ctx.func.current_scope.bound_type(item.target) is None:
+                fresh = (self.ctx.func.current_scope.bound_type(item.target)
+                         is None)
+                if fresh:
                     self.ctx.declare_local(
                         item.target, self.ctx.func.current_scope.depth)
                 resolved = self._infer_new_local_type(
                     item.target, enter_type, None, None,
                     line=(stmt.loc.line if stmt.loc else None),
                 )
+                if fresh:
+                    # The C++ variable is declared at the `with` statement.
+                    self.ctx.func.fresh_bindings.setdefault(
+                        item.target, []).append((stmt, resolved))
+                else:
+                    note_with_target_rebound(self.ctx, item.target, stmt)
                 self.ctx.func.with_target_names.add(item.target)
                 item.enter_type = resolved
                 if (item.target_read_after and not stmt.is_async
@@ -4722,8 +4690,11 @@ class StatementAnalyzer:
                 # This item's `__aenter__` awaits before the next item's
                 # context expression (or the body) runs.
                 self.narrowing.invalidate_suspension_facts()
-            if before is None:
+            if before is None and item.exit_can_suppress:
                 before = self.init.save()
+                region_start = item_index
+                region_scope = set(self.ctx.func.current_scope.bindings)
+                region_pending = set(self.ctx.func.pending_loop_vars)
                 consume_mark = len(self.ctx.func.consume_log)
 
         # Analyze the body -- track new variable declarations so codegen
@@ -4731,17 +4702,20 @@ class StatementAnalyzer:
         scope_before = set(self.ctx.func.current_scope.bindings.keys())
 
         self.analyze_block(stmt.body)
-        if before is not None and any(
-                item.exit_can_suppress for item in stmt.items):
+        if before is not None:
             # A suppressing `__exit__` resumes after the statement from
-            # wherever its body raised, as a handler does: only facts that
-            # held once the first manager was entered and that nothing after
-            # it kills. The exit calls kill on every path, so they run after.
+            # wherever its region raised, as a handler does: only facts that
+            # held once it was entered and that nothing after it kills. The
+            # exit calls kill on every path, so they run after.
+            later = stmt.items[region_start + 1:]
             kills = self.ctx.fact_kills(
-                stmt.body,
-                extra_exprs=[item.context_expr for item in stmt.items[1:]])
-            kills.names.update(item.target for item in stmt.items[1:]
+                stmt.body, extra_exprs=[item.context_expr for item in later])
+            kills.names.update(item.target for item in later
                                if item.target is not None)
+            self._unbind_branch_pending(
+                region_scope, region_pending,
+                [(set(self.ctx.func.pending_loop_vars),
+                  set(self.ctx.func.current_scope.bindings))])
             self.init.join_entry_from_any_point(
                 before, kills, self.ctx.consumed_since(consume_mark))
         for item in reversed(stmt.items):
@@ -5224,7 +5198,9 @@ class StatementAnalyzer:
                     f"the default", stmt)
 
         self_is_receiver = self.ctx.receiver_self_in_scope()
-        enclosing = enclosing_scope_facts(self.ctx, nonlocal_names)
+        enclosing = enclosing_scope_facts(
+            self.ctx, nonlocal_names,
+            lambda name: self._declaration_in_scope(name, stmt))
 
         # Analyze body in isolated scope
         with self.scopes.nested_def_scope(func) as inner_scope:
@@ -5446,6 +5422,29 @@ class StatementAnalyzer:
         anchor = self.expr._pending_decl_anchor(pending.first_stack)
         return name in self.ctx.if_branch_decls.get(anchor, {})
 
+    def _declaration_in_scope(self, name: str, stmt: TpyStmt) -> bool:
+        """Whether a C++ declaration of local `name` is in scope at `stmt`:
+        a parameter, a `nonlocal` name, or written at a statement whose
+        declarations reach it (`DefReach.declared_before`) -- a first
+        binding of the name (a `with` target's at its statement), or a
+        statement it is declared in front of (`if_branch_decls`). Not a
+        flow fact: a `del` ends no C++ scope, and a declaration in a
+        sibling block reaches no merge after it."""
+        func = self.ctx.func.current_function
+        if (not isinstance(func, TpyFunction)
+                or self.ctx.func.current_scope.bound_type(name) is None):
+            return False
+        if (any(pname == name for pname, _ in func.params)
+                or name in self.ctx.func.current_nonlocal_names):
+            # Declared at the function's entry, or the enclosing function's
+            # variable the nested def captures.
+            return True
+        reach = def_reach(self.ctx.def_reach_cache, func, stmt)
+        sites = itertools.chain(
+            (node for node, _ in self.ctx.func.fresh_bindings.get(name, ())),
+            self.ctx.func.branch_decl_sites.get(name, ()))
+        return any(reach.declared_before(site, stmt) for site in sites)
+
     def _stamp_step_handover(self, stmt: TpyForEach, step: TpyType, *,
                              declared: TpyType | None = None) -> None:
         """Stamp what each step hands over (`step_handover_paths`) on the
@@ -5498,10 +5497,14 @@ class StatementAnalyzer:
                 self.expr._promote_pending_loop_var(stmt.var, stmt)
         elif stmt.var not in self.ctx.func.definitely_assigned:
             # A head-first name is bound only once an earlier read or binding
-            # has placed its one declaration.
-            if not self._pending_local_is_declared(stmt.var):
+            # has placed its one declaration; an unassigned local (deleted,
+            # or bound in a region an exception may have left early) whose
+            # declaration is in scope here is rebound in it.
+            if self._pending_local_is_declared(stmt.var):
+                self.expr._promote_pending_loop_var(stmt.var, stmt)
+            elif (stmt.var in self.ctx.func.pending_loop_vars
+                  or not self._declaration_in_scope(stmt.var, stmt)):
                 return
-            self.expr._promote_pending_loop_var(stmt.var, stmt)
         existing = self.ctx.func.current_scope.bound_type(stmt.var)
         if existing is None:
             return
@@ -5541,6 +5544,7 @@ class StatementAnalyzer:
                         stmt.var, fam, var_id=exist_bare.var_id)
             exist_bare = elem_bare = fam.owned_type
         stmt.hoist_loop_var = True
+        note_with_target_rebound(self.ctx, stmt.var, stmt)
         if self.pend.rebind(stmt.var, elem_bare, None, stmt) is not None:
             # A local whose bindings join takes the element as one more.
             return
@@ -5561,33 +5565,37 @@ class StatementAnalyzer:
         else:
             check((exist_bare, elem_bare))
 
-    def _unbind_branch_pending(self, scope_before: set[str],
-                               pending_before: set[str],
-                               pending_after_then: set[str],
-                               bindings_after_then: set[str],
-                               bindings_after_else: set[str]) -> None:
+    def _unbind_branch_pending(
+            self, scope_before: set[str], pending_before: set[str],
+            arms: 'list[tuple[set[str], set[str]]]', *,
+            keep: 'AbstractSet[str]' = frozenset()) -> None:
         """Take an arm's binding back out when a loop body elsewhere owns it.
 
         A name one arm assigns directly while ANOTHER arm's loop body (or a
         loop before the statement) binds it is not function-scoped from the
         arm's assignment -- that one declares inside the arm's C++ block, so
-        a read after the `if` would not see it. Dropping it from the
+        a read after the statement would not see it. Dropping it from the
         enclosing scope leaves the pending entry as the sole authority: the
         read promotes it, and the single declaration lands where it reaches
-        both arms. A name one arm both binds and makes pending crosses no
-        arm boundary and is left alone.
+        every arm. A name one arm both binds and makes pending crosses no
+        arm boundary and is left alone. Each arm, in analysis order, is
+        (pending loop variables at its end, scope bindings at its end).
         """
-        pending = self.ctx.func.pending_loop_vars
-        if not pending:
+        if not self.ctx.func.pending_loop_vars:
             return
-        then_pending_new = pending_after_then - pending_before
-        else_pending_new = set(pending) - pending_after_then
-        then_scope_new = bindings_after_then - scope_before
-        else_scope_new = bindings_after_else - scope_before
-        cross_arm = ((then_pending_new & else_scope_new)
-                     | (else_pending_new & then_scope_new)
-                     | ((then_scope_new | else_scope_new) & pending_before))
-        self._unbind_names(cross_arm)
+        prev = pending_before
+        pending_new: list[set[str]] = []
+        scope_new: list[set[str]] = []
+        for pending_end, bound in arms:
+            pending_new.append(pending_end - prev)
+            prev = pending_end
+            scope_new.append(bound - scope_before)
+        cross_arm = set().union(*scope_new) & pending_before
+        for i, p in enumerate(pending_new):
+            for j, b in enumerate(scope_new):
+                if i != j:
+                    cross_arm |= p & b
+        self._unbind_names(cross_arm - keep)
 
     def _unbind_names(self, names: set[str]) -> None:
         """Drop names from the current scope, leaving their pending entry the
@@ -5735,20 +5743,25 @@ class StatementAnalyzer:
         if ((not stmt.is_tuple_unpack or is_generator)
                 and var_name not in self.ctx.func.global_declarations):
             resolved = self._resolve_literal_type(elem_type)
-            stack = tuple(self.ctx.func.compound_stack)
-            # A head that bound a loop-body-first local is one more binding of
-            # that local: its entry keeps the first binding's anchor, which is
-            # where the one declaration stands.
+            # A head rebinding a declared local leaves it assigned after
+            # the loop only as it was before: this one-pass analysis cannot
+            # follow every edge a deleted name takes back to the head.
             if not (stmt.hoist_loop_var
-                    and self._is_body_first_local(var_name)):
-                self.ctx.func.pending_loop_vars[var_name] = PendingLocal(
-                    resolved, stack, stmt, head_first=True)
-            if runs_once:
-                # A provable loop binds its variable on every iteration, so
-                # it is assigned past the loop; an unprovable one leaves it
-                # maybe-assigned. Recorded on the flow state so a branch
-                # merge can take it back when only one arm runs the loop.
-                self.ctx.func.loop_bound_assigned.add(var_name)
+                    and not self._is_body_first_local(var_name)):
+                # A head that bound a loop-body-first local is one more
+                # binding of that local: its entry keeps the first binding's
+                # anchor, which is where the one declaration stands.
+                if not stmt.hoist_loop_var:
+                    self.ctx.func.pending_loop_vars[var_name] = PendingLocal(
+                        resolved, tuple(self.ctx.func.compound_stack), stmt,
+                        head_first=True)
+                if runs_once:
+                    # A provable loop binds its variable on every iteration,
+                    # so it is assigned past the loop; an unprovable one
+                    # leaves it maybe-assigned. Recorded on the flow state so
+                    # a branch merge can take it back when only one arm runs
+                    # the loop.
+                    self.ctx.func.loop_bound_assigned.add(var_name)
 
         head = stmt.body[0] if stmt.body else None
         head_targets = (frozenset(t for t in head.targets if t is not None)
@@ -7665,7 +7678,8 @@ class StatementAnalyzer:
                                                    constant=block_constant)
         # Track first var_decl for later type updates on reassignment-driven inference.
         # Every declaration: a later block may declare the name again.
-        self.ctx.func.fresh_bindings.append((stmt.name, stmt, var_type))
+        self.ctx.func.fresh_bindings.setdefault(stmt.name, []).append(
+            (stmt, var_type))
         if existing_type is None:
             self.ctx.func.var_decl_by_name[stmt.name] = stmt
         elif var_type is not None:
@@ -8963,8 +8977,9 @@ class StatementAnalyzer:
             if not is_external and name not in self.ctx.func.definitely_assigned:
                 self.ctx.resolve_name(name, stmt, verb="deleted")
                 raise self.ctx.error(not_assigned_message(name), stmt)
-            # Remove from definitely_assigned so use-after-del is caught
+            # Both spellings of "assigned", so use-after-del is caught
             self.ctx.func.definitely_assigned.discard(name)
+            self.ctx.func.loop_bound_assigned.discard(name)
             # Clear narrowing facts
             self.ctx.func.narrowed_types.pop(name, None)
             self.ctx.func.non_null_ptr_vars.discard(name)

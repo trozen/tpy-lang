@@ -428,19 +428,21 @@ def block_er(c: bool) -> int32:
     return keep.n * 10 + len(junk)
 
 
-# block-finally: the rebind sits in a `finally` emitted on the `continue`
-# path and the fall-through path, both filling one slot.
+# block-finally: `keep` takes `p` in a `finally` emitted on the `continue`
+# path and the fall-through path, which then rebinds `p`; `p` is bound before
+# the loop, since the finally may run before the try body binds it.
 def block_finally(c: bool) -> None:
     keep = Counter(0)
+    p = Counter(5)
     for i in range(2):
         try:
             p = Counter(10 + i)
             if c:
                 continue
         finally:
+            keep = p
             # Conservative (BUGS.md#loop-slot-reuse-false-warning).
-            keep = p  # tpyc: warning(/'keep' will not keep the object/)
-            p = Counter(20 + i)  # tpyc: ok
+            p = Counter(20 + i)  # tpyc: warning(/'keep' will not keep the object/)
             keep.bump()
         print("block-finally body", keep.n, p.n)
     junk = [Counter(70), Counter(80), Counter(90)]

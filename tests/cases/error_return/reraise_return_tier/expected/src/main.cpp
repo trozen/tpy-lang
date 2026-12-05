@@ -37,8 +37,8 @@ std::expected<int32_t, NotFound> outer(std::string_view key) {
         // except NotFound:
         __except_1:;
         {
-            auto& e = *__err_opt_1;
-            std::cout << e.code << "\n" << ::tpy::check_signals;
+            auto& __exc_e = *__err_opt_1;
+            std::cout << __exc_e.code << "\n" << ::tpy::check_signals;
             return ::tpy::make_unexpected(std::move(*__err_opt_1));
         }
         __after_try_1:;
@@ -79,8 +79,8 @@ void main() {
         // except NotFound:
         __except_3:;
         {
-            auto& e = *__err_opt_3;
-            std::cout << e.code << "\n" << ::tpy::check_signals;
+            auto& __exc_e = *__err_opt_3;
+            std::cout << __exc_e.code << "\n" << ::tpy::check_signals;
         }
         __after_try_3:;
     }
@@ -100,8 +100,8 @@ void main() {
         // except NotFound:
         __except_5:;
         {
-            auto& e = *__err_opt_5;
-            std::cout << e.code << "\n" << ::tpy::check_signals;
+            auto& __exc_e_2 = *__err_opt_5;
+            std::cout << __exc_e_2.code << "\n" << ::tpy::check_signals;
         }
         __after_try_5:;
     }

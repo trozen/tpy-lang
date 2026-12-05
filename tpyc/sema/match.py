@@ -425,8 +425,12 @@ class MatchAnalyzer:
                     self.ctx.func.current_ns.bind_capture(
                         name, declared, frame_exempt=not needs_frame_field)
                 if existing is None:
-                    self.ctx.func.fresh_bindings.append(
-                        (name, case.pattern, declared))
+                    self.ctx.func.fresh_bindings.setdefault(name, []).append(
+                        (case.pattern, declared))
+                else:
+                    # Local import: statements imports this module.
+                    from .statements import note_with_target_rebound
+                    note_with_target_rebound(self.ctx, name, stmt)
 
             # Narrow subject variable for class patterns. For polymorphic
             # dispatch the fact lets the arm body resolve `subject.method()`

@@ -248,9 +248,9 @@ std::expected<std::tuple<std::string, std::vector<std::string>*, std::vector<std
             bentries.emplace(::tpystd::os::scandir(bcur));
             __state = S_JOIN_2;
             continue;
-        } catch (const ::tpy::OSError& berr) {
+        } catch (const ::tpy::OSError& __exc_berr) {
             if ((onerror.has_value())) {
-                onerror.value()(berr);
+                onerror.value()(__exc_berr);
             }
             __state = S_JOIN_0;
             continue;
@@ -288,9 +288,9 @@ std::expected<std::tuple<std::string, std::vector<std::string>*, std::vector<std
             entries.emplace(::tpystd::os::scandir(cur));
             __state = S_JOIN_4;
             continue;
-        } catch (const ::tpy::OSError& err) {
+        } catch (const ::tpy::OSError& __exc_err) {
             if ((onerror.has_value())) {
-                onerror.value()(err);
+                onerror.value()(__exc_err);
             }
             __state = S_JOIN_1;
             continue;

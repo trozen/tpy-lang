@@ -83,48 +83,48 @@ void main() {
         try {
             int32_t v = ::tpyapp::main::take(::tpy::deref_check(p));
             std::cout << "arg" << " " << v << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "arg" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e) {
+            std::cout << "arg" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             int32_t v = ::tpyapp::main::ret(p);
             std::cout << "return" << " " << v << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "return" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_2) {
+            std::cout << "return" << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             int32_t x = ::tpy::deref_check(p);
             std::cout << "init" << " " << x << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "init" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_3) {
+            std::cout << "init" << " " << __exc_e_3 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             int32_t v = ::tpyapp::main::take_rec(::tpy::deref_check(q));
             std::cout << "record" << " " << v << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "record" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_4) {
+            std::cout << "record" << " " << __exc_e_4 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::string s = ::tpyapp::main::take_union(::tpy::Union<bool, std::string>(::tpy::deref_check(b)));
             std::cout << "union" << " " << s << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "union" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_5) {
+            std::cout << "union" << " " << __exc_e_5 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             int32_t v = User().run(p);
             std::cout << "method" << " " << v << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "method" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_6) {
+            std::cout << "method" << " " << __exc_e_6 << "\n" << ::tpy::check_signals;
         }
     }
     std::vector<int32_t> out = std::vector<int32_t>{};
@@ -140,8 +140,8 @@ void main() {
                     out.push_back(v);
                 }
             }
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "generator" << " " << ::tpy::ListPrinter(out) << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e_7) {
+            std::cout << "generator" << " " << ::tpy::ListPrinter(out) << " " << __exc_e_7 << "\n" << ::tpy::check_signals;
         }
     }
 }

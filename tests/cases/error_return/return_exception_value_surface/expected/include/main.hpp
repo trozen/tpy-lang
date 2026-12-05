@@ -399,9 +399,9 @@ inline int32_t Reader::read(std::string_view s) {
         // except ParseError:
         __except_3:;
         {
-            auto& e = *__err_opt_3;
+            auto& __exc_e = *__err_opt_3;
             this->seen = ::tpy::add_check<int32_t>(this->seen, 1);
-            return ::tpy::neg_check<int32_t>(e.line);
+            return ::tpy::neg_check<int32_t>(__exc_e.line);
         }
         __after_try_3:;
     }

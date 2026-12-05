@@ -585,6 +585,8 @@ void rc_fn() {
 //     res = Res()
 //     with res as r:
 //         print("with", r is res)  # tpyc: ok
+//     # bound before the try: the finally may be reached before the try body
+//     same = False
 //     try:
 //         same = a is c  # tpyc: ok
 //     finally:
@@ -670,7 +672,7 @@ void positions_fn(const ::tpy::BigInt& tag) {
     }
     __with_exit_1:
     __ctx_1.__exit__({}, nullptr, {});
-    bool same;
+    bool same = false;
     {
         try {
             same = ::tpy::same_object(&(a), &(c));

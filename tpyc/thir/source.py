@@ -318,6 +318,11 @@ class BindingRepr:
     # 'decl', 'hoist', 'loop', 'param', 'receiver', 'frame', ...); None for
     # `UNBOUND`. A refinement keeps it.
     site_kind: str | None = None
+    # The C++ name the binding is declared under where it is not the Python
+    # name (`THIRName.name_cpp`): a handler's `as` capture takes one of its
+    # own, so a finally copied into the catch at an early exit writes the
+    # function's variable of that name, not the caught exception.
+    cpp_name: str | None = None
     # The later sites that re-derived it, in order (the form stays).
     refinements: tuple[BindingRefinement, ...] = ()
     is_param: bool = False

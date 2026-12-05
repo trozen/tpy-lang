@@ -21,8 +21,8 @@ void main() {
         try {
             ::tpystd::coro::poll_once<std::monostate>(e);
             std::cout << "ERROR: second poll should have raised" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& ex) {
-            std::cout << "caught:" << " " << ex << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_ex) {
+            std::cout << "caught:" << " " << __exc_ex << "\n" << ::tpy::check_signals;
         }
     }
 }

@@ -205,8 +205,8 @@ __coro_gather_helper gather_helper() {
                         (*r.exception).__deref__().__raise__();
                     } catch (const ::tpy::CancelledError&) {
                         std::cout << "entry: cancelled" << "\n" << ::tpy::check_signals;
-                    } catch (const ::tpy::BaseException& e) {
-                        std::cout << "entry: unexpected" << " " << e.message << "\n" << ::tpy::check_signals;
+                    } catch (const ::tpy::BaseException& __exc_e) {
+                        std::cout << "entry: unexpected" << " " << __exc_e.message << "\n" << ::tpy::check_signals;
                     }
                 }
             } else if ((r.value.has_value())) {

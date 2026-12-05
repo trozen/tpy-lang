@@ -68,8 +68,8 @@ void main() {
                 __ctx_3.__exit__({}, nullptr, {});
                 throw;
             }
-        } catch (const ::tpy::IndexError& e) {
-            std::cout << (::tpy::str_concat("propagated: ", std::string(::tpy::__str__(e)))) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::IndexError& __exc_e) {
+            std::cout << (::tpy::str_concat("propagated: ", std::string(::tpy::__str__(__exc_e)))) << "\n" << ::tpy::check_signals;
         }
     }
 }

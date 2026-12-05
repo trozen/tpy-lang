@@ -46,7 +46,8 @@ void __tpy_init() {
     static std::optional<::tpy::ordered_set<int32_t>> __global_slot_6;
     c = &*(__global_slot_6 = ::tpy::ordered_set<int32_t>((::tpy::set_union((*a), (*b)))));
     int32_t __stop_0 = 7;
-    for (int32_t x = 1; x < __stop_0; ++x) {
+    for (int32_t __range_0 = 1; __range_0 < __stop_0; ++__range_0) {
+        x = __range_0;
         if (((*c).contains(x))) {
             std::cout << x << "\n" << ::tpy::check_signals;
         }
@@ -55,7 +56,8 @@ void __tpy_init() {
     static std::optional<::tpy::ordered_set<int32_t>> __global_slot_7;
     c = &*(__global_slot_7 = ::tpy::ordered_set<int32_t>((::tpy::set_intersection((*a), (*b)))));
     int32_t __stop_1 = 7;
-    for (int32_t x = 1; x < __stop_1; ++x) {
+    for (int32_t __range_1 = 1; __range_1 < __stop_1; ++__range_1) {
+        x = __range_1;
         if (((*c).contains(x))) {
             std::cout << x << "\n" << ::tpy::check_signals;
         }
@@ -64,7 +66,8 @@ void __tpy_init() {
     static std::optional<::tpy::ordered_set<int32_t>> __global_slot_8;
     c = &*(__global_slot_8 = ::tpy::ordered_set<int32_t>((::tpy::set_difference((*a), (*b)))));
     int32_t __stop_2 = 7;
-    for (int32_t x = 1; x < __stop_2; ++x) {
+    for (int32_t __range_2 = 1; __range_2 < __stop_2; ++__range_2) {
+        x = __range_2;
         if (((*c).contains(x))) {
             std::cout << x << "\n" << ::tpy::check_signals;
         }
@@ -73,7 +76,8 @@ void __tpy_init() {
     static std::optional<::tpy::ordered_set<int32_t>> __global_slot_9;
     c = &*(__global_slot_9 = ::tpy::ordered_set<int32_t>((::tpy::set_union(::tpy::set_construct<int32_t>(::tpy::Range<int32_t>(1, 4)), ::tpy::ordered_set<int32_t>({7})))));
     int32_t __stop_3 = 9;
-    for (int32_t x = 1; x < __stop_3; ++x) {
+    for (int32_t __range_3 = 1; __range_3 < __stop_3; ++__range_3) {
+        x = __range_3;
         if (((*c).contains(x))) {
             std::cout << x << "\n" << ::tpy::check_signals;
         }

@@ -24,7 +24,8 @@ void __tpy_init() {
     initialized = true;
 
     int32_t __stop_0 = 16;
-    for (int32_t i = 1; i < __stop_0; ++i) {
+    for (int32_t __range_0 = 1; __range_0 < __stop_0; ++__range_0) {
+        i = __range_0;
         if (((::tpy::mod_floor<int32_t>(i, 15)) == 0)) {
             std::cout << "FizzBuzz" << "\n" << ::tpy::check_signals;
         } else {

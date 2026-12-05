@@ -141,16 +141,16 @@ void main() {
     {
         try {
             ::tpyapp::main::refuse();
-        } catch (const ::tpy::ConnectionError& exc) {
-            std::cout << exc << "\n" << ::tpy::check_signals;
-            std::cout << exc.error_number << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ConnectionError& __exc_exc) {
+            std::cout << __exc_exc << "\n" << ::tpy::check_signals;
+            std::cout << __exc_exc.error_number << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw ::tpy::FileExistsError(17, std::string_view("File exists"), std::string_view("out.txt"));
-        } catch (const ::tpy::OSError& exc) {
-            std::cout << exc << " " << exc.filename << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::OSError& __exc_exc_2) {
+            std::cout << __exc_exc_2 << " " << __exc_exc_2.filename << "\n" << ::tpy::check_signals;
         }
     }
     ::tpy::OSError z = ::tpy::OSError();
@@ -158,22 +158,22 @@ void main() {
     {
         try {
             ::tpyapp::main::direct_mapped_enoent();
-        } catch (const ::tpy::FileNotFoundError& exc) {
-            std::cout << "direct mapped:" << " " << exc << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::FileNotFoundError& __exc_exc_3) {
+            std::cout << "direct mapped:" << " " << __exc_exc_3 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::bound_mapped();
-        } catch (const ::tpy::FileExistsError& exc) {
-            std::cout << "bound mapped:" << " " << exc << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::FileExistsError& __exc_exc_4) {
+            std::cout << "bound mapped:" << " " << __exc_exc_4 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::direct_mapped();
-        } catch (const ::tpy::OSError& exc) {
-            std::cout << "unmapped errno stays plain:" << " " << exc << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::OSError& __exc_exc_5) {
+            std::cout << "unmapped errno stays plain:" << " " << __exc_exc_5 << "\n" << ::tpy::check_signals;
         }
     }
     {
@@ -181,8 +181,8 @@ void main() {
             ::tpyapp::main::posthoc_plain();
         } catch (const ::tpy::FileNotFoundError&) {
             std::cout << "WRONG: post-hoc assignment re-mapped" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::OSError& exc) {
-            std::cout << "post-hoc stays plain:" << " " << exc << " " << exc.error_number << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::OSError& __exc_exc_6) {
+            std::cout << "post-hoc stays plain:" << " " << __exc_exc_6 << " " << __exc_exc_6.error_number << "\n" << ::tpy::check_signals;
         }
     }
     {
@@ -190,29 +190,29 @@ void main() {
             throw ::tpy::FileNotFoundError(1, std::string_view("Operation not permitted"));
         } catch (const ::tpy::PermissionError&) {
             std::cout << "WRONG: explicit subclass re-mapped" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::FileNotFoundError& exc) {
-            std::cout << "subclass kept:" << " " << exc << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::FileNotFoundError& __exc_exc_7) {
+            std::cout << "subclass kept:" << " " << __exc_exc_7 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpy::OSError(2, std::string_view("No such file or directory"), std::string_view("cfg.txt")).__raise__();
-        } catch (const ::tpy::FileNotFoundError& exc) {
-            std::cout << "filename mapped:" << " " << exc << " " << exc.filename << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::FileNotFoundError& __exc_exc_8) {
+            std::cout << "filename mapped:" << " " << __exc_exc_8 << " " << __exc_exc_8.filename << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpy::OSError().__raise__();
-        } catch (const ::tpy::OSError& exc) {
-            std::cout << "zero-arg plain:" << " " << ::tpy::print_bool((std::string(::tpy::__str__(exc)) == "")) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::OSError& __exc_exc_9) {
+            std::cout << "zero-arg plain:" << " " << ::tpy::print_bool((std::string(::tpy::__str__(__exc_exc_9)) == "")) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpy::OSError(4, std::string_view("Interrupted system call")).__raise__();
-        } catch (const ::tpy::InterruptedError& exc) {
-            std::cout << "mapped InterruptedError:" << " " << exc << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::InterruptedError& __exc_exc_10) {
+            std::cout << "mapped InterruptedError:" << " " << __exc_exc_10 << "\n" << ::tpy::check_signals;
         } catch (const ::tpy::OSError&) {
             std::cout << "WRONG: EINTR stayed plain" << "\n" << ::tpy::check_signals;
         }
@@ -220,8 +220,8 @@ void main() {
     {
         try {
             ::tpy::OSError(10, std::string_view("No child processes")).__raise__();
-        } catch (const ::tpy::ChildProcessError& exc) {
-            std::cout << "mapped ChildProcessError:" << " " << exc << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ChildProcessError& __exc_exc_11) {
+            std::cout << "mapped ChildProcessError:" << " " << __exc_exc_11 << "\n" << ::tpy::check_signals;
         } catch (const ::tpy::OSError&) {
             std::cout << "WRONG: ECHILD stayed plain" << "\n" << ::tpy::check_signals;
         }
@@ -229,8 +229,8 @@ void main() {
     {
         try {
             ::tpy::OSError(3, std::string_view("No such process")).__raise__();
-        } catch (const ::tpy::ProcessLookupError& exc) {
-            std::cout << "mapped ProcessLookupError:" << " " << exc << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ProcessLookupError& __exc_exc_12) {
+            std::cout << "mapped ProcessLookupError:" << " " << __exc_exc_12 << "\n" << ::tpy::check_signals;
         } catch (const ::tpy::OSError&) {
             std::cout << "WRONG: ESRCH stayed plain" << "\n" << ::tpy::check_signals;
         }

@@ -21,15 +21,15 @@ void main() {
     {
         try {
             std::cout << ::tpy::ord_str(std::string_view("ab")) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "caught:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e) {
+            std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::ord_str(std::string_view("")) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "caught:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e_2) {
+            std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
 }

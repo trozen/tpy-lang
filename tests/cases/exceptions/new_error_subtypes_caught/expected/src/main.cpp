@@ -41,43 +41,43 @@ void main() {
     {
         try {
             throw ::tpy::PermissionError(std::string_view("denied"));
-        } catch (const ::tpy::OSError& e) {
-            std::cout << "via OSError:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::OSError& __exc_e) {
+            std::cout << "via OSError:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw ::tpy::FloatingPointError("bad fp");
-        } catch (const ::tpy::ArithmeticError& e) {
-            std::cout << "via ArithmeticError:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ArithmeticError& __exc_e_2) {
+            std::cout << "via ArithmeticError:" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw ::tpy::RecursionError("too deep");
-        } catch (const ::tpy::RuntimeError& e) {
-            std::cout << "via RuntimeError:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::RuntimeError& __exc_e_3) {
+            std::cout << "via RuntimeError:" << " " << std::string(::tpy::__str__(__exc_e_3)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw ::tpy::EOFError("no more input");
-        } catch (const ::tpy::EOFError& e) {
-            std::cout << "exact EOFError:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::EOFError& __exc_e_4) {
+            std::cout << "exact EOFError:" << " " << std::string(::tpy::__str__(__exc_e_4)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw ::tpy::EOFError("eof again");
-        } catch (const ::tpy::Exception& e) {
-            std::cout << "eof via Exception:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::Exception& __exc_e_5) {
+            std::cout << "eof via Exception:" << " " << std::string(::tpy::__str__(__exc_e_5)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw ::tpy::PermissionError(std::string_view("perm again"));
-        } catch (const ::tpy::Exception& e) {
-            std::cout << "perm via Exception:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::Exception& __exc_e_6) {
+            std::cout << "perm via Exception:" << " " << std::string(::tpy::__str__(__exc_e_6)) << "\n" << ::tpy::check_signals;
         }
     }
 }

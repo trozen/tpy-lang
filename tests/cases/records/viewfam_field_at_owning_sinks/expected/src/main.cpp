@@ -221,7 +221,8 @@ void sec_comp(std::vector<Inner>& rows) {
 //     try:
 //         ls: list[str] = [o.inner.name]  # tpyc: ok
 //     finally:
-//         print("try", ls[0])
+//         print("try finally")
+//     print("try", ls[0])
 //     d: dict[str, int32] = {}
 //     match o.inner.n:
 //         case 2:
@@ -258,11 +259,12 @@ void sec_blocks(const Outer& o) {
         try {
             ls = {o.inner.name};
         } catch (...) {
-            std::cout << "try" << " " << ::tpy::__getitem__((*ls), 0) << "\n" << ::tpy::check_signals;
+            std::cout << "try finally" << "\n" << ::tpy::check_signals;
             throw;
         }
-        std::cout << "try" << " " << ::tpy::__getitem__((*ls), 0) << "\n" << ::tpy::check_signals;
+        std::cout << "try finally" << "\n" << ::tpy::check_signals;
     }
+    std::cout << "try" << " " << ::tpy::__getitem__((*ls), 0) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, int32_t> d = ::tpy::ordered_map<std::string, int32_t>();
     auto& __match_subject_1 = o.inner.n;
     switch (__match_subject_1) {

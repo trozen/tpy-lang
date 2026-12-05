@@ -77,7 +77,7 @@ int32_t handler_binding_declares(std::string_view s) {
         // except ParseError:
         __except_3:;
         {
-            auto& e = *__err_opt_3;
+            auto& __exc_e = *__err_opt_3;
             n = -2;
             std::cout << n << "\n" << ::tpy::check_signals;
         }

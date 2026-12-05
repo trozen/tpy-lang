@@ -248,8 +248,8 @@ void with_try(bool g, std::string_view name, bool boom) {
     }
     {
         try {
-            int32_t f;
             int32_t t;
+            int32_t f;
             {
                 try {
                     ::tpy::elided_slot<::tpyapp::fixtures::P> __tmp_7;

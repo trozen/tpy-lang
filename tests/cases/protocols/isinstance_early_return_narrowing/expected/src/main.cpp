@@ -368,8 +368,8 @@ std::string safe_raise(const Pet& p) {
     {
         try {
             return ::tpyapp::main::bare_raise(p);
-        } catch (const ::tpy::ValueError& e) {
-            return (::tpy::str_concat("caught: ", std::string(::tpy::__str__(e))));
+        } catch (const ::tpy::ValueError& __exc_e) {
+            return (::tpy::str_concat("caught: ", std::string(::tpy::__str__(__exc_e))));
         }
     }
 }

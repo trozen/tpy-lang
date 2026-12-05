@@ -887,12 +887,14 @@ void sec_block_clauses(std::string_view p, ::tpy::BytesView pb, int32_t n) {
     __after_else_2:;
     std::string x = std::string(::tpy::str_slice(p, ::tpy::BasicSlice{0, 1}));
     ::tpy::Bytes xb = ::tpy::Bytes(::tpy::bytes_slice(pb, ::tpy::BasicSlice{0, 1}));
+    std::string body3;
+    ::tpy::Bytes body3b;
     {
         try {
             throw ::tpy::ValueError("x");
         } catch (const ::tpy::ValueError&) {
-            std::string body3 = ::tpyapp::main::mk_s(3);
-            ::tpy::Bytes body3b = ::tpyapp::main::mk_b(3);
+            body3 = ::tpyapp::main::mk_s(3);
+            body3b = ::tpyapp::main::mk_b(3);
             x = ::tpy::str_slice(body3, ::tpy::BasicSlice{0, 4});
             xb = ::tpy::Bytes(::tpy::bytes_slice(body3b, ::tpy::BasicSlice{0, 4}));
         }

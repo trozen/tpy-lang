@@ -226,8 +226,8 @@ inline User User::from_json(std::string_view __s) {
         // except tplib.json.parser.JsonError:
         __except_1:;
         {
-            auto& __e = *__err_opt_1;
-            ::tpy::raise_assertion_error(__e.message);
+            auto& __exc___e = *__err_opt_1;
+            ::tpy::raise_assertion_error(__exc___e.message);
         }
         __after_try_1:;
     }
@@ -329,8 +329,8 @@ inline WithDefault WithDefault::from_json(std::string_view __s) {
         // except tplib.json.parser.JsonError:
         __except_3:;
         {
-            auto& __e = *__err_opt_3;
-            ::tpy::raise_assertion_error(__e.message);
+            auto& __exc___e = *__err_opt_3;
+            ::tpy::raise_assertion_error(__exc___e.message);
         }
         __after_try_3:;
     }
@@ -429,8 +429,8 @@ inline Base Base::from_json(std::string_view __s) {
         // except tplib.json.parser.JsonError:
         __except_5:;
         {
-            auto& __e = *__err_opt_5;
-            ::tpy::raise_assertion_error(__e.message);
+            auto& __exc___e = *__err_opt_5;
+            ::tpy::raise_assertion_error(__exc___e.message);
         }
         __after_try_5:;
     }
@@ -538,8 +538,8 @@ inline Extended Extended::from_json(std::string_view __s) {
         // except tplib.json.parser.JsonError:
         __except_7:;
         {
-            auto& __e = *__err_opt_7;
-            ::tpy::raise_assertion_error(__e.message);
+            auto& __exc___e = *__err_opt_7;
+            ::tpy::raise_assertion_error(__exc___e.message);
         }
         __after_try_7:;
     }

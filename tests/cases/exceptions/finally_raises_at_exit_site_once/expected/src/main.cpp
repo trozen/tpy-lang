@@ -170,8 +170,8 @@ void main() {
     {
         try {
             ::tpyapp::main::ret_out(::tpy::BigInt(5));
-        } catch (const Err& e) {
-            std::cout << std::format("caught code={}", (e.code).to_string()) << "\n" << ::tpy::check_signals;
+        } catch (const Err& __exc_e) {
+            std::cout << std::format("caught code={}", (__exc_e.code).to_string()) << "\n" << ::tpy::check_signals;
         }
     }
     _code = 0;
@@ -179,8 +179,8 @@ void main() {
     {
         try {
             ::tpyapp::main::brk_out();
-        } catch (const Err& e) {
-            std::cout << std::format("caught code={}", (e.code).to_string()) << "\n" << ::tpy::check_signals;
+        } catch (const Err& __exc_e_2) {
+            std::cout << std::format("caught code={}", (__exc_e_2.code).to_string()) << "\n" << ::tpy::check_signals;
         }
     }
     _code = 0;
@@ -188,8 +188,8 @@ void main() {
     {
         try {
             ::tpyapp::main::cont_out();
-        } catch (const Err& e) {
-            std::cout << std::format("caught code={}", (e.code).to_string()) << "\n" << ::tpy::check_signals;
+        } catch (const Err& __exc_e_3) {
+            std::cout << std::format("caught code={}", (__exc_e_3.code).to_string()) << "\n" << ::tpy::check_signals;
         }
     }
     _code = 0;
@@ -197,8 +197,8 @@ void main() {
     {
         try {
             ::tpyapp::main::nested_ret();
-        } catch (const Err& e) {
-            std::cout << std::format("caught code={}", (e.code).to_string()) << "\n" << ::tpy::check_signals;
+        } catch (const Err& __exc_e_4) {
+            std::cout << std::format("caught code={}", (__exc_e_4.code).to_string()) << "\n" << ::tpy::check_signals;
         }
     }
 }

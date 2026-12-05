@@ -14,8 +14,8 @@ int32_t boom() {
     {
         try {
             throw MyError(7);
-        } catch (const MyError& Registry) {
-            return Registry.code;
+        } catch (const MyError& __exc_Registry) {
+            return __exc_Registry.code;
         }
     }
     return -1;

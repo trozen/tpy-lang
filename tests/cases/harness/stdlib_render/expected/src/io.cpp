@@ -525,8 +525,8 @@ FileIO::FileIO(int64_t fd, std::string_view mode, bool closefd, bool timeout_mod
         {
             try {
                 ::tpystd::os::lseek(fd, 0, ::tpy::stdlib::os::kc_seek_end);
-            } catch (const ::tpy::OSError& e) {
-                if ((e.error_number != ::tpy_const_espipe)) {
+            } catch (const ::tpy::OSError& __exc_e) {
+                if ((__exc_e.error_number != ::tpy_const_espipe)) {
                     throw;
                 }
             }

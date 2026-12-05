@@ -186,7 +186,7 @@ int32_t shadowed_except(int32_t n) {
                 throw ::tpy::ValueError("neg");
             }
             return n;
-        } catch (const ::tpy::ValueError& int32) {
+        } catch (const ::tpy::ValueError& __exc_int32) {
             return -1;
         }
     }

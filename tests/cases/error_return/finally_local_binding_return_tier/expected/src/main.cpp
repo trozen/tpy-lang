@@ -27,8 +27,8 @@ std::expected<int32_t, MyErr> fallible(int32_t x) {
 //         print(note)
 //     print(note)
 void run(int32_t x) {
-    ::tpy::String note;
     int32_t y;
+    ::tpy::String note;
     {
         try {
             {

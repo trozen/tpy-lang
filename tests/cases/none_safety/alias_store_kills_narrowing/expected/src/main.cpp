@@ -196,6 +196,8 @@ void handler_finally(N& a, bool c) {
     std::optional<N> __select_slot_1;
     N& t = ((c) ? (a) : (__select_slot_1.emplace(N())));
     if ((a.v.has_value())) {
+        ::tpy::BigInt x;
+        std::optional<::tpy::BigInt> y;
         std::optional<::tpy::BigInt> z;
         {
             try {
@@ -203,10 +205,10 @@ void handler_finally(N& a, bool c) {
                     t.v = std::nullopt;
                     throw ::tpy::ValueError("stop");
                 } catch (const ::tpy::ValueError&) {
-                    std::optional<::tpy::BigInt> y = a.v;
+                    y = a.v;
                     std::cout << "handler_finally except:" << " " << ::tpy::print_optional_val(y) << "\n" << ::tpy::check_signals;
                     if (!((a.v.has_value()))) ::tpy::raise_assertion_error();
-                    ::tpy::BigInt x = (*a.v);
+                    x = (*a.v);
                     std::cout << "handler_finally re-narrowed:" << " " << ((x) + (::tpy::BigInt(1))) << "\n" << ::tpy::check_signals;
                 }
             } catch (...) {
@@ -827,12 +829,13 @@ void kept_call_unrelated(const N& a, N& b) {
 void kept_try_unrelated(const N& a) {
     if ((a.v.has_value())) {
         N u = N();
+        ::tpy::BigInt y;
         {
             try {
                 u.v = std::nullopt;
                 throw ::tpy::ValueError("stop");
             } catch (const ::tpy::ValueError&) {
-                ::tpy::BigInt y = (*a.v);
+                y = (*a.v);
                 std::cout << "kept_try_unrelated:" << " " << ((y) + (::tpy::BigInt(1))) << " " << ::tpy::print_optional_val(u.v) << "\n" << ::tpy::check_signals;
             }
         }
@@ -853,12 +856,13 @@ void kept_try_alias_non_none(N& a, bool c) {
     std::optional<N> __select_slot_1;
     N& t = ((c) ? (a) : (__select_slot_1.emplace(N())));
     if ((a.v.has_value())) {
+        ::tpy::BigInt y;
         {
             try {
                 t.v = 2;
                 throw ::tpy::ValueError("stop");
             } catch (const ::tpy::ValueError&) {
-                ::tpy::BigInt y = (*a.v);
+                y = (*a.v);
                 std::cout << "kept_try_alias_non_none:" << " " << ((y) + (::tpy::BigInt(1))) << "\n" << ::tpy::check_signals;
             }
         }

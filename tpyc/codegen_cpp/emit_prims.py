@@ -187,11 +187,12 @@ def for_src_emplace(field: str, src_cpp: str) -> str:
 
 
 def emit_except_handler_header(ctx: 'CodeGenContext', out: TextIO,
-                               handler) -> None:
-    """Emit a single ` catch (...) {` clause header for `handler`.
-    Caller is responsible for emitting the handler body and the
-    closing `}`. Shared by sync try/except codegen and the
-    async-await try/except path in `gen_async.py`.
+                               handler, binding_cpp: 'str | None') -> None:
+    """Emit a single ` catch (...) {` clause header for `handler`, its
+    capture declared as `binding_cpp` (the C++ name the handler body's
+    reads spell). Caller is responsible for emitting the handler body and
+    the closing `}`. Used by the resumable frame's try regions in
+    `gen_async.py`.
     """
     if handler.exception_type is None:
         out.write(" catch (...) {\n")
@@ -200,8 +201,8 @@ def emit_except_handler_header(ctx: 'CodeGenContext', out: TextIO,
     cpp_type = exception_record_cpp(
         handler_exception_record(handler, ctx.analyzer.registry, module), module)
     if handler.binding:
-        binding = escape_cpp_name(handler.binding)
-        out.write(f" catch (const {cpp_type}& {binding}) {{\n")
+        assert binding_cpp is not None, "a capture without its C++ name"
+        out.write(f" catch (const {cpp_type}& {binding_cpp}) {{\n")
     else:
         out.write(f" catch (const {cpp_type}&) {{\n")
 

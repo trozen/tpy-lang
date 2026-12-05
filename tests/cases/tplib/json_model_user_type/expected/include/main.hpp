@@ -209,8 +209,8 @@ inline Event Event::from_json(std::string_view __s) {
         // except tplib.json.parser.JsonError:
         __except_2:;
         {
-            auto& __e = *__err_opt_2;
-            ::tpy::raise_assertion_error(__e.message);
+            auto& __exc___e = *__err_opt_2;
+            ::tpy::raise_assertion_error(__exc___e.message);
         }
         __after_try_2:;
     }
@@ -321,8 +321,8 @@ inline Schedule Schedule::from_json(std::string_view __s) {
         // except tplib.json.parser.JsonError:
         __except_4:;
         {
-            auto& __e = *__err_opt_4;
-            ::tpy::raise_assertion_error(__e.message);
+            auto& __exc___e = *__err_opt_4;
+            ::tpy::raise_assertion_error(__exc___e.message);
         }
         __after_try_4:;
     }

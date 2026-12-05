@@ -46,8 +46,8 @@ void main() {
         // except Refused:
         __except_1:;
         {
-            auto& e = *__err_opt_1;
-            std::cout << "shape return exception:" << " " << e.message << "\n" << ::tpy::check_signals;
+            auto& __exc_e = *__err_opt_1;
+            std::cout << "shape return exception:" << " " << __exc_e.message << "\n" << ::tpy::check_signals;
         }
         __after_try_1:;
     }

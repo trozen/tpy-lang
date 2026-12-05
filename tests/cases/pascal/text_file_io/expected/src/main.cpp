@@ -65,7 +65,8 @@ void __tpy_init() {
     f->rewrite();
     f->writeln_str("numbers");
     int32_t __stop_0 = 5;
-    for (int32_t i = 1; i < __stop_0; ++i) {
+    for (int32_t __range_0 = 1; __range_0 < __stop_0; ++__range_0) {
+        i = __range_0;
         f->writeln_int((::tpy::mul_check<int32_t>(i, 10)));
     }
     f->close();

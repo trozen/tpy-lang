@@ -21,6 +21,7 @@ ctor b't1' b't2'
 gen yield 2
 gen b't1' True
 with b't1'
+try finally
 try b't2'
 match b't1'
 closure 2

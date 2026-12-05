@@ -11,6 +11,7 @@ into the inner one, by the same two calls for both.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from ..diagnostics import Scope
@@ -43,6 +44,10 @@ class EnclosingScopeFacts:
     binding_lines: dict[str, int]
     loop_bound_lines: dict[str, int | None]
     outer_locals: frozenset[str]
+    # The enclosing function's locals whose C++ declaration reaches here,
+    # assigned on every path or not: what a `nonlocal` declaration may name.
+    # Only `outer_locals` reach the inner body definitely assigned.
+    outer_bound: frozenset[str]
     self_is_receiver: bool
     # The enclosing scope's loop variables and the names that do not own
     # their object: a rebind through `nonlocal` is refused for both.
@@ -56,11 +61,15 @@ class EnclosingScopeFacts:
     types: dict[str, TpyType]
 
 
-def enclosing_scope_facts(ctx: SemanticContext,
-                          written: set[str]) -> EnclosingScopeFacts:
+def enclosing_scope_facts(
+        ctx: SemanticContext, written: set[str],
+        declared_here: Callable[[str], bool]) -> EnclosingScopeFacts:
     """Read the enclosing scope's facts from the live (enclosing) state.
     `written` are the names the inner body stores into; their types are
-    read here, where the enclosing scope is still current."""
+    read here, where the enclosing scope is still current.
+    `declared_here`: whether a local's C++ declaration is in scope where
+    the inner body is written (a name bound only in an earlier `if` arm is
+    not)."""
     fs = ctx.func
     scope = fs.current_scope
     types: dict[str, TpyType] = {}
@@ -79,6 +88,11 @@ def enclosing_scope_facts(ctx: SemanticContext,
             n: binding_loop_line(p) for n, p in fs.pending_loop_vars.items()
             if scope is None or scope.bound_type(n) is None},
         outer_locals=frozenset(fs.definitely_assigned),
+        outer_bound=frozenset(fs.definitely_assigned) | frozenset(
+            n for n in types
+            if n in fs.current_param_names
+            or n in fs.current_nonlocal_names
+            or n in fs.local_names and declared_here(n)),
         self_is_receiver=ctx.receiver_self_in_scope(),
         loop_vars=frozenset(fs.loop_vars),
         borrowing=frozenset(n for n in fs.nonowning_sites
@@ -96,7 +110,8 @@ def enter_enclosing_scope(ctx: SemanticContext,
     fs.enclosing_annotation_lines = dict(facts.annotation_lines)
     fs.enclosing_binding_lines = dict(facts.binding_lines)
     fs.enclosing_loop_bound_lines = dict(facts.loop_bound_lines)
-    fs.outer_scope_locals = set(facts.outer_locals)
+    fs.outer_scope_locals = set(facts.outer_bound)
+    fs.outer_assigned_locals = set(facts.outer_locals)
     fs.outer_self_is_receiver = facts.self_is_receiver
     fs.enclosing_loop_vars = set(facts.loop_vars)
     fs.enclosing_borrowing_names = set(facts.borrowing)
@@ -121,7 +136,8 @@ def bind_nonlocals(ctx: SemanticContext, facts: EnclosingScopeFacts,
             # what this body stores into it decides it too.
             ctx.view_var_map(pending.family)[name] = pending.var_id
         scope.define(name, outer_type)
-        fs.definitely_assigned.add(name)
+        if name in facts.outer_locals:
+            fs.definitely_assigned.add(name)
         if fs.current_ns:
             fs.current_ns.bind_variable(name, outer_type)
         if declare:

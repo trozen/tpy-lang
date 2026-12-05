@@ -34,15 +34,15 @@ void main() {
     {
         try {
             ::tpyapp::main::check(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(2))))});
-        } catch (const PetError& e) {
-            std::cout << e.code << "\n" << ::tpy::check_signals;
+        } catch (const PetError& __exc_e) {
+            std::cout << __exc_e.code << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::check(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog(::tpy::BigInt(1))))});
-        } catch (const PetError& e) {
-            std::cout << e.code << "\n" << ::tpy::check_signals;
+        } catch (const PetError& __exc_e_2) {
+            std::cout << __exc_e_2.code << "\n" << ::tpy::check_signals;
         }
     }
 }

@@ -40,15 +40,15 @@ void main() {
     {
         try {
             std::cout << ::tpy::__len__(NegBig()) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "len big:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << "len big:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::__len__(NegI32()) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "len i32:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_2) {
+            std::cout << "len i32:" << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
         }
     }
     {
@@ -56,8 +56,8 @@ void main() {
             if (::tpy::len_truth(NegBig().__len__())) {
                 std::cout << "neg truthy" << "\n" << ::tpy::check_signals;
             }
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "truthy big:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_3) {
+            std::cout << "truthy big:" << " " << __exc_e_3 << "\n" << ::tpy::check_signals;
         }
     }
     {
@@ -65,8 +65,8 @@ void main() {
             if (::tpy::len_truth(NegI32().__len__())) {
                 std::cout << "neg truthy" << "\n" << ::tpy::check_signals;
             }
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "truthy i32:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_4) {
+            std::cout << "truthy i32:" << " " << __exc_e_4 << "\n" << ::tpy::check_signals;
         }
     }
     std::cout << ::tpy::__len__(Empty()) << "\n" << ::tpy::check_signals;

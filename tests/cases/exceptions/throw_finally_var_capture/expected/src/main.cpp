@@ -24,24 +24,27 @@ std::vector<int32_t> get_list() {
 
 // def main() -> None:
 //     # int32 -- trivial type
+//     x = 0
 //     try:
 //         x = get_int()
 //     finally:
 //         print(x)
 //
 //     # str (std::string)
+//     s = ""
 //     try:
 //         s = get_str()
 //     finally:
 //         print(s)
 //
 //     # list (std::vector, non-value type)
+//     items = get_list()
 //     try:
 //         items = get_list()
 //     finally:
 //         print(len(items))
 void main() {
-    int32_t x;
+    int32_t x = 0;
     {
         try {
             x = ::tpyapp::main::get_int();
@@ -51,7 +54,7 @@ void main() {
         }
         std::cout << x << "\n" << ::tpy::check_signals;
     }
-    std::string s;
+    std::string s = "";
     {
         try {
             s = ::tpyapp::main::get_str();
@@ -61,10 +64,12 @@ void main() {
         }
         std::cout << s << "\n" << ::tpy::check_signals;
     }
-    std::optional<std::vector<int32_t>> items;
+    std::vector<int32_t> __slot_1 = ::tpyapp::main::get_list();
+    std::vector<int32_t>* items = &__slot_1;
+    std::optional<std::vector<int32_t>> __slot_2;
     {
         try {
-            items = ::tpyapp::main::get_list();
+            items = &*(__slot_2 = ::tpyapp::main::get_list());
         } catch (...) {
             std::cout << ::tpy::__len__((*items)) << "\n" << ::tpy::check_signals;
             throw;

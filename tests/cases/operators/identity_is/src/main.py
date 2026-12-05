@@ -465,6 +465,8 @@ def positions_fn(tag: int) -> None:
     res = Res()
     with res as r:
         print("with", r is res)  # tpyc: ok
+    # bound before the try: the finally may be reached before the try body
+    same = False
     try:
         same = a is c  # tpyc: ok
     finally:

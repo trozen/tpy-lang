@@ -28,8 +28,8 @@ void main() {
     {
         try {
             std::cout << ::tpyapp::main::at({10, 20, 30}, ::tpy::BigInt(99)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::IndexError& e) {
-            std::cout << "caught:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::IndexError& __exc_e) {
+            std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
 }

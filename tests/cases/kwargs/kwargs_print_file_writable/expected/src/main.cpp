@@ -25,8 +25,8 @@ void raising_sink() {
         try {
             ::tpy::as_ostream(c) << "x" << "\n" << ::tpy::check_signals;
             std::cout << "raise: not reached" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << (::tpy::str_concat("raise: write ", std::string(::tpy::__str__(e)))) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << (::tpy::str_concat("raise: write ", std::string(::tpy::__str__(__exc_e)))) << "\n" << ::tpy::check_signals;
         }
     }
     NoFlush n = NoFlush();
@@ -34,8 +34,8 @@ void raising_sink() {
         try {
             ::tpy::as_ostream(n) << "y" << "\n" << std::flush << ::tpy::check_signals;
             std::cout << "raise: not reached" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << (::tpy::str_concat("raise: flush ", std::string(::tpy::__str__(e)))) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_2) {
+            std::cout << (::tpy::str_concat("raise: flush ", std::string(::tpy::__str__(__exc_e_2)))) << "\n" << ::tpy::check_signals;
         }
     }
 }

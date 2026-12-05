@@ -26,22 +26,22 @@ void main() {
     {
         try {
             std::cout << ::tpy::BigInt::from_float(::tpystd::math::inf) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::OverflowError& e) {
-            std::cout << "caught:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::OverflowError& __exc_e) {
+            std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::BigInt::from_float(-(::tpystd::math::inf)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::OverflowError& e) {
-            std::cout << "caught:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::OverflowError& __exc_e_2) {
+            std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::BigInt::from_float(::tpystd::math::inf) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ArithmeticError& e) {
-            std::cout << "via ArithmeticError:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ArithmeticError& __exc_e_3) {
+            std::cout << "via ArithmeticError:" << " " << std::string(::tpy::__str__(__exc_e_3)) << "\n" << ::tpy::check_signals;
         }
     }
 }

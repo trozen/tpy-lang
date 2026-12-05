@@ -34,8 +34,8 @@ void main() {
     {
         try {
             std::cout << ::tpy::none_call(h.cb)(::tpyapp::main::clear(h)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TypeError& e) {
-            std::cout << "clear:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TypeError& __exc_e) {
+            std::cout << "clear:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
 }

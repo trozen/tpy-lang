@@ -1,0 +1,1 @@
+main.py:22: error: variable 'z' may not be assigned at this point

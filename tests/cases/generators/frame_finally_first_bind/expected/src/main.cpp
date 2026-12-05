@@ -872,8 +872,8 @@ void main() {
                     std::cout << "exception_path y" << " " << v << "\n" << ::tpy::check_signals;
                 }
             }
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "exception_path caught" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << "exception_path caught" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
     {

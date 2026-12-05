@@ -191,8 +191,8 @@ JsonValue loads(std::string_view s) {
         // except JsonError:
         __except_12:;
         {
-            auto& e = *__err_opt_12;
-            throw JSONDecodeError(e.message, s, e.pos);
+            auto& __exc_e = *__err_opt_12;
+            throw JSONDecodeError(__exc_e.message, s, __exc_e.pos);
         }
         __after_try_12:;
     }

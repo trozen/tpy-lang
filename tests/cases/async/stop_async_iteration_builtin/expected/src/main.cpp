@@ -16,8 +16,8 @@ std::string caught() {
     {
         try {
             throw ::tpy::StopAsyncIteration("done");
-        } catch (const ::tpy::StopAsyncIteration& e) {
-            return std::string(::tpy::__str__(e));
+        } catch (const ::tpy::StopAsyncIteration& __exc_e) {
+            return std::string(::tpy::__str__(__exc_e));
         }
     }
 }

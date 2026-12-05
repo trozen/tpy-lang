@@ -136,15 +136,15 @@ void main() {
     {
         try {
             ::tpyapp::main::free_kw();
-        } catch (const KwErr& e) {
-            std::cout << "free" << " " << e.code << " " << e.tag << "\n" << ::tpy::check_signals;
+        } catch (const KwErr& __exc_e) {
+            std::cout << "free" << " " << __exc_e.code << " " << __exc_e.tag << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             Holder(2).fail();
-        } catch (const KwErr& e) {
-            std::cout << "method" << " " << e.code << " " << e.tag << "\n" << ::tpy::check_signals;
+        } catch (const KwErr& __exc_e_2) {
+            std::cout << "method" << " " << __exc_e_2.code << " " << __exc_e_2.tag << "\n" << ::tpy::check_signals;
         }
     }
     {
@@ -159,43 +159,43 @@ void main() {
                     std::cout << "gen-yield" << " " << v << "\n" << ::tpy::check_signals;
                 }
             }
-        } catch (const KwErr& e) {
-            std::cout << "gen" << " " << e.code << " " << e.tag << "\n" << ::tpy::check_signals;
+        } catch (const KwErr& __exc_e_3) {
+            std::cout << "gen" << " " << __exc_e_3.code << " " << __exc_e_3.tag << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::dotted();
-        } catch (const Outer::Err& e) {
-            std::cout << "dotted" << " " << e.code << "\n" << ::tpy::check_signals;
+        } catch (const Outer::Err& __exc_e_4) {
+            std::cout << "dotted" << " " << __exc_e_4.code << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::module_qualified();
-        } catch (const ::tpyapp::errs::ModErr& e) {
-            std::cout << "module" << " " << e.code << "\n" << ::tpy::check_signals;
+        } catch (const ::tpyapp::errs::ModErr& __exc_e_5) {
+            std::cout << "module" << " " << __exc_e_5.code << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::dotted_bare();
-        } catch (const Outer::Dflt& e) {
-            std::cout << "dotted-bare" << " " << e.code << "\n" << ::tpy::check_signals;
+        } catch (const Outer::Dflt& __exc_e_6) {
+            std::cout << "dotted-bare" << " " << __exc_e_6.code << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::module_type_args();
-        } catch (const ::tpyapp::errs::Carrier& e) {
-            std::cout << "module-targs" << " " << e.show() << "\n" << ::tpy::check_signals;
+        } catch (const ::tpyapp::errs::Carrier& __exc_e_7) {
+            std::cout << "module-targs" << " " << __exc_e_7.show() << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::generic_inferred();
-        } catch (const ::tpyapp::errs::Carrier& e) {
-            std::cout << "generic" << " " << e.show() << "\n" << ::tpy::check_signals;
+        } catch (const ::tpyapp::errs::Carrier& __exc_e_8) {
+            std::cout << "generic" << " " << __exc_e_8.show() << "\n" << ::tpy::check_signals;
         }
     }
     {
@@ -209,16 +209,16 @@ void main() {
         // except Lookup:
         __except_1:;
         {
-            auto& e = *__err_opt_1;
-            std::cout << "find" << " " << e.code << "\n" << ::tpy::check_signals;
+            auto& __exc_e_9 = *__err_opt_1;
+            std::cout << "find" << " " << __exc_e_9.code << "\n" << ::tpy::check_signals;
         }
         __after_try_1:;
     }
     {
         try {
             ::tpyapp::main::virtual_();
-        } catch (const ::tpy::FileNotFoundError& e) {
-            std::cout << "virtual" << " " << e.error_number << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::FileNotFoundError& __exc_e_10) {
+            std::cout << "virtual" << " " << __exc_e_10.error_number << "\n" << ::tpy::check_signals;
         }
     }
 }

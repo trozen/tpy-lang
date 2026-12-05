@@ -18,16 +18,16 @@ void main() {
     {
         try {
             throw MyErr(std::nullopt);
-        } catch (const MyErr& ex) {
-            std::cout << ::tpy::print_bool((!ex.e.has_value())) << "\n" << ::tpy::check_signals;
+        } catch (const MyErr& __exc_ex) {
+            std::cout << ::tpy::print_bool((!__exc_ex.e.has_value())) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw MyErr(7);
-        } catch (const MyErr& ex) {
-            if ((ex.e.has_value())) {
-                std::cout << ::tpy::print_optional_val(ex.e) << "\n" << ::tpy::check_signals;
+        } catch (const MyErr& __exc_ex_2) {
+            if ((__exc_ex_2.e.has_value())) {
+                std::cout << ::tpy::print_optional_val(__exc_ex_2.e) << "\n" << ::tpy::check_signals;
             }
         }
     }

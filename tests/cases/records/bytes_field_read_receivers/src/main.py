@@ -257,7 +257,8 @@ def sec_blocks(o: Outer) -> None:
     try:
         ft = o.mid.inner.tag  # tpyc: ok
     finally:
-        print("try", ft)
+        print("try finally")
+    print("try", ft)
     k = take(o.inner.tag)
     match k:
         case 2:

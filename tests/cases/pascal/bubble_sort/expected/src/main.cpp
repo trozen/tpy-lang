@@ -40,9 +40,11 @@ void __tpy_init() {
     ::tpy::__setitem__((*data), (::tpy::sub_check<int32_t>(::pascal_rt::runtime::builtins::check_subrange(7, 1, 8, "data index"), 1)), 7);
     ::tpy::__setitem__((*data), (::tpy::sub_check<int32_t>(::pascal_rt::runtime::builtins::check_subrange(8, 1, 8, "data index"), 1)), 4);
     int32_t __stop_0 = 8;
-    for (int32_t i = 1; i < __stop_0; ++i) {
+    for (int32_t __range_0 = 1; __range_0 < __stop_0; ++__range_0) {
+        i = __range_0;
         int32_t __stop_1 = (::tpy::add_check<int32_t>((::tpy::sub_check<int32_t>(8, i)), 1));
-        for (int32_t j = 1; j < __stop_1; ++j) {
+        for (int32_t __range_1 = 1; __range_1 < __stop_1; ++__range_1) {
+            j = __range_1;
             if ((::tpy::__getitem__((*data), (::tpy::sub_check<int32_t>(::pascal_rt::runtime::builtins::check_subrange(j, 1, 8, "data index"), 1))) > ::tpy::__getitem__((*data), (::tpy::sub_check<int32_t>(::pascal_rt::runtime::builtins::check_subrange((::tpy::add_check<int32_t>(j, 1)), 1, 8, "data index"), 1))))) {
                 tmp = ::tpy::__getitem__((*data), (::tpy::sub_check<int32_t>(::pascal_rt::runtime::builtins::check_subrange(j, 1, 8, "data index"), 1)));
                 ::tpy::__setitem__((*data), (::tpy::sub_check<int32_t>(::pascal_rt::runtime::builtins::check_subrange(j, 1, 8, "data index"), 1)), ::tpy::__getitem__((*data), (::tpy::sub_check<int32_t>(::pascal_rt::runtime::builtins::check_subrange((::tpy::add_check<int32_t>(j, 1)), 1, 8, "data index"), 1))));
@@ -51,7 +53,8 @@ void __tpy_init() {
         }
     }
     int32_t __stop_2 = 9;
-    for (int32_t i = 1; i < __stop_2; ++i) {
+    for (int32_t __range_2 = 1; __range_2 < __stop_2; ++__range_2) {
+        i = __range_2;
         std::cout << ::tpy::__getitem__((*data), (::tpy::sub_check<int32_t>(::pascal_rt::runtime::builtins::check_subrange(i, 1, 8, "data index"), 1))) << "\n" << ::tpy::check_signals;
     }
 }

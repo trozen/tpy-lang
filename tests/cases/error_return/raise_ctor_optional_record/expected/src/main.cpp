@@ -42,9 +42,9 @@ void main() {
         // except Failed:
         __except_3:;
         {
-            auto& e = *__err_opt_3;
-            if ((e.node.has_value())) {
-                std::cout << (*e.node).v << "\n" << ::tpy::check_signals;
+            auto& __exc_e = *__err_opt_3;
+            if ((__exc_e.node.has_value())) {
+                std::cout << (*__exc_e.node).v << "\n" << ::tpy::check_signals;
             }
         }
         __after_try_3:;

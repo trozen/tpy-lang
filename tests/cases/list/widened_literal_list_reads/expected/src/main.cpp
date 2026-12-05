@@ -474,8 +474,8 @@ void raise_arg() {
     {
         try {
             throw Wide(zs);
-        } catch (const Wide& e) {
-            std::cout << "raise" << " " << e.total << " " << ::tpy::ListPrinter(zs) << " " << n << "\n" << ::tpy::check_signals;
+        } catch (const Wide& __exc_e) {
+            std::cout << "raise" << " " << __exc_e.total << " " << ::tpy::ListPrinter(zs) << " " << n << "\n" << ::tpy::check_signals;
         }
     }
 }

@@ -109,14 +109,25 @@ class DefReach:
         return stmt in self.paths
 
     @staticmethod
-    def _before_in_scope(d: _Def, at: Path) -> bool:
-        """Whether `d` is written earlier in the block `at` sits in or in
-        one enclosing it."""
-        depth = len(d.path) - 1
-        if depth >= len(at) or d.path[:depth] != at[:depth]:
+    def _before_in_scope(path: Path, at: Path, *,
+                         inclusive: bool = False) -> bool:
+        """Whether the statement at `path` is written earlier in the block
+        `at` sits in or in one enclosing it; `inclusive`: or is `at` itself
+        or a statement enclosing it."""
+        depth = len(path) - 1
+        if depth >= len(at) or path[:depth] != at[:depth]:
             return False
-        which, index = d.path[depth]
-        return at[depth][0] == which and index < at[depth][1]
+        which, index = path[depth]
+        return at[depth][0] == which and (
+            index < at[depth][1] or inclusive and index == at[depth][1])
+
+    def declared_before(self, site: TpyStmt, stmt: TpyStmt) -> bool:
+        """Whether a C++ declaration written at (or in front of) `site`
+        reaches `stmt`: `site` is `stmt`, encloses it, or is written
+        earlier in its block or in one enclosing it."""
+        path, at = self.paths.get(site), self.paths.get(stmt)
+        return (path is not None and at is not None
+                and self._before_in_scope(path, at, inclusive=True))
 
     def _inside(self, stmt: TpyStmt, region: TpyStmt) -> bool:
         """Whether `stmt` sits in compound statement `region`."""
@@ -147,7 +158,7 @@ class DefReach:
         reached = None
         dead = None
         for d in self.defs.get(name, ()):
-            if self._before_in_scope(d, at):
+            if self._before_in_scope(d.path, at):
                 reached = d.node
             elif d.order < order and d.owner is not None:
                 past = (not self._in_block(stmt, d)

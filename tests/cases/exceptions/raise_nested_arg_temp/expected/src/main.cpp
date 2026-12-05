@@ -35,15 +35,15 @@ void main() {
     {
         try {
             ::tpyapp::main::fail_nested();
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "nested:" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << "nested:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::fail_direct();
-        } catch (const TagError& e) {
-            std::cout << "direct:" << " " << e.n << "\n" << ::tpy::check_signals;
+        } catch (const TagError& __exc_e_2) {
+            std::cout << "direct:" << " " << __exc_e_2.n << "\n" << ::tpy::check_signals;
         }
     }
 }

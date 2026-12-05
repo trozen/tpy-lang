@@ -41,6 +41,7 @@ from ..typesys import (
 )
 from .scalar_leaves import view_compatible
 from .source import BindingRepr, SelectResult, Source, TraitAbi
+from ..cpp_names import escape_cpp_name
 
 if TYPE_CHECKING:
     from .temp_plan import THIRTempPlan
@@ -671,13 +672,30 @@ class THIRName(THIRExpr):
     `::tpyapp::mod::g` via imported_variable_cpp -- the THIRCall.callee_cpp
     precedent), stamped at lowering from the seeding map and rendered
     verbatim by emit; `name` keeps the Python name for the gate/scope
-    bookkeeping."""
+    bookkeeping. `cpp_name` is the C++ name of the binding itself where it
+    is not the Python name (its record's `BindingRepr.cpp_name`: a handler's
+    `as` capture): the same binding under another spelling, so every read
+    fact stays the name's. Every reader and writer spells the binding
+    through `name_cpp` (`spell` for a node that holds only the name)."""
     name: str
     global_binding: THIRGlobalBinding | None = field(default=None, kw_only=True)
     optional_read: THIROptionalRead | None = field(default=None, kw_only=True)
     union_read: THIRUnionLayout | None = field(default=None, kw_only=True)
     deref: bool = False
     cpp: str | None = None
+    cpp_name: str | None = field(default=None, kw_only=True)
+
+    @staticmethod
+    def spell(name: str, cpp_name: 'str | None') -> str:
+        """The C++ spelling of binding `name`: its own C++ name where its
+        record gives one, else the escaped Python name."""
+        return cpp_name if cpp_name is not None else escape_cpp_name(name)
+
+    @property
+    def name_cpp(self) -> str:
+        """The C++ name of the binding this node names (not a pre-spelled
+        global's `cpp`)."""
+        return THIRName.spell(self.name, self.cpp_name)
 
     @property
     def indirect(self) -> bool:
@@ -3674,9 +3692,15 @@ class THIRStrAppend(THIRStmt):
     an owned concat result alike, so no form wrap arises. A str-FIELD append
     (`recv.field += v`) carries the lowered field lvalue on `target_expr`
     instead; the emit prefers it over `target`."""
+    binding: 'BindingRepr | None' = field(
+        default=None, kw_only=True, compare=False, repr=False)
     target: str
     value: THIRExpr
     target_expr: 'THIRExpr | None' = None
+
+    @property
+    def bound_name(self) -> 'str | None':
+        return self.target or None
 
 
 @dataclass(frozen=True)
@@ -4483,13 +4507,17 @@ class THIRExceptHandler:
     handler's exception type pre-rendered at lowering (`error_return_to_cpp`
     over the sema-qualified name); None is the bare `except:` -> `catch (...)`.
     `binding` is the `as` name (raw; emit escapes) -- the catch parameter IS
-    the binding, `catch (const T& name)`, no extra decl. Return tier: the
-    single goto-dispatch handler -- `source_display` carries the SOURCE
-    exception spelling for the `// except E:` comment (the un-rendered
-    name), and a `binding` reads through the emitted
-    `auto& name = *__err_opt_N;` alias instead of a catch parameter."""
+    the binding, `catch (const T& <binding_cpp>)`, no extra decl. Return
+    tier: the single goto-dispatch handler -- `source_display` carries the
+    SOURCE exception spelling for the `// except E:` comment (the
+    un-rendered name), and a `binding` reads through the emitted
+    `auto& <binding_cpp> = *__err_opt_N;` alias instead of a catch
+    parameter. `binding_cpp` is the capture's own C++ name (the handler
+    body's reads of `binding` spell it), never the Python name: a finally
+    copied into the handler writes the function's variable of that name."""
     cpp_type: 'str | None'
     binding: 'str | None'
+    binding_cpp: 'str | None'
     body: tuple[THIRStmt, ...] = ()
     source_display: 'str | None' = None
 
@@ -5342,6 +5370,10 @@ class THIRResumableLeaves:
     # The loop source slots the leaf hands over bare for a narrowed
     # value-Optional name or field: the printer unwraps the render `(*v)`.
     unwrapped_sources: IdentitySet = field(default_factory=IdentitySet)
+    # Each try region handler's `as` capture -> the C++ name its catch
+    # parameter declares (`BindingRepr.cpp_name`), which the handler body's
+    # reads spell.
+    capture_cpp: 'IdentityMap' = field(default_factory=IdentityMap)
     # The borrowed await operands whose declared type is an owned erased
     # handle (`Own[P]` of a dynamic protocol): the sub-future points at the
     # handle's payload.

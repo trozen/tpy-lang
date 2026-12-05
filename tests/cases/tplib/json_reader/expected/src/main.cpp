@@ -489,8 +489,8 @@ void test_describe() {
         // except JsonError:
         __except_45:;
         {
-            auto& e = *__err_opt_45;
-            std::cout << e.describe(data) << "\n" << ::tpy::check_signals;
+            auto& __exc_e = *__err_opt_45;
+            std::cout << __exc_e.describe(data) << "\n" << ::tpy::check_signals;
         }
         __after_try_45:;
     }
@@ -514,8 +514,8 @@ void test_describe() {
         // except JsonError:
         __except_48:;
         {
-            auto& e2 = *__err_opt_48;
-            std::cout << e2.describe(data2) << "\n" << ::tpy::check_signals;
+            auto& __exc_e2 = *__err_opt_48;
+            std::cout << __exc_e2.describe(data2) << "\n" << ::tpy::check_signals;
         }
         __after_try_48:;
     }
@@ -541,8 +541,8 @@ void test_describe() {
         // except JsonError:
         __except_52:;
         {
-            auto& e3 = *__err_opt_52;
-            std::cout << e3.describe(data3) << "\n" << ::tpy::check_signals;
+            auto& __exc_e3 = *__err_opt_52;
+            std::cout << __exc_e3.describe(data3) << "\n" << ::tpy::check_signals;
         }
         __after_try_52:;
     }
@@ -570,8 +570,8 @@ void test_describe() {
         // except JsonError:
         __except_56:;
         {
-            auto& e4 = *__err_opt_56;
-            std::cout << e4.describe(data4) << "\n" << ::tpy::check_signals;
+            auto& __exc_e4 = *__err_opt_56;
+            std::cout << __exc_e4.describe(data4) << "\n" << ::tpy::check_signals;
         }
         __after_try_56:;
     }
@@ -595,8 +595,8 @@ void test_describe() {
             // except JsonError:
             __except_61:;
             {
-                auto& e5 = *__err_opt_61;
-                std::cout << e5.describe(bad) << "\n" << ::tpy::check_signals;
+                auto& __exc_e5 = *__err_opt_61;
+                std::cout << __exc_e5.describe(bad) << "\n" << ::tpy::check_signals;
             }
             __after_try_61:;
         }
@@ -653,8 +653,8 @@ void test_unicode_escapes() {
             // except JsonError:
             __except_64:;
             {
-                auto& e = *__err_opt_64;
-                std::cout << (::tpy::str_concat(name, ": JsonError:")) << " " << e.message << " " << e.pos << "\n" << ::tpy::check_signals;
+                auto& __exc_e = *__err_opt_64;
+                std::cout << (::tpy::str_concat(name, ": JsonError:")) << " " << __exc_e.message << " " << __exc_e.pos << "\n" << ::tpy::check_signals;
             }
             __after_try_64:;
         }

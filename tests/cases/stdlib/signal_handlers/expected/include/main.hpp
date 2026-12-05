@@ -981,8 +981,8 @@ inline std::string Installer::run() const {
     {
         try {
             ::tpystd::signal::signal(::tpy_const_sigusr1, count);
-        } catch (const ::tpy::ValueError& e) {
-            return (::tpy::str_concat("ValueError: ", std::string(::tpy::__str__(e))));
+        } catch (const ::tpy::ValueError& __exc_e) {
+            return (::tpy::str_concat("ValueError: ", std::string(::tpy::__str__(__exc_e))));
         }
     }
     return "installed (WRONG)";

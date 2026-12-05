@@ -18,8 +18,8 @@ void report(std::string_view label, ::tpy::BytesView data, int32_t wbits) {
         try {
             ::tpy::Bytes out = ::tpystd::zlib::decompress(data, wbits);
             std::cout << label << " " << "ok" << " " << ::tpy::__len__(out) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpystd::zlib::error& e) {
-            std::cout << label << " " << "zlib.error" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpystd::zlib::error& __exc_e) {
+            std::cout << label << " " << "zlib.error" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -113,36 +113,36 @@ void errors() {
     {
         try {
             ::tpystd::zlib::compress(RAW, 12);
-        } catch (const ::tpystd::zlib::error& e) {
-            std::cout << "err level" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpystd::zlib::error& __exc_e) {
+            std::cout << "err level" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpystd::zlib::compress(RAW, 6, 99);
-        } catch (const ::tpystd::zlib::error& e) {
-            std::cout << "err compress wbits" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpystd::zlib::error& __exc_e_2) {
+            std::cout << "err compress wbits" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpystd::zlib::decompress(FIXTURE, 15, -1);
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "err bufsize" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_3) {
+            std::cout << "err bufsize" << " " << std::string(::tpy::__str__(__exc_e_3)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpystd::zlib::decompressobj(99);
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "err decompressobj" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_4) {
+            std::cout << "err decompressobj" << " " << std::string(::tpy::__str__(__exc_e_4)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpystd::zlib::compressobj(6, 7);
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "err compressobj" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_5) {
+            std::cout << "err compressobj" << " " << std::string(::tpy::__str__(__exc_e_5)) << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -258,8 +258,8 @@ void objects() {
     {
         try {
             d2.decompress(::tpy::bytes_literal("abc", 3));
-        } catch (const ::tpystd::zlib::error& e) {
-            std::cout << "obj after flush" << " " << std::string(::tpy::__str__(e)) << " " << ::tpy::BytesPrinter(d2.unconsumed_tail()) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpystd::zlib::error& __exc_e) {
+            std::cout << "obj after flush" << " " << std::string(::tpy::__str__(__exc_e)) << " " << ::tpy::BytesPrinter(d2.unconsumed_tail()) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpystd::zlib::_Decompress d3 = ::tpystd::zlib::decompressobj();
@@ -268,29 +268,29 @@ void objects() {
     {
         try {
             d4.decompress(::tpy::bytes_literal("garbage!", 8));
-        } catch (const ::tpystd::zlib::error& e) {
-            std::cout << "obj error" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpystd::zlib::error& __exc_e_2) {
+            std::cout << "obj error" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             d4.decompress(::tpy::bytes_literal("more", 4));
-        } catch (const ::tpystd::zlib::error& e) {
-            std::cout << "obj error sticky" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpystd::zlib::error& __exc_e_3) {
+            std::cout << "obj error sticky" << " " << std::string(::tpy::__str__(__exc_e_3)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             d4.decompress(FIXTURE, -1);
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "obj max_length" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_4) {
+            std::cout << "obj max_length" << " " << std::string(::tpy::__str__(__exc_e_4)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             d4.flush(0);
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "obj flush length" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_5) {
+            std::cout << "obj flush length" << " " << std::string(::tpy::__str__(__exc_e_5)) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpystd::zlib::_Compress c = ::tpystd::zlib::compressobj(9);
@@ -301,15 +301,15 @@ void objects() {
     {
         try {
             c.compress(::tpy::bytes_literal("x", 1));
-        } catch (const ::tpystd::zlib::error& e) {
-            std::cout << "cobj after finish" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpystd::zlib::error& __exc_e_6) {
+            std::cout << "cobj after finish" << " " << std::string(::tpy::__str__(__exc_e_6)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             c.flush();
-        } catch (const ::tpystd::zlib::error& e) {
-            std::cout << "cobj flush after finish" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpystd::zlib::error& __exc_e_7) {
+            std::cout << "cobj flush after finish" << " " << std::string(::tpy::__str__(__exc_e_7)) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpystd::zlib::_Compress c2 = ::tpystd::zlib::compressobj(6, ::tpystd::zlib::DEFLATED, -15);
@@ -321,8 +321,8 @@ void objects() {
     {
         try {
             c3.flush(99);
-        } catch (const ::tpystd::zlib::error& e) {
-            std::cout << "cobj bad mode" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpystd::zlib::error& __exc_e_8) {
+            std::cout << "cobj bad mode" << " " << std::string(::tpy::__str__(__exc_e_8)) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpystd::zlib::_Compress c4 = ::tpystd::zlib::compressobj(6, ::tpystd::zlib::DEFLATED, 15, 9, ::tpystd::zlib::Z_RLE);
@@ -338,8 +338,8 @@ void objects() {
     {
         try {
             c5.flush(::tpystd::zlib::Z_SYNC_FLUSH);
-        } catch (const ::tpystd::zlib::error& e) {
-            std::cout << "cobj sync after finish" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpystd::zlib::error& __exc_e_9) {
+            std::cout << "cobj sync after finish" << " " << std::string(::tpy::__str__(__exc_e_9)) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpystd::zlib::_Decompress d5 = ::tpystd::zlib::decompressobj();

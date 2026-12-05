@@ -86,10 +86,10 @@ from .nodes import (FORM_CONVERSIONS, SlotFill, UNION_MEMBER_COERCION, iter_chil
     THIRFieldAccess, THIRFieldIdentity, THIRFormConvert, THIRBinOp, THIRExpr,
     THIRForIterProto, THIRFunction, THIRIf, THIRIfExpr, THIRMethodCall, THIRBaseQualifier,
     builds_assigned_record, declared_param_type, effective_params, THIRNode, THIRName,
-    THIRParam, THIRWhile, THIRModuleVar, THIRWalrus,
+    THIRParam, THIRWhile, THIRModuleVar, THIRWalrus, THIRTry,
     THIRGlobalBinding, THIRPrint, THIRRaise, THIRReturn, THIRSetItem,
     THIRSliceAssign, THIRFinallyDeferredReturn, DeferredPartKind,
-    THIRStrSlice, THIRSubscript, THIRTempRead, BOUND_SOURCE_READ,
+    THIRStrAppend, THIRStrSlice, THIRSubscript, THIRTempRead, BOUND_SOURCE_READ,
     THIRTupleUnpack,
     THIRCoroHandleMove, THIRMatch, THIRMatchArmEntry, THIRMatchBinding,
     THIRAssert,
@@ -669,8 +669,61 @@ def _check_binding_contracts(owner: str, node: object) -> None:
                         _check_contract(owner, mb, mb.name, mb.binding)
 
 
+def _check_own_cpp_name(owner: str, node: THIRNode) -> None:
+    """A binding whose record gives it a C++ name of its own
+    (`BindingRepr.cpp_name`) is spelled by it at every node that names it:
+    a node spelling the Python name would read or write another variable."""
+    if isinstance(node, THIRName) and node.cpp is None:
+        rec = node.source.binding if node.source is not None else None
+        if (rec is not None and rec.name == node.name
+                and node.cpp_name != rec.cpp_name):
+            _fail(owner, node, f"name {node.name!r} not spelled as its "
+                               f"record's C++ name {rec.cpp_name!r}")
+    elif isinstance(node, THIRAssign) and isinstance(node.target, THIRName):
+        rec = node.binding
+        if (rec is not None and rec.name == node.target.name
+                and node.target.cpp is None
+                and node.target.cpp_name != rec.cpp_name):
+            _fail(owner, node, f"write of {node.target.name!r} not spelled as "
+                               f"its record's C++ name {rec.cpp_name!r}")
+    elif isinstance(node, THIRWalrus):
+        rec = node.binding
+        if (rec is not None and rec.name == node.name
+                and rec.cpp_name is not None
+                and node.cpp_name != rec.cpp_name):
+            _fail(owner, node, f"walrus write of {node.name!r} not spelled as "
+                               f"its record's C++ name {rec.cpp_name!r}")
+    elif isinstance(node, THIRTry):
+        for h in node.handlers:
+            if (h.binding is None) != (h.binding_cpp is None):
+                _fail(owner, node, "a handler capture without its own C++ "
+                                   "name, or a C++ name without a capture")
+    # A node spelling its binding off the record it carries
+    # (`emit._binding_cpp`) takes the record's C++ name only from a record
+    # of its own name: another name's record would leave the Python name.
+    if isinstance(node, (THIRVarDecl, THIRPtrLocalDecl, THIRPtrLocalRebind,
+                         THIRErrorReturnBind, THIRFrameSlotWrite)):
+        _check_record_name(owner, node, node.name, node.binding)
+    elif isinstance(node, (THIRCoroHandleMove, THIRStrAppend)):
+        _check_record_name(owner, node, node.target, node.binding)
+    elif isinstance(node, THIRWith):
+        for item in node.items:
+            _check_record_name(owner, node, item.target, item.binding)
+    for hoist in getattr(node, "hoist_decls", ()):
+        _check_record_name(owner, node, hoist.name, hoist.binding)
+
+
+def _check_record_name(owner: str, node: THIRNode, name: 'str | None',
+                       rec: 'BindingRepr | None') -> None:
+    if (name and rec is not None and rec.cpp_name is not None
+            and rec.name != name):
+        _fail(owner, node, f"{name!r} carries the record of {rec.name!r}, "
+                           f"whose C++ name {rec.cpp_name!r} it cannot spell")
+
+
 def _check_node(owner: str, node: THIRNode) -> None:
     _check_binding_contracts(owner, node)
+    _check_own_cpp_name(owner, node)
     if isinstance(node, (THIRWalrus, THIRAssign)):
         _check_opt_trait_record(owner, node, node.binding)
     for hoist in getattr(node, "hoist_decls", ()):

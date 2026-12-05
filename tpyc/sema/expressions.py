@@ -6561,18 +6561,19 @@ class ExpressionAnalyzer:
         rebindable = [n for n in captures
                       if n in written or self._capture_may_be_rebound(n)]
         for read in reads:
-            # A capture borrows the enclosing variable whatever that variable
-            # owns, so the param never takes its `Own`.
-            captured = unwrap_own(self.analyze_expr(read))
             declared = (self.ctx.func.current_scope.bound_type(read.name)
                         if self.ctx.func.current_scope is not None else None)
             if read.name in written:
                 # The body stores into the enclosing variable, so it holds the
-                # variable's own type, never the narrowing proved here.
+                # variable's own type, never the narrowing proved here -- and
+                # creating the frame reads no value of it.
                 captured = unwrap_own(unwrap_ref_type(declared))
                 self.ctx.set_expr_type(read, captured)
                 func.params.append((read.name, captured))
                 continue
+            # A capture borrows the enclosing variable whatever that variable
+            # owns, so the param never takes its `Own`.
+            captured = unwrap_own(self.analyze_expr(read))
             bare = (unwrap_readonly(unwrap_ref_type(declared))
                     if declared is not None else None)
             is_narrowed = (isinstance(bare, (OptionalType, UnionType))
@@ -6624,7 +6625,11 @@ class ExpressionAnalyzer:
         # replaces it.
         self.ctx.analyze_genexpr_function(
             func, source_loans,
-            enclosing_scope_facts(self.ctx, set(written)),
+            enclosing_scope_facts(
+                self.ctx, set(written),
+                lambda name: bool(self.stmts._stmt_stack)
+                and self.stmts._declaration_in_scope(
+                    name, self.stmts._stmt_stack[-1])),
             self._genexpr_scope_owner(), expr.frame_func)
         # The frame's stores reach the enclosing variables from its creation
         # on: a consumer in this statement pulls it here.
@@ -6716,7 +6721,10 @@ class ExpressionAnalyzer:
             if name in fs.global_declarations:
                 bound = self.ctx.global_scope.lookup(name) is not None
             else:
-                bound = name in fs.definitely_assigned
+                # A nested def's `nonlocal` is the enclosing function's
+                # variable, declared there whether or not it is assigned.
+                bound = (name in fs.definitely_assigned
+                         or name in fs.current_nonlocal_names)
             if not bound:
                 # The frame holds S's variable from its creation on, and
                 # may never run: S has to bind it first.

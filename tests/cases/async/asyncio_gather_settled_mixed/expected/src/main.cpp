@@ -108,10 +108,10 @@ __coro_bad bad() {
                 {
                     try {
                         (*r.exception).__deref__().__raise__();
-                    } catch (const ::tpy::ValueError& v) {
-                        std::cout << "valueerror:" << " " << v.message << "\n" << ::tpy::check_signals;
-                    } catch (const ::tpy::BaseException& e) {
-                        std::cout << "WRONG-TYPE:" << " " << e.message << "\n" << ::tpy::check_signals;
+                    } catch (const ::tpy::ValueError& __exc_v) {
+                        std::cout << "valueerror:" << " " << __exc_v.message << "\n" << ::tpy::check_signals;
+                    } catch (const ::tpy::BaseException& __exc_e) {
+                        std::cout << "WRONG-TYPE:" << " " << __exc_e.message << "\n" << ::tpy::check_signals;
                     }
                 }
             } else if ((r.value.has_value())) {

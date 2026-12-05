@@ -25,8 +25,8 @@ void accept_timeout() {
             auto&& conn = std::move(std::get<0>(__tup_1));
             const std::tuple<std::string, int32_t>& peer = std::get<1>(__tup_1);
             std::cout << "accept: NO TIMEOUT" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TimeoutError& e) {
-            std::cout << "accept: timeout:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TimeoutError& __exc_e) {
+            std::cout << "accept: timeout:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     srv.close();
@@ -79,8 +79,8 @@ void send_timeout() {
             while (true) {
                 a.send(chunk);
             }
-        } catch (const ::tpy::TimeoutError& e) {
-            std::cout << "send: timeout:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TimeoutError& __exc_e) {
+            std::cout << "send: timeout:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     a.close();
@@ -160,16 +160,16 @@ void main() {
         try {
             a.recv(100);
             std::cout << "NO TIMEOUT" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TimeoutError& e) {
-            std::cout << "recv timeout:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TimeoutError& __exc_e) {
+            std::cout << "recv timeout:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             a.recv(100);
             std::cout << "NO TIMEOUT" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::OSError& e) {
-            std::cout << "as oserror:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::OSError& __exc_e_2) {
+            std::cout << "as oserror:" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
     ::tpystd::io::BufferedReader r = a.makefile("rb");
@@ -177,8 +177,8 @@ void main() {
         try {
             r.read(10);
             std::cout << "NO TIMEOUT" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::TimeoutError& e) {
-            std::cout << "makefile timeout:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::TimeoutError& __exc_e_3) {
+            std::cout << "makefile timeout:" << " " << std::string(::tpy::__str__(__exc_e_3)) << "\n" << ::tpy::check_signals;
         }
     }
     a.close();

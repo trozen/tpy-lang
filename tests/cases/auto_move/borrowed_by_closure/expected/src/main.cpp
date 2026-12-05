@@ -877,8 +877,8 @@ void main() {
     {
         try {
             ::tpyapp::main::raising(Point());
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "raise" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e) {
+            std::cout << "raise" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
     std::cout << "lambda" << " " << ::tpyapp::main::via_lambda(Point()) << "\n" << ::tpy::check_signals;
@@ -892,8 +892,8 @@ void main() {
     {
         try {
             ::tpyapp::main::raise_copies(Point(), true);
-        } catch (const ::tpy::ValueError& e) {
-            std::cout << "raise_copies" << " " << e << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::ValueError& __exc_e_2) {
+            std::cout << "raise_copies" << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
         }
     }
     late = ::tpyapp::main::raise_copies(Point(), false);

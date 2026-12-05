@@ -867,15 +867,15 @@ void exceptions() {
     {
         try {
             throw ::tpyapp::m::Err(::tpy::BigInt(3));
-        } catch (const ::tpyapp::m::Err& e) {
-            std::cout << "except: keyword" << " " << e.code << "\n" << ::tpy::check_signals;
+        } catch (const ::tpyapp::m::Err& __exc_e) {
+            std::cout << "except: keyword" << " " << __exc_e.code << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw KErr(::tpy::BigInt(4));
-        } catch (const KErr& e) {
-            std::cout << "except: bare keyword" << " " << e.code << "\n" << ::tpy::check_signals;
+        } catch (const KErr& __exc_e_2) {
+            std::cout << "except: bare keyword" << " " << __exc_e_2.code << "\n" << ::tpy::check_signals;
         }
     }
 }
@@ -917,7 +917,7 @@ void error_returns() {
         // except m.RErr:
         __except_1:;
         {
-            auto& e = *__err_opt_1;
+            auto& __exc_e = *__err_opt_1;
             std::cout << "error_return: caught" << "\n" << ::tpy::check_signals;
         }
         __after_try_1:;

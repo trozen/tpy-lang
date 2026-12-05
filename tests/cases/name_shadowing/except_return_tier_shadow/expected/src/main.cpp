@@ -31,8 +31,8 @@ int32_t outer(std::string_view key) {
         // except NotFound:
         __except_1:;
         {
-            auto& Registry = *__err_opt_1;
-            got = Registry.code;
+            auto& __exc_Registry = *__err_opt_1;
+            got = __exc_Registry.code;
         }
         __after_try_1:;
     }

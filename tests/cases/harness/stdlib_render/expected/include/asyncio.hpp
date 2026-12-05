@@ -2972,11 +2972,11 @@ inline ::tpystd::tpy::Poll<std::vector<::tpy::storage_t<T>>> _GatherFuture<T>::_
                     throw;
                 } catch (const ::tpy::KeyboardInterrupt&) {
                     throw;
-                } catch (const ::tpy::BaseException& e) {
+                } catch (const ::tpy::BaseException& __exc_e) {
                     ::tpy::__setitem__(this->_settled, i, true);
                     this->_completed = ::tpy::add_check<int32_t>(this->_completed, 1);
                     if ((!this->_exc.has_value())) {
-                        this->_exc = ::tpystd::tplib::box::Box<::tpy::Throwable>(e.clone());
+                        this->_exc = ::tpystd::tplib::box::Box<::tpy::Throwable>(__exc_e.clone());
                     }
                     if ((!(this->_cleanup))) {
                         this->_cleanup = true;
@@ -3199,11 +3199,11 @@ inline ::tpystd::tpy::Poll<std::vector<Settled<::tpy::class_arg_t<T>>>> _GatherS
                     throw;
                 } catch (const ::tpy::KeyboardInterrupt&) {
                     throw;
-                } catch (const ::tpy::BaseException& e) {
+                } catch (const ::tpy::BaseException& __exc_e) {
                     ::tpy::__setitem__(this->_settled, i, true);
                     this->_completed = ::tpy::add_check<int32_t>(this->_completed, 1);
                     this->_exc_indices.push_back(i);
-                    this->_exc_boxes.push_back(::tpystd::tplib::box::Box<::tpy::Throwable>(e.clone()));
+                    this->_exc_boxes.push_back(::tpystd::tplib::box::Box<::tpy::Throwable>(__exc_e.clone()));
                 }
             }
         }

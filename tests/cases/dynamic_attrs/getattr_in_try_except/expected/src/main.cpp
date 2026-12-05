@@ -21,8 +21,8 @@ void main() {
             std::cout << v << "\n" << ::tpy::check_signals;
             v = b.__getattr__("missing");
             std::cout << "never:" << " " << v << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& e) {
-            std::cout << "caught:" << " " << std::string(::tpy::__str__(e)) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::AttributeError& __exc_e) {
+            std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
 }

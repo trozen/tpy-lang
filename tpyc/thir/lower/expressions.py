@@ -4184,7 +4184,7 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
                     # validated cast inline, as text (`lc.narrow.spelled`),
                     # over the cast's own operand read.
                     _form = _subject_form(_IsinSubject(pvar), lc, declared)
-                    _arg = escape_cpp_name(pvar)
+                    _arg = _form.operand.name_cpp
                     if _form.operand.deref:
                         _arg = f"(*{_arg})"
                     if not _form.pointer:
@@ -5313,6 +5313,7 @@ def _subject_form(subj: _IsinSubject, lc: '_LowerCtx',
             const=borrow and _narrow_subject_const(var, lc, rec),
             pointer=False, borrow=borrow,
             operand=THIRName(result_type=u, name=var,
+                             cpp_name=lc.name_cpp(var),
                              deref=_narrow_variant_deref(var, lc)))
     var_raw = lc.narrow.poly_source.get(var, declared.get(var, decl))
     var_decl = _poly_subject_decl(var_raw)
@@ -5346,7 +5347,7 @@ def _subject_form(subj: _IsinSubject, lc: '_LowerCtx',
     return _SubjectForm(
         decl=var_raw, const=const, pointer=pointer, borrow=False,
         operand=THIRName(result_type=rtype, name=var, form=Form.BORROW,
-                         deref=slot))
+                         cpp_name=lc.name_cpp(var), deref=slot))
 
 
 def _isinstance_subject(call: TpyExpr, var: str, lc: '_LowerCtx',
@@ -5970,6 +5971,9 @@ def _lower_expr(e: TpyExpr, lc: '_LowerCtx',
             lowered = _lower_expr_impl(e, lc, declared, use=use, **kwargs)
     if (isinstance(e, TpyName) and isinstance(lowered, THIRName)
             and lowered.name == e.name and lowered.cpp is None):
+        spelled = lc.name_cpp(e.name)
+        if spelled is not None:
+            lowered = replace(lowered, cpp_name=spelled)
         binding = lc.narrow.subject_union.get(e.name, declared.get(e.name))
         if binding is not None:
             layout = _union_source_layout(e.name, binding, lc)
@@ -7099,7 +7103,8 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
             # the bare local -- never the module-qualified spelling.
             # The return arm's `ret.closure_name` shape at expression level.
             _witness("name.closure_local")
-            return THIRName(result_type=rtype, name=e.name, form=Form.VALUE,
+            return THIRName(result_type=rtype, name=e.name,
+                            cpp_name=lc.name_cpp(e.name), form=Form.VALUE,
                             loc=loc)
         if e.name in lc.forbidden_reads:
             raise ThirUnsupported("stmt.match")
@@ -7814,6 +7819,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 return THIRFieldAccess(
                     result_type=rtype,
                     receiver=THIRName(result_type=grt, name=e.obj.name,
+                                      cpp_name=lc.name_cpp(e.obj.name),
                                       form=Form.BORROW, loc=loc),
                     field_cpp=_field_cpp(e),
                     is_arrow=True,
@@ -9058,7 +9064,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
             _witness("expr.walrus_btuple_emplace")
             node = THIRWalrus(
                 result_type=vtu, name=e.target,
-                cpp_name=escape_cpp_name(e.target),
+                cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
                 value=wv, slot_cpp=lc.render_type(vtu), lent=lent,
                 tail="name", loc=loc, binding=wrec)
             lc.storage_slots.stamp(node, e)
@@ -9165,7 +9171,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
             _witness("expr.walrus_ptr_alias")
             return THIRWalrus(
                 result_type=vtu, name=e.target,
-                cpp_name=escape_cpp_name(e.target),
+                cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
                 value=lowered_value, cpp_type=cpp_type,
                 init="nullptr" if cpp_type is not None else None,
                 tail="deref", addr_of=not already_ptr, loc=loc)
@@ -9191,7 +9197,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
             _witness("expr.walrus_opt_ptr")
             return THIRWalrus(
                 result_type=vtu, name=e.target,
-                cpp_name=escape_cpp_name(e.target),
+                cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
                 value=lowered_value, cpp_type=cpp_type,
                 init="nullptr" if cpp_type is not None else None,
                 loc=loc)
@@ -9231,7 +9237,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
             lent = slot_payload_lent(cvt, lc)
             node = THIRWalrus(
                 result_type=cvt, name=e.target,
-                cpp_name=escape_cpp_name(e.target),
+                cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
                 value=lowered_value,
                 cpp_type=cvt.to_cpp_return(),
                 slot_cpp=lc.render_type(cvt), lent=lent,
@@ -9293,7 +9299,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                         else vtu.to_cpp_return())
             return THIRWalrus(
                 result_type=vtu, name=e.target,
-                cpp_name=escape_cpp_name(e.target),
+                cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
                 value=lowered_value, cpp_type=cpp_type,
                 placeholder=emit_prims.placeholder_init(vtu, cpp_type),
                 loc=loc)
@@ -9352,7 +9358,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 lc.unhandled_hoists.discard(e.target)
                 node = THIRWalrus(
                     result_type=vtu, name=e.target,
-                    cpp_name=escape_cpp_name(e.target),
+                    cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
                     value=lowered_value,
                     cpp_type=f"{lc.render_type(vtu)}*", init="nullptr",
                     fill_cpp=lc.render_type(vtu), tail="deref", loc=loc,
@@ -9362,7 +9368,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
             _witness("expr.walrus_owned_slot")
             return THIRWalrus(
                 result_type=vtu, name=e.target,
-                cpp_name=escape_cpp_name(e.target),
+                cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
                 value=lowered_value,
                 cpp_type=f"std::optional<{lc.render_type(vtu)}>",
                 tail="deref", loc=loc)
@@ -9402,7 +9408,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
             _witness("expr.walrus_value_opt")
             return THIRWalrus(
                 result_type=vtu, name=e.target,
-                cpp_name=escape_cpp_name(e.target),
+                cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
                 value=lowered_value, cpp_type=cpp_type, loc=loc)
         wal_str = _resolved_str_value(vtu, analyzer)
         wal_bytes = _resolved_bytes_value(vtu, analyzer)
@@ -9435,7 +9441,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
             _witness("expr.walrus_owned_viewfam")
             return THIRWalrus(
                 result_type=wal_owned, name=e.target,
-                cpp_name=escape_cpp_name(e.target),
+                cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
                 value=lowered_value, cpp_type=cpp_type, loc=loc)
         if (not (_eligible_scalar(vtu) or _eligible_char(vtu)
                  # A value-form record walrus is the scalar shape too.
@@ -9459,7 +9465,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
         _witness("expr.walrus_scalar")
         return THIRWalrus(
             result_type=vtu, name=e.target,
-            cpp_name=escape_cpp_name(e.target),
+            cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
             value=lowered_value,
             cpp_type=cpp_type,
             placeholder=(emit_prims.placeholder_init(vtu, cpp_type)
@@ -12069,7 +12075,8 @@ def _lower_rebinding_walrus(e: 'TpyNamedExpr', lc: '_LowerCtx',
         _witness("expr.walrus_rebind")
         return THIRWalrus(
             result_type=lc.analyzer.get_expr_type(e), name=e.target,
-            cpp_name=escape_cpp_name(e.target), value=node.init,
+            cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
+            value=node.init,
             cpp_type=cpp_type,
             placeholder=emit_prims.placeholder_init(node.resolved_type,
                                                     cpp_type),
@@ -12097,12 +12104,13 @@ def _lower_rebinding_walrus(e: 'TpyNamedExpr', lc: '_LowerCtx',
         # which evaluates to the read it keeps.
         return THIRWalrus(
             result_type=read.result_type, name=e.target,
-            cpp_name=node.target.cpp or escape_cpp_name(e.target),
+            cpp_name=node.target.cpp or node.target.name_cpp,
             value=node.value, global_binding=node.target.global_binding,
             loc=loc, binding=rec, read=read)
     return THIRWalrus(
         result_type=read.result_type, name=e.target,
-        cpp_name=escape_cpp_name(e.target), value=node.value, write=node,
+        cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
+        value=node.value, write=node,
         read=read, loc=loc, binding=rec, write_is_read=write_is_read)
 
 
@@ -12141,7 +12149,8 @@ def _open_result_walrus(e: 'TpyNamedExpr', vtu: TpyType, wrec, lc: '_LowerCtx',
                               allow_temps=use.allow_temps)
     _witness("expr.walrus_open_result")
     walrus = THIRWalrus(
-        result_type=vtu, name=e.target, cpp_name=escape_cpp_name(e.target),
+        result_type=vtu, name=e.target,
+        cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
         value=write.value, write=write,
         cpp_type=type_arg_cpp(open_t, ArgPos.BORROW, lc.render_type) + "*",
         init="nullptr", tail="deref", loc=loc, binding=wrec)
@@ -12174,7 +12183,8 @@ def _walrus_existing_binding(e: 'TpyNamedExpr', vtu: TpyType,
         raise ThirUnsupported("expr.walrus")
     _witness("expr.walrus_rebind")
     walrus = THIRWalrus(
-        result_type=vtu, name=e.target, cpp_name=escape_cpp_name(e.target),
+        result_type=vtu, name=e.target,
+        cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
         value=node.value, write=node,
         tail=(None if pointer_repr_optional(declared.get(e.target))
               is not None else "deref"),
@@ -12197,7 +12207,7 @@ def _lower_frame_walrus(e: 'TpyNamedExpr', vtu: TpyType, lc: '_LowerCtx',
     them rather than re-deriving a form from the type, and a walrus classified
     one way but rendered another is impossible by construction."""
     analyzer = lc.analyzer
-    cpp_name = escape_cpp_name(e.target)
+    cpp_name = THIRName.spell(e.target, lc.name_cpp(e.target))
     if isinstance(vtu, TupleType) and e.target in lc.prescan.reassigned:
         # A REASSIGNED tuple target must be re-typed to its unified borrow
         # form (collapse_tuple_own_elements) before anything renders; with
@@ -12654,7 +12664,7 @@ def _capture_entry_cpp(name: str, lc: '_LowerCtx',
     a frame member of unknown type is one this lane cannot vouch for -- an
     ordinary variable without a declared type is merely unproven, and keeps
     the entry the pre-frame lane always emitted."""
-    cpp = escape_cpp_name(name)
+    cpp = THIRName.spell(name, lc.name_cpp(name))
     if by_value and _uncopyable_capture(name, declared, lc):
         raise ThirUnsupported("lambda.capture_nocopy")
     if name in lc.narrow.spelled:
@@ -12992,7 +13002,8 @@ def _lower_class_constant(e: TpyFieldAccess, rtype: 'TpyType | None',
             _witness("field.class_const_recv_check")
             recv_eval = _attr_checked(e, THIRName(
                 result_type=analyzer.get_expr_type(e.obj),
-                name=e.obj.name, form=Form.BORROW, loc=loc))
+                name=e.obj.name,
+                cpp_name=lc.name_cpp(e.obj.name), form=Form.BORROW, loc=loc))
         else:
             _witness("field.class_const_recv_effect")
             recv_eval = _lower_expr(
@@ -13039,6 +13050,7 @@ def _lower_class_const_write_target(
         _witness("field_write.cc_recv_check")
         recv: THIRExpr = _attr_checked(e, THIRName(
             result_type=analyzer.get_expr_type(e.obj), name=e.obj.name,
+            cpp_name=lc.name_cpp(e.obj.name),
             loc=loc))
         return target, recv, None
     if _class_const_pure_receiver(e, declared, analyzer):
@@ -13120,6 +13132,7 @@ def lower_print_sink(file_val: TpyExpr, lc: '_LowerCtx',
                 and analyzer.registry.get_record_for_type(ru) is not None):
             _witness("print.file_name_sink")
             return THIRName(result_type=rtype, name=file_val.name,
+                            cpp_name=lc.name_cpp(file_val.name),
                             form=Form.BORROW,
                             loc=getattr(file_val, "loc", None))
     if isinstance(file_val, TpySubscript):
@@ -18318,6 +18331,7 @@ def _lower_call_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
         # other move render.
         _witness("arg.own_opt_container_move")
         _ooc_nm = THIRName(result_type=declared.get(a.name), name=a.name,
+                           cpp_name=lc.name_cpp(a.name),
                            form=Form.VALUE, loc=getattr(a, "loc", None))
         _ooc_cpp = lc.render_type(_ooc)
         return THIRCoerce(
@@ -19950,7 +19964,8 @@ def _lower_copy_special(src: TpyExpr, callee: str, rtype: 'TpyType | None',
             # its source names the union the binding declares.
             _cval: THIRExpr = stamped(
                 THIRName(result_type=stu, name=src.name, form=Form.BORROW,
-                         loc=loc), lc, record_of=src)
+                         cpp_name=lc.name_cpp(src.name), loc=loc),
+                lc, record_of=src)
         else:
             _cval = _lower_expr(src, lc, declared,
                                 allow_union_divergent=True)

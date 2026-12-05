@@ -106,8 +106,8 @@ __coro_bad bad(int32_t tag) {
                 {
                     try {
                         (*r.exception).__deref__().__raise__();
-                    } catch (const ::tpy::BaseException& e) {
-                        std::cout << "exc:" << " " << e.message << "\n" << ::tpy::check_signals;
+                    } catch (const ::tpy::BaseException& __exc_e) {
+                        std::cout << "exc:" << " " << __exc_e.message << "\n" << ::tpy::check_signals;
                     }
                 }
             } else if ((r.value.has_value())) {

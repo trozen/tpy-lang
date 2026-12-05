@@ -32,7 +32,8 @@ void __tpy_init() {
     initialized = true;
 
     int32_t __stop_0 = 11;
-    for (int32_t i = 0; i < __stop_0; ++i) {
+    for (int32_t __range_0 = 0; __range_0 < __stop_0; ++__range_0) {
+        i = __range_0;
         std::cout << ::tpyapp::main::fib(i) << "\n" << ::tpy::check_signals;
     }
 }

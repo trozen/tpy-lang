@@ -41,8 +41,8 @@ void run() {
     {
         try {
             throw ::tpyapp::mx::TimeoutError("");
-        } catch (const ::tpy::Exception& e) {
-            std::cout << "shadow builtin:" << " " << ::tpyapp::shadow_builtin::classify(e) << " " << ::tpyapp::shadow_builtin::matched(e) << "\n" << ::tpy::check_signals;
+        } catch (const ::tpy::Exception& __exc_e) {
+            std::cout << "shadow builtin:" << " " << ::tpyapp::shadow_builtin::classify(__exc_e) << " " << ::tpyapp::shadow_builtin::matched(__exc_e) << "\n" << ::tpy::check_signals;
         }
     }
 }
