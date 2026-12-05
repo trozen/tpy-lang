@@ -140,7 +140,10 @@ change that. That is the rule for a VALUE at a protocol-typed parameter; a
 type argument `Own[X]` meets every bound -- these markers included -- as `X`
 does, since a bound constrains the type the instantiation owns
 (`ProtocolChecker.satisfies_bound`, the one bound predicate; the C++ concepts
-test `::tpy::storage_t<T>`). An open `T` conforms when its bound does, for both markers. Each
+test `::tpy::storage_t<T>`). An open `T` conforms when its bound does, for both markers;
+`ReferenceType` also through a non-value class bound (`T: Node`: no subclass of
+a class is a value type) and through a `U: T` chain ending at such a bound,
+which `ValueType` does not follow. Each
 has its intersection with `Comparable` -- `ComparableValue` and
 `ComparableRef` -- for a function that returns one of its arguments' elements
 by value or by reference. A composite bound that fails only on its marker

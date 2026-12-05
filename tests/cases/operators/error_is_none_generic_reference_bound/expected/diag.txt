@@ -1,0 +1,1 @@
+main.py:15: error: 'is' / 'is not' can only compare objects or None: 'a' is a 'T', which may be None at some instantiations and never at others; spell its type 'T | None'

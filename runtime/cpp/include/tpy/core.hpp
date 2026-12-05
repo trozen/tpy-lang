@@ -711,6 +711,34 @@ constexpr bool same_object(const A* a, const B* b) noexcept {
     }
 }
 
+// `a is b` where an operand's type is a type parameter. Sema admits it on a
+// bound that guarantees an object, but a bound some non-object also meets (a
+// sub-protocol of ReferenceType that a value type, a pointer, an Optional, a
+// callable, an `Any` or a union satisfies) lets the variable's own address
+// answer `is` silently; until sema closes that, only types known to be
+// objects pass (BUGS.md#reference-type-subprotocol-unsound).
+template <class T>
+inline constexpr bool identity_object_v =
+    std::is_class_v<T> && !ValueType<T>
+    && (is_tpy_record_v<T> || std::derived_from<T, BaseException>
+        || std::same_as<T, StopIteration>);
+
+template <class A, class B>
+constexpr bool same_object_checked(const A* a, const B* b) noexcept {
+    static_assert(identity_object_v<std::remove_cv_t<A>>
+                      && identity_object_v<std::remove_cv_t<B>>,
+                  "'is' on a type parameter: the generic identity guard "
+                  "cannot verify that the type argument is an object (it "
+                  "admits classes TPy compiled and exceptions; a container, a "
+                  "value type, a pointer, an Optional, a callable, an Any, a "
+                  "union, a dynamic protocol or a native class fails it): a "
+                  "temporary guard, see "
+                  "BUGS.md#reference-type-subprotocol-unsound");
+    // Qualified: ADL would otherwise prefer a user function named same_object
+    // declared in the operands' namespace.
+    return ::tpy::same_object(a, b);
+}
+
 // The runtime None checks of an unproven Optional access (sema's *Potential
 // None access* warning): each yields the value and raises CPython's exception
 // for the operation when it is None. The receiver is either representation

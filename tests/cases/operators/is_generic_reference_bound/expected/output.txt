@@ -1,0 +1,35 @@
+core same: True False
+core differ: True False True
+core ptr: True
+core mutate: 2 1
+positions map find: b2
+positions map remove: 1
+positions map stranger: -1 1
+positions ctor: True False
+positions narrowed: True False
+positions gen: [True, False, False]
+positions async: True False
+positions closure: 1
+positions finally
+positions finally
+positions try: True False
+positions match: same other
+positions comp: 1
+forms readonly: True False
+forms class bound: True False True
+forms chain: False True
+forms cmp: True False
+forms knock-on: True False
+forms first: True False 6
+forms head: True False
+forms shelf: True False 7
+forms property: True False
+forms sub bound: True False
+forms both none: True False
+forms none bound: False False
+forms chain none bound: False False
+forms member: True False 8
+forms exception: True False
+forms stop iteration: True False
+forms list operands: True False 2
+forms user same_object: True False False

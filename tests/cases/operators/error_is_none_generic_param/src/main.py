@@ -1,5 +1,7 @@
-# `x is None` on an operand of a generic type parameter is not supported yet
-# (BUGS.md#identity-generic-param-rejects); CPython answers per argument.
+# `x is None` on an operand of an unbounded type parameter is refused: it
+# is None at some instantiations and never at others, so the type says it
+# with `T | None` (BUGS.md#identity-generic-param-rejects); CPython answers
+# per argument.
 class A:
     n: int
 
@@ -8,7 +10,7 @@ class A:
 
 
 def is_none[T](x: T) -> bool:
-    return x is None  # tpyc: error(/an operand of a generic type parameter is not supported yet/)
+    return x is None  # tpyc: error(/'x' is a 'T', which may be None at some instantiations.*spell its type 'T \| None'/)
 
 
 o: A | None = None

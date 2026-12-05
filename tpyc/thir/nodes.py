@@ -1027,10 +1027,14 @@ class THIRIdentity(THIRExpr):
     pointer to its own object type (`TpyBinOp.identity_pointees`), converted
     through the one conversion boundary as a `T | None` pointer slot, so a
     None operand is the null pointer. Not equality: no `__eq__` runs.
+    `checked`: an operand's object type is an open type parameter, so the
+    render is `same_object_checked`, which refuses at C++ compile time an
+    instantiation that is not known to be an object.
     `result_type` is always bool; VALUE form."""
     left: THIRExpr
     right: THIRExpr
     negate: bool = False
+    checked: bool = False
 
 
 @dataclass(frozen=True)

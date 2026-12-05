@@ -1,1 +1,1 @@
-main.py:4: error: 'is' / 'is not' can only compare objects of a known type: an operand of a generic type parameter is not supported yet
+main.py:5: error: 'is' / 'is not' can only compare objects: 'T' has no bound, so it may be a value type, which has no identity; bound it ('T: ReferenceType')

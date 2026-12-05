@@ -1,0 +1,1 @@
+main.py:20: error: 'is' / 'is not' can only compare objects of related types: 'T' is not bounded by 'B' or a subclass of it

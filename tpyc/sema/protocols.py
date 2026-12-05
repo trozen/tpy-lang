@@ -903,6 +903,18 @@ class ProtocolChecker:
             if protocol.qualified_name() in (qnames.STRINGABLE, qnames.REPRESENTABLE):
                 return ProtocolConformanceKind.EXPLICIT
             bound = self.type_ops.get_type_param_bound(actual)
+            if protocol.qualified_name() == qnames.REFERENCE_TYPE:
+                # An object at every instantiation: a reference protocol
+                # bound, or a class bound no subclass can make a value type
+                # (unlike Copyable / Default below, which a subclass need
+                # not keep), reached through a `U: T` chain.
+                bound = self.type_ops.chain_bound(actual)
+                if bound is None:
+                    return None
+                if is_protocol_type(bound):
+                    return self.classify_protocol_conformance(bound, protocol)
+                return (ProtocolConformanceKind.EXPLICIT
+                        if returns_cpp_reference_shape(bound) else None)
             if bound is not None and is_protocol_type(bound):
                 return self.classify_protocol_conformance(bound, protocol)
             # No protocol-typed bound to delegate to. Stop here rather than

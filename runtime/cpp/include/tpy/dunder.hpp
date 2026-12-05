@@ -1163,11 +1163,6 @@ inline constexpr bool is_self_iterator_v = requires(S& s) {
     { ::tpy::iter_dunder(s) } -> std::same_as<S&>;
 };
 
-// A record tpyc compiled, as opposed to a runtime or @native type.
-template<typename T>
-inline constexpr bool is_tpy_record_v =
-    requires { std::remove_cvref_t<T>::__tpy_class_name__; };
-
 // Storage form for a resumable frame's for-loop VARIABLE. A non-value element
 // the source merely lends must alias it (`T&` -> frame_slot stores `T*`), so
 // mutation through the loop var reaches the source as CPython requires; a fresh

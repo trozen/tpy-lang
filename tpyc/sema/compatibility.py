@@ -5687,34 +5687,27 @@ class TypeCompatibility:
         or a (further) type-param bound proves the upcast. The concrete
         instantiation's soundness is enforced at the call site.
         """
-        if is_protocol_type(parent):
+        if not self.bound_reaches(child, parent):
             return False
         # Record the originating type-param as representational so codegen at
         # call sites knows to materialize structural conformers via Adapter.
-        origin_param = child.name if isinstance(child, TypeParamRef) else None
-        seen: set[str] = set()
-        cur = child
-        while isinstance(cur, TypeParamRef) and cur.name not in seen:
-            seen.add(cur.name)
-            bound = self.type_ops.get_type_param_bound(cur)
-            if bound is None:
-                return False
+        if self.ctx.slot_step_commits():
+            self.ctx.mark_representational_param(child.name)
+        return True
+
+    def bound_reaches(self, child: TpyType, parent: TpyType) -> bool:
+        """Whether bounded type parameter `child` is `parent` or a subclass
+        of it at every instantiation, by its bound chain: the side-effect
+        free half of `_is_representational_subtype`."""
+        if is_protocol_type(parent) or not isinstance(child, TypeParamRef):
+            return False
+        for bound in self.type_ops.bound_chain(child):
             if bound == parent:
-                if (origin_param is not None
-                        and self.ctx.slot_step_commits()):
-                    self.ctx.mark_representational_param(origin_param)
                 return True
             if isinstance(bound, NominalType) and bound.is_record:
-                if self._is_covariant_target(bound, parent):
-                    if (origin_param is not None
-                            and self.ctx.slot_step_commits()):
-                        self.ctx.mark_representational_param(origin_param)
-                    return True
+                return self._is_covariant_target(bound, parent)
+            if not isinstance(bound, TypeParamRef):
                 return False
-            if isinstance(bound, TypeParamRef):
-                cur = bound
-                continue
-            return False
         return False
 
     def shown_type(self, t: TpyType) -> TpyType:

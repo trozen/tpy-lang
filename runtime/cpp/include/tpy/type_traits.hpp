@@ -194,6 +194,11 @@ concept ValueType =
 template<typename T>
 concept ReferenceType = !ValueType<T>;
 
+// A record tpyc compiled, as opposed to a runtime or @native type.
+template<typename T>
+inline constexpr bool is_tpy_record_v =
+    requires { std::remove_cvref_t<T>::__tpy_class_name__; };
+
 // C++ concept for the Copyable marker protocol. Maps to copy-constructibility,
 // which is the operation a generic method like Box[T].clone() actually needs.
 // std::copy_constructible would also require move-constructibility; we want

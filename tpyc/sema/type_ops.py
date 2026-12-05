@@ -7,7 +7,7 @@ Type validation, substitution, and inference operations.
 from __future__ import annotations
 import os
 from dataclasses import dataclass, field, replace as dc_replace
-from typing import Callable, Iterable, Literal, Mapping, Sequence, TYPE_CHECKING
+from typing import Callable, Iterable, Iterator, Literal, Mapping, Sequence, TYPE_CHECKING
 
 from ..typesys import (
     native_storage_arg, own_arg_is_identity,
@@ -72,6 +72,8 @@ _HASHABLE = NominalType("Hashable", is_protocol=True)
 _EQUATABLE = NominalType("Equatable", is_protocol=True)
 VALUE_TYPE_PROTOCOL = NominalType("ValueType", is_protocol=True,
                                   _module_qname=qnames.VALUE_TYPE)
+REFERENCE_TYPE_PROTOCOL = NominalType("ReferenceType", is_protocol=True,
+                                      _module_qname=qnames.REFERENCE_TYPE)
 
 
 def signature_may_return_borrow(fi: 'FunctionInfo') -> bool:
@@ -1666,6 +1668,35 @@ class TypeOperations:
         if ref.bound is not None:
             return ref.bound
         return self.ctx.type_param_bound(ref.name)
+
+    def bound_chain(self, ref: TypeParamRef) -> 'Iterator[TpyType]':
+        """The bounds a `U: T` chain reaches from `ref`, nearest first: each
+        type parameter's immediate bound, followed while it names another
+        type parameter. Ends at a missing bound or a cycle (`U: V, V: U`),
+        so a walk that finds no answer in it answers no."""
+        seen: set[str] = set()
+        cur: TpyType = ref
+        while isinstance(cur, TypeParamRef) and cur.name not in seen:
+            seen.add(cur.name)
+            bound = self.get_type_param_bound(cur)
+            if bound is None:
+                return
+            yield bound
+            cur = bound
+
+    def chain_bound(self, ref: TypeParamRef) -> TpyType | None:
+        """The bound `ref`'s `U: T` chain ends at, or None when it ends at a
+        missing bound or a cycle (`bound_chain`)."""
+        bound: TpyType | None = None
+        for bound in self.bound_chain(ref):
+            pass
+        return None if isinstance(bound, TypeParamRef) else bound
+
+    def is_reference_type_param(self, typ: TpyType) -> bool:
+        """Whether `typ` is an open TYPE parameter whose bound guarantees an
+        object at every instantiation (`ReferenceType` conformance)."""
+        return (isinstance(typ, TypeParamRef)
+                and self.protocols.satisfies_bound(typ, REFERENCE_TYPE_PROTOCOL))
 
     def is_value_type_param(self, typ: TpyType) -> bool:
         """Whether `typ` is an open TYPE parameter bounded `ValueType`: a

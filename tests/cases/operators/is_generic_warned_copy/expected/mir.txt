@@ -1,0 +1,7 @@
+main::__tpy_init: uncovered (module initialization)
+main::main@33:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::Shelf.put@21:4: uncovered (generic body)
+main::Shelf.first@24:4: uncovered (generic body)
+main::Shelf.first_is@28:4: uncovered (generic body)
+main::Node.__init__@11:4: covered (storage: no_proof_required), summary: known
+main::Shelf.__init__@18:4: uncovered (generic constructor)

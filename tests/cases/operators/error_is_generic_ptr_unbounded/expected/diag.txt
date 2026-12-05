@@ -1,0 +1,1 @@
+main.py:14: error: 'is' / 'is not' can only compare objects: 'T' has no bound, so it may be a value type, which has no identity; bound it ('T: ReferenceType')

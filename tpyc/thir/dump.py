@@ -225,7 +225,8 @@ def _expr(e: THIRExpr) -> str:
                 f"{', value_repr' if e.value_repr else ''})")
     if isinstance(e, THIRIdentity):
         return (f"identity({_expr(e.left)}, {_expr(e.right)}"
-                f"{', negate' if e.negate else ''})")
+                f"{', negate' if e.negate else ''}"
+                f"{', checked' if e.checked else ''})")
     if isinstance(e, THIRTruthy):
         deref = "*" if e.deref else ""
         return f"truthy[{e.mode.name.lower()}]({deref}{_expr(e.operand)})"

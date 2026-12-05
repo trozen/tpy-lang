@@ -96,7 +96,7 @@ from .arg_binding import peel_coercions, source_view
 from ..value_category import (frame_factory_callee, peel_coerce, is_rvalue_source, binds_owned_value, async_result_aliases,
                              return_type_is_cpp_ref, peel_value_wrappers,
                              lent_operands, origin_shared, call_operands,
-                             consuming_only, method_owner_type)
+                             consuming_only, method_owner_type, origin_open)
 from .alias_rebind import stamp_bind_kind, unpack_target_records
 from .binding_ownership import CompMove, step_handover_paths
 from .elem_paths import leaf_paths
@@ -140,7 +140,8 @@ from .bound_check import type_param_bound_error
 from .operators import DunderStep, OperatorAmbiguity
 from .overloads import (CallShape, OverloadAmbiguityError, pins_const_receiver,
                         typed_source)
-from .type_ops import InferenceBindings, frame_yield_may_borrow, settle_inferred
+from .type_ops import (InferenceBindings, frame_yield_may_borrow, settle_inferred,
+                       VALUE_TYPE_PROTOCOL)
 from .registration import referent_type
 from . import own_copy
 from .own_copy import warn_value_call_binding
@@ -361,18 +362,28 @@ _LITERAL_ANALYSIS_FIELDS = ("size", "is_global", "has_explicit_annotation",
 _ASSERT_ANALYZED_ONCE = bool(os.environ.get("TPY_ASSERT_ANALYZED_ONCE"))
 
 
-def _identity_object(t: TpyType) -> 'TpyType | str':
-    """The object type an `is` operand of type `t` denotes -- a record or
-    reference container, held directly, through a `Ptr` or in an Optional
-    -- or why it has none: "value", "generic", "union", "protocol",
-    "other"."""
+def _identity_shape(t: TpyType) -> TpyType:
+    """The type an `is` operand of type `t` holds its object at: through a
+    `Ptr` or an Optional."""
     shape = repr_shape(t)
     if isinstance(shape, OptionalType):
-        shape = repr_shape(shape.inner)
-    elif isinstance(shape, PtrType):
-        shape = repr_shape(shape.pointee)
+        return repr_shape(shape.inner)
+    if isinstance(shape, PtrType):
+        return repr_shape(shape.pointee)
+    return shape
+
+
+def _identity_object(t: TpyType,
+                     type_param: 'Callable[[TypeParamRef], TpyType | str]',
+                     ) -> 'TpyType | str':
+    """The object type an `is` operand of type `t` denotes -- a record or
+    reference container, held directly, through a `Ptr` or in an Optional
+    -- or why it has none: "value", "generic", "maybe-value", "union",
+    "protocol", "other". A type parameter is answered by `type_param`
+    (`ExpressionAnalyzer._type_param_identity`)."""
+    shape = _identity_shape(t)
     if isinstance(shape, TypeParamRef):
-        return "generic"
+        return type_param(shape)
     if is_protocol_type(shape):
         return "protocol"
     if isinstance(shape, (UnionType, RecursiveAliasInstanceType)):
@@ -3199,12 +3210,12 @@ class ExpressionAnalyzer:
                  self.compat.call_type_text(right_type))
         pointees: list[TpyType] = []
         for t, spelled in ((left_type, shown[0]), (right_type, shown[1])):
-            verdict = _identity_object(t)
+            verdict = _identity_object(t, self._type_param_identity)
             if verdict == "value":
                 raise self.ctx.error(
                     f"{prefix} objects: '{spelled}' is a value type and has "
                     f"no identity; use '=='", expr)
-            self._reject_identity_gap(verdict, spelled, expr)
+            self._reject_identity_gap(verdict, t, spelled, expr)
             if not isinstance(verdict, TpyType):
                 raise self.ctx.error(
                     f"{prefix} objects or None, got {shown[0]} and "
@@ -3214,13 +3225,35 @@ class ExpressionAnalyzer:
             # A `Ptr` a call hands back points at an object that exists.
             if isinstance(repr_shape(t), PtrType):
                 continue
-            if binds_owned_value(self.ctx, peel_value_wrappers(operand)):
+            peeled = peel_value_wrappers(operand)
+            if binds_owned_value(self.ctx, peeled):
                 raise self.ctx.error(
                     f"{prefix} existing objects: a new object is never "
                     f"identical to another", expr)
+            if origin_open(self.ctx, peeled):
+                raise self.ctx.error(
+                    f"{prefix} existing objects: "
+                    f"{self._open_result_text(peeled)}", expr)
         lp, rp = pointees
         if without_readonly(lp) == without_readonly(rp):
             return lp, rp
+        params = [p for p in (lp, rp)
+                  if isinstance(repr_shape(p), TypeParamRef)]
+        if params:
+            lb, rb = repr_shape(lp), repr_shape(rp)
+            if (self.compat.bound_reaches(lb, rb)
+                    or self.compat.bound_reaches(rb, lb)):
+                return lp, rp
+            ls, rs = (self.compat.call_type_text(x) for x in (lb, rb))
+            if len(params) == 2:
+                raise self.ctx.error(
+                    f"{prefix} objects of related types: '{ls}' and '{rs}' "
+                    f"are separate type parameters (neither is bounded by "
+                    f"the other)", expr)
+            ps, cs = (ls, rs) if isinstance(lb, TypeParamRef) else (rs, ls)
+            raise self.ctx.error(
+                f"{prefix} objects of related types: '{ps}' is not bounded "
+                f"by '{cs}' or a subclass of it", expr)
         ld, rd = self.compat.diag_type(lp), self.compat.diag_type(rp)
         if (isinstance(ld, NominalType) and isinstance(rd, NominalType)
                 and not ld.is_user_record and not rd.is_user_record
@@ -3244,16 +3277,93 @@ class ExpressionAnalyzer:
             f"{unrelated}; to test that both are None, write "
             f"'{names[0]} is None and {names[1]} is None'", expr)
 
-    def _reject_identity_gap(self, verdict: 'TpyType | str', spelled: str,
-                             expr: TpyBinOp) -> None:
+    def _open_result_text(self, operand: TpyExpr) -> str:
+        """Why an open `T` result operand is refused, named on the open
+        result itself: the operand, or the call a member read reaches it
+        through (`self.first().child`) -- binding that call's result to a
+        name and reading the member off the name compiles, while binding
+        the member read does not."""
+        cur = operand
+        while (isinstance(cur, (TpyFieldAccess, TpySubscript))
+               and origin_open(self.ctx, cur.obj)):
+            cur = cur.obj
+        t = self.ctx.get_expr_type(cur)
+        shape = _identity_shape(t) if t is not None else None
+        name = (f"a result of type '{self.compat.call_type_text(shape)}'"
+                if isinstance(shape, TypeParamRef) else "a generic result")
+        if cur is operand:
+            return (f"{name} may be a new object at some instantiations; "
+                    f"bind it to a name first")
+        return (f"the operand is read off {name}, which may be a new object "
+                f"at some instantiations; bind that result to a name first, "
+                f"then read the member off the name")
+
+    def _bound_holder(self, ref: TypeParamRef) -> TypeParamRef:
+        """The type parameter whose own bound ends `ref`'s `U: T` chain
+        (`TypeOperations.bound_chain`): `ref` itself without a chain."""
+        holder = ref
+        for bound in self.type_ops.bound_chain(ref):
+            if isinstance(bound, TypeParamRef):
+                holder = bound
+        return holder
+
+    def _bound_excludes_none(self, ref: TypeParamRef) -> bool:
+        """Whether no instantiation of `ref` is None: its chain ends at a
+        class bound (`str`, `Node`), whose bound check refuses `X | None`,
+        `None` and `Ptr[X]` type arguments. A protocol bound the NoneType
+        fails still admits those (a `Ptr` satisfies `Deref`, an Optional
+        `Default`), so none decides it -- `ReferenceType` included, which a
+        sub-protocol lets a `Ptr` or an Optional meet
+        (BUGS.md#reference-type-subprotocol-unsound)."""
+        bound = self.type_ops.chain_bound(ref)
+        return (isinstance(bound, NominalType)
+                and not is_protocol_type(bound)
+                and not self.protocols.satisfies_bound(NONE, bound))
+
+    def _type_param_identity(self, ref: TypeParamRef) -> 'TpyType | str':
+        """`_identity_object`'s verdict on type parameter `ref`: `ref` when
+        its bound guarantees an object; "value" when every instantiation is
+        a value type; "maybe-value" when the bound admits both; "generic"
+        with no bound to read."""
+        if self.type_ops.is_reference_type_param(ref):
+            return ref
+        bound = self.type_ops.chain_bound(ref)
+        if bound is None:
+            return "generic"
+        if self.protocols.type_conforms_to_protocol(bound, VALUE_TYPE_PROTOCOL):
+            return "value"
+        return "maybe-value"
+
+    def _reject_identity_gap(self, verdict: 'TpyType | str', t: TpyType,
+                             spelled: str, expr: TpyBinOp) -> None:
         """The operand kinds `is` does not support yet, whatever the other
         operand is (`_identity_object`'s verdict)."""
         prefix = "'is' / 'is not' can only compare"
-        if verdict == "generic":
-            # BUGS.md#identity-generic-param-rejects
+        shape = _identity_shape(t)
+        if verdict in ("generic", "maybe-value") and isinstance(
+                shape, TypeParamRef):
+            name = self.compat.call_type_text(shape)
+            holder = self._bound_holder(shape)
+            hname = self.compat.call_type_text(holder)
+            if verdict == "generic":
+                why = ("has no bound, so it may be a value type"
+                       if holder is shape else
+                       f"is bounded by '{hname}', which has no bound, so it "
+                       f"may be a value type")
+                fix = "bound it" if holder is shape else f"bound '{hname}'"
+                raise self.ctx.error(
+                    f"{prefix} objects: '{name}' {why}, which has no "
+                    f"identity; {fix} ('{hname}: ReferenceType')", expr)
+            bound = self.type_ops.chain_bound(shape)
+            assert bound is not None
+            btext = f"'{self.compat.call_type_text(bound)}'"
+            whose = (f"its bound {btext}" if holder is shape
+                     else f"the bound of '{hname}', {btext},")
             raise self.ctx.error(
-                f"{prefix} objects of a known type: an operand of a "
-                f"generic type parameter is not supported yet", expr)
+                f"{prefix} objects: '{name}' may be a value type, which has "
+                f"no identity: {whose} admits value types; use a reference "
+                f"bound instead "
+                f"('{hname}: ReferenceType')", expr)
         if verdict == "union":
             # BUGS.md#identity-ref-union-rejects
             raise self.ctx.error(
@@ -3270,15 +3380,29 @@ class ExpressionAnalyzer:
         """`x is None` over an operand no None test admits: the gaps first;
         then, as a test, it is decided; any other use is rejected."""
         spelled = self.compat.call_type_text(t)
-        self._reject_identity_gap(_identity_object(t), spelled, expr)
+        verdict = _identity_object(t, self._type_param_identity)
+        name = operand_spelling(operand)
+        subject = f"'{name}'" if name is not None else "the operand"
+        shape = _identity_shape(t)
+        if isinstance(shape, TypeParamRef):
+            # Only a class bound decides the test for every instantiation,
+            # as at the concrete twin; a protocol bound admits None
+            # (`T: ValueType`) or a nullable type argument, and a folded
+            # test leaves nothing for the runtime to catch.
+            if not self._bound_excludes_none(shape):
+                raise self.ctx.error(
+                    f"'is' / 'is not' can only compare objects or None: "
+                    f"{subject} is a '{spelled}', which may be None at some "
+                    f"instantiations and never at others; spell its type "
+                    f"'{spelled} | None'", expr)
+        else:
+            self._reject_identity_gap(verdict, t, spelled, expr)
         if (any(n is expr for n in self.ctx.truth_ok_node)
                 and self.fold(expr) is not None):
             # A test: its bool literal (`_fold_decided`), and the arm it
             # guards is dead. An operand that runs code would stay
             # evaluated beside the answer, which has no lowering.
             return
-        name = operand_spelling(operand)
-        subject = f"'{name}'" if name is not None else "the operand"
         raise self.ctx.error(
             f"{subject} is a '{spelled}', which is never None; "
             f"'is None' needs an Optional or Ptr operand", expr)

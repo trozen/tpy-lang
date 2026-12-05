@@ -2056,7 +2056,8 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
         op = "!=" if e.negate else "=="
         return f"({inner} {op} nullptr)"
     if isinstance(e, THIRIdentity):
-        check = (f"::tpy::same_object({_emit_expr(e.left, state)}, "
+        fn = "same_object_checked" if e.checked else "same_object"
+        check = (f"::tpy::{fn}({_emit_expr(e.left, state)}, "
                  f"{_emit_expr(e.right, state)})")
         return f"(!{check})" if e.negate else check
     if isinstance(e, THIRTruthy):

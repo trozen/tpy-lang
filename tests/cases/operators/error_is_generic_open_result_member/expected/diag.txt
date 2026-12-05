@@ -1,0 +1,1 @@
+main.py:39: error: 'is' / 'is not' can only compare existing objects: the operand is read off a result of type 'T', which may be a new object at some instantiations; bind that result to a name first, then read the member off the name

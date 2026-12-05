@@ -1,1 +1,1 @@
-main.py:11: error: 'is' / 'is not' can only compare objects of a known type: an operand of a generic type parameter is not supported yet
+main.py:13: error: 'is' / 'is not' can only compare objects or None: 'x' is a 'T', which may be None at some instantiations and never at others; spell its type 'T | None'

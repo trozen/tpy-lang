@@ -1,0 +1,1 @@
+main.py:6: error: 'x' is a 'T', which is never None; 'is None' needs an Optional or Ptr operand

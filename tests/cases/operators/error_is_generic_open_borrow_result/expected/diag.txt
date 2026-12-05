@@ -1,0 +1,1 @@
+main.py:19: error: 'is' / 'is not' can only compare existing objects: a result of type 'T' may be a new object at some instantiations; bind it to a name first

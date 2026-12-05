@@ -1,0 +1,2 @@
+borrowed: True
+owned: False

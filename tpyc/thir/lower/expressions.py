@@ -3691,6 +3691,8 @@ def _lower_identity(e: TpyBinOp, lc: '_LowerCtx',
     _witness("binop.identity")
     return THIRIdentity(result_type=rtype, left=side(e.left, left_t),
                         right=side(e.right, right_t), negate=e.op == "is not",
+                        checked=any(isinstance(repr_shape(t), TypeParamRef)
+                                    for t in (left_t, right_t)),
                         loc=loc)
 
 

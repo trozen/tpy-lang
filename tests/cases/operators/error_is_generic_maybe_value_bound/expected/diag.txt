@@ -1,0 +1,1 @@
+main.py:8: error: 'is' / 'is not' can only compare objects: 'T' may be a value type, which has no identity: its bound 'Hashable' admits value types; use a reference bound instead ('T: ReferenceType')

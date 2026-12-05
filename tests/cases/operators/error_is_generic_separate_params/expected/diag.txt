@@ -1,0 +1,1 @@
+main.py:8: error: 'is' / 'is not' can only compare objects of related types: 'T' and 'U' are separate type parameters (neither is bounded by the other)

@@ -251,3 +251,37 @@ def test_assert_lent_rejects_a_value(result, request, tmp_path):
     build = subprocess.run(cmd, capture_output=True, text=True)
     assert build.returncode != 0
     assert "bound as a borrow returns a value" in build.stderr, build.stderr
+
+
+_RECORD = ('struct R { static constexpr std::string_view __tpy_class_name__ = "R"; };\n')
+_VALUE_RECORD = (_RECORD.replace("struct R", "struct V").replace('"R"', '"V"')
+                 + "template<> struct tpy::is_value_type<V> : std::true_type {};\n")
+
+
+@pytest.mark.parametrize("decl,pointee,admitted", [
+    (_RECORD, "R", True),
+    (_VALUE_RECORD, "V", False),
+    (_RECORD, "R*", False),
+    ("", "tpy::Any", False),
+], ids=["record", "value-record", "pointer", "any"])
+def test_same_object_checked_rejects_a_non_object(decl, pointee, admitted,
+                                                  request, tmp_path):
+    """A generic `is` whose type argument is not known to be an object stops
+    the build at the guard rather than comparing the variables' own
+    addresses (BUGS.md#reference-type-subprotocol-unsound)."""
+    if request.config.getoption("--no-exec"):
+        pytest.skip("--no-exec builds nothing")
+    src = tmp_path / "ident.cpp"
+    src.write_text('#include "tpy/tpy.hpp"\n'
+                   + decl
+                   + f"bool use(const {pointee}& a) "
+                   "{ return tpy::same_object_checked(&a, &a); }\n")
+    cmd = [*CPP_CONFIG.compiler, f"-std={CPP_CONFIG.std}", "-I", str(RUNTIME_DIR),
+           "-c", str(src), "-o", str(tmp_path / "ident.o")]
+    build = subprocess.run(cmd, capture_output=True, text=True)
+    if admitted:
+        assert build.returncode == 0, build.stderr
+    else:
+        assert build.returncode != 0
+        assert "cannot verify that the type argument is an object" in build.stderr, \
+            build.stderr
